@@ -13,7 +13,6 @@ import hashlib
 import logging
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -29,10 +28,13 @@ from zapada.audio.soundfont import (
     PEAK_TARGET,
     build_fluidsynth_command,
     build_sfizz_command,
+    failure_code,
     find_sfizz_render,
     find_soundfont_file,
+    run_renderer,
 )
-from zapada.errors import CodedError, tail_lines
+from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
+from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
 from zapada.runtime.resource_budget import RAM_MARGIN_MB, read_available_ram_mb
 from zapada.separation import stems
@@ -106,7 +108,7 @@ def renders_dir(paths: WorkPaths) -> Path:
 def mix_sample_rate(paths: WorkPaths) -> int:
     """La tasa de los stems (la del mezclador); sin stems.json, la de FluidSynth."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-    return manifest.sample_rate if manifest is not None else 44100
+    return manifest.sample_rate if manifest is not None else FLUIDSYNTH_SAMPLE_RATE
 
 
 def _file_stamp(path: Path | None) -> str:
@@ -240,14 +242,11 @@ def render_part(paths: WorkPaths, part: NotePart, sample_rate: int) -> Path:
         midi_path, wav_path = Path(scratch) / "part.mid", Path(scratch) / "part.wav"
         build_part_midi(notes, pedal, sound).save(str(midi_path))
         command = build_part_command(sound, midi_path, wav_path, sample_rate, Path(scratch))
-        completed = subprocess.run(command, capture_output=True, text=True, check=False)
-        code = "sfizz-failed" if Path(command[0]).name == "sfizz_render" else "fluidsynth-failed"
-        if completed.returncode != 0 or not wav_path.is_file():
-            raise CodedError(code, tail_lines(completed.stdout + completed.stderr, 3), exit_code=completed.returncode,
-                             track=part.track)
+        run_renderer(command, wav_path, track=part.track)
         samples, rendered_rate = soundfile.read(wav_path, dtype="float32", always_2d=True)
         if rendered_rate != sample_rate:
-            raise CodedError(code, f"salió a {rendered_rate} Hz en vez de {sample_rate} Hz", exit_code=0, track=part.track)
+            raise CodedError(failure_code(command), f"rendered at {rendered_rate} Hz instead of {sample_rate} Hz",
+                             exit_code=0, track=part.track)
         target_rms, frames = reference_level(part.reference_audio)
         partial = Path(scratch) / f"part{RENDER_SUFFIX}"
         soundfile.write(partial, level_render(samples, target_rms, frames), sample_rate, subtype="PCM_16")

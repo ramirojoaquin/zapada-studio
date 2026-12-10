@@ -10,9 +10,9 @@ from statistics import median
 import numpy as np
 
 from zapada.audio.audio_input import AudioInput
+from zapada.audio.audio_output import SAMPLE_RATE
 from zapada.errors import CodedError
 
-SAMPLE_RATE = 48_000
 CLICK_COUNT = 6
 CLICK_SECONDS = 0.01
 CLICK_START_HZ = 1_000.0
@@ -39,11 +39,13 @@ def make_click(sample_rate: int = SAMPLE_RATE) -> np.ndarray:
     return (CLICK_AMPLITUDE * np.sin(phase) * np.hanning(count)).astype(np.float32)
 
 
-def make_click_train(sample_rate: int = SAMPLE_RATE) -> tuple[np.ndarray, list[int]]:
-    """La señal a reproducir y la muestra donde empieza cada clic."""
+def make_click_train(sample_rate: int = SAMPLE_RATE, spacing_seconds: float = CLICK_SPACING_SECONDS,
+                     click_count: int = CLICK_COUNT, lead_seconds: float = LEAD_SECONDS,
+                     tail_seconds: float = TAIL_SECONDS) -> tuple[np.ndarray, list[int]]:
+    """The signal to play and the sample where each click starts (shared by the loopback and the tap calibrations)."""
     click = make_click(sample_rate)
-    starts = [int((LEAD_SECONDS + index * CLICK_SPACING_SECONDS) * sample_rate) for index in range(CLICK_COUNT)]
-    train = np.zeros(starts[-1] + len(click) + int(TAIL_SECONDS * sample_rate), dtype=np.float32)
+    starts = [round((lead_seconds + index * spacing_seconds) * sample_rate) for index in range(click_count)]
+    train = np.zeros(starts[-1] + len(click) + round(tail_seconds * sample_rate), dtype=np.float32)
     for start in starts:
         train[start:start + len(click)] = click
     return train, starts

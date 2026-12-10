@@ -1,8 +1,8 @@
-"""Pasos agrupados para la interfaz: el único lugar que decide qué filas ve el usuario (docs/app.md).
+"""Steps grouped for the interface: the only place that decides which rows the user sees (docs/app.md).
 
-Cada CLI declara en su plan a qué grupo pertenece cada paso (evento `plan`, campo `group`); acá se juntan los pasos de
-un trabajo en `StepGroup`, con un estado, una barra y un error propios. La ventana de importación y el panel de
-trabajos muestran grupos; los pasos sueltos quedan para desplegar. Un paso sin grupo es un grupo de un solo paso.
+Each CLI declares in its plan which group each step belongs to (`plan` event, `group` field); here a job's steps are
+gathered into `StepGroup`, with their own state, bar and error. The import window and the jobs panel show groups;
+single steps are left to expand. A step without a group is a group of one step.
 """
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, Job, JobStatus, StepPr
 from zapada.app.tasks.step_labels import group_label
 from zapada.errors import NO_ERROR, ErrorInfo
 
-# Pasos internos: no se muestran (ni se despliegan), pero cuentan para el estado y la falla de su grupo.
+# Internal steps: they are not shown (or expanded), but they count for the state and the failure of their group.
 INTERNAL_STEPS = frozenset({"work-file"})
-# Pasos que bajan bytes a la vez: su barra es una sola, sobre los bytes de todos juntos.
+# Steps that download bytes at the same time: their bar is a single one, over the bytes of all of them together.
 POOLED_BYTE_STEPS = frozenset({"download-video", "download-audio"})
 
 
 def settled_status(job: Job, step: StepProgress) -> StepStatus:
-    """El estado de un paso mirando también cómo terminó su trabajo: lo que nunca corrió no queda "pendiente"."""
+    """The state of a step also looking at how its job ended: what never ran does not stay "pending"."""
     if step.status != StepStatus.PENDING:
         return step.status
     if job.status == JobStatus.DONE:
@@ -51,7 +51,7 @@ class StepGroup:
 
     @property
     def subject(self) -> dict:
-        """El último evento subject de sus pasos (qué separa o qué instrumento lee), o vacío."""
+        """The last subject event of its steps (what it separates or which instrument it reads), or empty."""
         return next((step.subject for step in reversed(self.steps) if step.subject), {})
 
     @property
@@ -60,7 +60,8 @@ class StepGroup:
 
     @property
     def status(self) -> StepStatus:
-        """Falló si falló un paso; terminó si terminaron todos; corre si alguno corre o si ya empezó y falta alguno."""
+        """Failed if a step failed; done if all are done; running if any runs or if it already started and some are
+        missing."""
         statuses = set(self.statuses)
         if StepStatus.FAILED in statuses:
             return StepStatus.FAILED
@@ -84,7 +85,7 @@ class StepGroup:
         return max(running, key=lambda step: step.started_at or 0.0) if running else None
 
     def pooled_bytes(self) -> PooledBytes | None:
-        """Bytes de los pasos de descarga juntos, o None si no hay uno corriendo o alguno todavía no sabe su total."""
+        """Bytes of the download steps together, or None if none is running or some do not know their total yet."""
         pool = [step for step in self.steps if step.id in POOLED_BYTE_STEPS]
         if not pool or not any(step.status == StepStatus.RUNNING for step in pool):
             return None
@@ -106,8 +107,8 @@ class StepGroup:
 
     @property
     def fraction(self) -> float | None:
-        """Promedio pesado por el plan de los pasos; los que bajan bytes juntos pesan por sus bytes. None si el
-        grupo no empezó (la barra queda vacía) o ninguno de sus pasos sabe su total."""
+        """Average weighted by the plan of the steps; the ones that download bytes together weigh by their bytes. None
+        if the group has not started (the bar stays empty) or none of its steps knows its total."""
         if self.status in FINISHED_STEP_STATUSES:
             return 1.0
         total_weight = sum(step.weight for step in self.steps)
@@ -147,14 +148,14 @@ class StepGroup:
         return (end if end is not None else now) - start
 
     def remaining_at(self, now: float) -> float | None:
-        """El restante que informa el paso que corre (el mayor si corren varios); None si ninguno informa."""
+        """The remaining time the running step reports (the largest if several run); None if none reports."""
         values = [value for step in self.running_steps if (value := step.remaining_at(now)) is not None]
         return max(values) if values else None
 
 
 def job_groups(job: Job) -> list[StepGroup]:
-    """Los grupos del plan de un trabajo, en el orden en que aparece cada uno. Un proceso que falló sin marcar ningún
-    paso (murió entre dos pasos) deja su error en el primer grupo sin terminar."""
+    """The groups of a job's plan, in the order each first appears. A process that failed without marking any step (it
+    died between two steps) leaves its error in the first unfinished group."""
     order: list[str] = []
     members: dict[str, list[StepProgress]] = {}
     for step in job.steps:

@@ -10,11 +10,11 @@ import pytest
 from PySide6.QtWidgets import QApplication
 from video_work import make_video_work
 
+from zapada.app.export.video_export import ExportRequest, build_plan
 from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, WorkNotes, image_bytes
 from zapada.app.viewers.viewer_catalog import is_pitched_instrument, native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_engine import render_frame
 from zapada.instruments.catalog import load_catalog
-from zapada.works.video_export import ExportRequest, build_plan
 
 WIDTH, HEIGHT = 640, 360
 
@@ -40,7 +40,7 @@ def source_track(instrument) -> str:
     return "vocals" if instrument.family == "voice" else "bass"
 
 
-def test_cada_instrumento_del_catalogo_abre_su_visor_nativo_y_dibuja_un_cuadro(notes):
+def test_each_catalog_instrument_opens_its_native_viewer_and_draws_a_frame(notes):
     instruments = load_catalog().instruments
     drawn = {}
     for instrument in instruments:

@@ -17,6 +17,8 @@ from zapada.errors import CodedError
 
 logger = logging.getLogger(__name__)
 
+# Sample rate of every live output (piano, metronome, calibration): the one the mixer and the devices run at.
+SAMPLE_RATE = 48_000
 CHANNELS = 2
 # Buffer que se pide a PortAudio ("low": unos 11 ms en PipeWire). Alcanza con el hilo de audio en tiempo real y en un
 # proceso propio; la latencia se compensa con el tiempo de DAC.
@@ -39,7 +41,13 @@ def limit_realtime_cpu(microseconds: int = REALTIME_CPU_LIMIT_MICROSECONDS) -> b
         limit = resource.RLIMIT_RTTIME
     except (ImportError, AttributeError):
         return False
-    resource.setrlimit(limit, (microseconds, microseconds))
+    try:
+        hard_limit = resource.getrlimit(limit)[1]
+        wanted = microseconds if hard_limit == resource.RLIM_INFINITY else min(microseconds, hard_limit)
+        resource.setrlimit(limit, (wanted, wanted))
+    except (ValueError, OSError) as error:
+        logger.warning("No se pudo fijar el tope de CPU de tiempo real: %s", error)
+        return False
     return True
 
 

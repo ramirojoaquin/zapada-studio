@@ -1,4 +1,4 @@
-"""Anotaciones de una obra con persistencia: el documento que usan la regla del multipista, la lista y el diálogo."""
+"""Annotations of a work, saved to disk: the document the multitrack ruler, the list and the dialog use."""
 from __future__ import annotations
 
 import logging
@@ -20,6 +20,9 @@ logger = logging.getLogger(__name__)
 
 
 class AnnotationsDocument(QObject):
+    """The annotations of the open work, written to disk on every change. `changed` tells the views to redraw;
+    `error_occurred` carries the `ErrorInfo` of a file that could not be read or written."""
+
     changed = Signal()
     error_occurred = Signal(object)
 

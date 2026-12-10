@@ -1,30 +1,25 @@
-"""Visor de partitura estilo Sibelius dentro de la vista de la obra: solo lectura, sincronizado con la reproducción.
+"""Sibelius style score viewer inside the work view: read only, synchronized with playback.
 
-La partitura se graba una vez con Verovio (hilo de fondo) por cada carga, transposición o disposición; mientras
-suena solo se mueven el cursor y los resaltados de las notas que suenan, sin volver a dibujar el SVG. El SVG se
-pinta por teselas guardadas en caché: QtSvg recorre todo el documento en cada pintada y la tira continua de una obra
-larga pesa varios MB.
+The score is engraved once with Verovio (background thread) per load, transposition or layout; while it plays only
+the cursor and the highlights of the sounding notes move, without drawing the SVG again. The SVG is painted by cached
+tiles: QtSvg walks the whole document on each paint and the continuous strip of a long work weighs several MB.
 """
 from __future__ import annotations
 
-import json
 import logging
 import math
 from bisect import bisect_right
 from collections import OrderedDict
 from dataclasses import dataclass, replace
-from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QWheelEvent
+from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
-    QGraphicsItem,
     QGraphicsRectItem,
     QGraphicsScene,
-    QGraphicsView,
     QLabel,
     QMenu,
     QPushButton,
@@ -40,7 +35,6 @@ from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, Seg
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
-from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.viewers.score.notes_view import NotesView
 from zapada.app.viewers.score.score_bar import ScoreBar
 from zapada.app.viewers.score.score_engraving import (
@@ -48,14 +42,22 @@ from zapada.app.viewers.score.score_engraving import (
     LAYOUT_PAGES,
     LAYOUT_STRIP,
     LAYOUTS,
-    EngravedScore,
     PageLayout,
-    engrave,
     tint_notes,
 )
-from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
+from zapada.app.viewers.score.score_graphics import AnchorHandle, OverlaySvgItem, ScoreGraphicsView, SvgTileItem
+from zapada.app.viewers.score.score_loading import (
+    LoadedScore,
+    PartRow,
+    ScoreSources,
+    build_timing,
+    load_score,
+    read_minimum_figure,
+    read_part_rows,
+)
+from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.errors import CodedError, ErrorInfo
+from zapada.errors import ErrorInfo
 from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.score.score_sync import (
     ScoreSyncError,
@@ -64,332 +66,52 @@ from zapada.score.score_sync import (
     arm_from_downbeats,
     arm_from_grid,
     drag_seconds,
-    read_sync_file,
-    sync_clock,
     write_sync_file,
 )
-from zapada.score.score_timing import (
-    QuarterClock,
-    ScoreTiming,
-    ScoreTimingError,
-    grid_clock,
-    interpolate_anchor,
-    midi_clock,
-    read_tempo_grid,
-    strip_repeat_suffix,
-)
-from zapada.transcription.notes_io import read_notes_file
+from zapada.score.score_timing import ScoreTimingError, interpolate_anchor, read_tempo_grid, strip_repeat_suffix
 from zapada.works.markers import read_downbeats
 
 logger = logging.getLogger(__name__)
 
-TILE_PIXELS = 768
-MAX_CACHED_TILES = 48
-READABLE_STAFF_SPACE_PIXELS = 12.0  # tamaño de la partitura con el zoom en 1
+MAX_LOADED_SCORES = 6
+READABLE_STAFF_SPACE_PIXELS = 12.0  # size of the score with the zoom at 1
 ZOOM_STEP = 1.2
 MIN_ZOOM = 0.5
 MAX_ZOOM = 3.0
 PAGE_MARGIN = 14
-CLICK_TOLERANCE_PIXELS = 4
 CURSOR_WIDTH = 3.0
-MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # páginas de la pila del visor
-# Barra en la vista Notes: 16 px a los costados, 12 arriba y abajo (los 12 de abajo separan la barra del cuerpo),
-# la X de 32 px y el separador vertical antes de ella.
+MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # pages of the viewer stack
+# Bar in the Notes view: 16 px on the sides, 12 top and bottom (the bottom 12 separate the bar from the body), the 32 px
+# X and the vertical separator before it.
 NOTES_BAR_MARGIN = 16
 NOTES_BAR_TOP = 12
 NOTES_CLOSE_SIZE = 32
 BAR_SEPARATOR_HEIGHT = 20
-DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 negras por minuto cuando no hay tempo.json ni MIDI
-
-
-@dataclass(frozen=True)
-class ScoreSources:
-    """Los archivos de una obra de los que sale la partitura y su tiempo."""
-
-    musicxml: Path
-    tempo: Path | None = None
-    midi: Path | None = None
-    notes: Path | None = None  # notes.json de una partitura importada: sus notas traen el id de Verovio (`score_id`)
-    parts: Path | None = None  # <fuente>.parts.json: las partes de la partitura completa
-    sync: Path | None = None  # <fuente>.sync.json: las anclas (compás, segundo) que sincronizan la partitura con el audio
-    markers: Path | None = None  # markers.json: sus tiempos fuertes arman las anclas cuando no hay mapa de tempo
-
-
-@dataclass(frozen=True)
-class LoadedScore:
-    """La partitura grabada y su tiempo. `base_clock` y `notes` guardan lo que hace falta para rehacer el tiempo cuando
-    cambian las anclas, sin volver a grabar."""
-
-    engraved: EngravedScore
-    timing: ScoreTiming
-    base_clock: QuarterClock
-    notes: list[dict] | None = None
-    anchors: tuple[SyncAnchor, ...] = ()
-
-
-def measure_quarters(timemap) -> list[float]:
-    return [float(entry["qstamp"]) for entry in timemap if "measureOn" in entry]
-
-
-def build_timing(timemap, base_clock: QuarterClock, notes: list[dict] | None,
-                 anchors: tuple[SyncAnchor, ...]) -> ScoreTiming:
-    """Con 2 o más anclas válidas el tiempo sale de ellas, también el de las notas (las de notes.json ya no valen: son
-    del tempo anterior); sin ellas, el tempo de siempre."""
-    clock = sync_clock(anchors, measure_quarters(timemap))
-    if clock is not None:
-        return ScoreTiming(timemap, clock)
-    return ScoreTiming(timemap, base_clock, notes)
-
-
-def read_anchors(sources: ScoreSources, measure_count: int) -> tuple[SyncAnchor, ...]:
-    """Las anclas guardadas; vacío si no hay archivo, no se puede leer o es de una partitura con otros compases (se
-    registra: el archivo se reemplaza en la próxima edición)."""
-    if sources.sync is None or not sources.sync.is_file():
-        return ()
-    try:
-        saved = read_sync_file(sources.sync)
-    except ScoreSyncError as error:
-        logger.warning("No se pudo leer la sincronía de %s: %s", sources.sync, error)
-        return ()
-    if saved.measure_count != measure_count:
-        logger.warning("La sincronía de %s es de una partitura de %d compases y esta tiene %d: se ignora",
-                       sources.sync, saved.measure_count, measure_count)
-        return ()
-    return saved.anchors
-
-
-def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
-    measure_quarters = [float(entry["qstamp"]) for entry in timemap if "measureOn" in entry]
-    end_quarter = max(float(timemap[-1]["qstamp"]), 1.0) if timemap else 1.0
-    if sources.tempo is not None and sources.tempo.is_file():
-        from zapada.score.score_timing import read_tempo_grid
-        return grid_clock(measure_quarters, end_quarter, read_tempo_grid(sources.tempo))
-    if sources.midi is not None and sources.midi.is_file():
-        return midi_clock(sources.midi, end_quarter)
-    return QuarterClock([0.0, end_quarter], [0.0, end_quarter / DEFAULT_TEMPO_QUARTERS_PER_SECOND])
-
-
-def read_minimum_figure(sources: ScoreSources | None) -> float:
-    """La figura mínima del pentagrama fijo (una semicorchea) al tempo del mapa de la partitura; sin mapa, o con uno
-    que no se puede leer (se registra), a 120 negras por minuto."""
-    if sources is None or sources.tempo is None or not sources.tempo.is_file():
-        return DEFAULT_MINIMUM_FIGURE_SECONDS
-    try:
-        return minimum_figure_seconds(read_tempo_grid(sources.tempo).beats)
-    except ScoreTimingError as error:
-        logger.warning("No se pudo leer el tempo de %s para el pentagrama fijo: %s", sources.tempo, error)
-        return DEFAULT_MINIMUM_FIGURE_SECONDS
-
-
-def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
-    """Las notas de notes.json con `score_id`; None si no hay archivo, es de antes de ese campo o sus id no son los
-    que Verovio da a esta partitura (otra versión de Verovio): la pauta usa entonces el mapa de tiempos."""
-    if path is None or not path.is_file():
-        return None
-    notes = [note for note in read_notes_file(path)[0] if note.get("score_id")]
-    known = {note_id for entry in timemap for note_id in entry.get("on", ())}
-    if not notes or any(note["score_id"] not in known for note in notes):
-        logger.warning("Las notas de %s no coinciden con la partitura grabada: la pauta sigue el mapa de tiempos", path)
-        return None
-    return notes
-
-
-def read_part_rows(path: Path | None) -> list[dict]:
-    """Las filas de parts.json (una por instrumento); vacío si no hay archivo o no se puede leer (se registra)."""
-    if path is None or not path.is_file():
-        return []
-    try:
-        return list(json.loads(path.read_text(encoding="utf-8")).get("parts", []))
-    except (OSError, ValueError, AttributeError) as error:
-        logger.warning("No se pudo leer %s: %s", path, error)
-        return []
-
-
-def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str, part_indices=None) -> LoadedScore | ErrorInfo:
-    """Corre en un hilo de fondo: un error con código vuelve como valor para mostrarlo traducido."""
-    try:
-        engraved = engrave(sources.musicxml, layout, transpose, ink, part_indices)
-        notes = read_score_notes(sources.notes, engraved.timemap)
-        base_clock = build_clock(engraved.timemap, sources)
-        anchors = read_anchors(sources, len(measure_quarters(engraved.timemap)))
-        return LoadedScore(engraved, build_timing(engraved.timemap, base_clock, notes, anchors), base_clock, notes, anchors)
-    except CodedError as error:
-        logger.error("No se pudo preparar la partitura %s: %s", sources.musicxml, error)
-        return error.info
-
-
-class SvgTileItem(QGraphicsItem):
-    """Una página SVG pintada por teselas de TILE_PIXELS en pantalla, que se guardan mientras no cambie la escala."""
-
-    def __init__(self, renderer: QSvgRenderer, width: float, height: float) -> None:
-        super().__init__()
-        self.renderer = renderer
-        self.size = (width, height)
-        self._scale = 0.0
-        self._tiles: OrderedDict[tuple[int, int], QPixmap] = OrderedDict()
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemUsesExtendedStyleOption)
-
-    def boundingRect(self) -> QRectF:
-        return QRectF(0.0, 0.0, *self.size)
-
-    def paint(self, painter: QPainter, option, _widget=None) -> None:
-        scale = painter.deviceTransform().m11()
-        if not math.isclose(scale, self._scale, rel_tol=1e-6):
-            self._scale = scale
-            self._tiles.clear()
-        exposed = option.exposedRect.intersected(self.boundingRect())
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
-        tile_units = TILE_PIXELS / scale
-        for column in range(int(exposed.left() // tile_units), int(exposed.right() // tile_units) + 1):
-            for row in range(int(exposed.top() // tile_units), int(exposed.bottom() // tile_units) + 1):
-                pixmap = self._tile(column, row)
-                painter.drawPixmap(QRectF(column * tile_units, row * tile_units, tile_units, tile_units), pixmap,
-                                   QRectF(pixmap.rect()))
-
-    def _tile(self, column: int, row: int) -> QPixmap:
-        key = (column, row)
-        pixmap = self._tiles.get(key)
-        if pixmap is not None:
-            self._tiles.move_to_end(key)
-            return pixmap
-        pixmap = QPixmap(TILE_PIXELS, TILE_PIXELS)
-        pixmap.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.translate(-column * TILE_PIXELS, -row * TILE_PIXELS)
-        painter.scale(self._scale, self._scale)
-        self.renderer.render(painter, self.boundingRect())
-        painter.end()
-        self._tiles[key] = pixmap
-        if len(self._tiles) > MAX_CACHED_TILES:
-            self._tiles.popitem(last=False)
-        return pixmap
-
-
-class OverlaySvgItem(QGraphicsItem):
-    """Un SVG con pocos elementos dibujado como vector sobre la página; solo pinta lo que se ve."""
-
-    def __init__(self, renderer: QSvgRenderer, width: float, height: float) -> None:
-        super().__init__()
-        self.renderer = renderer
-        self.size = (width, height)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemUsesExtendedStyleOption)
-
-    def boundingRect(self) -> QRectF:
-        return QRectF(0.0, 0.0, *self.size)
-
-    def paint(self, painter: QPainter, option, _widget=None) -> None:
-        painter.setClipRect(option.exposedRect)
-        self.renderer.render(painter, self.boundingRect())
-
-
-class AnchorHandle(QGraphicsRectItem):
-    """El asa de un ancla de sincronía: una barra vertical al inicio de su compás que se arrastra de lado a lado."""
-
-    def __init__(self, measure: int, rect: QRectF, is_manual: bool) -> None:
-        super().__init__(rect)
-        self.measure = measure
-        color = theme.ACCENT if is_manual else theme.with_alpha(theme.ACCENT, 140)
-        self.setBrush(QBrush(color))
-        self.setPen(QPen(Qt.PenStyle.NoPen))
-        self.setZValue(2.5)
-        self.setCursor(Qt.CursorShape.SizeHorCursor)
-        self.setToolTip(translate("ScoreView", "Drag to move this measure's start. Right-click to remove it."))
-
-
-class ScoreGraphicsView(QGraphicsView):
-    """Vista que se arrastra con el mouse; un clic sin arrastre se informa en coordenadas de la escena. Las asas de
-    ancla se arrastran con el botón izquierdo (`handle_dropped` con lo que se movió) y se quitan con el derecho."""
-
-    clicked = Signal(QPointF)
-    zoom_requested = Signal(int)
-    handle_dropped = Signal(int, float)  # compás, desplazamiento horizontal en unidades de la escena
-    handle_removed = Signal(int)
-
-    def __init__(self, scene: QGraphicsScene, parent: QWidget | None = None) -> None:
-        super().__init__(scene, parent)
-        self.setFrameShape(QFrame.Shape.NoFrame)
-        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
-        self.setBackgroundBrush(QBrush(theme.BACKGROUND))
-        self.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
-        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
-        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.MinimalViewportUpdate)
-        self._press: QPoint | None = None
-        self._dragged: AnchorHandle | None = None
-        self._drag_origin = 0.0
-
-    def _handle_at(self, position: QPoint) -> AnchorHandle | None:
-        return next((item for item in self.items(position) if isinstance(item, AnchorHandle)), None)
-
-    def mousePressEvent(self, event) -> None:
-        handle = self._handle_at(event.position().toPoint())
-        if handle is not None and event.button() in (Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton):
-            self._press = None
-            if event.button() == Qt.MouseButton.RightButton:
-                self.handle_removed.emit(handle.measure)
-            else:
-                self._dragged = handle
-                self._drag_origin = self.mapToScene(event.position().toPoint()).x()
-            event.accept()
-            return
-        self._press = event.position().toPoint() if event.button() == Qt.MouseButton.LeftButton else None
-        super().mousePressEvent(event)
-
-    def mouseMoveEvent(self, event) -> None:
-        if self._dragged is not None:
-            self._dragged.setX(self.mapToScene(event.position().toPoint()).x() - self._drag_origin)
-            event.accept()
-            return
-        super().mouseMoveEvent(event)
-
-    def mouseReleaseEvent(self, event) -> None:
-        if self._dragged is not None and event.button() == Qt.MouseButton.LeftButton:
-            handle, self._dragged = self._dragged, None
-            delta = self.mapToScene(event.position().toPoint()).x() - self._drag_origin
-            handle.setX(0.0)
-            self.handle_dropped.emit(handle.measure, delta)
-            event.accept()
-            return
-        super().mouseReleaseEvent(event)
-        if self._press is not None and event.button() == Qt.MouseButton.LeftButton:
-            moved = (event.position().toPoint() - self._press).manhattanLength()
-            if moved <= CLICK_TOLERANCE_PIXELS:
-                self.clicked.emit(self.mapToScene(event.position().toPoint()))
-        self._press = None
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            self.zoom_requested.emit(1 if event.angleDelta().y() > 0 else -1)
-            event.accept()
-            return
-        super().wheelEvent(event)
 
 
 @dataclass
 class _PageGeometry:
-    """Lo que hace falta de QtSvg para una página: compases y sistemas con sus rectángulos, y los puntos del cursor."""
+    """What is needed from QtSvg for a page: measures and systems with their rectangles, and the cursor points."""
 
     renderer: QSvgRenderer
     measure_rects: dict[str, QRectF]
     system_rects: list[QRectF]
     anchor_times: list[float]
-    anchors: list[tuple[float, int]]  # (x, sistema) de cada instante en que empieza una nota
+    anchors: list[tuple[float, int]]  # (x, system) of each instant a note starts
 
 
 class ScoreView(QWidget):
-    """El visor: barra de controles, mensaje (sin partitura, cargando, error) y la partitura con cursor."""
+    """The viewer: control bar, message (no score, loading, error) and the score with a cursor."""
 
     seek_requested = Signal(float)
     generate_requested = Signal()
     close_requested = Signal()
-    layout_chosen = Signal(str)  # solo cuando la persona pulsa Notes, Pages o Strip (no al restaurar la vista)
+    layout_chosen = Signal(str)  # only when the person presses Notes, Pages or Strip (not when restoring the view)
     analyze_chords_requested = Signal()
     chord_options_changed = Signal(str, str, bool)
-    key_changed = Signal(object)  # la tonalidad que la persona eligió en el pentagrama fijo: Key o None
-    sync_edited = Signal()  # la persona cambió las anclas: un paso nuevo para el deshacer compartido
-    sync_message = Signal(str)  # avisos de la sincronía (modo, nada para armar, no se pudo guardar)
+    key_changed = Signal(object)  # the key the person chose on the fixed staff: Key or None
+    sync_edited = Signal()  # the person changed the anchors: a new step for the shared undo
+    sync_message = Signal(str)  # sync notices (mode, nothing to build, could not save)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -404,13 +126,13 @@ class ScoreView(QWidget):
         self.is_generating_possible = True
         self._state = "empty"
         self._error = ErrorInfo()
-        self._loaded: dict[tuple, LoadedScore] = {}
+        # Each layout, transposition and part selection keeps its engraved SVG; only the latest few stay in memory.
+        self._loaded: OrderedDict[tuple, LoadedScore] = OrderedDict()
         self._requested_key: tuple | None = None
-        self.part_rows: list[dict] = []
-        self.part_index: int | None = None  # fila de parts.json elegida; None es toda la partitura
+        self.part_rows: list[PartRow] = []
+        self.part_index: int | None = None  # chosen row of parts.json; None is the whole score
         self._current: LoadedScore | None = None
         self._geometry: dict[int, _PageGeometry] = {}
-        self._note_pages: dict[str, int] = {}
         self._page_starts: list[float] = []
         self._page_index = 0
         self._shown_page = -1
@@ -516,7 +238,7 @@ class ScoreView(QWidget):
         self._show_state("empty")
 
     def _build_sync_chip(self) -> None:
-        """El chip Sincronizar de la barra (con Páginas o Tira), su menú de anclas y cuántas hay."""
+        """The Sync chip of the bar (with Pages or Strip), its anchors menu and how many there are."""
         self.sync_chip = ChipButton(lambda: self.tr("Sync"), "ph.arrows-left-right",
                                     lambda: self.tr("Click each measure as it starts, or drag its anchors"),
                                     is_checkable=True)
@@ -541,7 +263,7 @@ class ScoreView(QWidget):
         self.sync_label.hide()
 
     def _refresh_sync_chip(self) -> None:
-        """El chip sigue al modo de sincronía; solo se ofrece con una partitura grabada en Páginas o Tira."""
+        """The chip follows the sync mode; it is only offered with a score engraved in Pages or Strip."""
         is_offered = self._table is not None and self._state == "ready" and self.layout_name != LAYOUT_NOTES
         self.sync_chip.setVisible(is_offered)
         self.sync_menu_button.setVisible(is_offered)
@@ -584,8 +306,8 @@ class ScoreView(QWidget):
         self._arrange_bar(is_notes)
 
     def _arrange_bar(self, is_notes: bool) -> None:
-        """En Notes la barra lleva la tonalidad, el separador y la X grande, y el panel entero va sobre la superficie;
-        en Pages y Strip queda la barra compacta de siempre."""
+        """In Notes the bar carries the key, the separator and the big X, and the whole panel goes over the surface;
+        in Pages and Strip the usual compact bar remains."""
         self.notes_view.header_controls.setVisible(is_notes)
         self.bar_separator.setVisible(is_notes)
         if is_notes:
@@ -604,7 +326,7 @@ class ScoreView(QWidget):
         return self._state
 
     def set_sources(self, sources: ScoreSources | None, can_generate: bool = True) -> None:
-        """Una obra nueva (o su partitura recién creada); si el visor se ve, la carga en el momento."""
+        """A new work (or its newly created score); if the viewer is visible, it loads it at once."""
         self.sources = sources
         self.is_generating_possible = can_generate
         self.part_rows = read_part_rows(sources.parts if sources else None)
@@ -626,12 +348,12 @@ class ScoreView(QWidget):
         self.part_selector.clear()
         self.part_selector.addItem(self.tr("All instruments"))
         for row in self.part_rows:
-            self.part_selector.addItem(str(row.get("name") or row.get("track")))
+            self.part_selector.addItem(row.name)
         self.part_selector.setToolTip(self.tr("Choose which instrument's part to show"))
         self.part_selector.setVisible(len(self.part_rows) > 1 and self.layout_name != LAYOUT_NOTES)
 
     def set_part(self, index: int | None) -> None:
-        """Muestra todas las partes (None) o la de esa fila de parts.json."""
+        """Shows all the parts (None) or the one of that row of parts.json."""
         if index is not None and not 0 <= index < len(self.part_rows):
             index = None
         self.part_selector.setCurrentIndex(0 if index is None else index + 1)
@@ -646,13 +368,13 @@ class ScoreView(QWidget):
     def _selected_indices(self) -> tuple[int, ...] | None:
         if self.part_index is None:
             return None
-        return tuple(self.part_rows[self.part_index].get("parts", ()))
+        return self.part_rows[self.part_index].parts
 
     def _cache_key(self) -> tuple:
         return (self.layout_name, self.transpose, self.part_index)
 
     def activate(self) -> None:
-        """El visor pasó a verse: carga la partitura si todavía no está pedida."""
+        """The viewer became visible: it loads the score if it was not asked for yet."""
         if self.sources is not None and self._requested_key is None:
             self._request()
 
@@ -664,7 +386,8 @@ class ScoreView(QWidget):
         self._request_if_visible()
 
     def set_layout(self, layout: str) -> None:
-        """Cambia la vista sin avisar. Pages y Strip no se admiten con una partitura poco fiable: vuelve a Notes."""
+        """Changes the view without notifying. Pages and Strip are not allowed with an unreliable score: it goes back
+        to Notes."""
         if layout not in LAYOUTS or (layout != LAYOUT_NOTES and self._unreliable_reason is not None):
             layout = LAYOUT_NOTES
         if layout == self.layout_name:
@@ -682,8 +405,8 @@ class ScoreView(QWidget):
         self.layout_chosen.emit(layout)
 
     def set_unreliable_reason(self, reason: str | None) -> None:
-        """Por qué la partitura de esta obra no sirve para compases ni métrica (REASON_*), o None si es fiable. Con
-        un motivo, Pages y Strip quedan apagados con su explicación y, si alguno estaba abierto, pasa a Notes."""
+        """Why the score of this work does not serve for measures or meter (REASON_*), or None if it is reliable.
+        With a reason, Pages and Strip are disabled with their explanation and, if one was open, it goes to Notes."""
         self._unreliable_reason = reason
         for layout in (LAYOUT_PAGES, LAYOUT_STRIP):
             button = self.layout_control.button(layout)
@@ -705,12 +428,12 @@ class ScoreView(QWidget):
         return self.tr("Show the notes sounding now on a fixed staff")
 
     def set_notes_source(self, index, is_transcribed: bool, pedal: list[dict] | None = None) -> None:
-        """Las notas de la fuente principal de la obra (de las que salen el pentagrama fijo y la tonalidad sugerida) y
-        sus tramos de pedal derecho."""
+        """The notes of the main source of the work (where the fixed staff and the suggested key come from) and its
+        sustain pedal spans."""
         self.notes_view.set_source(index, is_transcribed, pedal)
 
     def set_chords(self, document) -> None:
-        """Los acordes leídos del audio (o None si la obra no los tiene) para la vista Notes."""
+        """The chords read from the audio (or None if the work has none) for the Notes view."""
         self.notes_view.set_chords(document)
 
     def set_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
@@ -726,7 +449,7 @@ class ScoreView(QWidget):
         self.notes_view.set_live_allowed(is_allowed)
 
     def _request_if_visible(self) -> None:
-        """Con el panel oculto no se graba nada: queda pendiente y `activate` lo pide al mostrarse."""
+        """With the panel hidden nothing is engraved: it stays pending and `activate` asks for it when shown."""
         if self.sources is None:
             return
         if self.isVisible():
@@ -741,6 +464,7 @@ class ScoreView(QWidget):
         self._requested_key = key
         cached = self._loaded.get(key)
         if cached is not None:
+            self._loaded.move_to_end(key)
             self._adopt(cached)
             return
         if self._current is None:
@@ -758,6 +482,9 @@ class ScoreView(QWidget):
         if self._table is not None and result.anchors != self._table.anchors:
             result = self._retimed(result)
         self._loaded[key] = result
+        self._loaded.move_to_end(key)
+        while len(self._loaded) > MAX_LOADED_SCORES:
+            self._loaded.popitem(last=False)
         if self._requested_key == key:
             self._adopt(result)
 
@@ -765,7 +492,7 @@ class ScoreView(QWidget):
         if part_indices is None:
             return None
         for position, row in enumerate(self.part_rows):
-            if tuple(row.get("parts", ())) == tuple(part_indices):
+            if row.parts == tuple(part_indices):
                 return position
         return None
 
@@ -780,8 +507,6 @@ class ScoreView(QWidget):
         if self._table is None:
             self._table = SyncTable(len(loaded.timing.measures), loaded.anchors)
         self._geometry.clear()
-        self._note_pages = {note_id: index for index, page in enumerate(loaded.engraved.pages)
-                            for note_id in page.notes}
         self._build_anchors()
         self._shown_page = -1
         self._active = frozenset()
@@ -915,7 +640,7 @@ class ScoreView(QWidget):
         self.activate()
 
     def set_marks(self, marker_times: list[float], loop: tuple[float, float] | None) -> None:
-        """Los marcadores y el loop A-B de la obra, en segundos de audio."""
+        """The markers and the A-B loop of the work, in audio seconds."""
         self._marker_times = list(marker_times)
         self._loop = loop
         self._refresh_marks()
@@ -957,7 +682,7 @@ class ScoreView(QWidget):
                 self._add_mark(located, theme.ACCENT, 2.5)
 
     def _locate(self, seconds: float) -> tuple[float, QRectF] | None:
-        """Posición x y banda del sistema de un instante, si cae en la página que se ve."""
+        """x position and system band of an instant, if it falls on the visible page."""
         geometry = self._geometry.get(self._shown_page)
         if geometry is None or not geometry.anchors:
             return None
@@ -969,7 +694,7 @@ class ScoreView(QWidget):
         return x - offset, geometry.system_rects[min(system, len(geometry.system_rects) - 1)]
 
     def update_playhead(self, force: bool = False) -> None:
-        """Una vez por cuadro mientras suena: cursor, notas que suenan y página que se ve (sin redibujar el SVG)."""
+        """Once per frame while it plays: cursor, sounding notes and visible page (without redrawing the SVG)."""
         if self.layout_name == LAYOUT_NOTES:
             self.notes_view.update_time(self.clock.now())
             return
@@ -994,8 +719,8 @@ class ScoreView(QWidget):
             self._follow(x, band)
 
     def _set_highlights(self, active: frozenset[str]) -> None:
-        """Las notas que suenan se pintan de nuevo con el color de su mano: un SVG chico con solo esas notas, encima
-        de la página, que reemplaza al anterior."""
+        """The sounding notes are painted again in the color of their hand: a small SVG with only those notes, over
+        the page, replacing the previous one."""
         if self._highlight_item is not None:
             self.scene.removeItem(self._highlight_item)
             self._highlight_item = None
@@ -1020,10 +745,10 @@ class ScoreView(QWidget):
         return None if self._cursor_item is None else self._cursor_item.rect()
 
     def _follow(self, x: float, band: QRectF) -> None:
-        """En "Strip" deja el cursor fijo a la misma fracción del ancho que el cabezal del rollo y mueve la tira bajo
-        él, solo con la barra de desplazamiento (sin volver a grabar). Con la reproducción en pausa solo sigue si el
-        tiempo cambió (un salto o un arrastre de la línea de tiempo), así que el usuario puede desplazarla a mano.
-        En "Pages" centra el sistema en vertical cuando se sale de lo visible."""
+        """In "Strip" it keeps the cursor fixed at the same fraction of the width as the roll playhead and moves the
+        strip under it, only with the scroll bar (without engraving again). With playback paused it only follows if
+        the time changed (a jump or a drag of the timeline), so the user can scroll it by hand. In "Pages" it centers
+        the system vertically when it leaves the visible area."""
         if self.layout_name == LAYOUT_STRIP:
             seconds = self.clock.now()
             if self.clock.is_playing or seconds != self._followed_seconds:
@@ -1049,7 +774,7 @@ class ScoreView(QWidget):
             self.seek_requested.emit(seconds)
 
     def seconds_at_point(self, position: QPointF) -> float | None:
-        """Audio al que lleva un clic: la nota bajo el puntero o, si no hay, el inicio del compás."""
+        """Audio a click seeks to: the note under the pointer or, if there is none, the start of the measure."""
         page = self._current.engraved.pages[self._shown_page]
         timing = self._current.timing
         space = page.staff_space
@@ -1068,13 +793,13 @@ class ScoreView(QWidget):
         return timing.start_seconds(min(containing)[1]) if containing else None
 
     def measure_at_point(self, position: QPointF) -> int | None:
-        """El índice del compás (el más chico que contiene el punto) de la página que se ve."""
+        """The index of the measure (the smallest containing the point) of the visible page."""
         rects = self._geometry[self._shown_page].measure_rects
         containing = [(rect.width() * rect.height(), measure_id) for measure_id, rect in rects.items()
                       if rect.contains(position)]
         return self._current.timing.measure_index(min(containing)[1]) if containing else None
 
-    # --- sincronía de la partitura con la grabación (COMP-15)
+    # --- sync of the score with the recording (COMP-15)
 
     @property
     def is_syncing(self) -> bool:
@@ -1089,8 +814,8 @@ class ScoreView(QWidget):
         return list(self._handles)
 
     def set_syncing(self, is_syncing: bool) -> None:
-        """Activa o apaga el modo de sincronía: los clics sobre un compás pasan a marcar que empieza ahora, y se ven
-        las anclas para arrastrarlas. Con la tabla vacía se arma sola desde los pulsos detectados, si los hay."""
+        """Turns the sync mode on or off: clicks on a measure then mark that it starts now, and the anchors show to
+        drag them. With an empty table it builds itself from the detected beats, if any."""
         if self._table is None or self.layout_name == LAYOUT_NOTES:
             return
         self._is_syncing = is_syncing
@@ -1101,7 +826,7 @@ class ScoreView(QWidget):
         self._refresh_handles()
 
     def arm_sync(self) -> bool:
-        """Arma las anclas desde el mapa de tempo de la partitura o, sin él, desde los tiempos fuertes marcados."""
+        """Builds the anchors from the tempo map of the score or, without it, from the marked downbeats."""
         if self._table is None or self.sources is None:
             return False
         anchors: tuple[SyncAnchor, ...] = ()
@@ -1118,7 +843,7 @@ class ScoreView(QWidget):
         return self._edit_sync(self._table.replace_all(anchors))
 
     def tap_next_measure(self) -> bool:
-        """Marca que el compás que sigue al último tocado empieza ahora (para tocar con una tecla o la paleta)."""
+        """Marks that the measure after the last one played starts now (to play with a key or the palette)."""
         if self._table is None:
             return False
         return self._edit_sync(self._table.tap(self._table.next_measure_to_tap(), self.clock.now()))
@@ -1159,7 +884,7 @@ class ScoreView(QWidget):
             self._edit_sync(self._table.remove(measure))
 
     def _edit_sync(self, has_changed: bool) -> bool:
-        """Una edición de la persona: si cambió algo, se aplica y se anota como un paso del deshacer."""
+        """An edit by the person: if something changed, it is applied and recorded as an undo step."""
         if has_changed and self._apply_sync():
             self.sync_edited.emit()
         return has_changed
@@ -1170,9 +895,10 @@ class ScoreView(QWidget):
                        anchors=anchors)
 
     def _apply_sync(self) -> bool:
-        """Rehace el tiempo de la partitura con las anclas de ahora y lo guarda: se mueven el cursor y las asas, sin
-        volver a grabar el SVG. Un archivo que no se puede guardar se avisa, pero el cambio queda en la sesión."""
-        self._loaded = {key: self._retimed(loaded) for key, loaded in self._loaded.items()}
+        """Redoes the time of the score with the current anchors and saves it: the cursor and the handles move,
+        without engraving the SVG again. A file that cannot be saved is reported, but the change stays in the
+        session."""
+        self._loaded = OrderedDict((key, self._retimed(loaded)) for key, loaded in self._loaded.items())
         if self._current is not None:
             self._current = self._loaded.get(self._requested_key) or self._retimed(self._current)
             self._build_anchors()
@@ -1208,7 +934,7 @@ class ScoreView(QWidget):
             self._handles.append(handle)
 
     def sync_palette_commands(self) -> list[PaletteCommand]:
-        """Las acciones de sincronía para la paleta; vacías si no se ve una partitura grabada."""
+        """The sync actions for the palette; empty if no engraved score is visible."""
         if self._table is None or self._state != "ready" or self.layout_name == LAYOUT_NOTES:
             return []
         group = translate("ScoreView", "Score sync")

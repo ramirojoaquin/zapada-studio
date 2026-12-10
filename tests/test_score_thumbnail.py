@@ -1,4 +1,4 @@
-"""Miniatura de una partitura: elección del origen, recorte a la proporción de la tarjeta y generación real."""
+"""Score thumbnail: choice of the source, crop to the card ratio and real generation."""
 import json
 import shutil
 from pathlib import Path
@@ -37,7 +37,7 @@ def make_work(base: Path, original_name: str, converted: str | None = None) -> W
 
 
 def write_pdf(path: Path) -> None:
-    """PDF A4 de una página con una franja negra arriba y otra gris abajo, armado con QPdfWriter."""
+    """One page A4 PDF with a black band at the top and a gray one at the bottom, built with QPdfWriter."""
     writer = QPdfWriter(str(path))
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
     writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Unit.Millimeter)
@@ -48,12 +48,12 @@ def write_pdf(path: Path) -> None:
     painter.end()
 
 
-def test_la_geometria_del_recorte_sigue_la_tarjeta():
+def test_the_crop_geometry_follows_the_card():
     assert library.THUMBNAIL_WIDTH == 480
     assert library.THUMBNAIL_HEIGHT == 273
 
 
-def test_una_pagina_alta_se_recorta_arriba():
+def test_a_tall_page_is_cropped_at_the_top():
     page = QImage(1000, 1400, QImage.Format.Format_RGB32)
     page.fill(QColor("white"))
     painter = QPainter(page)
@@ -66,7 +66,7 @@ def test_una_pagina_alta_se_recorta_arriba():
     assert card.pixelColor(240, 272) == QColor("white")
 
 
-def test_una_imagen_baja_se_completa_con_blanco():
+def test_a_short_image_is_filled_with_white():
     page = QImage(960, 100, QImage.Format.Format_ARGB32)
     page.fill(QColor("black"))
     card = fit_to_card(page)
@@ -75,7 +75,7 @@ def test_una_imagen_baja_se_completa_con_blanco():
     assert card.pixelColor(10, 200) == QColor("white")
 
 
-def test_el_origen_depende_del_original(tmp_path):
+def test_the_source_depends_on_the_original(tmp_path):
     pdf = make_work(tmp_path / "a", "original.pdf")
     assert choose_source(pdf, pdf.video_dir / "original.pdf") == (ScoreSource.PDF, pdf.video_dir / "original.pdf")
     image = make_work(tmp_path / "b", "original.TIF")
@@ -89,14 +89,14 @@ def test_el_origen_depende_del_original(tmp_path):
     assert choose_source(omr_pdf, omr_pdf.video_dir / "original.pdf")[0] is ScoreSource.PDF
 
 
-def test_sin_origen_legible_falla_con_codigo(tmp_path):
+def test_without_a_readable_source_it_fails_with_a_code(tmp_path):
     paths = make_work(tmp_path, "original.mscz")
     with pytest.raises(ScoreThumbnailError) as error:
         choose_source(paths, paths.video_dir / "original.mscz")
     assert error.value.info.code == "score-thumbnail-failed"
 
 
-def test_miniatura_desde_un_pdf(tmp_path):
+def test_thumbnail_from_a_pdf(tmp_path):
     paths = make_work(tmp_path, "original.pdf")
     write_pdf(paths.video_dir / "original.pdf")
     target = library.thumbnail_file(paths)
@@ -108,7 +108,7 @@ def test_miniatura_desde_un_pdf(tmp_path):
     assert not library.partial_thumbnail(target).exists()
 
 
-def test_miniatura_desde_una_imagen_con_transparencia(tmp_path):
+def test_thumbnail_from_an_image_with_transparency(tmp_path):
     paths = make_work(tmp_path, "original.png")
     page = QImage(600, 800, QImage.Format.Format_ARGB32)
     page.fill(QColor(0, 0, 0, 0))
@@ -118,7 +118,7 @@ def test_miniatura_desde_una_imagen_con_transparencia(tmp_path):
     assert QImage(str(target)).pixelColor(100, 100).lightness() > 240
 
 
-def test_miniatura_desde_un_musicxml_trae_tinta_sobre_blanco(tmp_path):
+def test_thumbnail_from_musicxml_has_ink_on_white(tmp_path):
     paths = make_work(tmp_path, "original.musicxml")
     shutil.copyfile(FIXTURE, paths.video_dir / "original.musicxml")
     target = library.thumbnail_file(paths)
@@ -130,17 +130,17 @@ def test_miniatura_desde_un_musicxml_trae_tinta_sobre_blanco(tmp_path):
     assert thumbnail.pixelColor(2, 2).lightness() > 240
 
 
-def test_la_biblioteca_genera_la_miniatura_de_una_obra_de_partitura_existente(qtbot, tmp_path):
+def test_the_library_builds_the_thumbnail_of_an_existing_score_work(qtbot, tmp_path):
     from zapada.app.library.library_view import LibraryView
     paths = make_work(tmp_path / "quick", "original.pdf")
     write_pdf(paths.video_dir / "original.pdf")
     (paths.root / "Transcripcion" / "obra.json").write_text(json.dumps(
         {"version": 1, "title": "Partitura", "duration": 10.0, "kind": "score", "original": "Video/original.pdf"}))
-    vista = LibraryView()
-    qtbot.addWidget(vista)
-    vista.resize(900, 500)
-    vista.show()
-    vista._on_works_found(library.find_works(tmp_path / "projects", tmp_path / "quick"))
-    qtbot.waitUntil(lambda: paths.root in vista.model.thumbnails, timeout=10000)
+    view = LibraryView()
+    qtbot.addWidget(view)
+    view.resize(900, 500)
+    view.show()
+    view._on_works_found(library.find_works(tmp_path / "projects", tmp_path / "quick"))
+    qtbot.waitUntil(lambda: paths.root in view.model.thumbnails, timeout=10000)
     assert library.thumbnail_file(paths).is_file()
-    assert vista.model.thumbnails[paths.root].size().height() == library.THUMBNAIL_HEIGHT
+    assert view.model.thumbnails[paths.root].size().height() == library.THUMBNAIL_HEIGHT

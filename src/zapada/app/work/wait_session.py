@@ -1,6 +1,6 @@
-"""Adaptador Qt del modo de espera: entrega las notas del teclado MIDI en el hilo de la interfaz, para y reanuda la
-reproducción, manda la mano que no se practica a la salida MIDI y avisa de las estadísticas y de las teclas que hay
-que iluminar. La lógica está en `wait_mode.py` y `midi_io.py`, sin Qt; los puertos MIDI y el micrófono, en
+"""Qt adapter of the wait mode: delivers the notes of the MIDI keyboard in the interface thread, stops and resumes
+playback, sends the hand that is not practiced to the MIDI output and reports the statistics and the keys to light. The
+logic lives in `wait_mode.py` and `midi_io.py`, without Qt; the MIDI ports and the microphone, in
 `app/player/input_services.py`."""
 from __future__ import annotations
 
@@ -33,10 +33,10 @@ FEEDBACK_INTERVAL_MS = 50
 FEEDBACK_HOLD_SECONDS = 0.25
 MILLISECONDS = 1000.0
 DEFAULT_TOLERANCE_MS = round(DEFAULT_TOLERANCE_SECONDS * MILLISECONDS)
-WAIT_INPUT_OWNER = "wait"  # nombre con el que el modo de espera pide el MIDI al servicio
-LIGHTS_INPUT_OWNER = "lights"  # y el de las teclas iluminadas, que solo necesitan la salida
-# Con qué se toca en el modo de espera: el teclado MIDI, el micrófono con una parte de una sola voz (voz, vientos,
-# cuerdas) o el micrófono con un piano acústico (por bloques, experimental). El teclado MIDI sirve siempre.
+WAIT_INPUT_OWNER = "wait"  # name the wait mode uses to ask the service for the MIDI
+LIGHTS_INPUT_OWNER = "lights"  # and the one of the lit keys, which only need the output
+# What the wait mode is played with: the MIDI keyboard, the microphone with a single-voice part (voice, winds,
+# strings) or the microphone with an acoustic piano (by blocks, experimental). The MIDI keyboard always works.
 INPUT_MIDI = "midi"
 INPUT_VOICE = "voice"
 INPUT_PIANO = "piano"
@@ -44,17 +44,17 @@ INPUT_SOURCES = (INPUT_MIDI, INPUT_VOICE, INPUT_PIANO)
 
 
 class WaitSession(QObject):
-    """Una práctica con teclado: reproduce hasta el próximo acorde de la mano practicada, espera a que se toque y
-    sigue. La grabación queda callada; la otra mano suena por la salida MIDI si hay una elegida. Las teclas iluminadas
-    (COMP-09) son una opción aparte, con o sin modo de espera: prenden por el canal de guía las notas de la mano que
-    se practica, en la misma salida y solo si el usuario la eligió."""
+    """Practice with a keyboard: plays up to the next chord of the practiced hand, waits for it to be played and goes on.
+    The recording stays silent; the other hand sounds through the MIDI output if one is chosen. The lit keys (COMP-09)
+    are a separate option, with or without the wait mode: they light the notes of the practiced hand on the guide
+    channel, on the same output and only if the user chose it."""
 
     state_changed = Signal()
     stats_changed = Signal()
     feedback_changed = Signal(object, object)
     pass_completed = Signal(object)
     tolerance_changed = Signal()
-    tolerance_edited = Signal(object)  # milisegundos elegidos por la persona; None, volvió al valor por omisión
+    tolerance_edited = Signal(object)  # milliseconds chosen by the person; None, back to the default
 
     def __init__(self, controller: PlayerController, midi: MidiService, parent: QObject | None = None,
                  microphone: MicrophoneService | None = None) -> None:
@@ -71,7 +71,7 @@ class WaitSession(QObject):
         self.is_enabled = False
         self.is_lighting = False
         self.guide_channel = DEFAULT_GUIDE_CHANNEL
-        self.default_tolerance_ms = DEFAULT_TOLERANCE_MS  # el de los ajustes cuando el tramo no es un loop guardado
+        self.default_tolerance_ms = DEFAULT_TOLERANCE_MS  # the one of the settings when the span is not a saved loop
         self.find_loop_tolerance: Callable[[float | None, float | None], int | None] = lambda _start, _end: None
         self._scheduler: AccompanimentScheduler | None = None
         self._lights: KeyLightScheduler | None = None
@@ -111,15 +111,15 @@ class WaitSession(QObject):
             self._send_all(self._scheduler.silence() if self._scheduler else [])
             self._scheduler = None
             self._pressed.clear()
-            self.tracker.waiting = None
+            self.tracker.stop_waiting()
             self.midi.release_input(WAIT_INPUT_OWNER)
             self._release_microphone()
             self.feedback_changed.emit({}, {})
         self.state_changed.emit()
 
     def set_input_source(self, source: str) -> None:
-        """Con qué se toca: el teclado MIDI (siempre sirve), además el micrófono con una parte de una sola voz, o con un
-        piano acústico (experimental). Sin micrófono en la app, solo el teclado MIDI."""
+        """What is played with: the MIDI keyboard (always works), and also the microphone with a single-voice part, or with
+        an acoustic piano (experimental). Without a microphone in the app, only the MIDI keyboard."""
         if source not in INPUT_SOURCES or (self.microphone is None and source != INPUT_MIDI) \
                 or source == self.input_source:
             return
@@ -145,7 +145,7 @@ class WaitSession(QObject):
             self.microphone.set_candidates(())
 
     def set_lights_enabled(self, is_lighting: bool) -> None:
-        """Prende o apaga "Iluminar teclas". Apagada por omisión; sin salida MIDI elegida no manda nada."""
+        """Turns "Light keys" on or off. Off by default; without a chosen MIDI output it sends nothing."""
         if is_lighting == self.is_lighting:
             return
         self.is_lighting = is_lighting
@@ -160,7 +160,7 @@ class WaitSession(QObject):
         self.state_changed.emit()
 
     def set_guide_channel(self, channel: int) -> None:
-        """Canal de guía (1 a 16) de las luces del teclado; las prendidas se apagan en el canal anterior."""
+        """Guide channel (1 to 16) of the keyboard lights; the lit ones are turned off on the previous channel."""
         if channel == self.guide_channel:
             return
         self._silence_lights()
@@ -171,19 +171,19 @@ class WaitSession(QObject):
         return round(self.tracker.tolerance_seconds * MILLISECONDS)
 
     def apply_tolerance(self) -> None:
-        """Pone la tolerancia del loop guardado que coincide con el tramo A-B o, si no hay, la de por omisión."""
+        """Sets the tolerance of the saved loop that matches the A-B span or, without one, the default."""
         saved = self.find_loop_tolerance(self.controller.loop_start, self.controller.loop_end)
         self.tracker.set_tolerance((saved if saved is not None else self.default_tolerance_ms) / MILLISECONDS)
         self.tolerance_changed.emit()
 
     def edit_tolerance(self, milliseconds: int | None) -> None:
-        """La persona cambió la tolerancia (None: volvió al valor por omisión); se guarda en el loop o en los ajustes."""
+        """The person changed the tolerance (None: back to the default); it is saved in the loop or in the settings."""
         self.tracker.set_tolerance((DEFAULT_TOLERANCE_MS if milliseconds is None else milliseconds) / MILLISECONDS)
         self.tolerance_edited.emit(milliseconds)
         self.tolerance_changed.emit()
 
     def streak(self) -> tuple[int, int]:
-        """Racha actual y mejor racha de acordes bien tocados."""
+        """Current and best streak of chords played right."""
         return self.tracker.streak, self.tracker.best_streak
 
     def set_hand_choice(self, choice: HandChoice) -> None:
@@ -194,13 +194,13 @@ class WaitSession(QObject):
         self.state_changed.emit()
 
     def set_notes(self, index: HandNoteIndex | None) -> None:
-        """Las notas de la fuente que se practica (la primera que se ve); rehace los acordes."""
+        """The notes of the practiced source (the first one shown); rebuilds the chords."""
         self._index = index
         self.rebuild()
 
     def rebuild(self) -> None:
-        """Rehace los acordes, el acompañamiento y las luces con las notas y manos de hoy (también tras corregir
-        manos)."""
+        """Rebuilds the chords, the accompaniment and the lights with the current notes and hands (also after correcting
+        hands)."""
         self._rebuild_lights()
         if not self.is_enabled:
             return
@@ -275,10 +275,10 @@ class WaitSession(QObject):
         self.on_tick()
 
     def on_tick(self) -> None:
-        """Con el reloj de la vista: manda las notas de la mano que no se practica y las luces del teclado."""
+        """With the clock of the view: sends the notes of the hand that is not practiced and the keyboard lights."""
         if not self.midi.has_output():
             if self._lights is not None:
-                self._lights.silence()  # la salida se perdió o no se eligió: nada que apagar y nada prendido
+                self._lights.silence()  # the output was lost or not chosen: nothing to turn off and nothing lit
             return
         clock = self.controller.clock
         if self.is_enabled and self._scheduler is not None:
@@ -304,8 +304,8 @@ class WaitSession(QObject):
         self._apply_press(event.pitch, None, event.received_at)
 
     def _on_sung_pitch(self, sung: SungPitch) -> None:
-        """Una lectura del micrófono: si la nota cantada o tocada coincide con una que se espera (a menos de 50 cents,
-        sin importar la octava), vale como una tecla; si es otra y se sostiene, como una equivocada."""
+        """A reading of the microphone: if the sung or played note matches an awaited one (within 50 cents, in any
+        octave), it counts as a key; if it is another one and it is held, as a wrong one."""
         if not self.is_using_microphone():
             return
         expected = tuple(self.tracker.expected_pitches())
@@ -318,9 +318,9 @@ class WaitSession(QObject):
             self._apply_press(match.note, time.monotonic())
 
     def _apply_press(self, pitch: int, released_at: float | None, pressed_at: float | None = None) -> None:
-        """Una nota tocada (del teclado o del micrófono): la cuenta el seguimiento, la marca en el teclado y, si
-        completa el acorde, sigue la reproducción. `released_at` es cuándo se soltó (el micrófono no tiene soltar) y
-        `pressed_at`, cuándo llegó la nota (el teclado la fecha al recibirla; sin fecha vale el instante de ahora)."""
+        """A played note (from the keyboard or the microphone): the tracker counts it, the keyboard marks it and, if it
+        completes the chord, playback goes on. `released_at` is when it was released (the microphone has no release)
+        and `pressed_at`, when the note arrived (the keyboard stamps it on arrival; without a stamp, now counts)."""
         result = self.tracker.press(pitch, time.monotonic() if pressed_at is None else pressed_at)
         code = FEEDBACK_WRONG if result.kind == PressKind.WRONG else FEEDBACK_CORRECT
         self._pressed[pitch] = (code, released_at)

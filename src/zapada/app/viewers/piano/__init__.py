@@ -1,1 +1,1 @@
-"""Visor de piano: teclado, cascada, piano roll, teclado flotante y espectrograma."""
+"""Piano viewer: keyboard, falling notes, piano roll, floating keyboard and spectrogram."""

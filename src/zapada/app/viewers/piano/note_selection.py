@@ -1,5 +1,5 @@
-"""Selección de notas en los rollos de piano (piano roll y cascada): qué nota hay bajo el puntero, cuáles toca el
-rectángulo, cómo se resaltan las elegidas y cómo se separa un clic de un arrastre."""
+"""Note selection in the piano rolls (piano roll and falling roll): which note is under the pointer, which ones the
+box touches, how the chosen ones are highlighted and how a click is told from a drag."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,9 +12,15 @@ LIGHTEN_AMOUNT = 0.45
 BAND_FILL_ALPHA = 0.16
 BAND_BORDER_ALPHA = 0.85
 
+# What a pointer gesture turned out to be: nothing yet, a click (it can still become a drag), a selection box or a
+# scrub of the time.
+GESTURE_IDLE, GESTURE_CLICK, GESTURE_BOX, GESTURE_SCRUB = "idle", "click", "box", "scrub"
+# How a selection combines with the current one: only these notes, these added, or each one flipped.
+SELECT_REPLACE, SELECT_ADD, SELECT_TOGGLE = "replace", "add", "toggle"
+
 
 def rect_at_point(rects: np.ndarray, x: float, y: float, slack: float = 1.0) -> int | None:
-    """Índice del último rectángulo (el que se pinta encima) que contiene el punto, con `slack` px de margen."""
+    """Index of the last rectangle (the one painted on top) that holds the point, with `slack` px of margin."""
     if not len(rects):
         return None
     inside = ((rects[:, 0] - slack <= x) & (x <= rects[:, 0] + rects[:, 2] + slack)
@@ -24,7 +30,7 @@ def rect_at_point(rects: np.ndarray, x: float, y: float, slack: float = 1.0) -> 
 
 
 def rects_in_box(rects: np.ndarray, box: QRectF) -> np.ndarray:
-    """Índices de los rectángulos que tocan la caja."""
+    """Indexes of the rectangles that touch the box."""
     if not len(rects):
         return np.zeros(0, dtype=np.int64)
     touching = ((rects[:, 0] <= box.right()) & (rects[:, 0] + rects[:, 2] >= box.left())
@@ -33,7 +39,7 @@ def rects_in_box(rects: np.ndarray, box: QRectF) -> np.ndarray:
 
 
 def lighten(colors: np.ndarray) -> np.ndarray:
-    """Acerca colores premultiplicados al blanco (con su misma opacidad) para resaltar las notas elegidas."""
+    """Brings premultiplied colors closer to white (with the same opacity) to highlight the chosen notes."""
     colors = np.asarray(colors, dtype=np.float32)
     white = np.repeat(colors[:, 3:4], 4, axis=1)
     return colors * (1.0 - LIGHTEN_AMOUNT) + white * LIGHTEN_AMOUNT
@@ -44,40 +50,40 @@ def halo_rects(rects: np.ndarray) -> np.ndarray:
 
 
 class PointerGesture:
-    """Separa un clic de un arrastre y recuerda qué se apretó: una nota, una tecla modificadora, el punto."""
+    """Tells a click from a drag and remembers what was pressed: a note, a modifier key, the point."""
 
     def __init__(self) -> None:
         self.origin = QPointF()
         self.modifiers = Qt.KeyboardModifier.NoModifier
         self.hit: int | None = None
-        self.kind = "idle"  # idle, click (todavía puede ser un clic), box (rectángulo) o scrub (mover el tiempo)
+        self.kind = GESTURE_IDLE
 
     def begin(self, position: QPointF, modifiers: Qt.KeyboardModifier, hit: int | None) -> None:
         self.origin = QPointF(position)
         self.modifiers = modifiers
         self.hit = hit
-        self.kind = "click"
+        self.kind = GESTURE_CLICK
 
     def has_modifier(self) -> bool:
         return bool(self.modifiers & (Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier))
 
     def move(self, position: QPointF) -> str:
-        """Con Mayús o Ctrl el arrastre dibuja un rectángulo; sin ellas mueve el tiempo, como siempre."""
-        if self.kind == "click":
+        """With Shift or Ctrl a drag draws a box; without them it moves the time."""
+        if self.kind == GESTURE_CLICK:
             delta = position - self.origin
             if abs(delta.x()) >= DRAG_DISTANCE or abs(delta.y()) >= DRAG_DISTANCE:
-                self.kind = "box" if self.has_modifier() else "scrub"
+                self.kind = GESTURE_BOX if self.has_modifier() else GESTURE_SCRUB
         return self.kind
 
     def box(self, position: QPointF) -> QRectF:
         return QRectF(self.origin, position).normalized()
 
     def selection_mode(self) -> str:
-        """Mayús suma en el rectángulo; Ctrl lo reemplaza. En un clic, Mayús o Ctrl alternan la nota."""
-        if self.kind == "box":
-            return "add" if self.modifiers & Qt.KeyboardModifier.ShiftModifier else "replace"
-        return "toggle" if self.has_modifier() else "replace"
+        """Shift adds the box to the selection; Ctrl replaces it. In a click, Shift or Ctrl flip the note."""
+        if self.kind == GESTURE_BOX:
+            return SELECT_ADD if self.modifiers & Qt.KeyboardModifier.ShiftModifier else SELECT_REPLACE
+        return SELECT_TOGGLE if self.has_modifier() else SELECT_REPLACE
 
     def reset(self) -> None:
         self.hit = None
-        self.kind = "idle"
+        self.kind = GESTURE_IDLE

@@ -9,12 +9,12 @@ compensación de latencia no cambia. Si la app muere, el proceso lo nota por el 
 from __future__ import annotations
 
 import logging
-import os
 import time
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 
 from zapada.audio.audio_output import SoundDeviceOutput, limit_realtime_cpu
+from zapada.audio.host_loop import serve_connection
 from zapada.audio.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine
 from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import SfizzSynth, find_libsfizz, load_library
@@ -27,7 +27,6 @@ logger = logging.getLogger(__name__)
 # Cuadros de cada muestra que quedan en memoria (el resto se lee del disco mientras suena): 8192 a 48 kHz son 170 ms,
 # de sobra para que el hilo de lectura de sfizz llegue con el FLAC siguiente.
 PRELOAD_FRAMES = 8192
-PARENT_WATCH_SECONDS = 0.5
 
 
 def load_sfizz_synth() -> SfizzSynth:
@@ -131,20 +130,7 @@ def serve_piano(connection: Connection, parent_pid: int, synth_loader: Callable[
     connection.send(("ready", time.perf_counter() - began, (resident_after - resident_before) * float(1 << 20)))
     host = PianoHost(synth, output_factory)
     try:
-        while True:
-            if not connection.poll(PARENT_WATCH_SECONDS):
-                if os.getppid() != parent_pid:
-                    logger.warning("La app terminó sin cerrar el piano en vivo: se cierra solo")
-                    return
-                continue
-            command = connection.recv()
-            if command[0] == "shutdown":
-                return
-            reply = host.handle(command)
-            if reply is not None:
-                connection.send(reply)
-    except EOFError:
-        logger.warning("Se cerró la conexión con la app: el piano en vivo termina")
+        serve_connection(connection, parent_pid, host.handle, process_name="live piano")
     finally:
         host.close()
 

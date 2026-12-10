@@ -1,4 +1,4 @@
-"""Teselas del espectrograma CQT (analysis/cqt.json): carga perezosa en segundo plano y color."""
+"""Tiles of the CQT spectrogram (analysis/cqt.json): lazy loading in the background and color."""
 from __future__ import annotations
 
 import json
@@ -26,7 +26,7 @@ COLOR_STOPS = (
 
 
 def build_color_table() -> np.ndarray:
-    """Tabla de 256 colores RGBA: negro (silencio) a amarillo claro (energía máxima)."""
+    """Table of 256 RGBA colors: black (silence) to light yellow (maximum energy)."""
     positions = np.linspace(0.0, 1.0, 256)
     stops = np.array([stop for stop, _ in COLOR_STOPS])
     table = np.zeros((256, 4), dtype=np.uint8)
@@ -49,8 +49,8 @@ class TilePlacement:
 
 @dataclass(frozen=True)
 class FallingTile:
-    """Una tesela en la vista de notas que caen: un rectángulo por bin de frecuencia (columna de pantalla) que
-    muestra la fila del bin a lo largo de la tesela transpuesta (el tiempo corre en vertical)."""
+    """A tile in the falling notes view: one rectangle per frequency bin (screen column) showing the row of the bin
+    along the transposed tile (time runs vertically)."""
 
     index: int
     rects: np.ndarray
@@ -84,7 +84,7 @@ def read_spectrogram_info(path: Path) -> SpectrogramInfo:
 
 
 def colorize_gray_image(gray: QImage) -> QImage:
-    """Aplica el mapa de color a una imagen en escala de grises."""
+    """Applies the color map to a grayscale image."""
     converted = gray.convertToFormat(QImage.Format.Format_Grayscale8)
     height, width = converted.height(), converted.width()
     raw = np.frombuffer(converted.constBits(), dtype=np.uint8, count=converted.bytesPerLine() * height)
@@ -94,7 +94,7 @@ def colorize_gray_image(gray: QImage) -> QImage:
 
 
 def read_tile_image(path: Path) -> QImage:
-    """Lee y colorea una tesela; corre en un hilo de trabajo (QImage se puede usar fuera del hilo de la interfaz)."""
+    """Reads and colors a tile; runs in a worker thread (QImage can be used outside the interface thread)."""
     gray = QImage(str(path))
     if gray.isNull():
         raise ValueError(f"No se pudo cargar la tesela {path}")
@@ -102,10 +102,10 @@ def read_tile_image(path: Path) -> QImage:
 
 
 class SpectrogramTiles(QObject):
-    """Teselas CQT alineadas en tiempo; el alto de cada una cubre las 88 teclas (21 a 108).
+    """CQT tiles aligned in time; the height of each one covers the 88 keys (21 to 108).
 
-    Una tesela que no está en memoria se pide a un hilo de trabajo y `tile_loaded` avisa cuando llega; mientras
-    tanto no se dibuja. También se pide por adelantado la siguiente a las visibles, para que el avance no la espere."""
+    A tile not in memory is asked from a worker thread and `tile_loaded` says when it arrives; meanwhile it is not
+    drawn. The tile after the visible ones is also asked ahead, so the advance does not wait for it."""
 
     tile_loaded = Signal(int)
 
@@ -120,7 +120,7 @@ class SpectrogramTiles(QObject):
 
     @classmethod
     def load(cls, directory: Path) -> SpectrogramTiles | None:
-        """None si todavía no hay análisis; un cqt.json roto se informa por log y se trata como ausente."""
+        """None if there is no analysis yet; a broken cqt.json is logged and treated as missing."""
         index = directory / "cqt.json"
         if not index.is_file():
             return None
@@ -131,7 +131,7 @@ class SpectrogramTiles(QObject):
             return None
 
     def tile_image(self, index: int) -> QImage | None:
-        """La tesela si ya está en memoria; si no, la pide en segundo plano y devuelve None."""
+        """The tile if already in memory; if not, it asks for it in the background and returns None."""
         if index in self._cache:
             self._cache.move_to_end(index)
             return self._cache[index]
@@ -143,7 +143,7 @@ class SpectrogramTiles(QObject):
             self.tasks.submit(index, read_tile_image, self.directory / self.info.tiles[index])
 
     def cancel(self) -> None:
-        """Descarta las lecturas pendientes (por ejemplo al reemplazar el análisis)."""
+        """Drops the pending reads (for example when the analysis is replaced)."""
         self.tasks.cancel_all()
 
     def _store(self, index: int, image: QImage | None) -> None:
@@ -156,7 +156,7 @@ class SpectrogramTiles(QObject):
         self.tile_loaded.emit(index)
 
     def _on_tile_failed(self, index: int, message: str) -> None:
-        """La falla ya quedó en el log del hilo de trabajo; se recuerda para no reintentarla en cada cuadro."""
+        """The failure is already in the worker thread log; it is remembered so it is not retried on every frame."""
         logger.error("Tesela %s del espectrograma sin dibujar: %s", index, message)
         self._store(index, None)
 
@@ -167,9 +167,9 @@ class SpectrogramTiles(QObject):
 
     def placements(self, plot: QRectF, window_start: float, window_end: float,
                    semitone_offset: int = 0) -> list[TilePlacement]:
-        """Dónde va cada tesela visible ya cargada: x en segundos de video, y cubre todo el alto del área (88
-        teclas) corrido `semitone_offset` semitonos hacia arriba (transposición; quien dibuja recorta al área);
-        coordenadas de textura de 0 a 1 de la parte que se ve."""
+        """Where each visible loaded tile goes: x in video seconds, y covers the whole height of the area (88 keys)
+        shifted `semitone_offset` semitones up (transposition; the drawer clips to the area); texture coordinates
+        from 0 to 1 of the visible part."""
         semitone_height = plot.height() / (self.info.max_pitch - self.info.min_pitch + 1)
         seconds_to_x = plot.width() / (window_end - window_start)
         placed: list[TilePlacement] = []
@@ -194,27 +194,27 @@ class SpectrogramTiles(QObject):
 
 
 def key_centers(left_edges: np.ndarray, right_edges: np.ndarray) -> np.ndarray:
-    """Centro x de cada tecla (de la más grave a la más aguda), más uno virtual a cada lado con la separación de
-    la tecla vecina, para que los bins de media tecla en los extremos también tengan dónde ir."""
+    """Center x of each key (from the lowest to the highest), plus a virtual one on each side spaced like the
+    neighbor key, so the half key bins at the ends also have somewhere to go."""
     centers = (np.asarray(left_edges, dtype=np.float64) + np.asarray(right_edges, dtype=np.float64)) / 2
     return np.concatenate([[2 * centers[0] - centers[1]], centers, [2 * centers[-1] - centers[-2]]])
 
 
 def bin_pitches(info: SpectrogramInfo) -> np.ndarray:
-    """Altura (MIDI, fraccionaria) del centro de cada bin, del más grave al más agudo: la misma cuenta que el
-    estiramiento lineal del piano roll, donde la fila de una nota queda centrada en su altura."""
+    """Pitch (MIDI, fractional) of the center of each bin, from the lowest to the highest: the same computation as
+    the linear stretch of the piano roll, where the row of a note is centered on its pitch."""
     count = (info.max_pitch - info.min_pitch + 1) * info.bins_per_semitone
     return info.min_pitch + (np.arange(count) + 0.5) / info.bins_per_semitone - 0.5
 
 
 def bin_columns(info: SpectrogramInfo, centers: np.ndarray, width: float,
                 semitone_offset: int = 0) -> tuple[np.ndarray, np.ndarray]:
-    """Izquierda y derecha en x de cada bin, recortadas a [0, width]: el borde de un bin está a media distancia de
-    sus vecinos en altura y se pasa a x interpolando entre los centros de las teclas, así que respeta el ancho
-    distinto de teclas blancas y negras y la geometría (completa, alineada con el video o manual) de las notas.
-    `centers` viene de `key_centers`, con una entrada virtual antes de min_pitch y otra después de max_pitch.
-    `semitone_offset` transpone: cada bin se ubica donde está la tecla `semitone_offset` semitonos más arriba, y los
-    que salen del teclado quedan sin ancho (np.interp los clava en el extremo)."""
+    """Left and right x of each bin, clipped to [0, width]: the edge of a bin sits halfway to its pitch neighbors and
+    turns into x by interpolating between key centers, so it respects the different width of white and black keys and
+    the geometry (full, aligned with the video or manual) of the notes. `centers` comes from `key_centers`, with a
+    virtual entry before min_pitch and another after max_pitch. `semitone_offset` transposes: each bin is placed
+    where the key `semitone_offset` semitones higher is, and those leaving the keyboard get no width (np.interp pins
+    them to the end)."""
     pitches = np.arange(info.min_pitch - 1, info.max_pitch + 2, dtype=np.float64)
     half_bin = 0.5 / info.bins_per_semitone
     around = bin_pitches(info) + semitone_offset
@@ -224,14 +224,14 @@ def bin_columns(info: SpectrogramInfo, centers: np.ndarray, width: float,
 
 
 def time_to_y(seconds: float, now: float, height: float, lookahead: float) -> float:
-    """Lo futuro arriba, el presente en el borde de abajo (donde se apoya el teclado)."""
+    """The future on top, the present at the bottom edge (where the keyboard rests)."""
     return height - (seconds - now) * height / lookahead
 
 
 def falling_tiles(info: SpectrogramInfo, tile_widths: dict[int, int], left: np.ndarray, right: np.ndarray,
                   now: float, height: float, lookahead: float) -> list[FallingTile]:
-    """Rectángulos y coordenadas de textura (para dibujarlos transpuestos) de las teselas cargadas que caen en
-    la ventana [now, now + lookahead]. `tile_widths` da el ancho en píxeles de cada tesela ya en memoria."""
+    """Rectangles and texture coordinates (to draw them transposed) of the loaded tiles that fall in the window [now,
+    now + lookahead]. `tile_widths` gives the pixel width of each tile in memory."""
     keep = right > left
     bin_count = len(left)
     rows_from_bottom = np.arange(bin_count)

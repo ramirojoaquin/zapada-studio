@@ -63,7 +63,7 @@ def right_click(widget) -> None:
     QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
-def test_el_saxo_se_lee_en_llaves_y_en_los_otros_visores_de_digitacion(qtbot, window, tmp_path):
+def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
@@ -124,7 +124,7 @@ def test_el_saxo_se_lee_en_llaves_y_en_los_otros_visores_de_digitacion(qtbot, wi
     assert read_view_file(view_file).viewer_options == {}
 
 
-def test_la_armonica_avisa_la_tonalidad_sugerida(qtbot, window, tmp_path):
+def test_the_harmonica_shows_the_suggested_key(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage

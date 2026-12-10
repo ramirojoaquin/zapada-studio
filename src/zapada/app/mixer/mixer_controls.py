@@ -1,8 +1,9 @@
-"""Controles dibujados a mano del mezclador: vúmetro estéreo con retención de pico y aviso de saturación, fader vertical
-con escala en dB y panorama horizontal. Los usan las tiras de canal, la tira maestra y las cabeceras de los carriles.
+"""Hand-drawn mixer controls: stereo meter with peak hold and clipping warning, vertical fader with a dB scale and
+horizontal pan. The channel strips, the master strip and the lane headers use them.
 
-Los vúmetros se pintan sin crear objetos por cuadro (colores y rectángulos enteros) y solo se repintan cuando el
-nivel mostrado cambia de píxel."""
+The meters are painted without creating objects per frame (whole colors and rectangles) and only repaint when the
+shown level changes by a pixel.
+"""
 from __future__ import annotations
 
 import math
@@ -17,11 +18,11 @@ from zapada.app.ui.live_text import bind_call, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 
 FLOOR_DB = -60.0
-# El vúmetro cae a esta velocidad (fracción de la escala por segundo) y retiene el pico un rato antes de caer.
+# The meter falls at this speed (fraction of the scale per second) and holds the peak a while before falling.
 FALL_PER_SECOND = 0.7
 HOLD_SECONDS = 1.2
 CLIP_LEVEL = 0.999
-# Los tramos de color del vúmetro: verde hasta -12 dB, acento hasta -3 dB y rojo arriba.
+# The color ranges of the meter: green up to -12 dB, accent up to -3 dB and red above.
 ZONE_EDGES = (0.0, 1.0 - 12.0 / -FLOOR_DB, 1.0 - 3.0 / -FLOOR_DB, 1.0)
 ZONE_COLORS = (theme.SUCCESS, theme.ACCENT, theme.DANGER)
 FADER_TICKS_DB = (0, -6, -12, -24, -48)
@@ -29,29 +30,29 @@ PAN_RANGE = 100
 
 
 def meter_fraction(amplitude: float) -> float:
-    """Posición en la escala del vúmetro (0 a 1) de una amplitud lineal: -60 dB abajo y 0 dB arriba."""
+    """Position on the meter scale (0 to 1) of a linear amplitude: -60 dB at the bottom and 0 dB at the top."""
     if amplitude <= 0.001:
         return 0.0
     return max(0.0, min(1.0, 1.0 + 20.0 * math.log10(amplitude) / -FLOOR_DB))
 
 
 def percent_to_db(percent: float, exponent: int = 1) -> float:
-    """dB de un valor 0 a 100: el de una pista es lineal en amplitud (exponent 1) y el maestro es cúbico (3)."""
+    """dB of a value from 0 to 100: a track's is linear in amplitude (exponent 1) and the master's is cubic (3)."""
     if percent <= 0:
         return -math.inf
     return 20.0 * exponent * math.log10(percent / 100.0)
 
 
 def percent_to_position(percent: float, exponent: int = 1) -> float:
-    """Posición del fader (0 abajo, 1 arriba) de un valor: la escala va de -60 dB a 0 dB."""
+    """Fader position (0 bottom, 1 top) of a value: the scale goes from -60 dB to 0 dB."""
     if percent <= 0:
         return 0.0
     return max(0.0, min(1.0, 1.0 + percent_to_db(percent, exponent) / -FLOOR_DB))
 
 
 def position_to_percent(position: float, exponent: int = 1, digits: int = 0) -> float:
-    """Valor de una posición del fader. Con `digits` 0 es el porcentaje entero (el maestro); con decimales, la
-    resolución fina de las pistas: -inf solo en el tope inferior y sin saltos de 0 a 1 % bajo -40 dB."""
+    """Value of a fader position. With `digits` 0 it is the whole percentage (the master); with decimals, the fine
+    resolution of the tracks: -inf only at the bottom stop and no jumps from 0 to 1 % below -40 dB."""
     if position <= 0.0:
         return 0
     decibels = FLOOR_DB * (1.0 - min(position, 1.0))
@@ -65,7 +66,7 @@ def format_db(percent: float, exponent: int = 1) -> str:
 
 
 def pan_text(percent: int) -> str:
-    """"L 30", "C" o "R 30": del centro hacia un lado."""
+    """"L 30", "C" or "R 30": from the center to one side."""
     if percent == 0:
         return translate("Mixer", "C", "pan center")
     if percent < 0:
@@ -74,7 +75,7 @@ def pan_text(percent: int) -> str:
 
 
 class ChannelMeter(QWidget):
-    """Vúmetro vertical estéreo (2 barras) con retención de pico y aviso de saturación; un clic apaga el aviso."""
+    """Vertical stereo meter (2 bars) with peak hold and clipping warning; a click turns the warning off."""
 
     def __init__(self, bar_width: int = 5, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -125,13 +126,13 @@ class ChannelMeter(QWidget):
             self.update()
 
     def clear(self) -> None:
-        """Apaga el aviso de saturación y la retención del pico."""
+        """Turns off the clipping warning and the peak hold."""
         self.is_clipping = False
         self._held = [self._shown[0], self._shown[1]]
         self.update()
 
     def reset(self) -> None:
-        """Sin nivel: parado el reproductor las barras vuelven a cero."""
+        """No level: with the player stopped the bars go back to zero."""
         self._shown = [0.0, 0.0]
         self._held = [0.0, 0.0]
         self.update()
@@ -163,8 +164,8 @@ class ChannelMeter(QWidget):
 
 
 class ChannelFader(QWidget):
-    """Fader vertical con escala en dB. Su valor es el porcentaje de la mezcla (0 a 100): 100 % son 0 dB. Doble clic y
-    clic derecho lo devuelven a su valor por omisión."""
+    """Vertical fader with a dB scale. Its value is the mix percentage (0 to 100): 100 % is 0 dB. Double click and right
+    click bring it back to its default value."""
 
     value_changed = Signal(float)
 
@@ -256,7 +257,7 @@ class ChannelFader(QWidget):
         super().mouseDoubleClickEvent(event)
 
     def tick_left(self) -> int:
-        """Las marcas y los números quedan a la izquierda de la manija: a 0 dB la manija no tapa su marca."""
+        """The ticks and numbers sit left of the handle: at 0 dB the handle does not cover its tick."""
         return self.GROOVE_X - self.HANDLE_WIDTH // 2 - self.TICK_GAP - self.TICK_LENGTH
 
     def label_right(self) -> int:
@@ -282,7 +283,7 @@ class ChannelFader(QWidget):
 
 
 class PanControl(QWidget):
-    """Panorama horizontal de -100 (izquierda) a 100 (derecha); doble clic y clic derecho lo centran."""
+    """Horizontal pan from -100 (left) to 100 (right); double click and right click center it."""
 
     value_changed = Signal(int)
 
@@ -369,11 +370,12 @@ class PanControl(QWidget):
 
 
 class EqKnob(QWidget):
-    """Una perilla del ecualizador de una pista, horizontal y compacta: la barra muestra el nombre y el valor, y se
-    arrastra, se mueve con la rueda y vuelve al valor plano con doble clic o clic derecho.
+    """A knob of a track's equalizer, horizontal and compact: the bar shows the name and the value, and it is dragged,
+    moved with the wheel and brought back to the flat value with a double click or a right click.
 
-    Los valores se mueven en pasos de `step`; con `is_logarithmic` el recorrido es logarítmico (frecuencias) y, con
-    `has_off`, el extremo izquierdo apaga el control (valor 0)."""
+    Values move in steps of `step`; with `is_logarithmic` the travel is logarithmic (frequencies) and, with
+    `has_off`, the left end turns the control off (value 0).
+    """
 
     value_changed = Signal(float)
 
@@ -401,7 +403,7 @@ class EqKnob(QWidget):
         enable_reset_on_right_click(self, self.reset, lambda: self._format(self._default))
 
     def set_label(self, label) -> None:
-        """El nombre que se muestra, como función para que siga al idioma."""
+        """The name shown, as a function so it follows the language."""
         self._label = label
         self._refresh_tooltip()
         self.update()
@@ -410,7 +412,7 @@ class EqKnob(QWidget):
         return self._value
 
     def set_value(self, value: float) -> None:
-        """Pone el valor sin avisar: lo usa quien muestra el estado de la mezcla."""
+        """Sets the value without notifying: whoever shows the mix state uses it."""
         value = self._clamp(value)
         if value != self._value:
             self._value = value
@@ -512,14 +514,14 @@ class EqKnob(QWidget):
 
 
 def gain_text(decibels: float) -> str:
-    """"+3.0 dB" o "0 dB" para una banda del ecualizador."""
+    """"+3.0 dB" or "0 dB" for an equalizer band."""
     if not decibels:
         return translate("Mixer", "0 dB")
     return translate("Mixer", "{db:+.1f} dB").format(db=decibels)
 
 
 def frequency_text(hertz: float) -> str:
-    """"800 Hz", "1.5 kHz" o "off" para una frecuencia del ecualizador (0 es apagado)."""
+    """"800 Hz", "1.5 kHz" or "off" for an equalizer frequency (0 is off)."""
     if hertz <= 0:
         return translate("Mixer", "off")
     if hertz >= 1000:

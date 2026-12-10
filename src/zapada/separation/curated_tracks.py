@@ -14,6 +14,7 @@ from pathlib import Path
 
 from zapada.audio.mix_state import CuratedMix
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.separation.curation import (
     AMBIGUOUS,
     CURATION_VERSION,
@@ -336,6 +337,4 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
     payload["user_decisions"] = [
         previous for previous in decisions
         if not (previous.get("key") == key and DECISION_PAIRS.get(previous.get("action")) == pair)] + [decision]
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomically(path, payload)

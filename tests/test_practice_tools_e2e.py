@@ -1,6 +1,6 @@
-"""Las herramientas de tocar del transporte (metrónomo, cuenta previa, grabar y afinador) con clics reales sobre la
-ventana entera a 1500x900 y la barra lateral abierta: cada una a 1 clic, con su estado, su motivo cuando está bloqueada
-y siempre a la vista. El reproductor es el real (mpv con ao=null) y el micrófono, el falso de tests/fake_audio_input.py."""
+"""The practice tools of the transport (metronome, count-in, record and tuner) with real clicks on the whole window at
+1500x900 with the sidebar open: each one 1 click away, with its state, its reason when blocked and always in sight.
+The player is the real one (mpv with ao=null) and the microphone, the fake one of tests/fake_audio_input.py."""
 from __future__ import annotations
 
 from PySide6.QtCore import QRect, Qt, QTimer
@@ -31,7 +31,7 @@ def open_tools(qtbot, window, root):
 
 
 def answer_box(button_text: str | None) -> None:
-    """Contesta la pregunta modal que se abra: el botón con ese texto, o Cancelar si es None."""
+    """Answers the modal question that opens: the button with that text, or Cancel if None."""
     def respond() -> None:
         box = QApplication.activeModalWidget()
         assert isinstance(box, QMessageBox), box

@@ -1,5 +1,5 @@
-"""Textos de los pasos: los ids estables del protocolo de progreso y del pipeline se traducen acá con tr(), y el
-avance (bytes, segundos, cuadros, segmentos) se formatea en el idioma de la interfaz. El CLI nunca manda prosa."""
+"""Step texts: the stable ids of the progress protocol and of the pipeline are translated here with tr(), and the
+progress (bytes, seconds, frames, segments) is formatted in the interface language. The CLI never sends prose."""
 from __future__ import annotations
 
 import math
@@ -7,8 +7,10 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app.ui.data_names import head_name, instrument_name
+from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
+from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
@@ -34,7 +36,7 @@ STAGE_LABELS = {
     "export-work": QT_TRANSLATE_NOOP("Pipeline", "Export the work"),
 }
 
-# Nombre corto de lo que hace un trabajo en curso, en gerundio, para el indicador de la barra superior.
+# Short name of what a running job does, as a gerund, for the indicator of the top bar.
 ACTIVE_STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
     "detect-mode": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the kind of work"),
@@ -125,34 +127,24 @@ STEP_LABELS = {
     "labels": QT_TRANSLATE_NOOP("Steps", "Name the sections by their repetitions"),
 }
 
-# Filas que ve el usuario: los grupos de pasos que declara cada CLI en su plan (docs/formats.md, campo `group`).
+# Rows the user sees: the step groups each CLI declares in its plan (docs/formats.md, `group` field). Most groups are
+# a whole stage and take its label; these 4 are groups of their own.
 GROUP_LABELS = {
     "download": QT_TRANSLATE_NOOP("Groups", "Download"),
     "read-file": QT_TRANSLATE_NOOP("Groups", "Read the file"),
     "read-score": QT_TRANSLATE_NOOP("Groups", "Read the score"),
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
-    "transcribe-audio": QT_TRANSLATE_NOOP("Groups", "Transcribe audio"),
-    "analyze": QT_TRANSLATE_NOOP("Groups", "Analyze spectrogram"),
-    "chords": QT_TRANSLATE_NOOP("Groups", "Read the chords from the audio"),
-    "structure": QT_TRANSLATE_NOOP("Groups", "Find the song sections"),
-    "detect-mode": QT_TRANSLATE_NOOP("Groups", "Detect the kind of work"),
-    "separate-stems": QT_TRANSLATE_NOOP("Groups", "Separate instruments"),
-    "transcribe-piano-stem": QT_TRANSLATE_NOOP("Groups", "Transcribe the separated piano"),
-    "separate-vocals": QT_TRANSLATE_NOOP("Groups", "Separate the lead and backing vocals"),
-    "lyrics": QT_TRANSLATE_NOOP("Groups", "Transcribe the lyrics"),
-    "separate-drums": QT_TRANSLATE_NOOP("Groups", "Separate the drum kit"),
-    "separate-others": QT_TRANSLATE_NOOP("Groups", "Separate the other instruments"),
-    "transcribe-track": QT_TRANSLATE_NOOP("Groups", "Transcribe a part"),
-    "transcribe-tracks": QT_TRANSLATE_NOOP("Groups", "Transcribe the notes"),
 }
-# Grupos de transcribe-tracks: uno por parte (`track:bass`), con sus pasos prefijados por la parte (`bass:transcribe`).
-PART_GROUP_PREFIX = "track:"
-PART_STEP_SEPARATOR = ":"
-# Motores de notas que nombra el evento subject (docs/formats.md): nombres propios, salvo los golpes de batería.
+STAGE_GROUPS = frozenset({
+    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "transcribe-piano-stem",
+    "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
+})
+# Note engines named by the subject event (docs/formats.md): proper names, except the drum hits.
 ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3"}
 DRUM_HITS_ENGINE = "drum-hits"
 
-# Títulos de los grupos de pasos (dicen lo que hizo el usuario): se guardan en inglés y se traducen al mostrarlos, así siguen el idioma vigente.
+# Titles of the step groups (they say what the user did): they are stored in English and translated when shown, so they
+# follow the current language.
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
 IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
 SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
@@ -166,8 +158,8 @@ def stage_label(stage: str) -> str:
 
 
 def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
-    """El nombre corto de un trabajo en curso ("Transcribing Winds"); un paso sin gerundio propio usa `fallback`, la
-    etiqueta con la que se encoló."""
+    """The short name of a running job ("Transcribing Winds"); a step without its own gerund uses `fallback`, the label
+    it was queued with."""
     if stage == "transcribe-track":
         track = track_argument(arguments)
         if track:
@@ -178,16 +170,18 @@ def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
 
 
 def group_label(group: str, subject: dict | None = None) -> str:
-    """Fila de un grupo de pasos; un paso sin grupo (es su propio grupo) lleva su etiqueta de paso, y el grupo de una
-    parte de transcribe-tracks, el nombre de la parte (con `subject`, el evento que dice qué instrumento lee)."""
-    if group.startswith(PART_GROUP_PREFIX):
-        return part_label(group.removeprefix(PART_GROUP_PREFIX), subject or {})
-    return QCoreApplication.translate("Groups", GROUP_LABELS[group]) if group in GROUP_LABELS else step_label(group)
+    """Row of a group of steps; a step without a group (it is its own group) carries its step label, and the group of a
+    part of transcribe-tracks, the name of the part (with `subject`, the event that says which instrument it reads)."""
+    if group.startswith(GROUP_PREFIX):
+        return part_label(group.removeprefix(GROUP_PREFIX), subject or {})
+    if group in GROUP_LABELS:
+        return QCoreApplication.translate("Groups", GROUP_LABELS[group])
+    return stage_label(group) if group in STAGE_GROUPS else step_label(group)
 
 
 def part_label(key: str, subject: dict) -> str:
-    """Una pista de stems.json por su nombre ("Bajo"); una unidad curada ("other/saxophone"), por el instrumento que
-    lee según su subject, o por su cabeza si todavía no llegó."""
+    """A track of stems.json by its name ("Bass"); a curated unit ("other/saxophone"), by the instrument it reads
+    according to its subject, or by its head if that has not arrived yet."""
     if not is_curated_unit(key):
         return track_label(key)
     items = subject.get("items") or []
@@ -197,8 +191,8 @@ def part_label(key: str, subject: dict) -> str:
 
 
 def format_subject(subject: dict) -> str:
-    """El evento subject de un paso en palabras: las pistas que saca ("Voz principal, Coros"), las cabezas de la
-    pasada ("Órgano, Violín (pasada 2 de 7)") o el instrumento y el motor que lo lee ("Bajo de 4 cuerdas · SwiftF0")."""
+    """The subject event of a step in words: the tracks it extracts ("Lead vocals, Backing vocals"), the heads of the
+    pass ("Organ, Violin (pass 2 of 7)") or the instrument and the engine that reads it ("4-string bass · SwiftF0")."""
     kind, items = subject.get("kind"), subject.get("items") or []
     if kind == "tracks":
         return ", ".join(track_label(item) for item in items)
@@ -221,12 +215,12 @@ def engine_name(engine: str) -> str:
 
 
 def stage_row_label(stage: str) -> str:
-    """Fila de un paso del pipeline que todavía no mandó su plan: el grupo que lleva su nombre, o el del paso."""
+    """Row of a pipeline step that has not sent its plan yet: the group that carries its name, or the step's."""
     return group_label(stage) if stage in GROUP_LABELS else stage_label(stage)
 
 
 def task_heading(stage: str, is_redo: bool) -> str:
-    """Título del diálogo de progreso de un paso suelto: lo que el usuario acaba de pedir."""
+    """Title of the progress dialog of a single step: what the user just asked for."""
     if is_redo:
         return translate("TaskProgress", "Redoing: {step}").format(step=stage_label(stage))
     if stage == "score":
@@ -237,15 +231,15 @@ def task_heading(stage: str, is_redo: bool) -> str:
 
 
 def step_label(step: str) -> str:
-    """Etiqueta traducida de un paso del protocolo; el de una parte (`bass:transcribe`) lleva la de su paso, y un id
-    que la app no conoce se muestra tal cual."""
-    if step not in STEP_LABELS and PART_STEP_SEPARATOR in step:
-        step = step.rsplit(PART_STEP_SEPARATOR, 1)[1]
+    """Translated label of a protocol step; a part's (`bass:transcribe`) carries its step's, and an id the app does not
+    know is shown as is."""
+    if step not in STEP_LABELS and STEP_SEPARATOR in step:
+        step = step.rsplit(STEP_SEPARATOR, 1)[1]
     return QCoreApplication.translate("Steps", STEP_LABELS[step]) if step in STEP_LABELS else step
 
 
 def format_clock(seconds: float) -> str:
-    """1:05, 12:40 o 1:02:03 (cifras, sin unidades: va con fuente tabular)."""
+    """1:05, 12:40 or 1:02:03 (digits, without units: it goes with a tabular font)."""
     whole = max(0, round(seconds))
     hours, rest = divmod(whole, 3600)
     minutes, secs = divmod(rest, 60)
@@ -259,11 +253,6 @@ def format_bytes(count: float, scale: tuple[int, str] | None = None) -> str:
 
 def byte_scale(count: float) -> tuple[int, str]:
     return next(((divisor, name) for divisor, name in BYTE_UNITS if count >= divisor), (1, "B"))
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def format_progress_detail(done: float | None, total: float | None, unit: str, rate: float | None,
@@ -302,7 +291,7 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
 
 
 def format_device(device: str) -> str:
-    """Con qué procesador corre un paso, para el detalle junto al avance; vacío si el paso no lo informó."""
+    """Which processor a step runs on, for the detail next to the progress; empty if the step did not report it."""
     if device == "gpu":
         return translate("Jobs", "on GPU")
     if device == "cpu":

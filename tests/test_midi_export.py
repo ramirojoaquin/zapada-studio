@@ -36,3 +36,39 @@ def test_a_work_without_notes_is_a_coded_error(tmp_path):
     with pytest.raises(ExportError) as error:
         export_work_midi(tmp_path, tmp_path / "obra.mid")
     assert error.value.info.code == "export-no-notes"
+
+
+def test_a_failed_write_leaves_nothing_in_the_chosen_folder(tmp_path, monkeypatch):
+    paths = make_sample_work(tmp_path / "work")
+    destination = tmp_path / "out" / "obra.mid"
+
+    def fail_after_writing(self, filename):
+        with open(filename, "wb") as file:
+            file.write(b"MThd")
+        raise OSError("disk full")
+
+    monkeypatch.setattr(mido.MidiFile, "save", fail_after_writing)
+    with pytest.raises(ExportError):
+        export_work_midi(paths.root, destination)
+    assert list(destination.parent.iterdir()) == []
+
+
+def test_cancelling_an_export_removes_its_temporary(tmp_path, monkeypatch):
+    import signal
+
+    from zapada.works import export_job
+    paths = make_sample_work(tmp_path / "work")
+    destination = tmp_path / "out" / "obra.mid"
+
+    def cancel_while_writing(self, filename):
+        with open(filename, "wb") as file:
+            file.write(b"MThd")
+        signal.raise_signal(signal.SIGTERM)
+
+    monkeypatch.setattr(mido.MidiFile, "save", cancel_while_writing)
+    previous = signal.getsignal(signal.SIGTERM)
+    try:
+        code = export_job.main([str(paths.root), "--format", "midi", "--output", str(destination)])
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+    assert code == 1 and list(destination.parent.iterdir()) == []

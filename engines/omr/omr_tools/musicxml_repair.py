@@ -1,59 +1,60 @@
-"""Reparación del MusicXML de Audiveris para que MuseScore lo abra y los compases tengan su compás real.
+"""Repair of the Audiveris MusicXML so MuseScore opens it and the measures have their real time signature.
 
-Audiveris solo lee el compás en el encabezado de cada sistema: un cambio a mitad de sistema (el 4/4 a 6/4 de la
-Balada 1) se pierde, el ritmo de esos compases falla y las voces quedan más largas que el compás. MuseScore rechaza
-la partitura entera con "Incomplete measure". Acá se infiere el compás desde el contenido y se recortan las voces.
+Audiveris only reads the time signature in the header of each system: a change in the middle of a system (such as 4/4 to
+6/4) is lost, the rhythm of those measures fails and the voices end up longer than the measure. MuseScore
+rejects the whole score with "Incomplete measure". Here the meter is inferred from the content and the voices are trimmed.
 
-Además se normaliza lo que el importador de MuseScore arrastra de un compás a otro o calcula distinto que el MusicXML:
-voces fijas por pentagrama (Audiveris numera hasta 12 voces por sistema y las mezcla entre pentagramas), tresillos
-incompletos (MuseScore suma lo que les falta y corre la voz), compases que no llegan al compás (MuseScore les da un
-largo redondeado a 1/128 que el contenido supera) y respiraciones al final de un tresillo.
+It also normalizes what the MuseScore importer carries from one measure to the next or computes differently from the
+MusicXML: fixed voices per staff (Audiveris numbers up to 12 voices per system and mixes them between staves),
+incomplete tuplets (MuseScore adds what they lack and shifts the voice), measures that do not fill the meter
+(MuseScore gives them a length rounded to 1/128 that the content exceeds) and breath marks at the end of a tuplet.
 """
 from __future__ import annotations
 
 import copy
+import os
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from fractions import Fraction
 from math import gcd
 from pathlib import Path
 
-# Largos de compás (en redondas) que se consideran al inferir: 2/4, 3/4 (o 6/8), 4/4, 6/4 (o 12/8), 2/2, 3/8, 9/8 y los
-# impares 5/8 y 7/8. Sin un largo impar, una obra en 7/8 se forzaba a 3/4 y se cortaba lo que sobraba. 5/4 y 7/4 no
-# entran: absorberían como compás más largo los errores de ritmo de un 4/4 o un 6/4.
+# Measure lengths (in whole notes) considered when inferring: 2/4, 3/4 (or 6/8), 4/4, 6/4 (or 12/8), 2/2, 3/8, 9/8 and
+# the odd 5/8 and 7/8. Without an odd length, a piece in 7/8 was forced to 3/4 and what was left over got cut. 5/4 and 7/4
+# are not included: they would absorb, as a longer measure, the rhythm errors of a 4/4 or a 6/4.
 CANDIDATE_LENGTHS = [Fraction(n, d) for n, d in ((3, 8), (1, 2), (5, 8), (3, 4), (7, 8), (1, 1), (9, 8), (3, 2), (2, 1))]
-# Costos del ajuste (Viterbi) entre largos de compás. Una voz más larga que el candidato cuesta mucho (se perderían notas);
-# una más corta casi nada, porque Audiveris omite símbolos y deja compases cortos dentro de un compás largo, así que un
-# compás corto no prueba un compás más corto. Cambiar de compás cuesta más que varias voces cortas: un compás más largo
-# se adopta solo cuando varias voces lo exceden en compases seguidos, y uno más corto solo si Audiveris leyó el símbolo.
-# Un compás donde todas las voces se pasan, aunque sea dentro de EXCESS_TOLERANCE, suma COST_EXCESS: una obra en 7/8
-# leída como 3/4 se pasa justo una corchea en cada compás. (Bajar a un compás más corto tras una racha de compases sin
-# llenar se probó y no se adoptó: en Claro de Luna III y la Balada 1 cortaba notas que hoy se conservan.)
+# Costs of the fit (Viterbi) between measure lengths. A voice longer than the candidate costs a lot (notes would be lost);
+# a shorter one almost nothing, because Audiveris omits symbols and leaves short measures inside a long meter, so a
+# short measure does not prove a shorter meter. Changing meter costs more than several short voices: a longer meter
+# is adopted only when several voices exceed it in consecutive measures, and a shorter one only if Audiveris read the symbol.
+# A measure where all the voices overrun, even within EXCESS_TOLERANCE, adds COST_EXCESS: a piece in 7/8
+# read as 3/4 overruns by exactly an eighth note in every measure. (Dropping to a shorter meter after a run of unfilled
+# measures was tried and not adopted: in real scores it cut notes that are kept today.)
 COST_SHORT_PER_QUARTER = Fraction(1, 50)
 COST_EXCESS = Fraction(1)
-EXCESS_TOLERANCE = Fraction(1, 8)  # los errores de ritmo de Audiveris suelen pasarse por una corchea
+EXCESS_TOLERANCE = Fraction(1, 8)  # Audiveris rhythm errors usually overrun by an eighth note
 COST_METER_CHANGE = Fraction(10)
 BONUS_EXPLICIT_METER = Fraction(20)
 NOTE_STRUCTURE_TAGS = {"note", "backup", "forward"}
-# Voces por pentagrama que MuseScore admite
+# Voices per staff that MuseScore supports
 MAX_VOICES_PER_STAFF = 4
-# Duración de cada figura en redondas
+# Duration of each figure in whole notes
 NOTE_TYPE_WHOLES = {
     "breve": Fraction(2), "whole": Fraction(1), "half": Fraction(1, 2), "quarter": Fraction(1, 4), "eighth": Fraction(1, 8),
     "16th": Fraction(1, 16), "32nd": Fraction(1, 32), "64th": Fraction(1, 64), "128th": Fraction(1, 128),
 }
-# Un grupo de n notas iguales que ocupan el tiempo de m del mismo valor: 3:2 (tresillo) y 6:4 (seisillo de semicorcheas o menores)
+# A group of n equal notes taking the time of m of the same value: 3:2 (triplet) and 6:4 (sextuplet of sixteenths or shorter)
 IMPLICIT_TUPLETS = ((6, 4), (3, 2))
 SEXTUPLET_MAX_TYPES = ("16th", "32nd", "64th", "128th")
-# Elementos de un compás que van al final, después de las voces
+# Measure elements that go last, after the voices
 TRAILING_TAGS = {"barline"}
-# Orden de los hijos de <attributes> según el esquema, para insertar <time> donde corresponde
+# Order of the children of <attributes> per the schema, to insert <time> where it belongs
 ATTRIBUTES_BEFORE_TIME = ("footnote", "level", "divisions", "key")
 
 
 @dataclass
 class VoiceEvent:
-    """Una nota o acorde (la nota y sus `<chord/>`) de una voz."""
+    """A note or chord (the note and its `<chord/>`) of a voice."""
     elements: list[ET.Element]
     start: int
     duration: int
@@ -63,7 +64,7 @@ class VoiceEvent:
 
 @dataclass
 class Marker:
-    """Elemento sin duración (dirección, cambio de atributos) y la posición donde estaba."""
+    """Element without duration (direction, attributes change) and the position where it was."""
     element: ET.Element
     position: int
 
@@ -76,7 +77,7 @@ class MeasureContent:
     trailing: list[ET.Element] = field(default_factory=list)
 
     def voice_ends(self) -> dict[tuple[str, str], int]:
-        """Fin de cada voz (por pentagrama y número de voz) en divisiones."""
+        """End of each voice (per staff and voice number) in divisions."""
         ends: dict[tuple[str, str], int] = {}
         for event in self.events:
             key = (event.staff, event.voice)
@@ -98,7 +99,7 @@ class RepairReport:
 
 
 def read_measure(measure: ET.Element, divisions: int) -> MeasureContent:
-    """Ubica cada nota por su posición real siguiendo backup y forward."""
+    """Places each note at its real position following backup and forward."""
     content = MeasureContent(divisions=divisions)
     cursor = 0
     last_event: VoiceEvent | None = None
@@ -133,7 +134,7 @@ def declared_length(measure: ET.Element) -> Fraction | None:
 
 
 def meter_for_length(length: Fraction, preferred: tuple[int, int] | None) -> tuple[int, int]:
-    """Compás para un largo: el preferido si calza, si no n/4 (o n/8 cuando el largo no es múltiplo de negra)."""
+    """Meter for a length: the preferred one if it fits, otherwise n/4 (or n/8 when the length is not a multiple of a quarter)."""
     if preferred is not None and Fraction(preferred[0], preferred[1]) == length:
         return preferred
     if (length * 4).denominator == 1:
@@ -144,8 +145,8 @@ def meter_for_length(length: Fraction, preferred: tuple[int, int] | None) -> tup
 def length_cost(voice_ends: list[Fraction], length: Fraction) -> Fraction:
     cost = Fraction(0)
     if voice_ends and min(voice_ends) > length:
-        # todas las voces se pasan, aunque sea dentro de la tolerancia (un 7/8 leído como 3/4 se pasa justo una corchea):
-        # se perderían notas en cada voz, así que cuesta como un exceso
+        # all the voices overrun, even within the tolerance (a 7/8 read as 3/4 overruns by exactly an eighth note):
+        # notes would be lost in every voice, so it costs as an excess
         cost += COST_EXCESS
     for end in voice_ends:
         if end > length + EXCESS_TOLERANCE:
@@ -156,10 +157,10 @@ def length_cost(voice_ends: list[Fraction], length: Fraction) -> Fraction:
 
 
 def infer_measure_lengths(voice_ends_per_measure: list[list[Fraction]], explicit: list[Fraction | None]) -> list[Fraction]:
-    """Largo de cada compás en redondas: el camino de menor costo entre CANDIDATE_LENGTHS (Viterbi).
+    """Length of each measure in whole notes: the lowest-cost path among CANDIDATE_LENGTHS (Viterbi).
 
-    `explicit` trae, por compás, el largo que Audiveris leyó de un símbolo de compás en ese mismo compás (si lo leyó);
-    coincidir con él baja el costo, salvo que 2 o más voces lo excedan todas. Los compases sin voces no votan y heredan el vecino.
+    `explicit` carries, per measure, the length Audiveris read from a time signature symbol in that very measure (if it
+    read one); matching it lowers the cost, unless 2 or more voices all exceed it. Measures without voices do not vote and inherit the neighbour.
     """
     states = CANDIDATE_LENGTHS
     best: list[dict[Fraction, tuple[Fraction, Fraction | None]]] = []
@@ -167,8 +168,8 @@ def infer_measure_lengths(voice_ends_per_measure: list[list[Fraction]], explicit
         column: dict[Fraction, tuple[Fraction, Fraction | None]] = {}
         for length in states:
             emission = length_cost(ends, length)
-            # un símbolo que 2 o más voces contradicen pasándose todas está mal leído (Audiveris lee 7/8 como 3/4) y no
-            # da el bono; una sola voz que se pasa puede ser un error de ritmo
+            # a symbol that 2 or more voices contradict by all overrunning is misread (Audiveris reads 7/8 as 3/4) and
+            # earns no bonus; a single voice that overruns may be a rhythm error
             if explicit[index] == length and not (len(ends) >= 2 and min(ends) > length):
                 emission -= BONUS_EXPLICIT_METER
             if index == 0:
@@ -209,11 +210,11 @@ def set_time_signature(measure: ET.Element, beats: int, beat_type: int) -> None:
 
 
 def assign_lanes(content: MeasureContent, length_divisions: int) -> tuple[dict[tuple[int, int], list[VoiceEvent]], int, int]:
-    """Reparte los eventos de cada pentagrama en hasta MAX_VOICES_PER_STAFF voces sin solapamiento.
+    """Splits the events of each staff into up to MAX_VOICES_PER_STAFF non-overlapping voices.
 
-    Cada evento sigue en la voz de su voz original si está libre; si no, va a la primera voz libre del pentagrama. Si
-    las cuatro están ocupadas, se suma como acorde a un evento que empiece y dure lo mismo, y si no hay ninguno se
-    descarta. También se descarta lo que se pasa del compás. Devuelve las voces, los descartados y los sumados a acordes.
+    Each event stays in its original voice if it is free; otherwise it goes to the first free voice of the staff. If
+    all four are taken, it is added as a chord to an event that starts and lasts the same, and if there is none it is
+    dropped. What overruns the measure is also dropped. Returns the voices, the dropped ones and those added to chords.
     """
     lanes: dict[tuple[int, int], list[VoiceEvent]] = {}
     lane_of_voice: dict[tuple[str, str], int] = {}
@@ -260,9 +261,9 @@ def _merge_into_chord(partner: VoiceEvent, event: VoiceEvent) -> None:
 
 
 def align_chord_members(event: VoiceEvent) -> None:
-    """Los miembros de un acorde repiten figura, puntillos y proporción de tresillo de la cabeza y no llevan barra ni
-    corchete propios: los marca la cabeza. Verovio descarta las notas de toda la voz del compás si un miembro trae
-    `<beam>` o `<tuplet>` ("Adding 'beam' to a 'chord'") y MuseScore reparte mal el acorde si la figura difiere."""
+    """The members of a chord repeat the figure, dots and triplet ratio of the head and carry no beam or bracket
+    of their own: the head marks them. Verovio discards the notes of the whole voice of the measure if a member carries
+    `<beam>` or `<tuplet>` ("Adding 'beam' to a 'chord'") and MuseScore splits the chord badly if the figure differs."""
     head = event.elements[0]
     for member in event.elements[1:]:
         for stale in member.findall("beam") + member.findall("dot") + member.findall("time-modification"):
@@ -283,16 +284,16 @@ def align_chord_members(event: VoiceEvent) -> None:
 
 
 def lane_voice(staff: int, lane: int) -> str:
-    """Número de voz MusicXML de una voz de un pentagrama: 1 a 4 en el primero, 5 a 8 en el segundo."""
+    """MusicXML voice number of a voice of a staff: 1 to 4 in the first, 5 to 8 in the second."""
     return str(MAX_VOICES_PER_STAFF * (staff - 1) + lane + 1)
 
 
 @dataclass
 class TupletGroup:
-    """Eventos seguidos de una voz con la misma proporción de tresillo (o cinquillo, etc.)."""
+    """Consecutive events of a voice with the same tuplet ratio (triplet, quintuplet, etc.)."""
     actual: int
     normal: int
-    span: Fraction  # duración real del grupo completo, en divisiones
+    span: Fraction  # real duration of the whole group, in divisions
     events: list[VoiceEvent] = field(default_factory=list)
 
     @property
@@ -305,7 +306,7 @@ class TupletGroup:
 
 
 def tuplet_ratio(event: VoiceEvent, divisions: int) -> tuple[int, int, Fraction] | None:
-    """Proporción (actual, normal) y duración real de un grupo completo, o None si el evento no está en un grupo."""
+    """Ratio (actual, normal) and real duration of a whole group, or None if the event is not in a group."""
     note = event.elements[0]
     modification = note.find("time-modification")
     if modification is None or event.duration == 0:
@@ -318,7 +319,7 @@ def tuplet_ratio(event: VoiceEvent, divisions: int) -> tuple[int, int, Fraction]
 
 
 def group_tuplets(events: list[VoiceEvent], divisions: int) -> list[TupletGroup]:
-    """Agrupa como MuseScore: un grupo sigue mientras las notas sean contiguas, de igual proporción y no lo completen."""
+    """Groups the way MuseScore does: a group continues while the notes are contiguous, of equal ratio and do not complete it."""
     groups: list[TupletGroup] = []
     current: TupletGroup | None = None
     for event in events:
@@ -338,13 +339,13 @@ def group_tuplets(events: list[VoiceEvent], divisions: int) -> list[TupletGroup]
 
 
 def complete_tuplets(events: list[VoiceEvent], limit: int, divisions: int) -> tuple[list[VoiceEvent], int, int]:
-    """Completa con silencios ocultos los grupos de tresillo a los que Audiveris les perdió notas.
+    """Completes with hidden rests the triplet groups from which Audiveris lost notes.
 
-    MuseScore suma lo que le falta a un grupo incompleto al tiempo de la voz, así que corre todo lo que sigue y la voz
-    se pasa del compás. El silencio va en el hueco que dejó la nota perdida; si no hay hueco (la nota siguiente empieza
-    pegada o el compás termina) el grupo se reescribe sin proporción, como figuras comunes (la última puede ocupar el
-    hueco que queda). Si tampoco se puede, el grupo se descarta. Devuelve los eventos, los grupos arreglados y las notas
-    descartadas.
+    MuseScore adds what an incomplete group lacks to the voice time, so everything after shifts and the voice
+    overruns the measure. The rest goes in the gap the lost note left; if there is no gap (the next note starts
+    right after or the measure ends) the group is rewritten without a ratio, as plain figures (the last one may take
+    the remaining gap). If that is not possible either, the group is dropped. Returns the events, the fixed groups and the
+    dropped notes.
     """
     completed = dropped = 0
     result = list(events)
@@ -370,7 +371,7 @@ def complete_tuplets(events: list[VoiceEvent], limit: int, divisions: int) -> tu
 
 
 def _reduce_ratio(group: TupletGroup) -> None:
-    """Un 6:4 al que le faltan tres notas es un 3:2 completo: se usa la proporción mínima con la que el grupo cierra."""
+    """A 6:4 missing three notes is a complete 3:2: the smallest ratio with which the group closes is used."""
     common = gcd(group.actual, group.normal)
     total = Fraction(sum(event.duration for event in group.events))
     for factor in range(common, 1, -1):
@@ -387,7 +388,7 @@ def _reduce_ratio(group: TupletGroup) -> None:
 
 
 def _retag_group(group: TupletGroup) -> None:
-    """Corchetes de tresillo nuevos: inicio en la primera nota del grupo y fin en la última."""
+    """New triplet brackets: start on the first note of the group and stop on the last."""
     for event in group.events:
         for element in event.elements:
             for notations in element.findall("notations"):
@@ -407,7 +408,7 @@ def _notations(note: ET.Element) -> ET.Element:
 
 
 def _hidden_tuplet_rests(group: TupletGroup, missing: Fraction, divisions: int) -> list[VoiceEvent] | None:
-    """Silencios invisibles de la figura base del grupo que completan `missing`, o None si no calzan en divisiones."""
+    """Invisible rests of the base figure of the group that complete `missing`, or None if they do not fit in divisions."""
     unit_type = group.events[0].elements[0].findtext("type")
     rest_duration = NOTE_TYPE_WHOLES[unit_type] * 4 * divisions * group.normal / group.actual
     count = missing / rest_duration
@@ -435,7 +436,7 @@ def _hidden_tuplet_rests(group: TupletGroup, missing: Fraction, divisions: int) 
 
 
 def _rewrite_without_ratio(group: TupletGroup, room: int, divisions: int) -> bool:
-    """Reescribe el grupo como figuras comunes: tal cual o con la última nota estirada hasta lo siguiente de la voz."""
+    """Rewrites the group as plain figures: as is or with the last note stretched up to what follows in the voice."""
     durations = [event.duration for event in group.events]
     for extra in (0, room):
         planned = [*durations[:-1], durations[-1] + extra]
@@ -466,7 +467,7 @@ def _set_figure(note: ET.Element, duration: int, note_type: str, dots: int) -> N
 
 
 def figure_for_duration(length: Fraction) -> tuple[str, int] | None:
-    """Figura y puntillos (0 a 2) cuya duración en redondas es `length`."""
+    """Figure and dots (0 to 2) whose duration in whole notes is `length`."""
     for note_type, base in NOTE_TYPE_WHOLES.items():
         for dots in range(3):
             if base * (2 - Fraction(1, 2 ** dots)) == length:
@@ -479,13 +480,13 @@ def has_explicit_tuplets(content: MeasureContent) -> bool:
 
 
 def infer_implicit_tuplets(content: MeasureContent, reference: Fraction, explicit_seen: bool) -> int:
-    """Convierte en tresillos (o seisillos) las voces que se pasan del compás porque la partitura no imprime el "3".
+    """Turns into triplets (or sextuplets) the voices that overrun the measure because the score does not print the "3".
 
-    Un tresillo implícito ("simile") deja grupos de notas iguales que Audiveris lee como figuras comunes: la voz se pasa
-    del compás y, sin esto, el reparador descartaría las notas que sobran. Por cada voz que se pasa se agrupan las notas
-    contiguas e iguales de a 3 (3:2) o de a 6 (6:4 en semicorcheas o menores) y se acepta la lectura solo si la voz
-    cabe en el compás y, además, lo llena justo o la parte ya trae tresillos explícitos. Las notas de otra voz no se
-    tocan. Devuelve los grupos creados.
+    An implicit triplet ("simile") leaves groups of equal notes that Audiveris reads as plain figures: the voice overruns
+    the measure and, without this, the repairer would drop the leftover notes. For each voice that overruns, contiguous
+    equal notes are grouped by 3 (3:2) or by 6 (6:4 in sixteenths or shorter) and the reading is accepted only if the
+    voice fits in the measure and, besides, fills it exactly or the part already carries explicit triplets. Notes of
+    another voice are not touched. Returns the groups created.
     """
     limit = reference * content.divisions * 4
     created = 0
@@ -506,7 +507,7 @@ def infer_implicit_tuplets(content: MeasureContent, reference: Fraction, explici
 
 
 def _plan_implicit_groups(voice_events: list[VoiceEvent]) -> list[tuple[list[VoiceEvent], int, int]]:
-    """Grupos (eventos, actual, normal) candidatos: tramos de notas contiguas con la misma figura y duración, sin puntillo."""
+    """Candidate groups (events, actual, normal): runs of contiguous notes with the same figure and duration, undotted."""
     plan: list[tuple[list[VoiceEvent], int, int]] = []
     run: list[VoiceEvent] = []
 
@@ -568,7 +569,7 @@ def _set_time_modification(note: ET.Element, actual: int, normal: int) -> None:
 
 
 def scale_divisions(part: ET.Element, factor: int) -> None:
-    """Multiplica las divisiones de la parte (y toda duración) para que un tercio de figura caiga en un entero."""
+    """Multiplies the divisions of the part (and every duration) so a third of a figure lands on an integer."""
     for element in part.iter():
         if element.tag in ("divisions", "duration") and element.text:
             element.text = str(int(element.text) * factor)
@@ -582,12 +583,12 @@ class MeasureRepair:
 
 
 def rebuild_measure(measure: ET.Element, content: MeasureContent, length_divisions: int) -> MeasureRepair:
-    """Reescribe las notas del compás con voces fijas por pentagrama y recortadas al compás.
+    """Rewrites the notes of the measure with fixed voices per staff, trimmed to the measure.
 
-    MuseScore asigna las voces MusicXML a pentagramas y a sus 4 voces una sola vez para toda la parte: una voz que
-    aparece en los dos pentagramas o un quinto número de voz en un pentagrama desplaza notas de compases posteriores y
-    los rechaza ("Incomplete measure"). Audiveris numera las voces por sistema (hasta 12, repartidas en ambos
-    pentagramas), así que acá cada pentagrama usa siempre los mismos 4 números. Devuelve descartados y sumados a acordes.
+    MuseScore assigns the MusicXML voices to staves and to their 4 voices once for the whole part: a voice that
+    appears in both staves or a fifth voice number in a staff shifts notes of later measures and
+    rejects them ("Incomplete measure"). Audiveris numbers the voices per system (up to 12, spread over both
+    staves), so here each staff always uses the same 4 numbers. Returns the dropped ones and those added to chords.
     """
     lanes, dropped, merged = assign_lanes(content, length_divisions)
     repair = MeasureRepair(dropped=dropped, merged=merged)
@@ -631,8 +632,8 @@ def rebuild_measure(measure: ET.Element, content: MeasureContent, length_divisio
 
 
 def _drop_breath_marks_past_barline(event: VoiceEvent, length_divisions: int) -> None:
-    """MuseScore ubica la respiración (o la cesura) al final de la figura sin aplicar la proporción del tresillo: en la
-    última nota de un tresillo cae después de la barra y rechaza el compás ("Element outside measure")."""
+    """MuseScore places the breath mark (or caesura) at the end of the figure without applying the triplet ratio: on the
+    last note of a triplet it lands after the barline and rejects the measure ("Element outside measure")."""
     modification = event.elements[0].find("time-modification")
     if modification is None:
         return
@@ -646,7 +647,7 @@ def _drop_breath_marks_past_barline(event: VoiceEvent, length_divisions: int) ->
 
 
 def _is_movable(marker: Marker) -> bool:
-    """Direcciones y cambios de atributos a mitad de compás: se reubican en su posición al reescribir las voces."""
+    """Directions and attribute changes in the middle of a measure: they are relocated to their position when the voices are rewritten."""
     return marker.element.tag == "direction" or (marker.element.tag == "attributes" and marker.position > 0)
 
 
@@ -673,7 +674,7 @@ def _forward_element(duration: int, voice: str, staff: str) -> ET.Element:
 
 
 def infer_part_tuplets(contents: list[MeasureContent], declared_meters: list[tuple[int, int] | None]) -> list[int]:
-    """Tresillos implícitos por compás, tomando como largo de referencia el compás declarado (el último que se leyó)."""
+    """Implicit triplets per measure, taking the declared meter (the last one read) as the reference length."""
     explicit_seen = False
     created: list[int] = []
     for content, meter in zip(contents, declared_meters, strict=False):
@@ -686,7 +687,7 @@ def infer_part_tuplets(contents: list[MeasureContent], declared_meters: list[tup
 
 
 def read_part(part: ET.Element) -> tuple[list[MeasureContent], list[Fraction | None], list[tuple[int, int] | None]]:
-    """Contenido de cada compás, el largo que declara su símbolo de compás (si lo trae) y el compás vigente."""
+    """Content of each measure, the length its time signature symbol declares (if it has one) and the meter in force."""
     divisions = 1
     contents: list[MeasureContent] = []
     declared: list[Fraction | None] = []
@@ -751,7 +752,7 @@ def repair_part(part: ET.Element) -> RepairReport:
 
 
 def repair_musicxml(source: Path, target: Path) -> RepairReport:
-    """Lee `source`, repara cada parte y escribe `target`."""
+    """Reads `source`, repairs each part and writes `target`."""
     tree = ET.parse(source)
     report = RepairReport()
     for part in tree.getroot().findall("part"):
@@ -766,5 +767,7 @@ def repair_musicxml(source: Path, target: Path) -> RepairReport:
         report.events_dropped += part_report.events_dropped
         report.meters.extend(part_report.meters)
     target.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(target, encoding="UTF-8", xml_declaration=True)
+    temporary = target.with_name(target.name + ".tmp")
+    tree.write(temporary, encoding="UTF-8", xml_declaration=True)
+    os.replace(temporary, target)
     return report

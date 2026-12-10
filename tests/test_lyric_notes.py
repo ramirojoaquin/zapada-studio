@@ -1,4 +1,4 @@
-"""Letra sobre las notas de la voz: cada sílaba va en la nota que empieza más cerca de su inicio."""
+"""Lyrics over the voice notes: each syllable goes on the note that starts closest to its onset."""
 import sys
 from pathlib import Path
 

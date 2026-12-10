@@ -1,16 +1,17 @@
-"""Qué visor muestra cada parte (VIS-04), sin interfaz: el nativo de su instrumento primero y después los demás para
-"leer en otro instrumento", con el motivo de los que no sirven para esa parte.
+"""Which viewer shows each part (VIS-04), without interface: the native one of its instrument first and then the others
+to "read in another instrument", with the reason of those that do not fit that part.
 
-Los visores de hoy son los del escenario (`view_state.VIEWERS`): piano, pentagrama, rollo, tablatura, los de
-cuerdas de F9a (guitarra, bajo, ukelele y frotadas, `string_viewer`), los de digitación de F9b (llaves, pistones,
-vara, armónica y bandoneón, `fingering_lines`) y los de F9c: batería, voz y karaoke. El karaoke muestra la letra de
-la obra y sirve para cualquier parte; la batería, solo para las partes sin altura (sus golpes), y los demás, solo
-para las partes con altura. El nativo sale de la familia del instrumento de la parte (`NATIVE_VIEWER_BY_FAMILY`),
-salvo los de cuerdas y los de digitación, que salen de la ficha (`string_viewer_of` y `fingering_viewer_for`), y los
-que van por ficha (`NATIVE_VIEWER_BY_INSTRUMENT`: los genéricos y la batería). Un nativo que no sirve para la parte
-(la percusión sin altura en el piano) pasa al rollo. Punto de extensión de F9: cada visor de familia nuevo suma su id
-a `view_state.VIEWERS`, su entrada acá en `NATIVE_VIEWER_BY_FAMILY` (o por ficha en `family_viewer_of`) y su regla
-en `viewer_block_reason`, y su panel en `stage.Stage`; el menú, el guardado por obra y la exportación lo toman de acá.
+The viewers are those of the stage (`view_state.VIEWERS`): piano, staff, roll, tablature, the F9a string viewers
+(guitar, bass, ukulele and bowed, `string_viewer`), the F9b fingering viewers (keys, valves, slide, harmonica and
+bandoneon, `fingering_lines`) and the F9c ones: drums, voice and karaoke. The karaoke shows the lyrics of the work
+and fits any part; the drums only fit unpitched parts (their hits), and the others only pitched parts. The native one
+comes from the family of the instrument of the part (`NATIVE_VIEWER_BY_FAMILY`), except the string and fingering
+ones, which come from the instrument (`string_viewer_of` and `fingering_viewer_for`), and those set per instrument
+(`NATIVE_VIEWER_BY_INSTRUMENT`: the generic ones and the drums). A native viewer that does not fit the part
+(unpitched percussion on the piano) falls back to the roll. Extension point of F9: each new family viewer adds its id
+to `view_state.VIEWERS`, its entry here in `NATIVE_VIEWER_BY_FAMILY` (or per instrument in `family_viewer_of`), its
+rule in `viewer_block_reason` and its panel in `stage.Stage`; the menu, the per work saving and the export take it
+from here.
 """
 from __future__ import annotations
 
@@ -33,16 +34,17 @@ from zapada.works.view_state import STRING_VIEWERS, VIEWERS, StageSlot
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS
 DRUM_VIEWER, VOICE_VIEWER, KARAOKE_VIEWER = VIEWERS[-3:]
-# Grupos de los visores de cuerdas, por la ficha (agregar un instrumento es agregar una ficha, VIS-01): con trastes,
-# es bajo si su cuerda más grave está en E1 o más abajo, guitarra si tiene 6 cuerdas o más y si no ukelele (el visor
-# de las cuerdas pulsadas chicas: mandolina, charango, cuatro, banjo, cavaquinho, bouzouki); frotadas, el violín.
+# Groups of the string viewers, by instrument (adding an instrument is adding a sheet, VIS-01): fretted, it is a bass if
+# its lowest string is at E1 or lower, a guitar if it has 6 strings or more and otherwise a ukulele (the viewer of the
+# small plucked strings: mandolin, charango, cuatro, banjo, cavaquinho, bouzouki); bowed, the violin.
 BASS_LOWEST_STRING = 28
 GUITAR_MIN_STRINGS = 6
 NATIVE_VIEWER_BY_FAMILY = {
     "keyboard": PIANO_VIEWER,
     "fretted": TABLATURE_VIEWER,
-    # Las láminas (marimba, xilófono, vibráfono, glockenspiel) y los timbales sinfónicos en el teclado (VIS-24); la
-    # percusión sin altura no sirve en el piano y pasa al rollo, salvo la batería, que tiene su visor por ficha.
+    # The mallets (marimba, xylophone, vibraphone, glockenspiel) and the symphonic timpani on the keyboard (VIS-24);
+    # unpitched percussion does not fit the piano and falls back to the roll, except the drum kit, which has its viewer
+    # per instrument.
     "percussion": PIANO_VIEWER,
     "generic": ROLL_VIEWER,
     "voice": VOICE_VIEWER,
@@ -53,10 +55,10 @@ NATIVE_VIEWER_BY_FAMILY = {
 }
 NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER,
                                "drum-kit": DRUM_VIEWER}
-# Instrumento con el que la tablatura lee una parte que no es de cuerdas con trastes.
+# Instrument the tablature reads a part with when it is not a fretted string one.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
-# Visores que necesitan alturas: una parte sin altura (batería) se ve en el rollo, que la muestra por pieza, y en el
-# visor de batería, que solo sirve para esas partes.
+# Viewers that need pitches: an unpitched part (drums) shows in the roll, which shows it per piece, and in the drums
+# viewer, which only fits those parts.
 PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, *STRING_VIEWERS, *FINGERING_VIEWERS, VOICE_VIEWER)
 UNPITCHED_VIEWERS = (DRUM_VIEWER,)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
@@ -68,7 +70,7 @@ PERCUSSION_FAMILY = "percussion"
 
 @dataclass(frozen=True)
 class ViewerChoice:
-    """Una opción del menú Visor: `reason` es por qué no se puede elegir (vacío si se puede)."""
+    """An option of the Viewer menu: `reason` is why it cannot be chosen (empty if it can)."""
 
     viewer: str
     is_native: bool
@@ -93,14 +95,14 @@ def instrument_family(instrument_id: str) -> str:
 
 
 def is_pitched_instrument(instrument_id: str) -> bool:
-    """La batería y la percusión sin altura no tienen notas que leer en un teclado o un pentagrama. Un instrumento
-    sin rango fijo de otra familia (el sintetizador, el acordeón a botones) sí tiene alturas."""
+    """The drums and the unpitched percussion have no notes to read on a keyboard or a staff. An instrument of
+    another family without a fixed range (the synthesizer, the button accordion) does have pitches."""
     instrument = find_instrument(instrument_id)
     return instrument is None or instrument.family != PERCUSSION_FAMILY or instrument.is_pitched
 
 
 def string_viewer_of(instrument: Instrument | None) -> str:
-    """El visor de cuerdas de una ficha (vacío si no es de cuerdas)."""
+    """The string viewer of an instrument (empty if it is not a string one)."""
     if instrument is None or not instrument.strings:
         return ""
     if instrument.family == "bowed":
@@ -113,13 +115,14 @@ def string_viewer_of(instrument: Instrument | None) -> str:
 
 
 def string_viewer_instruments(viewer: str) -> list[Instrument]:
-    """Las fichas que lee un visor de cuerdas, en el orden del catálogo."""
+    """The instruments a string viewer reads, in catalog order."""
     return [instrument for instrument in load_catalog().instruments if string_viewer_of(instrument) == viewer]
 
 
 def string_viewer_instrument(viewer: str, part_instrument_id: str, chosen_id: str = "") -> Instrument:
-    """La ficha con la que un visor de cuerdas lee la parte: la elegida si es de su grupo, si no la de la parte si
-    es de su grupo y, si no, la del id del visor (guitarra, bajo de 4, ukelele o violín)."""
+    """The instrument a string viewer reads the part with: the chosen one if it is in its group, otherwise the one of
+    the part if it is in its group and, otherwise, the one of the viewer id (guitar, 4 string bass, ukulele or
+    violin)."""
     for instrument_id in (chosen_id, part_instrument_id):
         instrument = find_instrument(instrument_id) if instrument_id else None
         if string_viewer_of(instrument) == viewer:
@@ -128,8 +131,8 @@ def string_viewer_instrument(viewer: str, part_instrument_id: str, chosen_id: st
 
 
 def family_viewer_of(instrument: Instrument) -> str:
-    """El visor propio de una ficha: el de cuerdas o el de digitación (los metales de vara y el bandoneón tienen el
-    suyo aunque su familia tenga otro); vacío si no tiene."""
+    """The own viewer of an instrument: the string or the fingering one (the slide brass and the bandoneon have their
+    own even if their family has another); empty if it has none."""
     return string_viewer_of(instrument) or fingering_viewer_for(instrument) or ""
 
 
@@ -145,7 +148,7 @@ def native_viewer(instrument_id: str) -> str:
 
 
 def viewer_block_reason(viewer: str, instrument_id: str) -> str:
-    """Por qué un visor no sirve para una parte con ese instrumento (vacío si sirve)."""
+    """Why a viewer does not fit a part with that instrument (empty if it fits)."""
     is_pitched = is_pitched_instrument(instrument_id)
     if viewer in PITCHED_VIEWERS and not is_pitched:
         return REASON_NEEDS_PITCHES
@@ -155,8 +158,8 @@ def viewer_block_reason(viewer: str, instrument_id: str) -> str:
 
 
 def viewer_choices(instrument_id: str, shown_elsewhere: tuple[str, ...] = ()) -> list[ViewerChoice]:
-    """Las opciones del menú Visor para una parte: la nativa primero y las demás en el orden de VIEWERS. Un visor
-    que ya está en el otro lugar del escenario no se repite."""
+    """The options of the Viewer menu for a part: the native one first and the others in VIEWERS order. A viewer
+    already in the other stage slot is not repeated."""
     native = native_viewer(instrument_id)
     ordered = [native] + [viewer for viewer in VIEWERS if viewer != native]
     choices = []
@@ -169,7 +172,7 @@ def viewer_choices(instrument_id: str, shown_elsewhere: tuple[str, ...] = ()) ->
 
 
 def tablature_instrument(instrument_id: str) -> Instrument:
-    """La ficha con la que la tablatura lee la parte: la suya si es de cuerdas con trastes, si no la guitarra."""
+    """The instrument the tablature reads the part with: its own if it is a fretted string one, otherwise the guitar."""
     instrument = find_instrument(instrument_id)
     if instrument is not None and instrument.family == "fretted" and instrument.strings:
         return instrument
@@ -177,7 +180,7 @@ def tablature_instrument(instrument_id: str) -> Instrument:
 
 
 def user_track(parts: list[Part], play_along_track: str | None) -> str:
-    """La parte del usuario: la de Yo toco si la obra la tiene; si no, la de piano; si no, la primera."""
+    """The user's part: the I play one if the work has it; otherwise the piano one; otherwise the first."""
     tracks = [part.track for part in parts]
     if play_along_track in tracks:
         return play_along_track
@@ -188,20 +191,20 @@ def user_track(parts: list[Part], play_along_track: str | None) -> str:
 
 
 def resolve_part(parts: list[Part], slot: StageSlot, play_along_track: str | None) -> Part | None:
-    """La parte que muestra un lugar del escenario (vacío es la del usuario); None si la obra ya no la tiene."""
+    """The part a stage slot shows (empty is the user's); None if the work no longer has it."""
     track = slot.part or user_track(parts, play_along_track)
     return next((part for part in parts if part.track == track), None)
 
 
 def is_main_part(part: Part | None) -> bool:
-    """La parte de piano o de la mezcla se lee de las fuentes de notas de la obra (Fuente y Comparar del piano); las
-    demás, de su transcripción por pista."""
+    """The piano or mix part is read from the note sources of the work (piano Source and Compare); the others, from
+    their per track transcription."""
     return part is None or part.track in (PIANO_STEM, MIX_PART)
 
 
 def split_viewer(slots: tuple[StageSlot, ...], instrument_id: str = "piano") -> str:
-    """El visor que se suma al dividir: el pentagrama junto al piano, y si no el primero libre que sirva para la parte
-    (la batería suma el rollo)."""
+    """The viewer added on splitting: the staff beside the piano, otherwise the first free one that fits the part
+    (the drums add the roll)."""
     used = {slot.viewer for slot in slots}
     preferred = (STAFF_VIEWER,) if PIANO_VIEWER in used else (PIANO_VIEWER, STAFF_VIEWER)
     candidates = [viewer for viewer in (*preferred, *VIEWERS) if viewer not in used]

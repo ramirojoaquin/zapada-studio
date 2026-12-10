@@ -1,5 +1,5 @@
-"""El nombre que se lee de una sección de la canción: los 6 ids del documento se traducen y un nombre propio de la
-persona queda como lo escribió; si el nombre aparece más de una vez lleva su número ("Verse 2")."""
+"""The name read for a song section: the 6 ids of the document are translated and a person's own name stays as written;
+if the name appears more than once it carries its number ("Verse 2")."""
 from __future__ import annotations
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
@@ -17,7 +17,7 @@ SECTION_LABELS = {
 
 
 def section_base_name(section: Section) -> str:
-    """El nombre sin número: el id traducido o el nombre libre."""
+    """The name without a number: the translated id or the free name."""
     if section.label in SECTION_LABELS:
         return QCoreApplication.translate("Sections", SECTION_LABELS[section.label])
     return section.label

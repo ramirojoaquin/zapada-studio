@@ -1,5 +1,5 @@
-"""Elegir la carpeta de la biblioteca (proyectos y obras rápidas): el selector de Settings y la acción de la paleta
-comparten este diálogo. Contrato en docs/formats.md, "Ubicaciones y configuración"."""
+"""Choosing the library folder (projects and quick works): the Settings selector and the palette action share this
+dialog. Contract in docs/formats.md, "Locations and configuration"."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,7 +11,7 @@ from zapada.runtime import locations
 
 
 def ask_library_folder(parent: QWidget | None) -> Path | None:
-    """Pide una carpeta existente; None si se cancela."""
+    """Asks for an existing folder; None if cancelled."""
     chosen = QFileDialog.getExistingDirectory(
         parent, QCoreApplication.translate("LibraryFolder", "Choose the library folder"), str(locations.library_dir()))
     return Path(chosen) if chosen else None

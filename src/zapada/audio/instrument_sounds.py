@@ -9,6 +9,9 @@ segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
 from __future__ import annotations
 
 import hashlib
+import logging
+import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -202,6 +205,30 @@ def sampled_note(sound: InstrumentSound, pitch: int) -> int:
 
 
 RAM_PRELOAD_HINT = "<control>\nhint_ram_based=1\n"
+logger = logging.getLogger(__name__)
+
+
+def link_path(target: Path, link: Path) -> None:
+    """Makes `link` show `target`: a symbolic link, or, where those are not allowed (Windows without developer mode),
+    a hard-linked mirror (a copy across volumes), which is all sfizz needs to read the samples."""
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+        return
+    except OSError as error:
+        logger.debug("No symbolic link %s -> %s (%s): mirroring it instead", link, target, error)
+    mirror_path(target, link)
+
+
+def mirror_path(target: Path, mirror: Path) -> None:
+    if target.is_dir():
+        mirror.mkdir(exist_ok=True)
+        for child in target.iterdir():
+            mirror_path(child, mirror / child.name)
+        return
+    try:
+        os.link(target, mirror)
+    except OSError:
+        shutil.copy2(target, mirror)
 
 
 def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | None = None) -> Path:
@@ -224,15 +251,15 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
     staged.mkdir(parents=True, exist_ok=True)
     for neighbor in sound.sfz.parent.parent.iterdir():
         if neighbor != sound.sfz.parent:
-            (staged_root / neighbor.name).symlink_to(neighbor)
+            link_path(neighbor, staged_root / neighbor.name)
     for sibling in sound.sfz.parent.iterdir():
         if sibling != sound.sfz:
-            (staged / sibling.name).symlink_to(sibling)
+            link_path(sibling, staged / sibling.name)
     preamble = RAM_PRELOAD_HINT
     if sound.sound.samples_dir:
         samples = sounds_dir(environ) / sound.sound.samples_dir
         if not (staged_root / samples.name).exists():
-            (staged_root / samples.name).symlink_to(samples)
+            link_path(samples, staged_root / samples.name)
         preamble = f"#define $sample_dir {samples}\n" + preamble
     root.write_text(preamble + sound.sfz.read_text(encoding="utf-8"), encoding="utf-8")
     return root

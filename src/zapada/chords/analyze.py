@@ -17,9 +17,10 @@ from zapada.chords.document import ChordsDocument, build_chords_document, write_
 from zapada.chords.nnls_chroma import compute_nnls_chroma
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.works.stages import CHORDS_STAGE
 from zapada.works.work import WorkPaths
 
-GROUP = "chords"
+GROUP = CHORDS_STAGE
 PLAN = (PlannedStep("read-audio", 1, GROUP), PlannedStep("chroma", 8, GROUP), PlannedStep("chords", 1, GROUP))
 
 

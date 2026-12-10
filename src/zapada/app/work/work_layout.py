@@ -1,28 +1,74 @@
-"""Disposición de la vista de obra: pantalla completa con el transporte flotante, la barra lateral, el mezclador
-acoplado, la parte abierta sola y el lugar del teclado en pantalla completa."""
+"""Layout of the work view: full screen with the floating transport, the sidebar, the docked mixer, the open part on
+its own and the place of the keyboard in full screen."""
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRect, Qt, QTimer
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QWidget
 
 from zapada.app.mixer.mixer_dock import DEFAULT_MIXER_HEIGHT
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
+from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
+from zapada.app.work.stage import KEYBOARD_HIDDEN
+
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
 
 logger = logging.getLogger(__name__)
 
-# El alto máximo de un widget en Qt (QWIDGETSIZE_MAX, que PySide6 no exporta).
+# The maximum height of a widget in Qt (QWIDGETSIZE_MAX, which PySide6 does not export).
 QWIDGET_MAX_SIZE = (1 << 24) - 1
 MIN_WORK_AREA_HEIGHT = 160
 
 
-class WorkLayoutMixin:
-    """La disposición de WorkView: qué se ve, dónde y con qué tamaño."""
+class WorkLayoutMixin(WorkViewHost):
+    """The layout of WorkView: what is shown, where and with what size."""
+
+    def _init_layout_state(self) -> None:
+        self.is_fullscreen = False
+        self._is_sidebar_adjusting = False
+        # The part the person opened from the multitrack (empty: every part in its lane). It is kept even while its
+        # lanes are not there yet; the part open right now is `stage_slots.open_part_track`.
+        self.requested_part_track = ""
+        self.overlay_timer = QTimer(self)
+        self.overlay_timer.setSingleShot(True)
+        self.overlay_timer.setInterval(theme.OVERLAY_HIDE_DELAY_MS)
+        self.overlay_timer.timeout.connect(self._hide_overlay)
+        self.overlay_effect = QGraphicsOpacityEffect(self.transport)
+        self.overlay_effect.setOpacity(1.0)
+        self.overlay_animation = QPropertyAnimation(self.overlay_effect, b"opacity", self)
+        self.overlay_animation.setDuration(theme.DURATION_BASE)
+        self.overlay_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.overlay_animation.finished.connect(self._on_overlay_faded)
+
+    def _connect_layout_signals(self) -> None:
+        dock = self.multitrack.dock
+        dock.maximize_toggled.connect(self.set_mixer_maximized)
+        dock.close_requested.connect(lambda: self.set_mixer_open(False))
+        self.center_splitter.splitterMoved.connect(self._on_center_splitter_moved)
+        self.multitrack.view.mixer_toggled.connect(self.set_mixer_open)
+        self.multitrack.open_requested.connect(self.open_part)
+        self.stage.all_parts_requested.connect(self.show_all_parts)
+        self.video.double_clicked.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
+        self.stage.video_frame.fullscreen_toggled.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
+        self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)
+        self.transport.keyboard_placement_requested.connect(
+            lambda code: self.set_keyboard_placement(code, is_announced=True))
+        self.stage.floating_keyboard.close_requested.connect(
+            lambda: self.set_keyboard_placement(KEYBOARD_HIDDEN, is_announced=True))
+        self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
+        self.sidebar.collapsed_changed.connect(self._on_sidebar_collapsed)
+        self.sidebar.page_changed.connect(self._on_sidebar_page)
+        self.mix.availability_changed.connect(self._on_tracks_availability_changed)
+        self.mix.page_requested.connect(self.sidebar.show_page)
 
     def _reapply_work_layout(self) -> None:
-        """Con el medio cargado, la multipista puede volver a ocultar el escenario (va fuera del dibujo del video)."""
+        """With the media loaded, the multitrack can hide the stage again (outside the drawing of the video)."""
         if self.paths is not None:
             self._apply_work_layout()
 
@@ -37,7 +83,7 @@ class WorkLayoutMixin:
         self.set_keyboard_placement(choices[(choices.index(current) + 1) % len(choices)], is_announced=True)
 
     def set_keyboard_placement(self, code: str, is_announced: bool = False) -> None:
-        """Dónde va el teclado en pantalla completa: oculto, sobre las teclas del video, flotante o abajo."""
+        """Where the keyboard goes in full screen: hidden, over the keys of the video, floating or below."""
         self.settings.fullscreen_keyboard = code
         self.stage.set_fullscreen(self.is_fullscreen, code)
         self.transport.set_keyboard_placement(code)
@@ -46,11 +92,11 @@ class WorkLayoutMixin:
             self.message_posted.emit(translate("WorkView", "Fullscreen keyboard: {placement}").format(
                 placement=settings_label(FULLSCREEN_KEYBOARD_LABELS[code])))
 
-    def _on_floating_geometry_changed(self, geometry) -> None:
+    def _on_floating_geometry_changed(self, geometry: tuple[float, float, float, float] | None) -> None:
         self.settings.floating_keyboard_geometry = geometry
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
-        """Pantalla completa: sin barra lateral, el transporte flota sobre el video y se oculta solo."""
+        """Full screen: without the sidebar, the transport floats over the video and hides by itself."""
         if is_fullscreen == self.is_fullscreen:
             return
         if not is_fullscreen:
@@ -86,10 +132,9 @@ class WorkLayoutMixin:
         self.state_changed.emit()
 
     def toast_area(self, window: QWidget) -> QRect:
-        """Dónde van los avisos, en coordenadas de `window`: el escenario y la multipista (o su franja), que abajo a
-        la derecha solo tienen el contenido de los visores o de los carriles. Afuera quedan el transporte y la barra
-        lateral (abajo del panel Pistas están Optimizar y su estado); en pantalla completa, el transporte que flota
-        sobre el video."""
+        """Where the notices go, in `window` coordinates: the stage and the multitrack (or its strip), which only have
+        the content of the viewers or lanes at the bottom right. The transport and the sidebar stay out (Optimize and
+        its state are at the bottom of the Tracks panel); in full screen, the transport floating over the video."""
         area = QRect()
         for widget in (self.multitrack.view, self.stage):
             if widget.isVisible():
@@ -130,8 +175,8 @@ class WorkLayoutMixin:
         self.overlay_animation.start()
 
     def _on_overlay_faded(self) -> None:
-        """Invisible, la barra se oculta (deja de repintarse a cada cuadro); opaca, sobra el efecto de opacidad,
-        que la haría pintar dos veces."""
+        """Invisible, the bar hides (it stops repainting every frame); opaque, the opacity effect is not needed and
+        would paint it twice."""
         if self.overlay_animation.endValue() == 0.0:
             if self.is_fullscreen:
                 self.transport.hide()
@@ -139,7 +184,7 @@ class WorkLayoutMixin:
             self.overlay_effect.setEnabled(False)
 
     def _on_sidebar_collapsed(self, is_collapsed: bool) -> None:
-        self.settings.sidebar_collapsed = is_collapsed
+        self.settings.is_sidebar_collapsed = is_collapsed
         self.state_changed.emit()
 
     def _on_sidebar_page(self, page: str) -> None:
@@ -147,8 +192,8 @@ class WorkLayoutMixin:
             self.settings.sidebar_page = page
 
     def _on_tracks_availability_changed(self, is_available: bool) -> None:
-        """La obra pasó a tener (o dejó de tener) varias pistas. Con Pistas disponible y sin una sección elegida a mano
-        queda abierto Pistas (la de omisión); lo que el sistema mueve solo no cuenta como elección de la persona."""
+        """The work now has (or no longer has) several tracks. With Tracks available and no section chosen by hand,
+        Tracks stays open (the default one); what the app moves by itself does not count as the person's choice."""
         self._is_sidebar_adjusting = True
         try:
             self.sidebar.set_page_available("tracks", is_available)
@@ -160,16 +205,19 @@ class WorkLayoutMixin:
             self._apply_work_layout()
 
     def _apply_work_layout(self) -> None:
-        """Con más de 1 instrumento la obra se ve en la multipista y el escenario aparece al abrir una parte; con 1
-        (o sin mezclador) se ve el escenario solo. La parte abierta se conserva aunque sus carriles todavía no estén
-        (el mezclador llega después de abrir la obra)."""
+        """With more than 1 instrument the work is shown in the multitrack and the stage appears when a part opens;
+        with 1 (or without a mixer) the stage is shown alone.
+
+        The requested part (`requested_part_track`, the one view.json keeps) is kept even while its lanes are not
+        there yet, because the mixer arrives after the work opens; the part open right now is
+        `stage_slots.open_part_track`, which this method sets from the requested one."""
         section = self.multitrack
         is_multitrack = section.is_multitrack()
-        is_open = is_multitrack and self._is_part_track(self.open_part_track)
-        self.stage_slots.open_part_track = self.open_part_track if is_open else ""
+        is_open = is_multitrack and self._is_part_track(self.requested_part_track)
+        self.stage_slots.open_part_track = self.requested_part_track if is_open else ""
         self.stage_slots.refresh_bars()
         view = section.view
-        view.set_strip(is_open, self.open_part_track if is_open else "")
+        view.set_strip(is_open, self.requested_part_track if is_open else "")
         if is_open:
             view.setMinimumHeight(view.strip_minimum_height())
             view.setMaximumHeight(view.strip_height())
@@ -187,7 +235,7 @@ class WorkLayoutMixin:
         self._repaint_visuals()
 
     def is_mixer_shown(self) -> bool:
-        """El mezclador se ve con la multipista y fuera de la pantalla completa."""
+        """The mixer is shown with the multitrack and out of full screen."""
         return (self.view_settings.is_mixer_open and self.multitrack.is_multitrack() and not self.is_fullscreen)
 
     def _apply_mixer_layout(self) -> None:
@@ -227,58 +275,60 @@ class WorkLayoutMixin:
         self.set_mixer_maximized(not self.view_settings.is_mixer_maximized)
 
     def _on_center_splitter_moved(self, _position: int, _index: int) -> None:
-        """Arrastrar el divisor guarda la altura del mezclador (con una demora, como los demás divisores)."""
+        """Dragging the splitter saves the height of the mixer (with a delay, like the other splitters)."""
         if self.multitrack.dock.isVisible() and not self.view_settings.is_mixer_maximized:
             self.view_settings.mixer_height = self.multitrack.dock.height()
             self.split_save_timer.start()
 
     def open_part(self, track: str) -> None:
-        """Abre una parte de la multipista (doble clic, Abrir o clic en la franja): su visor abajo y la franja arriba
-        con la parte resaltada."""
+        """Opens a part of the multitrack (double click, Open or a click on the strip): its viewer below and the
+        strip above with the part highlighted."""
         if not self.multitrack.is_multitrack() or not self._is_part_track(track):
             return
-        if track == self.open_part_track and self.stage.isVisible():
+        if track == self.requested_part_track and self.stage.isVisible():
             return
         if not self.stage_slots.open_part(track):
             return
-        self.open_part_track = track
+        self.requested_part_track = track
         self.view_settings.is_mixer_maximized = False
         self._apply_work_layout()
         self._save_view_settings()
         self.state_changed.emit()
 
     def open_selected_part(self) -> None:
-        """Abre la parte del carril elegido (clic en su cabecera o en su fila) de la multipista."""
+        """Opens the part of the chosen lane of the multitrack (a click on its header or its row)."""
         track = self.multitrack.view.canvas.selected_track
         if track:
             self.open_part(track)
 
     def _is_part_track(self, track: str) -> bool:
-        """Una parte de la obra se abre aunque no tenga carril (Otros con instrumentos recuperados): la franja
-        resalta su carril si lo tiene."""
-        return track in self.multitrack.contents or any(part.track == track for part in self.stage_slots.parts)
+        """A part of the work opens even without a lane (Others with recovered instruments): the strip highlights its
+        lane if it has one."""
+        return track in self.multitrack.contents or self.stage_slots.find_part(track) is not None
 
     def show_all_parts(self) -> None:
-        """Vuelve a todas las partes (Escape, la ruta o la X de la parte)."""
-        if not self.open_part_track:
+        """Back to every part (Escape, the breadcrumb or the X of the part)."""
+        if not self.requested_part_track:
             return
-        self.open_part_track = ""
+        self.requested_part_track = ""
         self.stage_slots.close_part()
         self._apply_work_layout()
         self._save_view_settings()
         self.state_changed.emit()
 
     def is_part_open(self) -> bool:
+        """A part of the multitrack is open right now (not only requested)."""
         return bool(self.stage_slots.open_part_track)
 
     def _sync_open_part(self) -> None:
-        """Si la parte del visor de arriba cambió por el menú Parte (Ctrl+8), la franja resalta la nueva; si la nueva
-        no es un carril (la mezcla), no hay a quién resaltar y se vuelve a todas las partes (una parte sin carril sí queda abierta)."""
+        """If the part of the top viewer changed through the Part menu (Ctrl+8), the strip highlights the new one;
+        without a part (the mix) there is nothing to highlight and every part comes back (a part without a lane does
+        stay open)."""
         if not self.is_part_open() or not self.stage.slots:
             return
         part = self.stage_slots.part_of(self.stage.slots[0].viewer)
         if part is None:
             self.show_all_parts()
-        elif part.track != self.open_part_track:
-            self.open_part_track = part.track
+        elif part.track != self.requested_part_track:
+            self.requested_part_track = part.track
             self._apply_work_layout()

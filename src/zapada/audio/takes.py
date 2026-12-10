@@ -8,7 +8,6 @@ otra pista (mismo cuadro cero que la obra). `takes.json` lista las tomas (docs/f
 from __future__ import annotations
 
 import json
-import os
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -19,14 +18,15 @@ from statistics import median
 import numpy as np
 
 from zapada.audio.audio_input import AudioInput
+from zapada.audio.latency_calibration import MILLISECONDS
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.works.work import WorkPaths
 
 FORMAT_VERSION = 1
 TAKE_PREFIX = "take-"
 TAKE_SUBTYPE = "PCM_16"
 TIMESTAMP_FORMAT = "%Y%m%d-%H%M%S"
-MILLISECONDS = 1000.0
 
 
 class TakesError(CodedError):
@@ -79,10 +79,6 @@ class CapturedVideo:
 
 def take_term(take_id: str) -> str:
     return TAKE_PREFIX + take_id
-
-
-def is_take_term(name: str) -> bool:
-    return name.startswith(TAKE_PREFIX)
 
 
 def take_path(paths: WorkPaths, take: Take) -> Path:
@@ -169,7 +165,6 @@ def read_takes(paths: WorkPaths) -> list[Take]:
 def write_takes(paths: WorkPaths, takes: list[Take]) -> None:
     """Escritura atómica: archivo temporal en la misma carpeta y rename."""
     path = paths.takes_file
-    temporary = path.with_name(path.name + ".tmp")
     document = {"version": FORMAT_VERSION, "takes": [
         {"id": take.id, "name": take.name, "file": take.file, "created_at": take.created_at,
          "start_seconds": round(take.start_seconds, 4), "duration_seconds": round(take.duration_seconds, 4),
@@ -177,9 +172,7 @@ def write_takes(paths: WorkPaths, takes: list[Take]) -> None:
          **({"video_file": take.video_file, "video_start_seconds": round(take.video_start_seconds, 4)}
             if take.has_video else {})} for take in takes]}
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(temporary, path)
+        write_json_atomically(path, document)
     except OSError as error:
         raise TakesError("takes-unsaveable", str(error), path=str(path)) from error
 

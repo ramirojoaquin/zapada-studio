@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from zapada.errors import CodedError
-from zapada.transcription.notes_io import write_text_atomically
+from zapada.files import write_text_atomically
 
 STRUCTURE_VERSION = 1
 ENGINE_NAME = "zapada-self-similarity"

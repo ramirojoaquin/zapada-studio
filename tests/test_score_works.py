@@ -1,4 +1,4 @@
-"""Obras cuya fuente es una partitura: clasificación por extensión, plan del pipeline y fetch de punta a punta."""
+"""Works whose source is a score: classification by extension, pipeline plan and end-to-end fetch."""
 from __future__ import annotations
 
 import json
@@ -91,7 +91,7 @@ def test_a_second_fetch_of_the_same_score_work_skips_the_engine(tmp_path, monkey
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     fetch.fetch_work(str(FIXTURE), tmp_path / "obra")
     capsys.readouterr()
-    monkeypatch.setattr(fetch, "run_score_engine", lambda *arguments: pytest.fail("el motor no debía correr"))
+    monkeypatch.setattr(fetch, "run_score_engine", lambda *arguments: pytest.fail("the engine must not run"))
     fetch.fetch_work(str(FIXTURE), tmp_path / "obra")
 
 
@@ -106,7 +106,7 @@ def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
 
 
 def render_png_from_fixture(target: Path) -> Path:
-    """Imagen de la partitura de prueba, grabada por MuseScore (300 dpi, la resolución que Audiveris espera)."""
+    """Image of the test score, exported by MuseScore (300 dpi, the resolution Audiveris expects)."""
     target.parent.mkdir(parents=True, exist_ok=True)
     # El entorno del motor mantiene lo que escriben Qt y MuseScore fuera de ~
     subprocess.run([str(MUSESCORE), "-r", "300", "-o", str(target), str(FIXTURE)], env=engines.omr_environment(),

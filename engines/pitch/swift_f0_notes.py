@@ -1,11 +1,12 @@
-"""Notas de una pista monofónica con SwiftF0 (MIT) y su segmentación en notas (TRN-02), sobre ONNX Runtime en CPU.
+"""Notes of a monophonic track with SwiftF0 (MIT) and its note segmentation (TRN-02), on ONNX Runtime on the CPU.
 
-Lo usa transcribe_pitch.py (`--engine swift-f0`) con el entorno único (extra `pitch`). El modelo (`model.onnx`, que
-viene en la rueda de swift-f0) se verifica por sha256 y se carga una sola vez. La altura se busca solo dentro del
-rango de la ficha (con medio semitono de margen): así el seguidor no salta a una octava que el instrumento no
-tiene. La pista se pasa a mono y a 16 kHz y se recorre de a ventanas de 30 s con el flujo de SwiftF0, que da lo
-mismo que procesarla entera (comprobado cuadro por cuadro) y permite informar el avance. `segment_notes` (de la
-misma biblioteca) parte los cuadros en notas; zapada.transcription.pitch_tracking las pasa a eventos y arma la curva de las voces.
+Used by transcribe_pitch.py (`--engine swift-f0`) with the single environment (extra `pitch`). The model (`model.onnx`,
+shipped in the swift-f0 wheel) is verified by sha256 and loaded once. The pitch is searched only inside the range of
+the instrument sheet (with half a semitone of margin): that way the tracker does not jump to an octave the instrument
+does not have. The track is converted to mono at 16 kHz and walked in 30 s windows with the SwiftF0 stream, which gives
+the same as processing it whole (checked frame by frame) and allows reporting progress. `segment_notes` (from the same
+library) splits the frames into notes; zapada.transcription.pitch_tracking turns them into events and builds the curve
+of the voices.
 """
 from __future__ import annotations
 
@@ -29,9 +30,9 @@ from zapada.transcription.pitch_tracking import (
 )
 
 ENGINE = "swift-f0"
-# El model.onnx de la rueda oficial de swift-f0 0.3.0 en PyPI.
+# The model.onnx of the official swift-f0 0.3.0 wheel on PyPI.
 MODEL_SHA256 = "6385e8c2ebc3872e82c9ff5946228de44cd3be77a750ea53698b7dbfe94b0a22"
-# Cuadros por ventana del flujo: los mismos que usa SwiftF0.detect (30 s).
+# Frames per stream window: the same ones SwiftF0.detect uses (30 s).
 WINDOW_FRAMES = 1875
 HOP_SAMPLES = round(FRAME_PERIOD * SAMPLE_RATE)
 
@@ -41,8 +42,8 @@ def model_path() -> Path:
 
 
 def load_detector(threads: int | None = None) -> SwiftF0:
-    """El seguidor con su modelo verificado, con `threads` hilos de ONNX Runtime (None: los que elija ONNX Runtime).
-    Sin espera activa entre ventanas: la máquina se comparte."""
+    """The tracker with its verified model, with `threads` ONNX Runtime threads (None: whatever ONNX Runtime picks).
+    No busy waiting between windows: the machine is shared."""
     path = model_path()
     if not path.is_file() or file_sha256(path) != MODEL_SHA256:
         raise CodedError("pitch-model-invalid", path=str(path))
@@ -50,8 +51,8 @@ def load_detector(threads: int | None = None) -> SwiftF0:
 
 
 def read_audio(path: Path) -> np.ndarray:
-    """La pista en mono a 16 kHz, como la pasa SwiftF0.detect, con el pico en `pitch_tracking.INPUT_PEAK`: la confianza
-    del modelo baja con el nivel y una pista separada llega baja."""
+    """The track in mono at 16 kHz, as SwiftF0.detect takes it, with the peak at `pitch_tracking.INPUT_PEAK`: the
+    model's confidence drops with the level and a separated track arrives low."""
     samples, sample_rate = soundfile.read(str(path), dtype="float32", always_2d=True)
     mono = samples.mean(axis=1)
     if sample_rate != SAMPLE_RATE:
@@ -61,7 +62,7 @@ def read_audio(path: Path) -> np.ndarray:
 
 def track_pitch(detector: SwiftF0, audio: np.ndarray, low: int | None, high: int | None,
                 reporter: ProgressReporter) -> PitchResult:
-    """Altura, confianza y nivel por cuadro, buscando solo dentro del rango de la ficha."""
+    """Pitch, confidence and level per frame, searching only inside the range of the instrument sheet."""
     fmin, fmax = search_band(low, high, FMIN, FMAX)
     stream = detector.stream(fmin, fmax)
     window = WINDOW_FRAMES * HOP_SAMPLES
@@ -75,8 +76,8 @@ def track_pitch(detector: SwiftF0, audio: np.ndarray, low: int | None, high: int
 
 
 def find_events(frames: PitchResult) -> list[dict]:
-    """Las notas de la segmentación de SwiftF0, con la confianza corrida al umbral de voz de las notas
-    (`pitch_tracking.NOTE_VOICING_THRESHOLD`); la curva de las voces sigue con la calibración de SwiftF0."""
+    """The notes of the SwiftF0 segmentation, with the confidence shifted to the voicing threshold of the notes
+    (`pitch_tracking.NOTE_VOICING_THRESHOLD`); the curve of the voices keeps the SwiftF0 calibration."""
     shifted = PitchResult(frames.timestamps, frames.pitch_hz, shift_voicing(frames.confidence), frames.loudness_db)
     notes = [(note.start, note.end, note.pitch_hz) for note in segment_notes(shifted)]
     return notes_to_events(notes, frames.timestamps, frames.loudness_db)

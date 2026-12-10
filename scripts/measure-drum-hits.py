@@ -1,17 +1,17 @@
-"""Mide el detector de golpes de batería (zapada.transcription.drum_hits) contra una referencia con golpes conocidos.
+"""Measures the drum hit detector (zapada.transcription.drum_hits) against a reference with known hits.
 
-Arma 32 compases a 112 negras por minuto con bombo, caja (con notas fantasma), hi-hat cerrado y abierto, 3 toms,
-ride y crash; los renderiza pieza por pieza con FluidSynth (canal 10, General MIDI) con cada banco de sonidos pedido,
-mezcla en cada pista un eco de las otras piezas (-30, -24 y -18 dB, como deja DrumSep) y compara lo detectado con lo
-escrito, con 30 ms de tolerancia:
+Builds 32 measures at 112 quarter notes per minute with kick, snare (with ghost notes), closed and open hi-hat, 3 toms,
+ride and crash; renders them piece by piece with FluidSynth (channel 10, General MIDI) with each requested sound bank,
+mixes into each track an echo of the other pieces (-30, -24 and -18 dB, as DrumSep leaves it) and compares what was
+detected with what was written, with a 30 ms tolerance:
 
-- F1 de los golpes de todas las piezas;
-- toms con la nota correcta entre los golpes de tom encontrados: 45, 47 y 50 si el banco tiene 3 toms distintos; un kit
-  de 4 piezas usa el mismo tambor para 45 y 47, y ahí lo correcto es 45 y 50 (2 toms);
-- hi-hat abierto (46) o cerrado (42) correcto entre los golpes de hi-hat encontrados.
+- F1 of the hits of all the pieces;
+- toms with the correct note among the tom hits found: 45, 47 and 50 if the bank has 3 distinct toms; a 4-piece kit
+  uses the same drum for 45 and 47, and there the correct answer is 45 and 50 (2 toms);
+- correct open (46) or closed (42) hi-hat among the hi-hat hits found.
 
-Uso: PYTHONPATH=src .venv/bin/python scripts/measure-drum-hits.py <carpeta-temporal> [banco.sf2 ...]
-Necesita `fluidsynth` en el PATH. No toca ningún dispositivo de sonido (renderiza a archivo).
+Usage: uv run python scripts/measure-drum-hits.py <temporary-folder> [bank.sf2 ...]
+Needs `fluidsynth` on the PATH. It touches no sound device (it renders to a file).
 """
 from __future__ import annotations
 
@@ -37,8 +37,8 @@ STEM_NOTES = {"kick": (36,), "snare": (38,), "toms": (45, 47, 50), "hi_hat": (42
 
 
 def build_reference(seed: int = 7) -> list[tuple[float, int, int]]:
-    """Los golpes (segundo, nota GM, intensidad) de la referencia: groove de rock con fills de tom cada 4 compases,
-    hi-hat abierto en el "y" del 4 de los compases impares y ride en los compases 17 a 24."""
+    """The hits (second, GM note, velocity) of the reference: a rock groove with tom fills every 4 measures,
+    open hi-hat on the "and" of 4 in the odd measures and ride in measures 17 to 24."""
     random = np.random.default_rng(seed)
     sixteenth = 60.0 / BEATS_PER_MINUTE / 4
     hits: list[tuple[float, int, int]] = []
@@ -94,8 +94,8 @@ def write_piece_midi(path: Path, hits: list[tuple[float, int, int]], notes: tupl
 
 
 def has_percussion_bank(bank: Path) -> bool:
-    """Si el banco trae el kit en el banco 128 (General MIDI); los kits sueltos lo traen en el banco 0. Lee los
-    encabezados de presets (`phdr`, 38 bytes cada uno) del SoundFont."""
+    """Whether the bank carries the kit in bank 128 (General MIDI); loose kits carry it in bank 0. Reads the
+    preset headers (`phdr`, 38 bytes each) of the SoundFont."""
     data = bank.read_bytes()
     start = data.find(b"phdr")
     size = int.from_bytes(data[start + 4:start + 8], "little")
@@ -114,7 +114,7 @@ def render(bank: Path, midi: Path, output: Path) -> np.ndarray:
 
 
 def match(found: list[tuple[float, int]], expected: list[tuple[float, int]]) -> list[tuple[int, int]]:
-    """Pares (encontrado, esperado) por cercanía en el tiempo, cada uno usado una vez."""
+    """Pairs (found, expected) by closeness in time, each used once."""
     pairs, used = [], set()
     for found_index, (seconds, _) in enumerate(found):
         best, best_distance = None, TOLERANCE_SECONDS
@@ -129,7 +129,7 @@ def match(found: list[tuple[float, int]], expected: list[tuple[float, int]]) -> 
 
 
 def render_pieces(bank: Path, folder: Path, hits: list[tuple[float, int, int]]) -> dict[str, np.ndarray]:
-    # Un kit suelto (banco 0) suena en un canal melódico; un banco General MIDI, en el canal 10 de percusión.
+    # A loose kit (bank 0) sounds on a melodic channel; a General MIDI bank, on percussion channel 10.
     channel = 9 if has_percussion_bank(bank) else 0
     clean = {}
     for stem, notes in STEM_NOTES.items():
@@ -141,8 +141,8 @@ def render_pieces(bank: Path, folder: Path, hits: list[tuple[float, int, int]]) 
 
 
 def expected_tom_notes(clean_toms: np.ndarray, hits: list[tuple[float, int, int]]) -> dict[int, int]:
-    """La nota que el detector debería dar a cada tom escrito según los toms distintos del banco: un kit de 4 piezas
-    usa el mismo tambor para 45 y 47, y ahí lo correcto son 2 toms (45 y 50)."""
+    """The note the detector should give to each written tom according to the distinct toms of the bank: a 4-piece kit
+    uses the same drum for 45 and 47, and there the correct answer is 2 toms (45 and 50)."""
     fundamentals = {note: float(np.median([drum_hits.tom_fundamental(clean_toms, RATE, seconds)
                                            for seconds, hit_note, _ in hits if hit_note == note]))
                     for note in sorted(STEM_NOTES["toms"])}
@@ -183,8 +183,8 @@ def measure(bank: Path, folder: Path, hits: list[tuple[float, int, int]]) -> lis
         recall = true_positives / max(1, len(hits))
         f1 = 2 * precision * recall / max(1e-9, precision + recall)
         lines.append(f"{bank.stem:24s} {bleed_db:+5.0f} dB  F1 {f1:.3f}  toms {toms[0]}/{toms[1]} "
-                     f"({len(set(tom_answer.values()))} distintos)  "
-                     f"hi-hat abierto o cerrado {hats[0]}/{hats[1]}")
+                     f"({len(set(tom_answer.values()))} distinct)  "
+                     f"open or closed hi-hat {hats[0]}/{hats[1]}")
     return lines
 
 
@@ -197,7 +197,7 @@ def main(arguments: list[str]) -> int:
     banks = [Path(path) for path in (arguments[1:] or DEFAULT_BANKS)]
     hits = build_reference()
     counts = {note: sum(1 for _, hit_note, _ in hits if hit_note == note) for note in sorted({hit[1] for hit in hits})}
-    print(f"Referencia: {len(hits)} golpes, por nota GM {counts}")
+    print(f"Reference: {len(hits)} hits, by GM note {counts}")
     for bank in banks:
         for line in measure(bank, folder, hits):
             print(line)

@@ -3,7 +3,7 @@ ayuda) y cambio de idioma en vivo."""
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -159,3 +159,11 @@ def test_la_version_cae_a_pyproject_si_el_paquete_no_esta_instalado(monkeypatch)
 
     monkeypatch.setattr("zapada.project.metadata.version", missing_version)
     assert read_version() == "0.1.0"
+
+
+def test_a_closed_dialog_is_released(qtbot, tmp_path):
+    window = make_window(qtbot, tmp_path)
+    for _ in range(2):
+        run_and_capture_about(window.show_about)
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert window.findChildren(AboutDialog) == []

@@ -42,14 +42,14 @@ DOCUMENT = {"version": 1, "verses": [
 ]}
 
 
-def test_las_lineas_conservan_tiempos_y_palabras():
+def test_the_lines_keep_times_and_words():
     lines = build_lyric_lines(DOCUMENT)
     assert [line.text for line in lines] == ["Me dice", "cantar", "hoy", "sale"]
     assert [(line.start, line.end) for line in lines] == [(1.0, 3.0), (4.0, 6.0), (7.0, 9.0), (10.0, 12.0)]
     assert [part.is_word_start for part in lines[0].syllables] == [True, True, False]
 
 
-def test_una_letra_por_versos_reparte_el_verso_por_letras():
+def test_lyrics_by_verses_split_the_verse_by_letters():
     document = {"alignment": "verse", "verses": [
         verse(10.0, 14.0, [[syllable("ca", None, None, True), syllable("sa", None, None, True)],
                            [syllable("roja", None, None, True)], [syllable("y", None, None, True)]]),
@@ -66,14 +66,14 @@ def test_una_letra_por_versos_reparte_el_verso_por_letras():
     assert lines[1].syllables[0].start == pytest.approx(14.0)
 
 
-def test_las_silabas_sin_tiempo_en_medio_se_reparten_entre_sus_vecinas():
+def test_untimed_syllables_in_the_middle_are_spread_between_their_neighbors():
     document = {"verses": [verse(1.0, 4.0, [[syllable("a", 1.0, 1.5), syllable("bb", None, None, True),
                                              syllable("c", 3.5, 4.0)]])]}
     middle = build_lyric_lines(document)[0].syllables[1]
     assert (middle.start, middle.end) == pytest.approx((1.5, 3.5))
 
 
-def test_una_letra_rota_da_un_error_con_codigo(tmp_path):
+def test_broken_lyrics_give_an_error_with_a_code(tmp_path):
     path = tmp_path / "lyrics.json"
     assert read_lyric_lines(path) == []
     path.write_text(json.dumps({"verses": "nada"}), encoding="utf-8")
@@ -82,7 +82,7 @@ def test_una_letra_rota_da_un_error_con_codigo(tmp_path):
     assert caught.value.info.code == "lyrics-unreadable"
 
 
-def test_la_linea_actual_es_la_ultima_que_empezo_y_la_silaba_se_pinta_hasta_su_fin():
+def test_the_current_line_is_the_last_started_and_the_syllable_fills_up_to_its_end():
     lines = build_lyric_lines(DOCUMENT)
     assert current_line_index(lines, 0.5) == -1
     assert current_line_index(lines, 4.0) == 1
@@ -93,7 +93,7 @@ def test_la_linea_actual_es_la_ultima_que_empezo_y_la_silaba_se_pinta_hasta_su_f
     assert syllable_fill(part, 4.9) == 1.0
 
 
-def test_el_desplazamiento_es_suave_y_sale_solo_del_tiempo():
+def test_the_scroll_is_smooth_and_comes_only_from_time():
     lines = build_lyric_lines(DOCUMENT)
     assert scroll_position(lines, 0.5) == (-1, -1.0)
     assert scroll_position(lines, 4.0) == (1, pytest.approx(0.0))
@@ -135,28 +135,28 @@ def karaoke_frame(seconds: float, style: KaraokeStyle = KaraokeStyle()) -> QImag
     return render_frame(QuadFrame(scene), WIDTH, HEIGHT, seconds, background=scene.clear_color())
 
 
-def test_la_linea_actual_queda_en_el_centro_y_la_silaba_avanza():
+def test_the_current_line_stays_centered_and_the_syllable_advances():
     style = KaraokeStyle()
     early, late = karaoke_frame(4.6), karaoke_frame(5.5)
-    unsung = colored_rows(early, style.color("unsung_color"))
+    unsung = colored_rows(early, QColor(style.unsung_color))
     assert len(unsung) and abs((unsung.min() + unsung.max()) / 2 - HEIGHT / 2) < 8
-    fill = style.color("fill_color")
+    fill = QColor(style.fill_color)
     assert colored_count(late, fill) > colored_count(early, fill) > 0
-    assert len(colored_rows(early, style.color("past_color"), bottom=HEIGHT // 2 - 20))
-    assert len(colored_rows(early, style.color("upcoming_color"), top=HEIGHT // 2 + 20))
+    assert len(colored_rows(early, QColor(style.past_color), bottom=HEIGHT // 2 - 20))
+    assert len(colored_rows(early, QColor(style.upcoming_color), top=HEIGHT // 2 + 20))
     assert render_frame(QuadFrame(OffscreenKaraoke()), WIDTH, HEIGHT, 4.6).size().width() == WIDTH
     assert karaoke_frame(4.6) == early
 
 
-def test_sin_lineas_antes_ni_despues_queda_solo_la_actual():
+def test_without_lines_before_or_after_only_the_current_one_remains():
     style = KaraokeStyle(lines_before=0, lines_after=0)
     image = karaoke_frame(4.6, style)
-    assert not len(colored_rows(image, style.color("past_color"), bottom=HEIGHT // 2 - 20))
-    assert not len(colored_rows(image, style.color("upcoming_color"), top=HEIGHT // 2 + 20))
-    assert image.pixelColor(2, 2) == style.color("background_color")
+    assert not len(colored_rows(image, QColor(style.past_color), bottom=HEIGHT // 2 - 20))
+    assert not len(colored_rows(image, QColor(style.upcoming_color), top=HEIGHT // 2 + 20))
+    assert image.pixelColor(2, 2) == QColor(style.background_color)
 
 
-def test_el_estilo_respeta_sus_limites_y_se_guarda_en_los_ajustes(tmp_path):
+def test_the_style_respects_its_limits_and_is_saved_in_the_settings(tmp_path):
     style = style_with(KaraokeStyle(), "lines_before", 9)
     assert style.lines_before == 3
     assert style_with(style, "current_size", 5).current_size == 12

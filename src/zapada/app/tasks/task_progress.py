@@ -1,15 +1,15 @@
-"""Diálogo de progreso de una acción (importar una obra, generar la partitura, rehacer un paso...): todos sus pasos
-con su estado y su barra. Es el mismo para todas; su título dice lo que el usuario pidió.
+"""Progress dialog of an action (importing a work, generating the score, redoing a step...): all its steps with their
+state and bar. It is the same for all; its title says what the user asked for.
 
-No bloquea la ventana principal. Las filas salen del TaskSession (que sigue los eventos de plan de cada
-trabajo), así que una fuente con otros pasos se ve sin tocar este archivo. Cerrarlo no frena nada: los
-trabajos siguen en la cola y se puede reabrir desde la tarjeta de la biblioteca o desde el panel de trabajos.
+It does not block the main window. The rows come from the TaskSession (which follows the plan events of each job), so
+a source with other steps shows without touching this file. Closing it stops nothing: the jobs stay in the queue and
+it can be reopened from the library card or from the jobs panel.
 """
 from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
@@ -20,10 +20,10 @@ from zapada.app.tasks.job_widgets import group_detail, make_label, set_property,
 from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_labels import format_clock, format_remaining
-from zapada.app.tasks.task_session import TaskRow, TaskSession
+from zapada.app.tasks.task_session import TaskRow, TaskSession, has_failed_row
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel
-from zapada.app.ui.live_text import bind_text, on_language_change
+from zapada.app.ui.live_text import bind_text, on_language_change, translate
 
 REFRESH_MILLISECONDS = 1000
 DEFAULT_WIDTH = 560
@@ -40,13 +40,8 @@ TRACK_TONES = {
 }
 
 
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
-
-
 def badge_text(row: TaskRow) -> str:
-    """OK al terminar, el porcentaje si el paso sabe su total, y un texto corto en los otros estados."""
+    """OK when done, the percentage if the step knows its total, and a short text in the other states."""
     if row.status == StepStatus.RUNNING:
         fraction = row.group.fraction if row.group is not None else None
         return translate("TaskProgress", "Running") if fraction is None else f"{round(fraction * 100)}%"
@@ -60,7 +55,7 @@ def badge_text(row: TaskRow) -> str:
 
 
 class TaskStepRow(QFrame):
-    """Un paso: glifo, nombre, estado (insignia) y botón de reintento; debajo su barra, su detalle y su error."""
+    """A step: glyph, name, state (badge) and retry button; below, its bar, its detail and its error."""
 
     retry_requested = Signal(object)
 
@@ -128,8 +123,8 @@ class TaskStepRow(QFrame):
 
 
 class TaskProgressDialog(QDialog):
-    """El botón final depende de la acción (abrir la obra, ver la partitura, guardar la exportación o cerrar): hace
-    lo que la sesión ofrece (`TaskSession.finish`) y cierra el diálogo."""
+    """The final button depends on the action (open the work, see the score, save the export or close): it does what the
+    session offers (`TaskSession.finish`) and closes the dialog."""
 
     def __init__(self, session: TaskSession, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -185,7 +180,7 @@ class TaskProgressDialog(QDialog):
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(header)
         layout.addWidget(self.overall)
-        # La importación espera la decisión del modo (IMP-04): el diálogo se trae al frente y abre el cuadro.
+        # The import waits for the mode decision (IMP-04): the dialog is brought to the front and opens the box.
         self.mode_panel: ModeDecisionPanel | None = None
         if isinstance(session, ImportSession):
             self.mode_panel = ModeDecisionPanel(session)
@@ -205,13 +200,13 @@ class TaskProgressDialog(QDialog):
         self.refresh()
 
     def _retranslate(self) -> None:
-        """Al cambiar el idioma se rearman las filas (nombres de pasos y botones de reintento) con los textos nuevos."""
+        """When the language changes the rows (step names and retry buttons) are rebuilt with the new texts."""
         self.row_keys = []
         self.refresh()
 
     def _ask_mode(self) -> None:
-        """La detección terminó: el diálogo (aunque estuviera cerrado, con la importación en segundo plano) se trae al
-        frente y abre el cuadro con la decisión del modo; si estaba cerrado lo abre `showEvent`."""
+        """The detection ended: the dialog (even if it was closed, with the import in the background) is brought to the
+        front and opens the box with the mode decision; if it was closed `showEvent` opens it."""
         was_visible = self.isVisible()
         self.show()
         self.raise_()
@@ -243,7 +238,7 @@ class TaskProgressDialog(QDialog):
         self._timer.stop()
 
     def refresh(self) -> None:
-        """Rearma las filas solo si cambió la lista de pasos; el resto solo reasigna lo que cambió."""
+        """Rebuilds the rows only if the step list changed; otherwise it only reassigns what changed."""
         session = self.session
         now = time.monotonic()
         rows = session.rows()
@@ -253,8 +248,8 @@ class TaskProgressDialog(QDialog):
             self.row_keys = keys
         for widget, row in zip(self.step_rows, rows, strict=False):
             widget.refresh(row, now)
-        self._refresh_header(now)
-        self._refresh_footer()
+        self._refresh_header(rows, now)
+        self._refresh_footer(rows)
         should_tick = self.isVisible() and session.is_active
         if should_tick and not self._timer.isActive():
             self._timer.start()
@@ -275,10 +270,10 @@ class TaskProgressDialog(QDialog):
             self._widgets.append(widget)
             self.rows_layout.insertWidget(position, widget)
 
-    def _refresh_header(self, now: float) -> None:
+    def _refresh_header(self, rows: list[TaskRow], now: float) -> None:
         session = self.session
         set_text(self.title_label, session.heading_text)
-        finished, total = session.counts()
+        finished, total = session.counts(rows)
         parts = [session.title, self.tr("{done} of {total} steps").format(done=finished, total=total)]
         elapsed = session.elapsed(now)
         if elapsed is not None:
@@ -288,7 +283,7 @@ class TaskProgressDialog(QDialog):
             parts.append(remaining)
         set_text(self.summary, "  ·  ".join(parts))
         self.setWindowTitle(session.heading_text)
-        if session.has_failure:
+        if has_failed_row(rows):
             self.overall.set_state(session.overall_fraction(), "danger")
         elif session.is_active:
             self.overall.set_state(session.overall_fraction())
@@ -297,9 +292,9 @@ class TaskProgressDialog(QDialog):
         else:
             self.overall.set_state(1.0, "success")
 
-    def _refresh_footer(self) -> None:
+    def _refresh_footer(self, rows: list[TaskRow]) -> None:
         session = self.session
-        is_active, has_failure = session.is_active, session.has_failure
+        is_active, has_failure = session.is_active, has_failed_row(rows)
         if has_failure:
             text, tone = self.tr("Something failed. Retry the step or close this window."), "danger"
             if session.has_final_action and session.can_finish:
@@ -319,12 +314,9 @@ class TaskProgressDialog(QDialog):
         self.retry_button.setVisible(has_failure)
         self.final_button.setVisible(has_final and (session.can_finish or not has_failure))
         self.final_button.setEnabled(session.can_finish)
-        self.final_button.setProperty("variant", "primary" if is_final and has_final else "")
-        self.retry_button.setProperty("variant", "primary" if has_failure else "")
-        self.close_button.setProperty("variant", "primary" if is_final and not has_final else "")
-        for button in (self.final_button, self.retry_button, self.close_button):
-            button.style().unpolish(button)
-            button.style().polish(button)
+        set_property(self.final_button, "variant", "primary" if is_final and has_final else "")
+        set_property(self.retry_button, "variant", "primary" if has_failure else "")
+        set_property(self.close_button, "variant", "primary" if is_final and not has_final else "")
         self.final_button.setDefault(is_final and has_final)
         self.retry_button.setDefault(has_failure)
         self.close_button.setDefault(is_final and not has_final)

@@ -1,4 +1,4 @@
-"""Arma la partitura (music21) desde notas cuantizadas: dos manos, compases, tonalidad y tempo."""
+"""Building blocks of the score (music21) from quantized notes: key, spelling, chords, measures and tempo marks."""
 from __future__ import annotations
 
 import itertools
@@ -6,7 +6,7 @@ from collections.abc import Callable
 from fractions import Fraction
 from statistics import median
 
-from music21 import chord, clef, duration, instrument, key, layout, metadata, meter, note, pitch, stream, tempo, tie
+from music21 import chord, clef, duration, instrument, key, meter, note, pitch, stream, tie
 
 from omr_tools.grid import QuantizedNote, notatable_length
 
@@ -15,7 +15,7 @@ MAX_FLAT_KEY_SHARPS = 0
 
 
 def detect_key(notes: list[QuantizedNote]) -> key.Key:
-    """Tonalidad por el análisis de Krumhansl de music21, con cada nota pesada por su duración."""
+    """Key from the Krumhansl analysis of music21, with each note weighted by its duration."""
     profile = stream.Stream()
     for quantized in notes:
         profile.insert(0, note.Note(quantized.pitch, quarterLength=float(quantized.end - quantized.start)))
@@ -23,7 +23,7 @@ def detect_key(notes: list[QuantizedNote]) -> key.Key:
 
 
 def spell_pitch(midi_number: int, tonality: key.Key) -> pitch.Pitch:
-    """Ortografía según la tonalidad: notas de la escala con su nombre y las cromáticas con bemoles o sostenidos según la armadura."""
+    """Spelling according to the key: scale notes with their own name and chromatic ones with flats or sharps according to the key signature."""
     scale_names = {degree.pitchClass: degree.name for degree in (tonality.pitchFromDegree(d) for d in range(1, 8))}
     if tonality.mode == "minor":
         scale_names[tonality.pitchFromDegree(7).transpose(1).pitchClass] = tonality.pitchFromDegree(7).transpose(1).name
@@ -40,7 +40,7 @@ def spell_pitch(midi_number: int, tonality: key.Key) -> pitch.Pitch:
 
 
 def decompose(length: Fraction) -> list[duration.Duration]:
-    """Parte una duración en figuras escribibles (se atan entre sí)."""
+    """Splits a duration into writable note values (tied to each other)."""
     full = duration.Duration(quarterLength=length)
     if full.type != "complex":
         return [full]
@@ -48,7 +48,7 @@ def decompose(length: Fraction) -> list[duration.Duration]:
 
 
 def _tied(elements: list, tie_in: bool, tie_out: bool) -> None:
-    """Liga las figuras de una nota partida; `tie_in`/`tie_out` la unen con el compás anterior/siguiente."""
+    """Ties the values of a split note; `tie_in`/`tie_out` join it with the previous/next measure."""
     last = len(elements) - 1
     for index, element in enumerate(elements):
         continues_before = index > 0 or tie_in
@@ -66,8 +66,8 @@ def _is_triplet_position(value: Fraction) -> bool:
 
 
 def _writable_segments(start: Fraction, end: Fraction) -> list[tuple[Fraction, Fraction]]:
-    """Parte un tramo que mezcla cuadrícula binaria y de tresillos para que cada trozo se pueda escribir;
-    un trozo de tresillo que cruza un pulso se corta en el pulso, así cada grupo de tresillo queda completo."""
+    """Splits a span that mixes binary and triplet grids so each piece can be written; a triplet piece that
+    crosses a beat is cut at the beat, so each triplet group stays complete."""
     return [piece for segment_start, segment_end in _grid_segments(start, end)
             for piece in _split_triplets_at_beats(segment_start, segment_end)]
 
@@ -120,7 +120,7 @@ def _emit_segment(measure: stream.Measure, offset: Fraction, length: Fraction, f
 
 
 def chords_for_hand(hand_notes: list[QuantizedNote]) -> list[tuple[Fraction, Fraction, list[int]]]:
-    """Ataques simultáneos como acordes; cada uno dura hasta su fin o hasta el siguiente ataque de esa mano."""
+    """Simultaneous attacks as chords; each lasts until its end or until the next attack of that hand."""
     by_start: dict[Fraction, list[QuantizedNote]] = {}
     for quantized in hand_notes:
         by_start.setdefault(quantized.start, []).append(quantized)
@@ -139,8 +139,8 @@ def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]],
                clef_object: clef.Clef, part_name: str, *, events: list[tuple[Fraction, Fraction, list[int]]] | None = None,
                make_factory: Callable[[list[int]], Callable] | None = None, lyrics: dict[Fraction, str] | None = None,
                with_key: bool = True, instruments: list[instrument.Instrument] | None = None) -> stream.Part:
-    """Una voz de la partitura. `events` (inicio, largo, alturas) y `make_factory` (qué se escribe por evento) los
-    cambia la batería; `lyrics` pone una sílaba en el inicio de cada evento que la tenga."""
+    """One voice of the score. `events` (start, length, pitches) and `make_factory` (what is written per event) are
+    replaced by the drums; `lyrics` puts a syllable at the start of each event that has one."""
     part = stream.Part()
     part.partName = part_name
     for each in instruments or []:
@@ -197,7 +197,7 @@ def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]],
 
 
 def with_lyric(factory: Callable, text: str) -> Callable:
-    """La sílaba va solo en la primera figura del evento (las ligaduras de una nota partida no la repiten)."""
+    """The syllable goes only on the first value of the event (the ties of a split note do not repeat it)."""
     pending = [text]
     continues_before, continues_after = text.startswith("-") and len(text) > 1, text.endswith("-") and len(text) > 1
     syllabic = {(False, False): "single", (False, True): "begin", (True, True): "middle", (True, False): "end"}[
@@ -223,7 +223,7 @@ def _chord_factory(pitches: list[int], tonality: key.Key):
 
 
 def tempo_marks(beats: list[float], measures: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Marcas de metrónomo (compás, ppm): una al inicio y otra cada vez que el tempo suavizado cambia un 15 %."""
+    """Metronome marks (measure, bpm): one at the start and another each time the smoothed tempo changes by 15 %."""
     marks: list[tuple[int, int]] = []
     last = None
     for number, (start, length) in enumerate(measures):
@@ -236,19 +236,3 @@ def tempo_marks(beats: list[float], measures: list[tuple[int, int]]) -> list[tup
             marks.append((number, rounded))
             last = bpm
     return marks
-
-
-def build_score(notes: list[QuantizedNote], measures: list[tuple[int, int]], beats: list[float], title: str) -> stream.Score:
-    tonality = detect_key(notes)
-    right = [quantized for quantized in notes if quantized.hand == "R"]
-    left = [quantized for quantized in notes if quantized.hand == "L"]
-    right_part = build_part(right, measures, tonality, clef.TrebleClef(), "Mano derecha")
-    left_part = build_part(left, measures, tonality, clef.BassClef(), "Mano izquierda")
-    for number, bpm in tempo_marks(beats, measures):
-        right_part.getElementsByClass(stream.Measure)[number].insert(0, tempo.MetronomeMark(number=bpm))
-    score = stream.Score()
-    score.metadata = metadata.Metadata(title=title, composer="Borrador automático")
-    score.insert(0, right_part)
-    score.insert(0, left_part)
-    score.insert(0, layout.StaffGroup([right_part, left_part], name="Piano", abbreviation="Pno.", symbol="brace"))
-    return score

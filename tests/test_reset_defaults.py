@@ -4,11 +4,12 @@ from PySide6.QtCore import QObject, QPoint, QSettings, Signal
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
-from zapada.app.player.controller import DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
+from zapada.app.player.controller import DEFAULT_MIX_BALANCE
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
 from zapada.app.ui.reset_default import reset_hint
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
 from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 
@@ -138,7 +139,8 @@ def test_balance_vuelve_al_centro(qtbot):
 
 
 def test_ajustes_restauran_la_anticipacion(qtbot, tmp_path):
-    from zapada.app.settings import AppSettings, SettingsDialog
+    from zapada.app.dialogs.settings_dialog import SettingsDialog
+    from zapada.app.settings import AppSettings
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     dialogo = SettingsDialog(ajustes)
     qtbot.addWidget(dialogo)

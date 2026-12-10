@@ -1,8 +1,8 @@
-"""Mide el costo de la estructura de la canción (tiempo por minuto de audio y RAM pico) sobre una canción sintetizada
-repetida hasta la duración pedida.
+"""Measures the cost of the song structure (time per minute of audio and peak RAM) over a synthesized song
+repeated up to the requested duration.
 
-Uso: python scripts/measure_structure_cost.py <carpeta-de-trabajo> [--minutes 4]
-Escribe en la carpeta de trabajo (nunca dentro del repositorio) y imprime tiempo, tiempo por minuto y RAM pico.
+Usage: uv run python scripts/measure-structure-cost.py <work-folder> [--minutes 4]
+Writes in the work folder (never inside the repository) and prints time, time per minute and peak RAM.
 """
 from __future__ import annotations
 
@@ -36,8 +36,8 @@ def main() -> None:
     document = analyze_structure(paths, ProgressReporter())
     elapsed = time.perf_counter() - started
     peak_megabytes = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
-    print(f"audio {minutes:.2f} min, {len(document.sections)} secciones, {elapsed:.2f} s, "
-          f"{elapsed / minutes:.2f} s por minuto de audio, RAM pico {peak_megabytes:.0f} MB")
+    print(f"audio {minutes:.2f} min, {len(document.sections)} sections, {elapsed:.2f} s, "
+          f"{elapsed / minutes:.2f} s per minute of audio, peak RAM {peak_megabytes:.0f} MB")
 
 
 if __name__ == "__main__":

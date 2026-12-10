@@ -1,4 +1,4 @@
-"""Pruebas de la reparación de MusicXML de Audiveris: compás inferido, voces recortadas y normalizadas para MuseScore."""
+"""Tests of the Audiveris MusicXML repair: inferred measure, trimmed voices and voices normalized for MuseScore."""
 import sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
@@ -125,7 +125,7 @@ def repaired_measures(tmp_path, measures: list[str]) -> list[ET.Element]:
 
 
 def test_voices_are_fixed_per_staff_so_musescore_does_not_carry_them_across_measures(tmp_path):
-    # Causa raíz del rechazo de MuseScore: Audiveris usa la voz 1 en los dos pentagramas y más de 4 voces en uno.
+    # Root cause of the MuseScore rejection: Audiveris uses voice 1 on both staves and more than 4 voices on one.
     # MuseScore asigna voces a pentagramas una vez para toda la parte y corre las notas de compases posteriores.
     crowded = (make_note(48) + "<backup><duration>48</duration></backup>"
                + "".join(f"<forward><duration>{12 * lane}</duration></forward>" + make_note(12, voice=str(lane + 2))
@@ -155,7 +155,7 @@ def test_incomplete_tuplet_is_completed_with_a_hidden_rest_in_its_gap(tmp_path):
 
 
 def test_incomplete_tuplet_without_gap_becomes_a_plain_figure(tmp_path):
-    # Sin lugar para completar el tresillo, la nota se estira hasta la barra como figura común (corchea)
+    # With no room to complete the triplet, the note stretches to the barline as a plain figure (eighth)
     measure = make_note(12) + make_note(12) + make_note(12) + make_note(6) + make_tuplet_note(4, tuplet="start")
     repaired = repaired_measures(tmp_path, [measure])[0]
     last = repaired.findall("note")[-1]
@@ -226,7 +226,7 @@ def voice_notes(root, measure_index=0, voice="1"):
 
 
 def test_implicit_triplets_in_cut_time_keep_all_twelve_notes(tmp_path):
-    # 12 corcheas de 6 divisiones en 2/2 (8 corcheas de compás): cuatro tresillos que la partitura no rotula
+    # 12 eighths of 6 divisions in 2/2 (8 eighths per measure): four triplets that the score does not label
     report, root = repair_to_notes(tmp_path, [eighth(6) * 12])
     notes = voice_notes(root)
     assert len(notes) == 12
@@ -256,15 +256,15 @@ def test_sixteenths_in_groups_of_six_become_a_sextuplet_reading(tmp_path):
                "<voice>1</voice><type>quarter</type><staff>1</staff></note>")
     measure = sixteenth(3) * 12 + quarter * 2
     report, root = repair_to_notes(tmp_path, [measure], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
-    # el grupo 6:4 completo se normaliza a dos 3:2 de semicorcheas (la proporción mínima con la que cierra)
+    # the full 6:4 group is normalized to two 3:2 of sixteenths (the minimum ratio that closes it)
     modified = [note for note in voice_notes(root) if note.find("time-modification") is not None]
     assert len(modified) == 12 and {note.findtext("duration") for note in modified} == {"2"}
     assert report.tuplets_inferred == 2 and report.events_dropped == 0
 
 
 def test_overflow_that_is_not_a_triplet_reading_is_cut_and_counted(tmp_path):
-    # 9 corcheas en 4/4 (caben 8): como tresillos ocuparían 6, no llenan el compás y no hay tresillos explícitos antes.
-    # Los compases vecinos en 4/4 sostienen el compás: un compás aislado que se pasa es un error de ritmo.
+    # 9 eighths in 4/4 (8 fit): as triplets they would take 6, do not fill the measure and there are no explicit triplets before.
+    # The neighboring 4/4 measures hold the meter: an isolated measure that overflows is a rhythm error.
     report, root = repair_to_notes(tmp_path, [eighth(6) * 9, eighth(6) * 8, eighth(6) * 8],
                                    time="<time><beats>4</beats><beat-type>4</beat-type></time>")
     assert report.tuplets_inferred == 0
@@ -273,7 +273,7 @@ def test_overflow_that_is_not_a_triplet_reading_is_cut_and_counted(tmp_path):
 
 
 def test_explicit_tuplets_earlier_in_the_part_justify_a_reading_that_does_not_fill_the_measure(tmp_path):
-    # 4/4 de 48 divisiones: el compás 1 trae tresillos marcados; el 2 tiene 9 corcheas y como tresillos sobran 12 divisiones
+    # 4/4 of 48 divisions: measure 1 has marked triplets; measure 2 has 9 eighths and as triplets 12 divisions are left over
     first = eighth(4, modified=True) * 12
     second = eighth(6) * 9
     report, root = repair_to_notes(tmp_path, [first, second], time="<time><beats>4</beats><beat-type>4</beat-type></time>")

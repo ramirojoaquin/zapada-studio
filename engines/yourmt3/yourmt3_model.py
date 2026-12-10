@@ -1,10 +1,10 @@
-"""Carga y corre YourMT3+ (YPTF.MoE+Multi noPS, el modelo del Space mimbres/YourMT3) sobre una pista.
+"""Loads and runs YourMT3+ (YPTF.MoE+Multi noPS, the model of the mimbres/YourMT3 Space) over a track.
 
-El código del modelo está en vendor_yourmt3 (Apache-2.0, ver su README). Las opciones son las del Space para este
-punto de control (`-p 2024 -tk mc13_full_plus_256 -dec multi-t5 -enc perceiver-tf ...`); `update_config` las vuelca en
-las configuraciones igual que `model_helper.load_model_checkpoint` del Space, que además arma un Trainer de Lightning
-y un registro de wandb que acá no hacen falta. La inferencia es fp32 (la medida en la fase), por lotes de
-BATCH_SEGMENTS segmentos de unos 2 s (32767 muestras a 16 kHz).
+The model code lives in vendor_yourmt3 (Apache-2.0, see its README). The options are those of the Space for this
+checkpoint (`-p 2024 -tk mc13_full_plus_256 -dec multi-t5 -enc perceiver-tf ...`); `update_config` pours them into the
+configurations just like `model_helper.load_model_checkpoint` of the Space, which also builds a Lightning Trainer and
+a wandb logger that are not needed here. Inference is fp32 (as measured in the phase), in batches of BATCH_SEGMENTS
+segments of about 2 s (32767 samples at 16 kHz).
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from utils.task_manager import TaskManager
 
 BATCH_SEGMENTS = 8
 TASK_NAME = "mc13_full_plus_256"
-# Cada campo que update_config lee, con el valor de este modelo; None deja el de config.py.
+# Every field update_config reads, with the value of this model; None keeps the one of config.py.
 MODEL_OPTIONS = Namespace(
     audio_codec="spec", hop_length=300, n_mels=None, input_frames=None, sca_use_query_residual=True,
     encoder_type="perceiver-tf", decoder_type="multi-t5", pre_encoder_type="default", pre_decoder_type="default",
@@ -46,7 +46,7 @@ MODEL_OPTIONS = Namespace(
 
 
 def load_model(checkpoint: Path, device: str) -> YourMT3:
-    """El modelo con los pesos de `checkpoint` (ya verificados) en `device`, en modo de inferencia."""
+    """The model with the weights of `checkpoint` (already verified) on `device`, in inference mode."""
     torch.set_float32_matmul_precision("high")
     shared_config, audio_config, model_config = update_config(MODEL_OPTIONS, shared_cfg, stage="test")
     task_manager = TaskManager(task_name=TASK_NAME, max_shift_steps=int(shared_config["TOKENIZER"]["max_shift_steps"]),
@@ -54,28 +54,30 @@ def load_model(checkpoint: Path, device: str) -> YourMT3:
     model = YourMT3(audio_cfg=audio_config, model_cfg=model_config, shared_cfg=shared_config, optimizer=None,
                     task_manager=task_manager, eval_subtask_key=MODEL_OPTIONS.eval_subtask_key,
                     write_output_dir=None)
+    # The checkpoint embeds pickled objects (a TaskManager), so weights_only=True fails; it is trusted because its
+    # sha256 is pinned in separation_models.json and verified on download.
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)["state_dict"]
-    # Este punto de control no usa la capa de cambio de tono (noPS): sus claves, si están, se descartan como en el Space.
+    # This checkpoint does not use the pitch-shift layer (noPS): its keys, if present, are dropped as in the Space.
     model.load_state_dict({key: value for key, value in state.items() if "pitchshift" not in key}, strict=False)
     return model.to(device).eval()
 
 
 def read_audio(model: YourMT3, audio_path: Path) -> np.ndarray:
-    """La pista en mono a la frecuencia del modelo: forma (1, muestras)."""
+    """The track in mono at the model sample rate: shape (1, samples)."""
     samples, sample_rate = soundfile.read(str(audio_path), dtype="float32", always_2d=True)
     mono = torch.from_numpy(samples.mean(axis=1, keepdims=True).T.copy())
     return torchaudio.functional.resample(mono, sample_rate, model.audio_cfg["sample_rate"]).numpy()
 
 
 def slice_segments(model: YourMT3, audio: np.ndarray) -> torch.Tensor:
-    """Los segmentos que el modelo transcribe de a uno: forma (segmentos, 1, muestras por segmento)."""
+    """The segments the model transcribes one by one: shape (segments, 1, samples per segment)."""
     frames = model.audio_cfg["input_frames"]
     return torch.from_numpy(slice_padded_array(audio, frames, frames).astype("float32")).unsqueeze(1)
 
 
 def transcribe_segments(model: YourMT3, segments: torch.Tensor, device: str,
                         on_batch: Callable[[int, int], None]) -> list:
-    """Las notas de todos los segmentos. `on_batch(hechos, total)` informa cada lote terminado."""
+    """The notes of all segments. `on_batch(done, total)` reports each finished batch."""
     frames, sample_rate = model.audio_cfg["input_frames"], model.audio_cfg["sample_rate"]
     total = segments.shape[0]
     tokens = []

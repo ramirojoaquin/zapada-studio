@@ -25,7 +25,6 @@ CONTROL_CHANGE = 0xB0
 ALL_NOTES_OFF = 123
 SUSTAIN_CONTROLLER = 64
 SUSTAIN_THRESHOLD = 64  # desde este valor el pedal sostiene; por debajo suelta (el medio pedal viaja entero en PedalEvent)
-CHANNEL_COUNT = 16
 # Clientes que nunca se listan ni se eligen solos: el monitor de actividad conectado al piano real.
 HIDDEN_PORT_PREFIXES = ("aw-watcher",)
 # Puertos que existen en toda máquina pero no son un teclado: no se eligen solos.
@@ -280,8 +279,8 @@ class MidiIO:
         except CodedError as error:
             self.input_error = self.output_error = error.info
             return before != (self.input_name, self.output_name, self.input_error, self.output_error)
-        self._reconcile_input(inputs)
-        self._reconcile_output(outputs)
+        self._reconcile("input", inputs)
+        self._reconcile("output", outputs)
         return before != (self.input_name, self.output_name, self.input_error, self.output_error)
 
     def _wanted(self, choice: str, available: list[str], is_auto_allowed: bool) -> str | None:
@@ -297,49 +296,33 @@ class MidiIO:
                 return name
         return None
 
-    def _reconcile_input(self, available: list[str]) -> None:
-        if self._input is not None and self.input_name not in available:
-            lost = port_identity(self.input_name)
-            self._close_input()
-            self.input_error = ErrorInfo("midi-input-lost", {"port": lost})
-            logger.warning("Se perdió el puerto MIDI de entrada %s", lost)
-        wanted = self._wanted(self.input_choice, available, True)
-        if self._input is not None and wanted == self.input_name:
+    def _reconcile(self, kind: str, available: list[str]) -> None:
+        """Brings the port of one direction ("input" or "output") in line with the user's choice and what is plugged
+        in: closes a vanished port with an error, opens the wanted one, and keeps the error of a missing choice."""
+        name = getattr(self, f"{kind}_name")
+        choice = getattr(self, f"{kind}_choice")
+        if getattr(self, f"_{kind}") is not None and name not in available:
+            lost = port_identity(name)
+            getattr(self, f"_close_{kind}")()
+            setattr(self, f"{kind}_error", ErrorInfo(f"midi-{kind}-lost", {"port": lost}))
+            logger.warning("MIDI %s port lost: %s", kind, lost)
+        wanted = self._wanted(choice, available, kind == "input")
+        if getattr(self, f"_{kind}") is not None and wanted == getattr(self, f"{kind}_name"):
             return
         if wanted is None:
-            if self.input_choice not in (AUTO_PORT, NO_PORT) and not self.input_error:
-                self.input_error = ErrorInfo("midi-input-missing", {"port": self.input_choice})
+            if choice not in (AUTO_PORT, NO_PORT) and not getattr(self, f"{kind}_error"):
+                setattr(self, f"{kind}_error", ErrorInfo(f"midi-{kind}-missing", {"port": choice}))
             return
         try:
-            self._input = self._backend.open_input(wanted, self._deliver)
+            opened = (self._backend.open_input(wanted, self._deliver) if kind == "input"
+                      else self._backend.open_output(wanted))
         except CodedError as error:
-            self.input_error = error.info
-            logger.error("No se pudo abrir la entrada MIDI: %s", error.info)
+            setattr(self, f"{kind}_error", error.info)
+            logger.error("Could not open the MIDI %s: %s", kind, error.info)
             return
-        self.input_name = wanted
-        self.input_error = ErrorInfo()
-
-    def _reconcile_output(self, available: list[str]) -> None:
-        if self._output is not None and self.output_name not in available:
-            lost = port_identity(self.output_name)
-            self._close_output()
-            self.output_error = ErrorInfo("midi-output-lost", {"port": lost})
-            logger.warning("Se perdió el puerto MIDI de salida %s", lost)
-        wanted = self._wanted(self.output_choice, available, False)
-        if self._output is not None and wanted == self.output_name:
-            return
-        if wanted is None:
-            if self.output_choice not in (AUTO_PORT, NO_PORT) and not self.output_error:
-                self.output_error = ErrorInfo("midi-output-missing", {"port": self.output_choice})
-            return
-        try:
-            self._output = self._backend.open_output(wanted)
-        except CodedError as error:
-            self.output_error = error.info
-            logger.error("No se pudo abrir la salida MIDI: %s", error.info)
-            return
-        self.output_name = wanted
-        self.output_error = ErrorInfo()
+        setattr(self, f"_{kind}", opened)
+        setattr(self, f"{kind}_name", wanted)
+        setattr(self, f"{kind}_error", ErrorInfo())
 
     def _deliver(self, message: list[int]) -> None:
         received_at = time.monotonic()

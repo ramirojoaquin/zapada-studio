@@ -1,12 +1,12 @@
-"""Transcribe audio.wav a notes.json crudo con Transkun (modelo 2.0 incluido en el paquete).
+"""Transcribes audio.wav into a raw notes.json with Transkun (model 2.0 shipped in the package).
 
-Corre dentro del entorno aislado de engines/transkun. Carga el modelo una sola vez
-y procesa la pieza completa en segmentos por GPU, o por CPU si no hay GPU o la app pide solo CPU
-(ZAPADA_DEVICE=cpu; ver zapada.runtime.device). El MIDI final lo escribe notes_io
-desde el entorno raiz, para que todos los MIDI sigan la misma convencion.
+It runs inside the isolated environment of engines/transkun. It loads the model once and processes the whole piece in
+segments on the GPU, or on the CPU if there is no GPU or the app asks for CPU only (ZAPADA_DEVICE=cpu; see
+zapada.runtime.device). The final MIDI is written by notes_io from the root environment, so every MIDI follows the same
+convention.
 
-El avance sale por el protocolo de zapada.progress (zapada.runtime.engines pone src/ en el PYTHONPATH):
-segmentos de Transkun procesados contra el total que resulta del largo del audio.
+Progress goes out through the zapada.progress protocol (zapada.runtime.engines puts src/ on the PYTHONPATH): Transkun
+segments processed against the total that results from the audio length.
 """
 from __future__ import annotations
 
@@ -24,13 +24,15 @@ import soundfile
 import soxr
 import torch
 
+from zapada.errors import run_cli
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
+from zapada.transcription.notes_io import write_text_atomically
 
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
-# El MIDI lo escribe zapada.runtime.engines.write_midi con notes_io desde el entorno raiz; el paso write-midi lo informa zapada.runtime.engines.write_midi.
-# Fuente de las notas y grupo de pasos de cada entrada: la mezcla (audio.wav) o la pista de piano separada.
+# The MIDI is written by zapada.runtime.engines.write_midi with notes_io from the root environment, which also reports the
+# write-midi step. Source of the notes and step group of each input: the mix (audio.wav) or the separated piano track.
 GROUP_BY_SOURCE = {"audio": "transcribe-audio", "piano-stem": "transcribe-piano-stem"}
 
 
@@ -42,6 +44,16 @@ def build_plan(group: str) -> tuple[PlannedStep, ...]:
 def read_stereo_audio(audio_path: Path) -> tuple[int, np.ndarray]:
     samples, sample_rate = soundfile.read(str(audio_path), dtype="float32", always_2d=True)
     return sample_rate, samples
+
+
+def read_audio(model, audio_path: Path) -> np.ndarray:
+    """The audio at the sample rate of the model, with its channels."""
+    sample_rate, audio = read_stereo_audio(audio_path)
+    return audio if sample_rate == model.fs else soxr.resample(audio, sample_rate, model.fs)
+
+
+def run_model(model, device: str, audio: np.ndarray) -> list:
+    return model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
 
 
 def load_model(device: str):
@@ -56,7 +68,7 @@ def load_model(device: str):
 
 
 def count_segments(model, sample_count: int) -> int:
-    """Segmentos que recorre model.transcribe: la misma cuenta que su bucle (relleno al principio y al final)."""
+    """Segments that model.transcribe goes through: the same count as its loop (padding at the start and the end)."""
     pad_seconds = model.segmentSizeInSecond - model.segmentHopSizeInSecond
     padded = sample_count + 2 * math.ceil(pad_seconds * model.fs)
     step_size = math.ceil(model.segmentHopSizeInSecond * model.fs / model.hopSize) * model.hopSize
@@ -64,7 +76,7 @@ def count_segments(model, sample_count: int) -> int:
 
 
 def count_processed_segments(model, total: int, reporter: ProgressReporter) -> None:
-    """Envuelve transcribeFrames (una llamada por segmento) para informar cada segmento terminado."""
+    """Wraps transcribeFrames (one call per segment) to report each finished segment."""
     transcribe_frames = model.transcribeFrames
     processed = 0
 
@@ -97,13 +109,11 @@ def split_notes_and_pedal(events) -> tuple[list[dict], list[dict]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audio a notas con Transkun")
+    parser = argparse.ArgumentParser(description="Audio to notes with Transkun")
     parser.add_argument("audio", type=Path)
-    parser.add_argument("output", type=Path, help="notes.json de salida")
+    parser.add_argument("output", type=Path, help="output notes.json")
     parser.add_argument("--source", choices=sorted(GROUP_BY_SOURCE), default="audio",
-                        help="fuente que se anota en el notes.json: audio (la mezcla) o piano-stem (el piano separado)")
-    parser.add_argument("--start", type=float, default=0.0, help="segundo inicial (para pruebas)")
-    parser.add_argument("--seconds", type=float, default=0.0, help="duracion a procesar, 0 = todo")
+                        help="source recorded in notes.json: audio (the mix) or piano-stem (the separated piano)")
     args = parser.parse_args()
 
     reporter = ProgressReporter()
@@ -117,43 +127,30 @@ def main() -> int:
     load_seconds = time.perf_counter() - started
 
     with reporter.step("read-audio"):
-        sample_rate, audio = read_stereo_audio(args.audio)
-        if args.seconds > 0:
-            first = int(args.start * sample_rate)
-            audio = audio[first:first + int(args.seconds * sample_rate)]
-        if sample_rate != model.fs:
-            audio = soxr.resample(audio, sample_rate, model.fs)
+        audio = read_audio(model, args.audio)
 
     started = time.perf_counter()
     with reporter.step("transcribe"):
         total_segments = count_segments(model, len(audio))
         count_processed_segments(model, total_segments, reporter)
         reporter.update("transcribe", 0, total_segments, "segments")
-        events = model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
+        events = run_model(model, device, audio)
     infer_seconds = time.perf_counter() - started
 
     notes, pedal = split_notes_and_pedal(events)
-    offset = args.start if args.seconds > 0 else 0.0
-    for note in notes:
-        note["start"] = round(note["start"] + offset, 4)
-        note["end"] = round(note["end"] + offset, 4)
-    for span in pedal:
-        span["start"] = round(span["start"] + offset, 4)
-        span["end"] = round(span["end"] + offset, 4)
-
     payload = {"version": 1, "source": args.source, "notes": notes, "pedal": pedal}
     with reporter.step("write-notes"):
-        args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        write_text_atomically(args.output, json.dumps(payload, ensure_ascii=False))
     peak_gpu_mb = peak_memory_mb(torch, device)
-    threads = f" ({torch.get_num_threads()} hilos)" if device == "cpu" else ""
+    threads = f" ({torch.get_num_threads()} threads)" if device == "cpu" else ""
     print(
-        f"Transkun en {device}{threads}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s "
-        f"para {len(audio) / model.fs:.1f} s de audio, {len(notes)} notas, {len(pedal)} tramos de pedal, "
-        f"pico GPU {peak_gpu_mb:.0f} MB",
+        f"Transkun on {device}{threads}: model {load_seconds:.1f} s, inference {infer_seconds:.1f} s "
+        f"for {len(audio) / model.fs:.1f} s of audio, {len(notes)} notes, {len(pedal)} pedal spans, "
+        f"GPU peak {peak_gpu_mb:.0f} MB",
         file=sys.stderr,
     )
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run_cli(main))

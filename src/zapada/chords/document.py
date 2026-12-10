@@ -18,8 +18,8 @@ import numpy as np
 from zapada.chords.chordino import A_PITCH_CLASS, RawChord
 from zapada.chords.nnls_chroma import NnlsChroma
 from zapada.errors import CodedError
+from zapada.files import write_text_atomically
 from zapada.score.harmony import Key, chord_label, estimate_key, find_key, read_chord
-from zapada.transcription.notes_io import write_text_atomically
 from zapada.works.multitrack import ChordSpan
 
 CHORDS_VERSION = 1

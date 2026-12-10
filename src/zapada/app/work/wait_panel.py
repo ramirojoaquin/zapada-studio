@@ -1,5 +1,5 @@
-"""Controles del modo de espera y del teclado con luces dentro del panel de práctica: activar, mano, estadísticas,
-resumen y reinicio; y las luces del teclado, que funcionan con o sin la espera."""
+"""Controls of the wait mode and of the keyboard with lights inside the practice panel: on, hand, statistics, summary
+and restart; and the lights of the keyboard, which work with or without the wait."""
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
@@ -24,10 +24,8 @@ from zapada.app.work.wait_session import (
 
 
 class KeyLightsPanel(QWidget):
-    """Teclado con luces: un interruptor propio, porque funciona sin el modo de espera. Sin salida MIDI elegida dice por
-    qué no se prende nada y trae el botón que abre los Ajustes."""
-
-    PRACTICE_SLOT = 30
+    """Keyboard with lights: a switch of its own, because it works without the wait mode. Without a chosen MIDI output it
+    says why nothing lights up and brings the button that opens the Settings."""
 
     output_settings_requested = Signal()
 
@@ -75,7 +73,8 @@ class KeyLightsPanel(QWidget):
 
 
 class WaitPanel(QWidget):
-    PRACTICE_SLOT = 20
+    """The wait mode in the practice panel: the switch, the hand and the input that move it forward, its statistics
+    and the summary of each section; it also holds the keyboard with lights (`lights_panel`)."""
 
     def __init__(self, session: WaitSession, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -88,9 +87,9 @@ class WaitPanel(QWidget):
         self.tolerance_spin.setRange(round(MIN_TOLERANCE_SECONDS * MILLISECONDS), round(MAX_TOLERANCE_SECONDS * MILLISECONDS))
         self.tolerance_spin.setSuffix(" ms")
         self.tolerance_spin.setValue(DEFAULT_TOLERANCE_MS)
-        # Qué hace avanzar la espera: el teclado MIDI o, si hay entrada de audio, el micrófono (COMP-05).
+        # What moves the wait forward: the MIDI keyboard or, with an audio input, the microphone (COMP-05).
         self.source_combo = QComboBox()
-        # Los nombres son largos: el combo se achica al ancho del panel en vez de ensancharlo.
+        # The names are long: the combo shrinks to the width of the panel instead of widening it.
         self.source_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.source_combo.setMinimumContentsLength(12)
         for source in INPUT_SOURCES:
@@ -155,7 +154,7 @@ class WaitPanel(QWidget):
         self.session.set_enabled(not self.session.is_enabled)
 
     def toggle_microphone(self) -> None:
-        """Alterna entre el teclado MIDI y el micrófono (voz o instrumento de una nota)."""
+        """Switches between the MIDI keyboard and the microphone (voice or a single-note instrument)."""
         is_midi = self.session.input_source == INPUT_MIDI
         self.source_combo.setCurrentIndex(self.source_combo.findData(INPUT_VOICE if is_midi else INPUT_MIDI))
 

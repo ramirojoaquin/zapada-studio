@@ -1,23 +1,24 @@
-"""Notas de una pista separada con Basic Pitch (Spotify, Apache 2.0) o SwiftF0 (MIT), sobre ONNX Runtime en CPU.
+"""Notes of a separated track with Basic Pitch (Spotify, Apache 2.0) or SwiftF0 (MIT), on ONNX Runtime on the CPU.
 
-Corre dentro del entorno aislado de engines/pitch; el motor de cada ficha lo elige zapada.transcription.track_notes
-(`transcription_engine`) y llega con `--engine`. El modelo se carga una sola vez.
+It runs inside the isolated environment of engines/pitch; the engine of each instrument sheet is chosen by
+zapada.transcription.track_notes (`transcription_engine`) and arrives with `--engine`. The model is loaded once.
 
-- `basic-pitch` (por omisión): lee la pista, la pasa a mono a 22050 Hz, la corta en las ventanas de 2 s con
-  solapamiento que espera el modelo y las procesa por tandas. De las salidas del modelo (inicio de nota, nota y
-  contorno) arma los eventos con la función de Basic Pitch, en las 2 pasadas de zapada.transcription.basic_pitch_notes, y, para
-  la voz, la curva de altura continua (zapada.transcription.pitch_curve).
-- `swift-f0`: seguidor de tono más su segmentación en notas, buscando la altura dentro de `--low` y `--high` (el
-  rango de la ficha); ver swift_f0_notes.py.
-- `--section-check` (las cabezas curadas de cuerdas frotadas y vientos): pasa primero el modelo de Basic Pitch y mide
-  la polifonía (zapada.transcription.section_polyphony); si la pista es una sección da las notas de Basic Pitch, si no las del motor
-  pedido, y la medida sale en `polyphony`.
+- `basic-pitch` (default): reads the track, converts it to mono at 22050 Hz, cuts it into the overlapping 2 s windows
+  the model expects and processes them in batches. From the model outputs (note onset, note and contour) it builds the
+  events with the Basic Pitch function, in the 2 passes of zapada.transcription.basic_pitch_notes, and, for the voice,
+  the continuous pitch curve (zapada.transcription.pitch_curve).
+- `swift-f0`: pitch tracker plus its note segmentation, searching the pitch inside `--low` and `--high` (the range of
+  the instrument sheet); see swift_f0_notes.py.
+- `--section-check` (the curated heads of bowed strings and winds): it runs the Basic Pitch model first and measures
+  the polyphony (zapada.transcription.section_polyphony); if the track is a section it gives the Basic Pitch notes,
+  otherwise those of the requested engine, and the measure goes out in `polyphony`.
 
-Escribe los eventos crudos en JSON: el filtro de rango, la voz única y la intensidad los aplica
-zapada.transcription.track_transcription en el entorno raíz (docs/formats.md, "Notas por pista").
+It writes the raw events as JSON: the range filter, the single voice and the intensity are applied by
+zapada.transcription.track_transcription in the root environment (docs/formats.md, "Notas por pista").
 
-El avance sale por el protocolo de zapada.progress (el que lanza el motor pone src/ en el PYTHONPATH). El plan lo
-anuncia quien lanza el motor; acá solo se informan los pasos load-model, read-audio, transcribe y find-notes.
+Progress goes out through the zapada.progress protocol (whoever launches the engine puts src/ on the PYTHONPATH). The
+plan is announced by whoever launches the engine; here only the steps load-model, read-audio, transcribe and
+find-notes are reported.
 """
 from __future__ import annotations
 
@@ -38,10 +39,11 @@ from zapada.errors import CodedError, run_cli
 from zapada.progress import ProgressReporter
 from zapada.runtime.model_downloads import file_sha256
 from zapada.transcription.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
+from zapada.transcription.notes_io import write_text_atomically
 from zapada.transcription.pitch_curve import build_pitch_curve
 from zapada.transcription.section_polyphony import drop_high_overtones, frame_levels, is_section, measure_polyphony
 
-# El paquete avisa al importarse que faltan TensorFlow, CoreML y TFLite: acá se usa solo su modelo ONNX.
+# The package warns on import that TensorFlow, CoreML and TFLite are missing: only its ONNX model is used here.
 logging.getLogger().setLevel(logging.ERROR)
 from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
 from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_N_SAMPLES, AUDIO_SAMPLE_RATE, FFT_HOP
@@ -49,14 +51,14 @@ from basic_pitch.inference import unwrap_output
 from basic_pitch.note_creation import model_frames_to_time, model_output_to_notes
 
 BASIC_PITCH = "basic-pitch"
-# El modelo nmp.onnx de la rueda oficial de basic-pitch 0.4.0 en PyPI.
+# The nmp.onnx model of the official basic-pitch 0.4.0 wheel on PyPI.
 MODEL_SHA256 = "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
 INPUT_NAME = "serving_default_input_2:0"
 OUTPUT_NAMES = {"note": "StatefulPartitionedCall:1", "onset": "StatefulPartitionedCall:2",
                 "contour": "StatefulPartitionedCall:0"}
-# Cuadros de solapamiento entre ventanas, los mismos que usa basic_pitch.inference.predict.
+# Overlap frames between windows, the same ones basic_pitch.inference.predict uses.
 OVERLAP_FRAMES = 30
-# Ventanas por tanda: 16 midió lo mismo que 32 con menos memoria (306 s de audio en 1,1 s con 8 hilos).
+# Windows per batch: 16 measured the same as 32 with less memory (306 s of audio in 1.1 s with 8 threads).
 BATCH_WINDOWS = 16
 
 
@@ -73,7 +75,7 @@ def read_audio(path: Path) -> np.ndarray:
 
 
 def cut_windows(audio: np.ndarray) -> np.ndarray:
-    """Ventanas de AUDIO_N_SAMPLES con el mismo relleno y salto que basic_pitch.inference.get_audio_input."""
+    """AUDIO_N_SAMPLES windows with the same padding and hop as basic_pitch.inference.get_audio_input."""
     overlap = OVERLAP_FRAMES * FFT_HOP
     hop = AUDIO_N_SAMPLES - overlap
     padded = np.concatenate([np.zeros(overlap // 2, dtype=np.float32), audio])
@@ -87,7 +89,7 @@ def cut_windows(audio: np.ndarray) -> np.ndarray:
 
 def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample_count: int,
               reporter: ProgressReporter) -> dict[str, np.ndarray]:
-    """Salidas del modelo para toda la pista, ya unidas como las devuelve basic_pitch.inference.run_inference."""
+    """Model outputs for the whole track, already joined as basic_pitch.inference.run_inference returns them."""
     names = list(OUTPUT_NAMES)
     outputs: dict[str, list[np.ndarray]] = {name: [] for name in names}
     total = len(windows)
@@ -100,8 +102,8 @@ def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample
 
 
 def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
-    """Los eventos de las 2 pasadas de zapada.transcription.basic_pitch_notes (NOTE_PASSES) sobre la misma salida del modelo, unidos
-    con su regla (merge_note_passes)."""
+    """The events of the 2 passes of zapada.transcription.basic_pitch_notes (NOTE_PASSES) over the same model output,
+    joined with its rule (merge_note_passes)."""
     passes = []
     for frame_threshold, has_melodia in NOTE_PASSES:
         _, notes = model_output_to_notes(model_output, onset_thresh=ONSET_THRESHOLD, frame_thresh=frame_threshold,
@@ -139,7 +141,7 @@ def swift_f0_payload(frames: swift_f0_notes.PitchResult, has_curve: bool) -> dic
 
 
 def model_polyphony(model_output: dict[str, np.ndarray], audio: np.ndarray) -> float:
-    """La polifonía de la pista (zapada.transcription.section_polyphony) sobre la salida "nota" del modelo y el nivel de cada cuadro."""
+    """The polyphony of the track (zapada.transcription.section_polyphony) over the "note" output of the model and the level of each frame."""
     note = model_output["note"]
     return measure_polyphony(note, frame_levels(audio, AUDIO_SAMPLE_RATE / ANNOTATIONS_FPS, note.shape[0]))
 
@@ -169,9 +171,9 @@ def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, lo
 
 def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str, has_curve: bool, low: int | None,
                                 high: int | None, reporter: ProgressReporter) -> None:
-    """Con `--section-check`: mide la polifonía con Basic Pitch y, si la pista es una sección, da sus notas sin los
-    armónicos altos (zapada.transcription.section_polyphony) aunque el motor pedido sea SwiftF0; si es una línea sola, da las del
-    motor pedido. La medida va en `polyphony`."""
+    """With `--section-check`: measures the polyphony with Basic Pitch and, if the track is a section, gives its notes
+    without the high overtones (zapada.transcription.section_polyphony) even if the requested engine is SwiftF0; if it
+    is a single line, gives those of the requested engine. The measure goes in `polyphony`."""
     with reporter.step("load-model"):
         session = load_model()
         detector = swift_f0_notes.load_detector() if engine == swift_f0_notes.ENGINE else None
@@ -193,21 +195,19 @@ def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str
 
 
 def write_payload(output_path: Path, payload: dict) -> None:
-    temporary = output_path.with_name(output_path.name + ".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-    temporary.replace(output_path)
+    write_text_atomically(output_path, json.dumps(payload, ensure_ascii=False))
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="transcribe_pitch", description="Notas de una pista con Basic Pitch o SwiftF0")
+    parser = argparse.ArgumentParser(prog="transcribe_pitch", description="Notes of a track with Basic Pitch or SwiftF0")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--engine", choices=(BASIC_PITCH, swift_f0_notes.ENGINE), default=BASIC_PITCH)
-    parser.add_argument("--curve", action="store_true", help="también la curva de altura continua (voces)")
-    parser.add_argument("--low", type=int, help="nota MIDI más grave de la ficha (SwiftF0 busca solo en el rango)")
-    parser.add_argument("--high", type=int, help="nota MIDI más aguda de la ficha")
+    parser.add_argument("--curve", action="store_true", help="also the continuous pitch curve (voices)")
+    parser.add_argument("--low", type=int, help="lowest MIDI note of the instrument sheet (SwiftF0 searches only inside the range)")
+    parser.add_argument("--high", type=int, help="highest MIDI note of the instrument sheet")
     parser.add_argument("--section-check", action="store_true",
-                        help="medir la polifonía y, si la pista es una sección, transcribirla con Basic Pitch")
+                        help="measure the polyphony and, if the track is a section, transcribe it with Basic Pitch")
     options = parser.parse_args(arguments)
     reporter = ProgressReporter()
     if options.section_check:

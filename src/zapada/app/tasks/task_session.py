@@ -1,9 +1,9 @@
-"""Una acción del usuario seguida de principio a fin: los trabajos de la cola que la forman y las filas que muestra
-el diálogo de progreso (task_progress.py).
+"""A user action followed from start to end: the queue jobs that make it and the rows the progress dialog shows
+(task_progress.py).
 
-Sirve a cualquier acción que encole trabajos: generar la partitura, rehacer un paso, completar lo que falta, importar
-el PDF de una partitura. Las filas salen de los eventos de plan que manda cada trabajo (no hay lista fija). La
-importación de una obra (import_session.py) la extiende con el fetch y el pipeline que corre solo a continuación.
+It serves any action that queues jobs: generating the score, redoing a step, completing what is missing, importing
+the PDF of a score. The rows come from the plan events each job sends (there is no fixed list). The import of a work
+(import_session.py) extends it with the fetch and the pipeline that runs right after.
 """
 from __future__ import annotations
 
@@ -39,12 +39,13 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class TaskRequest:
-    """Lo que hace falta para abrir el diálogo de una acción: qué encolar y qué ofrecer al terminar.
+    """What is needed to open the dialog of an action: what to queue and what to offer at the end.
 
-    `enqueue` encola y devuelve los trabajos (vacío si no había nada que hacer). `final_label` es el texto del botón
-    final del diálogo y `on_finish` lo que hace; con `finishes_itself` se ejecuta solo cuando todo terminó bien.
-    `stages` son los pasos que la acción va a rehacer desde cero: la ventana principal los mira antes de encolar para
-    no pisar una letra corregida sin preguntar."""
+    `enqueue` queues and returns the jobs (empty if there was nothing to do). `final_label` is the text of the
+    dialog's final button and `on_finish` what it does; with `finishes_itself` it runs by itself when everything
+    ended well. `stages` are the steps the action is going to redo from scratch: the main window looks at them before
+    queuing so it does not overwrite corrected lyrics without asking.
+    """
 
     root: Path
     title: str
@@ -58,7 +59,7 @@ class TaskRequest:
 
 @dataclass
 class TaskRow:
-    """Una fila del diálogo: un grupo de pasos de un trabajo (docs/app.md), o un trabajo sin plan todavía."""
+    """A row of the dialog: a group of steps of a job (docs/app.md), or a job without a plan yet."""
 
     key: str
     label: str
@@ -77,8 +78,12 @@ JOB_STATUS_TO_STEP = {
 }
 
 
+def has_failed_row(rows: list[TaskRow]) -> bool:
+    return any(row.status == StepStatus.FAILED for row in rows)
+
+
 class TaskSession(QObject):
-    """`changed` se emite cuando cambia algo que el diálogo muestra (un evento de un trabajo, un error al encolar)."""
+    """`changed` is emitted when something the dialog shows changes (an event of a job, an error when queuing)."""
 
     changed = Signal()
 
@@ -92,8 +97,8 @@ class TaskSession(QObject):
         self.root = root
         self.jobs: list[Job] = list(jobs)
         self.pending_stages: list[str] = []
-        # Pasos anunciados que todavía no se pueden encolar (dependen de una decisión o de un resultado): figuran
-        # pendientes al final de la lista y la cuenta se ajusta cuando se reemplazan por los reales.
+        # Announced steps that cannot be queued yet (they depend on a decision or a result): they show as pending at the
+        # end of the list and the count adjusts when they are replaced by the real ones.
         self.expected_stages: list[str] = []
         self.error = NO_ERROR
         self.final_label: Text | None = None
@@ -136,7 +141,7 @@ class TaskSession(QObject):
 
     @property
     def can_finish(self) -> bool:
-        """Si el botón final se puede usar ahora (la importación espera a que la obra cambie de carpeta)."""
+        """Whether the final button can be used now (the import waits for the work to change folder)."""
         return True
 
     @property
@@ -144,13 +149,13 @@ class TaskSession(QObject):
         return bool(self.jobs) and not self.is_active and all(job.status == JobStatus.DONE for job in self.jobs)
 
     def finish(self) -> None:
-        """Hace lo que el botón final ofrece (abrir la obra, ver la partitura, guardar la exportación)."""
+        """Does what the final button offers (open the work, see the score, save the export)."""
         self.has_finished = True
         if self.on_finish is not None:
             self.on_finish()
 
     def retry(self, job: Job | None) -> None:
-        """Reintenta el paso que falló junto con lo que dependía de él y no corrió."""
+        """Retries the failed step together with what depended on it and did not run."""
         if job is None:
             return
         dependents = dependent_stages(job.stage)
@@ -159,7 +164,7 @@ class TaskSession(QObject):
         try:
             requests = [self.runner.request(self.root, other.stage) for other in stale]
         except (OSError, ValueError, CodedError) as error:
-            logger.error("No se pudo reintentar %s: %s", job.stage, error)
+            logger.error("Could not retry %s: %s", job.stage, error)
             self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
             return
@@ -175,7 +180,7 @@ class TaskSession(QObject):
 
     @property
     def is_blocked(self) -> bool:
-        """Algo previo falló o se canceló y lo que sigue no va a encolarse."""
+        """Something earlier failed or was cancelled and what follows will not be queued."""
         return False
 
     @property
@@ -197,7 +202,8 @@ class TaskSession(QObject):
         return rows
 
     def _expected_row(self, stage: str) -> TaskRow:
-        """Un anunciado que ya no va a correr (la tarea terminó o se frenó sin encolarlo) figura como no corrido."""
+        """An announced step that will no longer run (the task ended or was stopped without queuing it) shows as not
+        run."""
         row = self._pending_row(stage)
         row.key = f"expected:{stage}"
         if not self.is_active and row.status == StepStatus.PENDING:
@@ -221,20 +227,21 @@ class TaskSession(QObject):
                         error=group.error)
                 for group in job_groups(job) if group.visible_steps]
 
-    def counts(self) -> tuple[int, int]:
-        """(pasos terminados, pasos del plan): lo que todavía no mandó su plan cuenta como un paso."""
-        rows = self.rows()
+    def counts(self, rows: list[TaskRow] | None = None) -> tuple[int, int]:
+        """(finished steps, steps of the plan): what has not sent its plan yet counts as one step. `rows` are the
+        ones already built for this refresh, if any."""
+        rows = self.rows() if rows is None else rows
         return sum(row.status in FINISHED_STEP_STATUSES for row in rows), len(rows)
 
     @property
     def has_failure(self) -> bool:
-        return any(row.status == StepStatus.FAILED for row in self.rows())
+        return has_failed_row(self.rows())
 
     def failed_row(self) -> TaskRow | None:
         return next((row for row in self.rows() if row.status == StepStatus.FAILED), None)
 
     def overall_fraction(self) -> float:
-        """Promedio pesado por el plan de etapas (STAGES_BY_ID): lo que falta encolar cuenta cero."""
+        """Average weighted by the stage plan (STAGES_BY_ID): what is left to queue counts zero."""
         weights = [pipeline.STAGES_BY_ID[job.stage].weight if job.stage in pipeline.STAGES_BY_ID else 1.0
                    for job in self.jobs]
         weights += [pipeline.STAGES_BY_ID[stage].weight for stage in (*self.pending_stages, *self.expected_stages)]

@@ -1,5 +1,5 @@
-"""La tira "Metrónomo" del mezclador: el metrónomo como una pista más, con su interruptor, M y volumen, y el motivo en
-una línea cuando no puede sonar. El panel solo muestra y pide; quien la usa (MixSection) habla con el reproductor."""
+"""The "Metronome" strip of the mixer: the metronome as one more track, with its switch, M and volume, and the reason in
+one line when it cannot sound. The panel only shows and asks; whoever uses it (MixSection) talks to the player."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -56,7 +56,8 @@ class ClickStrip(QFrame):
         bind_call(self, self._refresh_tooltip)
 
     def apply(self, settings: ClickSettings, can_click: bool) -> None:
-        """Pone la tira al día con el reproductor sin emitir pedidos; sin pistas separadas o sin pulso queda apagada."""
+        """Brings the strip up to date with the player without emitting requests; without separated tracks or without a
+        beat it stays off."""
         self._can_click = can_click
         for button, is_checked in ((self.power_button, settings.is_enabled), (self.mute_button, settings.is_muted)):
             button.blockSignals(True)
@@ -68,7 +69,7 @@ class ClickStrip(QFrame):
         self._refresh_tooltip()
 
     def set_reason(self, text: str) -> None:
-        """El motivo por el que el metrónomo no puede sonar, en una línea bajo la tira (vacío: oculta)."""
+        """The reason the metronome cannot sound, in one line under the strip (empty: hidden)."""
         self.reason_label.setText(text)
         self.reason_label.setVisible(bool(text))
 

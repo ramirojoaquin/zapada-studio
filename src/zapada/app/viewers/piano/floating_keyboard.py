@@ -1,7 +1,6 @@
-"""Teclado flotante de pantalla completa: un panel translúcido con un piano propio que solo enciende teclas,
-separado del teclado del video (las manos quedan a la vista). Se arrastra desde cualquier parte, se
-redimensiona desde bordes y esquinas (hasta el borde mismo de la pantalla), se imanta a los bordes y al centro,
-y guarda su lugar como fracciones de la pantalla."""
+"""Full screen floating keyboard: a translucent panel with its own piano that only lights keys, apart from the video
+keyboard (the hands stay in sight). It is dragged from anywhere, resized from edges and corners (up to the very edge
+of the screen), snaps to the edges and the center, and keeps its place as fractions of the screen."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -48,13 +47,13 @@ class PanelRect:
 
 
 def natural_height(width: float) -> float:
-    """Alto con teclas de proporción real (88 teclas) más la cabecera del panel."""
+    """Height with keys of real proportion (88 keys) plus the panel header."""
     return max(0.0, width) / WHITE_KEYS * WHITE_KEY_LENGTH_RATIO + HANDLE_HEIGHT
 
 
 def default_rect(area_width: float, area_height: float, keyboard_top: float | None) -> PanelRect:
-    """Centrado, al 60 % del ancho (todo el ancho si va alineado), apoyado justo arriba del teclado del video
-    (lejos de las manos)."""
+    """Centered, at 60 % of the width (the whole width if aligned), resting just above the video keyboard (away from
+    the hands)."""
     width = max(MIN_WIDTH, area_width * DEFAULT_WIDTH_RATIO)
     height = natural_height(width)
     y = area_height * 0.08 if keyboard_top is None else keyboard_top - height - DEFAULT_GAP
@@ -62,7 +61,7 @@ def default_rect(area_width: float, area_height: float, keyboard_top: float | No
 
 
 def clamp_rect(rect: PanelRect, area_width: float, area_height: float) -> PanelRect:
-    """Tamaño mínimo, proporción razonable de teclas y siempre dentro de la pantalla, borde a borde."""
+    """Minimum size, a reasonable key proportion and always inside the screen, edge to edge."""
     width = min(max(MIN_WIDTH, rect.width), max(MIN_WIDTH, area_width))
     height = min(max(MIN_HEIGHT, width * MIN_ASPECT, rect.height), width * MAX_ASPECT)
     height = min(height, max(MIN_HEIGHT, area_height))
@@ -78,7 +77,7 @@ def _snap_axis(start: float, size: float, area: float) -> float:
 
 
 def snap_rect(rect: PanelRect, area_width: float, area_height: float) -> PanelRect:
-    """Imán suave: a menos de SNAP_DISTANCE de un borde o del centro, se pega."""
+    """Soft snap: closer than SNAP_DISTANCE to an edge or the center, it sticks."""
     return PanelRect(_snap_axis(rect.x, rect.width, area_width), _snap_axis(rect.y, rect.height, area_height),
                      rect.width, rect.height)
 
@@ -98,8 +97,8 @@ def _snap_edge(value: float, limit: float) -> float:
 
 
 def resize_rect(rect: PanelRect, edges: str, delta: QPointF, area_width: float, area_height: float) -> PanelRect:
-    """Mueve los bordes pedidos ("l", "r", "t", "b") por delta, sin invertir el panel ni sacarlo de la pantalla;
-    un borde que llega a menos de SNAP_DISTANCE del borde de la pantalla se pega a él."""
+    """Moves the asked edges ("l", "r", "t", "b") by delta, without flipping the panel or taking it off the screen;
+    an edge closer than SNAP_DISTANCE to the screen edge sticks to it."""
     left, top, right, bottom = rect.x, rect.y, rect.right, rect.bottom
     if "l" in edges:
         left = min(max(0.0, _snap_edge(left + delta.x(), 0.0)), right - MIN_WIDTH)
@@ -121,7 +120,7 @@ EDGE_CURSORS = {
 
 
 class FloatingKeyboard(QWidget):
-    """Panel con un teclado propio sobre el video; su cabecera (asa de arrastre y botones) está siempre a la vista."""
+    """Panel with its own keyboard over the video; its header (drag handle and buttons) is always in sight."""
 
     geometry_committed = Signal(tuple)
     close_requested = Signal()
@@ -160,7 +159,7 @@ class FloatingKeyboard(QWidget):
         self._layout_children()
 
     def _layout_children(self) -> None:
-        # Las teclas ocupan todo el ancho y el alto bajo la cabecera, sin márgenes.
+        # The keys take the whole width and height under the header, without margins.
         self.keyboard.setGeometry(0, HANDLE_HEIGHT, max(1, self.width()), max(1, self.height() - HANDLE_HEIGHT))
         top = (HANDLE_HEIGHT - CONTROL_SIZE) // 2
         self.close_button.move(self.width() - CONTROLS_MARGIN - CONTROL_SIZE, top)
@@ -179,7 +178,7 @@ class FloatingKeyboard(QWidget):
         super().leaveEvent(event)
 
     def edges_at(self, position: QPoint) -> str:
-        """Bordes bajo el puntero ("l", "rb", ...) o "move" en el resto del panel."""
+        """Edges under the pointer ("l", "rb", ...) or "move" in the rest of the panel."""
         horizontal = "l" if position.x() < RESIZE_GRIP else "r" if position.x() >= self.width() - RESIZE_GRIP else ""
         vertical = "t" if position.y() < RESIZE_GRIP else "b" if position.y() >= self.height() - RESIZE_GRIP else ""
         return horizontal + vertical or "move"
@@ -229,7 +228,7 @@ class FloatingKeyboard(QWidget):
         background = QColor(theme.BACKGROUND)
         background.setAlpha(205 if self.is_hovered else 165)
         painter.setPen(Qt.PenStyle.NoPen)
-        # Solo las esquinas superiores de la cabecera son redondas: las teclas llegan a los bordes sin recorte.
+        # Only the top corners of the header are round: the keys reach the edges without clipping.
         handle = QPainterPath()
         handle.addRoundedRect(QRectF(0, 0, self.width(), HANDLE_HEIGHT * 2), CORNER_RADIUS, CORNER_RADIUS)
         body = QPainterPath()

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.lyrics.sources import SOURCE_WHISPER
 from zapada.lyrics.syllables import syllabify_for_language
 from zapada.lyrics.verses import split_into_verses
@@ -253,7 +254,4 @@ def read_fixed_language(work_document: dict) -> str | None:
 
 def write_lyrics_document(path: Path, document: dict) -> None:
     """Escribe el documento a un temporal y lo renombra: la presencia del archivo dice que la etapa terminó."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomically(path, document)

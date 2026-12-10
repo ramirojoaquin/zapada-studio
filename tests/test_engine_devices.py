@@ -1,4 +1,4 @@
-"""Qué dispositivo y qué argumentos reciben los motores en cada backend (cuda, rocm, xpu, mps y cpu), con un torch simulado."""
+"""Which device and arguments the engines receive on each backend (cuda, rocm, xpu, mps and cpu), with a simulated torch."""
 import importlib.util
 import sys
 import types
@@ -42,23 +42,23 @@ def separate_module(monkeypatch):
     ("mps", ("mps", "cpu", "int8")),
     ("cpu", ("cpu", "cpu", "int8")),
 ])
-def test_la_letra_transcribe_en_gpu_solo_en_nvidia_y_alinea_en_la_gpu_que_haya(monkeypatch, lyrics_module, backend, expected):
+def test_lyrics_transcribe_on_gpu_only_on_nvidia_and_align_on_whatever_gpu_there_is(monkeypatch, lyrics_module, backend, expected):
     monkeypatch.delenv(device.DEVICE_ENV, raising=False)
     assert lyrics_module.plan_devices(FakeTorch(backend)) == expected
 
 
-def test_la_letra_con_solo_cpu_transcribe_y_alinea_en_cpu_aunque_haya_gpu(monkeypatch, lyrics_module):
+def test_lyrics_with_cpu_only_transcribe_and_align_on_cpu_even_if_there_is_a_gpu(monkeypatch, lyrics_module):
     monkeypatch.setenv(device.DEVICE_ENV, "cpu")
     assert lyrics_module.plan_devices(FakeTorch("cuda")) == ("cpu", "cpu", "int8")
 
 
-def test_la_letra_pedida_en_xpu_sin_xpu_cae_a_cpu(monkeypatch, lyrics_module):
+def test_lyrics_requested_on_xpu_without_xpu_fall_back_to_cpu(monkeypatch, lyrics_module):
     monkeypatch.setenv(device.DEVICE_ENV, "xpu")
     assert lyrics_module.plan_devices(FakeTorch("cuda")) == ("cpu", "cpu", "int8")
 
 
 @pytest.mark.parametrize("backend, torch_type", [("cuda", "cuda"), ("rocm", "cuda"), ("xpu", "xpu"), ("mps", "mps"), ("cpu", "cpu")])
-def test_el_separador_corre_en_el_dispositivo_de_zapada_y_no_en_el_que_eligio_audio_separator(
+def test_the_separator_runs_on_the_zapada_device_and_not_the_one_audio_separator_chose(
         monkeypatch, separate_module, backend, torch_type):
     audio_separator = types.ModuleType("audio_separator")
     separator_package = types.ModuleType("audio_separator.separator")
@@ -76,7 +76,7 @@ def test_el_separador_corre_en_el_dispositivo_de_zapada_y_no_en_el_que_eligio_au
     assert separate_module.build_separator(Path("unused-output")).torch_device.type == torch_type
 
 
-def test_la_separacion_sin_gpu_esconde_nvidia_y_amd_a_torch(monkeypatch, separate_module):
+def test_separation_without_gpu_hides_nvidia_and_amd_from_torch(monkeypatch, separate_module):
     monkeypatch.setenv(device.DEVICE_ENV, "cpu")
     monkeypatch.setattr(separate_module, "select_device", lambda _torch: "cpu")
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
@@ -87,7 +87,7 @@ def test_la_separacion_sin_gpu_esconde_nvidia_y_amd_a_torch(monkeypatch, separat
 
 
 @pytest.mark.parametrize("backend", ["cpu", "mps"])
-def test_la_separacion_en_cpu_o_apple_no_pide_vram(monkeypatch, separate_module, backend):
+def test_separation_on_cpu_or_apple_does_not_ask_for_vram(monkeypatch, separate_module, backend):
     monkeypatch.setattr(separate_module, "gpu_backend", lambda: backend)
     monkeypatch.setattr(separate_module.resource_budget, "read_free_vram_mb", lambda can_import_torch=False: None)
     separate_module.require_gpu_memory(10_000)
@@ -95,7 +95,7 @@ def test_la_separacion_en_cpu_o_apple_no_pide_vram(monkeypatch, separate_module,
 
 
 @pytest.mark.parametrize("backend", ["cuda", "rocm", "xpu"])
-def test_la_separacion_en_gpu_con_poca_vram_falla_con_su_codigo(monkeypatch, separate_module, backend):
+def test_separation_on_gpu_with_little_vram_fails_with_its_code(monkeypatch, separate_module, backend):
     monkeypatch.setattr(separate_module, "gpu_backend", lambda: backend)
     monkeypatch.setattr(separate_module.resource_budget, "read_free_vram_mb", lambda can_import_torch=False: 1000)
     with pytest.raises(CodedError) as error:
@@ -103,7 +103,7 @@ def test_la_separacion_en_gpu_con_poca_vram_falla_con_su_codigo(monkeypatch, sep
     assert error.value.info.code == "separation-low-memory"
 
 
-def test_la_separacion_en_una_gpu_que_no_informa_su_memoria_falla_con_su_codigo(monkeypatch, separate_module):
+def test_separation_on_a_gpu_that_does_not_report_its_memory_fails_with_its_code(monkeypatch, separate_module):
     monkeypatch.setattr(separate_module, "gpu_backend", lambda: "xpu")
     monkeypatch.setattr(separate_module.resource_budget, "read_free_vram_mb", lambda can_import_torch=False: None)
     with pytest.raises(CodedError) as error:
@@ -112,7 +112,7 @@ def test_la_separacion_en_una_gpu_que_no_informa_su_memoria_falla_con_su_codigo(
 
 
 @pytest.mark.parametrize("backend, is_half", [("cuda", True), ("rocm", True), ("xpu", True), ("mps", False), ("cpu", False)])
-def test_el_modelo_mega_usa_media_precision_en_gpu_nvidia_amd_e_intel_y_fp32_en_apple_y_cpu(monkeypatch, backend, is_half):
+def test_the_mega_model_uses_half_precision_on_nvidia_amd_and_intel_gpu_and_fp32_on_apple_and_cpu(monkeypatch, backend, is_half):
     mega_model = load_engine_module(monkeypatch, "separation/mega_model.py", "mega_model_under_test")
     selected = device.select_device(FakeTorch(backend))
     assert (selected in mega_model.HALF_PRECISION_DEVICES) is is_half

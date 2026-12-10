@@ -19,17 +19,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zapada.app.player.controller import (
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
+from zapada.app.ui import theme
+from zapada.app.ui.icons import icon
+from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text, translate
+from zapada.app.ui.style_sheet import repolish
+from zapada.audio.playback_limits import (
     DEFAULT_SPEED_PERCENT,
     DEFAULT_VOLUME_PERCENT,
     MAX_SPEED_PERCENT,
     MIN_SPEED_PERCENT,
     SPEED_STEP_PERCENT,
 )
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
-from zapada.app.ui import theme
-from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip, resolve_text, translate
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72
@@ -61,8 +62,7 @@ class PanelCloseButton(IconButton):
         spec = SHORTCUTS_BY_ID[action_id]
 
         def build_tooltip() -> str:
-            text = label() if callable(label) else label
-            return f"{text}  ({display_keys(spec)})" if spec.keys else text
+            return tooltip_with_keys(resolve_text(label), spec)
 
         super().__init__("ph.x", build_tooltip, size=size, parent=parent)
         self.setObjectName("PanelCloseButton")
@@ -87,8 +87,7 @@ class RestorePartButton(QToolButton):
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
 
         def build_tooltip() -> str:
-            text = resolve_text(label)
-            return f"{text}  ({display_keys(spec)})" if spec.keys else text
+            return tooltip_with_keys(resolve_text(label), spec)
 
         bind_text(self, label)
         bind_tooltip(self, build_tooltip)
@@ -243,7 +242,6 @@ class SegmentedControl(QFrame):
         self._layout.setSpacing(2)
         self._group.buttonClicked.connect(self._on_clicked)
         self._menu_actions: dict[str, QAction] = {}
-        self._is_dropdown = False
         self.dropdown = CompactToolButton()
         self.dropdown.setCheckable(True)
         self.dropdown.setChecked(True)
@@ -285,7 +283,6 @@ class SegmentedControl(QFrame):
 
     def set_dropdown(self, is_dropdown: bool) -> None:
         """En una barra angosta las opciones pasan a un solo botón con la opción actual y un menú con las demás."""
-        self._is_dropdown = is_dropdown
         for button in self._buttons.values():
             button.setVisible(not is_dropdown)
         self.dropdown.setVisible(is_dropdown)
@@ -365,7 +362,8 @@ class Stepper(QFrame):
 
     def set_value_text(self, text: str, is_default: bool) -> None:
         self.value_label.setText(text)
-        theme.bind_style_sheet(self.value_label, lambda: f"color: {theme.value_color(is_default).name()};")
+        self.value_label.setProperty("changed", not is_default)
+        repolish(self.value_label)
 
 
 class SpeedControl(QFrame):
@@ -403,7 +401,7 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        self._bind_tooltip(self.value_button, lambda: translate("SpeedControl", "Back to 100%  (\\)"))
+        self._bind_tooltip(self.value_button, lambda: tooltip_with_keys(translate("SpeedControl", "Back to 100%"), SHORTCUTS_BY_ID["speed_reset"]))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)
@@ -451,7 +449,8 @@ class SpeedControl(QFrame):
         self.slider.blockSignals(False)
         self.value_button.setText(f"{percent}%")
         is_default = percent == DEFAULT_SPEED_PERCENT
-        theme.bind_style_sheet(self.value_button, lambda: f"color: {theme.value_color(is_default).name()};")
+        self.value_button.setProperty("changed", not is_default)
+        repolish(self.value_button)
         self.minus_button.setEnabled(percent > MIN_SPEED_PERCENT)
         self.plus_button.setEnabled(percent < MAX_SPEED_PERCENT)
 

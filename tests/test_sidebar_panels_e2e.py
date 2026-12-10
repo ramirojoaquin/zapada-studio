@@ -1,6 +1,6 @@
-"""Barra lateral (Práctica, Obra y Anotaciones) con clics reales sobre la ventana de 1500x900: el orden por frecuencia
-de la práctica, el metrónomo y el modo de espera a la vista sin desplazar, un solo estilo de interruptor, las etiquetas
-vacías ocultas, la sección ARMONÍA y las exportaciones juntas, y los bloqueos con su arreglo."""
+"""Sidebar (Practice, Work and Annotations) with real clicks on a 1500x900 window: the practice ordered by frequency,
+the metronome and the wait mode in sight without scrolling, a single switch style, empty labels hidden, the HARMONY
+section and the exports together, and the blocks with their fix."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QTimer
@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication, QLabel, QWidget
 from test_practice_e2e import right_click
 from test_stage_e2e import click, make_band_work, open_work, process_pool, window  # noqa: F401
 
-from zapada.app.settings import SettingsDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.ui.controls import ToggleSwitch
 from zapada.app.ui.panel_widgets import SwitchRow
 from zapada.app.work.annotations_panel import AnnotationDialog, AnnotationsPanel
@@ -30,7 +30,7 @@ def open_page(qtbot, window, tmp_path, page: str):
 
 
 def is_inside_window(window, widget: QWidget) -> bool:
-    """El widget cabe entero en la ventana y en la parte visible de su área de desplazamiento."""
+    """The widget fits whole in the window and in the visible part of its scroll area."""
     top = widget.mapTo(window, QPoint(0, 0)).y()
     return top >= 0 and top + widget.height() <= window.height()
 
@@ -39,7 +39,7 @@ def section_top(window, widget: QWidget) -> int:
     return widget.mapTo(window, QPoint(0, 0)).y()
 
 
-def test_el_metronomo_y_el_modo_de_espera_se_ven_sin_desplazar_a_900_px(qtbot, window, tmp_path):
+def test_the_metronome_and_the_wait_mode_show_without_scrolling_at_900_px(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     scroll = view.practice_panel.scroll
     for widget in (view.click_panel.click_check.switch, view.practice_panel.toggle_button,
@@ -50,7 +50,7 @@ def test_el_metronomo_y_el_modo_de_espera_se_ven_sin_desplazar_a_900_px(qtbot, w
     assert scroll.verticalScrollBar().value() == 0
 
 
-def test_la_practica_va_ordenada_por_frecuencia(qtbot, window, tmp_path):
+def test_the_practice_is_ordered_by_frequency(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     order = [view.click_panel, view.practice_panel.progressive, view.wait_panel, view.wait_panel.lights_panel,
              view.click_panel.history_panel]
@@ -58,7 +58,7 @@ def test_la_practica_va_ordenada_por_frecuencia(qtbot, window, tmp_path):
     assert tops == sorted(tops) and len(set(tops)) == len(tops)
 
 
-def test_el_interruptor_prende_el_clic_y_el_rotulo_tambien(qtbot, window, tmp_path):
+def test_the_switch_turns_the_click_on_and_so_does_its_label(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     row = view.click_panel.click_check
     assert isinstance(row.switch, ToggleSwitch) and not view.controller.click_settings().is_enabled
@@ -68,7 +68,7 @@ def test_el_interruptor_prende_el_clic_y_el_rotulo_tambien(qtbot, window, tmp_pa
     assert not view.controller.click_settings().is_enabled and not row.isChecked()
 
 
-def test_la_cuenta_previa_se_elige_con_un_clic_y_el_clic_derecho_la_apaga(qtbot, window, tmp_path):
+def test_the_count_in_is_chosen_with_a_click_and_right_click_turns_it_off(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     control = view.click_panel.count_in_control
     click(control.button("2"))
@@ -79,7 +79,7 @@ def test_la_cuenta_previa_se_elige_con_un_clic_y_el_clic_derecho_la_apaga(qtbot,
     assert control.current() == "0" and view.controller.click_settings().count_in_bars == 0
 
 
-def test_sin_pistas_el_metronomo_dice_por_que_y_trae_el_boton_que_lo_arregla(qtbot, window, tmp_path):
+def test_without_tracks_the_metronome_says_why_and_brings_the_fix(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     panel = view.click_panel
     assert not view.controller.can_click() and not view.controller.is_mix_loaded()
@@ -90,7 +90,7 @@ def test_sin_pistas_el_metronomo_dice_por_que_y_trae_el_boton_que_lo_arregla(qtb
         click(panel.separate_button)
 
 
-def test_sin_salida_midi_el_boton_abre_los_ajustes(qtbot, window, tmp_path):
+def test_without_a_midi_output_the_button_opens_the_settings(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     lights = view.wait_panel.lights_panel
     view.midi.configure("", "")
@@ -99,8 +99,8 @@ def test_sin_salida_midi_el_boton_abre_los_ajustes(qtbot, window, tmp_path):
     seen_settings: list[SettingsDialog] = []
     click_finished: list[bool] = []
 
-    # El clic abre SettingsDialog con exec(), que bloquea hasta cerrarse: un temporizador busca el diálogo modal, lo
-    # registra y lo cierra. Si todavía no está abierto, reintenta hasta que el clic termine.
+    # The click opens SettingsDialog with exec(), which blocks until it closes: a timer looks for the modal dialog,
+    # records it and closes it. If it is not open yet, it retries until the click ends.
     def close_settings_when_open() -> None:
         dialog = QApplication.activeModalWidget()
         if isinstance(dialog, SettingsDialog):
@@ -116,7 +116,7 @@ def test_sin_salida_midi_el_boton_abre_los_ajustes(qtbot, window, tmp_path):
     assert len(seen_settings) == 1
 
 
-def test_el_interruptor_de_luces_prende_las_luces_y_el_clic_derecho_las_apaga(qtbot, window, tmp_path):
+def test_the_lights_switch_turns_them_on_and_right_click_turns_them_off(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     lights = view.wait_panel.lights_panel
     click(lights.switch_row.switch)
@@ -125,7 +125,7 @@ def test_el_interruptor_de_luces_prende_las_luces_y_el_clic_derecho_las_apaga(qt
     assert not view.wait_session.is_lighting and not lights.status_label.isVisible()
 
 
-def test_ninguna_etiqueta_vacia_deja_un_hueco(qtbot, window, tmp_path):
+def test_no_empty_label_leaves_a_gap(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "practice")
     labels = [view.wait_panel.stats_label, view.wait_panel.summary_label, view.wait_panel.error_label,
               view.wait_panel.lights_panel.status_label, view.click_panel.status_label]
@@ -140,7 +140,7 @@ def test_ninguna_etiqueta_vacia_deja_un_hueco(qtbot, window, tmp_path):
     assert not view.wait_panel.reset_button.isVisible()
 
 
-def test_el_historial_se_borra_con_el_icono_del_titulo(qtbot, window, tmp_path, monkeypatch):
+def test_the_history_is_cleared_with_the_title_icon(qtbot, window, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 
     view = open_page(qtbot, window, tmp_path, "practice")
@@ -152,7 +152,7 @@ def test_el_historial_se_borra_con_el_icono_del_titulo(qtbot, window, tmp_path, 
     assert asked == [1] and history.clear_button.isVisible()
 
 
-def test_en_obra_los_tres_botones_de_armonia_piden_lo_que_dicen(qtbot, window, tmp_path):
+def test_in_work_the_three_harmony_buttons_ask_for_what_they_say(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
     requested = []
@@ -169,7 +169,7 @@ def test_en_obra_los_tres_botones_de_armonia_piden_lo_que_dicen(qtbot, window, t
     view.close_chord_sheet()
 
 
-def test_con_acordes_el_boton_ofrece_leerlos_de_nuevo(qtbot, window, tmp_path):
+def test_with_chords_the_button_offers_to_read_them_again(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
     assert panel.analyze_chords_button.text() == "Read the chords from the audio"
@@ -177,7 +177,7 @@ def test_con_acordes_el_boton_ofrece_leerlos_de_nuevo(qtbot, window, tmp_path):
     assert panel.analyze_chords_button.text() == "Read the chords again"
 
 
-def test_las_exportaciones_van_en_dos_columnas_y_el_interruptor_debajo_del_paquete(qtbot, window, tmp_path):
+def test_the_exports_go_in_two_columns_and_the_switch_below_the_package(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
     order = [panel.export_video_button, panel.export_audio_button, panel.export_midi_button,
@@ -191,7 +191,7 @@ def test_las_exportaciones_van_en_dos_columnas_y_el_interruptor_debajo_del_paque
     assert panel.include_audio_check.label.text() == "Include the audio"
 
 
-def test_el_menu_otra_fuente_lista_las_fuentes_y_apaga_whisper_con_su_motivo(qtbot):
+def test_the_other_source_menu_lists_the_sources_and_disables_whisper_with_its_reason(qtbot):
     section = LyricsSourceSection()
     qtbot.addWidget(section)
     section.show()
@@ -204,7 +204,7 @@ def test_el_menu_otra_fuente_lista_las_fuentes_y_apaga_whisper_con_su_motivo(qtb
     section.menu.hide()
 
 
-def test_volver_a_whisper_esta_apagado_con_motivo_si_ya_es_la_letra_o_no_hay(qtbot):
+def test_back_to_whisper_is_disabled_with_a_reason_if_it_is_already_the_lyrics_or_there_are_none(qtbot):
     section = LyricsSourceSection()
     qtbot.addWidget(section)
     section.show_source(SOURCE_WHISPER, False, True)
@@ -217,7 +217,7 @@ def test_volver_a_whisper_esta_apagado_con_motivo_si_ya_es_la_letra_o_no_hay(qtb
     assert section.menu.toolTipsVisible()
 
 
-def test_el_cuadro_de_anotacion_lleva_su_titulo_y_agregar_dice_su_atajo(qtbot):
+def test_the_annotation_box_has_its_title_and_add_says_its_shortcut(qtbot):
     dialog = AnnotationDialog(Annotation("", 12.0, 12.0, ""), [], "")
     qtbot.addWidget(dialog)
     headings = [label.text() for label in dialog.findChildren(QLabel) if label.objectName() == "SectionTitle"]

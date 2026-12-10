@@ -1,12 +1,12 @@
-"""Deshacer de la vista de obra: Ctrl+Z deshace el último cambio de la sesión, sea de la historia que sea (las manos
-de las notas o el mezclador), y Ctrl+Shift+Z lo rehace. Cada historia guarda sus propios pasos; acá solo se recuerda
-en qué orden llegaron. Sin Qt."""
+"""Undo of the work view: Ctrl+Z undoes the last change of the session, whatever its history (the hands of the notes,
+the mixer or the anchors of the score), and Ctrl+Shift+Z redoes it. Each history keeps its own steps; here only the
+order in which they arrived is remembered. Without Qt."""
 from __future__ import annotations
 
 from collections import deque
 from typing import Protocol
 
-# Pasos que se recuerdan en orden: alcanza para las 2 historias llenas (200 de manos y 100 del mezclador).
+# Steps remembered in order: enough for the histories when full (200 of the hands plus the others).
 ORDER_LIMIT = 300
 
 
@@ -18,8 +18,8 @@ class UndoHistory(Protocol):
 
 
 class UndoOrder:
-    """El orden de los pasos entre historias independientes. Una historia que ya no puede deshacer (se cambió de fuente
-    de notas, se llenó y olvidó sus pasos más viejos) se salta."""
+    """The order of the steps across independent histories. A history that can no longer undo (the note source changed,
+    or it filled up and forgot its oldest steps) is skipped."""
 
     def __init__(self, histories: dict[str, UndoHistory], limit: int = ORDER_LIMIT) -> None:
         self.histories = histories
@@ -27,7 +27,7 @@ class UndoOrder:
         self._redo: deque[str] = deque(maxlen=limit)
 
     def note_edit(self, name: str) -> None:
-        """La historia `name` sumó un paso nuevo: es lo primero que deshace Ctrl+Z, y ya no hay nada para rehacer."""
+        """The history `name` added a new step: it is the first one Ctrl+Z undoes, and there is nothing left to redo."""
         self._undo.append(name)
         self._redo.clear()
 
@@ -36,8 +36,8 @@ class UndoOrder:
         self._redo.clear()
 
     def undo(self, name: str | None = None) -> str | None:
-        """Deshace el último paso (de la historia `name`, si se pide una) y devuelve de qué historia era; None si no
-        había nada."""
+        """Undoes the last step (of the history `name`, if one is asked for) and returns which history it was from; None
+        if there was nothing."""
         name = self._take(self._undo, name, lambda history: history.can_undo())
         if name is None or not self.histories[name].undo():
             return None
@@ -52,9 +52,9 @@ class UndoOrder:
         return name
 
     def _take(self, order: deque[str], name: str | None, is_possible) -> str | None:
-        """Saca del orden el último paso que se puede hacer. Sin `name`, los pasos de arriba que ya no se pueden hacer
-        se descartan. Con `name`, su último paso; una historia pedida que puede pero no figura en el orden (lo olvidó
-        por el límite) igual vale."""
+        """Takes the last doable step out of the order. Without `name`, the steps on top that can no longer be done are
+        dropped. With `name`, its last step; a history asked for that can act but is not in the order (forgotten
+        because of the limit) still counts."""
         if name is None:
             while order and not is_possible(self.histories[order[-1]]):
                 order.pop()

@@ -1,8 +1,8 @@
-"""El video del escenario y lo que flota encima: el transporte y el teclado en pantalla completa, el botón de la
-esquina y la franja del teclado que se alinea con las teclas del video."""
+"""The video of the stage and what floats over it: the transport and the keyboard in full screen, the corner button
+and the keyboard strip that aligns with the keys of the video."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 
@@ -15,9 +15,8 @@ from zapada.app.ui.live_text import bind_text, bind_tooltip
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard, PanelRect, default_rect, denormalize_rect
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.keyboard_geometry import VideoRect
+from zapada.instruments.keyboard_geometry import KEYBOARD_MODES, VideoRect
 
-KEYBOARD_MODES = ("full", "manual")
 OVERLAY_KEYBOARD_FALLBACK = 0.18
 TRANSPORT_OVERLAY_MARGIN = 16
 CORNER_BUTTON_MARGIN = 14
@@ -26,13 +25,13 @@ CORNER_FADE_MS = 160
 
 
 def overlay_keyboard_band(video: VideoRect) -> tuple[float, float]:
-    """(arriba, alto) del teclado en pantalla completa en píxeles del widget: la franja inferior del video."""
+    """(top, height) of the full screen keyboard in widget pixels: the bottom strip of the video."""
     height = video.height * OVERLAY_KEYBOARD_FALLBACK
     return video.y + video.height - height, height
 
 
 class VideoFrame(QWidget):
-    """Contenedor del video con hijos superpuestos (transporte y teclado en pantalla completa)."""
+    """Container of the video with overlaid children (transport and full screen keyboard)."""
 
     resized = Signal()
     mouse_moved = Signal()
@@ -54,7 +53,7 @@ class VideoFrame(QWidget):
         self.floating_keyboard: FloatingKeyboard | None = None
         self.floating_geometry: tuple[float, float, float, float] | None = None
         self.keyboard_band: tuple[float, float] | None = None
-        # Los botones de la esquina forman un grupo que aparece y se va junto: cerrar el video y pantalla completa.
+        # The corner buttons form a group that appears and goes away together: close the video and full screen.
         self.corner_group = QWidget(self)
         self._is_fullscreen = False
         self.corner_button = IconButton(
@@ -85,7 +84,7 @@ class VideoFrame(QWidget):
         self.corner_timer.timeout.connect(self.hide_corner_button)
         self.corner_group.hide()
         self.set_fullscreen_state(False)
-        # Una obra sin video (audio o MIDI) tapa el video, que sigue visible para que mpv pueda cargar el audio.
+        # A work without video (audio or MIDI) covers the video, which stays visible so mpv can load the audio.
         self.placeholder = QLabel(self)
         self.placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.placeholder.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -98,13 +97,13 @@ class VideoFrame(QWidget):
         self.place_overlays()
 
     def set_fullscreen_state(self, is_fullscreen: bool) -> None:
-        """El botón de la esquina entra o sale de pantalla completa según el estado; cerrar el video no va ahí."""
+        """The corner button enters or leaves full screen depending on the state; closing the video does not go there."""
         self._is_fullscreen = is_fullscreen
         self.close_button.setVisible(not is_fullscreen)
         self.corner_button.setIcon(icon("ph.corners-in" if is_fullscreen else "ph.corners-out", theme.TEXT))
         self.corner_button.setToolTip(tip("exit_fullscreen" if is_fullscreen else "toggle_fullscreen"))
 
-    def eventFilter(self, watched, event) -> bool:
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched is self.video and event.type() == QEvent.Type.MouseMove:
             self._on_pointer_moved()
         elif watched is self.video and event.type() == QEvent.Type.Leave:
@@ -128,7 +127,7 @@ class VideoFrame(QWidget):
             self.hide_corner_button()
 
     def show_corner_button(self) -> None:
-        """Aparece con el mouse encima y se va solo tras 2.5 s quieto."""
+        """Appears with the mouse over it and goes away by itself after 2.5 s still."""
         self.corner_timer.start()
         if self.corner_group.isVisible() and self.corner_animation.endValue() == 1.0:
             return
@@ -152,7 +151,7 @@ class VideoFrame(QWidget):
         self.corner_animation.start()
 
     def _on_corner_faded(self) -> None:
-        # Opaco ya no hace falta el efecto, que sobre el video OpenGL puede dejar de componerse.
+        # Opaque, the effect is no longer needed, and over the OpenGL video it can stop compositing.
         if self.corner_animation.endValue() == 0.0:
             self.corner_group.hide()
         else:
@@ -184,7 +183,7 @@ class VideoFrame(QWidget):
         self.corner_group.raise_()
 
     def free_floating_rect(self) -> PanelRect:
-        """Lugar libre del teclado flotante: el guardado o, si no hay, el de omisión arriba del teclado del video."""
+        """Free place of the floating keyboard: the saved one or, without one, the default above the keyboard of the video."""
         if self.floating_geometry is not None:
             return denormalize_rect(self.floating_geometry, self.width(), self.height())
         keyboard_top = self.keyboard_band[0] if self.keyboard_band is not None else None
@@ -195,7 +194,7 @@ class VideoFrame(QWidget):
 
 
 class KeyboardStrip(QWidget):
-    """Teclado horizontal con menú (clic derecho o botón) para el ancho y la alineación con el video."""
+    """Horizontal keyboard with a menu (right click or button) for the width and the alignment with the video."""
 
     mode_requested = Signal(str)
     align_toggled = Signal(bool)

@@ -1,15 +1,15 @@
-"""Reconocimiento óptico de partituras (PDF o imagen) con Audiveris y paso de MusicXML a MIDI y notes.json con Verovio.
+"""Optical music recognition (PDF or image) with Audiveris and the step from MusicXML to MIDI and notes.json with Verovio.
 
-El avance de Audiveris sale por el protocolo de zapada.progress y se lee de su log (cuántas hojas tiene el libro y
-cada paso de StepMonitoring que termina por hoja). El comando completo (con la notación digital y el PDF grabado) es
-`import_score`.
+Audiveris progress goes out through the zapada.progress protocol and is read from its log (how many sheets the book
+has and each StepMonitoring step that finishes per sheet). The complete command (with digital notation and the
+engraved PDF) is `import_score`.
 """
 from __future__ import annotations
 
 import os
 import re
 import subprocess
-import zipfile
+from collections import deque
 from pathlib import Path
 
 from omr_tools.paths import OmrOutputs
@@ -21,13 +21,13 @@ from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
 AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
-# Resolución a la que Audiveris rasteriza el PDF vectorial (su valor por defecto es 300)
-PDF_RESOLUTION_DPI = int(os.environ.get("OMR_PDF_DPI", "300"))
-# Sin hairpins: cuando falla el ritmo de un compás, el exportador de Audiveris 5.11 lanza NullPointerException al ordenar
-# los reguladores por su tiempo (PartwiseBuilder.WedgeIterators) y descarta el compás entero. Un largo mínimo imposible
-# (en interlíneas) los deja sin detectar. Se pierde el regulador, no las notas.
-# implicitTuplets: cuando el ritmo de un compás no cierra, Audiveris prueba tresillos virtuales. Sin esto los tresillos que la
-# partitura no rotula (el "simile" de la Claro de luna) se exportan sin las notas que no caben en el compás.
+# Resolution at which Audiveris rasterizes the vector PDF (its default is 300)
+PDF_RESOLUTION_DPI = int(os.environ.get("ZAPADA_OMR_PDF_DPI", "300"))
+# No hairpins: when the rhythm of a measure fails, the Audiveris 5.11 exporter throws a NullPointerException while
+# sorting the wedges by time (PartwiseBuilder.WedgeIterators) and discards the whole measure. An impossible minimum
+# length (in interlines) leaves them undetected. The wedge is lost, not the notes.
+# implicitTuplets: when the rhythm of a measure does not close, Audiveris tries virtual triplets. Without this, triplets
+# the score does not label (the "simile" of a sonata) are exported without the notes that do not fit in the measure.
 AUDIVERIS_CONSTANTS = {
     "org.audiveris.omr.image.ImageLoading.pdfResolution": str(PDF_RESOLUTION_DPI),
     "org.audiveris.omr.sheet.curve.WedgesBuilder.minLengthLow": "500",
@@ -35,7 +35,7 @@ AUDIVERIS_CONSTANTS = {
     "org.audiveris.omr.sheet.ProcessingSwitches.implicitTuplets": "true",
 }
 
-# Pasos que Audiveris 5.11 anuncia por hoja en su log (StepMonitoring), de LOAD a PAGE.
+# Steps Audiveris 5.11 announces per sheet in its log (StepMonitoring), from LOAD to PAGE.
 AUDIVERIS_STEPS = (
     "LOAD", "BINARY", "SCALE", "GRID", "HEADERS", "STEM_SEEDS", "BEAMS", "LEDGERS", "HEADS", "STEMS", "REDUCTION",
     "CUE_BEAMS", "TEXTS", "MEASURES", "CHORDS", "CURVES", "SYMBOLS", "LINKS", "RHYTHMS", "PAGE",
@@ -46,14 +46,14 @@ LOG_TAIL_LINES = 15
 
 
 class AudiverisProgress:
-    """Cuenta hojas y pasos del log de Audiveris; `sheets_done` es fraccionario (pasos hechos / pasos por hoja)."""
+    """Counts sheets and steps of the Audiveris log; `sheets_done` is fractional (steps done / steps per sheet)."""
 
     def __init__(self) -> None:
         self.sheet_count: int | None = None
         self.steps_seen = 0
 
     def read_line(self, line: str) -> bool:
-        """True si la línea cambió el avance."""
+        """True if the line changed the progress."""
         count = SHEET_COUNT_PATTERN.search(line)
         if count and self.sheet_count is None:
             self.sheet_count = int(count.group(1))
@@ -71,17 +71,17 @@ class AudiverisProgress:
 
 
 def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
-    """Corre Audiveris en lote sobre un PDF o una imagen, informando hojas procesadas, y devuelve el .mxl exportado."""
+    """Runs Audiveris in batch over a PDF or an image, reporting processed sheets, and returns the exported .mxl."""
     if not AUDIVERIS_BIN.is_file():
         raise CodedError("audiveris-missing", path=str(AUDIVERIS_BIN))
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
     command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(score_path)]
     progress = AudiverisProgress()
-    tail: list[str] = []
+    tail: deque[str] = deque(maxlen=LOG_TAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                           errors="replace") as process:
         for line in process.stdout:
-            tail = ([*tail, line.rstrip()])[-LOG_TAIL_LINES:]
+            tail.append(line.rstrip())
             if progress.read_line(line):
                 reporter.update("audiveris", progress.sheets_done, progress.sheet_count, "sheets")
     exported = sorted(work_dir.glob("*.mxl"))
@@ -91,25 +91,15 @@ def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) 
     return exported[0]
 
 
-def extract_musicxml(compressed_path: Path, target: Path) -> None:
-    """Descomprime el .mxl: el MusicXML principal es el que nombra META-INF/container.xml; acá es el único .xml fuera de META-INF."""
-    with zipfile.ZipFile(compressed_path) as archive:
-        names = [name for name in archive.namelist() if name.endswith(".xml") and not name.startswith("META-INF")]
-        if len(names) != 1:
-            raise CodedError("mxl-unexpected-files", ", ".join(names), count=len(names))
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(archive.read(names[0]))
-
-
 def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr",
                          tempo_override: float | None = None) -> dict:
-    """MusicXML a notes.json y MIDI con las notas que lee Verovio, el mismo lector que dibuja la pauta (score_notes.py).
+    """MusicXML to notes.json and MIDI with the notes Verovio reads, the same reader that draws the staff (score_notes.py).
 
-    El tiempo en negras sale de Verovio; los segundos, del mapa de tempo de la partitura: el tempo inicial (marca de
-    metrónomo, palabra de tempo o 120, tempo_marking.py) y cada cambio de metrónomo o de palabra, en su posición con las
-    repeticiones desplegadas. `tempo_override` (negras por minuto) reemplaza el inicial y escala todo el mapa por
-    nuevo / inicial. La mano es el pentagrama (arriba derecha, abajo izquierda) y cada nota lleva el id del elemento de
-    Verovio (`score_id`). El MIDI se escribe de esas mismas notas y con ese mapa (excepción en docs/formats.md)."""
+    The time in quarter notes comes from Verovio; the seconds, from the tempo map of the score: the initial tempo
+    (metronome mark, tempo word or 120, tempo_marking.py) and each metronome or word change, at its position with the
+    repeats unfolded. `tempo_override` (quarter notes per minute) replaces the initial one and scales the whole map by
+    new / initial. The hand is the staff (top right, bottom left) and each note carries the id of the Verovio element
+    (`score_id`). The MIDI is written from those same notes and with that map (exception in docs/formats.md)."""
     initial = choose_tempo(musicxml_path)
     reading = read_score(musicxml_path)
     points = [(0.0, initial.bpm)]

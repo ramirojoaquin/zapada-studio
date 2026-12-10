@@ -1,14 +1,16 @@
-"""Carga de las fuentes de notas de una obra fuera de la interfaz (sin Qt).
+"""Loading the note sources of a work outside the interface (without Qt).
 
-Repartir las manos de una fuente que no las trae (audio, video) es Python puro, unos 50 ms por obra, y con el GIL
-un hilo igual le quitaría tiempo a la interfaz. Por eso cada fuente se lee (`note_sources.read_note_source`) en un
-proceso aparte, que devuelve solo arreglos de numpy. Este módulo no importa Qt: los procesos hijos arrancan livianos."""
+Splitting the hands of a source that does not carry them (audio, video) is pure Python, about 50 ms per work, and with
+the GIL a thread would still take time from the interface. So each source is read (`note_sources.read_note_source`) in
+a separate process, which returns only numpy arrays. This module does not import Qt: the child processes start light."""
 from __future__ import annotations
 
 import json
+import logging
 import multiprocessing
 import os
 from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,11 +18,13 @@ from zapada.app.viewers.note_sources import NoteSourceData, read_note_source
 from zapada.errors import CodedError, ErrorInfo
 from zapada.runtime.processes import exit_with_parent
 
+logger = logging.getLogger(__name__)
+
 MAX_PROCESSES = 2
 
 
 def background_process_count(cpu_count: int | None) -> int:
-    """Hasta dos procesos (una obra se ve con dos fuentes a la vez como mucho) y nunca más de un octavo de los núcleos."""
+    """Up to two processes (a work shows two sources at once at most) and never more than an eighth of the cores."""
     return max(1, min(MAX_PROCESSES, (cpu_count or 1) // 8))
 
 
@@ -29,7 +33,7 @@ _executor: ProcessPoolExecutor | None = None
 
 
 def process_pool() -> ProcessPoolExecutor:
-    """Procesos creados con spawn, igual en Linux y en Windows: un fork de un proceso con hilos de Qt no es seguro."""
+    """Processes created with spawn, the same on Linux and Windows: forking a process with Qt threads is not safe."""
     global _executor
     if _executor is None:
         _executor = ProcessPoolExecutor(max_workers=PROCESS_COUNT, mp_context=multiprocessing.get_context("spawn"),
@@ -38,12 +42,12 @@ def process_pool() -> ProcessPoolExecutor:
 
 
 def warm_up() -> None:
-    """Nada: cada proceso que lo corre ya importó este módulo (numpy, mido, la geometría), que es lo lento."""
+    """Nothing: each process that runs it has already imported this module (numpy, mido, the geometry), the slow part."""
 
 
 def start_process_pool() -> list[Future]:
-    """Arranca todos los procesos mientras la ventana aparece: el pool crea uno por pedido mientras no haya
-    libres, y uno creado recién al abrir una obra demoraba la carga unos 120 ms."""
+    """Starts every process while the window appears: the pool creates one per request while none is free, and one
+    created only when a work opens delayed the load by about 120 ms."""
     pool = process_pool()
     return [pool.submit(warm_up) for _ in range(PROCESS_COUNT)]
 
@@ -64,7 +68,7 @@ class SourceFailure:
 
 @dataclass(frozen=True)
 class WorkSources:
-    """Lo que devuelve una carga: las fuentes leídas y las que fallaron (con su error, para avisarlo)."""
+    """What a load returns: the sources read and the ones that failed (with their error, to report it)."""
 
     sources: list[NoteSourceData]
     failures: list[SourceFailure]
@@ -78,8 +82,20 @@ def _modified_ns(path: Path) -> int:
 
 
 def load_work_sources(requests: list[tuple[str, Path, Path]]) -> WorkSources:
-    """Corre en un hilo de fondo: reparte cada fuente (nombre, notas, mapa de tempo) entre los procesos y espera
-    todo. Una fuente rota no frena a las demás."""
+    """Runs in a background thread: hands each source (name, notes, tempo map) to the processes and waits for all of
+    them. A broken source does not stop the others.
+
+    A process that dies (out of memory, a crash in a native library) breaks the whole pool for good: the pool is
+    replaced and the reading runs once more, so the next works still load their notes."""
+    try:
+        return _read_sources(requests)
+    except BrokenProcessPool as error:
+        logger.warning("The note reading processes stopped (%s): starting new ones", error)
+        shutdown_process_pool()
+        return _read_sources(requests)
+
+
+def _read_sources(requests: list[tuple[str, Path, Path]]) -> WorkSources:
     pool = process_pool()
     pending = [(name, notes_path, pool.submit(read_note_source, name, notes_path, tempo_path))
                for name, notes_path, tempo_path in requests]

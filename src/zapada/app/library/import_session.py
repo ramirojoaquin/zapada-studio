@@ -1,12 +1,12 @@
-"""Una importación de principio a fin: bajar o leer el video (fetch) y el pipeline que corre solo a continuación.
+"""An import from start to end: downloading or reading the video (fetch) and the pipeline that runs right after it.
 
-Es una TaskSession (task_session.py) con el fetch y los pasos que se encolan cuando este avisa que el audio está
-listo o termina. Mientras los pasos no están encolados figuran pendientes en el diálogo.
+It is a TaskSession (task_session.py) with the fetch and the steps that are queued when it reports the audio is ready
+or ends. While the steps are not queued they show as pending in the dialog.
 
-Al terminar la detección de modo (IMP-04) la importación espera: si la detección es segura sigue sola a los
-AUTO_CONTINUE_SECONDS con el modo detectado, salvo que el usuario pida seguir ya o cambiar el modo (la cuenta se
-frena y espera su elección); si es dudosa pregunta y, mientras tanto, encola lo que sirve a los modos posibles
-(pipeline.shared_steps). Desde el arranque la lista muestra los pasos que vienen después (`expected_stages`).
+When the mode detection (IMP-04) ends the import waits: if the detection is confident it goes on by itself after
+AUTO_CONTINUE_SECONDS with the detected mode, unless the user asks to go on now or to change the mode (the countdown
+stops and waits for the choice); if it is doubtful it asks and, meanwhile, queues what serves the possible modes
+(pipeline.shared_steps). From the start the list shows the steps that come next (`expected_stages`).
 """
 from __future__ import annotations
 
@@ -16,11 +16,12 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_session import TaskSession
+from zapada.app.ui.live_text import translate
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
@@ -30,27 +31,22 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 FETCH_STAGE = "fetch"
-# Pasos cuyo resultado decide qué se encola a continuación (la detección elige el modo, la separación habilita al piano).
+# Steps whose result decides what is queued next (the detection chooses the mode, the separation enables the piano).
 FOLLOW_UP_STAGES = ("detect-mode", "separate-stems")
-# Con una detección segura la importación sigue sola pasado este tiempo, si nadie pidió otra cosa (IMP-04).
+# With a confident detection the import goes on by itself after this time, if nobody asked for something else (IMP-04).
 AUTO_CONTINUE_SECONDS = 10.0
-# Cada cuánto se mira el reloj durante la cuenta: más fino que un segundo para que el número no salte de a dos.
+# How often the clock is checked during the countdown: finer than a second so the number does not jump by two.
 COUNTDOWN_TICK_MILLISECONDS = 200
 
 
 class ModeQuestion(Enum):
-    """Qué espera la importación después de la detección: nada, el fin de la cuenta (segura), la respuesta a la
-    pregunta (dudosa) o la elección del usuario que pidió cambiar el modo durante la cuenta."""
+    """What the import waits for after the detection: nothing, the end of the countdown (confident), the answer to the
+    question (doubtful) or the choice of the user who asked to change the mode during the countdown."""
 
     NONE = "none"
     COUNTDOWN = "countdown"
     DOUBTFUL = "doubtful"
     CHOOSING = "choosing"
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 @dataclass(frozen=True)
@@ -65,9 +61,9 @@ class NewWorkRequest:
 
 
 class ImportSession(TaskSession):
-    """`mode_question_raised` se emite cuando la detección termina y el usuario tiene que decidir (dudosa): el diálogo
-    se muestra aunque estuviera cerrado. La cuenta usa el reloj de la cola (`queue.clock`), así las pruebas no esperan
-    10 s reales."""
+    """`mode_question_raised` is emitted when the detection ends and the user has to decide (doubtful): the dialog shows
+    even if it was closed. The countdown uses the queue clock (`queue.clock`), so the tests do not wait 10 real
+    seconds."""
 
     mode_question_raised = Signal()
 
@@ -91,42 +87,42 @@ class ImportSession(TaskSession):
         self._highest_fraction = 0.0
         self._countdown = QTimer(self)
         self._countdown.setInterval(COUNTDOWN_TICK_MILLISECONDS)
-        self._countdown.timeout.connect(self._on_countdown_tick)
+        self._countdown.timeout.connect(self.tick_countdown)
 
     def update_work(self, root: Path, title: str) -> None:
-        """Una importación sin nombre pasa a proyecto al terminar el fetch: la carpeta y el título cambian."""
+        """An import without a name becomes a project when the fetch ends: the folder and the title change."""
         self.root, self.title = root, title
         self.changed.emit()
 
     def start_early_pipeline(self) -> None:
-        """El fetch avisó que el audio está listo: los pasos que solo necesitan audio.wav se encolan ya, mientras
-        el video sigue bajando (la detección de modo y la separación incluidas). El resto se encola al terminar el
-        fetch (`start_pipeline`). Un modo elegido a mano se anota ya: lo guarda como pendiente hasta que exista obra.json."""
+        """The fetch reported the audio is ready: the steps that only need audio.wav are queued now, while the video
+        keeps downloading (the mode detection and the separation included). The rest is queued when the fetch ends
+        (`start_pipeline`). A mode chosen by hand is recorded now: it keeps it as pending until obra.json exists."""
         self._record_requested_mode()
         self._enqueue_stages([stage for stage in self.pending_stages
                               if pipeline.STAGES_BY_ID[stage].needs_only_audio])
 
     def start_pipeline(self, root: Path | None = None) -> None:
-        """Encola lo que falta del pipeline como un grupo, igual que "Correr lo que falta"."""
+        """Queues what is missing of the pipeline as a group, like "Run what is missing"."""
         if root is not None:
             self.root = root
         self._record_requested_mode()
         self._enqueue_stages(list(self.pending_stages))
 
     def _record_requested_mode(self) -> None:
-        """Un modo elegido a mano se anota en obra.json antes de encolar; con "detectar" lo anota la detección."""
+        """A mode chosen by hand is written to obra.json before queuing; with "detect" the detection writes it."""
         if self.request.mode == MODE_DETECT or self.request.kind in (MediaKind.MIDI, MediaKind.SCORE):
             return
         try:
             pipeline.record_mode(WorkPaths(self.root), ModeChoice(self.request.mode, CHOSEN_BY_USER))
         except (OSError, CodedError) as error:
-            logger.error("No se pudo guardar el modo de %s: %s", self.root, error)
+            logger.error("Could not save the mode of %s: %s", self.root, error)
             self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
 
     def continue_after(self, job: Job) -> None:
-        """Un trabajo de este import terminó: si fue la detección o la separación, encola lo que sigue según lo que
-        salió (modo detectado, piano separado con sonido)."""
+        """A job of this import ended: if it was the detection or the separation, queues what follows from the result
+        (detected mode, separated piano with sound)."""
         if job.stage not in self.awaiting_stages or job.is_active:
             return
         self.awaiting_stages.discard(job.stage)
@@ -144,12 +140,12 @@ class ImportSession(TaskSession):
         self._enqueue_stages(follow_up)
 
     def _wait_for_mode(self, paths: WorkPaths) -> None:
-        """La detección terminó: espera la decisión del usuario; con un resultado dudoso encola ya lo que sirve a los
-        modos posibles. Sin modo guardado (la detección lo escribe antes de terminar, así que no debería
-        pasar) sigue el pipeline de una obra sin modo."""
+        """The detection ended: waits for the user's decision; with a doubtful result queues now what serves the
+        possible modes. Without a saved mode (the detection writes it before ending, so it should not happen) the
+        pipeline of a work without a mode goes on."""
         choice = read_mode(pipeline.read_stored_mode_document(paths))
         if choice is None:
-            logger.error("La detección de %s terminó sin dejar el modo en obra.json", self.root)
+            logger.error("The detection of %s ended without leaving the mode in obra.json", self.root)
             self._enqueue_follow_up(pipeline.steps_after_detection(""))
             return
         self.detected_mode = choice
@@ -171,10 +167,11 @@ class ImportSession(TaskSession):
 
     @property
     def seconds_until_continue(self) -> int:
-        """Segundos enteros que faltan para seguir solo (redondeados hacia arriba: la cuenta muestra 10, 9... 1)."""
+        """Whole seconds left before going on by itself (rounded up: the countdown shows 10, 9... 1)."""
         return max(0, math.ceil(self.continue_deadline - self.queue.clock()))
 
-    def _on_countdown_tick(self) -> None:
+    def tick_countdown(self) -> None:
+        """One tick of the countdown before continuing with the detected mode (its timer calls it every second)."""
         if self.mode_question != ModeQuestion.COUNTDOWN or self.detected_mode is None:
             self._countdown.stop()
             return
@@ -186,7 +183,7 @@ class ImportSession(TaskSession):
             self.changed.emit()
 
     def cancel(self) -> None:
-        """Cancela la importación entera: los trabajos activos, lo que faltaba encolar y la espera del modo."""
+        """Cancels the whole import: the active jobs, what was left to queue and the wait for the mode."""
         for job in [job for job in self.jobs if job.is_active]:
             self.queue.cancel(job)
         self._countdown.stop()
@@ -197,7 +194,7 @@ class ImportSession(TaskSession):
         self.changed.emit()
 
     def request_mode_change(self) -> None:
-        """"Cambiar el modo" durante la cuenta: la cuenta se frena y la importación espera la elección."""
+        """"Change the mode" during the countdown: the countdown stops and the import waits for the choice."""
         if self.mode_question != ModeQuestion.COUNTDOWN:
             return
         self._countdown.stop()
@@ -205,8 +202,8 @@ class ImportSession(TaskSession):
         self.changed.emit()
 
     def accept_detected_mode(self) -> None:
-        """"Seguir ya" (durante la cuenta) o "Seguir con el modo detectado": si era seguro sigue con la elección de la
-        detección; si era dudoso, el modo provisorio pasa a ser una elección del usuario."""
+        """"Continue now" (during the countdown) or "Continue with the detected mode": if it was confident it goes on
+        with the detection's choice; if it was doubtful, the provisional mode becomes a user choice."""
         if self.detected_mode is None or not self.is_awaiting_mode:
             return
         if self.detected_mode.doubtful or self.mode_question == ModeQuestion.CHOOSING:
@@ -215,14 +212,14 @@ class ImportSession(TaskSession):
             self._continue_with_mode(self.detected_mode.value)
 
     def choose_mode(self, mode: str) -> None:
-        """El usuario eligió el modo (cambio del modo detectado o respuesta a la duda): se guarda como suyo y la
-        importación sigue con ese modo. Si no se puede guardar, sigue esperando y muestra el error."""
+        """The user chose the mode (a change of the detected mode or the answer to the doubt): it is saved as theirs and
+        the import goes on with that mode. If it cannot be saved, it keeps waiting and shows the error."""
         if not self.is_awaiting_mode:
             return
         try:
             pipeline.record_mode(WorkPaths(self.root), ModeChoice(mode, CHOSEN_BY_USER))
         except (OSError, CodedError) as error:
-            logger.error("No se pudo guardar el modo elegido de %s: %s", self.root, error)
+            logger.error("Could not save the chosen mode of %s: %s", self.root, error)
             self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
             return
@@ -238,7 +235,7 @@ class ImportSession(TaskSession):
         self.changed.emit()
 
     def _announce_missing(self, stages: list[str]) -> list[str]:
-        """Los pasos anunciados que todavía no están encolados ni pendientes."""
+        """The announced steps that are not queued or pending yet."""
         return [stage for stage in stages if not self._has_stage(stage)]
 
     @property
@@ -247,12 +244,13 @@ class ImportSession(TaskSession):
 
     @property
     def needs_user_decision(self) -> bool:
-        """El usuario tiene que decidir el modo (dudosa) o ya pidió cambiarlo: la cuenta no sigue sola."""
+        """The user has to decide the mode (doubtful) or already asked to change it: the countdown does not go on by
+        itself."""
         return self.mode_question in (ModeQuestion.DOUBTFUL, ModeQuestion.CHOOSING)
 
     def overall_fraction(self) -> float:
-        """La barra global no retrocede: al decidir el modo los pasos anunciados se reemplazan por los reales y el
-        total cambia."""
+        """The global bar does not go back: when the mode is decided the announced steps are replaced by the real ones
+        and the total changes."""
         self._highest_fraction = max(self._highest_fraction, super().overall_fraction())
         return self._highest_fraction
 
@@ -262,7 +260,7 @@ class ImportSession(TaskSession):
 
     @property
     def is_active(self) -> bool:
-        """Mientras espera la decisión del modo, la importación sigue en curso aunque no corra ningún trabajo."""
+        """While it waits for the mode decision, the import is still running even if no job runs."""
         return super().is_active or self.is_awaiting_mode
 
     def _enqueue_stages(self, stages: list[str]) -> None:
@@ -271,7 +269,7 @@ class ImportSession(TaskSession):
         try:
             group = self.runner.run_full_pipeline(self.root, stages, self.title)
         except (OSError, ValueError, CodedError) as error:
-            logger.error("No se pudo encolar el pipeline de %s: %s", self.root, error)
+            logger.error("Could not queue the pipeline of %s: %s", self.root, error)
             self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
             return
@@ -283,12 +281,12 @@ class ImportSession(TaskSession):
         self.changed.emit()
 
     def _replace(self, stale: list[Job], fresh: list[Job]) -> None:
-        """Un reintento de la detección o de la separación vuelve a esperar su resultado para encolar lo que sigue."""
+        """A retry of the detection or the separation waits for its result again to queue what follows."""
         super()._replace(stale, fresh)
         self.awaiting_stages.update(job.stage for job in fresh if job.stage in FOLLOW_UP_STAGES)
 
     def retry(self, job: Job | None) -> None:
-        """Reintenta el fetch, o el paso que falló del pipeline junto con lo que dependía de él y no corrió."""
+        """Retries the fetch, or the failed pipeline step together with what depended on it and did not run."""
         if job is None:
             if self.pending_stages:
                 self.start_pipeline(self.root)
@@ -307,10 +305,10 @@ class ImportSession(TaskSession):
 
     @property
     def is_blocked(self) -> bool:
-        """El fetch falló o se canceló: el pipeline no va a encolarse."""
+        """The fetch failed or was cancelled: the pipeline will not be queued."""
         return self.fetch_job.status in (JobStatus.FAILED, JobStatus.CANCELLED)
 
     @property
     def can_finish(self) -> bool:
-        """Mientras la obra espera pasar a proyecto (su carpeta todavía se va a mover) no se puede abrir."""
+        """While the work waits to become a project (its folder is still going to move) it cannot be opened."""
         return self.is_fetch_done and not self.is_promotion_pending

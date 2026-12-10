@@ -1,7 +1,6 @@
 """Pauta y piano roll de una obra de partitura leen las mismas notas: clic real en una nota y notas encendidas."""
 import json
 import sys
-import time
 from pathlib import Path
 
 import pytest
@@ -16,11 +15,15 @@ pytest.importorskip("verovio")
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import write_midi_and_notes
 
-from zapada.app.viewers.score.score_view import ScoreSources, ScoreView, build_clock
+from zapada.app.viewers.score.score_loading import ScoreSources, build_clock
+from zapada.app.viewers.score.score_view import ScoreView
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_timing import ScoreTiming, strip_repeat_suffix
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
+
+
+WAIT_MILLISECONDS = 60_000
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -28,16 +31,8 @@ def application():
     return QApplication.instance() or QApplication([])
 
 
-def wait_for(application, condition, seconds=60.0):
-    end = time.time() + seconds
-    while not condition() and time.time() < end:
-        application.processEvents()
-        time.sleep(0.01)
-    assert condition()
-
-
 @pytest.fixture
-def work(application, tmp_path):
+def work(application, tmp_path, qtbot):
     outputs = resolve_omr_outputs(tmp_path)
     write_midi_and_notes(FIXTURE, outputs, "omr", tempo_override=90)
     roll = json.loads(outputs.notes.read_text(encoding="utf-8"))["notes"]
@@ -46,7 +41,8 @@ def work(application, tmp_path):
     view.show()
     view.set_layout("pages")
     view.set_sources(ScoreSources(FIXTURE, None, outputs.midi, outputs.notes))
-    wait_for(application, lambda: view.state == "ready" and view._current.engraved.layout == "pages")
+    qtbot.waitUntil(lambda: view.state == "ready" and view._current.engraved.layout == "pages",
+                    timeout=WAIT_MILLISECONDS)
     yield view, roll
     view.task.cancel()
     view.close()
@@ -82,7 +78,7 @@ def test_the_notes_lit_during_playback_are_the_active_notes_of_the_roll(work):
         assert {strip_repeat_suffix(note_id) for note_id in view.highlighted_ids} == active, seconds
 
 
-def test_with_tempo_changes_the_staff_clock_and_the_roll_agree(application, tmp_path):
+def test_with_tempo_changes_the_staff_clock_and_the_roll_agree(application, tmp_path, qtbot):
     changes = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
     outputs = resolve_omr_outputs(tmp_path)
     write_midi_and_notes(changes, outputs, "notation")
@@ -92,7 +88,8 @@ def test_with_tempo_changes_the_staff_clock_and_the_roll_agree(application, tmp_
     view.show()
     view.set_layout("pages")
     view.set_sources(ScoreSources(changes, None, outputs.midi, outputs.notes))
-    wait_for(application, lambda: view.state == "ready" and view._current.engraved.layout == "pages")
+    qtbot.waitUntil(lambda: view.state == "ready" and view._current.engraved.layout == "pages",
+                    timeout=WAIT_MILLISECONDS)
     timing = view._current.timing
     from_timemap = ScoreTiming(view._current.engraved.timemap, build_clock(view._current.engraved.timemap,
                                                                            ScoreSources(changes, None, outputs.midi)))

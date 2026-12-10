@@ -1,6 +1,6 @@
-"""Los servicios de entrada de la práctica, compartidos por toda la app: los puertos MIDI (`MidiService`) y el
-micrófono con su medición de altura (`MicrophoneService`). Los usan el modo de espera, el pentagrama en vivo, el visor
-de voz, los ajustes y la calibración; cada uno pide la entrada con su nombre y la suelta al terminar."""
+"""The practice input services, shared by the whole app: the MIDI ports (`MidiService`) and the microphone with its
+pitch measurement (`MicrophoneService`). The waiting mode, the live staff, the voice viewer, the settings and the
+calibration use them; each one asks for the input with its name and releases it when done."""
 from __future__ import annotations
 
 import logging
@@ -22,15 +22,15 @@ from zapada.errors import CodedError, ErrorInfo
 logger = logging.getLogger(__name__)
 
 PORT_POLL_INTERVAL_MS = 1500
-VOICE_INPUT_OWNER = "voice"  # el visor de voz ("Mi voz") y el modo de espera comparten el mismo micrófono
-# Bloques de audio que esperan al análisis: si se acumulan más (la máquina no da abasto) se descartan los viejos.
+VOICE_INPUT_OWNER = "voice"  # the voice viewer ("My voice") and the waiting mode share the same microphone
+# Audio blocks waiting for the analysis: if more pile up (the machine cannot keep up) the old ones are dropped.
 MAX_PENDING_BLOCKS = 40
 STOP_JOIN_SECONDS = 2.0
 
 
 class MidiService(QObject):
-    """Los puertos MIDI de la app. No abre nada hasta `acquire_input`: sin modo de espera ni pentagrama en vivo la app no toca el MIDI.
-    `note_received` llega siempre en el hilo de la interfaz aunque rtmidi llame desde el suyo."""
+    """The MIDI ports of the app. Nothing opens until `acquire_input`: without the waiting mode or the live staff the
+    app does not touch MIDI. `note_received` always arrives in the UI thread even though rtmidi calls from its own."""
 
     note_received = Signal(object)
     pedal_changed = Signal(object)
@@ -45,7 +45,7 @@ class MidiService(QObject):
         self._unavailable = ErrorInfo()
         self._input_choice = AUTO_PORT
         self._output_choice = NO_PORT
-        self._owners: dict[str, bool] = {}  # quién tiene la entrada abierta y si pidió también la salida
+        self._owners: dict[str, bool] = {}  # who has the input open and whether it also asked for the output
         self._note_from_thread.connect(self.note_received)
         self._pedal_from_thread.connect(self.pedal_changed)
         self._poll_timer = QTimer(self)
@@ -60,9 +60,9 @@ class MidiService(QObject):
             self.status_changed.emit()
 
     def acquire_input(self, owner: str, with_output: bool = False) -> None:
-        """Un usuario del MIDI (el modo de espera, el pentagrama) pide la entrada abierta. Los puertos se abren con el
-        primero y se cierran cuando el último los suelta; la salida solo se abre si alguno la pidió (`with_output`):
-        el pentagrama nunca manda nada a un sintetizador."""
+        """A MIDI user (the waiting mode, the staff) asks for the input open. The ports open with the first one and
+        close when the last one releases them; the output only opens if one of them asked for it (`with_output`): the
+        staff never sends anything to a synthesizer."""
         was_output_needed = self._needs_output()
         self._owners[owner] = with_output
         if self._poll_timer.isActive():
@@ -82,7 +82,8 @@ class MidiService(QObject):
         self.status_changed.emit()
 
     def release_input(self, owner: str) -> None:
-        """Suelta lo que pidió `owner`; con el último, cierra los puertos. Si el que queda no usa la salida, la cierra."""
+        """Releases what `owner` asked for; with the last one, closes the ports. If the one left does not use the
+        output, closes it."""
         if owner not in self._owners:
             return
         was_output_needed = self._needs_output()
@@ -133,10 +134,10 @@ class MidiService(QObject):
 
 
 class MicrophoneService(QObject):
-    """El micrófono de la práctica: abre la entrada de audio compartida (`AudioInput`, un solo dispositivo) mientras
-    alguien lo pide ("Mi voz", el modo de espera) y mide la altura en un hilo aparte, sin trabar el hilo de audio ni la
-    interfaz. `pitch_received` llega en el hilo de la interfaz con la lectura en la posición de la obra (descontada la
-    latencia calibrada)."""
+    """The practice microphone: it opens the shared audio input (`AudioInput`, a single device) while someone asks for
+    it ("My voice", the waiting mode) and measures the pitch in a separate thread, without blocking the audio thread
+    or the interface. `pitch_received` arrives in the UI thread with the reading at the work's position (minus the
+    calibrated latency)."""
 
     pitch_received = Signal(object)
     status_changed = Signal()
@@ -148,7 +149,7 @@ class MicrophoneService(QObject):
         self.audio_input = audio_input
         self.clock = clock
         self._latency_seconds = latency_seconds
-        self._detector = PitchDetector()  # se carga una vez y queda cargado mientras la app viva
+        self._detector = PitchDetector()  # loaded once and kept loaded while the app lives
         self._owners: set[str] = set()
         self._blocks: queue.Queue = queue.Queue()
         self._thread: threading.Thread | None = None
@@ -160,11 +161,11 @@ class MicrophoneService(QObject):
         return bool(self._owners)
 
     def set_candidates(self, candidates: tuple[int, ...]) -> None:
-        """Notas esperadas del piano acústico (vacío: se mide una sola altura)."""
+        """Expected notes of the acoustic piano (empty: a single pitch is measured)."""
         self._candidates = candidates
 
     def acquire(self, owner: str) -> bool:
-        """Pide el micrófono; False si no se pudo abrir (queda el error en `error`)."""
+        """Asks for the microphone; False if it could not open (the error stays in `error`)."""
         if owner in self._owners:
             return True
         if not self._owners:
@@ -204,12 +205,12 @@ class MicrophoneService(QObject):
         self._candidates = ()
 
     def _on_block(self, block: np.ndarray, sample_rate: int) -> None:
-        """Corre en el hilo de audio: solo encola el bloque con su instante de llegada."""
+        """Runs in the audio thread: it only queues the block with its arrival time."""
         if self._blocks.qsize() > MAX_PENDING_BLOCKS:
             try:
                 self._blocks.get_nowait()
             except queue.Empty:
-                logger.debug("el análisis del micrófono ya había vaciado la cola")
+                logger.debug("the microphone analysis had already emptied the queue")
         self._blocks.put((block, sample_rate, time.monotonic()))
 
     def _run(self, blocks: queue.Queue) -> None:
@@ -225,7 +226,7 @@ class MicrophoneService(QObject):
                 self._reading_from_thread.emit(reading)
 
     def _on_reading(self, reading: SungPitch) -> None:
-        """Pasa el instante de la lectura (reloj monotónico) a la posición de la obra con la velocidad de ahora."""
+        """Turns the time of the reading (monotonic clock) into the work's position with the current speed."""
         state = self.clock.state()
         position = self.clock.now() - (time.monotonic() - reading.time) * state.speed
         self.pitch_received.emit(SungPitch(position, reading.midi, reading.level_db, reading.present))

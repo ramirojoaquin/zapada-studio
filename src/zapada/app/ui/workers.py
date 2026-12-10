@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import weakref
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QRunnable, QThreadPool, Signal
 
 logger = logging.getLogger(__name__)
 
@@ -63,14 +64,29 @@ class _Relay(QObject):
 
 
 _relay: _Relay | None = None
+_relay_lock = threading.Lock()
 
 
 def _shared_relay() -> _Relay:
-    """Se crea en el primer pedido, siempre desde el hilo de la interfaz (el constructor de cada tarea)."""
+    """Created on the first request, which can come from any thread: `post_to_main_thread` may run in the mpv event
+    thread before any task exists. The relay is always moved to the application thread; left in the thread that
+    created it, every later delivery would be queued to a thread without an event loop and never arrive."""
     global _relay
-    if _relay is None:
-        _relay = _Relay()
+    with _relay_lock:
+        if _relay is None:
+            relay = _Relay()
+            application = QCoreApplication.instance()
+            if application is not None and relay.thread() is not application.thread():
+                relay.moveToThread(application.thread())
+            _relay = relay
     return _relay
+
+
+def _reject_qt_bound_method(function: Callable) -> None:
+    """A job that holds a bound method of a QObject keeps a reference to its Python wrapper in a worker thread; see
+    `_Relay` for why that can crash on exit."""
+    if isinstance(getattr(function, "__self__", None), QObject):
+        raise TypeError(f"{function!r} is bound to a Qt object: use a module function or a staticmethod")
 
 
 def post_to_main_thread(method_ref: weakref.WeakMethod, *arguments: object) -> None:
@@ -131,6 +147,7 @@ class LatestTask(QObject):
         self.is_running = False
 
     def start(self, function: Callable, *args) -> None:
+        _reject_qt_bound_method(function)
         self._generation.value += 1
         self.is_running = True
         self.pool.start(_Job(self._owner_ref, self._generation, None, self._generation.value, self.description,
@@ -171,6 +188,7 @@ class KeyedTasks(QObject):
         return key in self._pending
 
     def submit(self, key: object, function: Callable, *args) -> bool:
+        _reject_qt_bound_method(function)
         if key in self._pending:
             return False
         self._pending.add(key)

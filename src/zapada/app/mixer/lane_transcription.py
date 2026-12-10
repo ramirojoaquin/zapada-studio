@@ -1,14 +1,14 @@
-"""El estado de las notas de un carril de la vista multipista según la cola de trabajos (sin interfaz).
+"""The notes state of a lane of the multitrack view according to the job queue (no interface).
 
-La transcripción de todas las pistas corre al importar (transcribe-tracks, un grupo de pasos `track:<pista>` por
-parte); una parte también se transcribe sola (transcribe-track, o la etapa del piano). Vale el trabajo más reciente
-de los 2 que tocan la parte:
+The transcription of all the tracks runs on import (transcribe-tracks, one group of steps `track:<track>` per part);
+a part is also transcribed on its own (transcribe-track, or the piano stage). The most recent of the 2 jobs that
+touch the part counts:
 
-- en cola: el trabajo espera, o corre pero todavía no empezó ningún paso de esa parte;
-- transcribiendo: con el avance real de los pasos de la parte (pesados como en el plan);
-- falló: un paso de la parte falló, o falló su trabajo propio;
-- con notas: la parte tiene su archivo de notas;
-- faltante: sin notas y sin trabajo (obras importadas antes, o una unidad confirmada después de importar).
+- queued: the job waits, or runs but has not started any step of that part yet;
+- transcribing: with the real progress of the part's steps (weighted as in the plan);
+- failed: a step of the part failed, or its own job failed;
+- with notes: the part has its notes file;
+- missing: no notes and no job (works imported earlier, or a unit confirmed after importing).
 """
 from __future__ import annotations
 
@@ -65,8 +65,8 @@ def _own_job_state(job: Job) -> LaneTranscription | None:
 
 
 def read_lane_transcription(part: Part, own_job: Job | None, tracks_job: Job | None) -> LaneTranscription:
-    """El estado del carril de `part`: `own_job` es el último trabajo que transcribe solo esa parte y `tracks_job`
-    el último transcribe-tracks de la obra (cualquiera puede faltar)."""
+    """The state of the lane of `part`: `own_job` is the last job that transcribes only that part and `tracks_job` the
+    last transcribe-tracks of the work (either may be missing)."""
     candidates = [job for job in (own_job, tracks_job) if job is not None]
     for job in sorted(candidates, key=lambda job: job.id, reverse=True):
         if job is tracks_job:

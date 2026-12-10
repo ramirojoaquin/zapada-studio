@@ -1,10 +1,13 @@
-"""Acordes del audio y secciones de la canción de la obra abierta (COMP-11 a COMP-13): leer sus archivos
-(`analysis/chords.json` y `analysis/structure.json`), pedir las etapas `chords` y `structure`, guardar lo que la
-persona elige en la vista Notes y lo que corrige en la regla de la multipista (renombrar una sección, mover un límite)."""
+"""Chords of the audio and song sections of the open work (COMP-11 to COMP-13): reading their files
+(`analysis/chords.json` and `analysis/structure.json`), asking for the `chords` and `structure` stages, saving what the
+person chooses in the Notes view and what they correct on the multitrack ruler (renaming a section, moving a
+boundary)."""
 from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING, TypeVar
 
 from PySide6.QtWidgets import QInputDialog
 
@@ -13,7 +16,7 @@ from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY
 from zapada.app.mixer.section_names import section_base_name
 from zapada.app.tasks.error_messages import exception_text
-from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
 from zapada.app.tasks.step_labels import task_heading
 from zapada.app.tasks.task_session import TaskRequest
@@ -26,34 +29,56 @@ from zapada.score.harmony import find_key
 from zapada.structure.document import StructureDocument, read_structure_file, write_structure_file
 from zapada.structure.editing import move_boundary, rename_section
 
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
+
 logger = logging.getLogger(__name__)
 
+HarmonyDocument = TypeVar("HarmonyDocument", ChordsDocument, StructureDocument)
 
-class HarmonyMixin:
-    """Las acciones de armonía y estructura de WorkView; se apoyan en `paths`, `runner`, `score_view`, `multitrack`,
-    `view_settings` y `task_requested` de la vista."""
 
-    chords_document: ChordsDocument | None = None
-    structure_document: StructureDocument | None = None
-    chord_sheet_dialog: ChordSheetDialog | None = None
+class WorkHarmonyMixin(WorkViewHost):
+    """The harmony and structure actions of WorkView."""
 
-    def connect_harmony_ruler(self) -> None:
-        """Los botones y menús de acordes y secciones de la regla de la multipista piden lo mismo que la paleta."""
+    def _init_harmony_state(self) -> None:
+        self.chords_document: ChordsDocument | None = None
+        self.structure_document: StructureDocument | None = None
+        self.chord_sheet_dialog: ChordSheetDialog | None = None
+
+    def _connect_harmony_signals(self) -> None:
+        """The chord and section buttons and menus of the multitrack ruler, the Notes view, the string viewers and
+        the Work panel ask for the same as the palette."""
         view = self.multitrack.view
         view.harmony_requested.connect(self.request_harmony_from_ruler)
         view.chord_options_requested.connect(
             lambda source, style, is_simplified: self.on_chord_options_chosen(source, style, is_simplified))
         view.chord_sheet_requested.connect(self.show_chord_sheet)
-        view.annotation_add_requested.connect(self.add_annotation_at)
+        view.section_rename_requested.connect(self.rename_section_at)
+        view.section_boundary_moved.connect(self.move_section_boundary)
+        self.score_view.analyze_chords_requested.connect(self.analyze_chords)
+        self.score_view.chord_options_changed.connect(self.on_chord_options_chosen)
+        self.strings.options_changed.connect(self.sync_chord_sheet_capo)
+        self.strings.chords_requested.connect(self.analyze_chords)
+        self.controller.transpose_changed.connect(self.set_chord_sheet_transpose)
+        self.actions_panel.analyze_chords_requested.connect(self.analyze_chords)
+        self.actions_panel.find_sections_requested.connect(self.analyze_structure)
+        self.actions_panel.chord_sheet_requested.connect(self.show_chord_sheet)
+        self.sidebar.page_changed.connect(self._refresh_harmony_buttons)
+
+    def _refresh_harmony_buttons(self) -> None:
+        """"Read the chords" becomes "Read again" once the work has them (checked when the panel is shown)."""
+        self.actions_panel.set_has_chords(self.paths is not None and self.paths.chords_file.is_file())
 
     def request_harmony_from_ruler(self, row_key: str) -> None:
-        """Un botón o menú de la regla pide leer los acordes o buscar las secciones."""
+        """A button or menu of the ruler asks to read the chords or to find the sections."""
         (self.analyze_chords if row_key == CHORDS_ROW_KEY else self.analyze_structure)()
 
-    # Lectura de los archivos -------------------------------------------------------------------------------------
+    # Reading the files.
     def load_harmony(self) -> None:
-        """Lee los acordes y las secciones de la obra abierta y los reparte a la vista Notes y a la multipista; lo que
-        no existe o no se puede leer queda vacío (un archivo dañado se avisa)."""
+        """Reads the chords and the sections of the open work and hands them to the Notes view and the multitrack;
+        what does not exist or cannot be read stays empty (a damaged file is reported)."""
         self.chords_document = self._read_harmony_file("chords", self.paths and self.paths.chords_file, read_chords_file)
         self.structure_document = self._read_harmony_file("structure", self.paths and self.paths.structure_file,
                                                           read_structure_file)
@@ -62,18 +87,19 @@ class HarmonyMixin:
         self.multitrack.set_sections([] if self.structure_document is None else self.structure_document.sections)
         self.refresh_chord_sheet()
 
-    def _read_harmony_file(self, name: str, path, read: Callable):
+    def _read_harmony_file(self, name: str, path: Path | None,
+                           read: Callable[[Path], HarmonyDocument]) -> HarmonyDocument | None:
         if path is None or not path.is_file():
             return None
         try:
             return read(path)
         except CodedError as error:
-            logger.warning("No se pudo leer %s de %s: %s", name, path, error)
+            logger.warning("Could not read the %s of %s: %s", name, path, error)
             self.message_posted.emit(exception_text(error))
             return None
 
     def apply_chord_view_settings(self) -> None:
-        """Las opciones de acordes guardadas en view.json llegan a la vista Notes y a la multipista."""
+        """The chord options saved in view.json reach the Notes view and the multitrack."""
         view = self.view_settings
         self.score_view.set_chord_options(view.chord_source, view.chord_style, view.is_chord_simplified)
         self._apply_chord_options()
@@ -97,34 +123,34 @@ class HarmonyMixin:
         self._apply_chord_options()
         self._save_view_settings()
 
-    # Pedir las etapas --------------------------------------------------------------------------------------------
+    # Asking for the stages.
     def analyze_chords(self) -> None:
         if self.paths is not None:
             self.task_requested.emit(self.runner.stage_task(self.paths.root, CHORDS_STAGE, self.work_title()))
 
     def analyze_structure(self) -> None:
-        """Encola las secciones; si faltan los acordes, antes los lee (las etiquetas se apoyan en ellos)."""
+        """Queues the sections; without chords it reads them first (the labels rely on them)."""
         if self.paths is None:
             return
         root = self.paths.root
         has_chords = self.paths.chords_file.is_file()
 
-        def enqueue() -> list:
+        def enqueue() -> list[Job]:
             stages = (STRUCTURE_STAGE,) if has_chords else (CHORDS_STAGE, STRUCTURE_STAGE)
             return [self.runner.run_stage(root, stage) for stage in stages]
 
         self.task_requested.emit(TaskRequest(root, self.work_title(), lambda: task_heading(STRUCTURE_STAGE, False),
                                              enqueue, stages=(STRUCTURE_STAGE,)))
 
-    def reload_harmony_after_job(self, job) -> None:
+    def reload_harmony_after_job(self, job: Job) -> None:
         if job.stage in (CHORDS_STAGE, STRUCTURE_STAGE) and job.status == JobStatus.DONE:
             self.load_harmony()
         elif job.stage == LYRICS_STAGE and job.status == JobStatus.DONE:
             self.refresh_chord_sheet()
 
-    # Hoja de acordes ---------------------------------------------------------------------------------------------
+    # Chord sheet.
     def show_chord_sheet(self) -> None:
-        """Abre (o trae al frente) la hoja de acordes de la obra abierta."""
+        """Opens (or brings to the front) the chord sheet of the open work."""
         if self.paths is None:
             return
         if self.chord_sheet_dialog is None:
@@ -144,12 +170,12 @@ class HarmonyMixin:
         self.chord_sheet_dialog.activateWindow()
 
     def sync_chord_sheet_capo(self) -> None:
-        """La cejilla de la obra cambió (en un visor de cuerdas o al sugerirla): la hoja abierta la toma."""
+        """The capo of the work changed (in a string viewer or when suggested): the open sheet takes it."""
         if self.chord_sheet_dialog is not None:
             self.chord_sheet_dialog.show_capo(self.strings.capo)
 
     def refresh_chord_sheet(self) -> None:
-        """Si la hoja está abierta, la rehace con los acordes, las secciones y la letra que hay en disco."""
+        """If the sheet is open, builds it again with the chords, the sections and the lyrics on disk."""
         if self.chord_sheet_dialog is None or self.paths is None:
             return
         self.chord_sheet_dialog.set_source(self._chord_sheet_source())
@@ -169,7 +195,7 @@ class HarmonyMixin:
         try:
             lyric_lines = read_lyric_lines(self.paths.lyrics_file)
         except CodedError as error:
-            logger.warning("No se pudo leer la letra de %s: %s", self.paths.root, error)
+            logger.warning("Could not read the lyrics of %s: %s", self.paths.root, error)
             self.message_posted.emit(exception_text(error))
         document = self.chords_document
         sections = [] if self.structure_document is None else self.structure_document.sections
@@ -177,18 +203,18 @@ class HarmonyMixin:
                            self._bar_starts(), None if document is None else document_key(document))
 
     def _bar_starts(self) -> list[float]:
-        """Los compases del mapa de tempo de la obra (el primero que haya); vacío si no hay: la hoja usa compases
-        fijos."""
+        """The bars of the tempo map of the work (the first one there is); empty without one: the sheet uses fixed
+        bars."""
         for path in sorted(self.paths.score_dir.glob("*.tempo.json")):
             try:
                 return [float(seconds) for seconds in load_measure_times(path)[0]]
             except CodedError as error:
-                logger.warning("No se pudo leer el mapa de compases %s: %s", path, error)
+                logger.warning("Could not read the bar map %s: %s", path, error)
         return []
 
-    # Corregir las secciones --------------------------------------------------------------------------------------
+    # Correcting the sections.
     def rename_section_at(self, index: int) -> None:
-        """Pregunta el nombre nuevo de la sección `index` de la regla y lo guarda."""
+        """Asks for the new name of the section `index` of the ruler and saves it."""
         if self.structure_document is None or not 0 <= index < len(self.structure_document.sections):
             return
         current = section_base_name(self.structure_document.sections[index])
@@ -208,12 +234,12 @@ class HarmonyMixin:
             try:
                 write_structure_file(self.paths.structure_file, document)
             except (CodedError, OSError) as error:
-                logger.error("No se pudieron guardar las secciones de %s: %s", self.paths.root, error)
+                logger.error("Could not save the sections of %s: %s", self.paths.root, error)
                 self.message_posted.emit(translate("WorkView", "Could not save the sections: {error}")
                                          .format(error=exception_text(error)))
         self.load_harmony()
 
-    # Paleta de comandos ------------------------------------------------------------------------------------------
+    # Command palette.
     def harmony_palette_commands(self) -> list[PaletteCommand]:
         if self.paths is None:
             return []

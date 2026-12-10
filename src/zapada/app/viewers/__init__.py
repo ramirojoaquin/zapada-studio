@@ -1,1 +1,1 @@
-"""Visores: el motor y el catálogo, lo común de los carriles y las opciones de las notas."""
+"""Viewers: the engine and the catalog, what the lanes share and the note options."""

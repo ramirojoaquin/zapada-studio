@@ -1,5 +1,5 @@
-"""La partitura de todas las instrumentos de una obra: una parte por pista transcrita, con su clave, su tono escrito, su
-letra (la voz principal) o su pentagrama de percusión (la batería). Las partes salen de `zapada.score.score_parts`."""
+"""The score of all the instruments of a work: one part per transcribed track, with its clef, its written pitch, its
+lyrics (the lead voice) or its percussion staff (the drums). The parts come from `zapada.score.score_parts`."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -15,7 +15,7 @@ from zapada.score.score_parts import STAFF_GRAND, STAFF_PERCUSSION, ClefSpec, Sc
 
 CYMBAL_LANES = frozenset({"crash", "ride", "hihat"})
 OPEN_HIHAT_PIECE = "hihat_open"
-PERCUSSION_BOTTOM_LINE = 4 * 7 + 2  # mi 4: la línea de abajo del pentagrama de percusión, en pasos diatónicos
+PERCUSSION_BOTTOM_LINE = 4 * 7 + 2  # E4: the bottom line of the percussion staff, in diatonic steps
 STEP_NAMES = "CDEFGAB"
 RIGHT_CLEF = ClefSpec("G", 2)
 LEFT_CLEF = ClefSpec("F", 4)
@@ -23,7 +23,7 @@ LEFT_CLEF = ClefSpec("F", 4)
 
 @dataclass
 class PartInput:
-    """Una parte con sus notas ya cuantizadas (con la mano en las de un teclado)."""
+    """A part with its already quantized notes (with the hand on those of a keyboard)."""
 
     part: ScorePart
     notes: list[QuantizedNote]
@@ -46,8 +46,8 @@ def clef_object(spec: ClefSpec) -> clef.Clef:
 
 
 def drum_events(notes: list[QuantizedNote]) -> list[tuple[Fraction, Fraction, list[int]]]:
-    """Golpes de batería por ataque: cada uno dura hasta el siguiente o hasta el fin de su pulso (sin cruzar la barra
-    del compás), así no hay ligaduras."""
+    """Drum hits per onset: each lasts until the next one or until the end of its beat (without crossing the
+    barline), so there are no ties."""
     by_start: dict[Fraction, set[int]] = {}
     for quantized in notes:
         by_start.setdefault(quantized.start, set()).add(quantized.pitch)
@@ -62,8 +62,8 @@ def drum_events(notes: list[QuantizedNote]) -> list[tuple[Fraction, Fraction, li
 
 
 def piece_instrument(gm_note: int, name: str) -> instrument.UnpitchedPercussion:
-    """Un instrumento por pieza del kit: MuseScore dibuja la altura de cada golpe solo si el pentagrama tiene un
-    instrumento por pieza, y music21 junta los de la misma clase, por eso cada pieza tiene su subclase."""
+    """One instrument per kit piece: MuseScore draws the pitch of each hit only if the staff has one instrument
+    per piece, and music21 merges those of the same class, which is why each piece has its own subclass."""
     made = type(f"DrumPiece{gm_note}", (instrument.UnpitchedPercussion,), {})()
     made.instrumentName = name
     made.percMapPitch = gm_note
@@ -80,8 +80,8 @@ def drum_pieces(notes: list[QuantizedNote]) -> dict[int, instrument.UnpitchedPer
 
 
 def drum_note(gm_note: int, instruments: dict[int, instrument.UnpitchedPercussion]) -> note.Unpitched:
-    """Un golpe en su línea del pentagrama de percusión (la posición de la ficha de la pieza), con cabeza de x en los
-    platillos y de x en círculo en el hi-hat abierto."""
+    """A hit on its line of the percussion staff (the position from the piece's sheet), with an x notehead on the
+    cymbals and a circled x on the open hi-hat."""
     piece = piece_for_gm_note(gm_note)
     diatonic = PERCUSSION_BOTTOM_LINE + piece.staff_position
     element = note.Unpitched()
@@ -112,8 +112,8 @@ def transposing_instrument(part: ScorePart) -> instrument.Instrument:
 
 def build_pitched_part(part: ScorePart, notes: list[QuantizedNote], measures: list[tuple[int, int]],
                        tonality: key.Key, clef_spec: ClefSpec, name: str) -> stream.Part:
-    """Una parte con altura. Si la ficha pide otro tono (clarinete, saxos), las notas y la armadura se escriben
-    en ese tono y el MusicXML lleva `<transpose>`; si no, las notas quedan a su altura real."""
+    """A pitched part. If the instrument sheet asks for another key (clarinet, saxophones), the notes and the key
+    signature are written in that key and the MusicXML carries `<transpose>`; otherwise the notes stay at their real pitch."""
     shift = part.transposition
     written_key = tonality.transpose(-shift) if shift else tonality
     written = [QuantizedNote(q.pitch - shift, q.start, q.end, q.velocity, q.hand, q.lyric) for q in notes]
@@ -152,8 +152,8 @@ def clef_label(spec: ClefSpec) -> str:
 
 def build_full_score(inputs: list[PartInput], measures: list[tuple[int, int]], beats: list[float], title: str,
                      tonality: key.Key) -> tuple[stream.Score, list[dict]]:
-    """La partitura con todas las partes en orden. Devuelve también, por parte, qué `<part>` del MusicXML son suyos
-    (un teclado lleva 2, uno por mano) para que el visor pueda mostrar una sola."""
+    """The score with all the parts in order. Also returns, per part, which `<part>` of the MusicXML are its own
+    (a keyboard has 2, one per hand) so the viewer can show just one."""
     score = stream.Score()
     score.metadata = metadata.Metadata(title=title, composer="Borrador automático")
     built_parts: list[stream.Part] = []

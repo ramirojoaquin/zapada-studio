@@ -1,8 +1,8 @@
-"""La partitura en un clic: ver el PDF o exportarlo (PDF, MusicXML, MIDI) desde la barra de la obra y desde la
-tarjeta de la biblioteca, con el mismo recorrido.
+"""The score in one click: view the PDF or export it (PDF, MusicXML, MIDI) from the bar of the work and from the card
+in the library, with the same path.
 
-Si la partitura falta o quedó desactualizada (cambiaron las notas o las manos corregidas) no hay error: se encola el
-paso que la genera, se muestra el diálogo de progreso y, al terminar bien, se hace la acción elegida.
+If the score is missing or outdated (the notes or the corrected hands changed) there is no error: the step that builds
+it is queued, the progress dialog shows and, when it ends well, the chosen action runs.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import shutil
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QUrl, Signal
+from PySide6.QtCore import QObject, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog, QWidget
 
@@ -21,6 +21,7 @@ from zapada.app.tasks.jobs import Job
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.step_labels import GENERATE_SCORE_LABEL, task_heading
 from zapada.app.tasks.task_session import TaskRequest
+from zapada.app.ui.live_text import translate
 from zapada.app.viewers.score.score_view import ScoreSources
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
@@ -28,11 +29,6 @@ from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 class ScoreFormat(Enum):
@@ -45,7 +41,7 @@ FORMAT_NAMES = {ScoreFormat.PDF: "PDF", ScoreFormat.MUSICXML: "MusicXML", ScoreF
 
 
 def open_with_system(path: Path) -> bool:
-    """Abre el archivo con la aplicación predeterminada del sistema."""
+    """Opens the file with the default application of the system."""
     return QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
 
@@ -58,8 +54,8 @@ def format_filter(score_format: ScoreFormat) -> str:
 
 
 class ScoreActions(QObject):
-    """`task_requested` pide abrir el diálogo de progreso (lo atiende la ventana principal) y `message_posted(texto,
-    tipo)` avisa algo al usuario."""
+    """`task_requested` asks to open the progress dialog (the main window handles it) and `message_posted(text, kind)`
+    tells the user something."""
 
     task_requested = Signal(object)
     message_posted = Signal(str, str)
@@ -70,13 +66,13 @@ class ScoreActions(QObject):
         self.settings = settings
 
     def view(self, root: Path, title: str) -> None:
-        """Abre el PDF de la partitura con el sistema, generándolo antes si hace falta."""
+        """Opens the PDF of the score with the system, building it first if needed."""
         self._with_score(Path(root), title, lambda paths: self._open_pdf(paths),
                          lambda: translate("ScoreActions", "View score"))
 
     def export(self, root: Path, title: str, score_format: ScoreFormat) -> None:
-        """Pregunta dónde guardar y copia el PDF, el MusicXML o el MIDI; el PDF y el MusicXML se generan antes si
-        hacen falta. El MIDI sale de las notas por omisión y no pide la partitura."""
+        """Asks where to save and copies the PDF, the MusicXML or the MIDI; the PDF and the MusicXML are built first if
+        needed. The MIDI comes from the default notes and does not need the score."""
         root = Path(root)
         if score_format == ScoreFormat.MIDI:
             self._export_midi(root, title)
@@ -85,12 +81,12 @@ class ScoreActions(QObject):
                          lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def show_in_view(self, root: Path, title: str, show) -> None:
-        """Para el visor de la obra: si falta la partitura la genera con el diálogo de progreso y, al terminar bien,
-        llama a `show(paths)`."""
+        """For the viewer of the work: if the score is missing it builds it with the progress dialog and, when it ends
+        well, calls `show(paths)`."""
         self._with_score(Path(root), title, show, lambda: translate("ScoreActions", "Show the score"))
 
     def score_sources(self, paths: WorkPaths) -> ScoreSources | None:
-        """Los archivos de los que el visor arma la partitura y su tiempo; None si todavía no hay MusicXML."""
+        """The files the viewer builds the score and its timing from; None while there is no MusicXML yet."""
         musicxml = self.score_file(paths, ScoreFormat.MUSICXML)
         if not musicxml.is_file():
             return None
@@ -100,7 +96,7 @@ class ScoreActions(QObject):
                             paths.score_dir / f"{musicxml.stem}.sync.json", paths.markers_file)
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
-        """El archivo de la partitura: la que se importó (obra de partitura) o la que se arma de las notas."""
+        """The file of the score: the imported one (a score work) or the one built from the notes."""
         if self.is_score_work(paths):
             return paths.score_dir / f"{pipeline.imported_score_source(paths)}.{score_format.value}"
         return paths.score_dir / f"{pipeline.score_source(paths) or pipeline.NOTE_SOURCE_ORDER[0]}.{score_format.value}"
@@ -123,7 +119,7 @@ class ScoreActions(QObject):
             final_label, lambda: action(WorkPaths(root)), finishes_itself=True))
 
     def _enqueue_score(self, root: Path, title: str) -> list[Job]:
-        """Encola la partitura y, si todavía no hay notas de dónde sacarla, antes lo que las produce."""
+        """Queues the score and, if there are no notes to build it from yet, first what produces them."""
         states = self.runner.states(root)
         missing = pipeline.missing_requirements("score", states, self.runner.queue.active_stages(root))
         if not missing:
@@ -136,7 +132,7 @@ class ScoreActions(QObject):
         if not pdf.is_file():
             self.message_posted.emit(translate("ScoreActions", "The score has no PDF yet."), "error")
         elif not open_with_system(pdf):
-            logger.error("El sistema no pudo abrir %s", pdf)
+            logger.error("The system could not open %s", pdf)
             self.message_posted.emit(translate("ScoreActions", "The system could not open {path}").format(path=pdf),
                                      "error")
 
@@ -169,7 +165,7 @@ class ScoreActions(QObject):
         try:
             shutil.copyfile(source, target)
         except OSError as error:
-            logger.error("No se pudo exportar %s a %s: %s", source, target, error)
+            logger.error("Could not export %s to %s: %s", source, target, error)
             self.message_posted.emit(translate("ScoreActions", "Could not export the score: {error}").format(
                 error=exception_text(error)), "error")
             return

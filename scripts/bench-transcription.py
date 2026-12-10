@@ -1,27 +1,28 @@
-"""Mide la transcripción por pista de la app (TRN-02, TRN-03) contra sets públicos con notas anotadas a mano.
+"""Measures the app per-track transcription (TRN-02, TRN-03) against public sets with hand-annotated notes.
 
-Cada pista pasa por lo mismo que en `zapada-studio transcribe-track`: el motor de su ficha según la tabla de la app
-(`track_notes.transcription_engine`: SwiftF0, Basic Pitch o YourMT3), por scripts/bench-pitch-worker.py, que usa las
-funciones de cada motor, y después, en este proceso, las reglas de zapada.transcription.track_transcription (notas desde los
-eventos, rango de la ficha y una sola voz en los monofónicos). La ficha es la que elegiría el usuario: la del
-instrumento grabado o, si hay varias candidatas (voz, saxo), la que cubre más notas de la anotación.
+Each track goes through the same thing as in `zapada-studio transcribe-track`: the engine of its instrument sheet
+according to the app table (`track_notes.transcription_engine`: SwiftF0, Basic Pitch or YourMT3), through
+scripts/bench-pitch-worker.py, which uses the functions of each engine, and then, in this process, the rules of
+zapada.transcription.track_transcription (notes from the events, range of the sheet and a single voice in the
+monophonic ones). The sheet is the one the user would pick: that of the recorded instrument or, if there are several
+candidates (voice, sax), the one that covers the most notes of the annotation.
 
-Métricas de mir_eval (tolerancia de inicio 50 ms, altura 50 cents), promedio por pista:
-- inicio: F1 de inicios de nota sin mirar la altura;
-- nota: F1 de inicio más altura (la medida de TRN-02);
-- nota con final: F1 de inicio, altura y final (20 % del largo o 50 ms).
-En la guitarra mide además la cuerda y el traste que elige el visor Tablatura (VIS-11, `build_tab_notes`) sobre las
-notas anotadas, contra la cuerda en la que se tocaron (Guitar-TECHS anota cada cuerda en su canal MIDI).
+mir_eval metrics (onset tolerance 50 ms, pitch 50 cents), averaged per track:
+- onset: F1 of note onsets ignoring pitch;
+- note: F1 of onset plus pitch (the TRN-02 measure);
+- note with offset: F1 of onset, pitch and offset (20 % of the length or 50 ms).
+On guitar it also measures the string and fret chosen by the Tablature viewer (VIS-11, `build_tab_notes`) over the
+annotated notes, against the string they were played on (Guitar-TECHS annotates each string on its MIDI channel).
 
-Los motores de CPU (SwiftF0 y Basic Pitch) corren en `--jobs` procesos con 1 hilo cada uno; Transkun (solo para comparar
-en la guitarra) y YourMT3 (las cuerdas frotadas) en 1 solo proceso en la GPU, que toma el candado de `--gpu-lock` con
-`flock` si se lo da. Cada proceso carga su
-modelo una sola vez. Para comparar (no cambia la app): `--engine basic-pitch`, `swift-f0` (solo monofónicos) o
-`transkun` (solo guitarra) o `yourmt3` (solo cuerdas frotadas) pasan todas las pistas por ese motor.
+The CPU engines (SwiftF0 and Basic Pitch) run in `--jobs` processes with 1 thread each; Transkun (only to compare on
+guitar) and YourMT3 (bowed strings) in a single process on the GPU, which takes the `--gpu-lock` lock with `flock` if
+given. Each process loads its model only once. To compare (does not change the app): `--engine basic-pitch`,
+`swift-f0` (monophonic only), `transkun` (guitar only) or `yourmt3` (bowed strings only) pass all the tracks through
+that engine.
 
-Uso: PYTHONPATH=src .venv/bin/python scripts/bench-transcription.py <carpeta-de-sets> <salida.json>
-     [--jobs N] [--limit N] [--datasets urmp,vocadito,...] [--match texto] [--engine app|...] [--gpu-lock archivo]
-Los sets van en <carpeta-de-sets>/<set>/ como los deja la descarga (docs/app.md, "Calidad de la transcripción").
+Usage: uv run python scripts/bench-transcription.py <sets-folder> <output.json>
+     [--jobs N] [--limit N] [--datasets urmp,vocadito,...] [--match text] [--engine app|...] [--gpu-lock file]
+The sets go in <sets-folder>/<set>/ as the download leaves them (docs/app.md, "Transcription quality").
 """
 from __future__ import annotations
 
@@ -68,17 +69,17 @@ ENGINE_PYTHONS = {BASIC_PITCH: REPOSITORY / "engines" / "pitch" / ".venv" / "bin
                   SWIFT_F0: REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
                   TRANSKUN: REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python",
                   YOURMT3: REPOSITORY / "engines" / "yourmt3" / ".venv" / "bin" / "python"}
-# La carpeta de cada motor, que va en el PYTHONPATH de su proceso (sus módulos se llaman igual: transcribe_events).
+# The folder of each engine, which goes on the PYTHONPATH of its process (their modules share a name: transcribe_events).
 ENGINE_DIRECTORIES = {BASIC_PITCH: "pitch", SWIFT_F0: "pitch", TRANSKUN: "transkun", YOURMT3: "yourmt3"}
 WORKER = REPOSITORY / "scripts" / "bench-pitch-worker.py"
-FAMILY_NAMES = {"bass": "Bajo", "voice": "Voz", "woodwind": "Maderas", "brass": "Metales", "harmonica": "Armónica",
-                "bowed": "Cuerdas frotadas", "guitar": "Guitarra"}
+FAMILY_NAMES = {"bass": "Bass", "voice": "Voice", "woodwind": "Woodwinds", "brass": "Brass", "harmonica": "Harmonica",
+                "bowed": "Bowed strings", "guitar": "Guitar"}
 
 
 @dataclass
 class Reference:
-    """Notas anotadas: intervalos (inicio, final) en segundos, altura MIDI (puede tener decimales) y, en la guitarra,
-    la cuerda (índice en la afinación de la ficha, 0 la más grave; -1 sin dato)."""
+    """Annotated notes: (onset, offset) intervals in seconds, MIDI pitch (may have decimals) and, on guitar,
+    the string (index in the tuning of the sheet, 0 the lowest; -1 no data)."""
 
     intervals: np.ndarray
     pitches: np.ndarray
@@ -118,7 +119,7 @@ def midi_to_hz(midi: np.ndarray) -> np.ndarray:
 
 
 def reference_from_rows(rows: list[tuple[float, float, float]], strings: list[int] | None = None) -> Reference:
-    """Filas (inicio, final, altura MIDI) a una referencia ordenada por inicio, sin notas de largo cero."""
+    """Rows (onset, offset, MIDI pitch) to a reference sorted by onset, without zero-length notes."""
     if not rows:
         return Reference(np.zeros((0, 2)), np.zeros(0), None if strings is None else np.zeros(0, dtype=int))
     table = np.asarray(rows, dtype=np.float64)
@@ -128,27 +129,27 @@ def reference_from_rows(rows: list[tuple[float, float, float]], strings: list[in
     return Reference(table[keep][order][:, :2], table[keep][order][:, 2], kept_strings)
 
 
-# --- URMP: pistas separadas de cámara (cuerdas frotadas, maderas y metales) ---
+# --- URMP: separate chamber tracks (bowed strings, woodwinds and brass) ---
 
 URMP_INSTRUMENTS = {
-    "vn": ("bowed", "Violín", ("violin",)),
+    "vn": ("bowed", "Violin", ("violin",)),
     "va": ("bowed", "Viola", ("viola",)),
-    "vc": ("bowed", "Violonchelo", ("cello",)),
-    "db": ("bowed", "Contrabajo", ("double-bass",)),
-    "fl": ("woodwind", "Flauta", ("flute",)),
+    "vc": ("bowed", "Cello", ("cello",)),
+    "db": ("bowed", "Double bass", ("double-bass",)),
+    "fl": ("woodwind", "Flute", ("flute",)),
     "ob": ("woodwind", "Oboe", ("oboe",)),
-    "cl": ("woodwind", "Clarinete", ("clarinet-bb",)),
-    "bn": ("woodwind", "Fagot", ("bassoon",)),
-    "sax": ("woodwind", "Saxo", ("soprano-sax", "alto-sax", "tenor-sax", "baritone-sax")),
-    "tpt": ("brass", "Trompeta", ("trumpet-bb", "trumpet-c")),
-    "hn": ("brass", "Corno", ("french-horn",)),
-    "tbn": ("brass", "Trombón", ("trombone-tenor", "bass-trombone")),
+    "cl": ("woodwind", "Clarinet", ("clarinet-bb",)),
+    "bn": ("woodwind", "Bassoon", ("bassoon",)),
+    "sax": ("woodwind", "Sax", ("soprano-sax", "alto-sax", "tenor-sax", "baritone-sax")),
+    "tpt": ("brass", "Trumpet", ("trumpet-bb", "trumpet-c")),
+    "hn": ("brass", "French horn", ("french-horn",)),
+    "tbn": ("brass", "Trombone", ("trombone-tenor", "bass-trombone")),
     "tba": ("brass", "Tuba", ("tuba",)),
 }
 
 
 def read_onset_hz_duration(path: Path, separator: str | None = None) -> Reference:
-    """Notas en filas inicio (s), altura (Hz) y duración (s): URMP (tabuladores) y vocadito (comas)."""
+    """Notes as rows onset (s), pitch (Hz) and duration (s): URMP (tabs) and vocadito (commas)."""
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         values = line.split(separator)
@@ -169,16 +170,16 @@ def find_urmp(root: Path) -> Iterator[Track]:
                     lambda notes=notes: read_onset_hz_duration(notes))
 
 
-# --- Guitar-TECHS: guitarra eléctrica con una pista MIDI por cuerda (pastilla Fishman Triple Play) ---
+# --- Guitar-TECHS: electric guitar with one MIDI track per string (Fishman Triple Play pickup) ---
 
-# Nombre de la pista MIDI a índice de cuerda en la afinación de la ficha `guitar` (0 la sexta, Mi grave).
+# MIDI track name to string index in the tuning of the `guitar` sheet (0 the sixth, low E).
 GUITAR_TECHS_STRINGS = {"E": 0, "A": 1, "D": 2, "G": 3, "B": 4, "e": 5}
-# Las 2 señales de audio de cada toma: micrófono frente al amplificador y la línea directa.
+# The 2 audio signals of each take: microphone in front of the amplifier and the direct line.
 GUITAR_TECHS_SIGNALS = ("micamp", "directinput")
 
 
 def read_string_midi(path: Path) -> Reference:
-    """Las notas de cada pista por cuerda. Cada archivo tiene un solo tempo (comprobado en los 5 tipos de toma)."""
+    """The notes of each per-string track. Each file has a single tempo (checked on the 5 take types)."""
     midi = mido.MidiFile(str(path))
     tempo = next((message.tempo for track in midi.tracks for message in track if message.type == "set_tempo"),
                  500000)
@@ -208,12 +209,12 @@ def find_guitar_techs(root: Path) -> Iterator[Track]:
         for signal in GUITAR_TECHS_SIGNALS:
             audio = midi_path.parents[1] / "audio" / signal / f"{signal}_{name}.wav"
             if audio.is_file():
-                yield Track(f"guitar-techs/{take}/{name}/{signal}", "guitar-techs", "guitar", "Guitarra eléctrica",
+                yield Track(f"guitar-techs/{take}/{name}/{signal}", "guitar-techs", "guitar", "Electric guitar",
                             ("guitar",), audio, lambda midi_path=midi_path: read_string_midi(midi_path),
                             category=f"{take.split('_', 1)[1]} {signal}")
 
 
-# --- vocadito: voz sola, 2 anotadores (se mide contra el 1; el 2 contra el 1 da el techo humano) ---
+# --- vocadito: solo voice, 2 annotators (measured against 1; 2 against 1 gives the human ceiling) ---
 
 VOICE_CANDIDATES = ("soprano", "mezzo-soprano", "contralto", "tenor", "baritone", "bass")
 
@@ -226,12 +227,12 @@ def find_vocadito(root: Path) -> Iterator[Track]:
     for audio in sorted(root.glob("Audio/vocadito_*.wav"), key=lambda path: int(path.stem.split("_")[1])):
         number = audio.stem.split("_")[1]
         notes = vocadito_notes(root, number, 1)
-        yield Track(f"vocadito/{number}", "vocadito", "voice", "Voz", VOICE_CANDIDATES, audio,
+        yield Track(f"vocadito/{number}", "vocadito", "voice", "Voice", VOICE_CANDIDATES, audio,
                     lambda notes=notes: read_onset_hz_duration(notes, ","))
 
 
 def measure_annotator_agreement(root: Path) -> dict[str, float]:
-    """El anotador 2 de vocadito medido contra el 1, con las mismas métricas: lo mejor que puede esperarse."""
+    """Vocadito annotator 2 measured against 1, with the same metrics: the best that can be expected."""
     scores = []
     for track in find_vocadito(root):
         first = track.load_reference()
@@ -243,10 +244,10 @@ def measure_annotator_agreement(root: Path) -> dict[str, float]:
             for metric in ("onset_f1", "note_f1", "note_offset_f1")}
 
 
-# --- IDMT-SMT-Bass-Single-Track: bajo eléctrico de 4 cuerdas con cuerda y traste anotados ---
+# --- IDMT-SMT-Bass-Single-Track: 4-string electric bass with string and fret annotated ---
 
 def read_idmt_bass_notes(path: Path) -> Reference:
-    """misc/notes_csv/*_note_parameters.csv: inicio, final, altura MIDI, cuerda (1 la más grave), traste y estilo."""
+    """misc/notes_csv/*_note_parameters.csv: onset, offset, MIDI pitch, string (1 the lowest), fret and style."""
     rows, strings = [], []
     for line in path.read_text(encoding="utf-8").splitlines():
         values = line.split(",")
@@ -259,7 +260,7 @@ def read_idmt_bass_notes(path: Path) -> Reference:
 def find_idmt_bass(root: Path) -> Iterator[Track]:
     for audio in sorted(root.glob("audio/*.wav")):
         notes = root / "misc" / "notes_csv" / f"{audio.stem}_note_parameters.csv"
-        yield Track(f"idmt-bass/{audio.stem}", "idmt-smt-bass-single-track", "bass", "Bajo eléctrico",
+        yield Track(f"idmt-bass/{audio.stem}", "idmt-smt-bass-single-track", "bass", "Electric bass",
                     ("bass-4-string",), audio, lambda notes=notes: read_idmt_bass_notes(notes))
 
 
@@ -271,10 +272,10 @@ DATASET_FINDERS: dict[str, Callable[[Path], Iterator[Track]]] = {
 }
 
 
-# --- Lo que hace la app con los eventos del motor ---
+# --- What the app does with the engine events ---
 
 def choose_instrument(track: Track, reference: Reference, catalog) -> Instrument:
-    """La candidata que cubre más notas de la anotación (en empate, la primera)."""
+    """The candidate that covers the most notes of the annotation (on a tie, the first)."""
     def covered(instrument: Instrument) -> int:
         pitches = np.round(reference.pitches)
         return int(np.sum((pitches >= instrument.range_low) & (pitches <= instrument.range_high)))
@@ -283,7 +284,7 @@ def choose_instrument(track: Track, reference: Reference, catalog) -> Instrument
 
 
 def apply_app_rules(events: list[dict], instrument: Instrument) -> list[dict]:
-    """Lo mismo que zapada.transcription.track_transcription.transcribe_track hace con los eventos de una pista con altura."""
+    """What zapada.transcription.track_transcription.transcribe_track does with the events of a pitched track."""
     notes, _ = filter_range(events_to_notes(events), instrument.range_low, instrument.range_high)
     return reduce_to_one_voice(notes) if transcription_mode(instrument) == MONOPHONIC else notes
 
@@ -296,7 +297,7 @@ def score_notes(reference: Reference, notes: list[dict]) -> dict[str, float]:
         intervals, pitches = np.zeros((0, 2)), np.zeros(0)
     reference_hz, estimate_hz = midi_to_hz(reference.pitches), midi_to_hz(pitches)
     with warnings.catch_warnings():
-        # mir_eval avisa cuando la estimación viene vacía; el puntaje 0 es el correcto.
+        # mir_eval warns when the estimate is empty; the score 0 is the correct one.
         warnings.simplefilter("ignore")
         _, _, onset_f1 = mir_eval.transcription.onset_precision_recall_f1(reference.intervals, intervals)
         precision, recall, note_f1, _ = mir_eval.transcription.precision_recall_f1_overlap(
@@ -307,13 +308,13 @@ def score_notes(reference: Reference, notes: list[dict]) -> dict[str, float]:
             "note_offset_f1": offset_f1, "reference_notes": len(reference.pitches), "estimated_notes": len(notes)}
 
 
-# --- Cuerda y traste (VIS-11) contra la cuerda anotada ---
+# --- String and fret (VIS-11) against the annotated string ---
 
 def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, int]:
-    """Cuántas notas anotadas pone `build_tab_notes` en la cuerda en que se tocaron, y lo mismo con la regla ingenua
-    del traste más bajo, para dar contexto. Solo cuentan las notas cuya cuerda anotada da un traste posible en la
-    ficha (la pastilla a veces marca una nota más grave que la cuerda al aire: un error de seguimiento)."""
-    # Importan Qt: solo cuando hay guitarra.
+    """How many annotated notes `build_tab_notes` puts on the string they were played on, and the same with the naive
+    lowest-fret rule, for context. Only the notes whose annotated string gives a possible fret in the
+    sheet (the pickup sometimes marks a note lower than the open string: a tracking error)."""
+    # They import Qt: only when there is guitar.
     from zapada.app.viewers.strings.string_viewer_controls import position_zone
     from zapada.instruments.tablature import build_tab_notes, instrument_neck
 
@@ -327,7 +328,7 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
     strings = reference.strings[is_valid]
     automatic = place_strings(build_tab_notes(starts, ends, pitches, instrument), tuning)
     fretted = frets[is_valid][frets[is_valid] > 0]
-    # La Posición que elegiría el usuario: la zona de 4 trastes (dedo 1 a 4) con más notas pisadas de la toma.
+    # The Position the user would pick: the 4-fret zone (finger 1 to 4) with the most fretted notes of the take.
     best_position = max(range(1, instrument.frets - 2),
                         key=lambda position: int(np.sum((fretted >= position) & (fretted <= position + 3))))
     neck = instrument_neck(instrument, zone=position_zone(best_position))
@@ -348,16 +349,16 @@ def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, i
 
 
 def place_strings(tab, tuning: tuple[int, ...]) -> dict[tuple[float, int], int]:
-    """(inicio, altura) de cada nota puesta en el mástil a su cuerda."""
+    """(onset, pitch) of each note placed on the fretboard on its string."""
     return {(round(float(start), 4), int(tuning[string]) + int(fret)): int(string)
             for start, string, fret in zip(tab.starts, tab.strings, tab.frets, strict=True)}
 
 
-# --- Motor en procesos paralelos ---
+# --- Engine in parallel processes ---
 
 @dataclass
 class Prepared:
-    """Una pista lista para el motor: su referencia, la ficha elegida y el motor que la transcribe."""
+    """A track ready for the engine: its reference, the chosen sheet and the engine that transcribes it."""
 
     track: Track
     reference: Reference
@@ -376,8 +377,8 @@ def prepare(tracks: list[Track]) -> list[Prepared]:
 
 
 def run_engine(prepared: list[Prepared], jobs: int, engine: str, gpu_lock: Path | None) -> dict[str, dict]:
-    """Los eventos del motor de cada pista, con `jobs` procesos de 1 hilo que cargan el modelo una vez cada uno; un
-    motor de GPU corre en 1 proceso, dentro de `flock` con `gpu_lock` si se lo da."""
+    """The engine events of each track, with `jobs` 1-thread processes that load the model once each; a GPU
+    engine runs in 1 process, inside `flock` with `gpu_lock` if given."""
     pending: queue.Queue[Prepared] = queue.Queue()
     for item in sorted(prepared, key=lambda item: -item.track.audio.stat().st_size):
         pending.put(item)
@@ -406,13 +407,13 @@ def run_engine(prepared: list[Prepared], jobs: int, engine: str, gpu_lock: Path 
                 worker.stdin.flush()
                 line = worker.stdout.readline()
                 if not line:
-                    errors.append(f"{item.track.key}: el proceso del motor terminó (código {worker.poll()})")
+                    errors.append(f"{item.track.key}: the engine process ended (code {worker.poll()})")
                     break
                 with lock:
                     answers[item.track.key] = json.loads(line)
                     done = len(answers)
                 if done % 50 == 0:
-                    print(f"motor: {done} de {len(prepared)} pistas", file=sys.stderr, flush=True)
+                    print(f"engine: {done} of {len(prepared)} tracks", file=sys.stderr, flush=True)
             worker.stdin.close()
 
     workers = 1 if is_gpu else max(1, min(jobs, len(prepared)))
@@ -440,10 +441,10 @@ def evaluate(prepared: list[Prepared], answers: dict[str, dict]) -> list[TrackRe
     return results
 
 
-# --- Resumen ---
+# --- Summary ---
 
 def summarize(results: list[TrackResult], group: Callable[[TrackResult], tuple]) -> list[dict]:
-    """Promedios por grupo; `engines` dice qué motores transcribieron las pistas del grupo."""
+    """Averages per group; `engines` says which engines transcribed the tracks of the group."""
     groups: dict[tuple, list[TrackResult]] = defaultdict(list)
     for result in results:
         groups[group(result)].append(result)
@@ -480,7 +481,7 @@ def build_report(results: list[TrackResult], runs: list[dict]) -> dict:
 
 
 def choose_engines(prepared: list[Prepared], engine: str) -> list[Prepared]:
-    """El motor de cada pista: el de la app según su ficha o, para comparar, uno solo (con las pistas que admite)."""
+    """The engine of each track: the app one according to its sheet or, to compare, a single one (with the tracks it supports)."""
     if engine == APP_ENGINES:
         return [Prepared(item.track, item.reference, item.instrument, transcription_engine(item.instrument))
                 for item in prepared]
@@ -494,13 +495,13 @@ def choose_engines(prepared: list[Prepared], engine: str) -> list[Prepared]:
 
 
 def run_engines(prepared: list[Prepared], jobs: int, gpu_lock: Path | None) -> tuple[dict[str, dict], list[dict]]:
-    """Corre cada motor sobre sus pistas, uno después del otro, y mide cada corrida."""
+    """Runs each engine over its tracks, one after the other, and measures each run."""
     answers: dict[str, dict] = {}
     runs = []
     for engine in sorted({item.engine for item in prepared}):
         group = [item for item in prepared if item.engine == engine]
         workers = 1 if ENGINE_RESOURCES.get(engine) == Resource.GPU else jobs
-        print(f"{len(group)} pistas, {workers} procesos de {engine}", file=sys.stderr, flush=True)
+        print(f"{len(group)} tracks, {workers} {engine} processes", file=sys.stderr, flush=True)
         started, cpu_before = time.monotonic(), os.times()
         found = run_engine(group, jobs, engine, gpu_lock)
         wall_seconds, cpu_after = time.monotonic() - started, os.times()
@@ -522,17 +523,17 @@ def run_engines(prepared: list[Prepared], jobs: int, gpu_lock: Path | None) -> t
 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="bench-transcription", description=__doc__.splitlines()[0])
-    parser.add_argument("datasets_dir", type=Path, help="carpeta con un directorio por set")
-    parser.add_argument("output", type=Path, help="JSON con el resultado por pista y los resúmenes")
+    parser.add_argument("datasets_dir", type=Path, help="folder with one directory per set")
+    parser.add_argument("output", type=Path, help="JSON with the per-track result and the summaries")
     parser.add_argument("--jobs", type=int, default=physical_core_count(),
-                        help="procesos de los motores de CPU, 1 hilo cada uno (por omisión, los núcleos físicos: los "
-                             "hilos SMT no suman, medido en docs/app.md)")
-    parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets a medir, separados por coma")
-    parser.add_argument("--limit", type=int, default=0, help="como mucho tantas pistas por set (0: todas)")
-    parser.add_argument("--match", default="", help="solo las pistas cuya clave contiene este texto")
+                        help="processes of the CPU engines, 1 thread each (default: the physical cores: "
+                             "SMT threads do not add up, measured in docs/app.md)")
+    parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets to measure, comma separated")
+    parser.add_argument("--limit", type=int, default=0, help="at most this many tracks per set (0: all)")
+    parser.add_argument("--match", default="", help="only the tracks whose key contains this text")
     parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3), default=APP_ENGINES,
-                        help="app: el motor de cada ficha, como en la app; los otros pasan todo por un solo motor")
-    parser.add_argument("--gpu-lock", type=Path, help="candado de la GPU que toma el proceso de Transkun con flock")
+                        help="app: the engine of each sheet, as in the app; the others pass everything through a single engine")
+    parser.add_argument("--gpu-lock", type=Path, help="GPU lock taken by the Transkun process with flock")
     options = parser.parse_args(arguments)
     tracks: list[Track] = []
     for name in options.datasets.split(","):
@@ -548,8 +549,8 @@ def main(arguments: list[str]) -> int:
     options.output.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     for row in report["families"]:
         print(f"{FAMILY_NAMES.get(row['group'][0], row['group'][0])} ({row['group'][1]}, {', '.join(row['engines'])}): "
-              f"{row['tracks']} pistas, {row['audio_minutes']} min, inicio {row['onset_f1']}, nota {row['note_f1']}, "
-              f"con final {row['note_offset_f1']}", file=sys.stderr)
+              f"{row['tracks']} tracks, {row['audio_minutes']} min, onset {row['onset_f1']}, note {row['note_f1']}, "
+              f"with offset {row['note_offset_f1']}", file=sys.stderr)
     return 0
 
 

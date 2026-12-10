@@ -1,9 +1,10 @@
-"""El grafo de dependencias entre capas: lo que no es interfaz no carga Qt ni la app, y los visores no dependen de la
-vista de obra.
+"""The dependency graph between layers: what is not interface neither loads nor imports Qt or the app (not even inside
+a function), the viewers do not depend on the work view and the base interface (`app/ui`) does not depend on the
+player.
 
-Las capas sin interfaz son todos los paquetes y módulos de `src/zapada/` menos `zapada.app`; se descubren solos, así
-que una capa nueva queda cubierta sin tocar esta prueba. Los motores de `engines/` quedan fuera: corren en su propio
-proceso y no son parte del paquete."""
+The layers without interface are every package and module of `src/zapada/` except `zapada.app`; they are found on
+their own, so a new layer is covered without touching this test. The engines of `engines/` stay out: they run in their
+own process and are not part of the package."""
 from __future__ import annotations
 
 import ast
@@ -15,13 +16,17 @@ from pathlib import Path
 import zapada
 
 APP_PACKAGE = "zapada.app"
+PLAYER_PACKAGE = "zapada.app.player"
 WORK_PACKAGE = "zapada.app.work"
-VIEWERS_DIR = Path(zapada.__file__).parent / "app" / "viewers"
+QT_PACKAGE = "PySide6"
+PACKAGE_DIR = Path(zapada.__file__).parent
+VIEWERS_DIR = PACKAGE_DIR / "app" / "viewers"
+UI_DIR = PACKAGE_DIR / "app" / "ui"
 IMPORT_TIMEOUT_SECONDS = 120
 
-# Corre en un proceso limpio: importa todos los módulos sin interfaz, uno por uno, y se detiene en el primero que deja
-# PySide6 o zapada.app en sys.modules. Un buscador de módulos anota qué módulos de zapada estaban importándose cuando
-# se pidió el prohibido, para que el error diga por dónde entró.
+# Runs in a clean process: imports every module without interface, one by one, and stops at the first one that leaves
+# PySide6 or zapada.app in sys.modules. A module finder notes which zapada modules were being imported when the
+# forbidden one was asked for, so the error says where it came in.
 IMPORT_ALL_CODE = r"""
 import importlib
 import json
@@ -48,7 +53,7 @@ class ForbiddenImportWatcher:
 
 
 def fail_on_import_error(name):
-    raise ImportError(f"no se pudo recorrer el paquete {name}")
+    raise ImportError(f"could not walk the package {name}")
 
 
 watcher = ForbiddenImportWatcher()
@@ -83,8 +88,9 @@ def import_all_layers() -> dict:
 
 
 def import_statements(path: Path, package: str) -> list[tuple[int, list[str]]]:
-    """Cada import del archivo: su línea y los módulos que puede traer (en `from a import b`, `a` y `a.b`, porque `b`
-    puede ser un submódulo), con los relativos resueltos contra su paquete."""
+    """Every import of the file, also the ones inside functions: its line and the modules it can bring (in
+    `from a import b`, `a` and `a.b`, because `b` can be a submodule), with relative ones resolved against its
+    package."""
     statements: list[tuple[int, list[str]]] = []
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
         if isinstance(node, ast.Import):
@@ -102,21 +108,49 @@ def is_inside(module: str, package: str) -> bool:
     return module == package or module.startswith(package + ".")
 
 
-def test_las_capas_sin_interfaz_no_cargan_qt_ni_la_app():
+def module_package(path: Path) -> str:
+    """The package a module file belongs to, as relative imports resolve it."""
+    return ".".join(path.relative_to(PACKAGE_DIR.parent).with_suffix("").parts[:-1])
+
+
+def test_the_layers_without_interface_do_not_load_qt_or_the_app():
     result = import_all_layers()
     assert len(result["modules"]) > 100 and not any(is_inside(name, APP_PACKAGE) for name in result["modules"])
     assert result["offender"] is None, (
-        f"{result['offender']['module']} carga {', '.join(result['offender']['loaded'])}; "
-        f"cadena de importación: {result['offender']['chains']}")
+        f"{result['offender']['module']} loads {', '.join(result['offender']['loaded'])}; "
+        f"import chain: {result['offender']['chains']}")
 
 
-def test_los_visores_no_importan_la_vista_de_obra():
+def imports_of_package(directory: Path, forbidden_package: str) -> list[str]:
+    """The imports under `directory` that bring in something of `forbidden_package`, as `file:line imports module`."""
     violations = []
-    for path in sorted(VIEWERS_DIR.rglob("*.py")):
-        relative = path.relative_to(VIEWERS_DIR.parent.parent).with_suffix("")
-        package = ".".join(("zapada", *relative.parts[:-1]))
-        for line, modules in import_statements(path, package):
-            inside = [module for module in modules if is_inside(module, WORK_PACKAGE)]
+    for path in sorted(directory.rglob("*.py")):
+        for line, modules in import_statements(path, module_package(path)):
+            inside = [module for module in modules if is_inside(module, forbidden_package)]
             if inside:
-                violations.append(f"{path.relative_to(VIEWERS_DIR)}:{line} importa {inside[0]}")
+                violations.append(f"{path.relative_to(directory)}:{line} imports {inside[0]}")
+    return violations
+
+
+def test_the_layers_without_interface_do_not_import_qt_or_the_app_even_inside_a_function():
+    """A deferred import passes the loading test but still ties the layer to the interface."""
+    violations = []
+    paths = [path for path in sorted(PACKAGE_DIR.rglob("*.py"))
+             if not is_inside(module_package(path) + "." + path.stem, APP_PACKAGE)]
+    assert len(paths) > 100
+    for path in paths:
+        for line, modules in import_statements(path, module_package(path)):
+            inside = [module for module in modules if is_inside(module, APP_PACKAGE) or is_inside(module, QT_PACKAGE)]
+            if inside:
+                violations.append(f"{path.relative_to(PACKAGE_DIR)}:{line} imports {inside[0]}")
+    assert not violations, "\n".join(violations)
+
+
+def test_the_viewers_do_not_import_the_work_view():
+    violations = imports_of_package(VIEWERS_DIR, WORK_PACKAGE)
+    assert not violations, "\n".join(violations)
+
+
+def test_the_base_interface_does_not_import_the_player():
+    violations = imports_of_package(UI_DIR, PLAYER_PACKAGE)
     assert not violations, "\n".join(violations)

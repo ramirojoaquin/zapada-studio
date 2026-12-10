@@ -1,9 +1,10 @@
-"""Qué notas suenan en un instante, para el pentagrama fijo y el panel de acordes: las tocadas y las que ya se
-soltaron pero sigue sosteniendo el pedal derecho.
+"""Which notes sound at an instant, for the fixed staff and the chord panel: the played ones and those already released
+but still held by the sustain pedal.
 
-Ninguna nota se pierde por corta: una nota dura en el pentagrama al menos su figura mínima, una semicorchea al tempo de
-la obra (la misma figura mínima que la partitura armada desde la transcripción). Así una transcripción de piano en
-staccato (una obra de banda: notas de 30 a 50 ms) se ve igual que en el teclado, que las enciende todas."""
+No note is lost for being short: a note lasts on the staff at least its minimum figure, a sixteenth at the tempo of
+the work (the same minimum figure as the score built from the transcription). So a staccato piano transcription (a
+band piece: notes of 30 to 50 ms) looks the same as on the keyboard, which lights them all.
+"""
 from __future__ import annotations
 
 from bisect import bisect_right
@@ -13,21 +14,22 @@ import numpy as np
 
 from zapada.app.viewers.note_index import HandNoteIndex
 
-# Fuentes que salen de transcribir audio: traen notas casi inaudibles que el visor descarta si suenan con otras.
+# Sources that come from transcribing audio: they carry almost inaudible notes the viewer drops if they sound with
+# others.
 TRANSCRIBED_SOURCES = frozenset({"audio", "piano-stem"})
-# Una nota transcripta con velocidad conocida y menor que esta es casi inaudible: no se muestra mientras suene otra.
+# A transcribed note with a known velocity below this one is almost inaudible: it is not shown while another sounds.
 MIN_TRANSCRIBED_VELOCITY = 20
-# La nota sigue encendida un instante tras su final, para que un staccato no parpadee.
+# The note stays lit an instant after its end, so a staccato does not flicker.
 RELEASE_HOLD_SECONDS = 0.1
-# Figura mínima del pentagrama: semicorcheas por negra, y su duración sin mapa de tempo (120 negras por minuto).
+# Minimum figure of the staff: sixteenths per quarter, and its length without a tempo map (120 quarters per minute).
 SIXTEENTHS_PER_BEAT = 4
 DEFAULT_BEAT_SECONDS = 0.5
 DEFAULT_MINIMUM_FIGURE_SECONDS = DEFAULT_BEAT_SECONDS / SIXTEENTHS_PER_BEAT
 
 
 def minimum_figure_seconds(beats: Sequence[float]) -> float:
-    """Lo que dura una semicorchea al tempo de la obra: la mediana entre pulsos de su mapa de tempo; sin al menos 2
-    pulsos crecientes, a 120 negras por minuto."""
+    """How long a sixteenth lasts at the tempo of the work: the median between beats of its tempo map; without at
+    least 2 increasing beats, at 120 quarters per minute."""
     intervals = np.diff(np.asarray(beats, dtype=float))
     intervals = intervals[intervals > 0]
     if len(intervals) == 0:
@@ -36,13 +38,13 @@ def minimum_figure_seconds(beats: Sequence[float]) -> float:
 
 
 def _shown_ends(index: HandNoteIndex, positions: np.ndarray, minimum_seconds: float) -> np.ndarray:
-    """Hasta cuándo se muestra cada nota: su final, o su figura mínima si es más corta."""
+    """Until when each note is shown: its end, or its minimum figure if shorter."""
     return np.maximum(index.ends[positions], index.starts[positions] + minimum_seconds)
 
 
 def _keep_audible(index: HandNoteIndex, positions: np.ndarray, is_transcribed: bool) -> np.ndarray:
-    """Máscara de las notas de `positions` que se muestran: en una transcripción, sin las casi inaudibles, salvo que
-    sean las únicas (el pentagrama nunca queda vacío mientras el teclado enciende notas)."""
+    """Mask of the notes of `positions` that are shown: in a transcription, without the almost inaudible ones, unless
+    they are the only ones (the staff is never empty while the keyboard lights notes)."""
     keep = np.ones(len(positions), dtype=bool)
     if is_transcribed:
         velocities = index.velocities[positions]
@@ -54,9 +56,9 @@ def _keep_audible(index: HandNoteIndex, positions: np.ndarray, is_transcribed: b
 
 def find_sounding_notes(index: HandNoteIndex, seconds: float, is_transcribed: bool,
                         minimum_seconds: float = DEFAULT_MINIMUM_FIGURE_SECONDS) -> tuple[tuple[int, int], ...]:
-    """Pares (altura, mano) ordenados y sin repetir de las notas que suenan en `seconds` o que acabaron hace menos de
-    RELEASE_HOLD_SECONDS, cada una con al menos `minimum_seconds` (la figura mínima). Con `is_transcribed` se
-    descartan las casi inaudibles si suenan junto con otras."""
+    """Sorted, unique (pitch, hand) pairs of the notes sounding at `seconds` or that ended less than
+    RELEASE_HOLD_SECONDS ago, each with at least `minimum_seconds` (the minimum figure). With `is_transcribed` the
+    almost inaudible ones are dropped if they sound together with others."""
     positions = index.visible_positions(seconds - RELEASE_HOLD_SECONDS - minimum_seconds, seconds)
     positions = positions[_shown_ends(index, positions, minimum_seconds) > seconds - RELEASE_HOLD_SECONDS]
     if len(positions) == 0:
@@ -67,12 +69,12 @@ def find_sounding_notes(index: HandNoteIndex, seconds: float, is_transcribed: bo
 
 
 def sort_pedal_spans(spans: Sequence[dict] | None) -> tuple[tuple[float, float], ...]:
-    """Tramos de pedal de notes.json ({"start", "end"}) como pares (inicio, fin) ordenados por inicio."""
+    """Pedal spans of notes.json ({"start", "end"}) as (start, end) pairs sorted by start."""
     return tuple(sorted((float(span["start"]), float(span["end"])) for span in spans or []))
 
 
 def find_pedal_start(spans: Sequence[tuple[float, float]], seconds: float) -> float | None:
-    """Desde cuándo está pisado el pedal en `seconds` (el último apoyo), o None si está arriba. `spans` ordenados."""
+    """Since when the pedal is down at `seconds` (the last press), or None if it is up. `spans` sorted."""
     position = bisect_right(spans, (seconds, float("inf"))) - 1
     if position < 0:
         return None
@@ -83,9 +85,9 @@ def find_pedal_start(spans: Sequence[tuple[float, float]], seconds: float) -> fl
 def find_held_notes(index: HandNoteIndex, spans: Sequence[tuple[float, float]], seconds: float,
                     is_transcribed: bool,
                     minimum_seconds: float = DEFAULT_MINIMUM_FIGURE_SECONDS) -> tuple[tuple[int, int], ...]:
-    """Pares (altura, mano) que solo sostiene el pedal en `seconds`: empezaron después del último apoyo del pedal
-    (que sigue pisado) y ya terminaron. No repite las alturas que suenan (`find_sounding_notes`); con el pedal arriba,
-    o vuelto a pisar después de que empezaron, no hay ninguna."""
+    """(pitch, hand) pairs only the pedal holds at `seconds`: they started after the last press of the pedal (still
+    down) and already ended. It does not repeat the sounding pitches (`find_sounding_notes`); with the pedal up, or
+    pressed again after they started, there are none."""
     pedal_start = find_pedal_start(spans, seconds)
     if pedal_start is None:
         return ()

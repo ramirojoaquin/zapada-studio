@@ -1,57 +1,57 @@
-"""Estado del mezclador de una obra (clave `mix` de obra.json): volúmenes, M, S, familias expandidas,
-Yo toco y su modo y nivel de guía. Contrato en docs/formats.md. Acá vive también la regla de qué suena: la ganancia de
-cada archivo de pista (las separadas y las unidades curadas de Otros), los presets y cuándo vale el audio original.
-Sin Qt.
+"""Mixer state of a work (the `mix` key of obra.json): volumes, M, S, expanded families, Play along with its mode and
+guide level. Contract in docs/formats.md. The rule of what sounds lives here too: the gain of each track file (the
+separated tracks and the curated units of Other), the presets and when the original audio is valid. No Qt.
 
-Un valor fuera de rango o un modo desconocido es un error explícito: no se corrige en silencio."""
+A value out of range, an unknown mode or a block of the wrong shape is an explicit error: it is never silently fixed
+(the app reports it and starts from the default mix)."""
 from __future__ import annotations
 
 import copy
-import json
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import cached_property
 
 from zapada.audio.equalizer import FLAT_EQ, EqChain, EqSettings, eq_payload, non_flat, read_eq_payload
 from zapada.errors import CodedError
 from zapada.separation.stems import OTHERS_STEM, present_children
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, read_work_document, update_work_document
 
 MIX_VERSION = 1
 DEFAULT_GUIDE_PERCENT = 20
 MIN_GUIDE_PERCENT = 5
 MAX_GUIDE_PERCENT = 50
 FULL_VOLUME_PERCENT = 100
-# Decimales del volumen de una pista: el fader del mezclador baja hasta -60 dB sin saltos entre 0 y 1 %.
+# Decimals of a track volume: the mixer fader goes down to -60 dB without jumps between 0 and 1 %.
 VOLUME_DECIMALS = 4
-# Panorama de una pista: de -100 (todo a la izquierda) a 100 (todo a la derecha); 0 es el centro.
+# Pan of a track: from -100 (all left) to 100 (all right); 0 is the center.
 MAX_PAN_PERCENT = 100
-# Diferencia de ganancia por debajo de la cual una fuente curada no suma nada.
+# Gain difference below which a curated source adds nothing.
 GAIN_EPSILON = 1e-9
-# Una fuente curada con panorama distinto del de su base suena como dos términos sobre el mismo archivo: el suyo y el
-# de su base restado, con la clave de la fuente más este sufijo (`base_term`).
+# A curated source panned differently from its base sounds as two terms over the same file: its own and its base
+# subtracted, keyed by the source's key plus this suffix (`base_term`).
 BASE_TERM_SUFFIX = "#base"
-# El audio MIDI de una parte (zapada.audio.part_audio) es otra fuente del mezclador: la clave de su pista más este sufijo
+# The MIDI audio of a part (zapada.audio.part_audio) is another mixer source: its track's key plus this suffix
 # (`part_term`).
 PART_TERM_SUFFIX = "#midi"
-# Deshacer del mezclador (TRK-04): cuántos cambios guarda la sesión, y en cuánto tiempo los pasos seguidos de un mismo
-# deslizador (el volumen de una pista, el nivel de la guía) cuentan como un solo cambio.
+# Mixer undo (TRK-04): how many changes the session keeps, and within how long the consecutive steps of one slider
+# (a track's volume, the guide level) count as a single change.
 MIX_HISTORY_LIMIT = 100
 MIX_HISTORY_MERGE_SECONDS = 1.0
 
 
 class PartMode(StrEnum):
-    """Cómo suena la parte del músico con Yo toco prendido: Silenciada o Guía a `guide_percent` (el valor es el que se
-    guarda en obra.json)."""
+    """How the musician's part sounds with Play along on: Muted, or Guide at `guide_percent` (the value is what
+    obra.json stores)."""
 
     MUTED = "silenced"
     GUIDE = "guide"
 
 
 class MixPreset(StrEnum):
-    """Los 3 atajos del mezclador (decisión 1 del plan): Todo vuelve al original y apaga Yo toco, Sin mi parte prende
-    Yo toco con el modo guardado, Solo mi parte deja sonar solo la parte sin prender el switch. No se guardan."""
+    """The 3 mixer shortcuts: All returns to the original and turns Play along off, Without my part turns Play along
+    on with its stored mode, Only my part lets only the part sound without turning the switch on. Not stored."""
 
     ALL = "all"
     WITHOUT_MY_PART = "without_my_part"
@@ -72,9 +72,9 @@ class TrackSettings:
 
 @dataclass
 class YourPart:
-    """Yo toco: la pista del músico, cómo suena (Silenciada o Guía) y el nivel de la guía. `instrument` es el
-    instrumento del catálogo que eligió si no tiene pista propia (un saxo suena dentro de `other`); None si eligió
-    la pista misma."""
+    """Play along: the musician's track, how it sounds (Muted or Guide) and the guide level. `instrument` is the
+    catalog instrument chosen when it has no track of its own (a saxophone sounds inside `other`); None if the track
+    itself was chosen."""
 
     track: str | None = None
     mode: PartMode = PartMode.MUTED
@@ -97,7 +97,7 @@ class MixState:
 
     @staticmethod
     def _eq_payload(settings: TrackSettings) -> dict:
-        """El ecualizador de una pista solo se guarda si no es plano: las obras anteriores no lo tienen."""
+        """A track's equalizer is only stored when it is not flat, as in works saved before it existed."""
         return {} if settings.eq == FLAT_EQ else {"eq": eq_payload(settings.eq)}
 
     def to_payload(self) -> dict:
@@ -115,50 +115,63 @@ class MixState:
 
 def _checked_percent(value: object, low: int, high: int, field_name: str) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
-        raise CodedError("mix-state-invalid", f"{field_name}={value!r} fuera de {low} a {high}")
+        raise CodedError("mix-state-invalid", f"{field_name}={value!r} outside {low} to {high}")
     return value
 
 
 def _checked_volume(value: object, field_name: str) -> int | float:
-    """El volumen de una pista: entero (versiones anteriores) o decimal, de 0 a 100."""
+    """A track volume: an integer (earlier versions) or a decimal, from 0 to 100."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= FULL_VOLUME_PERCENT:
-        raise CodedError("mix-state-invalid", f"{field_name}={value!r} fuera de 0 a {FULL_VOLUME_PERCENT}")
+        raise CodedError("mix-state-invalid", f"{field_name}={value!r} outside 0 to {FULL_VOLUME_PERCENT}")
     return value
 
 
+def _checked_type(value: object, expected: type | tuple[type, ...], field_name: str) -> object:
+    """`value` if it has the JSON type the contract gives `field_name`; mix-state-invalid otherwise."""
+    if not isinstance(value, expected):
+        raise CodedError("mix-state-invalid", f"{field_name}={value!r} has the wrong type")
+    return value
+
+
+def _read_track_settings(name: str, value: object) -> TrackSettings:
+    value = _checked_type(value, dict, f"tracks.{name}")
+    return TrackSettings(
+        volume_percent=_checked_volume(value.get("volume", FULL_VOLUME_PERCENT), f"tracks.{name}.volume"),
+        is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
+        pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"),
+        eq=read_eq_payload(value["eq"], f"tracks.{name}.eq") if "eq" in value else FLAT_EQ)
+
+
+def _read_your_part(part: dict) -> YourPart:
+    try:
+        mode = PartMode(part.get("mode", PartMode.MUTED.value))
+    except ValueError as error:
+        raise CodedError("mix-state-invalid", f"unknown Play along mode: {part.get('mode')!r}") from error
+    return YourPart(track=_checked_type(part.get("track"), (str, type(None)), "your_part.track"), mode=mode,
+                    guide_percent=_checked_percent(part.get("guide_percent", DEFAULT_GUIDE_PERCENT),
+                                                   MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"),
+                    instrument=_checked_type(part.get("instrument"), (str, type(None)), "your_part.instrument"))
+
+
 def read_mix_state(document: dict) -> MixState:
-    """El estado guardado en obra.json; sin la clave `mix` (obras anteriores) vale el estado por omisión."""
+    """The state stored in obra.json; without the `mix` key (works saved before the mixer) it is the default state.
+    Raises CodedError ("mix-state-invalid") for any value or block that does not follow the contract."""
     raw = document.get("mix")
     if raw is None:
         return MixState()
     if not isinstance(raw, dict) or raw.get("version") != MIX_VERSION:
-        raise CodedError("mix-state-invalid", "versión o forma del bloque mix")
-    tracks = {}
-    for name, value in dict(raw.get("tracks", {})).items():
-        tracks[str(name)] = TrackSettings(
-            volume_percent=_checked_volume(value.get("volume", FULL_VOLUME_PERCENT), f"tracks.{name}.volume"),
-            is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
-            pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"),
-            eq=read_eq_payload(value["eq"], f"tracks.{name}.eq") if "eq" in value else FLAT_EQ)
-    part = raw.get("your_part", {})
-    try:
-        mode = PartMode(part.get("mode", PartMode.MUTED.value))
-    except ValueError as error:
-        raise CodedError("mix-state-invalid", f"modo de Yo toco desconocido: {part.get('mode')!r}") from error
-    instrument = part.get("instrument")
-    if instrument is not None and not isinstance(instrument, str):
-        raise CodedError("mix-state-invalid", f"instrumento de Yo toco: {instrument!r}")
-    your_part = YourPart(track=part.get("track"), mode=mode,
-                         guide_percent=_checked_percent(part.get("guide_percent", DEFAULT_GUIDE_PERCENT),
-                                                        MIN_GUIDE_PERCENT, MAX_GUIDE_PERCENT, "your_part.guide_percent"),
-                         instrument=instrument)
-    return MixState(tracks=tracks, expanded=[str(name) for name in raw.get("expanded", [])], your_part=your_part,
+        raise CodedError("mix-state-invalid", "version or shape of the mix block")
+    raw_tracks = _checked_type(raw.get("tracks", {}), dict, "tracks")
+    part = _checked_type(raw.get("your_part", {}), dict, "your_part")
+    expanded = _checked_type(raw.get("expanded", []), list, "expanded")
+    return MixState(tracks={str(name): _read_track_settings(str(name), value) for name, value in raw_tracks.items()},
+                    expanded=[str(name) for name in expanded], your_part=_read_your_part(part),
                     is_your_part_enabled=bool(part.get("enabled", False)))
 
 
 def sound_of(state: MixState) -> tuple:
-    """Lo que deshacer devuelve: M, S, volumen y panorama de cada pista y Yo toco (switch, parte, modo y nivel de la guía). Las
-    familias abiertas son de la vista y no cuentan."""
+    """What undo restores: M, S, volume and pan of each track and Play along (switch, part, mode and guide level).
+    The open families belong to the view and do not count."""
     tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent, settings.eq)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
@@ -166,7 +179,7 @@ def sound_of(state: MixState) -> tuple:
 
 
 def with_sound_of(state: MixState, source: MixState) -> MixState:
-    """`state` con M, S, volúmenes y Yo toco de `source`."""
+    """`state` with the M, S, volumes and Play along of `source`."""
     result = state.copy()
     result.tracks = copy.deepcopy(source.tracks)
     result.your_part = copy.deepcopy(source.your_part)
@@ -174,17 +187,17 @@ def with_sound_of(state: MixState, source: MixState) -> MixState:
     return result
 
 
-# Los deslizadores cuyos pasos seguidos se juntan en uno de la historia: el volumen de cada pista y el nivel de la guía.
+# The sliders whose consecutive steps merge into one history step: each track's volume and the guide level.
 GUIDE_SLIDER = "guide"
 
 
 def pan_slider(track_id: str) -> str:
-    """El deslizador del panorama de una pista, para juntar sus pasos seguidos en un solo cambio de la historia."""
+    """The pan slider of a track, to merge its consecutive steps into a single history change."""
     return f"pan:{track_id}"
 
 
 def eq_slider(track_id: str, band: str) -> str:
-    """La perilla de una banda del ecualizador de una pista, para juntar sus pasos seguidos en un solo cambio."""
+    """The knob of one equalizer band of a track, to merge its consecutive steps into a single change."""
     return f"eq:{track_id}:{band}"
 
 
@@ -193,9 +206,9 @@ def volume_slider(track_id: str) -> str:
 
 
 class MixHistory:
-    """Deshacer y rehacer del mezclador en la sesión (no se guarda en obra.json). Cada cambio que mueve M, S, un volumen
-    o Yo toco es un paso; los pasos seguidos del mismo deslizador en menos de MIX_HISTORY_MERGE_SECONDS se juntan en
-    uno (arrastrar el volumen se deshace de una vez). Guarda los últimos MIX_HISTORY_LIMIT."""
+    """Mixer undo and redo for the session (not stored in obra.json). Each change that moves M, S, a volume or Play
+    along is a step; consecutive steps of the same slider within MIX_HISTORY_MERGE_SECONDS merge into one (dragging a
+    volume undoes at once). Keeps the last MIX_HISTORY_LIMIT."""
 
     def __init__(self, limit: int = MIX_HISTORY_LIMIT, merge_seconds: float = MIX_HISTORY_MERGE_SECONDS,
                  clock: Callable[[], float] = time.monotonic) -> None:
@@ -219,9 +232,9 @@ class MixHistory:
         self._last_key = ""
 
     def record(self, before: MixState, after: MixState, slider: str = "") -> bool:
-        """Anota un cambio del usuario. `slider` nombra el deslizador que lo hizo (volume_slider, GUIDE_SLIDER); vacío
-        para un M, un S, un atajo o la parte, que siempre abren un paso. Devuelve True si abrió un paso nuevo (False si
-        no cambió el sonido o se juntó con el paso anterior del mismo deslizador)."""
+        """Records a user change. `slider` names the slider that made it (volume_slider, GUIDE_SLIDER); empty for an
+        M, an S, a shortcut or the part, which always open a step. Returns True if it opened a new step (False if the
+        sound did not change or it merged with the previous step of the same slider)."""
         if sound_of(before) == sound_of(after):
             return False
         now = self.clock()
@@ -236,7 +249,7 @@ class MixHistory:
         return True
 
     def undo(self, current: MixState) -> MixState | None:
-        """El estado de antes del último paso (con las familias abiertas de `current`), o None si no hay pasos."""
+        """The state before the last step (with the open families of `current`), or None if there are no steps."""
         if not self._undo:
             return None
         step = self._undo.pop()
@@ -245,7 +258,7 @@ class MixHistory:
         return with_sound_of(current, step)
 
     def redo(self, current: MixState) -> MixState | None:
-        """El estado que deshizo el último deshacer, o None si no hay nada para rehacer."""
+        """The state the last undo undid, or None if there is nothing to redo."""
         if not self._redo:
             return None
         step = self._redo.pop()
@@ -255,26 +268,19 @@ class MixHistory:
 
 
 def save_mix_state(paths: WorkPaths, state: MixState) -> None:
-    """Escribe la clave `mix` en obra.json (a un temporal que se renombra); conserva el resto del documento."""
-    if not paths.work_file.is_file():
-        raise CodedError("work-file-missing", path=str(paths.work_file))
-    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    document["mix"] = state.to_payload()
-    temporary = paths.work_file.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    temporary.replace(paths.work_file)
+    """Writes the `mix` key of obra.json and keeps the rest of the document (zapada.works.work owns the file)."""
+    update_work_document(paths, lambda document: document.update(mix=state.to_payload()))
 
 
 def load_mix_state(paths: WorkPaths) -> MixState:
-    if not paths.work_file.is_file():
-        return MixState()
-    return read_mix_state(json.loads(paths.work_file.read_text(encoding="utf-8")))
+    return read_mix_state(read_work_document(paths))
 
 
 def apply_preset(state: MixState, preset: MixPreset) -> MixState:
-    """Estado que deja cada preset: los 3 vuelven M, S y volúmenes a su valor por omisión. "Todo" apaga Yo toco (suena
-    el original), "Sin mi parte" lo prende con el modo guardado y "Solo mi parte" deja sonar solo la parte (un solo S)
-    sin prender Yo toco. Sin parte elegida, "Sin mi parte" y "Solo mi parte" dejan todo sonando."""
+    """The state each preset leaves: all 3 return M, S and volumes to their default. "All" turns Play along off (the
+    original sounds), "Without my part" turns it on with its stored mode and "Only my part" lets only the part sound
+    (a single S) without turning Play along on. Without a chosen part, "Without my part" and "Only my part" leave
+    everything sounding."""
     result = state.copy()
     result.tracks = {}
     result.is_your_part_enabled = preset == MixPreset.WITHOUT_MY_PART
@@ -285,17 +291,18 @@ def apply_preset(state: MixState, preset: MixPreset) -> MixState:
 
 @dataclass(frozen=True)
 class CuratedMix:
-    """Lo que el mezclador necesita de la curación de Otros (zapada.separation.curated_tracks): la madre de cada unidad (`other` o
-    la familia curada que la contiene), la pista SW de cada cabeza plegada. Las unidades suenan por diferencia con su madre (docs/formats.md)."""
+    """What the mixer needs from the curation of Other (zapada.separation.curated_tracks): the parent of each unit
+    (`other` or the curated family that contains it) and the SW track of each folded head. Units sound by difference
+    with their parent (docs/formats.md)."""
 
     parents: dict[str, str] = field(default_factory=dict)
     folds: dict[str, str] = field(default_factory=dict)
-    # Las líneas de una sección (Coro 1, Trompeta 2) y su sección; las que no son limpias (docs/formats.md).
+    # The lines of a section (Choir 1, Trumpet 2) with their section, and those that are not clean (docs/formats.md).
     lines: dict[str, str] = field(default_factory=dict)
     dirty_lines: frozenset[str] = frozenset()
 
     def chain(self, unit: str) -> list[str]:
-        """La unidad y sus madres hasta Otros incluida."""
+        """The unit and its parents up to Other included."""
         chain = [unit]
         while chain[-1] in self.parents:
             chain.append(self.parents[chain[-1]])
@@ -306,8 +313,8 @@ NO_CURATION = CuratedMix()
 
 
 def _part_factor(state: MixState, name: str, curated: CuratedMix = NO_CURATION) -> float:
-    """Lo que Yo toco le hace a la pista elegida: callarla o dejarla de guía a su nivel. Una línea que no es limpia
-    no se puede sacar sola: Yo toco se lo hace a su sección entera (y la línea no suma nada propio)."""
+    """What Play along does to the chosen track: mute it or keep it as a guide at its level. A line that is not clean
+    cannot be taken out alone: Play along applies to its whole section (and the line adds nothing of its own)."""
     if not state.is_your_part_enabled or state.your_part.track is None:
         return 1.0
     track = state.your_part.track
@@ -318,17 +325,44 @@ def _part_factor(state: MixState, name: str, curated: CuratedMix = NO_CURATION) 
     return 0.0 if state.your_part.mode == PartMode.MUTED else state.your_part.guide_percent / 100.0
 
 
+def _clamped_pan(percent: int) -> float:
+    return max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, percent)) / MAX_PAN_PERCENT
+
+
+@dataclass(frozen=True)
+class _CuratedTerm:
+    """What a curated source adds over its base: its gain and pan minus those of the base."""
+
+    gain: float
+    base_gain: float
+    pan: float
+    base_pan: float
+    eq: EqChain = ()
+    base_eq: EqChain = ()
+
+    def is_split(self) -> bool:
+        """Its pan or equalizer differs from its base's: the difference of gains is not enough."""
+        return self.pan != self.base_pan or self.eq != self.base_eq
+
+
+def _difference(gain: float, base: float) -> float:
+    """What a curated source adds over its base; a rounding residue counts as 0 (the source is not read)."""
+    difference = gain - base
+    return 0.0 if abs(difference) < GAIN_EPSILON else difference
+
+
 class _MixRules:
-    """M, S, volumen y Yo toco de cada pista, con las reglas de madres e hijas: una sola regla para todas las madres,
-    también las familias curadas (Vientos), cuyas hijas siempre tienen sus propios valores."""
+    """M, S, volume and Play along of each track under the parent and child rules: a single rule for every parent,
+    the curated families (Winds) too, whose children always keep their own values. The only place that turns a state
+    into gains, pans and equalizers: each is computed once per state and shared by every public function."""
 
     def __init__(self, state: MixState, stem_names, curated: CuratedMix) -> None:
         self.state = state
         self.curated = curated
         self.stem_names = tuple(stem_names)
+        self.children_of = present_children(self.stem_names)
+        self.parent_of = {child: parent for parent, children in self.children_of.items() for child in children}
         self.units = tuple(unit for unit in curated.parents if OTHERS_STEM in self.stem_names)
-        self.parent_of = {child: parent for parent, children in present_children(self.stem_names).items()
-                          for child in children}
         self.lines = tuple(line for line, section in curated.lines.items()
                            if section in self.stem_names or section in self.units)
         self.any_solo = any(self.settings(name).is_soloed for name in (*self.stem_names, *self.units, *self.lines))
@@ -340,7 +374,7 @@ class _MixRules:
         return self.settings(name).volume_percent / 100.0 * _part_factor(self.state, name, self.curated)
 
     def chain(self, name: str) -> list[str]:
-        """La pista y las que la contienen: una línea, su sección y las madres de la sección."""
+        """The track and those that contain it: a line, its section and the section's parents."""
         if name in self.curated.lines:
             return [name, *self.chain(self.curated.lines[name])]
         if name in self.curated.parents:
@@ -350,7 +384,7 @@ class _MixRules:
         return [name]
 
     def heard_gain(self, name: str) -> float:
-        """Ganancia con que se oye una pista: su volumen por el de cada pista que la contiene, si todas suenan."""
+        """The gain a track is heard with: its volume times that of each track containing it, if all of them sound."""
         chain = self.chain(name)
         if not self.is_audible(*chain):
             return 0.0
@@ -364,275 +398,236 @@ class _MixRules:
             return False
         return not self.any_solo or any(self.settings(other).is_soloed for other in (name, *related))
 
-    def unit_gain(self, unit: str) -> float:
-        """Ganancia con que se oye una unidad curada: su volumen por el de cada madre, si ella y sus madres suenan."""
-        chain = self.curated.chain(unit)
-        if not self.is_audible(*chain):
-            return 0.0
-        gain = 1.0
-        for name in chain:
-            gain *= self.level(name)
-        return gain
-
     def own_gain(self, name: str) -> float:
-        """Ganancia de una pista separada por sí misma (sin mirar si suena por sus hijas)."""
+        """Gain of a separated track by itself (without looking at whether it sounds through its children)."""
         return self.level(name) if self.is_audible(name) else 0.0
+
+    @cached_property
+    def track_gains(self) -> dict[str, float]:
+        """Gain of each separated track file. A parent (vocals, drums) sounds with its own file while all its children
+        keep their default; once a child changes (or is the Play along part), the children sound with the parent's
+        volume multiplied in and the parent is silent."""
+        gains: dict[str, float] = {}
+        for name in self.stem_names:
+            if name in self.parent_of:
+                continue
+            children = self.children_of.get(name, [])
+            uses_children = any(not self.settings(child).is_default()
+                                or _part_factor(self.state, child, self.curated) != 1.0 for child in children)
+            gains[name] = 0.0 if uses_children or not self.is_audible(name) else self.level(name)
+            for child in children:
+                gains[child] = (self.level(name) * self.level(child)
+                                if uses_children and self.is_audible(child, name) else 0.0)
+        return gains
+
+    @cached_property
+    def pans(self) -> dict[str, float]:
+        """The pan each track and each curated source sounds with: a child or a unit adds its own to its parent's."""
+        pans: dict[str, float] = {}
+        for name in self.stem_names:
+            parent = self.parent_of.get(name)
+            pans[name] = _clamped_pan(self.settings(name).pan_percent
+                                      + (self.settings(parent).pan_percent if parent else 0))
+        if OTHERS_STEM in self.stem_names:
+            for unit in self.units:
+                self._unit_pan(pans, unit)
+            for head, target in self.curated.folds.items():
+                if target in self.stem_names:
+                    pans[head] = pans[target]
+        for line in self.lines:
+            section = self.curated.lines[line]
+            pans[line] = max(-1.0, min(1.0, pans[section] + _clamped_pan(self.settings(line).pan_percent)))
+        return pans
+
+    def _unit_pan(self, pans: dict[str, float], unit: str) -> float:
+        if unit not in pans:
+            base = self.curated.parents[unit]
+            base_pan = self._unit_pan(pans, base) if base in self.curated.parents else pans[base]
+            pans[unit] = max(-1.0, min(1.0, base_pan + _clamped_pan(self.settings(unit).pan_percent)))
+        return pans[unit]
+
+    @cached_property
+    def eqs(self) -> dict[str, EqChain]:
+        """The equalizer each track and each curated source sounds with: its parent's chain and then its own."""
+        eqs: dict[str, EqChain] = {}
+        for name in self.stem_names:
+            parent = self.parent_of.get(name)
+            eqs[name] = non_flat(*((self.settings(parent).eq,) if parent else ()), self.settings(name).eq)
+        if OTHERS_STEM in self.stem_names:
+            for unit in self.units:
+                self._unit_eq(eqs, unit)
+            for head, target in self.curated.folds.items():
+                if target in self.stem_names:
+                    eqs[head] = eqs[target]
+        for line in self.lines:
+            eqs[line] = (*eqs[self.curated.lines[line]], *non_flat(self.settings(line).eq))
+        return eqs
+
+    def _unit_eq(self, eqs: dict[str, EqChain], unit: str) -> EqChain:
+        if unit not in eqs:
+            base = self.curated.parents[unit]
+            base_eq = self._unit_eq(eqs, base) if base in self.curated.parents else eqs[base]
+            eqs[unit] = (*base_eq, *non_flat(self.settings(unit).eq))
+        return eqs[unit]
+
+    @cached_property
+    def terms(self) -> dict[str, _CuratedTerm]:
+        """Each curated unit of Other, each folded head and each line of a section, with its gain, pan and equalizer
+        and those of its base."""
+        pans, eqs, gains = self.pans, self.eqs, self.track_gains
+        terms: dict[str, _CuratedTerm] = {}
+        for unit in self.units:
+            base = self.curated.parents[unit]
+            base_gain = gains[OTHERS_STEM] if base == OTHERS_STEM else self.heard_gain(base)
+            terms[unit] = _CuratedTerm(self.heard_gain(unit), base_gain, pans[unit], pans[base], eqs[unit], eqs[base])
+        for head, target in self.curated.folds.items():
+            if target in self.stem_names and OTHERS_STEM in self.stem_names:
+                terms[head] = _CuratedTerm(self.own_gain(target), gains[OTHERS_STEM], pans[head], pans[OTHERS_STEM],
+                                           eqs[head], eqs[OTHERS_STEM])
+        for line in self.lines:
+            section = self.curated.lines[line]
+            terms[line] = _CuratedTerm(self.heard_gain(line), self.heard_gain(section), pans[line], pans[section],
+                                       eqs[line], eqs[section])
+        return terms
+
+    @cached_property
+    def source_gains(self) -> dict[str, float]:
+        gains = dict(self.track_gains)
+        for name, term in self.terms.items():
+            if not term.is_split():
+                gains[name] = _difference(term.gain, term.base_gain)
+            else:
+                gains[name] = term.gain
+                gains[base_term(name)] = -term.base_gain
+        return gains
+
+    @cached_property
+    def source_pans(self) -> dict[str, float]:
+        pans = dict(self.pans)
+        for name, term in self.terms.items():
+            if term.is_split():
+                pans[base_term(name)] = term.base_pan
+        return pans
+
+    @cached_property
+    def source_eqs(self) -> dict[str, EqChain]:
+        eqs = dict(self.eqs)
+        for name, term in self.terms.items():
+            if term.is_split():
+                eqs[base_term(name)] = term.base_eq
+        return {name: chain for name, chain in eqs.items() if chain}
+
+    def part_gain(self, track: str, split_sections: set[str]) -> float:
+        """Gain of the MIDI audio of one part (see `part_gains`)."""
+        if track in split_sections:
+            return 0.0
+        if track in self.curated.lines:
+            return self.heard_gain(track) if track in self.lines else 0.0
+        if track in self.curated.parents:
+            return self.heard_gain(track) if OTHERS_STEM in self.stem_names else 0.0
+        if track in self.parent_of:
+            parent = self.parent_of[track]
+            return self.level(parent) * self.level(track) if self.is_audible(track, parent) else 0.0
+        if track not in self.stem_names:
+            return 0.0
+        family = (track, *self.children_of.get(track, ()))
+        is_soloed = any(self.settings(name).is_soloed for name in family)
+        is_audible = not self.settings(track).is_muted and (not self.any_solo or is_soloed)
+        return self.level(track) if is_audible else 0.0
 
 
 def base_term(source: str) -> str:
-    """Clave del término que resta la base de una fuente curada (ganancia negativa y panorama de la base)."""
+    """Key of the term that subtracts the base of a curated source (negative gain and the base's pan)."""
     return source + BASE_TERM_SUFFIX
 
 
 def source_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                  curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Ganancia de cada archivo de pista en la mezcla.
+    """Gain of each track file in the mix.
 
-    M calla la pista; si hay algún S, solo suenan las pistas con S (una hija suena si ella o su madre lo tiene). Una
-    madre (voces, batería) suena con su propio archivo mientras todas sus hijas siguen en su valor por omisión; si
-    alguna hija cambia (o es la parte de Yo toco), suenan las hijas con el volumen de la madre multiplicado y la madre
-    calla. Silenciar la madre calla a las hijas.
+    M mutes the track; if there is any S, only the tracks with S sound (a child sounds if it or its parent has it). A
+    parent (vocals, drums) sounds with its own file while all its children keep their default value; if any child
+    changes (or is the Play along part), the children sound with the parent's volume multiplied in and the parent is
+    silent. Muting the parent mutes the children.
 
-    Las unidades curadas de Otros suman su archivo con la diferencia entre su ganancia y la de su madre (puede ser
-    negativa: silenciar el saxo lo resta de Otros); una cabeza plegada suma la diferencia entre la pista SW donde se
-    pliega y Otros. Con todo en su valor esas diferencias son 0. Si la fuente tiene un panorama distinto del de su
-    base, la diferencia no alcanza (el panorama de la unidad tiene que sonar aunque baje su ganancia): suma su ganancia
-    propia y su base se resta aparte, en `base_term`."""
-    rules = _MixRules(state, stem_names, curated)
-    children_of = present_children(stem_names)
-    parent_of = {child: parent for parent, children in children_of.items() for child in children}
-    gains: dict[str, float] = {}
-    for name in stem_names:
-        if name in parent_of:
-            continue
-        children = children_of.get(name, [])
-        uses_children = any(not state.settings(child).is_default() or _part_factor(state, child, curated) != 1.0
-                            for child in children)
-        gains[name] = 0.0 if uses_children or not rules.is_audible(name) else rules.level(name)
-        for child in children:
-            gains[child] = rules.level(name) * rules.level(child) if uses_children and rules.is_audible(child, name) \
-                else 0.0
-    terms = _curated_terms(rules, gains, _effective_pans(rules, stem_names, curated),
-                           _effective_eqs(rules, stem_names, curated))
-    for name, term in terms.items():
-        if not term.is_split():
-            gains[name] = _difference(term.gain, term.base_gain)
-        else:
-            gains[name] = term.gain
-            gains[base_term(name)] = -term.base_gain
-    return gains
-
-
-def _line_terms(rules: _MixRules, pans: dict[str, float], eqs: dict[str, EqChain]) -> dict[str, _CuratedTerm]:
-    """Cada línea de una sección con la ganancia con que se oye y la de su sección: su audio suma la diferencia."""
-    return {line: _CuratedTerm(rules.heard_gain(line), rules.heard_gain(rules.curated.lines[line]), pans[line],
-                               pans[rules.curated.lines[line]], eqs[line], eqs[rules.curated.lines[line]])
-            for line in rules.lines}
-
-
-def _clamped_pan(percent: int) -> float:
-    return max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, percent)) / MAX_PAN_PERCENT
-
-
-@dataclass(frozen=True)
-class _CuratedTerm:
-    """Lo que una fuente curada suma sobre su base: su ganancia y panorama menos los de la base."""
-
-    gain: float
-    base_gain: float
-    pan: float
-    base_pan: float
-    eq: EqChain = ()
-    base_eq: EqChain = ()
-
-    def is_split(self) -> bool:
-        """Su panorama o su ecualizador difieren de los de su base: no alcanza la diferencia de ganancias."""
-        return self.pan != self.base_pan or self.eq != self.base_eq
-
-
-def _effective_pans(rules: _MixRules, stem_names: list[str] | tuple[str, ...],
-                    curated: CuratedMix) -> dict[str, float]:
-    """Panorama con que suena cada pista y cada fuente curada: una hija o una unidad suma el suyo al de su madre."""
-    parent_of = {child: parent for parent, children in present_children(stem_names).items() for child in children}
-    pans: dict[str, float] = {}
-    for name in stem_names:
-        parent = parent_of.get(name)
-        pans[name] = _clamped_pan(rules.settings(name).pan_percent + (rules.settings(parent).pan_percent
-                                                                       if parent else 0))
-    if OTHERS_STEM in stem_names:
-        _add_unit_pans(rules, curated, pans)
-    for line in rules.lines:
-        section = curated.lines[line]
-        pans[line] = max(-1.0, min(1.0, pans[section] + _clamped_pan(rules.settings(line).pan_percent)))
-    return pans
-
-
-def _effective_eqs(rules: _MixRules, stem_names: list[str] | tuple[str, ...],
-                   curated: CuratedMix) -> dict[str, EqChain]:
-    """Ecualizador con que suena cada pista y cada fuente curada: la cadena de su madre y después la suya."""
-    parent_of = {child: parent for parent, children in present_children(stem_names).items() for child in children}
-    eqs: dict[str, EqChain] = {}
-    for name in stem_names:
-        parent = parent_of.get(name)
-        eqs[name] = non_flat(*((rules.settings(parent).eq,) if parent else ()), rules.settings(name).eq)
-    if OTHERS_STEM in stem_names:
-        for unit in rules.units:
-            _unit_eq(rules, curated, eqs, unit)
-        for head, target in curated.folds.items():
-            if target in rules.stem_names:
-                eqs[head] = eqs[target]
-    for line in rules.lines:
-        eqs[line] = (*eqs[curated.lines[line]], *non_flat(rules.settings(line).eq))
-    return eqs
-
-
-def _unit_eq(rules: _MixRules, curated: CuratedMix, eqs: dict[str, EqChain], unit: str) -> EqChain:
-    if unit not in eqs:
-        base = curated.parents[unit]
-        base_eq = _unit_eq(rules, curated, eqs, base) if base in curated.parents else eqs[base]
-        eqs[unit] = (*base_eq, *non_flat(rules.settings(unit).eq))
-    return eqs[unit]
-
-
-def _add_unit_pans(rules: _MixRules, curated: CuratedMix, pans: dict[str, float]) -> None:
-    for unit in rules.units:
-        pans[unit] = _unit_pan(rules, curated, pans, unit)
-    for head, target in curated.folds.items():
-        if target in rules.stem_names:
-            pans[head] = pans[target]
-
-
-def _unit_pan(rules: _MixRules, curated: CuratedMix, pans: dict[str, float], unit: str) -> float:
-    if unit not in pans:
-        base = curated.parents[unit]
-        base_pan = _unit_pan(rules, curated, pans, base) if base in curated.parents else pans[base]
-        pans[unit] = max(-1.0, min(1.0, base_pan + _clamped_pan(rules.settings(unit).pan_percent)))
-    return pans[unit]
-
-
-def _curated_terms(rules: _MixRules, gains: dict[str, float], pans: dict[str, float],
-                   eqs: dict[str, EqChain]) -> dict[str, _CuratedTerm]:
-    """Cada unidad curada de Otros y cada cabeza plegada con su ganancia y su panorama y los de su base."""
-    terms: dict[str, _CuratedTerm] = {}
-    for unit in rules.units:
-        base = rules.curated.parents[unit]
-        base_gain = gains[OTHERS_STEM] if base == OTHERS_STEM else rules.unit_gain(base)
-        terms[unit] = _CuratedTerm(rules.unit_gain(unit), base_gain, pans[unit], pans[base], eqs[unit], eqs[base])
-    for head, target in rules.curated.folds.items():
-        if target in rules.stem_names and OTHERS_STEM in rules.stem_names:
-            terms[head] = _CuratedTerm(rules.own_gain(target), gains[OTHERS_STEM], pans[head], pans[OTHERS_STEM],
-                                       eqs[head], eqs[OTHERS_STEM])
-    terms.update(_line_terms(rules, pans, eqs))
-    return terms
+    The curated units of Other add their file with the difference between their gain and their parent's (it can be
+    negative: muting the saxophone subtracts it from Other); a folded head adds the difference between the SW track it
+    folds into and Other. With everything at its default those differences are 0. If the source is panned differently
+    from its base the difference is not enough (the unit's pan must sound even when its gain goes down): it adds its
+    own gain and its base is subtracted apart, in `base_term`."""
+    return _MixRules(state, stem_names, curated).source_gains
 
 
 def source_pans(state: MixState, stem_names: list[str] | tuple[str, ...],
                 curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Panorama de cada archivo de pista, de -1 (izquierda) a 1 (derecha). Una hija suma su panorama al de su madre y
-    una unidad curada al de su base. Una fuente curada con panorama distinto del de su base suma además el término que
-    resta la base (`base_term`) con el panorama de ella."""
-    rules = _MixRules(state, stem_names, curated)
-    pans = _effective_pans(rules, stem_names, curated)
-    eqs = _effective_eqs(rules, stem_names, curated)
-    for name, term in _curated_terms(rules, source_gains(state, stem_names, curated), pans, eqs).items():
-        if term.is_split():
-            pans[base_term(name)] = term.base_pan
-    return pans
+    """Pan of each track file, from -1 (left) to 1 (right). A child adds its pan to its parent's and a curated unit to
+    its base's. A curated source panned differently from its base also adds the term that subtracts the base
+    (`base_term`) with the base's pan."""
+    return _MixRules(state, stem_names, curated).source_pans
 
 
 def source_eqs(state: MixState, stem_names: list[str] | tuple[str, ...],
                curated: CuratedMix = NO_CURATION) -> dict[str, EqChain]:
-    """Ecualizador de cada archivo de pista, solo de las que no son planas: una hija suena con el de su madre y después
-    el suyo, una unidad curada con el de su base. Una fuente curada con panorama o ecualizador distinto del de su base
-    suma además el término que resta la base (`base_term`) con el de ella."""
-    rules = _MixRules(state, stem_names, curated)
-    eqs = _effective_eqs(rules, stem_names, curated)
-    pans = _effective_pans(rules, stem_names, curated)
-    for name, term in _curated_terms(rules, source_gains(state, stem_names, curated), pans, eqs).items():
-        if term.is_split():
-            eqs[base_term(name)] = term.base_eq
-    return {name: chain for name, chain in eqs.items() if chain}
-
-
-def _difference(gain: float, base: float) -> float:
-    """Lo que una fuente curada suma sobre su base; un resto de redondeo cuenta como 0 (la fuente no se lee)."""
-    difference = gain - base
-    return 0.0 if abs(difference) < GAIN_EPSILON else difference
+    """Equalizer of each track file, only for those that are not flat: a child sounds with its parent's and then its
+    own, a curated unit with its base's. A curated source whose pan or equalizer differs from its base's also adds the
+    term that subtracts the base (`base_term`) with the base's."""
+    return _MixRules(state, stem_names, curated).source_eqs
 
 
 def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                 curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Ganancia con que se oye cada unidad curada (su volumen por el de sus madres), para su vúmetro: su archivo suena
-    con la diferencia respecto de la madre (`source_gains`), que no dice cuánto se oye."""
+    """The gain each curated unit is heard with (its volume times its parents'), for its meter: its file sounds with
+    the difference to its parent (`source_gains`), which does not say how much is heard."""
     rules = _MixRules(state, stem_names, curated)
     return {name: rules.heard_gain(name) for name in (*rules.units, *rules.lines)}
 
 
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
                     curated: CuratedMix = NO_CURATION) -> bool:
-    """Todo suena como en la grabación: entonces se reproduce el audio original, no la suma de pistas (TRK-05)."""
+    """Everything sounds as in the recording: then the original audio plays, not the sum of tracks (TRK-05)."""
     if not stem_names:
         return True
-    is_centered = not any(source_pans(state, stem_names, curated).values())
-    return is_centered and not source_eqs(state, stem_names, curated) and source_gains(state, stem_names, curated) == source_gains(MixState(), stem_names, curated)
+    rules = _MixRules(state, stem_names, curated)
+    return (not any(rules.source_pans.values()) and not rules.source_eqs
+            and rules.source_gains == _MixRules(MixState(), stem_names, curated).source_gains)
 
 
 def part_term(track: str) -> str:
-    """Clave de la fuente del mezclador con el audio MIDI de la pista."""
+    """Key of the mixer source with the MIDI audio of the track."""
     return track + PART_TERM_SUFFIX
 
 
 def part_gains(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Ganancia del audio MIDI de cada parte (`tracks`, nombres de pista del mezclador) con el M, S, volumen y Yo toco
-    de su carril. Un render suena solo, no por diferencia con su madre: una unidad curada toma la ganancia con que se
-    oye; una hija (voz principal, coros), su volumen por el de su madre; una madre con hijas que no tienen notas propias
-    (la batería entera), su volumen, y suena si ella o alguna de sus piezas tiene S. Una sección con el MIDI de sus
-    líneas calla el suyo: las mismas notas suenan línea por línea, cada una con su M, S y volumen."""
+    """Gain of the MIDI audio of each part (`tracks`, mixer track names) with the M, S, volume and Play along of its
+    lane. A render sounds alone, not by difference with its parent: a curated unit takes the gain it is heard with; a
+    child (lead vocals, backing vocals), its volume times its parent's; a parent whose children have no notes of their
+    own (the whole drum kit), its volume, and it sounds if it or any of its pieces has S. A section with the MIDI of its
+    lines mutes its own: the same notes sound line by line, each with its M, S and volume."""
     rules = _MixRules(state, stem_names, curated)
-    children_of = present_children(stem_names)
-    parent_of = {child: parent for parent, children in children_of.items() for child in children}
     split_sections = {curated.lines[track] for track in tracks if track in rules.lines}
-    gains: dict[str, float] = {}
-    for track in tracks:
-        if track in split_sections:
-            gains[track] = 0.0
-        elif track in curated.lines:
-            gains[track] = rules.heard_gain(track) if track in rules.lines else 0.0
-        elif track in curated.parents:
-            gains[track] = rules.unit_gain(track) if OTHERS_STEM in stem_names else 0.0
-        elif track in parent_of:
-            parent = parent_of[track]
-            gains[track] = rules.level(parent) * rules.level(track) if rules.is_audible(track, parent) else 0.0
-        elif track in stem_names:
-            family = (track, *children_of.get(track, ()))
-            is_soloed = any(rules.settings(name).is_soloed for name in family)
-            is_audible = not rules.settings(track).is_muted and (not rules.any_solo or is_soloed)
-            gains[track] = rules.level(track) if is_audible else 0.0
-        else:
-            gains[track] = 0.0
-    return gains
+    return {track: rules.part_gain(track, split_sections) for track in tracks}
 
 
 def part_pans(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
               curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Panorama del audio MIDI de cada parte: el mismo con que suena su pista separada."""
-    pans = _effective_pans(_MixRules(state, stem_names, curated), stem_names, curated)
+    """Pan of the MIDI audio of each part: the same its separated track sounds with."""
+    pans = _MixRules(state, stem_names, curated).pans
     return {track: pans.get(track, 0.0) for track in tracks}
 
 
 def part_eqs(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
              curated: CuratedMix = NO_CURATION) -> dict[str, EqChain]:
-    """Ecualizador del audio MIDI de cada parte: el mismo con que suena su pista separada (solo las no planas)."""
-    eqs = _effective_eqs(_MixRules(state, stem_names, curated), stem_names, curated)
+    """Equalizer of the MIDI audio of each part: the same its separated track sounds with (only non-flat ones)."""
+    eqs = _MixRules(state, stem_names, curated).eqs
     return {track: eqs[track] for track in tracks if eqs.get(track)}
 
 
 def line_fallback_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                         curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Ganancia del audio MIDI (`part_term`) de las líneas hermanas cuando Yo toco elige una línea que no es limpia:
-    la sección entera calla (o queda de guía) y las demás líneas suenan con su MIDI, con lo que le falta a la guía
-    para llegar a su nivel. Vacío en cualquier otro caso."""
+    """Gain of the MIDI audio (`part_term`) of the sibling lines when Play along picks a line that is not clean: the
+    whole section is muted (or kept as a guide) and the other lines sound with their MIDI, with what the guide lacks
+    to reach its level. Empty in any other case."""
     track = state.your_part.track
     if not state.is_your_part_enabled or track not in curated.dirty_lines:
         return {}

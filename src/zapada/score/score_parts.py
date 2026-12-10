@@ -18,7 +18,7 @@ from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.transcription.track_notes import DRUM_KIT, transcription_family
 from zapada.works.parts import MIX_PART, REASON_SILENT, available_parts
-from zapada.works.pipeline import NOTE_SOURCE_ORDER, score_source
+from zapada.works.pipeline import default_score_source
 from zapada.works.work import WorkPaths
 
 SCORE_FAMILY_ORDER = ("woodwind", "brass", "percussion", "voice", "keyboard", "plucked", "bass", "bowed", "generic")
@@ -159,7 +159,7 @@ def select_score_parts(paths: WorkPaths) -> list[ScorePart]:
                   if part.track != MIX_PART and part.has_notes and part.reason != REASON_SILENT and not part.line]
     if not candidates:
         piano = catalog.get(PIANO_TRACK)
-        return [build_score_part(PIANO_TRACK, score_source(paths) or NOTE_SOURCE_ORDER[0], piano.name, piano)]
+        return [build_score_part(PIANO_TRACK, default_score_source(paths), piano.name, piano)]
     lyric_track = next((track for track in LYRICS_TRACKS if any(part.track == track for part in candidates)), "")
     ranked = []
     for part in candidates:

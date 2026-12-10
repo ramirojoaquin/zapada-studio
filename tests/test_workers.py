@@ -1,18 +1,18 @@
-"""Trabajo en segundo plano: solo vale el último pedido, lo que no arrancó no corre y las fallas llegan."""
+"""Background work: only the latest request counts, what has not started does not run and failures arrive."""
 from __future__ import annotations
 
 import logging
 import threading
 
 import pytest
-from PySide6.QtCore import QThreadPool
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QThreadPool
 
 from zapada.app.ui.workers import KeyedTasks, LatestTask, background_thread_count
 
 
 @pytest.fixture
 def pool():
-    """Un solo hilo: el orden de los trabajos queda determinado."""
+    """A single thread: the order of the jobs is deterministic."""
     pool = QThreadPool()
     pool.setMaxThreadCount(1)
     yield pool
@@ -20,15 +20,15 @@ def pool():
     pool.waitForDone()
 
 
-def test_el_pool_deja_margen_en_la_maquina():
+def test_pool_leaves_headroom_on_the_machine():
     assert background_thread_count(24) == 4
     assert background_thread_count(8) == 2
     assert background_thread_count(2) == 1
     assert background_thread_count(None) == 1
 
 
-def test_al_cambiar_de_obra_rapido_solo_llega_el_ultimo_pedido(qtbot, pool):
-    task = LatestTask("prueba", pool=pool)
+def test_only_the_latest_request_is_delivered_when_changing_work_quickly(qtbot, pool):
+    task = LatestTask("test", pool=pool)
     started, release = threading.Event(), threading.Event()
     calls: list[str] = []
     received: list[object] = []
@@ -50,39 +50,39 @@ def test_al_cambiar_de_obra_rapido_solo_llega_el_ultimo_pedido(qtbot, pool):
     task.start(quick, "c")
     with qtbot.waitSignal(task.finished, timeout=5000):
         release.set()
-    qtbot.wait(50)
+    QCoreApplication.processEvents()
     assert received == ["c"]
     assert calls == ["a", "c"]
     assert not task.is_running
 
 
-def test_cancelar_descarta_el_resultado(qtbot, pool):
-    task = LatestTask("prueba", pool=pool)
+def test_cancel_discards_the_result(qtbot, pool):
+    task = LatestTask("test", pool=pool)
     received: list[object] = []
     task.finished.connect(received.append)
     task.failed.connect(received.append)
-    task.start(lambda: "listo")
+    task.start(lambda: "ready")
     task.cancel()
     pool.waitForDone()
-    qtbot.wait(50)
+    QCoreApplication.processEvents()
     assert received == []
     assert not task.is_running
 
 
-def test_una_falla_llega_como_mensaje_y_queda_en_el_log(qtbot, pool, caplog):
-    task = LatestTask("leer algo", pool=pool)
+def test_a_failure_arrives_as_a_message_and_is_logged(qtbot, pool, caplog):
+    task = LatestTask("read something", pool=pool)
 
     def broken() -> None:
-        raise ValueError("archivo roto")
+        raise ValueError("broken file")
 
     with caplog.at_level(logging.ERROR), qtbot.waitSignal(task.failed, timeout=5000) as blocker:
         task.start(broken)
-    assert blocker.args == ["archivo roto"]
-    assert any("leer algo" in record.getMessage() for record in caplog.records)
+    assert blocker.args == ["broken file"]
+    assert any("read something" in record.getMessage() for record in caplog.records)
 
 
-def test_las_tareas_por_clave_no_repiten_una_en_curso(qtbot, pool):
-    tasks = KeyedTasks("prueba", pool=pool)
+def test_keyed_tasks_do_not_repeat_one_in_progress(qtbot, pool):
+    tasks = KeyedTasks("test", pool=pool)
     release = threading.Event()
     calls: list[int] = []
     received: list[tuple] = []
@@ -103,36 +103,34 @@ def test_las_tareas_por_clave_no_repiten_una_en_curso(qtbot, pool):
     assert not tasks.is_pending(1)
 
 
-def test_cancelar_todo_descarta_lo_pendiente_y_las_fallas_llevan_su_clave(qtbot, pool):
-    tasks = KeyedTasks("prueba", pool=pool)
+def test_cancel_all_discards_pending_work_and_failures_carry_their_key(qtbot, pool):
+    tasks = KeyedTasks("test", pool=pool)
     received: list[tuple] = []
     tasks.finished.connect(lambda key, result: received.append((key, result)))
     tasks.submit(1, lambda: 1)
     tasks.cancel_all()
     pool.waitForDone()
-    qtbot.wait(50)
+    QCoreApplication.processEvents()
     assert received == []
 
     def broken() -> None:
-        raise OSError("sin permiso")
+        raise OSError("no permission")
 
     with qtbot.waitSignal(tasks.failed, timeout=5000) as blocker:
         tasks.submit(2, broken)
-    assert blocker.args == [2, "sin permiso"]
+    assert blocker.args == [2, "no permission"]
 
 
-def test_un_trabajo_no_guarda_objetos_de_qt_y_borrar_la_tarea_no_rompe_su_resultado(qtbot, pool):
-    """Soltar en un hilo de trabajo la última referencia a un envoltorio de Qt lo destruye fuera del hilo de la
-    interfaz y corrompe el registro de Shiboken: los trabajos solo guardan objetos de Python."""
+def test_a_job_holds_no_qt_objects_and_deleting_the_task_does_not_break_its_result(qtbot, pool):
+    """Dropping the last reference to a Qt wrapper in a worker thread destroys it outside the UI thread and corrupts
+    the Shiboken registry: jobs only hold plain Python objects."""
     import gc
     import weakref
-
-    from PySide6.QtCore import QObject
 
     from zapada.app.ui import workers
 
     gate = threading.Event()
-    task = LatestTask("trabajo", pool=pool)
+    task = LatestTask("job", pool=pool)
     delivered: list = []
     task.finished.connect(delivered.append)
     task.start(gate.wait, 5)
@@ -142,16 +140,16 @@ def test_un_trabajo_no_guarda_objetos_de_qt_y_borrar_la_tarea_no_rompe_su_result
     owner_alive = weakref.ref(task)
     task.deleteLater()
     del task
-    qtbot.wait(50)
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     gc.collect()
     gate.set()
     pool.waitForDone()
-    qtbot.wait(100)
+    QCoreApplication.processEvents()
     assert owner_alive() is None
     assert delivered == []
 
 
-def test_una_llamada_desde_otro_hilo_llega_al_hilo_de_la_interfaz_y_si_el_dueno_murio_se_descarta(qtbot):
+def test_a_call_from_another_thread_reaches_the_ui_thread_and_is_dropped_if_the_owner_died(qtbot):
     import weakref
 
     from zapada.app.ui.workers import post_to_main_thread
@@ -173,4 +171,34 @@ def test_una_llamada_desde_otro_hilo_llega_al_hilo_de_la_interfaz_y_si_el_dueno_
 
     del receiver
     post_to_main_thread(method_ref, 8)
-    qtbot.wait(50)
+    QCoreApplication.processEvents()
+
+
+def test_a_function_bound_to_a_qt_object_is_rejected(pool):
+    """The job would hold the wrapper of a QObject in a worker thread (see workers._Relay)."""
+    owner = QObject()
+    task = LatestTask("test", pool=pool)
+    tasks = KeyedTasks("test", pool=pool)
+    with pytest.raises(TypeError):
+        task.start(owner.objectName)
+    with pytest.raises(TypeError):
+        tasks.submit(1, owner.objectName)
+    assert not task.is_running
+    assert not tasks.is_pending(1)
+
+
+def test_a_relay_first_requested_from_another_thread_still_delivers_to_the_ui_thread(qtbot, pool, monkeypatch):
+    """The mpv event thread can be the first to post: the relay it creates must still live in the UI thread, or no
+    background result reaches the interface again."""
+    from zapada.app.ui import workers
+
+    monkeypatch.setattr(workers, "_relay", None)
+    created_in_thread = threading.Thread(target=workers._shared_relay)
+    created_in_thread.start()
+    created_in_thread.join()
+    assert workers._relay.thread() is QCoreApplication.instance().thread()
+    results: list = []
+    task = LatestTask("test", pool=pool)
+    task.finished.connect(lambda result: results.append((result, threading.current_thread() is threading.main_thread())))
+    task.start(lambda: 3)
+    qtbot.waitUntil(lambda: results == [(3, True)], timeout=2000)

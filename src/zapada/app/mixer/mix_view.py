@@ -1,8 +1,8 @@
-"""Mezclador de pistas y Yo toco en la vista de obra: une el panel Pistas, el switch y el panel de Yo toco y los
-chips del encabezado con el reproductor de la mezcla.
+"""Track mixer and Yo toco in the work view: it joins the Tracks panel, the Yo toco switch and panel and the header
+chips with the mix player.
 
-El reproductor (`PlayerController`, fase F5a) es dueño del estado del mezclador y de guardarlo en el bloque `mix` de
-obra.json (decisión 15): la interfaz le pide cada cambio por su API y se redibuja con cada `mix_state_changed`.
+The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of obra.json
+(decision 15): the interface asks it for each change through its API and redraws on each `mix_state_changed`.
 """
 from __future__ import annotations
 
@@ -44,14 +44,14 @@ OPTIMIZE_IDLE = "idle"
 OPTIMIZE_RUNNING = "running"
 OPTIMIZE_READY = "ready"
 OPTIMIZE_INVALIDATED = "invalidated"
-# Acciones de la paleta que se marcan según el estado del mezclador.
+# Palette actions that are checked according to the mixer state.
 MIX_CHECKED_ACTIONS = {"toggle_play_along": None, "mix_all": MixPreset.ALL,
                        "mix_without_my_part": MixPreset.WITHOUT_MY_PART, "mix_only_my_part": MixPreset.ONLY_MY_PART}
 
 
 class MixPlayer(Protocol):
-    """Contrato con el reproductor de la mezcla (`PlayerController`). Ganancia y nivel de guía van de 0 a 1; los ids
-    de pista son los nombres de `stems.json`."""
+    """Contract with the mix player (`PlayerController`). Gain and guide level go from 0 to 1; the track ids are the
+    names of `stems.json`."""
 
     mix_state_changed: SignalInstance
     track_levels_changed: SignalInstance
@@ -97,7 +97,7 @@ class MixPlayer(Protocol):
 
 
 class WorkChips(QWidget):
-    """Chips del encabezado (IMP-09): cuántas pistas tiene la obra, qué partes tienen notas y si hay partitura."""
+    """Header chips (IMP-09): how many tracks the work has, which parts have notes and whether there is a score."""
 
     tracks_clicked = Signal()
     notes_clicked = Signal()
@@ -138,8 +138,8 @@ class WorkChips(QWidget):
         self._retranslate()
 
     def set_lanes(self, tracks: tuple[str, ...]) -> None:
-        """Las pistas son los carriles de la multipista, las partes que la persona ve (la misma cuenta que "Todas las
-        partes"). Sin carriles (una obra sin separar) hay una sola pista: la grabación entera."""
+        """The tracks are the lanes of the multitrack, the parts the person sees (the same count as "All parts").
+        Without lanes (a work not separated) there is a single track: the whole recording."""
         self._tracks = tracks
         self._retranslate()
 
@@ -156,9 +156,9 @@ class WorkChips(QWidget):
 
 
 def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: str | None) -> str:
-    """El nombre de la parte de Yo toco en el idioma vigente: el instrumento elegido si no tiene pista propia; una
-    unidad curada, con su nombre aunque lleve su instrumento sugerido. El encabezado lo vuelve a pedir al cambiar el
-    idioma."""
+    """The name of the Yo toco part in the current language: the chosen instrument if it has no track of its own; a
+    curated unit, with its name even if it carries its suggested instrument. The header asks for it again when the
+    language changes."""
     if track is None:
         return ""
     node = find_node(tree, track)
@@ -169,8 +169,8 @@ def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: s
 
 
 class MixSection(QObject):
-    """Todo lo del mezclador en la vista de obra. Sin más de una pista separada (una obra Piano solo o sin separar) no
-    hay Pistas ni Yo toco."""
+    """Everything about the mixer in the work view. Without more than one separated track (a Piano solo work or one not
+    separated) there is no Tracks or Yo toco."""
 
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)
@@ -180,7 +180,7 @@ class MixSection(QObject):
     availability_changed = Signal(bool)
     state_changed = Signal()
     curation_changed = Signal()
-    # Un cambio nuevo del usuario en el mezclador: un paso más para deshacer (TRK-04).
+    # A new user change in the mixer: one more step to undo (TRK-04).
     edited = Signal()
 
     def __init__(self, player: MixPlayer, parent: QObject | None = None) -> None:
@@ -243,7 +243,7 @@ class MixSection(QObject):
         player.optimize_stopped.connect(lambda: panel.set_optimize_state(OPTIMIZE_IDLE))
 
     def add_click_strip(self, strip: ClickStrip) -> None:
-        """Otra tira del metrónomo (la del mezclador acoplado): pide lo mismo y muestra el mismo estado."""
+        """Another metronome strip (the docked mixer's): it asks for the same and shows the same state."""
         strip.enabled_requested.connect(self.player.set_click_enabled)
         strip.mute_requested.connect(self.player.set_click_muted)
         strip.volume_requested.connect(self.player.set_click_volume)
@@ -257,21 +257,21 @@ class MixSection(QObject):
     # Obra
 
     def open_work(self, paths: WorkPaths, work_id: str, parts_with_notes: frozenset[str], has_score: bool) -> None:
-        """El reproductor carga las pistas y el estado guardado de la obra, y la interfaz se arma con eso."""
+        """The player loads the tracks and the saved state of the work, and the interface is built from that."""
         self.paths = None
         self.player.open_mix(paths, work_id)
         self._show_work(paths, parts_with_notes, has_score)
 
     def refresh_work(self, paths: WorkPaths, parts_with_notes: frozenset[str], has_score: bool) -> None:
-        """Tras un trabajo terminado en la obra abierta (una separación nueva, notas transcriptas): el reproductor
-        recarga las pistas si cambiaron y la interfaz se rearma."""
+        """After a job finished in the open work (a new separation, transcribed notes): the player reloads the tracks if
+        they changed and the interface is rebuilt."""
         self.paths = None
         self.player.reload_mix_if_stems_changed()
         self._show_work(paths, parts_with_notes, has_score)
 
     def _show_work(self, paths: WorkPaths, parts_with_notes: frozenset[str], has_score: bool) -> None:
-        """Mientras se arma no hay obra para la interfaz: los avisos intermedios del reproductor no se dibujan. Las
-        pistas son las del manifiesto que el reproductor pudo cargar."""
+        """While it is being built there is no work for the interface: the intermediate notices of the player are not
+        drawn. The tracks are those of the manifest the player could load."""
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         if manifest is not None:
             loaded = set(self.player.track_names())
@@ -279,7 +279,8 @@ class MixSection(QObject):
         self._parts_with_notes, self._has_score = parts_with_notes, has_score
         self.tree = build_track_tree(manifest, parts_with_notes, self.player.curated_tracks(),
                                      self.player.section_lines())
-        # La voz y la batería se transcriben en sus hijas (voz principal, piezas): el chip nombra la pista de arriba.
+        # The vocals and the drums are transcribed in their children (lead vocals, pieces): the chip names the parent
+        # track.
         notes = tuple(part for part in TOP_LEVEL_ORDER
                       if part in parts_with_notes or not parts_with_notes.isdisjoint(CHILDREN_OF.get(part, ())))
         self.chips.set_work(notes, has_score)
@@ -312,7 +313,7 @@ class MixSection(QObject):
         self.availability_changed.emit(is_available)
 
     def checked_state(self, action_id: str) -> bool | None:
-        """Estado de las acciones del mezclador que se marcan (paleta); None si la acción no es de acá o no se marca."""
+        """State of the checkable mixer actions (palette); None if the action is not from here or is not checkable."""
         if action_id not in MIX_CHECKED_ACTIONS:
             return None
         if not self.is_available():
@@ -337,17 +338,17 @@ class MixSection(QObject):
         self.popover.apply(state)
         self.state_changed.emit()
 
-    # Curación de Otros (MEGA-10, MEGA-11, MEGA-14)
+    # Other curation (MEGA-10, MEGA-11, MEGA-14)
 
     def decide_curation(self, key: str, action: str, choice: str | None = None) -> None:
-        """Una decisión del panel Pistas sobre lo encontrado en Otros. Una respuesta lleva la ficha del catálogo con
-        ese nombre, si existe."""
+        """A decision of the Tracks panel about what was found in Other. An answer carries the catalog instrument with
+        that name, if it exists."""
         instrument = instrument_for_name(choice) if action == "answer" and choice else None
         self.player.record_curation(key, action, choice, instrument)
 
     def palette_commands(self) -> list[PaletteCommand]:
-        """Las decisiones de la curación que se pueden tomar ahora, para la paleta de comandos: las mismas que el menú
-        de cada fila, las preguntas y las descartadas del panel Pistas."""
+        """The curation decisions that can be taken now, for the command palette: the same as the menu of each row, the
+        questions and the discarded ones of the Tracks panel."""
         if self.paths is None or not self.is_available():
             return []
         return [PaletteCommand(f"curation:{command.action}:{command.key}:{command.choice or ''}", command.palette_text,
@@ -357,20 +358,20 @@ class MixSection(QObject):
                 for command in self.panel.curation_commands()]
 
     def _on_curation_changed(self) -> None:
-        """La curación cambió: las pistas del panel y de Yo toco se rearman con las unidades nuevas."""
+        """The curation changed: the tracks of the panel and of Yo toco are rebuilt with the new units."""
         if self.paths is None or not self.is_available():
             return
         self._show_work(self.paths, self._parts_with_notes, self._has_score)
         self.curation_changed.emit()
 
-    # Acciones (botones, atajos y paleta)
+    # Actions (buttons, shortcuts and palette)
 
     def explain_unavailable(self) -> None:
         self.message_posted.emit(self.tr("This work has a single track: Separate instruments in the Work panel to "
                                          "get the mixer and Play along."))
 
     def _is_blocked(self) -> bool:
-        """Las acciones del mezclador (atajos y paleta) en una obra sin mezclador avisan por qué no hacen nada."""
+        """The mixer actions (shortcuts and palette) in a work without a mixer say why they do nothing."""
         if self.is_available():
             return False
         self.explain_unavailable()
@@ -398,7 +399,7 @@ class MixSection(QObject):
         self.player.set_play_along(is_enabled)
 
     def toggle_enabled(self) -> None:
-        """Atajo Y: prende o apaga Yo toco; sin parte elegida abre el panel para elegirla."""
+        """Y shortcut: turns Yo toco on or off; without a chosen part it opens the panel to choose it."""
         if self._is_blocked():
             return
         self.set_enabled(not self.player.mix_state().is_your_part_enabled)
@@ -419,7 +420,7 @@ class MixSection(QObject):
             anchor = self.panel.presets
         self.popover.popup_below(anchor)
 
-    # Deshacer y rehacer (TRK-04): M, S, volúmenes, atajos y Yo toco, solo en la sesión.
+    # Undo and redo (TRK-04): M, S, volumes, shortcuts and Yo toco, only within the session.
 
     def can_undo(self) -> bool:
         return self.is_available() and self.player.can_undo_mix()
@@ -428,7 +429,7 @@ class MixSection(QObject):
         return self.is_available() and self.player.can_redo_mix()
 
     def undo(self) -> bool:
-        """Vuelve al estado del mezclador de antes del último cambio y lo avisa (el panel puede estar cerrado)."""
+        """Goes back to the mixer state before the last change and says so (the panel may be closed)."""
         if not self.can_undo() or not self.player.undo_mix():
             return False
         self.message_posted.emit(self.tr("Mixer change undone"))
@@ -446,8 +447,8 @@ class MixSection(QObject):
         self.panel.set_part_midi_active(self.player.is_part_midi_wanted())
 
     def optimize(self) -> None:
-        """Renderiza la mezcla actual (TRK-07): el trabajo se ve en el panel de trabajos y al terminar suena el
-        archivo optimizado."""
+        """Renders the current mix (TRK-07): the job shows in the jobs panel and when it ends the optimized file sounds.
+        """
         if self._is_blocked():
             return
         self.panel.set_optimize_state(OPTIMIZE_RUNNING)

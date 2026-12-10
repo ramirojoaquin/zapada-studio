@@ -1,5 +1,5 @@
-"""Panel Obra: "Completar lo que falta" con clics reales. Se ofrece mientras falte algo que se pueda correr; con todo
-hecho, o con lo que faltaba ya en la cola, queda apagado y el tooltip dice por qué."""
+"""Work panel: "Complete what is missing" with real clicks. It is offered while something runnable is missing; with
+everything done, or what was missing already queued, it is disabled and the tooltip says why."""
 from __future__ import annotations
 
 import json
@@ -31,7 +31,7 @@ def english():
 
 
 def make_piano_work(root: Path) -> Path:
-    """Una obra de audio en modo Piano con la transcripción hecha: le faltan el análisis y la partitura."""
+    """An audio work in Piano mode with the transcription done: the analysis and the score are missing."""
     transcription = root / "Transcripcion"
     (transcription / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
@@ -49,7 +49,7 @@ def make_piano_work(root: Path) -> Path:
 
 @pytest.fixture
 def opened(qtbot, tmp_path):
-    """La vista de obra con la obra abierta, el panel Obra a la vista y una cola que no arranca procesos."""
+    """The work view with the work open, the Work panel in sight and a queue that starts no processes."""
     from zapada.app.work.work_view import WorkView
 
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
@@ -109,3 +109,29 @@ def test_a_cancelled_missing_step_turns_complete_missing_steps_back_on(opened):
     queue.cancel_all()
     assert button.isEnabled()
     assert button.toolTip() == MISSING_TOOLTIP
+
+
+@needs_ffmpeg
+def test_a_job_that_finishes_after_closing_the_work_does_not_touch_it(opened):
+    view, queue, _requests, root = opened
+    refreshes = []
+    view._refresh_after_new_notes = lambda: refreshes.append(True)
+    view.close_work()
+    assert view.paths is None and view.work_document == {}
+    assert view.markers is None and view.annotations is None
+    assert view.markers_panel.document is None and view.annotations_panel.document is None
+
+    job = queue.enqueue("Transcribe", ["transcribe-audio", str(root)], root, "transcribe")
+    job.status = JobStatus.DONE
+    queue.job_finished.emit(job)
+    assert refreshes == []
+
+
+@needs_ffmpeg
+def test_export_video_opens_without_an_audio_input(opened):
+    view, _queue, _requests, _root = opened
+    assert view.takes is None
+    view.open_export_dialog()
+    assert view.export_dialog is not None and view.export_dialog.isVisible()
+    assert not view.export_dialog.video_check.isEnabled()
+    view.export_dialog.reject()

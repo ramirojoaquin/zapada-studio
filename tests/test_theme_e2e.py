@@ -17,7 +17,8 @@ from test_curated_tracks_e2e import SECONDS, WORK_ID, english, process_pool, win
 from test_mix_integration_e2e import TONES, open_band_work
 from test_mix_ui_e2e import click
 
-from zapada.app.settings import AppSettings, SettingsDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
+from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.viewers.drums.drum_viewer import OffscreenDrums
@@ -26,7 +27,7 @@ from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 @pytest.fixture(autouse=True)
 def follow_system_then_dark(qapp):
-    """Como la app recién instalada: según el sistema (oscuro sin esquema en la plataforma de prueba)."""
+    """Like a fresh install: follows the system (dark without a scheme on the test platform)."""
     theme.apply_theme(theme.SYSTEM, qapp)
     theme.apply_palette(color_palettes.STANDARD)
     yield

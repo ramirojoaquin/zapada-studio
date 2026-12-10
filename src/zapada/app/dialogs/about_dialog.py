@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html import escape
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFrame, QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
@@ -12,7 +12,7 @@ from zapada import project
 from zapada.app.dialogs.credits import SECTIONS, Credit, credits_in
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 from zapada.app.ui import brand, theme
-from zapada.app.ui.live_text import bind_call, bind_text
+from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.project import read_version
 
 AUTHOR = "Ramiro Gómez Massetti"
@@ -21,10 +21,6 @@ SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 # Alto mínimo de la lista de créditos: si la pantalla es baja, se achica la lista y no se pisa con el resto.
 CREDITS_MINIMUM_HEIGHT = 160
-
-
-def translate_credit(text: str) -> str:
-    return QCoreApplication.translate("Credits", text)
 
 
 def link_html(url: str, text: str) -> str:
@@ -156,7 +152,7 @@ class AboutDialog(QDialog):
         for section in SECTIONS:
             section_label = QLabel()
             section_label.setObjectName("Muted")
-            bind_text(section_label, lambda section=section: translate_credit(section))
+            bind_text(section_label, lambda section=section: translate("Credits", section))
             if row_index:
                 grid.setRowMinimumHeight(row_index, theme.SPACE_3)
                 row_index += 1
@@ -184,11 +180,11 @@ class AboutDialog(QDialog):
         note_label = QLabel()
         note_label.setObjectName("Caption")
         note_label.setWordWrap(True)
-        bind_text(note_label, lambda: translate_credit(credit.note) if credit.note else "")
+        bind_text(note_label, lambda: translate("Credits", credit.note) if credit.note else "")
         return CreditRow(credit, name_label, license_label, note_label)
 
     def _license_text(self, credit: Credit) -> str:
-        license_text = translate_credit(credit.license)
+        license_text = translate("Credits", credit.license)
         if credit.is_verified:
             return license_text
         return self.tr("%1 (unconfirmed)").replace("%1", license_text)

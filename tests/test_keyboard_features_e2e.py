@@ -34,7 +34,7 @@ def saved_fingering(root: Path) -> bool:
     return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).is_fingering_visible
 
 
-def test_dedos_con_clic_clic_derecho_paleta_y_guardado(qtbot, window, tmp_path):
+def test_fingers_with_click_right_click_palette_and_saving(qtbot, window, tmp_path):
     root = make_work(tmp_path / "obra")
     open_work(qtbot, window, root)
     work_view = window.work_view
@@ -63,7 +63,7 @@ def test_dedos_con_clic_clic_derecho_paleta_y_guardado(qtbot, window, tmp_path):
     assert window.work_view.falling.is_fingering_visible
 
 
-def test_iluminar_teclas_con_clic_clic_derecho_y_paleta(qtbot, window, tmp_path):
+def test_lighting_keys_with_click_right_click_and_palette(qtbot, window, tmp_path):
     open_work(qtbot, window, make_work(tmp_path / "obra"))
     work_view = window.work_view
     backend = FakeBackend([], [OUTPUT_PORT])
@@ -86,7 +86,7 @@ def test_iluminar_teclas_con_clic_clic_derecho_y_paleta(qtbot, window, tmp_path)
     session.set_lights_enabled(False)
 
 
-def test_sin_salida_elegida_el_boton_prende_pero_no_sale_nada(qtbot, window, tmp_path):
+def test_without_a_chosen_output_the_button_turns_on_but_nothing_plays(qtbot, window, tmp_path):
     open_work(qtbot, window, make_work(tmp_path / "obra"))
     work_view = window.work_view
     backend = FakeBackend([], [OUTPUT_PORT])
@@ -106,7 +106,7 @@ def scale_notes() -> list[dict]:
             for step, pitch in enumerate(pitches)]
 
 
-def test_captura_de_las_tres_vistas_con_dedos(qtbot):
+def test_screenshot_of_the_three_views_with_fingers(qtbot):
     notes = scale_notes()
     clock = PlaybackClock()
     clock.duration = 30.0

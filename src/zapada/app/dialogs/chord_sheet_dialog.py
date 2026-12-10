@@ -22,6 +22,7 @@ from zapada.app.dialogs.chord_sheet_paint import (
     paint_rows,
     row_at_line,
 )
+from zapada.app.dialogs.export_common import safe_file_stem
 from zapada.app.mixer.section_names import section_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, SegmentedControl, Stepper
@@ -344,6 +345,8 @@ class ChordSheetDialog(QDialog):
         printer.setPageMargins(QMarginsF(PRINT_MARGIN_MM, PRINT_MARGIN_MM, PRINT_MARGIN_MM, PRINT_MARGIN_MM),
                                QPageLayout.Unit.Millimeter)
         painter = QPainter(printer)
+        if not painter.isActive():
+            raise OSError(f"Could not write {printer.outputFileName() or 'the printer output'}")
         try:
             page = printer.pageRect(QPrinter.Unit.DevicePixel)
             sheet_layout = self._make_layout(page.width(), PRINT_FONT_SIZE, FOOTER_TEXT)
@@ -357,8 +360,13 @@ class ChordSheetDialog(QDialog):
 
     def print_sheet(self) -> None:
         printer = QPrinter(QPrinter.PrinterMode.HighResolution)
-        if QPrintDialog(printer, self).exec() == QDialog.DialogCode.Accepted:
+        if QPrintDialog(printer, self).exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
             self.print_to(printer)
+        except OSError as error:
+            self.last_error = translate("ChordSheet", "Could not print: {error}").format(error=error)
+            self.status_label.setText(self.last_error)
 
     def choose_pdf_file(self) -> None:
         self._export_with(translate("ChordSheet", "Export PDF"), translate("ChordSheet", "PDF (*.pdf)"), ".pdf",
@@ -373,7 +381,7 @@ class ChordSheetDialog(QDialog):
                           ".cho", self.export_chordpro)
 
     def _export_with(self, caption: str, name_filter: str, suffix: str, write: Callable[[Path], None]) -> None:
-        name, _filter = QFileDialog.getSaveFileName(self, caption, (self.source.title or "chords") + suffix,
+        name, _filter = QFileDialog.getSaveFileName(self, caption, safe_file_stem(self.source.title, "chords") + suffix,
                                                     name_filter)
         if not name:
             return

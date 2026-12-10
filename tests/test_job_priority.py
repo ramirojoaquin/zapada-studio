@@ -1,16 +1,15 @@
-"""Prioridad de la obra abierta en la cola de trabajos (COMP-22): sus trabajos pasan primero entre los que esperan."""
+"""Priority of the open work in the job queue (COMP-22): its jobs go first among the waiting ones."""
 from pathlib import Path
 
 import pytest
+from job_queue_double import held_queue
 
 from zapada.app.tasks.jobs import JobQueue
 
 
 @pytest.fixture
-def queue(monkeypatch):
-    queue = JobQueue()
-    monkeypatch.setattr(queue, "_schedule", lambda: None)
-    return queue
+def queue():
+    return held_queue()
 
 
 def labels(queue: JobQueue) -> list[str]:

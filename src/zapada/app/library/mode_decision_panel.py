@@ -1,10 +1,10 @@
-"""Franja del modo en el diálogo de progreso de una importación (IMP-04).
+"""Mode strip in the progress dialog of an import (IMP-04).
 
-Con una detección segura cuenta hacia atrás (10 s) y sigue sola con el modo detectado; la franja ofrece "Seguir ya" y
-"Cambiar el modo" (que frena la cuenta y abre la elección). Con una detección dudosa, o si el usuario pidió cambiar el
-modo, la importación espera: la franja lo dice y ofrece "Decidir el modo", que abre el cuadro de diálogo
-(mode_decision_dialog.py). Es el lugar al que se vuelve si el diálogo se cerró sin decidir, y el que queda a la vista
-cuando la importación sigue en segundo plano.
+With a confident detection it counts down (10 s) and goes on by itself with the detected mode; the strip offers
+"Continue now" and "Change the mode" (which stops the countdown and opens the choice). With a doubtful detection, or
+if the user asked to change the mode, the import waits: the strip says so and offers "Decide the mode", which opens
+the dialog (mode_decision_dialog.py). It is the place to come back to if the dialog was closed without deciding, and
+the one that stays in view when the import goes on in the background.
 """
 from __future__ import annotations
 
@@ -66,12 +66,12 @@ class ModeDecisionPanel(QFrame):
         set_text(self.message, message)
 
     def change_mode(self) -> None:
-        """"Cambiar el modo" durante la cuenta: se frena y se abre la elección."""
+        """"Change the mode" during the countdown: it stops and the choice opens."""
         self.session.request_mode_change()
         self.ask()
 
     def ask(self) -> None:
-        """Abre el cuadro de diálogo de la decisión (solo si el usuario tiene que decidir: no durante la cuenta)."""
+        """Opens the decision dialog (only if the user has to decide: not during the countdown)."""
         if not self.session.needs_user_decision:
             return
         self.dialog.open_for_decision()

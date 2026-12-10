@@ -4,6 +4,7 @@ falla ofrece un issue de GitHub prellenado o un correo, que se abren solo cuando
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass
 from typing import Any
 
@@ -27,6 +28,8 @@ from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.workers import LatestTask
 from zapada.problem_report import ReportError
+
+logger = logging.getLogger(__name__)
 
 DESCRIPTION_HEIGHT = 140
 DIAGNOSTICS_HEIGHT = 160
@@ -203,6 +206,7 @@ class ProblemReportDialog(QDialog):
             self._is_sent = True
             self._retranslate_close_button()
             return
+        logger.warning("The problem report was not sent (%s): %s", result.error_kind, result.error_detail)
         self._show_failure(error_message(result.error_kind))
 
     def _on_unexpected_failure(self, _message: str) -> None:

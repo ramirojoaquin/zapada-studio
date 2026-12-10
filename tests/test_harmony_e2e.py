@@ -1,7 +1,7 @@
-"""Acordes del audio y secciones con clics reales: botón de leer acordes, fuente, estilo y simplificado de la vista
-Notes (con su clic derecho para volver a la omisión), fila de secciones de la multipista (clic que repite la sección,
-doble clic que la renombra, límite que se arrastra), cejilla sugerida del visor de guitarra y las acciones de la
-paleta. El motor de acordes no corre: sus archivos se escriben a mano."""
+"""Audio chords and sections with real clicks: read chords button, source, style and simplified of the Notes view (with
+their right click to go back to the default), sections row of the multitrack (click that loops the section, double
+click that renames it, boundary that is dragged), suggested capo of the guitar viewer and the palette actions. The
+chords engine does not run: its files are written by hand."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,8 +13,8 @@ from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 from test_lyrics_sources_e2e import with_open_palette
 from test_multitrack_e2e import band_work, multitrack, open_band_work, process_pool, window  # noqa: F401
 
-from zapada.app import main_window
 from zapada.app.mixer.multitrack_canvas import RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT
+from zapada.app.tasks.task_session import TaskSession
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.structure.document import Section, StructureDocument, read_structure_file, write_structure_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
@@ -22,7 +22,7 @@ from zapada.works.work import WorkPaths
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
-# Do mayor en bloques de 5 s: C, Am, F, G (todos formas abiertas de guitarra con cejilla 0).
+# C major in 5 s blocks: C, Am, F, G (all open guitar shapes with capo 0).
 PROGRESSION = [("C", 0, ""), ("Am", 9, "m"), ("F", 5, ""), ("G", 7, "")]
 
 
@@ -121,7 +121,8 @@ def test_the_palette_offers_the_harmony_actions(qtbot, window, band_work):
 
 
 def ask_find_sections_from_the_palette(window, button: QMessageBox.StandardButton, questions: list[str]) -> None:
-    """Pide "Find the song sections" con un clic en la paleta y, si aparece la pregunta de reemplazo, hace clic en `button`."""
+    """Asks for "Find the song sections" with a click in the palette and, if the replace question shows, clicks
+    `button`."""
     def answer() -> None:
         box = QApplication.activeModalWidget()
         if isinstance(box, QMessageBox):
@@ -147,8 +148,8 @@ def enqueued_stages(window, monkeypatch):
         return object()
 
     monkeypatch.setattr(window.work_view.runner, "run_stage", run_stage)
-    monkeypatch.setattr(window, "_show_task_dialog", lambda _session: None)
-    monkeypatch.setattr(main_window.TaskSession, "from_request", lambda *_arguments: object())
+    monkeypatch.setattr(window.tasks, "_show_task_dialog", lambda _session: None)
+    monkeypatch.setattr(TaskSession, "from_request", lambda *_arguments: object())
     return stages
 
 

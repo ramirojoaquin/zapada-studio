@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +62,10 @@ def identifier_stamp(identifier: str) -> int:
     return int(suffix) if suffix.isdigit() else 0
 
 
-def parse_markers_document(document: dict) -> MarkersData:
+def parse_markers_document(document: object) -> MarkersData:
+    """markers.json from its parsed JSON; raises TypeError, KeyError or ValueError on an unexpected shape."""
+    if not isinstance(document, dict):
+        raise TypeError(f"markers.json is not an object: {type(document).__name__}")
     if document.get("version") != FORMAT_VERSION:
         raise MarkersError("markers-version-unsupported", version=str(document.get("version")))
     markers = [
@@ -107,18 +110,14 @@ def read_markers_file(path: Path) -> MarkersData:
         return MarkersData()
     try:
         return parse_markers_document(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
         raise MarkersError("markers-unreadable", str(error), path=str(path)) from error
 
 
 def write_markers_file(path: Path, data: MarkersData) -> None:
     """Escritura atómica: archivo temporal en la misma carpeta y rename."""
-    document = build_markers_document(data)
-    temporary = path.with_name(path.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(temporary, path)
+        write_json_atomically(path, build_markers_document(data))
     except OSError as error:
         raise MarkersError("markers-unsaveable", str(error), path=str(path)) from error
 

@@ -1,4 +1,4 @@
-"""Alineación contra una partitura MusicXML real (music21): se omiten si music21 no está instalado."""
+"""Alignment against a real MusicXML score (music21): skipped if music21 is not installed."""
 import json
 import shutil
 import sys
@@ -11,7 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
 pytest.importorskip("music21")
 
 from omr_tools.align import ONSET_GROUP_SECONDS, align_performance, group_onsets
-from omr_tools.build_score import build_score
+from omr_tools.build_score import detect_key
+from omr_tools.full_score import PartInput, build_full_score
 from omr_tools.grid import quantize_notes
 from omr_tools.score_cli import build_tempo_map
 from omr_tools.score_reference import load_reference
@@ -24,6 +25,8 @@ from omr_tools.tempo_map import (
 )
 from score_make_fixture import BARS, warp
 
+from zapada.instruments.catalog import load_catalog
+from zapada.score.score_parts import build_score_part
 from zapada.transcription.hands import split_hands
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -74,7 +77,7 @@ def test_alignment_ignores_material_before_and_after_the_score():
     assert measure_times(tempo_map) == pytest.approx(expected, abs=TOLERANCE_SECONDS)
     kept, warnings = filter_notes_to_span(notes, tempo_map.span)
     assert len(kept) == len(fixture_notes())
-    assert len(warnings) == 2 and "antes del primer compás" in warnings[0]
+    assert len(warnings) == 2 and "before the first measure" in warnings[0]
 
 
 def make_work(tmp_path: Path, with_reference: bool, taps: list[float]) -> Path:
@@ -108,5 +111,8 @@ def test_cli_uses_taps_without_a_reference_and_builds_a_score(tmp_path):
     assert measure_times(tempo_map)[:BARS] == pytest.approx(taps)
     assert [length for _, length in tempo_map.measures[:BARS]] == [4] * BARS
     kept, _ = filter_notes_to_span(notes, tempo_map.span)
-    score = build_score(quantize_notes(kept, tempo_map.beats), tempo_map.measures, tempo_map.beats, "Fixture")
+    quantized = quantize_notes(kept, tempo_map.beats)
+    piano = load_catalog().get("piano")
+    part = PartInput(build_score_part("piano", "track-piano", piano.name, piano), quantized)
+    score, _ = build_full_score([part], tempo_map.measures, tempo_map.beats, "Fixture", detect_key(quantized))
     assert len(score.parts[0].getElementsByClass("Measure")) == len(tempo_map.measures)

@@ -1,5 +1,5 @@
-"""Vista multipista sin interfaz: carriles, dibujo por familia, regla de 1 instrumento, fila de acordes, picos de la
-onda y estado de las notas de cada carril según la cola."""
+"""Multitrack view without interface: lanes, drawing by family, 1 instrument rule, chord row, waveform peaks and notes
+state of each lane according to the queue."""
 import json
 import os
 from pathlib import Path
@@ -241,4 +241,4 @@ def test_a_broken_curve_or_lyrics_file_only_costs_that_lane_its_layer(tmp_path, 
     assert loaded["lead_vocals"].notes is not None and loaded["lead_vocals"].pitch_curve is None
     assert loaded["backing_vocals"].notes is not None and loaded["bass"].notes is not None
     assert loaded["lead_vocals"].syllables == []
-    assert "la letra" in caplog.text and "la curva de afinación" in caplog.text
+    assert "the lyrics" in caplog.text and "the pitch curve" in caplog.text

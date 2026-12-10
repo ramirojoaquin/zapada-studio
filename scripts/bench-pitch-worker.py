@@ -1,23 +1,23 @@
-"""Proceso de trabajo de scripts/bench-transcription.py: un motor de notas con el modelo cargado una sola vez.
+"""Worker process of scripts/bench-transcription.py: a notes engine with the model loaded only once.
 
-Lee por la entrada estándar una pista por línea (JSON `{"key", "audio", "low", "high"}`, el rango MIDI de la ficha) y
-escribe por la salida estándar una línea JSON por pista con los eventos crudos (`pitch`, `start`, `end`,
-`amplitude`, los mismos que escribe engines/pitch), lo que tardó y el pico de RAM del proceso.
+Reads one track per line from standard input (JSON `{"key", "audio", "low", "high"}`, the MIDI range of the
+instrument sheet) and writes one JSON line per track to standard output with the raw events (`pitch`, `start`, `end`,
+`amplitude`, the same ones engines/pitch writes), the time it took and the peak RAM of the process.
 
-Motores (`--engine`):
-- `basic-pitch`: el de la app. Corre en el entorno de engines/pitch (con src/ y engines/pitch en el PYTHONPATH) y usa
-  las funciones de `transcribe_pitch` en el mismo orden que `transcribe_pitch.transcribe` (read_audio, cut_windows,
-  run_model y find_events). La única diferencia es la sesión de ONNX Runtime: acá con `--threads` hilos (1 por
-  omisión, para correr un proceso por núcleo); el modelo y su control de sha256 son los mismos.
-- `swift-f0`: el de la voz, el bajo, los metales y el contrabajo. SwiftF0 (MIT) con su segmentación en
-  notas, en el entorno de engines/pitch, con las funciones de `swift_f0_notes` en el mismo orden que
-  `transcribe_pitch.transcribe_swift_f0` (load_detector, read_audio, track_pitch y find_events): busca la altura
-  dentro del rango de la ficha. La única diferencia es `--threads` hilos de ONNX Runtime.
-- `transkun`: para comparar en la guitarra (la app la transcribe con Basic Pitch). El modelo de la app en el entorno de engines/transkun (con engines/transkun en el
-  PYTHONPATH), con las funciones de `transcribe_events` (read_audio, run_model y find_events), en la GPU si hay
-  (quien lo lanza toma el candado de la GPU).
-- `yourmt3`: el de las cuerdas frotadas (violín, viola y violonchelo). El modelo de la app en el entorno de
-  engines/yourmt3 (con engines/yourmt3 en el PYTHONPATH), en la GPU si hay (quien lo lanza toma el candado de la GPU).
+Engines (`--engine`):
+- `basic-pitch`: the app one. Runs in the engines/pitch environment (with src/ and engines/pitch on the PYTHONPATH) and
+  uses the functions of `transcribe_pitch` in the same order as `transcribe_pitch.transcribe` (read_audio,
+  cut_windows, run_model and find_events). The only difference is the ONNX Runtime session: here with `--threads`
+  threads (1 by default, to run one process per core); the model and its sha256 check are the same.
+- `swift-f0`: the one for voice, bass, brass and double bass. SwiftF0 (MIT) with its note segmentation, in the
+  engines/pitch environment, with the functions of `swift_f0_notes` in the same order as
+  `transcribe_pitch.transcribe_swift_f0` (load_detector, read_audio, track_pitch and find_events): it looks for the
+  pitch within the range of the instrument sheet. The only difference is `--threads` ONNX Runtime threads.
+- `transkun`: to compare on guitar (the app transcribes it with Basic Pitch). The app model in the engines/transkun
+  environment (with engines/transkun on the PYTHONPATH), with the functions of `transcribe_events` (read_audio,
+  run_model and find_events), on the GPU if there is one (whoever launches it takes the GPU lock).
+- `yourmt3`: the one for bowed strings (violin, viola and cello). The app model in the engines/yourmt3 environment
+  (with engines/yourmt3 on the PYTHONPATH), on the GPU if there is one (whoever launches it takes the GPU lock).
 """
 from __future__ import annotations
 
@@ -81,8 +81,8 @@ def load_swift_f0(threads: int) -> EngineRun:
 
 
 def load_transkun(threads: int) -> EngineRun:
-    """Transkun con las funciones de engines/transkun/transcribe_events.py, en su entorno y en la GPU si hay (quien
-    lo lanza toma el candado de la GPU). `threads` no se usa."""
+    """Transkun with the functions of engines/transkun/transcribe_events.py, in its environment and on the GPU if there
+    is one (whoever launches it takes the GPU lock). `threads` is unused."""
     import torch
     import transcribe_audio
     import transcribe_events
@@ -102,9 +102,9 @@ def load_transkun(threads: int) -> EngineRun:
 
 
 def load_yourmt3(threads: int) -> EngineRun:
-    """YourMT3 con las funciones de engines/yourmt3, en su entorno y en la GPU si hay (quien lo lanza toma el candado
-    de la GPU): los pesos verificados, el modelo cargado una vez y, por pista, read_audio, slice_segments,
-    transcribe_segments y find_events. `threads` no se usa."""
+    """YourMT3 with the functions of engines/yourmt3, in its environment and on the GPU if there is one (whoever
+    launches it takes the GPU lock): the verified weights, the model loaded once and, per track, read_audio,
+    slice_segments, transcribe_segments and find_events. `threads` is unused."""
     import torch
     import transcribe_events
     import yourmt3_model
@@ -131,7 +131,7 @@ ENGINES = {"basic-pitch": load_basic_pitch, "swift-f0": load_swift_f0, "transkun
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="bench-pitch-worker", description=__doc__.splitlines()[0])
     parser.add_argument("--engine", choices=sorted(ENGINES), default="basic-pitch")
-    parser.add_argument("--threads", type=int, default=1, help="hilos de ONNX Runtime de este proceso")
+    parser.add_argument("--threads", type=int, default=1, help="ONNX Runtime threads of this process")
     options = parser.parse_args(arguments)
     from zapada.runtime.resource_budget import read_peak_resident_mb
 

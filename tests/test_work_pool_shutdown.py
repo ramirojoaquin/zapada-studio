@@ -1,5 +1,5 @@
-"""El pool de lectura no deja procesos vivos: se cierra con la app y, si la app muere de golpe, sus trabajadores
-y el rastreador de multiprocessing también mueren."""
+"""The reading pool leaves no process alive: it closes with the app and, if the app dies suddenly, its workers and the
+multiprocessing tracker die too."""
 from __future__ import annotations
 
 import json
@@ -27,14 +27,14 @@ ABRUPT_PARENT_CODE = (
 
 
 def is_gone(pid: int) -> bool:
-    """Un proceso terminado cuenta como ido aunque su padre aún no lo haya recogido (estado zombi)."""
+    """An ended process counts as gone even if its parent has not reaped it yet (zombie state)."""
     try:
         return psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
     except psutil.NoSuchProcess:
         return True
 
 
-def test_al_cerrar_el_pool_no_queda_ningun_trabajador_vivo():
+def test_closing_the_pool_leaves_no_worker_alive():
     executor = work_loader.process_pool()
     executor.submit(work_loader.warm_up).result(timeout=60)
     processes = list(executor._processes.values())
@@ -48,7 +48,7 @@ def test_al_cerrar_el_pool_no_queda_ningun_trabajador_vivo():
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="select y SIGKILL sobre tuberías son de POSIX")
-def test_si_la_app_muere_de_golpe_sus_trabajadores_y_el_rastreador_mueren():
+def test_if_the_app_dies_suddenly_its_workers_and_the_tracker_die():
     parent = subprocess.Popen([sys.executable, "-c", ABRUPT_PARENT_CODE], stdout=subprocess.PIPE, text=True)
     try:
         ready, _, _ = select.select([parent.stdout], [], [], 60)

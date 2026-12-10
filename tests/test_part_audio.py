@@ -1,7 +1,7 @@
 """Sonido de cada instrumento y audio MIDI de las partes: la tabla única de sonidos, un SFZ instalado que se usa sin
 tocar más que la tabla, el MIDI con su programa General MIDI, el nivel del render y la caché que se invalida cuando
 cambian las notas (Sensibilidad y Motor) o el sonido."""
-import os
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,9 +32,9 @@ from zapada.works.work import WorkPaths
 
 RATE = 22050
 SECONDS = 2.0
-HAS_FLUIDSYNTH = find_soundfont_file() is not None and os.path.exists("/usr/bin/fluidsynth")
-needs_fluidsynth = pytest.mark.skipif(not HAS_FLUIDSYNTH, reason="sin FluidSynth ni soundfont General MIDI")
-needs_sfizz = pytest.mark.skipif(find_sfizz_render() is None, reason="sin sfizz_render")
+HAS_FLUIDSYNTH = find_soundfont_file() is not None and shutil.which("fluidsynth") is not None
+needs_fluidsynth = pytest.mark.skipif(not HAS_FLUIDSYNTH, reason="no FluidSynth or General MIDI soundfont")
+needs_sfizz = pytest.mark.skipif(find_sfizz_render() is None, reason="no sfizz_render")
 
 
 def write_tone(path: Path, seconds: float, rate: int = RATE, amplitude: float = 0.3) -> None:
@@ -295,3 +295,32 @@ def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
     assert staged.read_text().startswith(f"#define $sample_dir {library / 'Samples'}\n")
     assert (staged.parent / "voice.sfz").is_symlink() and (staged.parent.parent / "Samples").is_symlink()
     assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
+
+
+def test_staging_an_sfz_without_symbolic_links_mirrors_it_with_hard_links(tmp_path, monkeypatch):
+    def refuse_symlinks(self, target, target_is_directory=False):
+        raise OSError(1314, "A required privilege is not held by the client")
+
+    monkeypatch.setattr(Path, "symlink_to", refuse_symlinks)
+    library = tmp_path / "sounds/guitar/lib"
+    (library / "Programs").mkdir(parents=True)
+    (library / "Samples/deep").mkdir(parents=True)
+    (library / "Programs/main.sfz").write_text('#include "voice.sfz"\n')
+    (library / "Programs/voice.sfz").write_text("<region> sample=$sample_dir/a.wav\n")
+    (library / "Samples/deep/a.wav").write_bytes(b"samples")
+    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz", samples_dir="guitar/lib/Samples")
+    environ = {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}
+    staged = instrument_sounds.stage_sfz(instrument_sounds.resolve_sound_for(sound, environ=environ), tmp_path / "scratch", environ)
+    assert (staged.parent / "voice.sfz").read_text() == "<region> sample=$sample_dir/a.wav\n"
+    assert (staged.parent.parent / "Samples/deep/a.wav").read_bytes() == b"samples"
+
+
+def test_a_cross_volume_staging_copies_the_file_when_hard_links_fail(tmp_path, monkeypatch):
+    def refuse_links(source, destination):
+        raise OSError(18, "Invalid cross-device link")
+
+    monkeypatch.setattr(instrument_sounds.os, "link", refuse_links)
+    source = tmp_path / "a.wav"
+    source.write_bytes(b"samples")
+    instrument_sounds.mirror_path(source, tmp_path / "copy.wav")
+    assert (tmp_path / "copy.wav").read_bytes() == b"samples"

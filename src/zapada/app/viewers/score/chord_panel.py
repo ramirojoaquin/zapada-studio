@@ -1,27 +1,28 @@
-"""Las piezas del acorde que suena en la vista "Notes": el cartel (símbolo enorme y calidad) a la izquierda del
-pentagrama y los 4 datos (fundamental, bajo, posición y cuántas notas suenan) a la derecha."""
+"""The pieces of the sounding chord in the "Notes" view: the sign (huge symbol and quality) left of the staff and the
+4 facts (root, bass, position and how many notes sound) on the right."""
 from __future__ import annotations
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt
+from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PySide6.QtGui import QFont, QFontMetricsF
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.live_text import bind_call
+from zapada.app.ui.live_text import bind_call, translate
 from zapada.score.harmony import INTERVAL_NAMES, ChordReading
 
-# Tamaño del símbolo (px) según el alto y el ancho del panel; se achica si no entra en el ancho del cartel.
+# Size of the symbol (px) from the height and width of the panel; it shrinks if it does not fit in the width of the
+# sign.
 SYMBOL_SIZE = 104
 SYMBOL_SIZE_TALL = 120
 SYMBOL_SIZE_NARROW = 72
-# Inter Display a -2,5 % de espaciado entre letras, como en el diseño.
+# Inter Display at -2.5 % letter spacing, as in the design.
 SYMBOL_LETTER_SPACING = 97.5
 QUALITY_SIZE = 17
 QUALITY_MARGIN = 12
 EMPTY_TITLE_SIZE = 20
 EMPTY_HINT_MARGIN = 8
 HINT_OPACITY = 0.8
-# Datos: el título chico arriba y el valor grande; menor en un panel angosto.
+# Facts: the small title on top and the large value; smaller in a narrow panel.
 FACT_VALUE_SIZE = 20
 FACT_VALUE_SIZE_NARROW = 17
 FACT_CAPTION_GAP = 2
@@ -62,18 +63,18 @@ assert set(INTERVAL_LABELS) == set(INTERVAL_NAMES.values())
 
 
 def translate_chord_text(labels: dict, key) -> str:
-    return QCoreApplication.translate("ChordPanel", labels[key])
+    return translate("ChordPanel", labels[key])
 
 
 def describe_position(reading: ChordReading) -> str:
-    """Estado fundamental o inversión; vacío para una nota sola o un intervalo."""
+    """Root position or inversion; empty for a single note or an interval."""
     if reading.quality in ("note", "interval") or reading.interval_name:
         return ""
     return translate_chord_text(INVERSION_LABELS, min(reading.inversion, 3))
 
 
 def describe_quality(reading: ChordReading) -> str:
-    """La calidad bajo el símbolo; en un intervalo, con su nombre ("Intervalo: tercera mayor")."""
+    """The quality under the symbol; for an interval, with its name ("Interval: major third")."""
     quality = translate_chord_text(QUALITY_LABELS, reading.quality)
     if reading.interval_name:
         return f"{quality}: {translate_chord_text(INTERVAL_LABELS, reading.interval_name)}"
@@ -81,20 +82,20 @@ def describe_quality(reading: ChordReading) -> str:
 
 
 def describe_sounding(played: int, held: int) -> str:
-    """ "1 tocada · 4 con pedal", "7 tocadas" o "4 con pedal"; sin forma plural de Qt, se elige el texto según la
-    cantidad."""
+    """"1 played · 4 with pedal", "7 played" or "4 with pedal"; without a Qt plural form, the text is chosen by the
+    count."""
     if played == 1:
-        text = QCoreApplication.translate("ChordPanel", "{count} played", "one").format(count=played)
+        text = translate("ChordPanel", "{count} played", "one").format(count=played)
     else:
-        text = QCoreApplication.translate("ChordPanel", "{count} played", "many").format(count=played)
+        text = translate("ChordPanel", "{count} played", "many").format(count=played)
     if not held:
         return text
-    with_pedal = QCoreApplication.translate("ChordPanel", "{count} with pedal").format(count=held)
+    with_pedal = translate("ChordPanel", "{count} with pedal").format(count=held)
     return with_pedal if played == 0 else f"{text} \u00b7 {with_pedal}"
 
 
 class ChordPoster(QWidget):
-    """El símbolo enorme del acorde y su calidad; sin notas, "No notes" y cómo hacer que suene algo."""
+    """The huge symbol of the chord and its quality; without notes, "No notes" and how to make something sound."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -128,13 +129,14 @@ class ChordPoster(QWidget):
         return self._reading
 
     def show_reading(self, reading: ChordReading | None, label: str = "") -> None:
-        """La lectura de las notas, con `label` como texto del símbolo (grados, simplificado); sin él, el de la lectura."""
+        """The reading of the notes, with `label` as the symbol text (degrees, simplified); without it, the reading's
+        own."""
         self._reading = reading
         self._label = label
         self._refresh_texts()
 
     def show_label(self, label: str) -> None:
-        """Un acorde del audio: solo su texto, sin calidad (no hay notas que leer); vacío es sin acorde."""
+        """A chord from the audio: only its text, without quality (there are no notes to read); empty is no chord."""
         self._reading = None
         self._label = label
         self._refresh_texts()
@@ -149,7 +151,7 @@ class ChordPoster(QWidget):
         self._fit_symbol()
 
     def _fit_symbol(self) -> None:
-        """El símbolo al tamaño pedido, o más chico si no entra en el ancho del cartel."""
+        """The symbol at the asked size, or smaller if it does not fit in the width of the sign."""
         font = theme.display_font(self._symbol_size, QFont.Weight.DemiBold)
         font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, SYMBOL_LETTER_SPACING)
         text_width = QFontMetricsF(font).horizontalAdvance(self.symbol_label.text())
@@ -172,7 +174,7 @@ class ChordPoster(QWidget):
 
 
 class ChordFacts(QWidget):
-    """Fundamental, bajo, posición y cuántas notas suenan (tocadas y con pedal); sin notas, vacío."""
+    """Root, bass, position and how many notes sound (played and held by the pedal); without notes, empty."""
 
     FACT_NAMES = ("root", "bass", "position", "sounding")
 

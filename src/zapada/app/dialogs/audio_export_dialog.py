@@ -4,13 +4,11 @@ silencios, panorama y ecualizador) con la velocidad y la transposición de la vi
 Al aceptar, `request()` arma el pedido del trabajo `export-audio` (zapada.works.audio_export)."""
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDialog,
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
@@ -22,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.dialogs.export_common import ValidatedDialog, is_home_folder, safe_file_stem, selected_loop
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
@@ -33,7 +32,6 @@ from zapada.works.audio_export import AUDIO_FORMATS, DEFAULT_FORMAT, AudioExport
 
 MUSIC_DIR = Path.home() / "music"
 RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
-UNSAFE_NAME = re.compile(r"[/\\\x00-\x1f]+")
 
 
 @dataclass(frozen=True)
@@ -57,7 +55,7 @@ class AudioExportContext:
 
 def default_name(title: str, folder: Path, audio_format: str = DEFAULT_FORMAT) -> str:
     """El título de la obra, con un número si ya hay un archivo de la mezcla con ese nombre en la carpeta."""
-    name = UNSAFE_NAME.sub(" ", title).strip(" .") or "zapada"
+    name = safe_file_stem(title)
     extension = AUDIO_FORMATS[audio_format].extension
     candidate, number = name, 2
     while (folder / f"{candidate}{extension}").exists():
@@ -66,7 +64,7 @@ def default_name(title: str, folder: Path, audio_format: str = DEFAULT_FORMAT) -
     return candidate
 
 
-class AudioExportDialog(QDialog):
+class AudioExportDialog(ValidatedDialog):
     """Exportar audio: arma el pedido y lo valida; la vista de obra lo encola como trabajo."""
 
     def __init__(self, context: AudioExportContext, parent: QWidget | None = None) -> None:
@@ -223,34 +221,24 @@ class AudioExportDialog(QDialog):
         folder = self.output_folder()
         if folder is None:
             return translate("AudioExportDialog", "Choose the folder where to save the audio")
-        if folder == Path.home():
+        if is_home_folder(folder):
             return translate("AudioExportDialog", "Choose a folder inside your home folder (for example music), "
                                                   "not the home folder itself")
-        if not UNSAFE_NAME.sub(" ", self.name_edit.text()).strip(" ."):
+        if not safe_file_stem(self.name_edit.text(), fallback=""):
             return translate("AudioExportDialog", "Write a name for the files")
         return ""
-
-    def validate(self) -> None:
-        problem = self.problem()
-        self.error_label.setText(problem)
-        self.error_label.setVisible(bool(problem))
-        self.export_button.setEnabled(not problem)
 
     def request(self) -> AudioExportRequest:
         """El pedido del trabajo export-audio con lo elegido y la mezcla, la velocidad y la transposición actuales."""
         context = self.context
-        loop = context.loop if self.range.current() == RANGE_LOOP and context.loop is not None else None
+        start_seconds, end_seconds = selected_loop(context.loop, self.range.current() == RANGE_LOOP)
         return AudioExportRequest(
             work_root=context.work_root, output_dir=self.output_folder(), name=self.name_edit.text().strip(),
             audio_format=self.format.current(), is_mix=self.mix_check.isChecked(), tracks=self.selected_tracks(),
-            start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
+            start_seconds=start_seconds, end_seconds=end_seconds,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose,
             fine_semitones=context.fine_semitones, is_coupled=context.is_coupled, gains=context.gains,
             pans=context.pans or None, equalizers=context.equalizers or None, is_original_audio=context.gains is None)
-
-    def accept(self) -> None:
-        if not self.problem():
-            super().accept()
 
 
 def audio_job_label(title: str) -> str:

@@ -1,8 +1,8 @@
-"""Los lugares del escenario (VIS-03, VIS-04, VIS-05, VIS-07): qué visor y qué parte muestra cada uno, los menús
-Visor y Parte, dividir, cerrar, "Volver a mi parte" y la transcripción a pedido de una parte.
+"""The slots of the stage (VIS-03, VIS-04, VIS-05, VIS-07): which viewer and which part each one shows, the Viewer and
+Part menus, split, close, "Back to my part" and the transcription of a part on request.
 
-Esta clase decide; el escenario (`stage.Stage`) muestra y la vista de obra pone las notas en cada visor (escucha
-`slots_changed`) y guarda la vista por obra.
+This class decides; the stage (`stage.Stage`) shows and the work view puts the notes in each viewer (it listens to
+`slots_changed`) and saves the view of each work.
 """
 from __future__ import annotations
 
@@ -49,21 +49,26 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 
-def weak_callable[T](function: Callable[[], T], default: T) -> Callable[[], T]:
-    """Llama a `function` sin retener a su dueño si es un método ligado; con el dueño ya liberado devuelve `default`."""
+# The instrument of a viewer whose slot has no part (an empty work).
+FALLBACK_INSTRUMENT = "piano"
+
+
+def weak_callable[**P, T](function: Callable[P, T], default: T) -> Callable[P, T]:
+    """Calls `function` without keeping its owner alive when it is a bound method; once the owner is gone it returns
+    `default`."""
     if not inspect.ismethod(function):
         return function
     reference = weakref.WeakMethod(function)
 
-    def call() -> T:
+    def call(*args: P.args, **kwargs: P.kwargs) -> T:
         method = reference()
-        return default if method is None else method()
+        return default if method is None else method(*args, **kwargs)
 
     return call
 
 
 class StageSlots(QObject):
-    """Qué muestra cada lugar del escenario y lo que la persona pide desde el encabezado y las barras."""
+    """What each slot of the stage shows and what the person asks for from the header and the bars."""
 
     slots_changed = Signal()
     bars_refreshed = Signal()
@@ -77,13 +82,13 @@ class StageSlots(QObject):
         super().__init__(parent)
         self.stage = stage
         self.queue = queue
-        # Métodos de la vista dueña: con referencia débil, para no cerrar un ciclo con ella (la vista cerrada se libera
-        # en el acto, sin esperar al recolector de basura).
+        # Methods of the owner view: through a weak reference, so as not to close a cycle with it (the closed view is
+        # freed at once, without waiting for the garbage collector).
         self.play_along_track = weak_callable(play_along_track, None)
         self.work_title = weak_callable(work_title, "")
         self.work_root: Path | None = None
         self.parts: list[Part] = []
-        # La parte abierta desde la multipista (MTK-05): el visor de arriba lleva la ruta "Todas las partes › Parte".
+        # The part opened from the multitrack (MTK-05): the top viewer carries the breadcrumb "All parts › Part".
         self.open_part_track = ""
         self.part_menu = PartMenu(stage)
         self.viewer_menu = ViewerMenu(stage)
@@ -114,21 +119,21 @@ class StageSlots(QObject):
         self.refresh_bars()
 
     def refresh_parts(self) -> None:
-        """Vuelve a leer las partes de la obra (al abrirla y cuando termina un trabajo que les cambia las notas)."""
+        """Reads the parts of the work again (when it opens and when a job that changes their notes ends)."""
         if self.work_root is None:
             self.parts = []
             return
         try:
             self.parts = available_parts(self.work_root)
         except CodedError as error:
-            logger.error("No se pudieron leer las partes de %s: %s", self.work_root, error)
+            logger.error("Could not read the parts of %s: %s", self.work_root, error)
             self.message_posted.emit(self.tr("Could not read the parts of this work: {error}").format(
                 error=exception_text(error)))
             self.parts = [mix_part(WorkPaths(self.work_root))]
 
     def refresh_parts_with_new_notes(self) -> bool:
-        """Vuelve a leer las partes si alguna sin notas ya tiene su archivo (transcribe-tracks termina parte por parte,
-        antes de que acabe el trabajo entero). True si hubo cambio."""
+        """Reads the parts again if one without notes already has its file (transcribe-tracks ends part by part, before
+        the whole job ends). True if something changed."""
         if self.work_root is None:
             return False
         paths = WorkPaths(self.work_root)
@@ -137,8 +142,12 @@ class StageSlots(QObject):
         self.refresh_parts()
         return True
 
+    def find_part(self, track: str) -> Part | None:
+        """The part of the work with that track; None if the work does not have it (any more)."""
+        return next((part for part in self.parts if part.track == track), None)
+
     def part_of(self, viewer: str) -> Part | None:
-        """La parte que muestra el visor `viewer` (la del usuario si el visor no está en el escenario)."""
+        """The part the viewer `viewer` shows (the user's one if the viewer is not on the stage)."""
         slot = next((slot for slot in self.slots if slot.viewer == viewer), StageSlot(viewer))
         return resolve_part(self.parts, slot, self.play_along_track())
 
@@ -160,8 +169,8 @@ class StageSlots(QObject):
         return viewers.index(viewer) if viewer in viewers else 0
 
     def choose_viewer(self, viewer: str, current: str | None = None) -> None:
-        """El visor elegido en el menú Visor reemplaza al del lugar donde se abrió el menú (el de arriba desde el
-        encabezado); sin visores en el escenario, ocupa el primero."""
+        """The viewer chosen in the Viewer menu replaces the one of the slot where the menu opened (the top one from the
+        header); without viewers on the stage, it takes the first slot."""
         slots = list(self.slots)
         if not slots:
             self.set_slots([StageSlot(viewer)])
@@ -171,9 +180,9 @@ class StageSlots(QObject):
         self.set_slots(slots)
 
     def choose_part(self, viewer: str | None, track: str) -> None:
-        """La parte elegida en el menú Parte; si el visor no sirve para ella (la batería en el piano), pasa a su
-        visor nativo. Elegir la parte propia la deja como "mi parte" (sigue a Yo toco)."""
-        part = next((part for part in self.parts if part.track == track), None)
+        """The part chosen in the Part menu; if the viewer does not suit it (the drums on the piano), it moves to its native
+        viewer. Choosing the own part leaves it as "my part" (it follows Play along)."""
+        part = self.find_part(track)
         if part is None:
             return
         stored = "" if track == self.my_track() else track
@@ -196,13 +205,13 @@ class StageSlots(QObject):
         self.set_slots(slots)
 
     def toggle_split(self) -> None:
-        """Dividir suma un segundo visor con la misma parte que el primero; con 2, cierra el de abajo."""
+        """Split adds a second viewer with the same part as the first one; with 2, it closes the bottom one."""
         slots = list(self.slots)
         if len(slots) >= MAX_STAGE_SLOTS:
             self.set_slots(slots[:1])
         elif slots:
             part = self.part_of(slots[0].viewer)
-            instrument = part.instrument if part is not None else "piano"
+            instrument = part.instrument if part is not None else FALLBACK_INSTRUMENT
             self.set_slots([*slots, StageSlot(split_viewer(self.slots, instrument), slots[0].part)])
         else:
             self.set_slots([StageSlot(split_viewer(()))])
@@ -211,8 +220,8 @@ class StageSlots(QObject):
         self.set_slots([slot for slot in self.slots if slot.viewer != viewer])
 
     def show_viewer(self, viewer: str, part: str = "") -> None:
-        """Pone un visor en el escenario: si ya está, no cambia nada; si hay lugar, lo suma abajo; si no, reemplaza
-        al de abajo."""
+        """Puts a viewer on the stage: if it is already there, nothing changes; if there is room, it is added below;
+        otherwise it replaces the bottom one."""
         if viewer in self.stage.shown_viewers():
             return
         slots = list(self.slots)
@@ -229,9 +238,10 @@ class StageSlots(QObject):
             self.show_viewer(viewer)
 
     def open_part(self, track: str) -> bool:
-        """Abre una parte de la multipista: arriba en su visor nativo y, si el escenario estaba dividido, abajo en el
-        visor que suma Dividir, las 2 con esa parte, guardada siempre con su pista (no sigue a Yo toco). False si la obra no tiene esa parte."""
-        part = next((part for part in self.parts if part.track == track), None)
+        """Opens a part of the multitrack: on top in its native viewer and, if the stage was split, below in the viewer
+        Split adds, both with that part, always saved with its track (it does not follow Play along). False if the
+        work does not have that part."""
+        part = self.find_part(track)
         if part is None:
             return False
         slots = [StageSlot(native_viewer(part.instrument), track)]
@@ -247,9 +257,9 @@ class StageSlots(QObject):
         self.refresh_bars()
 
     def show_part_in_its_viewer(self, track: str) -> bool:
-        """"Abrir mis notas en su visor" (Yo toco, TRK-09): la parte arriba, en su visor nativo. False si la obra no
-        tiene esa parte."""
-        part = next((part for part in self.parts if part.track == track), None)
+        """"Open my notes in their viewer" (Play along, TRK-09): the part on top, in its native viewer. False if the work
+        does not have that part."""
+        part = self.find_part(track)
         if part is None:
             return False
         viewer = native_viewer(part.instrument)
@@ -258,7 +268,7 @@ class StageSlots(QObject):
         self.set_slots([StageSlot(viewer, stored), *others][:MAX_STAGE_SLOTS])
         return True
 
-    # Menús.
+    # Menus.
 
     def _anchor_point(self, anchor: QWidget | None, viewer: str | None) -> QPoint:
         if anchor is None and viewer in self.stage.panes and self.stage.panes[viewer].isVisible():
@@ -268,18 +278,18 @@ class StageSlots(QObject):
         return anchor.mapToGlobal(QPoint(0, anchor.height()))
 
     def show_viewer_menu(self, viewer: str | None = None, anchor: QWidget | None = None) -> None:
-        """El menú Visor del lugar de `viewer` (el de arriba si es None)."""
+        """The Viewer menu of the slot of `viewer` (the top one if None)."""
         self._menu_viewer = viewer if viewer is not None else (self.slots[0].viewer if self.slots else None)
         part = self.part_of(self._menu_viewer) if self._menu_viewer else resolve_part(
             self.parts, StageSlot(""), self.play_along_track())
         others = tuple(slot.viewer for slot in self.slots if slot.viewer != self._menu_viewer)
-        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else "piano", others), self._menu_viewer,
+        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else FALLBACK_INSTRUMENT, others), self._menu_viewer,
                                     self._stage_part_choices())
         self.viewer_menu.popup(self._anchor_point(anchor, self._menu_viewer))
 
     def _stage_part_choices(self) -> tuple[StagePartChoice, ...]:
-        """Las partes del escenario que el menú Visor deja mostrar u ocultar: el video y, si el visor de piano es el del
-        menú, su teclado y sus notas."""
+        """The parts of the stage the Viewer menu can show or hide: the video and, if the piano viewer is the one of the
+        menu, its keyboard and its notes."""
         parts = ["video", *(PIANO_PARTS if self._menu_viewer == PIANO_VIEWER else ())]
         return tuple(StagePartChoice(part, self.stage.visible_parts[part]) for part in parts)
 
@@ -306,14 +316,14 @@ class StageSlots(QObject):
         return is_own_job_active or self.lane_transcription(part).state in (LaneNotes.QUEUED, LaneNotes.RUNNING)
 
     def lane_transcription(self, part: Part) -> LaneTranscription:
-        """El estado de las notas de la parte según su trabajo propio y el transcribe-tracks de la obra."""
+        """The state of the notes of the part by its own job and the transcribe-tracks of the work."""
         tracks_job = None if self.work_root is None else self.queue.last_job(self.work_root,
                                                                              TRACKS_TRANSCRIPTION_STAGE)
         return read_lane_transcription(part, self.last_job(part), tracks_job)
 
     def transcriptions(self) -> dict[str, TrackTranscription]:
-        """El estado del botón de notas de cada parte en el panel Pistas (TRN-06): con notas, transcribiendo con su
-        avance, el error del último intento, transcribible, o por qué no."""
+        """The state of the notes button of each part in the Tracks panel (TRN-06): with notes, transcribing with its
+        progress, the error of the last attempt, transcribable, or why not."""
         states = {}
         for part in self.parts:
             job = self.last_job(part)
@@ -338,14 +348,14 @@ class StageSlots(QObject):
             return self.queue.last_track_job(self.work_root, part.track)
         return self.queue.last_job(self.work_root, part.stage)
 
-    def _on_queue_changed(self, job) -> None:
+    def _on_queue_changed(self, job: Job) -> None:
         if self.work_root is not None and job.work_root == self.work_root and self.part_menu.isVisible():
             self.part_menu.set_rows(self.part_rows(self._menu_viewer))
 
     def transcribe(self, track: str) -> None:
-        """"Transcribe" del menú Parte: la pista separada encola transcribe-track con su instrumento (se ve en el
-        panel de trabajos con su avance, su log y Cancelar); el piano y la mezcla corren su paso del pipeline."""
-        part = next((part for part in self.parts if part.track == track), None)
+        """"Transcribe" of the Part menu: the separated track queues transcribe-track with its instrument (it shows in the
+        jobs panel with its progress, its log and Cancel); the piano and the mix run their pipeline step."""
+        part = self.find_part(track)
         if part is None or self.work_root is None or not part.can_transcribe:
             return
         if self._is_transcribing(part):
@@ -363,8 +373,8 @@ class StageSlots(QObject):
     # Barras.
 
     def refresh_bars(self) -> None:
-        """Parte, visor y "Volver a mi parte" en la barra de cada visor; después avisa (`bars_refreshed`) para que la
-        vista rearme lo que depende de la parte de cada visor (Sensibilidad y Motor)."""
+        """Part, viewer and "Back to my part" in the bar of each viewer; then it tells (`bars_refreshed`) so the view
+        rebuilds what depends on the part of each viewer (Sensitivity and Engine)."""
         for index, slot in enumerate(self.slots):
             bar = self.stage.panes[slot.viewer].bar
             part = resolve_part(self.parts, slot, self.play_along_track())

@@ -155,3 +155,12 @@ def test_a_track_at_volume_0_is_not_audible():
     assert "guitar" not in audible(MixState(tracks={"guitar": TrackSettings(volume_percent=0)}), tree)
     guided_at_0 = MixState(your_part=YourPart("bass", PartMode.GUIDE, guide_percent=0), is_your_part_enabled=True)
     assert "bass" not in audible(guided_at_0, tree)
+
+
+def test_top_level_order_and_children_come_from_the_stems_module():
+    from zapada.audio import track_tree
+    from zapada.separation import stems
+
+    assert track_tree.TOP_LEVEL_ORDER == ("vocals", "drums", "bass", "guitar", "piano", "other")
+    assert set(track_tree.TOP_LEVEL_ORDER) == set(stems.STEMS_FROM_MIX)
+    assert track_tree.CHILDREN_OF is stems.STEM_CHILDREN

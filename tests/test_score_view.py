@@ -1,5 +1,5 @@
 """ScoreView: grabado de la partitura de prueba, cursor y notas que suenan, clic para saltar, vistas y zoom."""
-import time
+import json
 from pathlib import Path
 
 import pytest
@@ -9,12 +9,17 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.i18n import install_language
-from zapada.app.ui import theme
-from zapada.app.viewers.score.score_view import OverlaySvgItem, ScoreSources, ScoreView
+from zapada.app.ui import style_sheet, theme
+from zapada.app.viewers.score.score_graphics import OverlaySvgItem
+from zapada.app.viewers.score.score_loading import PartRow, ScoreSources, read_part_rows
+from zapada.app.viewers.score.score_view import ScoreView
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
+
+
+WAIT_MILLISECONDS = 60_000
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -22,27 +27,19 @@ def application():
     return QApplication.instance() or QApplication([])
 
 
-def wait_for(application, condition, seconds=60.0):
-    end = time.time() + seconds
-    while not condition() and time.time() < end:
-        application.processEvents()
-        time.sleep(0.01)
-    assert condition()
-
-
 def is_ready(view, layout):
     return view.state == "ready" and view._current.engraved.layout == layout
 
 
 @pytest.fixture
-def view(application):
+def view(application, qtbot):
     clock = PlaybackClock()
     score_view = ScoreView(clock)
     score_view.resize(1000, 700)
     score_view.show()
     score_view.set_layout("pages")
     score_view.set_sources(ScoreSources(FIXTURE, None, None))
-    wait_for(application, lambda: is_ready(score_view, "pages"))
+    qtbot.waitUntil(lambda: is_ready(score_view, "pages"), timeout=WAIT_MILLISECONDS)
     yield score_view
     score_view.task.cancel()
     score_view.close()
@@ -83,22 +80,22 @@ def test_clicking_a_note_seeks_to_its_time(view, application):
     assert seeks and seeks[0] == pytest.approx(expected, abs=1.0)
 
 
-def test_layouts_and_zoom(view, application):
+def test_layouts_and_zoom(view, application, qtbot):
     view.set_layout("strip")
-    wait_for(application, lambda: is_ready(view, "strip"))
+    qtbot.waitUntil(lambda: is_ready(view, "strip"), timeout=WAIT_MILLISECONDS)
     assert len(view._current.engraved.pages) == 1
     before = view.zoom
     view.change_zoom(1)
     assert view.zoom > before
     view.change_zoom(-1)
     view.set_layout("pages")
-    wait_for(application, lambda: is_ready(view, "pages"))
+    qtbot.waitUntil(lambda: is_ready(view, "pages"), timeout=WAIT_MILLISECONDS)
 
 
-def test_transpose_engraves_again(view, application):
+def test_transpose_engraves_again(view, application, qtbot):
     before = view._current.engraved.pages[0].svg
     view.set_transpose(2)
-    wait_for(application, lambda: view.state == "ready" and view._current.engraved.transpose == 2)
+    qtbot.waitUntil(lambda: view.state == "ready" and view._current.engraved.transpose == 2, timeout=WAIT_MILLISECONDS)
     assert view._current.engraved.pages[0].svg != before
 
 
@@ -122,13 +119,13 @@ def test_sounding_notes_are_drawn_in_the_hand_colors(view):
     assert theme.RIGHT_HAND.rgb() in colors and theme.LEFT_HAND.rgb() in colors
 
 
-def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
+def test_an_off_segment_looks_much_fainter_than_an_active_one(qtbot) -> None:
     """Pages y Strip apagados: texto e icono a ~35 % de opacidad, muy por debajo del segmento activo."""
     install_language("en")
     view = ScoreView(PlaybackClock())
     qtbot.addWidget(view)
     view.set_unreliable_reason(REASON_TRANSCRIBED_AUDIO)
-    assert "#Segmented QToolButton:disabled" in theme.build_style_sheet()
+    assert "#Segmented QToolButton:disabled" in style_sheet.build_style_sheet()
     assert theme.TEXT_DISABLED.alpha() < 110
     enabled, disabled = view.layout_control.button("notes"), view.layout_control.button("pages")
     assert enabled.isEnabled() and not disabled.isEnabled()
@@ -138,7 +135,7 @@ def test_segmento_apagado_se_ve_mucho_mas_tenue_que_uno_activo(qtbot) -> None:
     assert peak(alpha(enabled, QIcon.Mode.Normal)) > 200
 
 
-def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, tmp_path):
+def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, tmp_path, qtbot):
     """Con clics reales: elegir una parte en el combo la graba sola; el clic derecho vuelve a todas."""
     import json
 
@@ -153,7 +150,7 @@ def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, 
     score_view.show()
     score_view.set_layout("pages")
     score_view.set_sources(ScoreSources(FIXTURE, None, None, None, parts))
-    wait_for(application, lambda: is_ready(score_view, "pages"))
+    qtbot.waitUntil(lambda: is_ready(score_view, "pages"), timeout=WAIT_MILLISECONDS)
     selector = score_view.part_selector
     assert selector.isVisible() and selector.count() == 3
     full = score_view._current.engraved
@@ -163,10 +160,21 @@ def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, 
     QTest.keyClick(selector, Qt.Key.Key_Down)
     QTest.keyClick(selector, Qt.Key.Key_Down)
     selector.activated.emit(2)
-    wait_for(application, lambda: is_ready(score_view, "pages") and score_view._current.engraved.part_indices == (1,))
+    qtbot.waitUntil(lambda: is_ready(score_view, "pages") and score_view._current.engraved.part_indices == (1,),
+                    timeout=WAIT_MILLISECONDS)
     assert len(score_view._current.engraved.pages[0].svg) < len(full.pages[0].svg)
     application.sendEvent(selector, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(5, 5)))
-    wait_for(application, lambda: is_ready(score_view, "pages") and score_view._current.engraved.part_indices is None)
+    qtbot.waitUntil(lambda: is_ready(score_view, "pages") and score_view._current.engraved.part_indices is None,
+                    timeout=WAIT_MILLISECONDS)
     assert selector.currentIndex() == 0 and score_view.part_index is None
     score_view.task.cancel()
     score_view.close()
+
+
+def test_part_rows_read_the_name_and_the_part_indexes(tmp_path):
+    path = tmp_path / "piano.parts.json"
+    path.write_text(json.dumps({"version": 1, "parts": [{"track": "lead_vocals", "name": "Tenor", "parts": [1]},
+                                                        {"track": "piano", "parts": [2, 3]}]}), encoding="utf-8")
+    assert read_part_rows(path) == [PartRow("Tenor", (1,)), PartRow("piano", (2, 3))]
+    path.write_text(json.dumps({"parts": [{"name": "Bad", "parts": ["x"]}]}), encoding="utf-8")
+    assert read_part_rows(path) == []

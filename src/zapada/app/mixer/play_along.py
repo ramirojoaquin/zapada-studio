@@ -1,9 +1,9 @@
-"""Yo toco: el switch del encabezado con la parte elegida y el panel donde se elige.
+"""Yo toco: the header switch with the chosen part and the panel where it is chosen.
 
-El switch arranca apagado (TRK-08). El panel ofrece las pistas de la canción (teclas 1 a 6), las 9 familias del
-catálogo con su conteo y un buscador; un instrumento sin pista propia suena dentro de otra y lo avisa (TRK-10).
-Abajo, cómo suena la parte (Silenciada o Guía baja, con su nivel de 5 a 50 %) y "Abrir mis notas en su visor",
-deshabilitado hasta que exista el motor de visores.
+The switch starts off (TRK-08). The panel offers the song's tracks (keys 1 to 6), the 9 families of the catalog with
+their count and a search box; an instrument without a track of its own sounds inside another one and says so
+(TRK-10). Below, how the part sounds (Muted or Low guide, with its level from 5 to 50 %) and "Open my notes in their
+viewer", disabled until the viewer engine exists.
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ OPTION_ICON_SIZE = 16
 
 
 class PlayAlongControl(QWidget):
-    """En el encabezado: "Yo toco", el switch y un botón con la parte elegida y su modo que abre el panel."""
+    """In the header: "Yo toco", the switch and a button with the chosen part and its mode that opens the panel."""
 
     enabled_toggled = Signal(bool)
     panel_requested = Signal()
@@ -95,8 +95,8 @@ class PlayAlongControl(QWidget):
                                     else None, lambda: self.tr("off"))
 
     def apply(self, state: MixState, part_name: Callable[[], str], part_icon: QIcon | None = None) -> None:
-        """El estado de Yo toco con el nombre de la parte (una función que lo arma en el idioma vigente, para que el
-        botón lo rehaga al cambiar el idioma) y su ícono (el de una unidad curada; si no, el de la pista)."""
+        """The Yo toco state with the name of the part (a function that builds it in the current language, so the button
+        rebuilds it when the language changes) and its icon (a curated unit's; otherwise the track's)."""
         self._state = state
         self._part_name = part_name
         self.switch.blockSignals(True)
@@ -143,7 +143,7 @@ def make_group_label(text: str) -> QLabel:
 
 
 class PlayAlongPopover(QFrame):
-    """Panel flotante de Yo toco. Elegir una opción emite `part_chosen`; el estado vuelve por `apply`."""
+    """Floating Yo toco panel. Choosing an option emits `part_chosen`; the state comes back through `apply`."""
 
     part_chosen = Signal(object)
     enabled_toggle_requested = Signal()
@@ -245,7 +245,7 @@ class PlayAlongPopover(QFrame):
         self._refresh_checked()
 
     def show_notice(self, choice: PartChoice) -> None:
-        """TRK-10: el instrumento elegido no tiene pista propia y suena dentro de otra."""
+        """TRK-10: the chosen instrument has no track of its own and sounds inside another."""
         if choice.sounds_inside is None or choice.instrument is None:
             self.notice.hide()
             return
@@ -264,9 +264,9 @@ class PlayAlongPopover(QFrame):
         self.setFocus()
 
     def fit_height(self) -> None:
-        """El alto que pide el contenido con el ancho fijo del panel. Una ventana solo respeta el mínimo de su layout,
-        que no cuenta los textos que saltan de línea: con el subtítulo en 2 líneas (en castellano, o al cambiar de
-        idioma) el layout apretaba la lista y "Cualquier instrumento (75)" asomaba debajo de "MI PARTE SUENA"."""
+        """The height the content asks for at the fixed width of the panel. A window only respects the minimum of its
+        layout, which does not count texts that wrap: with the subtitle on 2 lines (in Spanish, or when the language
+        changes) the layout squeezed the list and "Any instrument (75)" peeked out under "MY PART SOUNDS"."""
         layout = self.layout()
         layout.activate()
         height = layout.heightForWidth(self.width()) if layout.hasHeightForWidth() else self.sizeHint().height()
@@ -274,13 +274,13 @@ class PlayAlongPopover(QFrame):
             self.resize(self.width(), max(height, self.minimumHeight()))
 
     def event(self, event) -> bool:
-        """Si el contenido cambia de alto con el panel abierto (un aviso, otro idioma), el panel se reacomoda."""
+        """If the content changes height with the panel open (a notice, another language), the panel adjusts."""
         is_handled = super().event(event)
         if event.type() == QEvent.Type.LayoutRequest and self.isVisible():
             self.fit_height()
         return is_handled
 
-    # Teclado: 1 a 6 eligen pista, Y prende o apaga, Esc cierra (con el buscador enfocado, las teclas son texto).
+    # Keyboard: 1 to 6 choose a track, Y turns on or off, Esc closes (with the search box focused, the keys are text).
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         key = event.key()
@@ -299,7 +299,7 @@ class PlayAlongPopover(QFrame):
             self._choose(part_choice(find_node(self.tree, parts[number - 1])))
 
     def option(self, key: str) -> QPushButton:
-        """El botón de una opción: "none", "track:<id>", "family:<id>" o "instrument:<id>"."""
+        """The button of an option: "none", "track:<id>", "family:<id>" or "instrument:<id>"."""
         return self.options[key]
 
     def _choose(self, choice: PartChoice) -> None:

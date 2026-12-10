@@ -123,12 +123,14 @@ class LrclibSearchDialog(QDialog):
         self.use_button.setEnabled(False)
         self.search_button.setEnabled(False)
         self.status.setText(translate("LyricsSourceDialog", "Searching..."))
-        self.search_task.start(self._search_job, title, artist)
+        self.search_task.start(self._search_lyrics, self._client, title, artist, self._duration)
 
-    def _search_job(self, title: str, artist: str) -> list[LrclibResult] | CodedError:
-        """En el hilo de fondo; el error vuelve como valor para traducirlo en el hilo de la interfaz."""
+    @staticmethod
+    def _search_lyrics(client: LrclibClient, title: str, artist: str,
+                       duration: float | None) -> list[LrclibResult] | CodedError:
+        """Runs in the background thread; the error comes back as a value so the UI thread can translate it."""
         try:
-            return self._client.search(title, artist, self._duration)
+            return client.search(title, artist, duration)
         except CodedError as error:
             return error
 

@@ -1,6 +1,6 @@
-"""Barra de estadísticas al pie del panel de notas: fuente, cantidad de notas, reparto por mano, rango de alturas
-y duración de la fuente elegida (y, al comparar, lo mismo en compacto de la segunda). Los mensajes de estado de las
-notas (cargando, sin notas, error) viven en el mismo lugar, a la izquierda."""
+"""Statistics bar at the foot of the notes panel: source, number of notes, split by hand, pitch range and duration of
+the chosen source (and, when comparing, the same in compact form for the second one). The status messages of the notes
+(loading, no notes, error) live in the same place, on the left."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -23,7 +23,7 @@ ICON_SIZE = 14
 
 
 def pitch_name(pitch: int) -> str:
-    """Nombre de una altura MIDI con la octava científica: 60 es C4, 21 es A0."""
+    """Name of a MIDI pitch with the scientific octave: 60 is C4, 21 is A0."""
     return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
 
 
@@ -35,7 +35,7 @@ def format_duration(seconds: float) -> str:
 
 @dataclass(frozen=True)
 class SourceStatistics:
-    """Lo que la barra muestra de una fuente de notas."""
+    """What the bar shows of a note source."""
 
     name: str
     color: QColor
@@ -50,8 +50,8 @@ class SourceStatistics:
 
 def compute_statistics(name: str, color: QColor, starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
                        hands: np.ndarray, transpose: int = 0) -> SourceStatistics:
-    """Cuenta, reparte por mano y mide el rango (ya transpuesto `transpose` semitonos, como suena) y la duración
-    (del primer inicio al último final)."""
+    """Counts, splits by hand and measures the range (already transposed `transpose` semitones, as it sounds) and the
+    duration (from the first start to the last end)."""
     total = len(starts)
     if total == 0:
         return SourceStatistics(name, color, 0, 0, 0, 0, None, None, 0.0)
@@ -65,7 +65,7 @@ def compute_statistics(name: str, color: QColor, starts: np.ndarray, ends: np.nd
 
 
 class ColorDot(QWidget):
-    """Punto de color: la fuente o la mano a la que pertenece el número que lo acompaña."""
+    """Color dot: the source or the hand the number next to it belongs to."""
 
     def __init__(self, color: QColor, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -92,14 +92,14 @@ class Separator(QFrame):
         self.setFixedSize(1, 12)
 
 
-def make_caption(parent: QWidget | None = None) -> QLabel:
+def make_statistics_caption(parent: QWidget | None = None) -> QLabel:
     label = QLabel(parent)
     label.setObjectName("Caption")
     return label
 
 
 class IconCaption(QWidget):
-    """Ícono chico seguido de un texto en Caption."""
+    """Small icon followed by a Caption text."""
 
     def __init__(self, icon_name: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -108,7 +108,7 @@ class IconCaption(QWidget):
         layout.setSpacing(theme.SPACE_1)
         self._icon = QLabel()
         self._icon.setPixmap(icon(icon_name).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
-        self.label = make_caption()
+        self.label = make_statistics_caption()
         layout.addWidget(self._icon)
         layout.addWidget(self.label)
 
@@ -117,7 +117,7 @@ class IconCaption(QWidget):
 
 
 class DotCaption(QWidget):
-    """Punto de color seguido de un texto en Caption."""
+    """Color dot followed by a Caption text."""
 
     def __init__(self, color: QColor, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -125,7 +125,7 @@ class DotCaption(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_1 + 2)
         self.dot = ColorDot(color)
-        self.label = make_caption()
+        self.label = make_statistics_caption()
         layout.addWidget(self.dot)
         layout.addWidget(self.label)
 
@@ -134,8 +134,8 @@ class DotCaption(QWidget):
 
 
 class SourceStatisticsRow(QWidget):
-    """Las estadísticas de una fuente en una fila. La principal lleva todo; la segunda (comparar), solo nombre y
-    cantidad."""
+    """The statistics of a source in a row. The main one carries everything; the second one (compare), only name and
+    count."""
 
     def __init__(self, is_compact: bool, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -203,7 +203,7 @@ class SourceStatisticsRow(QWidget):
 
 
 class NotesStatisticsBar(QFrame):
-    """Barra fina bajo el piano roll. Muestra o un mensaje de estado o las estadísticas de las fuentes."""
+    """Thin bar under the piano roll. It shows either a status message or the statistics of the sources."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -235,8 +235,8 @@ class NotesStatisticsBar(QFrame):
         on_language_change(self, self._apply_message)
 
     def set_message(self, text: Text, tone: str = "") -> None:
-        """Estado de las notas en lugar de las estadísticas; tone "danger" para un error. Una función rearma el
-        texto en el idioma vigente cuando este cambia."""
+        """Status of the notes instead of the statistics; tone "danger" for an error. A function rebuilds the text in the
+        current language when it changes."""
         self._message = text
         self.message_label.setProperty("tone", tone)
         self.message_label.style().unpolish(self.message_label)
@@ -250,7 +250,7 @@ class NotesStatisticsBar(QFrame):
         self.message_label.setText(self._message() if callable(self._message) else self._message)
 
     def set_statistics(self, statistics: list[SourceStatistics]) -> None:
-        """Las de la fuente principal y, si hay, las de la segunda."""
+        """The ones of the main source and, if there is one, of the second."""
         if not statistics:
             return
         self._show_message(False)

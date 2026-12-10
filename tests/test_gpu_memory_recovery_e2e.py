@@ -1,13 +1,15 @@
-"""Falta de memoria de la GPU: un paso de IA que se queda sin VRAM mientras comparte la placa no se da por fallado,
-vuelve a la cola y corre a solas; si falla también solo, se muestra un mensaje humano con el texto crudo en el detalle.
+"""Running out of GPU memory: an AI step that runs out of VRAM while it shares the card is not taken as failed, it goes
+back to the queue and runs alone; if it also fails alone, a human message is shown with the raw text in the details.
 
-El motor es un script que habla el protocolo de progreso y sale con el código de falta de memoria (75); la cola corre
-procesos reales de Qt y la máquina se simula con una lectura fija."""
+The engine is a script that speaks the progress protocol and exits with the out of memory code (75); the queue runs real
+Qt processes and the machine is simulated with a fixed reading."""
 from __future__ import annotations
 
 import stat
 import sys
 from pathlib import Path
+
+import pytest
 
 from zapada.app.i18n import install_language
 from zapada.app.tasks import jobs as jobs_module
@@ -20,8 +22,11 @@ from zapada.works.work import WorkPaths
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
 RAW_TORCH_TEXT = "CUDA out of memory. Tried to allocate 566.00 MiB. GPU 0 has a total capacity of 7.71 GiB"
+# How long the simulated engine waits for the test to release it before giving up (so a broken test leaves no process).
+RELEASE_TIMEOUT_SECONDS = 60
 FAKE_ENGINE = '''#!{python}
-"""motor simulado: separate-others se queda sin memoria las veces que dice `failures` (cuenta en un archivo)."""
+"""simulated engine: separate-others runs out of memory the times `failures` says (counted in a file); any other step
+holds the GPU until the test creates the release file, so the order between processes never depends on a sleep."""
 import sys
 import time
 from pathlib import Path
@@ -36,15 +41,19 @@ reporter.plan([PlannedStep(stage)])
 reporter.start(stage)
 sys.stdout.flush()
 counter = Path({counter!r})
+release = Path({release!r})
 if stage == "separate-others":
     runs = int(counter.read_text()) if counter.exists() else 0
     counter.write_text(str(runs + 1))
     if runs < {failures}:
-        time.sleep(0.4)
         reporter.fail(stage, ErrorInfo(GPU_OUT_OF_MEMORY, detail={raw!r}))
         sys.exit(EXIT_GPU_MEMORY)
 else:
-    time.sleep(1.5)
+    deadline = time.monotonic() + {timeout}
+    while not release.exists():
+        if time.monotonic() > deadline:
+            sys.exit(1)
+        time.sleep(0.02)
 reporter.done(stage)
 '''
 
@@ -53,7 +62,8 @@ def make_queue(monkeypatch, tmp_path: Path, failures: int) -> tuple[JobQueue, Pa
     engine = tmp_path / "fake_engine.py"
     counter = tmp_path / "runs.txt"
     engine.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), counter=str(counter),
-                                         failures=failures, raw=RAW_TORCH_TEXT), encoding="utf-8")
+                                         release=str(release_file(tmp_path)), failures=failures, raw=RAW_TORCH_TEXT,
+                                         timeout=RELEASE_TIMEOUT_SECONDS), encoding="utf-8")
     engine.chmod(engine.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(engine)])
     monkeypatch.setattr(jobs_module, "USAGE_SAMPLE_MILLISECONDS", 100)
@@ -65,18 +75,45 @@ def make_queue(monkeypatch, tmp_path: Path, failures: int) -> tuple[JobQueue, Pa
     return queue, counter, recorded
 
 
+def release_file(tmp_path: Path) -> Path:
+    return tmp_path / "release"
+
+
+def release_the_neighbor(qtbot, tmp_path: Path, until) -> None:
+    """Lets the step that holds the GPU end once `until` holds: the queue already saw what the test checks."""
+    qtbot.waitUntil(until, timeout=30000)
+    release_file(tmp_path).touch()
+
+
 def wait_for_idle(qtbot, queue: JobQueue) -> None:
     qtbot.waitUntil(lambda: not queue.has_active_jobs(), timeout=30000)
 
 
-def test_un_paso_sin_memoria_que_compartia_la_gpu_se_reintenta_a_solas_y_termina_sin_fallar(qtbot, monkeypatch, tmp_path):
+def enqueue_neighbor(queue: JobQueue, tmp_path: Path):
+    """An AI step that holds the GPU until the test releases it."""
+    return queue.enqueue("Transcribe", ["transcribe-audio", str(tmp_path / "a")], tmp_path / "a", "transcribe-audio")
+
+
+def enqueue_others(queue: JobQueue, tmp_path: Path):
+    return queue.enqueue("Others", ["separate-others", str(tmp_path / "b")], tmp_path / "b", "separate-others")
+
+
+@pytest.fixture
+def spanish():
+    install_language("es")
+    yield
+    install_language("en")
+
+
+def test_a_step_out_of_memory_that_shared_the_gpu_is_retried_alone_and_ends_without_failing(qtbot, monkeypatch,
+                                                                                          tmp_path):
     queue, counter, _ = make_queue(monkeypatch, tmp_path, failures=1)
     finished = []
     queue.job_finished.connect(finished.append)
-    neighbor = queue.enqueue("Transcribir", ["transcribe-audio", str(tmp_path / "a")], tmp_path / "a",
-                             "transcribe-audio")
-    others = queue.enqueue("Otros", ["separate-others", str(tmp_path / "b")], tmp_path / "b", "separate-others")
-    assert [neighbor.status, others.status] == [JobStatus.RUNNING, JobStatus.RUNNING]
+    neighbor = enqueue_neighbor(queue, tmp_path)
+    others = enqueue_others(queue, tmp_path)
+    release_the_neighbor(qtbot, tmp_path, lambda: others.is_exclusive)
+    assert neighbor.status == JobStatus.RUNNING and others.status == JobStatus.QUEUED
     wait_for_idle(qtbot, queue)
     assert [job.status for job in (neighbor, others)] == [JobStatus.DONE, JobStatus.DONE]
     assert JobStatus.FAILED not in [job.status for job in finished]
@@ -85,23 +122,24 @@ def test_un_paso_sin_memoria_que_compartia_la_gpu_se_reintenta_a_solas_y_termina
     assert not others.error
 
 
-def test_el_reintento_espera_a_que_el_vecino_termine_y_corre_sin_otro_paso_de_ia(qtbot, monkeypatch, tmp_path):
+def test_the_retry_waits_for_the_neighbor_and_runs_without_another_ai_step(qtbot, monkeypatch, tmp_path):
     queue, _, _ = make_queue(monkeypatch, tmp_path, failures=1)
     overlaps = []
     queue.job_changed.connect(lambda job: overlaps.append(
         job.is_exclusive and job.status == JobStatus.RUNNING and len(queue.running_jobs()) > 1))
-    queue.enqueue("Transcribir", ["transcribe-audio", str(tmp_path / "a")], tmp_path / "a", "transcribe-audio")
-    queue.enqueue("Otros", ["separate-others", str(tmp_path / "b")], tmp_path / "b", "separate-others")
+    enqueue_neighbor(queue, tmp_path)
+    others = enqueue_others(queue, tmp_path)
+    release_the_neighbor(qtbot, tmp_path, lambda: others.is_exclusive)
     wait_for_idle(qtbot, queue)
-    assert not any(overlaps)
+    assert others.status == JobStatus.DONE and not any(overlaps)
 
 
-def test_si_falla_por_memoria_tambien_a_solas_muestra_el_mensaje_humano_con_el_texto_crudo_y_reintentar(
-        qtbot, monkeypatch, tmp_path):
-    install_language("es")
+def test_if_it_also_runs_out_of_memory_alone_it_shows_the_human_message_with_the_raw_text_and_retry(
+        qtbot, monkeypatch, tmp_path, spanish):
     queue, counter, _ = make_queue(monkeypatch, tmp_path, failures=5)
-    queue.enqueue("Transcribir", ["transcribe-audio", str(tmp_path / "a")], tmp_path / "a", "transcribe-audio")
-    others = queue.enqueue("Otros", ["separate-others", str(tmp_path / "b")], tmp_path / "b", "separate-others")
+    enqueue_neighbor(queue, tmp_path)
+    others = enqueue_others(queue, tmp_path)
+    release_the_neighbor(qtbot, tmp_path, lambda: others.is_exclusive)
     wait_for_idle(qtbot, queue)
     assert others.status == JobStatus.FAILED
     assert counter.read_text() == "2"
@@ -115,16 +153,19 @@ def test_si_falla_por_memoria_tambien_a_solas_muestra_el_mensaje_humano_con_el_t
     assert row.action.text() == "Reintentar" and row.action.isEnabled()
 
 
-def test_un_paso_que_se_queda_sin_memoria_estando_solo_no_se_reintenta(qtbot, monkeypatch, tmp_path):
+def test_a_step_that_runs_out_of_memory_alone_is_not_retried(qtbot, monkeypatch, tmp_path):
     queue, counter, _ = make_queue(monkeypatch, tmp_path, failures=5)
-    others = queue.enqueue("Otros", ["separate-others", str(tmp_path / "b")], tmp_path / "b", "separate-others")
+    others = enqueue_others(queue, tmp_path)
     wait_for_idle(qtbot, queue)
     assert others.status == JobStatus.FAILED and counter.read_text() == "1"
+    assert not others.has_gpu_neighbors and not others.is_exclusive
 
 
-def test_un_paso_que_termina_bien_deja_su_pico_en_lo_aprendido(qtbot, monkeypatch, tmp_path):
+def test_a_step_that_ends_well_leaves_its_peak_in_what_was_learned(qtbot, monkeypatch, tmp_path):
     queue, _, recorded = make_queue(monkeypatch, tmp_path, failures=0)
     monkeypatch.setattr(jobs_module, "read_audio_seconds", lambda paths: 180.0)
-    queue.enqueue("Transcribir", ["transcribe-audio", str(tmp_path / "a")], tmp_path / "a", "transcribe-audio")
+    job = enqueue_neighbor(queue, tmp_path)
+    release_the_neighbor(qtbot, tmp_path, lambda: job.peak_vram_mb > 0)
     wait_for_idle(qtbot, queue)
-    assert recorded and recorded[0][0] == "transcribe-audio" and recorded[0][1] == 1000 and recorded[0][3] == 180.0
+    qtbot.waitUntil(lambda: bool(recorded), timeout=5000)
+    assert recorded[0][0] == "transcribe-audio" and recorded[0][1] == 1000 and recorded[0][3] == 180.0

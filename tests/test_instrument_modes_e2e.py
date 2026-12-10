@@ -13,6 +13,7 @@ from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
+from work_view_support import wait_for_notes
 
 from zapada.app import main_window
 from zapada.app.library.import_session import ModeQuestion
@@ -91,7 +92,7 @@ def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
         monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("/music/song.mp3", ""))
         QTimer.singleShot(50, lambda: drive_dialog(mode))
         window.start_open_local()
-    return window.task_sessions[-1]
+    return window.tasks.sessions[-1]
 
 
 def finish_fetch(window, session) -> None:
@@ -110,7 +111,7 @@ def queued_stages(window, session) -> list[str]:
 def follow_the_detected_mode(window, session) -> None:
     """La detección segura cuenta hacia atrás: "Seguir ya" en la franja del diálogo, con un clic real."""
     assert session.mode_question == ModeQuestion.COUNTDOWN
-    button = window.task_dialogs[session].mode_panel.follow_now_button
+    button = window.tasks.dialogs[session].mode_panel.follow_now_button
     assert button.isVisible()
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     assert session.mode_question == ModeQuestion.NONE
@@ -251,7 +252,7 @@ def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
     view.task_requested.connect(requests.append)
     root = make_audio_work(tmp_path / "audio")
     view.open_work(root)
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    wait_for_notes(qtbot, view)
     button = view.actions_panel.separate_button
     assert not button.isHidden()
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
@@ -277,7 +278,7 @@ def test_separate_instruments_button_is_hidden_when_the_work_already_has_stems(q
     stems.mkdir(parents=True)
     (stems / "stems.json").write_text("{}", encoding="utf-8")
     view.open_work(root)
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    wait_for_notes(qtbot, view)
     assert view.actions_panel.separate_button.isHidden()
     view.shutdown()
 

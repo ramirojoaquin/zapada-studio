@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.instruments.keyboard_geometry import KEYBOARD_MODES, GeometryError, ManualAlignment
 from zapada.score.harmony import CHORD_STYLES, find_key
 
@@ -349,17 +349,26 @@ class ViewSettings:
     is_mixer_maximized: bool = False
 
 
+def _object_field(block: dict, name: str, field_path: str) -> dict:
+    """A block of view.json that must be a JSON object (an empty one when it is missing)."""
+    value = block.get(name, {})
+    if not isinstance(value, dict):
+        raise ViewStateError("view-field-invalid", field=field_path, value=repr(value))
+    return value
+
+
 def parse_view_document(document: dict) -> ViewSettings:
+    """The settings of a parsed view.json; ViewStateError for any field or block that does not follow the contract."""
     if document.get("version") != FORMAT_VERSION:
         raise ViewStateError("view-version-unsupported", version=str(document.get("version")))
     defaults = ViewSettings()
-    keyboard = document.get("keyboard", {})
+    keyboard = _object_field(document, "keyboard", "keyboard")
     mode = keyboard.get("mode", defaults.keyboard_mode)
     if mode == LEGACY_ALIGNED_MODE:
         mode = defaults.keyboard_mode
     if mode not in KEYBOARD_MODES:
         raise ViewStateError("view-field-invalid", field="keyboard.mode", value=str(mode))
-    roll = document.get("roll", {})
+    roll = _object_field(document, "roll", "roll")
     roll_mode = roll.get("mode", defaults.roll_mode)
     is_legacy_score = roll_mode == LEGACY_SCORE_ROLL_MODE
     if is_legacy_score:
@@ -379,7 +388,8 @@ def parse_view_document(document: dict) -> ViewSettings:
         manual_document = keyboard.get("manual")
         manual = ManualAlignment.from_dict(manual_document) if manual_document else None
         lookahead = clamp_lookahead(roll.get("lookahead_seconds", defaults.lookahead_seconds))
-        panels = {str(name): bool(is_visible) for name, is_visible in document.get("panels", {}).items()}
+        panels = {str(name): bool(is_visible)
+                  for name, is_visible in _object_field(document, "panels", "panels").items()}
     except (GeometryError, TypeError, ValueError, AttributeError) as error:
         raise ViewStateError("view-invalid", str(error)) from error
     if is_legacy_score:
@@ -396,14 +406,11 @@ def parse_view_document(document: dict) -> ViewSettings:
         stage_slots, split_sizes, tablature_instrument = legacy_stage_slots(panels), DEFAULT_SPLIT_SIZES, ""
         viewer_options = {}
     chord_source, chord_style, is_chord_simplified, chord_capo = _parse_chords(document, defaults, viewer_options)
-    stage = document.get("stage", {})
-    multitrack = stage.get("multitrack", {}) if isinstance(stage, dict) else {}
-    open_part_track = multitrack.get("open_part", "") if isinstance(multitrack, dict) else None
+    multitrack = _object_field(_object_field(document, "stage", "stage"), "multitrack", "stage.multitrack")
+    open_part_track = multitrack.get("open_part", "")
     if not isinstance(open_part_track, str):
         raise ViewStateError("view-field-invalid", field="stage.multitrack.open_part", value=repr(open_part_track))
-    mixer = multitrack.get("mixer", {}) if isinstance(multitrack, dict) else {}
-    if not isinstance(mixer, dict):
-        raise ViewStateError("view-field-invalid", field="stage.multitrack.mixer", value=repr(mixer))
+    mixer = _object_field(multitrack, "mixer", "stage.multitrack.mixer")
     is_mixer_open = mixer.get("open", False)
     is_mixer_maximized = mixer.get("maximized", False)
     mixer_height = mixer.get("height", 0)
@@ -465,11 +472,7 @@ def read_view_file(path: Path) -> ViewSettings:
 
 def write_view_file(path: Path, settings: ViewSettings) -> None:
     """Escritura atómica: archivo temporal en la misma carpeta y rename (igual que markers.json)."""
-    document = build_view_document(settings)
-    temporary = path.with_name(path.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(temporary, path)
+        write_json_atomically(path, build_view_document(settings))
     except OSError as error:
         raise ViewStateError("view-unsaveable", str(error), path=str(path)) from error

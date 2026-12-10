@@ -1,14 +1,13 @@
-"""Los pasos de una obra en el panel de trabajos, en una sola columna: cada paso con su estado leído del disco
-(hecho y cuándo, falta, desactualizado, no corresponde), lo que la cola agrega (en cola, corriendo, falló la última
-vez) y su acción: correr, rehacer (con confirmación en el lugar que dice qué se reemplaza), reintentar o cancelar.
-Al hacer clic en un paso se despliega lo que hizo la última vez: sus subpasos y el log, que se puede descargar.
-"""
+"""The steps of a work in the jobs panel, in a single column: each step with its state read from disk (done and when,
+missing, stale, does not apply), what the queue adds (queued, running, failed last time) and its action: run, redo
+(with an in-place confirmation that says what is replaced), retry or cancel. Clicking a step expands what it did last
+time: its substeps and the log, which can be downloaded."""
 from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from zapada.app.library.file_filters import score_file_filters
@@ -28,7 +27,7 @@ from zapada.app.tasks.step_labels import (
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_text, on_language_change
+from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.works import pipeline
 from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
@@ -43,13 +42,8 @@ STAGE_ICONS = {
 }
 
 
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
-
-
 def ask_score_file(parent: QWidget) -> Path | None:
-    """Pide el archivo de una partitura (impresa o en notación digital) para import-score."""
+    """Asks for the file of a score (printed or in digital notation) for import-score."""
     path, _filter = QFileDialog.getOpenFileName(parent, translate("PipelineView", "Import score"), str(Path.home()),
                                                 score_file_filters())
     return Path(path) if path else None
@@ -71,7 +65,7 @@ def describe_files(paths: list[Path], root: Path) -> str:
 
 
 def not_applicable_texts(reason: str) -> tuple[str, str]:
-    """(estado, ayuda) de un paso que esta obra no puede correr, según por qué."""
+    """(state, help) of a step this work cannot run, by why."""
     if reason in (pipeline.REASON_MIDI_NO_AUDIO, pipeline.REASON_SCORE_NO_AUDIO):
         return (translate("PipelineView", "This work has no rendered audio"),
                 translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
@@ -111,7 +105,7 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
 
 
 def lyrics_by_verse_texts() -> tuple[str, str]:
-    """(nota, ayuda) de una letra hecha por versos: el idioma no tiene modelo libre que dé el tiempo de cada palabra."""
+    """(note, help) of lyrics made by lines: the language has no free model that gives the time of each word."""
     return (translate("PipelineView", "by verse"),
             translate("PipelineView", "There is no word timing model with a free license for this language: the "
                                       "lyrics follow the verse times of Whisper, without the time of each word"))
@@ -135,7 +129,7 @@ def redo_message(paths: WorkPaths, stage: str) -> str:
 
 
 class ClickArea(QWidget):
-    """Zona que avisa un clic izquierdo suelto sobre ella o sobre sus etiquetas; los botones de adentro lo consumen."""
+    """Area that reports a plain left click on it or on its labels; the buttons inside consume it."""
 
     clicked = Signal()
 
@@ -150,7 +144,7 @@ class ClickArea(QWidget):
 
 
 def describe_done(state: StageState, last_job: Job | None, now: float) -> str:
-    """"Done today at 13:50 in 0:22": cuándo terminó y cuánto tardó la última corrida, si la cola la conoce."""
+    """"Done today at 13:50 in 0:22": when the last run ended and how long it took, if the queue knows it."""
     text = translate("PipelineView", "Done {when}").format(when=format_when(state.produced_at))
     elapsed = last_job.elapsed(now) if last_job is not None and last_job.status == JobStatus.DONE else None
     if elapsed is not None:
@@ -161,9 +155,11 @@ def describe_done(state: StageState, last_job: Job | None, now: float) -> str:
 
 
 def describe_running(job: Job, now: float) -> str:
-    """"Running 45% · 0:12 left"; sin avance medido, solo "Running"."""
+    """"Running 45% · 0:12 left"; without measured progress, only "Running"."""
     fraction = job.overall_fraction() if job.steps else None
-    if fraction is None:
+    if job.is_cancel_requested:
+        text = translate("PipelineView", "Cancelling...")
+    elif fraction is None:
         text = translate("PipelineView", "Running")
     else:
         text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
@@ -179,8 +175,8 @@ def describe_failure(job: Job) -> str:
 
 
 class StageRow(QFrame):
-    """Un paso de la obra: ícono de estado, nombre, una línea de estado, la barra mientras corre y su acción.
-    Un clic en la fila despliega los subpasos y el log de la última corrida."""
+    """A step of the work: state icon, name, a state line, the bar while it runs and its action. A click on the row
+    expands the substeps and the log of the last run."""
 
     run_requested = Signal(str)
     cancel_requested = Signal(object)
@@ -291,7 +287,7 @@ class StageRow(QFrame):
         self.expanded_changed.emit(is_expanded)
 
     def open_log(self) -> None:
-        """Despliega la fila y abre el log de la última corrida."""
+        """Expands the row and opens the log of the last run."""
         self.set_expanded(True)
         if self.log is not None:
             self.log.set_open(True)
@@ -301,7 +297,7 @@ class StageRow(QFrame):
             self.log.append(text)
 
     def _show_detail(self, now: float) -> None:
-        """Los subpasos y el log del trabajo vigente del paso o, si no hay, de la última corrida."""
+        """The substeps and the log of the current job of the step or, if there is none, of the last run."""
         job = self.detail_job
         self._show_quality()
         self.no_run_label.setVisible(job is None)
@@ -318,15 +314,15 @@ class StageRow(QFrame):
         self.log.set_job(job)
 
     def _show_quality(self) -> None:
-        """En el paso de importar partitura, el informe de la lectura óptica (compases reparados, tresillos, notas)."""
+        """In the score import step, the optical reading report (repaired bars, triplets, notes)."""
         quality = read_quality(self.paths) if self.stage == "import-score" and self.paths is not None else None
         self.quality_label.setVisible(quality is not None and quality.has_repairs)
         if quality is not None and quality.has_repairs:
             self.quality_label.setText(quality.detail() + ("\n" + quality.warning() if quality.warning() else ""))
 
     def _retranslate(self) -> None:
-        """El título del paso, el ancho de la columna de acciones y el aviso de rehacer, en el idioma nuevo; el
-        estado y la acción los reescribe `show_state` cuando la vista se refresca."""
+        """The step title, the width of the actions column and the redo notice, in the new language; `show_state`
+        rewrites the state and the action when the view refreshes."""
         self.label.setText(stage_label(self.stage))
         self.label.update()
         self.action.setMinimumWidth(self._widest_action_width())
@@ -334,8 +330,8 @@ class StageRow(QFrame):
             self.confirm_text.setText(redo_message(self.paths, self.stage))
 
     def _widest_action_width(self) -> int:
-        """Ancho de la columna de acciones: el del texto más largo (Run..., Redo, Retry, Cancel), para que los
-        botones de todas las filas queden alineados contra el borde derecho aunque cambie su texto."""
+        """Width of the actions column: that of the longest text (Run..., Redo, Retry, Cancel), so the buttons of all
+        rows line up against the right edge even when their text changes."""
         self.action.ensurePolished()
         widths = []
         for text in (translate("PipelineView", "Run..."), translate("PipelineView", "Redo"),
@@ -347,15 +343,14 @@ class StageRow(QFrame):
 
     def show_state(self, paths: WorkPaths, state: StageState, job: Job | None, failed_job: Job | None,
                    blocked_reason: str, now: float, last_job: Job | None = None) -> None:
-        """job es el trabajo en cola o corriendo de este paso; failed_job, la última corrida si falló después
-        de la última salida en disco; last_job, la última corrida sea cual sea; blocked_reason, por qué no se
-        puede correr todavía ("" si se puede)."""
+        """job is the queued or running job of this step; failed_job, the last run if it failed after the last output on
+        disk; last_job, the last run whatever it was; blocked_reason, why it cannot run yet ("" if it can)."""
         self.paths, self.job, self.failed_job = paths, job, failed_job
         self.detail_job = job or last_job
         self.last_now = now
         if job is not None:
             self.hide_confirmation()
-            self._show_job(job, now)
+            self.show_job(job, now)
         elif failed_job is not None:
             self.glyph.set_icon(*STAGE_ICONS["failed"])
             set_text(self.status, describe_failure(failed_job))
@@ -370,7 +365,9 @@ class StageRow(QFrame):
         self.status.update()
         self.label.update()
 
-    def _show_job(self, job: Job, now: float) -> None:
+    def show_job(self, job: Job, now: float) -> None:
+        """The state of the step's queued or running job: what the queue says, without reading the disk."""
+        self.action.setEnabled(not job.is_cancel_requested)
         if job.status == JobStatus.QUEUED:
             self.glyph.set_state(JobStatus.QUEUED)
             set_text(self.status, translate("PipelineView", "Queued"))
@@ -418,6 +415,7 @@ class StageRow(QFrame):
             self.mode = "cancel"
             set_text(self.action, translate("PipelineView", "Cancel"))
             set_property(self.action, "variant", "danger")
+            self.action.setEnabled(not job.is_cancel_requested)
             return
         has_outputs = state.status in (StageStatus.DONE, StageStatus.OUTDATED)
         if failed_job is not None:
@@ -470,7 +468,7 @@ class StageRow(QFrame):
 
 
 class PipelineView(QWidget):
-    """Los pasos de una obra, en una columna: la abierta o la elegida en la biblioteca."""
+    """The steps of a work, in a column: the open one or the one chosen in the library."""
 
     task_requested = Signal(object)
     import_requested = Signal(object)
@@ -505,7 +503,7 @@ class PipelineView(QWidget):
         header_layout.addWidget(self.progress_button, 0, Qt.AlignmentFlag.AlignVCenter)
         header_layout.addWidget(self.remaining_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.rows = {stage.id: StageRow(stage.id) for stage in STAGES}
-        # Los pasos a pedido muestran su progreso, su log y Cancelar; no se corren ni se rehacen desde acá.
+        # The on-demand steps show their progress, their log and Cancel; they are not run or redone from here.
         self.rows.update({stage.id: StageRow(stage.id, is_on_demand=True) for stage in ON_DEMAND_STAGES})
         rows_box = QWidget()
         rows_layout = QVBoxLayout(rows_box)
@@ -539,7 +537,6 @@ class PipelineView(QWidget):
         self.content.hide()
         queue.job_added.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
-        queue.jobs_removed.connect(lambda _jobs: self.refresh())
         queue.job_changed.connect(self._on_job_changed)
         queue.log_appended.connect(self._on_log_appended)
         on_language_change(self, self.refresh)
@@ -561,7 +558,7 @@ class PipelineView(QWidget):
         self.refresh()
 
     def refresh(self) -> None:
-        """Vuelve a leer el estado del disco (unas decenas de stat) y lo combina con la cola."""
+        """Reads the state from the disk again (a few dozen stat calls) and combines it with the queue."""
         if self.root is None:
             return
         paths = WorkPaths(self.root)
@@ -591,7 +588,7 @@ class PipelineView(QWidget):
         self.progress_button.setVisible(self.queue.active_job(self.root, "fetch") is not None)
 
     def _show_on_demand(self, paths: WorkPaths, stage_id: str, now: float) -> None:
-        """La fila de un trabajo pedido desde la obra: oculta si la cola no tuvo ninguno de esta obra."""
+        """The row of a job asked for from the work: hidden if the queue had none for this work."""
         row = self.rows[stage_id]
         job = self.queue.active_job(self.root, stage_id)
         last = self.queue.last_job(self.root, stage_id)
@@ -604,16 +601,16 @@ class PipelineView(QWidget):
         row.show_state(paths, state, job, failed, "", now, last)
 
     def tick(self) -> None:
-        """Una vez por segundo con el panel a la vista: tiempos de lo que corre."""
+        """Once a second with the panel in view: times of what runs."""
         if self.root is None:
             return
         now = self.clock()
         for row in self.rows.values():
             if row.job is not None and row.job.status == JobStatus.RUNNING:
-                row._show_job(row.job, now)
+                row.show_job(row.job, now)
 
     def reveal_job(self, job: Job, open_log: bool = False) -> None:
-        """Despliega el paso de este trabajo (con su log abierto si se pide) y lo trae a la vista."""
+        """Expands the step of this job (with its log open if asked) and brings it into view."""
         row = self.rows.get(job.stage)
         if self.root is None or job.work_root != self.root or row is None:
             return
@@ -636,7 +633,7 @@ class PipelineView(QWidget):
         if row.job is not job or job.status != JobStatus.RUNNING:
             self.refresh()
             return
-        row._show_job(job, self.clock())
+        row.show_job(job, self.clock())
         row.track_box.setVisible(True)
 
     def _on_log_appended(self, job: Job, text: str) -> None:

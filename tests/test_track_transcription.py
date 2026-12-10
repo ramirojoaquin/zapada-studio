@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 import soundfile
 from curated_work import write_curation
+from work_factory import create_work
 
 from zapada.errors import CodedError
 from zapada.instruments.catalog import load_catalog
@@ -76,9 +77,8 @@ def write_played(path: Path, events: list[dict], seconds: float = 4.0, dbfs: flo
 
 def make_work(root: Path, tracks: dict[str, float], seconds: float = 4.0) -> WorkPaths:
     """Obra con obra.json y pistas con el nivel RMS de manifiesto que pide cada una (stem_audio)."""
-    paths = WorkPaths(root)
+    paths = create_work(root, title="Prueba")
     paths.stems_dir.mkdir(parents=True)
-    paths.work_file.write_text(json.dumps({"version": 1, "id": root.name, "title": "Prueba"}), encoding="utf-8")
     entries = []
     for name, rms_dbfs in tracks.items():
         soundfile.write(str(paths.stems_dir / f"{name}.flac"), stem_audio(name, rms_dbfs, seconds), RATE)

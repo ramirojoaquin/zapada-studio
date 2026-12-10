@@ -2,7 +2,7 @@
 al probar niveles (antes se volvía a pedir en cada reacomodo, sin fin, y la ventana quedaba al 100 % de un núcleo)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QCoreApplication, QSize
 from PySide6.QtWidgets import QHBoxLayout, QLabel
 
 from zapada.app.ui.compact_bar import CompactBar
@@ -44,8 +44,11 @@ def test_refresh_settles_instead_of_rearming_itself(qtbot) -> None:
     bar = UnsettledBar()
     qtbot.addWidget(bar)
     bar.show()
-    qtbot.wait(300)
+    qtbot.waitUntil(lambda: bar.refresh_count > 0)
+    for _ in range(20):
+        QCoreApplication.processEvents()
     settled = bar.refresh_count
-    qtbot.wait(300)
+    for _ in range(20):
+        QCoreApplication.processEvents()
     assert bar.refresh_count == settled
     assert settled <= 3

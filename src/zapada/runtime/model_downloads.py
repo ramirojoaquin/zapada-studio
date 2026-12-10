@@ -12,6 +12,7 @@ prueba la URL siguiente del archivo. Solo usa la biblioteca estándar y filelock
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import shutil
 import threading
@@ -28,6 +29,7 @@ from pathlib import Path
 from filelock import FileLock
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.runtime import locations
 
 MANIFEST_PATH = Path(__file__).with_name("separation_models.json")
@@ -140,15 +142,21 @@ def _open(url: str, byte_range: tuple[int, int | None] | None = None):
     return urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=TIMEOUT_SECONDS)
 
 
-def _retrying(action: Callable[[], object], what: str) -> object:
-    """Corre `action` hasta ATTEMPTS veces con espera creciente; el último error sale como _SourceFailure."""
+NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)
+PERMANENT_HTTP_CODES = (400, 401, 403, 404, 410)
+
+
+def _retrying[T](action: Callable[[], T], what: str) -> T:
+    """Runs `action` up to ATTEMPTS times with growing waits, retrying only network failures: a local error (disk
+    full, permissions) is not the server's fault, so it propagates at once. The last network error leaves as
+    _SourceFailure."""
     last_error: Exception | None = None
     for attempt in range(ATTEMPTS):
         try:
             return action()
-        except (urllib.error.URLError, OSError, TimeoutError) as error:
+        except NETWORK_ERRORS as error:
             last_error = error
-            if isinstance(error, urllib.error.HTTPError) and error.code in (400, 401, 403, 404, 410):
+            if isinstance(error, urllib.error.HTTPError) and error.code in PERMANENT_HTTP_CODES:
                 break
             time.sleep(RETRY_SECONDS * (2 ** attempt))
     raise _SourceFailure(f"{what}: {last_error}") from last_error
@@ -161,7 +169,7 @@ def _probe(url: str) -> tuple[int, bool]:
             if response.status == 206:
                 return int(response.headers["Content-Range"].rsplit("/", 1)[1]), True
             return int(response.headers.get("Content-Length") or 0), False
-    return _retrying(ask, f"consulta de {url}")  # type: ignore[return-value]
+    return _retrying(ask, f"consulta de {url}")
 
 
 class _Progress:
@@ -192,9 +200,7 @@ def _read_completed_chunks(partial: Path, size: int) -> set[int]:
 
 
 def _write_state(partial: Path, size: int, completed: set[int]) -> None:
-    temporary = _state_path(partial).with_suffix(".tmp")
-    temporary.write_text(json.dumps({"size": size, "chunk": CHUNK_BYTES, "done": sorted(completed)}), encoding="utf-8")
-    temporary.replace(_state_path(partial))
+    write_json_atomically(_state_path(partial), {"size": size, "chunk": CHUNK_BYTES, "done": sorted(completed)})
 
 
 def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Progress) -> None:
@@ -264,7 +270,10 @@ def _download_sequential(url: str, partial: Path, size: int, is_resumable: bool,
         progress = _Progress(progress_callback, size, offset)
         with _open(url, (offset, None) if offset else None) as response:
             if offset and response.status != 206:
+                # The server ignored the Range header and sends the whole file: start over, progress included.
                 offset = 0
+                progress = _Progress(progress_callback, size, 0)
+                progress_callback(0, size)
             with partial.open("ab" if offset else "wb") as stream:
                 for block in iter(lambda: response.read(BLOCK_BYTES), b""):
                     stream.write(block)

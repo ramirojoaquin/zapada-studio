@@ -1,1 +1,1 @@
-"""Reproductor: mpv y su controlador, reloj, altura y tempo, práctica, transporte, mezcla y renders de audio."""
+"""Player: mpv and its controller, clock, pitch and tempo, practice, transport, mix and audio renders."""

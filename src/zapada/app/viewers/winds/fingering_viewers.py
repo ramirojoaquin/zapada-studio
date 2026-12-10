@@ -1,17 +1,16 @@
-"""Visores de vientos y fuelle (F9b): Llaves (saxos y demás maderas, VIS-14, VIS-24), Pistones (trompeta y demás
-metales de pistones, VIS-15, VIS-24), Vara (trombones, VIS-20), Armónica (VIS-22) y Bandoneón (VIS-23).
+"""Wind and bellows viewers (F9b): Keys (saxophones and other woodwinds, VIS-14, VIS-24), Valves (trumpet and other
+valve brass, VIS-15, VIS-24), Slide (trombones, VIS-20), Harmonica (VIS-22) and Bandoneon (VIS-23).
 
-Cada visor es una escena del motor de F6: arriba el panel con la nota grande y el diagrama del instrumento con lo que
-se aprieta encendido (`fingering_diagrams`, `FingeringPanel`), abajo el carril de tiempo que pasa por el cabezal
-(`time_lane`: `ChipLane` en los vientos, `TimeLane` en los de botones). El panel cambia solo con la nota, así que se
-pinta con QPainter en una imagen que se sube a la GPU una vez por nota; el carril son rectángulos de un `QuadBatch`,
-como la tablatura (PERF-06). Una sección partida en líneas apila un panel por línea a la izquierda y un
-renglón del carril por línea a la derecha. La misma escena se dibuja fuera de pantalla, dado un
-tiempo (`OffscreenFingering`), para la exportación de video.
+Each viewer is a scene of the F6 engine: on top the panel with the big note and the diagram of the instrument with what
+is pressed lit (`fingering_diagrams`, `FingeringPanel`), at the bottom the time lane passing the playhead (`time_lane`:
+`ChipLane` on the winds, `TimeLane` on the button ones). The panel only changes with the note, so it is painted with
+QPainter into an image uploaded to the GPU once per note; the lane is rectangles of a `QuadBatch`, like the tablature
+(PERF-06). A section split into lines stacks one panel per line on the left and one lane row per line on the right. The
+same scene is drawn offscreen, given a time (`OffscreenFingering`), for the video export.
 
-`FingeringViewers` reúne los 5: sus widgets y opciones (la ficha con la que se lee la parte, Escrita o Altura real y la
-tonalidad de la armónica, guardadas por obra en view.json), arma la línea de digitación de cada uno
-(`fingering_lines`) y el aviso de su barra.
+`FingeringViewers` gathers the 5: their widgets and options (the instrument the part is read with, Written or Concert
+pitch and the harmonica key, saved per work in view.json), builds the fingering line of each one (`fingering_lines`)
+and the notice of its bar.
 """
 from __future__ import annotations
 
@@ -19,17 +18,19 @@ from collections import OrderedDict
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QLocale, QObject, QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QImage, QMouseEvent, QPainter, QWheelEvent
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
+from PySide6.QtCore import QLocale, QObject, QRectF, Signal
+from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
-from zapada.app.ui.data_names import instrument_name, relabel_combo
-from zapada.app.ui.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas
-from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, translate
+from zapada.app.ui.data_names import instrument_name
+from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
+from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
+from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.app.viewers.winds.approach_rings import ApproachRings, RingTargets
@@ -64,6 +65,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     BrassStep,
     ButtonAccordionStep,
     FingeringLine,
+    FingeringStep,
     WoodwindStep,
     build_bandoneon_line,
     build_brass_line,
@@ -82,25 +84,22 @@ from zapada.instruments.notes import format_note
 from zapada.works.view_state import NOTES_OPTION
 
 DEFAULT_WINDOW_SECONDS = 6.0
-MIN_WINDOW_SECONDS = 2.0
-MAX_WINDOW_SECONDS = 20.0
-ZOOM_FACTOR = 0.85
-# Sin nota sonando, el panel muestra (tenue) la que viene si empieza dentro de este tiempo: para preparar los dedos.
+# With no note sounding, the panel shows (faint) the coming one if it starts within this time: to get the fingers ready.
 NEXT_PREVIEW_SECONDS = 1.5
 PANEL_CACHE_SIZE = 48
-# Con una sección en líneas: la parte del ancho para los paneles y su proporción máxima (ancho sobre alto).
+# With a section in lines: the share of the width for the panels and their maximum proportion (width over height).
 STACKED_PANEL_SHARE = 0.42
 STACKED_PANEL_ASPECT = 2.4
-# Falling con líneas: lo que se le deja a cada panel apilado y lo mínimo del rollo de arriba.
+# Falling with lines: what is left to each stacked panel and the minimum of the top roll.
 FALLING_ROW_BAND = 96.0
 FALLING_MIN_ROLL = 110.0
 FALLING_PANEL_WIDTH = 340.0
-# Visores que transponen y tienen la opción Escrita o Altura real.
+# Viewers that transpose and have the Written or Concert pitch option.
 PITCH_MODE_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER)
 
 
-def lane_label(viewer: str, context: PanelContext, step) -> str:
-    """El texto del carril: la nota en las maderas, los pistones, la posición, el agujero o las notas del acorde."""
+def lane_label(viewer: str, context: PanelContext, step: FingeringStep) -> str:
+    """The lane text: the note on the woodwinds, the valves, the position, the hole or the notes of the chord."""
     if isinstance(step, WoodwindStep):
         midi = step.shown if context.pitch_mode == PITCH_CONCERT else step.written
         doubt = "?" if step.fingering is not None and step.fingering.is_doubtful else ""
@@ -118,8 +117,9 @@ def lane_color(context: PanelContext, step) -> QColor:
     return context.note_color
 
 
-def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[object, bool]:
-    """(paso que muestra el panel, si es el que viene): el que suena; si no suena nada, el próximo si está cerca."""
+def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[FingeringStep | None, bool]:
+    """(step the panel shows, whether it is the coming one): the sounding one; if nothing sounds, the next one if it
+    is close."""
     if viewer in BUTTON_VIEWERS:
         sounding = line.sounding_notes(seconds)
         if sounding:
@@ -140,7 +140,7 @@ def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[objec
 
 @dataclass(frozen=True)
 class FingeringRow:
-    """Una línea mostrada en el visor (Trompeta 2) o la parte entera (sin nombre): su nombre, su línea y su contexto."""
+    """A line shown in the viewer (Trumpet 2) or the whole part (without a name): its name, its line and its context."""
 
     name: str
     line: FingeringLine
@@ -148,7 +148,7 @@ class FingeringRow:
 
 
 def build_chip_lane_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> LaneNotes:
-    """Las fichas del carril de los vientos: un renglón por fila, y por paso su rótulo y su color."""
+    """The chips of the wind lane: one row per line, and per step its label and its color."""
     indexes, starts, ends, labels, colors = [], [], [], [], []
     for row_index, row in enumerate(rows):
         for position, step in enumerate(row.line.steps):
@@ -163,8 +163,8 @@ def build_chip_lane_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> LaneNo
 
 
 def build_fingering_roll_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> RollNotes:
-    """Las notas de la parte para el rollo: una línea por fila (un tono del color de la parte cada una), con la altura
-    que suena de cada nota; los acordes de los visores de botones aportan una nota por botón."""
+    """The notes of the part for the roll: one line per row (a tone of the part color each), with the sounding pitch
+    of each note; the chords of the button viewers add one note per button."""
     starts, ends, pitches, lines = [], [], [], []
     for row_index, row in enumerate(rows):
         line = row.line
@@ -184,8 +184,8 @@ def build_fingering_roll_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> R
 
 
 class FingeringPanel:
-    """El panel del instrumento de una línea (la nota grande y el diagrama con lo que se aprieta): cambia solo con la
-    nota, así que se pinta con QPainter en una imagen por paso y tamaño, guardada en caché."""
+    """The instrument panel of a line (the big note and the diagram with what is pressed): it only changes with the
+    note, so it is painted with QPainter into an image per step and size, cached."""
 
     def __init__(self, key: str) -> None:
         self.key = key
@@ -199,7 +199,7 @@ class FingeringPanel:
 
     def image(self, viewer: str, line: FingeringLine, context: PanelContext, width: int, height: int, ratio: float,
               seconds: float) -> QImage:
-        """El panel del instante `seconds`: de la caché si ya se pintó ese paso en ese tamaño."""
+        """The panel of instant `seconds`: from the cache if that step was already painted at that size."""
         step, is_next = panel_state(viewer, line, seconds)
         key = (step, is_next, width, height, ratio, context, QLocale().name(), theme.revision())
         if key == self._shown:
@@ -222,7 +222,7 @@ class FingeringPanel:
         self.version += 1
         return image
 
-    def paint(self, batch: QuadBatch, renderer, rect: QRectF, viewer: str, line: FingeringLine,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, viewer: str, line: FingeringLine,
               context: PanelContext, ratio: float, seconds: float) -> None:
         if rect.width() < 1 or rect.height() < 1:
             return
@@ -231,20 +231,19 @@ class FingeringPanel:
         batch.add_image(self.key, rect.left(), rect.top(), round(rect.width()), round(rect.height()))
 
 
-class FingeringScene(RollLaneScene):
-    """Un visor de digitación: el panel del instrumento (`FingeringPanel`) y su carril de tiempo (`time_lane`, con la
-    interfaz de `TimeLane`), que van aparte para poder cambiar el carril sin tocar el panel. Con una sección partida
-    en líneas, un panel por línea a la izquierda (la más aguda arriba) y un renglón del carril por línea a la
-    derecha. No es un widget: usa width(), height(), devicePixelRatioF() y update() de su superficie (el widget QRhi
-    o la superficie fuera de pantalla)."""
+class FingeringScene(ScrollingScene, RollLaneScene):
+    """A fingering viewer: the instrument panel (`FingeringPanel`) and its time lane (`time_lane`, with the
+    `TimeLane` interface), kept apart so the lane can change without touching the panel. With a section split into
+    lines, one panel per line on the left (the highest on top) and one lane row per line on the right. Not a widget:
+    it uses width(), height(), devicePixelRatioF() and update() of its surface (the QRhi widget or the offscreen
+    surface)."""
 
     def _init_fingering(self, viewer: str, clock: PlaybackClock) -> None:
         self.viewer = viewer
-        self.clock = clock
+        self._init_scrolling(clock, DEFAULT_WINDOW_SECONDS)
         self.line = FingeringLine()
         self.context: PanelContext | None = None
         self.rows: tuple[FingeringRow, ...] = ()
-        self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.has_buttons = viewer in BUTTON_VIEWERS
         self.time_lane = TimeLane(viewer) if self.has_buttons else ChipLane(viewer)
         self.roll_lane = RollLane(viewer)
@@ -266,11 +265,11 @@ class FingeringScene(RollLaneScene):
         if self.has_buttons:
             self.ring_targets = build_ring_targets(self.viewer, line, context)
         self._refresh_lane()
-        self.update()
+        self.data_changed()
 
     def set_rows(self, rows: tuple[FingeringRow, ...]) -> None:
-        """Las líneas de la sección, apiladas en lugar de la línea de la sección (vacío: la línea de la sección).
-        Los visores de botones no apilan: ninguna de sus fichas es de una sección."""
+        """The lines of the section, stacked instead of the line of the section (empty: the line of the section). The
+        button viewers do not stack: none of their instruments is a section."""
         self.rows = () if self.has_buttons else tuple(rows)
         while len(self._panels) < len(self.rows):
             self._panels.append(FingeringPanel(f"{self.viewer}.panel.{len(self._panels)}"))
@@ -278,14 +277,14 @@ class FingeringScene(RollLaneScene):
         self.update()
 
     def shown_rows(self) -> tuple[FingeringRow, ...]:
-        """Lo que se dibuja: las líneas apiladas o, si no hay, la parte entera."""
+        """What is drawn: the stacked lines or, if there are none, the whole part."""
         if self.rows:
             return self.rows
         return (FingeringRow("", self.line, self.context),) if self.context is not None else ()
 
     @property
     def lane(self) -> TimeLane | ChipLane | RollLane:
-        """El carril que se ve: el propio del visor o, con Scroll o Falling elegido, el rollo."""
+        """The lane shown: the viewer's own or, with Scroll or Falling chosen, the roll."""
         return self.roll_lane if self.notes_mode else self.time_lane
 
     def _refresh_lane(self) -> None:
@@ -294,14 +293,6 @@ class FingeringScene(RollLaneScene):
         else:
             self.time_lane.set_notes(build_chip_lane_notes(self.viewer, self.shown_rows()))
         self.roll_lane.set_notes(build_fingering_roll_notes(self.viewer, self.shown_rows()))
-
-    def set_window_seconds(self, seconds: float) -> None:
-        self.window_seconds = max(MIN_WINDOW_SECONDS, min(MAX_WINDOW_SECONDS, seconds))
-        self.update()
-
-    def zoom(self, steps: float) -> None:
-        """Más pasos, menos segundos en el carril (más cerca)."""
-        self.set_window_seconds(self.window_seconds * (ZOOM_FACTOR ** steps))
 
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
@@ -317,11 +308,11 @@ class FingeringScene(RollLaneScene):
         return min(float(self.width()) * STACKED_PANEL_SHARE, band * STACKED_PANEL_ASPECT)
 
     def layout(self) -> list[tuple[QRectF, QRectF]]:
-        """(panel, renglón del carril) de cada fila: 1 fila con el panel arriba y el carril abajo; con líneas, una
-        franja por línea con el panel a la izquierda y su renglón del carril a la derecha."""
+        """(panel, lane row) of each row: 1 row with the panel on top and the lane below; with lines, a band per line
+        with the panel on the left and its lane row on the right."""
         width, height = float(self.width()), float(self.height())
         if self.is_falling():
-            # El rollo cae hacia los paneles: arriba el rollo y abajo el panel (o los paneles apilados).
+            # The roll falls toward the panels: the roll on top and the panel (or the stacked panels) below.
             roll = min(self.lane_height(), height)
             if self.rows:
                 roll = max(FALLING_MIN_ROLL, min(roll, height - len(self.rows) * FALLING_ROW_BAND))
@@ -340,25 +331,25 @@ class FingeringScene(RollLaneScene):
                  QRectF(panel_width, row * band, width - panel_width, band)) for row in range(len(self.rows))]
 
     def lane_rect(self) -> QRectF:
-        """Todo el carril: abajo con 1 fila; a la derecha de los paneles con líneas apiladas."""
+        """The whole lane: at the bottom with 1 row; right of the panels with stacked lines."""
         if not self.rows or self.is_falling():
             return self.layout()[0][1]
         panel_width = self._stacked_panel_width()
         return QRectF(panel_width, 0.0, float(self.width()) - panel_width, float(self.height()))
 
-    def panel_state(self, seconds: float) -> tuple[object, bool]:
+    def panel_state(self, seconds: float) -> tuple[FingeringStep | None, bool]:
         return panel_state(self.viewer, self.line, seconds)
 
-    def time_at_point(self, x: float, y: float) -> float:
-        """El tiempo de un punto del carril: por x, o por y con la cascada."""
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """The time of a point of the lane: by x, or by y in the falling roll; None outside the lane (the panels)."""
+        lane = self.lane_rect()
+        if not lane.contains(x, y):
+            return None
         if self.notes_mode:
-            return self.roll_lane.time_at_point(x, y, self.lane_rect(), self.clock.now(), self.window_seconds)
-        return self.time_lane.time_at_x(x, self.lane_rect(), self.clock.now(), self.window_seconds)
+            return self.roll_lane.time_at_point(x, y, lane, self.clock.now(), self.window_seconds)
+        return self.time_lane.time_at_x(x, lane, self.clock.now(), self.window_seconds)
 
-    def is_on_lane(self, x: float, y: float) -> bool:
-        return self.lane_rect().contains(x, y)
-
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         layout = self.layout()
@@ -378,33 +369,18 @@ class FingeringScene(RollLaneScene):
         return self._places
 
 
-class FingeringCanvas(FingeringScene, RhiCanvas):
-    """Un visor de digitación en su widget QRhi: clic en el carril para buscar, rueda para el zoom del carril."""
-
-    seek_requested = Signal(float)
+class FingeringCanvas(FingeringScene, ScrollingCanvas):
+    """A fingering viewer in its QRhi widget: click on the lane to seek, wheel to zoom the lane."""
 
     def __init__(self, viewer: str, clock: PlaybackClock, parent: QWidget | None = None) -> None:
-        RhiCanvas.__init__(self, parent)
+        ScrollingCanvas.__init__(self, parent)
         self._init_fingering(viewer, clock)
         self.setMinimumHeight(220 if viewer in BUTTON_VIEWERS else 140)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         on_language_change(self, self.update)
-
-    def sizeHint(self) -> QSize:
-        return QSize(880, 260)
-
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        if self.is_on_lane(event.position().x(), event.position().y()):
-            self.seek_requested.emit(max(0.0, self.time_at_point(event.position().x(), event.position().y())))
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        steps = event.angleDelta().y() / 120
-        if steps:
-            self.zoom(steps)
 
 
 class OffscreenFingering(FingeringScene, OffscreenSurface):
-    """Un visor de digitación fuera de pantalla (motor de visores, exportación de video)."""
+    """A fingering viewer offscreen (viewer engine, video export)."""
 
     def __init__(self, viewer: str) -> None:
         self._init_offscreen()
@@ -412,9 +388,9 @@ class OffscreenFingering(FingeringScene, OffscreenSurface):
 
 
 class FingeringOptions(QWidget):
-    """Opciones de un visor de digitación en su barra: la ficha con la que se lee (si hay más de una), Escrita o
-    Altura real (maderas y pistones) y la tonalidad de la armónica. Clic derecho vuelve cada una a su valor por
-    omisión: la ficha de la parte (o la sugerida), Escrita y la tonalidad sugerida."""
+    """Options of a fingering viewer in its bar: the instrument it reads with (if there is more than one), Written or
+    Concert pitch (woodwinds and valves) and the harmonica key. A right click takes each one back to its default
+    value: the instrument of the part (or the suggested one), Written and the suggested key."""
 
     option_chosen = Signal(str, str)
 
@@ -498,8 +474,8 @@ class FingeringOptions(QWidget):
 
     def show_state(self, instrument_id: str, pitch_mode: str, key_choice: str, suggested_key: str,
                    system: str = "", row_count: int = 0, show_rings: bool = False) -> None:
-        """Muestra lo que se está usando, sin emitir: la ficha, el modo de altura, la tonalidad, el sistema y las
-        filas del acordeón de botones y los anillos."""
+        """Shows what is in use, without emitting: the instrument, the pitch mode, the key, the system and rows of
+        the button accordion and the rings."""
         if self.system_control is not None:
             self.system_control.set_current(system)
             self.rows_control.set_current(str(row_count))
@@ -521,8 +497,8 @@ class FingeringOptions(QWidget):
 
 @dataclass(frozen=True)
 class FingeringBuild:
-    """Lo que sale de leer una parte en un visor de digitación: la línea, el contexto del panel, la ficha resuelta y
-    la tonalidad sugerida de la armónica (vacía en los demás)."""
+    """What reading a part in a fingering viewer gives: the line, the panel context, the resolved instrument and the
+    suggested harmonica key (empty on the others)."""
 
     line: FingeringLine
     context: PanelContext
@@ -532,10 +508,10 @@ class FingeringBuild:
     show_rings: bool = False
 
 
-def build_fingering(viewer: str, index, part_instrument: str, options: dict[str, str], transpose: int,
-                    color: QColor) -> FingeringBuild:
-    """La línea y el contexto de un visor de digitación con las notas de la parte (`index`, un HandNoteIndex o
-    None), su ficha y sus opciones. Lo usan el visor en pantalla y la exportación de video (`video_frames`)."""
+def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: str, options: dict[str, str],
+                    transpose: int, color: QColor) -> FingeringBuild:
+    """The line and the context of a fingering viewer with the notes of the part (`index`, a HandNoteIndex or None),
+    its instrument and its options. Used by the viewer on screen and by the video export (`video_frames`)."""
     if index is None:
         starts = ends = np.zeros(0)
         pitches = np.zeros(0, dtype=np.int32)
@@ -574,7 +550,7 @@ def build_fingering(viewer: str, index, part_instrument: str, options: dict[str,
 
 @dataclass(frozen=True)
 class NoticeFacts:
-    """Lo que dice la barra de un visor, guardado como datos para armar el texto en el idioma vigente."""
+    """What the bar of a viewer says, kept as data to build the text in the current language."""
 
     suggested_instrument: str = ""
     suggested_key: str = ""
@@ -583,7 +559,7 @@ class NoticeFacts:
 
 
 class FingeringViewers(QObject):
-    """Los 5 visores de digitación del escenario: widgets, opciones por obra y la línea de cada uno."""
+    """The 5 fingering viewers of the stage: widgets, per work options and the line of each one."""
 
     options_changed = Signal()
 
@@ -598,11 +574,11 @@ class FingeringViewers(QObject):
             widget.option_chosen.connect(lambda name, value, viewer=viewer: self.set_option(viewer, name, value))
 
     def options(self) -> dict[str, dict[str, str]]:
-        """Las opciones elegidas (sin las de omisión) para view.json `stage.viewer_options`."""
+        """The chosen options (without the default ones) for view.json `stage.viewer_options`."""
         return {viewer: dict(values) for viewer, values in self._options.items() if values}
 
     def set_options(self, options: dict[str, dict[str, str]]) -> None:
-        """Las opciones guardadas de la obra; las de un visor que no es de digitación se ignoran."""
+        """The saved options of the work; those of a viewer that is not a fingering one are ignored."""
         self._options = {viewer: {name: value for name, value in values.items() if value and name != NOTES_OPTION}
                          for viewer, values in options.items() if viewer in FINGERING_VIEWERS}
         self._applied.clear()
@@ -619,16 +595,15 @@ class FingeringViewers(QObject):
         self._applied.pop(viewer, None)
         self.options_changed.emit()
 
-    def apply(self, viewer: str, index, part_instrument: str, transpose: int, color: QColor,
-              lines: tuple[tuple[str, object], ...] = ()) -> None:
-        """Arma la línea del visor con las notas de la parte (`index`, un HandNoteIndex o None) y, si la parte es una
-        sección partida, una fila por línea (`lines`: nombre y notas de cada una, la más aguda primero), leídas con
-        la ficha y la tonalidad de la sección; solo si cambiaron las notas, la ficha, las opciones, la transposición
-        o el color."""
+    def apply(self, viewer: str, index: HandNoteIndex | None, part_instrument: str, transpose: int, color: QColor,
+              lines: tuple[tuple[str, HandNoteIndex | None], ...] = ()) -> None:
+        """Builds the line of the viewer with the notes of the part (`index`, a HandNoteIndex or None) and, if the
+        part is a split section, one row per line (`lines`: name and notes of each, the highest first), read with the
+        instrument and the key of the section; only if the notes, the instrument, the options, the transposition or
+        the color changed."""
         options = self._options.get(viewer, {})
-        key = (id(index), None if index is None else len(index.starts), part_instrument, transpose,
-               tuple(sorted(options.items())), color.rgba(),
-               tuple((name, id(notes), None if notes is None else len(notes.starts)) for name, notes in lines))
+        # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
+        key = (index, part_instrument, transpose, tuple(sorted(options.items())), color.rgba(), lines)
         if self._applied.get(viewer) == key:
             return
         self._applied[viewer] = key
@@ -649,7 +624,7 @@ class FingeringViewers(QObject):
                                             line.uncovered)
 
     def toggle_rings(self, shown_viewers: tuple[str, ...]) -> None:
-        """Enciende o apaga los anillos de los visores de botones que están en el escenario (paleta de comandos)."""
+        """Turns on or off the rings of the button viewers on the stage (command palette)."""
         targets = [viewer for viewer in shown_viewers if viewer in BUTTON_VIEWERS]
         is_on = not self.is_rings_on(shown_viewers)
         for viewer in targets:
@@ -660,11 +635,11 @@ class FingeringViewers(QObject):
                    if viewer in BUTTON_VIEWERS)
 
     def choose_accordion(self, name: str, value: str) -> None:
-        """Elige el sistema o las filas del acordeón de botones (paleta de comandos)."""
+        """Chooses the system or the rows of the button accordion (command palette)."""
         self.set_option(BUTTON_ACCORDION_VIEWER, OPTION_SYSTEM if name == "system" else OPTION_ROWS, value)
 
     def accordion_choice(self, name: str) -> str:
-        """El sistema o las filas vigentes del acordeón de botones (las de omisión si no se eligió)."""
+        """The current system or rows of the button accordion (the default ones if none was chosen)."""
         if name == "system":
             return self.option(BUTTON_ACCORDION_VIEWER, OPTION_SYSTEM) or button_accordion.DEFAULT_SYSTEM
         return self.option(BUTTON_ACCORDION_VIEWER, OPTION_ROWS) or str(button_accordion.DEFAULT_ROW_COUNT)
@@ -676,8 +651,8 @@ class FingeringViewers(QObject):
         return self.canvases[viewer].context
 
     def notice(self, viewer: str) -> str:
-        """El aviso de la barra: la sugerencia (con "calculado, puede tener errores"), la octava corrida y las notas
-        sin digitación."""
+        """The notice of the bar: the suggestion (with "computed, may have errors"), the shifted octave and the notes
+        without fingering."""
         facts = self._notices.get(viewer)
         if facts is None:
             return ""
@@ -697,7 +672,7 @@ class FingeringViewers(QObject):
         return "  ·  ".join(texts)
 
     def repaint(self, is_shown) -> None:
-        """Repinta los visores que están en el escenario (`is_shown(viewer)`)."""
+        """Repaints the viewers on the stage (`is_shown(viewer)`)."""
         for viewer, canvas in self.canvases.items():
             if is_shown(viewer):
                 canvas.update()

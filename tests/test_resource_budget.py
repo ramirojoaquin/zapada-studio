@@ -253,3 +253,18 @@ def test_sin_rocm_smi_la_lectura_de_vram_de_amd_es_none(monkeypatch):
 
     monkeypatch.setattr(budget.subprocess, "run", missing)
     assert budget.read_amd_vram_mb() is None
+
+
+def test_an_invalid_mega_pass_size_variable_is_ignored_instead_of_failing(monkeypatch):
+    monkeypatch.setenv(budget.MEGA_PASS_SIZE_ENV, "ocho")
+    assert budget.pick_mega_pass_size(None) == budget.MEGA_BASE_PASS_SIZE
+    monkeypatch.setenv(budget.MEGA_PASS_SIZE_ENV, "12")
+    assert budget.pick_mega_pass_size(None) == 12
+
+
+def test_step_cost_and_vram_needed_agree_on_the_mega_extra_and_use_given_observations():
+    observed = {budget.MEGA_STAGE: budget.ObservedPeak(20_000, 9_000, 60.0, 3)}
+    cost = budget.step_cost(budget.MEGA_STAGE, True, False, 10, observed)
+    assert cost.vram_mb == budget.vram_needed_mb(budget.MEGA_STAGE, 10, observed)
+    assert cost.vram_mb == 20_000 + 2 * budget.MEGA_SLOT_VRAM_MB
+    assert cost.ram_mb == 9_000

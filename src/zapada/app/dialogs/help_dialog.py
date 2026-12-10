@@ -32,10 +32,10 @@ def build_shortcuts_html() -> str:
         "Help", "With the mouse: click an empty spot of the notes or the progress bar to jump there, and drag to scrub; "
         "click a note to select it, Shift+click to add or remove one, Ctrl+drag to select a box (Shift+drag adds "
         "the box), right click to change the hand, Esc to clear the selection. Click the video to pause or "
-        "resume and double click it for fullscreen. Ctrl+K opens the command palette with every action, "
+        "resume and double click it for fullscreen. {keys} opens the command palette with every action, "
         "including the ones without a key. Right click on a slider, a stepper, a spin box or the listening and "
         "view buttons sets it back to its default value."
-    )
+    ).format(keys=display_keys(SHORTCUTS_BY_ID["command_palette"]))
     parts.append(f"<p style='color:{theme.TEXT_MUTED.name()}'>{escape(mouse)}</p>")
     return "".join(parts)
 

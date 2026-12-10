@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import json
 import logging
-import os
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from filelock import FileLock
 
+from zapada.files import write_json_atomically
 from zapada.runtime import locations
 
 logger = logging.getLogger(__name__)
@@ -75,7 +74,4 @@ def record_observed_peak(stage: str, vram_mb: int, ram_mb: int, audio_seconds: f
                    "steps": {name: {"vram_mb": peak.vram_mb, "ram_mb": peak.ram_mb,
                                     "audio_seconds": round(peak.audio_seconds, 1), "samples": peak.samples}
                              for name, peak in sorted(peaks.items())}}
-        descriptor, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(payload, stream, indent=2)
-        os.replace(temporary, path)
+        write_json_atomically(path, payload)

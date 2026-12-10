@@ -1,13 +1,13 @@
-"""Notas de una pista separada con Transkun, para la etapa transcribe-track (TRN-03: la guitarra).
+"""Notes of a separated track with Transkun, for the transcribe-track stage (TRN-03: the guitar).
 
-Corre dentro del entorno aislado de engines/transkun con las mismas funciones que transcribe_audio.py (el modelo 2.0
-incluido en el paquete, cargado una sola vez, en la GPU si hay o en CPU con ZAPADA_DEVICE=cpu). Escribe los eventos
-crudos que espera zapada.transcription.track_transcription, los mismos que da engines/pitch (`pitch`, `start`, `end` y
-`amplitude`, la intensidad de Transkun sobre 127); el rango de la ficha lo aplica la etapa en el entorno raíz y la
-cuerda y el traste de cada nota los calculan los visores (VIS-11). El pedal no se usa.
+It runs inside the isolated environment of engines/transkun with the same functions as transcribe_audio.py (the model
+2.0 shipped in the package, loaded once, on the GPU if there is one or on the CPU with ZAPADA_DEVICE=cpu). It writes the
+raw events that zapada.transcription.track_transcription expects, the same ones engines/pitch gives (`pitch`, `start`,
+`end` and `amplitude`, Transkun's intensity over 127); the range of the instrument sheet is applied by the stage in the
+root environment and the string and fret of each note are computed by the viewers (VIS-11). The pedal is not used.
 
-El avance sale por el protocolo de zapada.progress: el plan lo anuncia quien lanza el motor; acá se informan los
-pasos load-model, read-audio, transcribe (segmentos de Transkun) y find-notes.
+Progress goes out through the zapada.progress protocol: the plan is announced by whoever launches the engine; here the
+steps load-model, read-audio, transcribe (Transkun segments) and find-notes are reported.
 """
 from __future__ import annotations
 
@@ -18,37 +18,27 @@ import time
 from importlib import metadata
 from pathlib import Path
 
-import numpy as np
-import soxr
 import torch
 from transcribe_audio import (
     count_processed_segments,
     count_segments,
     load_model,
-    read_stereo_audio,
+    read_audio,
+    run_model,
     split_notes_and_pedal,
 )
 
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
 from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
+from zapada.transcription.notes_io import write_text_atomically
 
 ENGINE = "transkun"
 MAX_VELOCITY = 127
 
 
-def read_audio(model, audio_path: Path) -> np.ndarray:
-    """La pista a la frecuencia de muestreo del modelo, con sus canales."""
-    sample_rate, audio = read_stereo_audio(audio_path)
-    return audio if sample_rate == model.fs else soxr.resample(audio, sample_rate, model.fs)
-
-
-def run_model(model, device: str, audio: np.ndarray) -> list:
-    return model.transcribe(torch.from_numpy(audio).to(device), discardSecondHalf=False)
-
-
 def find_events(model_events) -> list[dict]:
-    """Las notas de Transkun como eventos crudos; el pedal no se usa."""
+    """Transkun notes as raw events; the pedal is not used."""
     notes, _ = split_notes_and_pedal(model_events)
     return [{"pitch": note["pitch"], "start": note["start"], "end": note["end"],
              "amplitude": round(note["velocity"] / MAX_VELOCITY, 4)} for note in notes]
@@ -74,17 +64,15 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
     with reporter.step("find-notes"):
         events = find_events(model_events)
         payload = {"engine": ENGINE, "engine_version": metadata.version("transkun"), "events": events}
-        temporary = output_path.with_name(output_path.name + ".tmp")
-        temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(output_path)
-    # La medición de cada corrida queda en el log del trabajo, como en transcribe_audio.py.
+        write_text_atomically(output_path, json.dumps(payload, ensure_ascii=False))
+    # The measurement of each run stays in the job log, as in transcribe_audio.py.
     peak_gpu_mb = peak_memory_mb(torch, device)
-    print(f"Transkun en {device}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s para "
-          f"{len(audio) / model.fs:.1f} s de audio, {len(events)} notas, pico GPU {peak_gpu_mb:.0f} MB", file=sys.stderr)
+    print(f"Transkun on {device}: model {load_seconds:.1f} s, inference {infer_seconds:.1f} s for "
+          f"{len(audio) / model.fs:.1f} s of audio, {len(events)} notes, GPU peak {peak_gpu_mb:.0f} MB", file=sys.stderr)
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="transcribe_events", description="Notas de una pista con Transkun")
+    parser = argparse.ArgumentParser(prog="transcribe_events", description="Notes of a track with Transkun")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
     options = parser.parse_args(arguments)

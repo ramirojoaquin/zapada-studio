@@ -1,9 +1,11 @@
-"""Modelo de trabajos de la app: eventos del protocolo, fracción general, tiempo restante, lectura de la salida
-del proceso y cancelación de lo que dependía de un paso que falló."""
+"""Job model of the app: protocol events, overall fraction, remaining time, reading the process output, cancelling
+what depended on a step that failed or was cancelled, and a cancel that waits for the process to really end."""
 import json
 
 import pytest
+from job_queue_double import StubbornProcess, end_job, enqueue_stage, held_queue, idle_queue, job_process
 
+from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import (
     Job,
     JobQueue,
@@ -17,253 +19,255 @@ from zapada.app.tasks.jobs import (
 from zapada.errors import NO_ERROR, ErrorInfo
 from zapada.progress import PREFIX
 from zapada.runtime.resource_budget import DEFAULT_MANUAL_CPU_JOBS
+from zapada.works.work import WorkPaths
 
 
-def evento(**campos) -> dict:
-    return campos
+def event(**fields) -> dict:
+    return fields
 
 
-def plan(job: Job, *pasos: tuple[str, float]) -> None:
-    apply_event(job, evento(event="plan", steps=[{"id": paso, "weight": peso} for paso, peso in pasos]), 0.0)
+def plan(job: Job, *steps: tuple[str, float]) -> None:
+    apply_event(job, event(event="plan", steps=[{"id": step, "weight": weight} for step, weight in steps]), 0.0)
 
 
-def test_transiciones_de_un_paso_y_fraccion_pesada():
-    job = Job(1, "Importar", ["fetch"], status=JobStatus.RUNNING)
+def test_step_transitions_and_weighted_fraction():
+    job = Job(1, "Import", ["fetch"], status=JobStatus.RUNNING)
     plan(job, ("metadata", 1), ("download-video", 3))
     assert job.overall_fraction() == 0.0
-    apply_event(job, evento(event="start", step="metadata"), 1.0)
+    apply_event(job, event(event="start", step="metadata"), 1.0)
     assert job.step("metadata").status == StepStatus.RUNNING
     assert job.step("metadata").fraction is None
-    apply_event(job, evento(event="done", step="metadata"), 2.0)
+    apply_event(job, event(event="done", step="metadata"), 2.0)
     assert job.overall_fraction() == pytest.approx(0.25)
-    apply_event(job, evento(event="progress", step="download-video", done=50, total=100, unit="bytes",
-                            rate=10.0, remaining=5.0), 3.0)
+    apply_event(job, event(event="progress", step="download-video", done=50, total=100, unit="bytes",
+                           rate=10.0, remaining=5.0), 3.0)
     assert job.step("download-video").status == StepStatus.RUNNING
     assert job.current_step.id == "download-video"
     assert job.overall_fraction() == pytest.approx(0.25 + 0.75 * 0.5)
-    apply_event(job, evento(event="done", step="download-video"), 4.0)
+    apply_event(job, event(event="done", step="download-video"), 4.0)
     assert job.step("download-video").done == 100
     assert job.step("download-video").duration(9.0) == pytest.approx(1.0)
     assert job.overall_fraction() == pytest.approx(1.0)
 
 
-def test_paso_indeterminado_cuenta_cero_y_salteado_entero():
-    job = Job(1, "Partitura", ["score"], status=JobStatus.RUNNING)
+def test_an_indeterminate_step_counts_zero_and_a_skipped_one_whole():
+    job = Job(1, "Score", ["score"], status=JobStatus.RUNNING)
     plan(job, ("tempo-map", 1), ("engrave", 1))
-    apply_event(job, evento(event="skip", step="tempo-map"), 1.0)
-    apply_event(job, evento(event="start", step="engrave"), 1.0)
+    apply_event(job, event(event="skip", step="tempo-map"), 1.0)
+    apply_event(job, event(event="start", step="engrave"), 1.0)
     assert job.step("tempo-map").status == StepStatus.SKIPPED
     assert job.overall_fraction() == pytest.approx(0.5)
 
 
-def test_falla_y_lo_que_quedaba_corriendo():
+def test_a_failure_and_what_was_still_running():
     job = Job(1, "Video", ["analyze"], status=JobStatus.RUNNING)
     plan(job, ("scan", 1), ("write-midi", 1))
-    apply_event(job, evento(event="start", step="scan"), 1.0)
-    apply_event(job, evento(event="fail", step="write-midi", error="disco lleno"), 2.0)
+    apply_event(job, event(event="start", step="scan"), 1.0)
+    apply_event(job, event(event="fail", step="write-midi", error="disk full"), 2.0)
     assert job.failed_step.id == "write-midi"
-    assert job.failed_step.error == ErrorInfo(detail="disco lleno")
+    assert job.failed_step.error == ErrorInfo(detail="disk full")
     job.status = JobStatus.FAILED
     settle_steps(job, 3.0)
     assert job.step("scan").status == StepStatus.CANCELLED
     assert job.step("scan").error == NO_ERROR
-    cancelado = Job(2, "Video", ["analyze"], status=JobStatus.CANCELLED)
-    plan(cancelado, ("scan", 1))
-    apply_event(cancelado, evento(event="start", step="scan"), 1.0)
-    settle_steps(cancelado, 2.0)
-    assert cancelado.step("scan").status == StepStatus.CANCELLED
+    cancelled = Job(2, "Video", ["analyze"], status=JobStatus.CANCELLED)
+    plan(cancelled, ("scan", 1))
+    apply_event(cancelled, event(event="start", step="scan"), 1.0)
+    settle_steps(cancelled, 2.0)
+    assert cancelled.step("scan").status == StepStatus.CANCELLED
 
 
-def test_un_paso_fuera_del_plan_se_agrega_al_final():
+def test_a_step_outside_the_plan_is_appended():
     job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
     plan(job, ("a", 1))
-    apply_event(job, evento(event="start", step="b"), 1.0)
+    apply_event(job, event(event="start", step="b"), 1.0)
     assert [step.id for step in job.steps] == ["a", "b"]
 
 
-def test_sin_plan_no_hay_fraccion_salvo_terminado():
+def test_without_a_plan_there_is_no_fraction_unless_done():
     job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
     assert job.overall_fraction() is None
     job.status = JobStatus.DONE
     assert job.overall_fraction() == 1.0
 
 
-def test_restante_del_cli_en_el_ultimo_paso_y_pendiente_si_quedan_mas():
+def test_remaining_time_from_the_cli_on_the_last_step_and_from_the_slope_otherwise():
     job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
     plan(job, ("a", 1), ("b", 1))
-    for segundo in range(0, 11):
-        apply_event(job, evento(event="progress", step="a", done=segundo, total=10, unit="seconds",
-                                rate=1.0, remaining=10 - segundo), float(segundo))
-    # Falta b: el restante sale de la pendiente de la barra general (5 % por segundo, queda el 50 %).
+    for second in range(0, 11):
+        apply_event(job, event(event="progress", step="a", done=second, total=10, unit="seconds",
+                               rate=1.0, remaining=10 - second), float(second))
+    # b is still ahead: the remaining time comes from the slope of the overall bar (5 % per second, 50 % left).
     assert job.remaining(10.0) == pytest.approx(10.0)
-    apply_event(job, evento(event="done", step="a"), 10.0)
-    apply_event(job, evento(event="progress", step="b", done=2, total=10, unit="seconds", rate=1.0,
-                            remaining=8.0), 12.0)
-    # Solo queda b: vale lo que informó el CLI menos lo que pasó desde el informe.
+    apply_event(job, event(event="done", step="a"), 10.0)
+    apply_event(job, event(event="progress", step="b", done=2, total=10, unit="seconds", rate=1.0,
+                           remaining=8.0), 12.0)
+    # Only b is left: what the CLI reported minus the time since the report.
     assert job.remaining(15.0) == pytest.approx(5.0)
     job.status = JobStatus.DONE
     assert job.remaining(15.0) is None
 
 
-def test_dependencias_transitivas():
-    # score se arma con las notas de la transcripción (requires_any): si esta falla, score no corre.
+def test_transitive_dependencies():
+    # The score is built from the notes of the transcription (requires_any): if it fails, the score does not run.
     assert dependent_stages("transcribe-audio") == {"score"}
     assert dependent_stages("analyze") == set()
     assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "import-score", "score"}
 
 
-def linea(**campos) -> str:
-    return PREFIX + json.dumps(campos)
+def line(**fields) -> str:
+    return PREFIX + json.dumps(fields)
 
 
-def test_lectura_de_la_salida_separa_progreso_del_log(qapp):
-    tiempo = [100.0]
-    cola = JobQueue(clock=lambda: tiempo[0])
+def test_reading_the_output_splits_progress_from_the_log(qapp):
+    now = [100.0]
+    queue = JobQueue(clock=lambda: now[0])
     job = Job(1, "x", ["x"], status=JobStatus.RUNNING)
-    cambios, logs = [], []
-    cola.job_changed.connect(cambios.append)
-    cola.log_appended.connect(lambda _job, texto: logs.append(texto))
-    plan_linea = linea(event="plan", steps=[{"id": "a", "weight": 1}])
-    cola._consume(job, plan_linea[:20], is_final=False)
-    assert job.steps == [] and cambios == []
-    cola._consume(job, plan_linea[20:] + "\nhola\r\n" + linea(event="start", step="a") + "\n50%\r60%", False)
+    changes, logs = [], []
+    queue.job_changed.connect(changes.append)
+    queue.log_appended.connect(lambda _job, text: logs.append(text))
+    plan_line = line(event="plan", steps=[{"id": "a", "weight": 1}])
+    queue._consume(job, plan_line[:20], is_final=False)
+    assert job.steps == [] and changes == []
+    queue._consume(job, plan_line[20:] + "\nhello\r\n" + line(event="start", step="a") + "\n50%\r60%", False)
     assert [step.id for step in job.steps] == ["a"]
     assert job.step("a").status == StepStatus.RUNNING
-    assert logs == ["hola\n50%\n"]
+    assert logs == ["hello\n50%\n"]
     assert PREFIX not in job.log
-    cola._consume(job, "", is_final=True)
+    queue._consume(job, "", is_final=True)
     assert logs[-1] == "60%\n"
-    cola._consume(job, PREFIX + "{roto\n", is_final=False)
-    assert "{roto" in job.log
+    queue._consume(job, PREFIX + "{broken\n", is_final=False)
+    assert "{broken" in job.log
 
 
-def test_si_falla_un_paso_se_cancela_lo_que_lo_necesitaba(qapp, tmp_path, monkeypatch):
-    cola = JobQueue()
-    monkeypatch.setattr(cola, "_schedule", lambda: None)
-    pedidos = [JobRequest(paso, [paso, str(tmp_path)], paso) for paso in
-               ("fetch", "transcribe-audio", "analyze", "score")]
-    grupo = cola.enqueue_group("Lo que falta", tmp_path, pedidos)
-    fetch = grupo.jobs[0]
-    fetch.status = JobStatus.RUNNING
-    cola._finish(fetch, JobStatus.FAILED, exit_code=1)
-    estados = {job.stage: job.status for job in grupo.jobs}
-    assert estados == {"fetch": JobStatus.FAILED, "transcribe-audio": JobStatus.CANCELLED,
-                       "analyze": JobStatus.CANCELLED, "score": JobStatus.CANCELLED}
-    assert grupo.jobs[1].error
-    assert grupo.status == JobStatus.FAILED
-    assert 0.0 <= grupo.overall_fraction() < 1.0
+def test_when_a_step_fails_what_needed_it_is_cancelled(qapp, tmp_path):
+    queue = idle_queue()
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in
+                ("fetch", "transcribe-audio", "analyze", "score")]
+    group = queue.enqueue_group("What is missing", tmp_path, requests)
+    fetch = group.jobs[0]
+    assert fetch.status == JobStatus.RUNNING
+    end_job(queue, fetch, 1)
+    statuses = {job.stage: job.status for job in group.jobs}
+    assert statuses == {"fetch": JobStatus.FAILED, "transcribe-audio": JobStatus.CANCELLED,
+                        "analyze": JobStatus.CANCELLED, "score": JobStatus.CANCELLED}
+    assert group.jobs[1].error
+    assert group.status == JobStatus.FAILED
+    assert 0.0 <= group.overall_fraction() < 1.0
 
-
-def test_si_falla_la_transcripcion_la_partitura_encolada_no_corre(cola_sin_procesos, tmp_path):
-    pedidos = [JobRequest(paso, [paso, str(tmp_path)], paso) for paso in ("transcribe-audio", "analyze", "score")]
-    transcripcion, analisis, partitura = cola_sin_procesos.enqueue_group("Importar", tmp_path, pedidos).jobs
-    cola_sin_procesos._finish(transcripcion, JobStatus.FAILED, 1)
-    assert partitura.status == JobStatus.CANCELLED
-    assert partitura.error == ErrorInfo("step-not-run")
-    assert analisis.status == JobStatus.RUNNING
-
-
-def test_respaldo_que_falla_hace_fallar_el_trabajo_sin_correrlo(qapp, tmp_path):
-    cola = JobQueue()
-    terminados = []
-    cola.job_finished.connect(terminados.append)
-
-    def falla(_job):
-        raise OSError("sin permiso")
-
-    job = cola.enqueue("Rehacer", ["analyze", str(tmp_path)], tmp_path, "analyze", falla)
-    assert job.status == JobStatus.FAILED
-    assert job.error == ErrorInfo("backup-failed", detail="sin permiso")
-    assert terminados == [job]
-
-
-# --- Planificador: recursos, dependencias e hito del audio ---------------------------------------------------------
 
 @pytest.fixture
-def cola_sin_procesos(qapp, monkeypatch):
-    """Una cola cuyo arranque solo marca el trabajo como corriendo: se prueba qué decide arrancar, no los procesos."""
-    cola = JobQueue()
-    monkeypatch.setattr(cola, "_start", lambda job: setattr(job, "status", JobStatus.RUNNING))
-    return cola
+def queue_without_processes(qapp):
+    """A queue whose steps start a process that runs nothing: it tests what the queue decides to start."""
+    return idle_queue()
 
 
-def encolar(cola, raiz, etapa):
-    return cola.enqueue(etapa, [etapa, str(raiz)], raiz, etapa)
+@pytest.fixture
+def queue_that_starts_nothing(qapp):
+    """A queue with no slot for anything: a step's preparation runs only when the test calls it."""
+    return held_queue()
 
 
-def estados(*jobs):
+def test_when_the_transcription_fails_the_queued_score_does_not_run(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in ("transcribe-audio", "analyze", "score")]
+    transcription, analysis, score = queue.enqueue_group("Import", tmp_path, requests).jobs
+    end_job(queue, transcription, 1)
+    assert score.status == JobStatus.CANCELLED
+    assert score.error == ErrorInfo("step-not-run")
+    assert analysis.status == JobStatus.RUNNING
+
+
+def test_a_failing_backup_fails_the_job_without_running_it(qapp, tmp_path):
+    queue = idle_queue()
+    finished = []
+    queue.job_finished.connect(finished.append)
+
+    def fail(_job):
+        raise OSError("permission denied")
+
+    job = queue.enqueue("Redo", ["analyze", str(tmp_path)], tmp_path, "analyze", fail)
+    assert job.status == JobStatus.FAILED
+    assert job.error == ErrorInfo("backup-failed", detail="permission denied")
+    assert finished == [job]
+
+
+# --- Scheduler: resources, dependencies and the audio milestone -------------------------------------------------------
+
+def statuses(*jobs):
     return [job.status for job in jobs]
 
 
-def test_la_gpu_corre_de_a_un_trabajo_y_la_cpu_en_paralelo(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    primero = encolar(cola, tmp_path / "a", "transcribe-audio")
-    segundo = encolar(cola, tmp_path / "b", "transcribe-audio")
-    analisis = encolar(cola, tmp_path / "b", "analyze")
-    assert estados(primero, segundo, analisis) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
-    cola._finish(primero, JobStatus.DONE, 0)
-    assert segundo.status == JobStatus.RUNNING
+def test_the_gpu_runs_one_job_at_a_time_and_the_cpu_in_parallel(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    second = enqueue_stage(queue, tmp_path / "b", "transcribe-audio")
+    analysis = enqueue_stage(queue, tmp_path / "b", "analyze")
+    assert statuses(first, second, analysis) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
+    end_job(queue, first)
+    assert first.status == JobStatus.DONE and second.status == JobStatus.RUNNING
 
 
-def test_la_cpu_tiene_un_tope_de_trabajos_a_la_vez(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    jobs = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(DEFAULT_MANUAL_CPU_JOBS + 2)]
+def test_the_cpu_has_a_limit_of_jobs_at_once(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    jobs = [enqueue_stage(queue, tmp_path / str(number), "analyze") for number in range(DEFAULT_MANUAL_CPU_JOBS + 2)]
     assert [job.status for job in jobs].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
-    cola._finish(jobs[0], JobStatus.DONE, 0)
+    end_job(queue, jobs[0])
     assert [job.status for job in jobs].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
 
 
-def test_un_paso_espera_a_su_prerrequisito_y_al_mismo_paso_de_su_obra(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    fetch = encolar(cola, tmp_path, "fetch")
-    video = encolar(cola, tmp_path, "import-score")
-    otra_obra = encolar(cola, tmp_path / "otra", "import-score")
-    repetido = encolar(cola, tmp_path / "otra", "import-score")
-    assert estados(fetch, video, otra_obra, repetido) == [
+def test_a_step_waits_for_its_prerequisite_and_for_the_same_step_of_its_work(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    fetch = enqueue_stage(queue, tmp_path, "fetch")
+    score_import = enqueue_stage(queue, tmp_path, "import-score")
+    other_work = enqueue_stage(queue, tmp_path / "other", "import-score")
+    repeated = enqueue_stage(queue, tmp_path / "other", "import-score")
+    assert statuses(fetch, score_import, other_work, repeated) == [
         JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.QUEUED]
-    cola._finish(fetch, JobStatus.DONE, 0)
-    assert video.status == JobStatus.RUNNING
+    end_job(queue, fetch)
+    assert score_import.status == JobStatus.RUNNING
 
 
-def test_con_el_audio_listo_el_audio_arranca_sin_esperar_al_resto_del_fetch(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    fetch = encolar(cola, tmp_path, "fetch")
-    transcripcion = encolar(cola, tmp_path, "transcribe-audio")
-    analisis = encolar(cola, tmp_path, "analyze")
-    video = encolar(cola, tmp_path, "import-score")
-    assert estados(transcripcion, analisis) == [JobStatus.QUEUED, JobStatus.QUEUED]
-    hitos = []
-    cola.job_milestone.connect(lambda job, hito: hitos.append((job.stage, hito)))
-    cola._consume(fetch, PREFIX + json.dumps({"event": "ready", "milestone": "audio"}) + "\n", is_final=False)
-    assert hitos == [("fetch", "audio")] and fetch.milestones == ["audio"]
-    assert estados(transcripcion, analisis, video) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
-    cola._finish(fetch, JobStatus.DONE, 0)
-    assert video.status == JobStatus.RUNNING
+def test_with_the_audio_ready_the_audio_steps_start_without_waiting_for_the_rest_of_the_fetch(
+        queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    fetch = enqueue_stage(queue, tmp_path, "fetch")
+    transcription = enqueue_stage(queue, tmp_path, "transcribe-audio")
+    analysis = enqueue_stage(queue, tmp_path, "analyze")
+    score_import = enqueue_stage(queue, tmp_path, "import-score")
+    assert statuses(transcription, analysis) == [JobStatus.QUEUED, JobStatus.QUEUED]
+    milestones = []
+    queue.job_milestone.connect(lambda job, milestone: milestones.append((job.stage, milestone)))
+    job_process(queue, fetch).print_text(line(event="ready", milestone="audio") + "\n")
+    assert milestones == [("fetch", "audio")] and fetch.milestones == ["audio"]
+    assert statuses(transcription, analysis, score_import) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
+    end_job(queue, fetch)
+    assert score_import.status == JobStatus.RUNNING
 
 
-def test_si_el_fetch_falla_despues_del_audio_el_analisis_encolado_sigue(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    pedidos = [JobRequest(etapa, [etapa, str(tmp_path)], etapa) for etapa in ("fetch", "analyze", "import-score")]
-    fetch, analisis, video = cola.enqueue_group("Importar", tmp_path, pedidos).jobs
-    fetch.milestones.append("audio")
-    cola._finish(fetch, JobStatus.FAILED, 1)
-    assert analisis.status == JobStatus.RUNNING
-    assert video.status == JobStatus.CANCELLED
+def test_if_the_fetch_fails_after_the_audio_the_queued_analysis_goes_on(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in ("fetch", "analyze", "import-score")]
+    fetch, analysis, score_import = queue.enqueue_group("Import", tmp_path, requests).jobs
+    job_process(queue, fetch).print_text(line(event="ready", milestone="audio") + "\n")
+    end_job(queue, fetch, 1)
+    assert analysis.status == JobStatus.RUNNING
+    assert score_import.status == JobStatus.CANCELLED
 
 
-def test_cancelar_un_trabajo_en_marcha_no_toca_a_los_que_corren_a_la_vez(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    analisis = encolar(cola, tmp_path / "a", "analyze")
-    otro = encolar(cola, tmp_path / "b", "analyze")
-    cola._finish(analisis, JobStatus.CANCELLED, 0)
-    assert estados(analisis, otro) == [JobStatus.CANCELLED, JobStatus.RUNNING]
+def test_cancelling_a_running_job_does_not_touch_the_ones_running_beside_it(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    analysis = enqueue_stage(queue, tmp_path / "a", "analyze")
+    other = enqueue_stage(queue, tmp_path / "b", "analyze")
+    queue.cancel(analysis)
+    assert statuses(analysis, other) == [JobStatus.CANCELLED, JobStatus.RUNNING]
 
 
-def test_si_el_proceso_muere_sin_marcar_un_paso_ese_paso_falla_con_el_error_del_trabajo():
+def test_if_the_process_dies_without_marking_a_step_that_step_fails_with_the_job_error():
     job = Job(1, "Video", ["fetch"], status=JobStatus.RUNNING)
     plan(job, ("download-video", 1), ("download-audio", 1))
-    apply_event(job, evento(event="start", step="download-video"), 1.0)
-    apply_event(job, evento(event="start", step="download-audio"), 1.0)
+    apply_event(job, event(event="start", step="download-video"), 1.0)
+    apply_event(job, event(event="start", step="download-audio"), 1.0)
     job.status, job.error = JobStatus.FAILED, "Killed"
     settle_steps(job, 2.0)
     failed = [step for step in job.steps if step.status == StepStatus.FAILED]
@@ -271,178 +275,222 @@ def test_si_el_proceso_muere_sin_marcar_un_paso_ese_paso_falla_con_el_error_del_
     assert job.step("download-audio").status == StepStatus.CANCELLED
 
 
-def test_un_paso_que_corria_junto_a_uno_que_fallo_queda_cancelado_y_el_que_fallo_conserva_su_error():
+def test_a_step_running_beside_the_one_that_failed_is_cancelled_and_the_failed_one_keeps_its_error():
     job = Job(1, "Video", ["fetch"], status=JobStatus.RUNNING)
     plan(job, ("download-video", 1), ("download-audio", 1))
-    apply_event(job, evento(event="start", step="download-video"), 1.0)
-    apply_event(job, evento(event="start", step="download-audio"), 1.0)
-    apply_event(job, evento(event="fail", step="download-audio", error="HTTP 404"), 2.0)
+    apply_event(job, event(event="start", step="download-video"), 1.0)
+    apply_event(job, event(event="start", step="download-audio"), 1.0)
+    apply_event(job, event(event="fail", step="download-audio", error="HTTP 404"), 2.0)
     job.status = JobStatus.FAILED
     settle_steps(job, 3.0)
     assert job.failed_step.id == "download-audio" and job.failed_step.error == ErrorInfo(detail="HTTP 404")
     assert job.step("download-video").status == StepStatus.CANCELLED
 
 
-# --- Transcripción en CPU ------------------------------------------------------------------------------------------
+# --- Cancelling a running step ------------------------------------------------------------------------------------------
 
-def cola_con_arranque_simulado(monkeypatch, has_gpu: bool) -> JobQueue:
-    """Una cola cuyo arranque marca el trabajo como corriendo y decide, como el real, si es una transcripción en CPU."""
-    cola = JobQueue(has_gpu=lambda: has_gpu)
-
-    def arrancar(job):
-        job.status = JobStatus.RUNNING
-        job.is_cpu_transcription = cola._is_cpu_transcription(job, cola.device_preference())
-
-    monkeypatch.setattr(cola, "_start", arrancar)
-    return cola
-
-
-def test_dos_transcripciones_en_cpu_nunca_corren_juntas(qapp, monkeypatch, tmp_path):
-    cola = cola_con_arranque_simulado(monkeypatch, has_gpu=False)
-    primera = encolar(cola, tmp_path / "a", "transcribe-audio")
-    segunda = encolar(cola, tmp_path / "b", "transcribe-audio")
-    assert primera.is_cpu_transcription
-    assert estados(primera, segunda) == [JobStatus.RUNNING, JobStatus.QUEUED]
-    cola._finish(primera, JobStatus.DONE, 0)
-    assert segunda.status == JobStatus.RUNNING
+def test_a_cancelled_ai_step_keeps_the_gpu_until_its_process_ends(qapp, tmp_path):
+    queue = idle_queue(create_process=StubbornProcess)
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    second = enqueue_stage(queue, tmp_path / "b", "transcribe-audio")
+    changes = []
+    queue.job_changed.connect(changes.append)
+    queue.cancel(first)
+    assert first.status == JobStatus.RUNNING and first.is_cancel_requested and first in changes
+    assert job_process(queue, first).terminate_count == 1
+    queue.reschedule()
+    assert second.status == JobStatus.QUEUED
+    queue.cancel(first)
+    assert job_process(queue, first).terminate_count == 1
+    end_job(queue, first, 15)
+    assert first.status == JobStatus.CANCELLED and second.status == JobStatus.RUNNING
 
 
-def test_con_una_transcripcion_en_cpu_el_resto_de_la_cpu_baja_a_un_solo_paso(qapp, monkeypatch, tmp_path):
-    cola = cola_con_arranque_simulado(monkeypatch, has_gpu=False)
-    transcripcion = encolar(cola, tmp_path / "a", "transcribe-audio")
-    pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(3)]
-    assert estados(transcripcion, *pasos) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
-    cola._finish(transcripcion, JobStatus.DONE, 0)
-    assert [job.status for job in pasos].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
+def test_a_step_that_ignores_sigterm_is_killed_after_the_grace_period(qtbot, monkeypatch, tmp_path):
+    monkeypatch.setattr(jobs_module, "CANCEL_KILL_MILLISECONDS", 50)
+    queue = idle_queue(create_process=StubbornProcess)
+    job = enqueue_stage(queue, tmp_path, "analyze")
+    queue.cancel(job)
+    assert job.status == JobStatus.RUNNING
+    qtbot.waitUntil(lambda: job.status == JobStatus.CANCELLED, timeout=5000)
 
 
-def test_en_gpu_la_transcripcion_no_limita_a_la_cpu(qapp, monkeypatch, tmp_path):
-    cola = cola_con_arranque_simulado(monkeypatch, has_gpu=True)
-    transcripcion = encolar(cola, tmp_path / "a", "transcribe-audio")
-    pasos = [encolar(cola, tmp_path / str(numero), "analyze") for numero in range(DEFAULT_MANUAL_CPU_JOBS)]
-    assert not transcripcion.is_cpu_transcription
-    assert [job.status for job in pasos].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
+def test_cancelling_a_step_of_a_group_does_not_run_what_needed_it(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage)
+                for stage in ("separate-stems", "separate-vocals", "separate-drums", "analyze")]
+    stems, vocals, drums, analysis = queue.enqueue_group("What is missing", tmp_path, requests).jobs
+    assert statuses(stems, vocals, drums, analysis) == [
+        JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED, JobStatus.RUNNING]
+    queue.cancel(stems)
+    assert statuses(stems, vocals, drums, analysis) == [
+        JobStatus.CANCELLED, JobStatus.CANCELLED, JobStatus.CANCELLED, JobStatus.RUNNING]
+    assert vocals.error == drums.error == ErrorInfo("step-not-run")
+    assert stems.error == NO_ERROR
 
 
-def test_solo_cpu_vale_aunque_haya_gpu(qapp):
-    cola = JobQueue(has_gpu=lambda: True)
-    transcripcion = Job(1, "Transcribir", ["transcribe-audio"], stage="transcribe-audio")
-    assert cola._is_cpu_transcription(transcripcion, "cpu")
-    assert not cola._is_cpu_transcription(transcripcion, "auto")
-    assert not cola._is_cpu_transcription(Job(2, "Analizar", ["analyze"], stage="analyze"), "cpu")
+def test_cancelling_a_queued_step_of_a_group_does_not_run_what_needed_it(queue_that_starts_nothing, tmp_path):
+    queue = queue_that_starts_nothing
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in ("transcribe-audio", "analyze", "score")]
+    transcription, analysis, score = queue.enqueue_group("Import", tmp_path, requests).jobs
+    queue.cancel(transcription)
+    assert statuses(transcription, analysis, score) == [JobStatus.CANCELLED, JobStatus.QUEUED, JobStatus.CANCELLED]
+    assert score.error == ErrorInfo("step-not-run")
 
 
-def test_el_evento_device_queda_en_el_paso_y_se_muestra(qapp):
+# --- Transcription on the CPU ------------------------------------------------------------------------------------------
+
+def test_two_transcriptions_on_the_cpu_never_run_together(qapp, tmp_path):
+    queue = idle_queue(has_gpu=lambda: False)
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    second = enqueue_stage(queue, tmp_path / "b", "transcribe-audio")
+    assert first.is_cpu_transcription
+    assert statuses(first, second) == [JobStatus.RUNNING, JobStatus.QUEUED]
+    end_job(queue, first)
+    assert second.status == JobStatus.RUNNING
+
+
+def test_with_a_transcription_on_the_cpu_the_rest_of_the_cpu_drops_to_one_step(qapp, tmp_path):
+    queue = idle_queue(has_gpu=lambda: False)
+    transcription = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    steps = [enqueue_stage(queue, tmp_path / str(number), "analyze") for number in range(3)]
+    assert statuses(transcription, *steps) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
+    end_job(queue, transcription)
+    assert [job.status for job in steps].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
+
+
+def test_on_the_gpu_the_transcription_does_not_limit_the_cpu(qapp, tmp_path):
+    queue = idle_queue(has_gpu=lambda: True)
+    transcription = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    steps = [enqueue_stage(queue, tmp_path / str(number), "analyze") for number in range(DEFAULT_MANUAL_CPU_JOBS)]
+    assert not transcription.is_cpu_transcription
+    assert [job.status for job in steps].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
+
+
+def test_cpu_only_holds_even_with_a_gpu(qapp):
+    queue = JobQueue(has_gpu=lambda: True)
+    transcription = Job(1, "Transcribe", ["transcribe-audio"], stage="transcribe-audio")
+    assert queue._is_cpu_transcription(transcription, "cpu")
+    assert not queue._is_cpu_transcription(transcription, "auto")
+    assert not queue._is_cpu_transcription(Job(2, "Analyze", ["analyze"], stage="analyze"), "cpu")
+
+
+def test_the_gpu_probe_runs_once(qapp, tmp_path):
+    probes = []
+    queue = idle_queue(has_gpu=lambda: probes.append(1) or True)
+    for number in range(3):
+        enqueue_stage(queue, tmp_path / str(number), "transcribe-audio")
+    assert probes == [1]
+
+
+def test_the_device_event_stays_in_the_step_and_is_shown(qapp):
     from zapada.app.tasks.job_widgets import group_detail, step_detail
     from zapada.app.tasks.step_groups import job_groups
 
-    job = Job(1, "Transcribir", ["transcribe-audio"], status=JobStatus.RUNNING)
-    apply_event(job, evento(event="plan", steps=[{"id": "load-model", "group": "transcribe-audio"},
-                                                  {"id": "transcribe", "group": "transcribe-audio"}]), 0.0)
-    apply_event(job, evento(event="device", step="transcribe", device="cpu"), 1.0)
-    apply_event(job, evento(event="start", step="transcribe"), 2.0)
-    apply_event(job, evento(event="progress", step="transcribe", done=3, total=10, unit="segments", rate=None,
-                            remaining=None), 3.0)
+    job = Job(1, "Transcribe", ["transcribe-audio"], status=JobStatus.RUNNING)
+    apply_event(job, event(event="plan", steps=[{"id": "load-model", "group": "transcribe-audio"},
+                                                 {"id": "transcribe", "group": "transcribe-audio"}]), 0.0)
+    apply_event(job, event(event="device", step="transcribe", device="cpu"), 1.0)
+    apply_event(job, event(event="start", step="transcribe"), 2.0)
+    apply_event(job, event(event="progress", step="transcribe", done=3, total=10, unit="segments", rate=None,
+                           remaining=None), 3.0)
     assert job.step("transcribe").device == "cpu"
     assert job.step("transcribe").status == StepStatus.RUNNING
     assert "on CPU (slower)" in step_detail(job.step("transcribe"), 3.0)
     assert "on CPU (slower)" in group_detail(job_groups(job)[0], 3.0)
 
 
-# --- Transcripción de una pista a pedido (TRN-06) -------------------------------------------------------------------
+# --- Transcription of one track on demand (TRN-06) ---------------------------------------------------------------------
 
-def test_transcribir_una_pista_se_encola_con_sus_argumentos_y_se_encuentra_por_pista(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    bajo = cola.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
-    assert bajo.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
-                             "--instrument-choice", "user"]
-    assert bajo.stage == "transcribe-track" and bajo.label == "Transcribe the part: Bass"
-    assert bajo.before_start is not None
-    assert cola.active_track_job(tmp_path, "bass") is bajo
-    assert cola.active_track_job(tmp_path, "guitar") is None
-    cola._finish(bajo, JobStatus.DONE, 0)
-    assert cola.active_track_job(tmp_path, "bass") is None
-
-
-def test_las_pistas_de_una_obra_se_transcriben_de_a_una_y_en_cpu(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    separacion = encolar(cola, tmp_path / "otra", "separate-stems")
-    bajo = cola.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
-    voz = cola.enqueue_track_transcription(tmp_path, "lead_vocals", "tenor", "Vocals")
-    assert estados(separacion, bajo, voz) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
-    cola._finish(bajo, JobStatus.DONE, 0)
-    assert voz.status == JobStatus.RUNNING
+def test_transcribing_a_track_is_queued_with_its_arguments_and_found_by_track(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    bass = queue.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
+    assert bass.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
+                              "--instrument-choice", "user"]
+    assert bass.stage == "transcribe-track" and bass.label == "Transcribe the part: Bass"
+    assert bass.before_start is not None
+    assert queue.active_track_job(tmp_path, "bass") is bass
+    assert queue.active_track_job(tmp_path, "guitar") is None
+    end_job(queue, bass)
+    assert queue.active_track_job(tmp_path, "bass") is None
 
 
-def test_transcribir_una_pista_espera_a_la_separacion_de_su_obra(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    # Ninguna lectura de notas arranca hasta que termina toda la separación, curación de Otros incluida.
-    bateria_separada = encolar(cola, tmp_path, "separate-drums")
-    otros = encolar(cola, tmp_path, "separate-others")
-    bateria = cola.enqueue_track_transcription(tmp_path, "drums", "drum-kit", "Drums")
-    assert bateria.status == JobStatus.QUEUED
-    cola._finish(bateria_separada, JobStatus.DONE, 0)
-    assert bateria.status == JobStatus.QUEUED
-    cola._finish(otros, JobStatus.DONE, 0)
-    assert bateria.status == JobStatus.RUNNING
+def test_the_tracks_of_a_work_are_transcribed_one_at_a_time_and_on_the_cpu(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    separation = enqueue_stage(queue, tmp_path / "other", "separate-stems")
+    bass = queue.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
+    vocals = queue.enqueue_track_transcription(tmp_path, "lead_vocals", "tenor", "Vocals")
+    assert statuses(separation, bass, vocals) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED]
+    end_job(queue, bass)
+    assert vocals.status == JobStatus.RUNNING
 
 
-def test_antes_de_transcribir_de_nuevo_se_respaldan_las_notas_de_la_pista(cola_sin_procesos, tmp_path):
-    from zapada.works.work import WorkPaths
+def test_transcribing_a_track_waits_for_the_separation_of_its_work(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    # No note reading starts until the whole separation ends, the curation of Others included.
+    drums_separation = enqueue_stage(queue, tmp_path, "separate-drums")
+    others = enqueue_stage(queue, tmp_path, "separate-others")
+    drums = queue.enqueue_track_transcription(tmp_path, "drums", "drum-kit", "Drums")
+    assert drums.status == JobStatus.QUEUED
+    end_job(queue, drums_separation)
+    assert drums.status == JobStatus.QUEUED
+    end_job(queue, others)
+    assert drums.status == JobStatus.RUNNING
 
+
+def test_before_transcribing_again_the_notes_of_the_track_are_backed_up(queue_that_starts_nothing, tmp_path):
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
     paths.notes_file("track-bass").write_text("{}", encoding="utf-8")
-    job = cola_sin_procesos.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
+    job = queue_that_starts_nothing.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
     job.before_start(job)
     copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
     assert [copy.name for copy in copies] == ["track-bass.notes.json"]
 
 
-def test_otro_motor_se_encola_con_su_argumento_y_respalda_sus_candidatos(cola_sin_procesos, tmp_path):
-    from zapada.works.work import WorkPaths
-
+def test_another_engine_is_queued_with_its_argument_and_backs_up_its_candidates(queue_that_starts_nothing, tmp_path):
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
     for name in ("track-bass.notes.json", "track-bass.basic-pitch.candidates.json",
                  "track-bass.swift-f0.candidates.json"):
         (paths.midi_dir / name).write_text("{}", encoding="utf-8")
-    job = cola_sin_procesos.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass", engine="basic-pitch")
+    job = queue_that_starts_nothing.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass",
+                                                                engine="basic-pitch")
     assert job.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
                              "--instrument-choice", "user", "--engine", "basic-pitch"]
     job.before_start(job)
     copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
-    # Solo los candidatos del motor que se rehace: los del otro no cambian.
+    # Only the candidates of the engine that is redone: the other engine's do not change.
     assert sorted(copy.name for copy in copies) == ["track-bass.basic-pitch.candidates.json", "track-bass.notes.json"]
 
 
-def test_transkun_pedido_en_una_pista_espera_a_la_gpu(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    piano = encolar(cola, tmp_path / "a", "transcribe-audio")
-    bajo = cola.enqueue_track_transcription(tmp_path / "b", "bass", "bass-4-string", "Bajo", engine="transkun")
-    assert estados(piano, bajo) == [JobStatus.RUNNING, JobStatus.QUEUED]
+def test_transkun_requested_for_a_track_waits_for_the_gpu(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    bass = queue.enqueue_track_transcription(tmp_path / "b", "bass", "bass-4-string", "Bass", engine="transkun")
+    assert statuses(piano, bass) == [JobStatus.RUNNING, JobStatus.QUEUED]
 
 
-def test_el_avance_por_pistas_se_lee_como_pista_de_total(qapp):
+def test_progress_by_tracks_reads_as_track_of_total(qapp):
     from zapada.app.tasks.step_labels import format_progress_detail, step_label
 
     assert format_progress_detail(2, 6, "tracks", None, True) == "Track 2 of 6"
     assert step_label("detect-hits") == "Detect the drum hits"
 
 
-def test_la_guitarra_y_el_bajo_van_en_la_cpu_sin_esperar_a_la_gpu(cola_sin_procesos, tmp_path):
-    cola = cola_sin_procesos
-    piano = encolar(cola, tmp_path / "a", "transcribe-audio")
-    guitarra = cola.enqueue_track_transcription(tmp_path / "b", "guitar", "guitar", "Guitarra")
-    bajo = cola.enqueue_track_transcription(tmp_path / "c", "bass", "bass-4-string", "Bajo")
-    assert estados(piano, guitarra, bajo) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.RUNNING]
+def test_guitar_and_bass_go_on_the_cpu_without_waiting_for_the_gpu(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    guitar = queue.enqueue_track_transcription(tmp_path / "b", "guitar", "guitar", "Guitar")
+    bass = queue.enqueue_track_transcription(tmp_path / "c", "bass", "bass-4-string", "Bass")
+    assert statuses(piano, guitar, bass) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.RUNNING]
 
 
-def test_el_sujeto_de_un_paso_queda_en_el_modelo_sin_cambiar_su_estado():
-    job = Job(1, "Separar", ["separate-others"], status=JobStatus.RUNNING)
+def test_the_subject_of_a_step_stays_in_the_model_without_changing_its_status():
+    job = Job(1, "Separate", ["separate-others"], status=JobStatus.RUNNING)
     plan(job, ("separate-others", 1))
-    apply_event(job, evento(event="subject", step="separate-others", kind="heads", items=["organ"],
-                            **{"pass": 1, "passes": 7}), 1.0)
-    paso = job.step("separate-others")
-    assert paso.subject == {"kind": "heads", "items": ["organ"], "pass": 1, "passes": 7}
-    assert paso.status == StepStatus.PENDING
+    apply_event(job, event(event="subject", step="separate-others", kind="heads", items=["organ"],
+                           **{"pass": 1, "passes": 7}), 1.0)
+    step = job.step("separate-others")
+    assert step.subject == {"kind": "heads", "items": ["organ"], "pass": 1, "passes": 7}
+    assert step.status == StepStatus.PENDING

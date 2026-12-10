@@ -59,7 +59,7 @@ def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
     monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
     yield main
-    for dialog in main.task_dialogs.values():
+    for dialog in main.tasks.dialogs.values():
         if dialog.mode_panel is not None:
             dialog.mode_panel.dialog.preview.stop()
 
@@ -110,7 +110,7 @@ def detected_import(window, monkeypatch):
     """Una importación con "Detectarlo automáticamente" elegido con clics, con el fetch terminado."""
     session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
     finish_fetch(window, session)
-    return session, window.task_dialogs[session]
+    return session, window.tasks.dialogs[session]
 
 
 class FakeClock:

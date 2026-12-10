@@ -1,5 +1,5 @@
-"""Mega de 53 cabezas: verificación del checkpoint oficial (MEGA-02), ventana de solapamiento y la etapa
-separate-others sobre un manifiesto (la pista "otros" silenciosa no aplica; el resto se prueba con el separador de mentira)."""
+"""53-head Mega: verification of the official checkpoint (MEGA-02), overlap window and the separate-others
+stage over a manifest (the silent "others" track does not apply; the rest is tested with the fake separator)."""
 import json
 import sys
 from pathlib import Path

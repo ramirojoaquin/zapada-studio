@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Mide el costo real de un paso del CLI zapada-studio: pico de VRAM, pico de RAM y tiempo.
+"""Measures the real cost of a zapada-studio CLI step: peak VRAM, peak RAM and time.
 
-Uso: scripts/measure_resources.py --label detect-mode --device auto|cpu --output medidas.jsonl -- detect-mode <obra>
-Todo lo que sigue a `--` son los argumentos de zapada-studio. Un paso en GPU toma el candado compartido de la máquina
-(filelock sobre el archivo de `--lock` o de ZAPADA_GPU_LOCK, que es un flock y convive con el comando flock) mientras corre y lo suelta al terminar. El pico de VRAM es el
-del proceso y los que lanzó (nvidia-smi por pid, cada 0,2 s), sin lo que hagan los demás procesos de la placa (medir la
-placa entera menos la base contaminaba la cifra con el escritorio y otros programas); la RAM es la residente más alta de la suma del
-proceso y sus hijos (psutil, cada 0,2 s). Escribe una línea JSON por medición.
+Usage: uv run python scripts/measure-resources.py --label detect-mode --device auto|cpu --output measurements.jsonl -- detect-mode <work>
+Everything after `--` is the zapada-studio arguments. A GPU step takes the machine-wide shared lock (a filelock on the
+file of `--lock` or ZAPADA_GPU_LOCK, which is a flock and coexists with the flock command) while it runs and releases it
+when done. The VRAM peak is that of the process and those it launched (nvidia-smi per pid, every 0.2 s), without what
+the other processes on the card do (measuring the whole card minus the baseline polluted the figure with the desktop
+and other programs); the RAM is the highest resident size of the sum of the process and its children (psutil, every
+0.2 s). Writes one JSON line per measurement.
 """
 from __future__ import annotations
 
@@ -21,7 +22,6 @@ from pathlib import Path
 
 from filelock import FileLock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from zapada.runtime import locations, resource_budget
 
 CLI_PROGRAM = [sys.executable, "-m", "zapada"]
@@ -30,7 +30,7 @@ SAMPLE_SECONDS = 0.2
 
 
 class VramSampler(threading.Thread):
-    """Pico de VRAM y de RAM del árbol de procesos de `root_pid` (por pid, no de la placa entera)."""
+    """Peak VRAM and RAM of the process tree of `root_pid` (per pid, not the whole card)."""
 
     def __init__(self, root_pid: int) -> None:
         super().__init__(daemon=True)
@@ -71,7 +71,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--lock", type=Path,
                         default=Path(os.environ.get(GPU_LOCK_VARIABLE) or locations.resolve(locations.CACHE) / "gpu.lock"))
-    parser.add_argument("--env", action="append", default=[], metavar="CLAVE=VALOR")
+    parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--audio-seconds", type=float, default=60.0)
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     options = parser.parse_args()

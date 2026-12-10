@@ -1,12 +1,12 @@
-"""Barra de transporte: progreso con marcadores, botones de reproducción, tiempo, velocidad, transposición,
-loop A-B, qué se escucha y volumen. En pantalla completa flota sobre el video."""
+"""Transport bar: progress with markers, playback buttons, time, speed, transposition, A-B loop, what is heard and
+volume. In full screen it floats over the video."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
-from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, DEFAULT_VOLUME_PERCENT
+from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
 from zapada.app.player.practice_tools import PracticeTools
 from zapada.app.player.timeline import TimelineWidget
@@ -27,6 +27,7 @@ from zapada.app.ui.controls import (
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
 
 COMPACT_LEVELS = 10
 
@@ -130,7 +131,7 @@ class TransportBar(CompactBar):
         on_language_change(self, self._retranslate)
 
     def _retranslate(self) -> None:
-        """Los textos cambian de largo con el idioma: el mínimo de la barra se calcula de nuevo."""
+        """The texts change length with the language: the minimum width of the bar is computed again."""
         if self.keyboard_placement:
             self.set_keyboard_placement(self.keyboard_placement)
         else:
@@ -153,7 +154,7 @@ class TransportBar(CompactBar):
                        "Uncouple them to set it freely.")
 
     def _enable_resets(self) -> None:
-        """Clic derecho en velocidad, transposición, qué se escucha y volumen los devuelve a su valor por omisión."""
+        """Right click on speed, transposition, what is heard and volume brings them back to their default value."""
         enable_reset_on_right_click(
             self.speed_control, lambda: self.speed_requested.emit(DEFAULT_SPEED_PERCENT), f"{DEFAULT_SPEED_PERCENT}%")
         enable_reset_on_right_click(
@@ -246,7 +247,7 @@ class TransportBar(CompactBar):
         self.speed_control.set_speed(percent)
 
     def set_coupled(self, is_coupled: bool) -> None:
-        """Acoplada, la velocidad queda bloqueada: la gobierna la transposición."""
+        """When coupled, the speed is locked: the transposition drives it."""
         self.is_coupled = is_coupled
         self.couple_button.setChecked(is_coupled)
         self.speed_control.set_locked(is_coupled, self._locked_speed_tooltip)
@@ -288,7 +289,8 @@ class TransportBar(CompactBar):
         self.refresh_compact_minimum()
 
     def set_overlay(self, is_overlay: bool) -> None:
-        """En pantalla completa aparece el control del teclado (con rótulo, nunca se compacta); la barra se reacomoda a su nuevo ancho."""
+        """In full screen the keyboard control appears (with its label, it never compacts); the bar adjusts to its new
+        width."""
         self.setProperty("overlay", is_overlay)
         self.keyboard_button.setVisible(is_overlay)
         self.style().unpolish(self)
@@ -302,15 +304,15 @@ class TransportBar(CompactBar):
         return self.controls_row
 
     def apply_compact_level(self, level: int) -> None:
-        """Compacta por niveles, cada uno solo cuando el anterior no alcanza: 1 sin deslizador de velocidad ni
-        rótulos chicos, 2 qué se escucha en un menú desplegable, 3 la afinación solo con los cents, 4 sin saltos de
-        cuadro ni de 5 s, 5 a 8 los rótulos de las herramientas de tocar pasan a ícono (afinador, grabar, cuenta,
-        metrónomo) y 9 el loop A-B y el volumen van al menú Más. Las herramientas de tocar nunca van al menú."""
+        """Compacts by levels, each one only when the previous is not enough: 1 without the speed slider or small
+        labels, 2 what is heard in a drop-down menu, 3 the tuning with the cents only, 4 without frame and 5 s jumps,
+        5 to 8 the labels of the playing tools turn into icons (tuner, record, count-in, metronome) and 9 the A-B
+        loop and the volume go to the More menu. The playing tools never go to the menu."""
         self.practice_tools.set_label_level(max(0, min(level - 4, 4)))
         self.loop_caption.setVisible(level < 1)
         self.loop_label.setVisible(level < 1)
         self.transpose_stepper.caption_label.setVisible(level < 1)
-        # En pantalla completa la velocidad conserva el deslizador y los botones - y +.
+        # In full screen the speed keeps the slider and the - and + buttons.
         self.speed_control.set_density(0 if level < 1 else 1 if self.property("overlay") else 2)
         self.listening.set_dropdown(level >= 2)
         self.tuning_control.set_short_text(level >= 3)

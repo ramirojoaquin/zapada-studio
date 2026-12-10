@@ -100,7 +100,8 @@ class TrackAudio:
         return slice(first, min(len(self.levels), max(first + 1, self.frame(end) + 1)))
 
     def level_over(self, start: float, end: float) -> float:
-        """El nivel más alto de los cuadros que toca [start, end); fuera de la pista es silencio."""
+        """The highest level of the frames that [start, end) touches; outside the track it is silence. Public API of the
+        track level, the counterpart of the per-note reading the presence check uses."""
         chunk = self.levels[self.frames_of(start, end)]
         return float(chunk.max()) if len(chunk) else SILENCE_DBFS
 

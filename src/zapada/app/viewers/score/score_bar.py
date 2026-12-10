@@ -1,6 +1,6 @@
-"""La barra de la partitura: se compacta por niveles, como la del visor, para que abrir la partitura nunca ensanche la
-ventana. Primero los controles con ícono pasan a solo ícono; después las opciones (zoom, tonalidad y acordes) pasan al
-menú Más, de la última a la primera."""
+"""The score bar: it compacts by levels, like the viewer bar, so opening the score never widens the window. First the
+controls with an icon become icon only; then the options (zoom, key and chords) move to the More menu, from the last
+to the first."""
 from __future__ import annotations
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
@@ -9,12 +9,12 @@ from zapada.app.ui import theme
 from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
 from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl
 
-# Niveles con texto antes de empezar a mandar controles al menú Más.
+# Levels with text before controls start moving to the More menu.
 SCORE_BAR_TEXT_LEVELS = 2
 
 
 class ScoreBar(CompactBar):
-    """La barra de arriba del visor de partitura; `bar_layout` es la fila que ordena el visor."""
+    """The top bar of the score viewer; `bar_layout` is the row the viewer arranges."""
 
     def __init__(self, layout_control: SegmentedControl, sync_chip: ChipButton, sync_label: QLabel,
                  parent: QWidget | None = None) -> None:
@@ -30,7 +30,7 @@ class ScoreBar(CompactBar):
         self.more_button.hide()
 
     def register_overflow(self, controls: list[QWidget]) -> None:
-        """Los controles que pasan al menú Más cuando la barra no entra (en el orden de la barra)."""
+        """The controls that move to the More menu when the bar does not fit (in the bar order)."""
         for control in controls:
             self.overflow_menu.register(control, self.bar_layout)
 

@@ -1,13 +1,13 @@
-"""Botón de notas de una fila del panel Pistas (TRN-06): muestra las notas de la pista o, si todavía no tiene, las
-transcribe.
+"""Notes button of a row of the Tracks panel (TRN-06): it shows the notes of the track or, if it has none yet,
+transcribes them.
 
-Sus estados salen de la parte (`parts.Part`) y de la cola de trabajos (`StageSlots.transcriptions`):
+Its states come from the part (`parts.Part`) and from the job queue (`StageSlots.transcriptions`):
 
-- con notas: abre la parte en su visor;
-- sin notas y transcribible: "Transcribe" (las notas con un signo +), que encola la transcripción;
-- transcribiendo: un anillo con el avance real del trabajo y el porcentaje en el tooltip;
-- falló: el ícono de error, el motivo en el tooltip y un clic para probar de nuevo;
-- no se puede (una pista silenciosa, la batería sin sus piezas): apagado con el motivo.
+- with notes: opens the part in its viewer;
+- without notes and transcribable: "Transcribe" (the notes with a + sign), which queues the transcription;
+- transcribing: a ring with the real progress of the job and the percentage in the tooltip;
+- failed: the error icon, the reason in the tooltip and a click to try again;
+- not possible (a silent track, the drums without their pieces): off with the reason.
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ from zapada.errors import NO_ERROR, ErrorInfo
 NOTES_BUTTON_SIZE = 24
 RING_WIDTH = 2.0
 RING_MARGIN = 2.0
-# Sin avance medido todavía (el trabajo en cola, o el paso que corre no informa cuánto lleva) el anillo muestra un arco
-# fijo de este largo, en grados.
+# Without measured progress yet (the job queued, or the running step does not report how far it is) the ring shows a
+# fixed arc of this length, in degrees.
 WAITING_ARC_DEGREES = 60
 PLUS_SIZE = 7.0
 
@@ -44,8 +44,8 @@ class NotesStatus(Enum):
 
 @dataclass(frozen=True)
 class TrackTranscription:
-    """El estado del botón de notas de una pista: `fraction` es el avance del trabajo (0 a 1, None sin medir) y
-    `error` el motivo de un trabajo que falló o de por qué no se puede transcribir."""
+    """The state of a track's notes button: `fraction` is the job progress (0 to 1, None if not measured) and `error`
+    the reason of a job that failed or of why it cannot be transcribed."""
 
     status: NotesStatus
     fraction: float | None = None
@@ -53,8 +53,8 @@ class TrackTranscription:
 
 
 class TrackNotesButton(IconButton):
-    """El botón de notas de una fila. Emite `notes_requested` con notas y `transcribe_requested` sin ellas (también
-    para reintentar o, mientras transcribe, para que la vista diga dónde seguirlo)."""
+    """The notes button of a row. It emits `notes_requested` with notes and `transcribe_requested` without them (also to
+    retry or, while transcribing, so the view says where to follow it)."""
 
     notes_requested = Signal()
     transcribe_requested = Signal()
@@ -122,8 +122,8 @@ class TrackNotesButton(IconButton):
         painter.end()
 
     def _paint_ring(self, painter: QPainter) -> None:
-        """Anillo de avance alrededor del ícono: la pista vacía tenue y lo hecho en acento, desde arriba y en el sentido
-        de las agujas del reloj."""
+        """Progress ring around the icon: the empty track faint and what is done in accent, from the top and clockwise.
+        """
         inset = RING_MARGIN + RING_WIDTH / 2
         ring = QRectF(self.rect()).adjusted(inset, inset, -inset, -inset)
         painter.setPen(QPen(theme.BORDER_STRONG, RING_WIDTH))
@@ -136,7 +136,7 @@ class TrackNotesButton(IconButton):
         painter.drawArc(ring, 90 * 16, -round(degrees * 16))
 
     def _paint_plus(self, painter: QPainter) -> None:
-        """Un + chico abajo a la derecha: la pista todavía no tiene notas y el clic las pide."""
+        """A small + at the bottom right: the track has no notes yet and the click asks for them."""
         center = QPointF(self.width() - PLUS_SIZE / 2 - 1, self.height() - PLUS_SIZE / 2 - 1)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(theme.ACCENT)

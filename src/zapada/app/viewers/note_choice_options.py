@@ -1,11 +1,11 @@
-"""Sensibilidad y Motor de las notas de una parte, en la barra de cada visor que muestra una parte
-transcripta por pista.
+"""Sensitivity and Engine of the notes of a part, in the bar of each viewer that shows a part transcribed per track.
 
-`NoteChoiceOptions` es la fila de controles (deslizador, combo de motor y, en una obra de antes, el aviso con su
-botón); `NoteChoiceController` decide qué muestra cada fila y hace lo que pide la persona: el deslizador mueve las
-notas en vivo mientras se arrastra (sin tocar el disco) y al soltarlo reescribe las notas activas de la pista; un
-motor ya transcripto se activa en el acto y uno nuevo se transcribe por la cola de trabajos (docs/app.md,
-"Sensibilidad y motor de una parte")."""
+`NoteChoiceOptions` is the row of controls (slider, engine combo and, in an older work, the notice with its button);
+`NoteChoiceController` decides what each row shows and does what the person asks: the slider moves the notes live
+while dragging (without touching the disk) and on release rewrites the active notes of the track; an engine already
+transcribed becomes active at once and a new one is transcribed through the job queue (docs/app.md, "Sensibilidad y
+motor de una parte").
+"""
 from __future__ import annotations
 
 import logging
@@ -49,7 +49,7 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-# El visor sigue al deslizador a lo sumo cada tanto mientras se arrastra: los valores intermedios se juntan.
+# The viewer follows the slider at most every so often while dragging: the intermediate values are merged.
 PREVIEW_INTERVAL_MS = 30
 
 
@@ -62,8 +62,8 @@ class EngineOption:
 
 @dataclass(frozen=True)
 class NoteChoiceState:
-    """Lo que muestran los controles para una parte: sus motores, el activo, la sensibilidad y si se puede ajustar
-    (las obras de antes de la sensibilidad y el motor por pista no guardaron candidatos)."""
+    """What the controls show for a part: its engines, the active one, the sensitivity and whether it can be adjusted
+    (works older than the per track sensitivity and engine did not save candidates)."""
 
     track: str
     notes_source: str
@@ -75,8 +75,8 @@ class NoteChoiceState:
 
 
 def read_note_choice_state(paths: WorkPaths, part: Part | None, is_transcribing: bool) -> NoteChoiceState | None:
-    """El estado de los controles para la parte de un visor; None si no llevan controles (el piano o la mezcla, la
-    batería, una parte sin notas o sin motores)."""
+    """The state of the controls for the part of a viewer; None if they carry no controls (the piano or the mix, the
+    drums, a part without notes or without engines)."""
     if part is None or is_main_part(part) or not part.has_notes or part.stage != TRACK_TRANSCRIPTION_STAGE:
         return None
     instrument = find_instrument(part.instrument)
@@ -112,9 +112,9 @@ def sensitivity_text(value: int) -> str:
 
 
 class NoteChoiceOptions(QWidget):
-    """Sensibilidad (deslizador de -10 a 10, 0 es el corte medido), Motor y, en una obra de antes, "Transcribe again
-    to adjust" con su botón. Cada control va suelto en la fila para que la barra lo pueda pasar al menú Más; sin
-    estado, todos quedan ocultos."""
+    """Sensitivity (slider from -10 to 10, 0 is the measured cut), Engine and, in an older work, "Transcribe again to
+    adjust" with its button. Each control goes loose in the row so the bar can move it to the More menu; without
+    state, all stay hidden."""
 
     sensitivity_previewed = Signal(int)
     sensitivity_committed = Signal(int)
@@ -187,7 +187,7 @@ class NoteChoiceOptions(QWidget):
         return self.slider.isSliderDown()
 
     def set_state(self, state: NoteChoiceState | None) -> None:
-        """Muestra los controles de la parte (u oculta todos); no emite señales."""
+        """Shows the controls of the part (or hides them all); emits no signals."""
         self.state = state
         for widget in self.controls():
             widget.setVisible(state is not None)
@@ -231,13 +231,13 @@ class NoteChoiceOptions(QWidget):
 
 
 class NoteChoiceController(QObject):
-    """Los controles de Sensibilidad y Motor de cada visor: qué muestran y qué hacen.
+    """The Sensitivity and Engine controls of each viewer: what they show and what they do.
 
-    Lo que toca a la vista va por señales, no por llamadas guardadas: así el controlador no retiene la vista y
-    esta se libera en el acto al cerrarse (tests/test_main_thread_gc.py). `preview_requested(notes_source, notes)`
-    pone en el visor unas notas sin escribirlas; `notes_applied` avisa que las notas activas de una pista cambiaron
-    en disco (la vista relee como cuando termina una transcripción); `engine_transcription_requested(track,
-    instrument, part_name, engine, instrument_choice)` pide transcribir una pista con otro motor por la cola de trabajos."""
+    What touches the view goes through signals, not stored calls: so the controller does not hold the view and it is
+    freed at once on closing (tests/test_main_thread_gc.py). `preview_requested(notes_source, notes)` puts notes in
+    the viewer without writing them; `notes_applied` says the active notes of a track changed on disk (the view
+    rereads as when a transcription ends); `engine_transcription_requested(track, instrument, part_name, engine,
+    instrument_choice)` asks to transcribe a track with another engine through the job queue."""
 
     message_posted = Signal(str)
     preview_requested = Signal(str, object)
@@ -270,7 +270,7 @@ class NoteChoiceController(QObject):
         queue.job_finished.connect(self._on_job)
 
     def open_work(self, root: Path | None) -> None:
-        """La obra de los controles (None al cerrarla); se arman con el próximo `refresh`."""
+        """The work of the controls (None when it closes); they are built with the next `refresh`."""
         self.paths = None if root is None else WorkPaths(root)
         self._candidates.clear()
         self._pending = None
@@ -280,7 +280,7 @@ class NoteChoiceController(QObject):
         self.refresh()
 
     def refresh(self) -> None:
-        """Vuelve a armar los controles de los visores del escenario (los que se arrastran no se tocan)."""
+        """Rebuilds the controls of the stage viewers (the ones being dragged are left alone)."""
         shown = set(self.shown_viewers())
         for viewer, widget in self.options.items():
             if widget.is_dragging():
@@ -302,7 +302,8 @@ class NoteChoiceController(QObject):
             return None
 
     def _candidates_of(self, track: str, engine: str) -> NoteCandidates:
-        """Los candidatos de un motor, leídos una vez mientras su archivo no cambie (el arrastre los usa a cada paso)."""
+        """The candidates of an engine, read once while their file does not change (the drag uses them at every
+        step)."""
         path = candidates_file(self.paths, track, engine)
         modified_ns = path.stat().st_mtime_ns
         cached = self._candidates.get((track, engine))
@@ -312,7 +313,7 @@ class NoteChoiceController(QObject):
         return cached[1]
 
     def _mirror(self, viewer: str, value: int) -> None:
-        """Otro visor con la misma parte muestra el mismo valor."""
+        """Another viewer with the same part shows the same value."""
         state = self.options[viewer].state
         for other, widget in self.options.items():
             if other != viewer and widget.state is not None and state is not None and \
@@ -343,7 +344,7 @@ class NoteChoiceController(QObject):
         self.preview_requested.emit(state.notes_source, choose_notes(candidates, value).notes)
 
     def commit_sensitivity(self, viewer: str, value: int) -> None:
-        """Al soltar el deslizador (o con el teclado, la paleta o el clic derecho): escribe las notas activas."""
+        """On releasing the slider (or with the keyboard, the palette or the right click): writes the active notes."""
         self._preview_timer.stop()
         self._pending = None
         widget = self.options[viewer]
@@ -354,13 +355,13 @@ class NoteChoiceController(QObject):
         widget.show_sensitivity(value)
         self._mirror(viewer, value)
         if value == state.sensitivity:
-            # El arrastre terminó en el valor guardado: el visor vuelve a lo que hay en disco.
+            # The drag ended on the saved value: the viewer goes back to what is on disk.
             self._show_preview(state, value)
             return
         self._apply(state.track, state.engine, value)
 
     def choose_engine(self, viewer: str, engine: str) -> None:
-        """Un motor ya transcripto queda activo en el acto; uno nuevo se transcribe por la cola de trabajos."""
+        """An engine already transcribed becomes active at once; a new one is transcribed through the job queue."""
         widget = self.options[viewer]
         state = widget.state
         if self.paths is None or state is None or state.is_transcribing or engine == state.engine:
@@ -400,7 +401,7 @@ class NoteChoiceController(QObject):
         self.message_posted.emit(self.tr("Could not change the notes of the part: {error}").format(
             error=exception_text(error)))
 
-    # Acciones de la paleta: valen para el primer visor del escenario que tiene los controles.
+    # Palette actions: they apply to the first stage viewer that has the controls.
 
     def first_viewer(self) -> str | None:
         return next((viewer for viewer in self.shown_viewers() if viewer in self.options

@@ -6,12 +6,15 @@ from pathlib import Path
 import pytest
 from sample_work import SOURCE_URL, make_sample_work
 
+from zapada.files import is_lock_file
 from zapada.works.library import TRANSCRIPTION_DIR_NAME
 from zapada.works.package import PackageError, export_package, import_package
 
 
 def tree(root: Path) -> dict[str, bytes]:
-    return {path.relative_to(root).as_posix(): path.read_bytes() for path in sorted(root.rglob("*")) if path.is_file()}
+    """The work's files, without the locks its writers leave behind (they are never packaged)."""
+    return {path.relative_to(root).as_posix(): path.read_bytes() for path in sorted(root.rglob("*"))
+            if path.is_file() and not is_lock_file(path.name)}
 
 
 def normalized(files: dict[str, bytes]) -> dict[str, object]:
@@ -87,3 +90,25 @@ def test_export_work_job_writes_each_format(tmp_path):
         assert export_job.main([str(paths.root), "--format", export_format, "--output", str(tmp_path / name)]) == 0
         assert (tmp_path / name).is_file()
     assert export_job.main([str(tmp_path / "nada"), "--format", "midi", "--output", str(tmp_path / "b.mid")]) == 1
+
+
+def test_a_package_never_carries_temporaries_or_locks(tmp_path):
+    original = make_sample_work(tmp_path / "source" / "Obra de prueba")
+    (original.transcription_dir / ".obra.json.0a1b2c3d.part.json").write_text("{half")
+    (original.transcription_dir / ".obra.json.lock").write_text("")
+    (original.root / "Video" / ".audio.wav.0a1b2c3d.part.wav").write_bytes(b"half")
+    package = tmp_path / "obra.zapada"
+    export_package(original.root, package)
+    with zipfile.ZipFile(package) as archive:
+        names = archive.namelist()
+    assert not [name for name in names if ".part" in name or name.endswith(".lock")]
+
+
+@pytest.mark.parametrize("manifest", [[1, 2], {"version": 1, "files": "many"}])
+def test_an_odd_package_manifest_is_package_unreadable(tmp_path, manifest):
+    package = tmp_path / "odd.zapada"
+    with zipfile.ZipFile(package, "w") as archive:
+        archive.writestr("package.json", json.dumps(manifest))
+    with pytest.raises(PackageError) as caught:
+        import_package(package, tmp_path / "library")
+    assert caught.value.info.code == "package-unreadable"

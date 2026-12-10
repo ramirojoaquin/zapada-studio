@@ -1,14 +1,14 @@
-"""Letra de la voz principal con WhisperX large-v3 (entorno propio de CUDA 12). Contrato en docs/formats.md.
+"""Lyrics of the lead vocals with WhisperX large-v3. Contract in docs/formats.md.
 
-Uso: transcribe_lyrics.py <carpeta-obra> [--provided | --realign-verse N]
-Lee la pista lead_vocals de Transcripcion/stems y `lyrics_language` de obra.json (si falta, Whisper detecta el
-idioma), transcribe, alinea por caracteres con el modelo libre del idioma (zapada.lyrics.align_models; sin modelo, la
-letra sale por versos con los tiempos de Whisper) y escribe Transcripcion/lyrics/lyrics.json. Carga cada modelo una
-vez y libera Whisper antes de cargar el de alineación.
+Usage: transcribe_lyrics.py <work-folder> [--provided | --realign-verse N]
+It reads the lead_vocals track of Transcripcion/stems and `lyrics_language` of obra.json (if missing, Whisper detects
+the language), transcribes, aligns by characters with the free model of the language (zapada.lyrics.align_models;
+without a model, the lyrics come out by verses with Whisper's timing) and writes Transcripcion/lyrics/lyrics.json. It
+loads each model once and frees Whisper before loading the alignment one.
 
-Con `--provided` no transcribe: alinea la letra que el usuario eligió (lyrics/provided.json: LRCLIB, texto pegado o
-`.lrc`, COMP-16) con la voz usando solo el modelo de alineación del idioma. Con `--realign-verse N` (COMP-17) alinea de
-nuevo el texto del verso N de lyrics.json en su ventana de la voz. Ninguno de los 2 carga Whisper.
+With `--provided` it does not transcribe: it aligns the lyrics the user chose (lyrics/provided.json: LRCLIB, pasted
+text or `.lrc`, COMP-16) with the voice using only the alignment model of the language. With `--realign-verse N`
+(COMP-17) it aligns again the text of verse N of lyrics.json in its window of the voice. Neither loads Whisper.
 """
 from __future__ import annotations
 
@@ -44,6 +44,7 @@ from zapada.lyrics.sources import read_provided
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import locations
 from zapada.runtime.device import (
+    BYTES_PER_MB,
     CPU,
     CUDA,
     MPS,
@@ -59,18 +60,18 @@ from zapada.works.work import load_work
 
 MODEL_NAME = "large-v3"
 COMPUTE_TYPE = "int8_float16"
-# Whisper (CTranslate2) solo corre en GPU NVIDIA: en CPU (sin GPU, con "solo CPU", o con una GPU AMD o Intel) usa pesos
-# int8, porque float16 no existe allí. La alineación (torch) sí corre en la GPU que haya.
+# Whisper (CTranslate2) only runs on an NVIDIA GPU: on the CPU (no GPU, "CPU only", or an AMD or Intel GPU) it uses int8
+# weights, because float16 does not exist there. The alignment (torch) does run on whatever GPU there is.
 CPU_COMPUTE_TYPE = "int8"
 BATCH_SIZE = 4
 SAMPLE_RATE = 16000
-# Ventanas de 30 s repartidas en la canción para detectar el idioma (una sola puede ser la intro instrumental).
+# 30 s windows spread over the song to detect the language (a single one may be the instrumental intro).
 LANGUAGE_WINDOWS = 8
 LANGUAGE_WINDOW_SECONDS = 30
-# La alineación corre con Whisper ya liberado: pide los pesos de su modelo más este margen para el cómputo (en una obra de banda,
-# 1204 MB de pesos y un pico de 2768 MB del proceso al alinear; docs/app.md).
+# The alignment runs with Whisper already freed: it asks for its model weights plus this margin for the computation (in a
+# band work, 1204 MB of weights and a process peak of 2768 MB when aligning; docs/app.md).
 ALIGN_WORKSPACE_MB = 1600
-# Modelos de alineación bajados de su origen oficial (primer uso de cada idioma); después la etapa no usa la red.
+# Alignment models are downloaded from their official origin (first use of each language); afterwards the stage does not use the network.
 LYRICS_GROUP = "lyrics"
 LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-models", 2, LYRICS_GROUP),
                PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("download-model", 2, LYRICS_GROUP),
@@ -82,10 +83,10 @@ ALIGN_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("downloa
 
 
 def plan_devices(torch_module) -> tuple[str, str, str]:
-    """Dispositivo de la alineación, de Whisper y el tipo de cómputo de Whisper.
+    """Device of the alignment, device of Whisper and Whisper's compute type.
 
-    Whisper (CTranslate2) corre en la GPU solo si es NVIDIA; en AMD (ROCm) e Intel (XPU) transcribe en CPU y la
-    alineación (torch) va a la GPU que haya.
+    Whisper (CTranslate2) runs on the GPU only if it is NVIDIA; on AMD (ROCm) and Intel (XPU) it transcribes on the CPU
+    and the alignment (torch) goes to whatever GPU there is.
     """
     align_device = select_device(torch_module)
     if resolve_backend(read_preference(), torch_module) == CUDA:
@@ -98,13 +99,13 @@ def require_gpu_memory(needed_mb: int, torch_device: str) -> None:
     if free is None:
         if torch_device == MPS:
             return
-        raise CodedError("lyrics-no-gpu", "la GPU no informa su memoria libre")
+        raise CodedError("lyrics-no-gpu", "the GPU does not report its free memory")
     if free < needed_mb:
-        raise CodedError("lyrics-low-memory", f"libres {free} MB", free_mb=free, needed_mb=needed_mb)
+        raise CodedError("lyrics-low-memory", f"{free} MB free", free_mb=free, needed_mb=needed_mb)
 
 
 def detect_language(model, audio) -> tuple[str, float]:
-    """Idioma de la canción: Whisper detecta en varias ventanas repartidas y se suman sus probabilidades."""
+    """Language of the song: Whisper detects on several spread windows and their probabilities are added up."""
     window = SAMPLE_RATE * LANGUAGE_WINDOW_SECONDS
     if len(audio) <= window:
         starts = [0]
@@ -119,7 +120,7 @@ def detect_language(model, audio) -> tuple[str, float]:
 
 
 def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporter) -> Path:
-    """Carpeta del modelo de alineación con sus pesos verificados; el primer uso del idioma lo baja (OSS-06)."""
+    """Folder of the alignment model with its weights verified; the first use of the language downloads it (OSS-06)."""
     if align_models.is_downloaded(model, locations.align_models_dir()):
         reporter.skip("download-model")
     else:
@@ -131,19 +132,19 @@ def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporte
 
 
 def free_gpu_memory(torch_device: str) -> None:
-    """Devuelve a la GPU la memoria de los modelos ya soltados (Whisper, antes de cargar el de alineación)."""
+    """Returns to the GPU the memory of the models already released (Whisper, before loading the alignment one)."""
     gc.collect()
     empty_cache(torch, torch_device)
 
 
 def align_segments(segments: list[dict], audio, language: str, align_model: align_models.AlignModel,
                    align_device: str, reporter: ProgressReporter) -> dict:
-    """Alinea por letra los segmentos (text, start, end) con el modelo de alineación del idioma: lo baja la primera vez,
-    lo carga una vez y lo suelta al terminar."""
+    """Aligns the segments (text, start, end) by character with the alignment model of the language: it downloads it
+    the first time, loads it once and releases it when done."""
     model_dir = ensure_align_model(align_model, reporter)
     with reporter.step("align-words"):
         if align_device != CPU:
-            require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB, align_device)
+            require_gpu_memory(align_model.weights_bytes // BYTES_PER_MB + ALIGN_WORKSPACE_MB, align_device)
         loaded_align_model, metadata = whisperx.load_align_model(language, align_device, model_name=str(model_dir))
         chunked_model = ChunkedEmissionModel(loaded_align_model, metadata["type"])
         aligned = whisperx.align(segments, chunked_model, metadata, audio, align_device, return_char_alignments=True)
@@ -153,7 +154,7 @@ def align_segments(segments: list[dict], audio, language: str, align_model: alig
 
 
 def load_lead_vocals(paths):
-    """La pista de la voz principal como audio de WhisperX; los mismos errores que la etapa completa si falta o está en silencio."""
+    """The lead vocals track as WhisperX audio; it fails if the track is missing or silent."""
     manifest = stems.read_manifest(paths.stems_manifest_file)
     stem_file = paths.stem_file(stems.LEAD_VOCALS_STEM)
     if manifest.entry(stems.LEAD_VOCALS_STEM) is None or not stem_file.is_file():
@@ -164,7 +165,7 @@ def load_lead_vocals(paths):
 
 
 def run_aligned_text(work_dir: Path, is_replacing_allowed: bool) -> int:
-    """Alinea la letra elegida (lyrics/provided.json) sin transcribir y escribe lyrics.json."""
+    """Aligns the chosen lyrics (lyrics/provided.json) without transcribing and writes lyrics.json."""
     paths, document = load_work(work_dir)
     ensure_edited_lyrics_can_be_replaced(paths.lyrics_file, is_replacing_allowed)
     provided = read_provided(paths.lyrics_file.parent / "provided.json")
@@ -192,13 +193,13 @@ def run_aligned_text(work_dir: Path, is_replacing_allowed: bool) -> int:
     aligned_at = time.perf_counter()
     with reporter.step("write-lyrics"):
         write_lyrics_document(paths.lyrics_file, lyrics)
-    print(f"Letra de {provided.source}: idioma {language}, {len(lyrics['verses'])} versos, alineación "
-          f"{lyrics['alignment']}, alineación del texto dado {aligned_at - started:.1f} s", file=sys.stderr)
+    print(f"Lyrics from {provided.source}: language {language}, {len(lyrics['verses'])} verses, alignment "
+          f"{lyrics['alignment']}, alignment of the given text {aligned_at - started:.1f} s", file=sys.stderr)
     return 0
 
 
 def run_realign_verse(work_dir: Path, verse_index: int) -> int:
-    """Alinea de nuevo el texto de un verso de lyrics.json en su ventana de la voz y lo reescribe."""
+    """Aligns again the text of a verse of lyrics.json in its window of the voice and rewrites it."""
     paths, _ = load_work(work_dir)
     document = read_lyrics_document(paths.lyrics_file)
     if document is None or not 0 <= verse_index < len(document.get("verses", [])):
@@ -223,19 +224,15 @@ def run_realign_verse(work_dir: Path, verse_index: int) -> int:
         session.apply_realigned_words(verse_index, words_from_alignment(aligned))
     with reporter.step("write-lyrics"):
         write_lyrics_document(paths.lyrics_file, session.document)
-    print(f"Verso {verse_index} realineado en {time.perf_counter() - started:.1f} s", file=sys.stderr)
+    print(f"Verse {verse_index} realigned in {time.perf_counter() - started:.1f} s", file=sys.stderr)
     return 0
 
 
 def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
+    """Transcribes the lead vocals with Whisper, aligns the words and writes lyrics.json."""
     paths, document = load_work(work_dir)
     ensure_edited_lyrics_can_be_replaced(paths.lyrics_file, is_replacing_allowed)
-    manifest = stems.read_manifest(paths.stems_manifest_file)
-    stem_file = paths.stem_file(stems.LEAD_VOCALS_STEM)
-    if manifest.entry(stems.LEAD_VOCALS_STEM) is None or not stem_file.is_file():
-        raise CodedError("lyrics-no-lead-vocals", path=str(stem_file))
-    if not stems.is_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
-        raise CodedError("lyrics-lead-vocals-silent", path=str(stem_file))
+    audio = load_lead_vocals(paths)
     fixed_language = read_fixed_language(document)
     reporter = ProgressReporter()
     reporter.plan(LYRICS_PLAN)
@@ -250,7 +247,6 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
         model = whisperx.load_model(MODEL_NAME, device=transcribe_device, compute_type=compute_type,
                                     language=fixed_language, threads=4 if is_transcribing_on_gpu else cpu_thread_count())
     loaded = time.perf_counter()
-    audio = whisperx.load_audio(str(stem_file))
     with reporter.step("transcribe-vocals"):
         if fixed_language:
             language, confidence = fixed_language, None
@@ -268,34 +264,28 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
         reporter.skip("align-words")
         lyrics = build_verse_lyrics_document(transcription["segments"], header)
     else:
-        model_dir = ensure_align_model(align_model, reporter)
         if is_transcribing_on_gpu != (align_device != CPU):
             reporter.device("align-words", "gpu" if align_device != CPU else "cpu")
-        with reporter.step("align-words"):
-            if align_device != CPU:
-                require_gpu_memory(align_model.weights_bytes // (1 << 20) + ALIGN_WORKSPACE_MB, align_device)
-            loaded_align_model, metadata = whisperx.load_align_model(language, align_device, model_name=str(model_dir))
-            aligned = whisperx.align(transcription["segments"], loaded_align_model, metadata, audio, align_device,
-                                     return_char_alignments=True)
+        aligned = align_segments(transcription["segments"], audio, language, align_model, align_device, reporter)
         lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()
     with reporter.step("write-lyrics"):
         write_lyrics_document(paths.lyrics_file, lyrics)
-    print(f"Letra: idioma {language}, {len(lyrics['verses'])} versos, alineación {lyrics['alignment']} "
-          f"({lyrics['align_model'] or 'sin modelo libre'}), carga {loaded - started:.1f} s, "
-          f"transcripción {transcribed - loaded:.1f} s, alineación {aligned_at - transcribed:.1f} s",
+    print(f"Lyrics: language {language}, {len(lyrics['verses'])} verses, alignment {lyrics['alignment']} "
+          f"({lyrics['align_model'] or 'no free model'}), load {loaded - started:.1f} s, "
+          f"transcription {transcribed - loaded:.1f} s, alignment {aligned_at - transcribed:.1f} s",
           file=sys.stderr)
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Letra de la voz principal con WhisperX")
+    parser = argparse.ArgumentParser(description="Lyrics of the lead vocals with WhisperX")
     parser.add_argument("work_dir", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--provided", action="store_true", help="alinea la letra de lyrics/provided.json sin transcribir")
-    mode.add_argument("--realign-verse", type=int, metavar="N", help="alinea de nuevo el verso N de lyrics.json")
+    mode.add_argument("--provided", action="store_true", help="align the lyrics of lyrics/provided.json without transcribing")
+    mode.add_argument("--realign-verse", type=int, metavar="N", help="align verse N of lyrics.json again")
     parser.add_argument("--replace-edited", action="store_true",
-                        help="permite pisar una letra corregida a mano (sin esto el motor la protege)")
+                        help="allow overwriting lyrics corrected by hand (without this the engine protects them)")
     arguments = parser.parse_args()
     if arguments.provided:
         return run_aligned_text(arguments.work_dir, arguments.replace_edited)

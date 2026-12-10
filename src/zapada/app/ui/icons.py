@@ -118,7 +118,7 @@ PAINTERS: dict[str, Callable[[QPainter, QRectF, QColor], None]] = {
 
 
 class PaintedIconEngine(QIconEngine):
-    def __init__(self, painter_function, color: QColor, active: QColor, checked: QColor) -> None:
+    def __init__(self, painter_function: Callable, color: QColor, active: QColor, checked: QColor) -> None:
         super().__init__()
         self._painter_function = painter_function
         self._colors = (color, active, checked)

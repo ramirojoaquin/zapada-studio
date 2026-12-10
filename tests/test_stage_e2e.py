@@ -1,10 +1,10 @@
-"""Escenario con clics reales sobre la ventana entera (VIS-03 a VIS-09, VIS-25): el menú Visor, Dividir con su
-proporción guardada por obra, el menú Parte con "Transcribe" (encola transcribe-track con un motor simulado y se ve en
-el panel de trabajos con su avance y Cancelar), "Back to my part" y los visores guardados por obra.
+"""Stage with real clicks on the whole window (VIS-03 to VIS-09, VIS-25): the Viewer menu, Split with its proportion
+saved per work, the Part menu with "Transcribe" (it queues transcribe-track with a simulated engine and shows in the
+jobs panel with its progress and Cancel), "Back to my part" and the viewers saved per work.
 
-El reproductor de la mezcla es un doble (tests/mix_player_double.py) y el CLI se reemplaza por un script que habla el
-protocolo de progreso y escribe las notas de la pista cuando la prueba lo deja: nada abre un dispositivo de sonido ni
-corre un modelo."""
+The player of the mix is a double (tests/mix_player_double.py) and the CLI is replaced by a script that speaks the
+progress protocol and writes the notes of the track when the test lets it: nothing opens a sound device or runs a
+model."""
 from __future__ import annotations
 
 import functools
@@ -40,7 +40,7 @@ PIANO_NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "
                {"pitch": 48, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "L"}]
 BASS_NOTES = [{"pitch": pitch, "start": 0.5 + index, "end": 1.3 + index, "velocity": 90, "hand": None}
               for index, pitch in enumerate((28, 33, 38, 40, 43))]
-# Posición de cada botón en el encabezado (VIS-08): video, Visor, Dividir y barra lateral.
+# Position of each button in the header (VIS-08): video, Viewer, Split and sidebar.
 HEADER = {"video": 0, "viewer": 1, "split": 2, "sidebar": 3}
 FAKE_ENGINE = '''#!{python}
 """motor simulado: anuncia el paso, avanza a la mitad y espera el archivo `release` para escribir las notas."""
@@ -83,7 +83,7 @@ def english(monkeypatch):
 
 @pytest.fixture
 def engine(tmp_path, monkeypatch) -> Path:
-    """Instala el motor simulado y devuelve el archivo que lo deja terminar."""
+    """Installs the simulated engine and returns the file that lets it finish."""
     release = tmp_path / "release"
     notes = tmp_path / "bass.notes.json"
     write_notes_file(notes, "track-bass", BASS_NOTES, [])
@@ -113,7 +113,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_bass_notes: bool = False) -> Path:
-    """Una obra separada en pistas (sin los flac): obra.json, stems.json y las notas del piano separado."""
+    """A work separated into tracks (without the flac files): obra.json, stems.json and the notes of the separated piano."""
     transcription = root / "Transcripcion"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "stems").mkdir()
@@ -132,18 +132,18 @@ def open_work(qtbot, window, root: Path) -> None:
 
 
 def open_lane_part(qtbot, window, track: str) -> None:
-    """Una obra de banda abre en la multipista (MTK-01): el escenario aparece al tocar Abrir en el carril."""
+    """A band work opens in the multitrack (MTK-01): the stage appears when Open is pressed on the lane."""
     view = window.work_view
     qtbot.waitUntil(lambda: track in view.multitrack.view.headers, timeout=15000)
     assert view.multitrack.view.isVisible() and not view.stage.isVisible()
     click(view.multitrack.view.headers[track].open_button)
-    assert view.stage.isVisible() and view.open_part_track == track
+    assert view.stage.isVisible() and view.requested_part_track == track
 
 
 def open_work_in_part(qtbot, window, root: Path, track: str | None = None) -> None:
-    """Abre la obra y llega al escenario como la persona: una obra de banda abre en la multipista y se toca Abrir en
-    el carril `track` (por omisión el piano, que abre en el visor de piano como el escenario de antes, o el primer
-    carril si no hay piano). Una obra de 1 instrumento o con una parte abierta guardada ya muestra el escenario."""
+    """Opens the work and reaches the stage as the person does: a band work opens in the multitrack and Open is pressed
+    on the lane `track` (by default the piano, which opens in the piano viewer, or the first lane without a piano). A
+    work of 1 instrument or with a saved open part already shows the stage."""
     open_work(qtbot, window, root)
     view = window.work_view
     if view.multitrack.is_multitrack() and not view.is_part_open():
@@ -175,14 +175,14 @@ def open_part_menu(qtbot, window, viewer: str):
 
 
 def click_in_popup(widget: QWidget) -> None:
-    """Clic en el menú Parte apenas se abre, sin pasar antes por el bucle de eventos: en offscreen y sin GPU, el
-    primer repintado de la ventana con visores QRhi la vuelve a crear y eso cierra los paneles flotantes (con GPU la
-    ventana ya tiene su superficie y no pasa)."""
+    """Click on the Part menu as soon as it opens, without going through the event loop first: offscreen and without a
+    GPU, the first repaint of the window with QRhi viewers creates it again and that closes the floating panels (with a
+    GPU the window already has its surface and it does not happen)."""
     assert widget.isVisible() and widget.isEnabled(), widget
     QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, widget.rect().center())
 
 
-def test_el_menu_visor_del_encabezado_cambia_el_visor_de_arriba(qtbot, window, tmp_path):
+def test_the_viewer_menu_of_the_header_changes_the_top_viewer(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
     open_lane_part(qtbot, window, "piano")
     view = window.work_view
@@ -200,7 +200,7 @@ def test_el_menu_visor_del_encabezado_cambia_el_visor_de_arriba(qtbot, window, t
     assert window.actions_by_id["toggle_keyboard"].isChecked() is False
 
 
-def test_la_bateria_va_a_su_visor_y_los_visores_con_altura_salen_apagados(qtbot, window, tmp_path):
+def test_the_drums_go_to_their_viewer_and_the_pitched_viewers_are_disabled(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "banda"))
     open_lane_part(qtbot, window, "piano")
     view = window.work_view
@@ -222,7 +222,7 @@ def test_la_bateria_va_a_su_visor_y_los_visores_con_altura_salen_apagados(qtbot,
     viewer_menu.close()
 
 
-def test_dividir_guarda_la_proporcion_por_obra_aunque_se_cierre_un_visor(qtbot, window, tmp_path):
+def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
     open_lane_part(qtbot, window, "piano")
@@ -246,7 +246,7 @@ def test_dividir_guarda_la_proporcion_por_obra_aunque_se_cierre_un_visor(qtbot, 
     assert read_view_file(view_file).split_sizes == (top, bottom)
     view.close_work()
     open_work(qtbot, window, root)
-    assert view.open_part_track == "piano" and stage.isVisible()
+    assert view.requested_part_track == "piano" and stage.isVisible()
     assert stage.shown_viewers() == ("piano",)
     click(bar(window, "piano").split_button)
     QApplication.processEvents()
@@ -254,7 +254,7 @@ def test_dividir_guarda_la_proporcion_por_obra_aunque_se_cierre_un_visor(qtbot, 
     assert abs(reopened_top / (reopened_top + reopened_bottom) - top / (top + bottom)) < 0.03
 
 
-def test_transcribir_una_parte_desde_el_menu_parte_se_ve_en_el_panel_de_trabajos(qtbot, window, tmp_path, engine):
+def test_transcribing_a_part_from_the_part_menu_shows_in_the_jobs_panel(qtbot, window, tmp_path, engine):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
     open_lane_part(qtbot, window, "piano")
@@ -288,7 +288,7 @@ def test_transcribir_una_parte_desde_el_menu_parte_se_ve_en_el_panel_de_trabajos
     assert not bar(window, "piano").back_button.isVisible()
 
 
-def test_cancelar_la_transcripcion_desde_el_panel_de_trabajos(qtbot, window, tmp_path, engine):
+def test_cancelling_the_transcription_from_the_jobs_panel(qtbot, window, tmp_path, engine):
     root = make_band_work(tmp_path / "banda")
     open_work(qtbot, window, root)
     open_lane_part(qtbot, window, "piano")
@@ -305,7 +305,7 @@ def test_cancelar_la_transcripcion_desde_el_panel_de_trabajos(qtbot, window, tmp
     menu.close()
 
 
-def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window, tmp_path):
+def test_the_tablature_reads_the_bass_and_the_viewers_come_back_on_reopening(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "banda", has_bass_notes=True)
     open_work(qtbot, window, root)
     open_lane_part(qtbot, window, "piano")
@@ -334,8 +334,8 @@ def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window
     click(combo)
     popup = combo.view()
     assert popup.isVisible()
-    # Con la lista abierta se baja con las flechas hasta el ukelele y Enter lo elige (un clic recién abierta la
-    # lista Qt lo ignora durante el intervalo de doble clic, y esperar cierra la lista en offscreen).
+    # With the list open the arrows go down to the ukulele and Enter chooses it (Qt ignores a click on a list just
+    # opened during the double click interval, and waiting closes the list offscreen).
     steps = combo.findData("ukulele") - combo.currentIndex()
     key = Qt.Key.Key_Down if steps > 0 else Qt.Key.Key_Up
     for _ in range(abs(steps)):
@@ -359,10 +359,10 @@ def test_la_tablatura_lee_el_bajo_y_los_visores_vuelven_al_reabrir(qtbot, window
     assert stage.panes["tablature"].isVisible() and view.tablature.tuning == load_catalog().get("ukulele").strings
 
 
-def test_un_aviso_largo_pasa_a_su_linea_entero_sin_ensanchar_la_barra(qtbot):
-    """El aviso de un visor (el saxo sugerido, la octava corrida) no puede pedir más ancho: antes una barra de Keys con
-    su aviso pedía 1549 px y la ventana con la barra lateral abierta no bajaba de 1918 px. Después se recortaba con
-    elipsis; ahora va en la fila si entra y, si no, en su propia línea debajo de los controles, entero."""
+def test_a_long_notice_goes_whole_to_its_own_line_without_widening_the_bar(qtbot):
+    """The notice of a viewer (the suggested sax, the shifted octave) cannot ask for more width: a Keys bar with its
+    notice asked for 1549 px and the window with the sidebar open could not go below 1918 px. It goes in the row if it
+    fits and otherwise on its own line below the controls, whole."""
     from layout_checks import find_cut_texts
 
     from zapada.app.work.stage import ViewerPane

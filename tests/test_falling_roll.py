@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 import pytest
-from gpu_raster import CapturingRenderer, render_scene
+from gpu_raster import render_scene
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QWheelEvent
 from PySide6.QtTest import QTest
@@ -16,6 +16,7 @@ from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.note_sources import load_measure_times
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, VisualPalette
+from zapada.app.viewers.viewer_engine import OffscreenImages
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.keyboard_geometry import ManualAlignment
@@ -48,7 +49,7 @@ def wheel(widget, delta, modifiers=Qt.KeyboardModifier.NoModifier):
     widget.wheelEvent(event)
 
 
-def test_lookahead_se_limita_de_1_a_12_y_emite_la_senal_solo_si_cambia():
+def test_lookahead_is_bounded_from_1_to_12_and_signals_only_on_change():
     roll = make_roll([])
     values = []
     roll.lookahead_changed.connect(values.append)
@@ -58,7 +59,7 @@ def test_lookahead_se_limita_de_1_a_12_y_emite_la_senal_solo_si_cambia():
     assert values == [12.0, 1.0] and roll.lookahead() == 1.0
 
 
-def test_tiempo_a_y_pone_el_instante_actual_abajo_y_el_futuro_arriba():
+def test_time_to_y_puts_the_current_instant_at_the_bottom_and_the_future_on_top():
     roll = make_roll([], height=400)
     roll.set_lookahead(4)
     assert roll.time_to_y(10, 10) == 400
@@ -66,7 +67,7 @@ def test_tiempo_a_y_pone_el_instante_actual_abajo_y_el_futuro_arriba():
     assert roll.time_to_y(14, 10) == pytest.approx(0)
 
 
-def test_la_nota_cae_en_la_columna_exacta_de_su_tecla():
+def test_the_note_falls_in_the_exact_column_of_its_key():
     notes = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"},
              {"pitch": 61, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "L"}]
     roll = make_roll(notes)
@@ -88,7 +89,7 @@ def test_la_nota_cae_en_la_columna_exacta_de_su_tecla():
     assert abs(image.pixelColor(int(white.center), y).hue() - palette.right_hand.hue()) < 10
 
 
-def test_manual_las_columnas_siguen_las_referencias_del_video():
+def test_manual_columns_follow_the_video_references():
     notes = [{"pitch": 69, "start": 1.0, "end": 2.0, "velocity": 90, "hand": "R"}]
     roll = make_roll(notes, width=1920)
     roll.set_manual_alignment(MANUAL)
@@ -102,7 +103,7 @@ def test_manual_las_columnas_siguen_las_referencias_del_video():
     assert image.pixelColor(int(center + 37.35), y).red() < 40
 
 
-def test_las_notas_futuras_fuera_de_la_ventana_no_se_dibujan():
+def test_future_notes_outside_the_window_are_not_drawn():
     notes = [{"pitch": 60, "start": 9.0, "end": 10.0, "velocity": 100, "hand": "R"}]
     roll = make_roll(notes)
     roll.set_lookahead(4)
@@ -112,7 +113,7 @@ def test_las_notas_futuras_fuera_de_la_ventana_no_se_dibujan():
     assert all(image.pixelColor(x, y).red() < 60 for y in range(60, 400, 20))
 
 
-def test_nota_activa_se_resalta_en_el_borde_de_abajo():
+def test_an_active_note_is_highlighted_at_the_bottom_edge():
     notes = [{"pitch": 60, "start": 0.0, "end": 5.0, "velocity": 100, "hand": "R"}]
     roll = make_roll(notes)
     roll.set_lookahead(4)
@@ -122,7 +123,7 @@ def test_nota_activa_se_resalta_en_el_borde_de_abajo():
     assert image.pixelColor(x, 398).red() > 200
 
 
-def test_segunda_fuente_se_dibuja_en_su_color_y_mitad_de_columna():
+def test_a_second_source_is_drawn_in_its_color_and_half_a_column():
     notes = [{"pitch": 60, "start": 1.0, "end": 2.0, "velocity": 100, "hand": "R"}]
     roll = make_roll(notes)
     roll.set_notes(HandNoteIndex(notes), HandNoteIndex(notes))
@@ -149,7 +150,7 @@ def test_compases_desde_tempo_json(tmp_path):
     assert caught.value.info.code == "tempo-map-unreadable"
 
 
-def test_lineas_de_compas_se_dibujan_en_su_altura():
+def test_measure_lines_are_drawn_at_their_height():
     roll = make_roll([], height=400)
     roll.set_lookahead(4)
     roll.set_time(0.0)
@@ -159,7 +160,7 @@ def test_lineas_de_compas_se_dibujan_en_su_altura():
     assert after != before and after.red() > before.red()
 
 
-def test_rueda_cambia_el_lookahead_con_ctrl_y_busca_sin_ctrl():
+def test_the_wheel_changes_the_lookahead_with_ctrl_and_seeks_without_it():
     roll = make_roll([])
     seeks = []
     roll.seek_requested.connect(seeks.append)
@@ -176,7 +177,7 @@ def test_rueda_cambia_el_lookahead_con_ctrl_y_busca_sin_ctrl():
     assert seeks[-1] < 10.0
 
 
-def test_arrastrar_busca_y_no_baja_de_cero():
+def test_dragging_seeks_and_never_goes_below_zero():
     roll = make_roll([], height=400)
     seeks = []
     roll.seek_requested.connect(seeks.append)
@@ -201,7 +202,7 @@ def build_ballade_like_notes(count=5000, duration=586.0):
             for s, l, p, v in zip(starts, lengths, pitches, rng.integers(30, 120, count), strict=True)]
 
 
-def test_cuadro_de_gpu_a_60_fps_en_1080p_de_ancho_con_5000_notas():
+def test_gpu_frame_at_60_fps_at_1080p_width_with_5000_notes():
     clock = PlaybackClock(duration=586)
     roll = FallingRollWidget(clock)
     roll.resize(1920, 700)
@@ -210,7 +211,7 @@ def test_cuadro_de_gpu_a_60_fps_en_1080p_de_ancho_con_5000_notas():
     roll.set_notes(HandNoteIndex(build_ballade_like_notes()))
     roll.set_measures(np.arange(2.0, 580.0, 2.1))
     roll.set_lookahead(6)
-    renderer = CapturingRenderer()
+    renderer = OffscreenImages()
     timings = []
     for frame in range(240):
         clock.jump(100.0 + frame / 60)

@@ -1,11 +1,11 @@
-"""Rollo de un visor de instrumento (VIS-28): reemplaza el carril de tiempo con las notas en un pianoroll chico, en sus
-2 versiones, Scroll (horizontal, el tiempo corre hacia la izquierda) y Falling (las notas caen hacia el panel del
-instrumento). Cumple la interfaz de carril de `time_lane` (`set_notes`, `preferred_height`, `paint`, `time_at_x`) y
-agrega `time_at_point`, porque en Falling el tiempo va en vertical.
+"""Roll of an instrument viewer (VIS-28): replaces the time lane with the notes in a small piano roll, in its 2
+versions, Scroll (horizontal, time runs to the left) and Falling (the notes fall toward the instrument panel). It meets
+the lane interface of `time_lane` (`set_notes`, `preferred_height`, `paint`, `time_at_x`) and adds `time_at_point`,
+because in Falling time runs vertically.
 
-El rollo no sabe de instrumentos: recibe `RollNotes` (inicio, fin, altura y línea de cada nota) que arma cada visor.
-Tiene su propio eje de alturas, un teclado chico, acotado al rango de la parte más un margen. Una sección con N líneas
-es un solo rollo con N tonos del color de la parte, no N rollos.
+The roll knows nothing of instruments: it receives `RollNotes` (start, end, pitch and line of each note) that each
+viewer builds. It has its own pitch axis, a small keyboard, bounded to the range of the part plus a margin. A section
+with N lines is a single roll with N tones of the part color, not N rolls.
 """
 from __future__ import annotations
 
@@ -16,10 +16,17 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
-from zapada.app.viewers.note_index import VisibleNotes
-from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION, build_roll_notes, velocity_alpha, window_bounds
-from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, clip_rects, premultiplied, snap_rects
+from zapada.app.viewers.note_index import (
+    BLACK_KEY_SHARE,
+    HAND_LEFT,
+    HAND_RIGHT,
+    VisibleNotes,
+    overlapping_positions,
+    pitch_name,
+)
+from zapada.app.viewers.time_window import falling_lookahead, window_bounds
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
 from zapada.works.view_state import ROLL_MODES
 
 SCROLL, FALLING = ROLL_MODES
@@ -34,16 +41,53 @@ ALPHA_FUTURE, ALPHA_PAST = 0.8, 0.4
 NOTE_RADIUS = 3.0
 NOTE_GAP = 1.5
 MIN_NOTE_LENGTH = 3.0
-BLACK_KEY_DEPTH = 0.62
 LABEL_PIXEL_SIZE = 9
 MIN_LABEL_ROW = 6.0
+UNKNOWN_VELOCITY_ALPHA = 215
+MIN_ALPHA = 70
+MAX_ALPHA = 255
+
+
+def velocity_alpha(velocities: np.ndarray) -> np.ndarray:
+    """The opacity (0 to 1) of each note from its MIDI velocity (1 to 127); an unknown one (0) gets a fixed opacity."""
+    velocity = velocities.astype(np.float64)
+    return np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
+                    (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+
+
+def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_color: QColor, plot: QRectF,
+                     window_start: float, seconds_to_x: float, row_height: float,
+                     transpose: int = 0, top_pitch: int = HIGHEST_PITCH,
+                     pitch_count: int = KEY_COUNT) -> tuple[np.ndarray, np.ndarray]:
+    """Rectangles and premultiplied colors of the visible notes of a layer (without Python loops).
+
+    The color is that of the hand when known (right amber, left sky blue) and the layer's otherwise; the opacity comes
+    from the MIDI velocity (1 to 127), and an unknown one (0, a video source) gets a fixed opacity. `transpose` raises
+    the rows by that many semitones; the ones that leave the 88 keys fall outside the area and are clipped.
+    `top_pitch` and `pitch_count` bound the pitch axis (the 88 keys by default): the roll of an instrument viewer
+    shows only the range of the part."""
+    x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
+    width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
+    top = plot.top() + (top_pitch - visible.pitches.astype(np.float64) - transpose) * plot.height() / pitch_count + 0.5
+    height = np.full(len(x0), max(1.0, row_height - 1.0))
+    rects = np.stack([x0, top, width, height], axis=1)
+    alpha = velocity_alpha(visible.velocities)
+    bases = np.array([[color.redF(), color.greenF(), color.blueF()] for color in
+                      (layer_color, theme.RIGHT_HAND, theme.LEFT_HAND)])
+    choice = np.zeros(len(x0), dtype=np.int64)
+    if hands is not None:
+        choice = np.where(hands == HAND_RIGHT, 1, np.where(hands == HAND_LEFT, 2, 0))
+    colors = np.empty((len(x0), 4), dtype=np.float32)
+    colors[:, :3] = bases[choice] * alpha[:, None]
+    colors[:, 3] = alpha
+    return rects, colors
 
 
 @dataclass(frozen=True)
 class RollNotes:
-    """Las notas del rollo, ordenadas por inicio: inicio y fin en segundos, altura MIDI (la que se ve, ya con la
-    transposición del visor), velocity (0 si se desconoce) y línea de cada una (índice en `tones`, uno por línea de
-    la sección)."""
+    """The notes of the roll, sorted by start: start and end in seconds, MIDI pitch (the one shown, already with the
+    viewer transposition), velocity (0 if unknown) and line of each one (index into `tones`, one per line of the
+    section)."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -51,23 +95,26 @@ class RollNotes:
     velocities: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
     lines: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int32))
     tones: tuple[QColor, ...] = ()
+    longest: float = 0.0
 
     def __len__(self) -> int:
         return len(self.starts)
 
 
 def build_roll_lane_notes(starts, ends, pitches, lines, tones: tuple[QColor, ...], velocities=None) -> RollNotes:
-    """`RollNotes` ordenadas por inicio a partir de listas o arreglos."""
+    """`RollNotes` sorted by start from lists or arrays."""
     starts = np.asarray(starts, dtype=np.float64)
     order = np.argsort(starts, kind="stable")
+    ends = np.asarray(ends, dtype=np.float64)
     velocities = np.zeros(len(starts), dtype=np.int16) if velocities is None else np.asarray(velocities)
-    return RollNotes(starts[order], np.asarray(ends, dtype=np.float64)[order],
-                     np.asarray(pitches, dtype=np.int16)[order], velocities.astype(np.int16)[order],
-                     np.asarray(lines, dtype=np.int32)[order], tuple(QColor(tone) for tone in tones))
+    longest = float((ends - starts).max()) if len(starts) else 0.0
+    return RollNotes(starts[order], ends[order], np.asarray(pitches, dtype=np.int16)[order],
+                     velocities.astype(np.int16)[order], np.asarray(lines, dtype=np.int32)[order],
+                     tuple(QColor(tone) for tone in tones), longest)
 
 
 def line_shades(color: QColor, count: int) -> tuple[QColor, ...]:
-    """Un tono del color de la parte por línea de la sección: la 1 (la más aguda) la más clara."""
+    """One tone of the part color per line of the section: line 1 (the highest) the lightest."""
     hue, saturation, value, alpha = color.getHsvF()
     if count < 2:
         return (QColor(color),) * count
@@ -77,8 +124,8 @@ def line_shades(color: QColor, count: int) -> tuple[QColor, ...]:
 
 
 def pitch_range(pitches: np.ndarray) -> tuple[int, int]:
-    """Del más grave al más agudo que se muestra: el rango de la parte más un margen, de al menos
-    `MIN_PITCH_ROWS` filas (cerca de 2 octavas) y dentro de las 88 teclas."""
+    """From the lowest to the highest shown: the range of the part plus a margin, of at least `MIN_PITCH_ROWS` rows
+    (about 2 octaves) and inside the 88 keys."""
     if not len(pitches):
         return 55, 79
     low, high = int(pitches.min()) - RANGE_MARGIN, int(pitches.max()) + RANGE_MARGIN
@@ -94,7 +141,7 @@ def pitch_range(pitches: np.ndarray) -> tuple[int, int]:
 
 
 def key_columns(low: int, high: int, width: float) -> tuple[np.ndarray, np.ndarray]:
-    """(x, ancho) de las teclas de `low` a `high` con la disposición del piano repartida en `width` píxeles."""
+    """(x, width) of the keys from `low` to `high` with the piano layout spread over `width` pixels."""
     layout = np.array(UNIT_LAYOUT[low - LOWEST_PITCH:high - LOWEST_PITCH + 1], dtype=np.float64)
     left = float(layout[:, 0].min())
     scale = width / float((layout[:, 0] + layout[:, 1]).max() - left)
@@ -102,7 +149,7 @@ def key_columns(low: int, high: int, width: float) -> tuple[np.ndarray, np.ndarr
 
 
 class RollLane:
-    """Carril de rollo, en Scroll o en Falling."""
+    """Roll lane, in Scroll or in Falling."""
 
     def __init__(self, key: str) -> None:
         font = QFont()
@@ -137,15 +184,16 @@ class RollLane:
         return min(max(MIN_SCROLL_HEIGHT, self.row_count * ROW_PIXELS), max(MIN_SCROLL_HEIGHT, available * 0.5))
 
     def plot_rect(self, rect: QRectF) -> QRectF:
-        """Donde van las notas: sin el teclado de la izquierda (Scroll) ni la tira de teclas de abajo (Falling)."""
+        """Where the notes go: without the keyboard on the left (Scroll) or the strip of keys at the bottom
+        (Falling)."""
         if self.mode == FALLING:
             return QRectF(rect.left(), rect.top(), rect.width(), max(1.0, rect.height() - KEYBOARD_STRIP))
         return QRectF(rect.left() + KEYBOARD_GUTTER, rect.top(), max(1.0, rect.width() - KEYBOARD_GUTTER),
                       rect.height())
 
     def lookahead(self, window_seconds: float) -> float:
-        """Segundos que caen en Falling: lo que en Scroll queda a la derecha del cabezal."""
-        return window_seconds * (1.0 - PLAYHEAD_FRACTION)
+        """Seconds that fall in Falling: what in Scroll lies right of the playhead."""
+        return falling_lookahead(window_seconds)
 
     def time_at_x(self, x: float, rect: QRectF, now: float, window_seconds: float) -> float:
         plot = self.plot_rect(rect)
@@ -153,13 +201,13 @@ class RollLane:
         return start + (x - plot.left()) / max(1.0, plot.width()) * (end - start)
 
     def time_at_point(self, x: float, y: float, rect: QRectF, now: float, window_seconds: float) -> float:
-        """El tiempo de un punto del rollo: por x en Scroll, por y en Falling (más arriba, más adelante)."""
+        """The time of a point of the roll: by x in Scroll, by y in Falling (higher is later)."""
         if self.mode == SCROLL:
             return self.time_at_x(x, rect, now, window_seconds)
         plot = self.plot_rect(rect)
         return now + (plot.bottom() - y) / plot.height() * self.lookahead(window_seconds)
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, now: float, window_seconds: float,
               ratio: float) -> None:
         batch.add_rect(rect.left(), rect.top(), rect.width(), rect.height(), theme.SURFACE)
         if self.mode == FALLING:
@@ -172,23 +220,19 @@ class RollLane:
 
     def _visible(self, start: float, end: float) -> tuple[VisibleNotes, np.ndarray]:
         notes = self.notes
-        if not len(notes):
-            return VisibleNotes(np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int16),
-                                np.zeros(0, dtype=np.int16)), np.zeros(0, dtype=np.int32)
-        first = int(np.searchsorted(notes.starts, start - float((notes.ends - notes.starts).max()), side="left"))
-        last = int(np.searchsorted(notes.starts, end, side="right"))
-        keep = notes.ends[first:last] >= start
-        pitches = (notes.pitches[first:last].astype(np.int64) + self.transpose)[keep]
-        visible = VisibleNotes(notes.starts[first:last][keep], notes.ends[first:last][keep], pitches,
-                               notes.velocities[first:last][keep])
-        return visible, notes.lines[first:last][keep]
+        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
+        visible = VisibleNotes(notes.starts[positions], notes.ends[positions],
+                               notes.pitches[positions].astype(np.int64) + self.transpose,
+                               notes.velocities[positions])
+        return visible, notes.lines[positions]
 
     def _tone(self, line: int) -> QColor:
         tones = self.notes.tones
         return tones[min(line, len(tones) - 1)] if tones else QColor(theme.RIGHT_HAND)
 
     def _colors(self, visible: VisibleNotes, lines: np.ndarray, now: float) -> np.ndarray:
-        """Colores premultiplicados: el tono de la línea, con la fuerza de la nota y más apagado lo ya tocado."""
+        """Premultiplied colors: the tone of the line, with the strength of the note and dimmer for what was already
+        played."""
         tones = self.notes.tones or (QColor(theme.RIGHT_HAND),)
         bases = np.array([[tone.redF(), tone.greenF(), tone.blueF()] for tone in tones])
         alpha = velocity_alpha(visible.velocities)
@@ -199,9 +243,10 @@ class RollLane:
         return colors
 
     def _sounding(self, now: float) -> np.ndarray:
-        """Las notas que suenan en `now`: (altura, línea) por fila."""
+        """The notes sounding at `now`: (pitch, line) per row."""
         notes = self.notes
-        playing = (notes.starts <= now) & (notes.ends > now)
+        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, now, now)
+        playing = positions[notes.starts[positions] <= now]
         return np.stack([notes.pitches[playing].astype(np.int64) + self.transpose,
                          notes.lines[playing].astype(np.int64)], axis=1)
 
@@ -248,12 +293,12 @@ class RollLane:
 
     def _paint_side_keys(self, batch: QuadBatch, rect: QRectF, plot: QRectF, pitches: np.ndarray, tops: np.ndarray,
                          row_height: float, now: float, ratio: float) -> None:
-        """El teclado chico de la izquierda: teclas blancas y negras de las filas, las que suenan con el tono de su
-        línea y el nombre de cada Do."""
+        """The small keyboard on the left: white and black keys of the rows, the sounding ones in the tone of their
+        line, and the name of each C."""
         rows = len(pitches)
         is_black = np.array([is_black_key(int(pitch)) for pitch in pitches])
         left, width = rect.left(), KEYBOARD_GUTTER
-        keys = np.stack([np.full(rows, left), tops, np.where(is_black, width * BLACK_KEY_DEPTH, width),
+        keys = np.stack([np.full(rows, left), tops, np.where(is_black, width * BLACK_KEY_SHARE, width),
                          np.full(rows, row_height)], axis=1)
         base = np.stack([np.full(rows, left), tops, np.full(rows, width), np.full(rows, row_height)], axis=1)
         gutter = QRectF(left, plot.top(), width, plot.height())
@@ -268,7 +313,7 @@ class RollLane:
         if row_height >= MIN_LABEL_ROW:
             for pitch, top in zip(pitches, tops, strict=False):
                 if pitch % 12 == 0:
-                    self._labels.add_text(batch, f"C{pitch // 12 - 1}", left + width - 22.0, top + row_height - 1.0,
+                    self._labels.add_text(batch, pitch_name(pitch), left + width - 22.0, top + row_height - 1.0,
                                           theme.KEY_LABEL, ratio)
         batch.add_rect(left + width, plot.top(), 1.0, plot.height(), theme.BORDER)
 
@@ -307,7 +352,7 @@ class RollLane:
 
     def _paint_bottom_keys(self, batch: QuadBatch, rect: QRectF, plot: QRectF, pitches: np.ndarray, xs: np.ndarray,
                            widths: np.ndarray, is_black: np.ndarray, now: float, ratio: float) -> None:
-        """La tira de teclas de abajo, donde apoyan las notas: las que suenan con el tono de su línea."""
+        """The strip of keys at the bottom, where the notes land: the sounding ones in the tone of their line."""
         strip = QRectF(rect.left(), plot.bottom(), rect.width(), KEYBOARD_STRIP)
         top, height = strip.top(), strip.height()
         white = ~is_black
@@ -318,15 +363,15 @@ class RollLane:
         self._add_snapped(batch, gaps, premultiplied(theme.KEY_WHITE_SHADE), strip, ratio)
         count = int(is_black.sum())
         black_rects = np.stack([xs[is_black], np.full(count, top), widths[is_black],
-                                np.full(count, height * BLACK_KEY_DEPTH)], axis=1)
+                                np.full(count, height * BLACK_KEY_SHARE)], axis=1)
         self._add_snapped(batch, black_rects, premultiplied(theme.KEY_BLACK), strip, ratio)
         for pitch, line in self._sounding(now):
             if self._low <= pitch <= self._high:
                 column = int(pitch) - self._low
-                key_height = height * BLACK_KEY_DEPTH if is_black[column] else height
+                key_height = height * BLACK_KEY_SHARE if is_black[column] else height
                 self._add_snapped(batch, np.array([[xs[column], top, widths[column], key_height]]),
                                   premultiplied(self._tone(int(line))), strip, ratio)
         for column in np.flatnonzero(pitches % 12 == 0):
             if widths[column] >= 8.0:
-                self._labels.add_text(batch, f"C{pitches[column] // 12 - 1}", xs[column] + 1.0, top + height - 2.0,
+                self._labels.add_text(batch, pitch_name(int(pitches[column])), xs[column] + 1.0, top + height - 2.0,
                                       theme.KEY_LABEL, ratio)

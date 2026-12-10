@@ -1,8 +1,8 @@
-"""Miniatura de una obra de partitura: la parte de arriba de la primera página (título y primeros sistemas).
+"""Thumbnail of a score work: the top of the first page (title and first systems).
 
-Según el original: un PDF se rasteriza con pdftoppm, una imagen se lee tal cual y la notación digital se graba con
-Verovio a partir de su MusicXML. La arma la biblioteca en un hilo de fondo para cada obra de partitura que todavía no
-la tiene: usa solo QImage, QPainter y QSvgRenderer (sin widgets ni QPixmap).
+By original: a PDF is rasterized with pdftoppm, an image is read as is and the digital notation is engraved with
+Verovio from its MusicXML. The library builds it in a background thread for each score work that does not have it
+yet: it uses only QImage, QPainter and QSvgRenderer (no widgets or QPixmap).
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ PDF_SUFFIX = ".pdf"
 IMAGE_SUFFIXES = tuple(suffix for suffix in SCORE_OPTICAL_SUFFIXES if suffix != PDF_SUFFIX)
 DIGITAL_MUSICXML_SUFFIXES = (".musicxml", ".xml", ".mxl")
 NOTATION_SOURCES = ("notation", "omr")
-SUPERSAMPLING = 2  # se rasteriza al doble de ancho y se achica con filtro suave: los pentagramas finos no se pierden
+SUPERSAMPLING = 2  # it is rasterized at twice the width and shrunk with a smooth filter: the thin staves are not lost
 JPEG_QUALITY = 88
 PAPER = QColor("white")
 INK = "#000000"
@@ -33,7 +33,7 @@ PDFTOPPM = "pdftoppm"
 
 
 class ScoreThumbnailError(CodedError):
-    """No se pudo armar la miniatura de la partitura."""
+    """The score thumbnail could not be built."""
 
 
 class ScoreSource(Enum):
@@ -43,8 +43,8 @@ class ScoreSource(Enum):
 
 
 def choose_source(paths: WorkPaths, original: Path | None) -> tuple[ScoreSource, Path]:
-    """De dónde sale la primera página: el PDF o la imagen original, o el MusicXML de la obra (el que dejó la
-    conversión de la notación digital, o el propio original si ya es MusicXML)."""
+    """Where the first page comes from: the original PDF or image, or the work's MusicXML (the one the digital notation
+    conversion left, or the original itself if it is already MusicXML)."""
     if original is not None and original.suffix.lower() == PDF_SUFFIX and original.is_file():
         return ScoreSource.PDF, original
     if original is not None and original.suffix.lower() in IMAGE_SUFFIXES and original.is_file():
@@ -57,13 +57,13 @@ def choose_source(paths: WorkPaths, original: Path | None) -> tuple[ScoreSource,
             return ScoreSource.DIGITAL, converted
         if suffix in DIGITAL_MUSICXML_SUFFIXES and original.is_file():
             return ScoreSource.DIGITAL, original
-    raise ScoreThumbnailError("score-thumbnail-failed", "no hay una primera página que dibujar",
+    raise ScoreThumbnailError("score-thumbnail-failed", "there is no first page to draw",
                               name=original.name if original else paths.root.name)
 
 
 def fit_to_card(page: QImage) -> QImage:
-    """La página a THUMBNAIL_WIDTH de ancho, recortada arriba a la proporción de la tarjeta; si la imagen es más
-    baja que eso, el resto queda en blanco. Fondo blanco siempre (un PNG con transparencia no sale negro en JPEG)."""
+    """The page at THUMBNAIL_WIDTH wide, cropped at the top to the card's ratio; if the image is shorter than that, the
+    rest stays white. Always a white background (a PNG with transparency does not come out black in JPEG)."""
     scaled = page.scaledToWidth(library.THUMBNAIL_WIDTH, Qt.TransformationMode.SmoothTransformation)
     card = QImage(library.THUMBNAIL_WIDTH, library.THUMBNAIL_HEIGHT, QImage.Format.Format_RGB32)
     card.fill(PAPER)
@@ -74,7 +74,7 @@ def fit_to_card(page: QImage) -> QImage:
 
 
 def rasterize_pdf(pdf: Path) -> QImage:
-    """Página 1 con pdftoppm al doble del ancho de la miniatura."""
+    """Page 1 with pdftoppm at twice the thumbnail width."""
     with tempfile.TemporaryDirectory(prefix="zapada-thumb-") as folder:
         prefix = Path(folder) / "page"
         command = [PDFTOPPM, "-png", "-singlefile", "-f", "1", "-l", "1", "-scale-to-x",
@@ -90,7 +90,7 @@ def rasterize_pdf(pdf: Path) -> QImage:
 
 
 def read_image(path: Path, name: str) -> QImage:
-    """El primer cuadro de una imagen (la primera página de un TIFF de varias)."""
+    """The first frame of an image (the first page of a multipage TIFF)."""
     reader = QImageReader(str(path))
     image = reader.read()
     if image.isNull():
@@ -99,7 +99,7 @@ def read_image(path: Path, name: str) -> QImage:
 
 
 def rasterize_notation(musicxml: Path) -> QImage:
-    """Página 1 grabada con Verovio (con título) y dibujada con QtSvg sobre papel blanco."""
+    """Page 1 engraved with Verovio (with title) and drawn with QtSvg on white paper."""
     from zapada.app.viewers.score.score_engraving import engrave_cover
     page = engrave_cover(musicxml, INK)
     width = library.THUMBNAIL_WIDTH * SUPERSAMPLING
@@ -107,7 +107,7 @@ def rasterize_notation(musicxml: Path) -> QImage:
     image.fill(PAPER)
     renderer = QSvgRenderer(page.svg)
     if not renderer.isValid():
-        raise ScoreThumbnailError("score-thumbnail-failed", "SVG inválido", name=musicxml.name)
+        raise ScoreThumbnailError("score-thumbnail-failed", "invalid SVG", name=musicxml.name)
     painter = QPainter(image)
     renderer.render(painter, QRectF(0, 0, image.width(), image.height()))
     painter.end()
@@ -123,14 +123,14 @@ def render_first_page(source: ScoreSource, path: Path) -> QImage:
 
 
 def make_score_thumbnail(paths: WorkPaths, original: Path | None, target: Path) -> None:
-    """Escribe la miniatura de la partitura en `target` (JPEG), a un parcial que se renombra al terminar."""
+    """Writes the score thumbnail to `target` (JPEG), through a partial file renamed when done."""
     source, path = choose_source(paths, original)
     card = fit_to_card(render_first_page(source, path))
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = library.partial_thumbnail(target)
     try:
         if not card.save(str(partial), "JPG", JPEG_QUALITY):
-            raise ScoreThumbnailError("score-thumbnail-failed", f"no se pudo escribir {partial}", name=path.name)
+            raise ScoreThumbnailError("score-thumbnail-failed", f"could not write {partial}", name=path.name)
         os.replace(partial, target)
     finally:
         partial.unlink(missing_ok=True)

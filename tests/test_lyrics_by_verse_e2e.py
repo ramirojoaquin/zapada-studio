@@ -1,5 +1,5 @@
-"""El paso de letra en el panel de trabajos dice cuando la letra salió por versos (idioma sin modelo libre de
-alineación por palabra) y lo explica al pasar el mouse; una letra por palabra no lleva la nota."""
+"""The lyrics step in the jobs panel says when the lyrics came out by lines (a language without a free word alignment
+model) and explains it on hover; lyrics by word carry no note."""
 import json
 
 import pytest

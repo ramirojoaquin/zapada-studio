@@ -1,15 +1,16 @@
-"""Qué se escucha y con qué ganancia: la grabación, la transcripción o ambas, con la curva cúbica del volumen de mpv
-para la grabación, el piano en vivo y la mezcla de pistas."""
+"""What is heard and at what gain: the recording, the transcription or both, with mpv's cubic volume curve for the
+recording, the live piano and the track mix."""
 from __future__ import annotations
 
-import logging
 from enum import Enum
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.audio.live_piano import LIVE_OUTPUT_GAIN
 
-logger = logging.getLogger(__name__)
+# mpv's volume is cubic: the amplitude is (volume / 100) ** 3. The live piano, the track mix and the master fader
+# follow the same curve so one volume control moves them all alike.
+VOLUME_CURVE_EXPONENT = 3
 
 
 class ListeningMode(Enum):
@@ -30,16 +31,16 @@ def listening_label(mode: ListeningMode) -> str:
 
 
 def mix_gains(balance: float) -> tuple[float, float]:
-    """Ganancias del original y de la transcripción en "Both": balance va de 0 (solo original) a 1 (solo
-    transcripción); el centro deja ambos a volumen pleno."""
+    """Gains of the original and of the transcription in "Both": balance goes from 0 (original only) to 1 (transcription
+    only); the center leaves both at full volume."""
     original_gain = 1.0 if balance <= 0.5 else 2.0 * (1.0 - balance)
     transcription_gain = 1.0 if balance >= 0.5 else 2.0 * balance
     return original_gain, transcription_gain
 
 
 def listening_gains(mode: ListeningMode, balance: float, has_recording: bool) -> tuple[float, float]:
-    """Ganancia del audio de mpv y del piano en vivo según qué se escucha. Una obra sin grabación (partitura o
-    MIDI) no tiene otro sonido que sus notas: con el piano en vivo suena solo él, en cualquier modo."""
+    """Gain of the mpv audio and of the live piano according to what is heard. A work without a recording (score or
+    MIDI) has no other sound than its notes: with the live piano only the piano sounds, in any mode."""
     if not has_recording or mode == ListeningMode.TRANSCRIPTION:
         return 0.0, 1.0
     if mode == ListeningMode.BOTH:
@@ -48,23 +49,23 @@ def listening_gains(mode: ListeningMode, balance: float, has_recording: bool) ->
 
 
 def mpv_volume(volume_percent: int, gain: float) -> float:
-    """El volumen de mpv es cúbico (la amplitud es (volumen/100)^3): la ganancia se aplica con su raíz cúbica."""
-    return volume_percent * gain ** (1.0 / 3.0)
+    """mpv's volume is cubic, so the gain is applied through its cube root."""
+    return volume_percent * gain ** (1.0 / VOLUME_CURVE_EXPONENT)
 
 
 def live_piano_amplitude(volume_percent: int, gain: float) -> float:
-    """La misma curva cúbica que mpv, para que el control de volumen mueva igual a los dos."""
-    return (volume_percent / 100.0) ** 3 * gain * LIVE_OUTPUT_GAIN
+    """The same cubic curve as mpv, so the volume control moves both alike."""
+    return (volume_percent / 100.0) ** VOLUME_CURVE_EXPONENT * gain * LIVE_OUTPUT_GAIN
 
 
 def mix_amplitude(volume_percent: int, gain: float) -> float:
-    """Volumen de la mezcla de pistas con la curva cúbica de mpv: suena igual de fuerte que el original."""
-    return (volume_percent / 100.0) ** 3 * gain
+    """Volume of the track mix with mpv's cubic curve: it sounds as loud as the original."""
+    return (volume_percent / 100.0) ** VOLUME_CURVE_EXPONENT * gain
 
 
 def build_mix_filter(original_id: int, transcription_id: int, balance: float) -> str:
-    """Filtro lavfi-complex que mezcla el audio original y la transcripción (el WAV renderizado, cuando el piano en
-    vivo no está disponible)."""
+    """lavfi-complex filter that mixes the original audio and the transcription (the rendered WAV, when the live piano
+    is not available)."""
     original_gain, transcription_gain = mix_gains(balance)
     return (
         f"[aid{original_id}]volume={original_gain:.3f}[original];"

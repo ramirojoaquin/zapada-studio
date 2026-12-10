@@ -181,13 +181,13 @@ def test_search_choose_and_create_starts_one_import_per_chosen_result(qtbot, win
             "Preludio nº1 en Do Mayor - J.S.Bach - BWV 846"]
 
     drive_dialog(window, qtbot, steps)
-    assert len(window.task_sessions) == 1
-    session = window.task_sessions[0]
+    assert len(window.tasks.sessions) == 1
+    session = window.tasks.sessions[0]
     assert session.request.source == "https://www.youtube.com/watch?v=" + session.request.source.rpartition("=")[2]
     assert session.request.name == "Preludio nº1 en Do Mayor - J.S.Bach - BWV 846"
     assert session.fetch_job.arguments[:2] == ["fetch", session.request.source]
     assert session.fetch_job.arguments[session.fetch_job.arguments.index("--title") + 1] == session.request.name
-    assert window.task_dialogs[session].isVisible()
+    assert window.tasks.dialogs[session].isVisible()
 
 
 def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(qtbot, window, fake_site, tmp_path):
@@ -203,11 +203,11 @@ def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(
         click_radio(dialog.mode_radios[MODE_PIANO_SOLO])
 
     drive_dialog(window, qtbot, steps)
-    batch = window.import_batch
+    batch = window.tasks.import_batch
     assert fake_site["listing"] == [source]
     assert batch.current_request is not None and len(batch.waiting) == 2
-    assert [session.request.source for session in window.task_sessions] == [batch.current_request.source]
-    assert not window.task_dialogs[window.task_sessions[0]].isVisible()
+    assert [session.request.source for session in window.tasks.sessions] == [batch.current_request.source]
+    assert not window.tasks.dialogs[window.tasks.sessions[0]].isVisible()
     strip = window.jobs_panel.import_queue
     assert strip.isVisible()
     waiting_names = [request.name for request in batch.waiting]
@@ -221,12 +221,12 @@ def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(
     window.queue.enqueue("Otro paso", ["x"], other, "analyze")
     assert window.queue._queue_order()[0].work_root == other
 
-    first = window.task_sessions[0]
+    first = window.tasks.sessions[0]
     finish_session(window, first)
     qtbot.waitUntil(lambda: batch.current is not None and batch.current is not first, timeout=5000)
     assert batch.current_request.name == waiting_names[1]
-    assert window.task_sessions[-1].request.source == batch.current_request.source
-    assert window.task_sessions[-1] is not first
+    assert window.tasks.sessions[-1].request.source == batch.current_request.source
+    assert window.tasks.sessions[-1] is not first
     assert not batch.waiting
     window.show_library()
     assert window.queue.priority_root is None
@@ -241,15 +241,15 @@ def test_cancel_all_empties_the_queue_and_cancels_the_running_import(qtbot, wind
         assert len(dialog.search_panel.checked_entries()) == 5
 
     drive_dialog(window, qtbot, steps)
-    batch = window.import_batch
+    batch = window.tasks.import_batch
     assert len(batch.waiting) == 4
-    session = window.task_sessions[0]
+    session = window.tasks.sessions[0]
     click(window.jobs_panel.import_queue.cancel_all_button)
     assert not batch.waiting
     assert session.fetch_job.status == JobStatus.CANCELLED
     qtbot.waitUntil(lambda: batch.current is None, timeout=5000)
     assert not window.jobs_panel.import_queue.isVisible()
-    assert len(window.task_sessions) == 1
+    assert len(window.tasks.sessions) == 1
 
 
 def test_select_none_and_select_all_buttons_set_every_result(qtbot, window, fake_site):

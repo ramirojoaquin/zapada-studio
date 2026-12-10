@@ -23,11 +23,12 @@ from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
+from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.separation.stems import read_manifest_or_none
-from zapada.works.pipeline import EXPORT_AUDIO_STAGE
-from zapada.works.video_export import AudioPlan, ExportRequest, plan_audio
-from zapada.works.work import WorkPaths
+from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
+from zapada.works.stages import EXPORT_AUDIO_STAGE
+from zapada.works.work import WorkPaths, require_work_document
 
 logger = logging.getLogger(__name__)
 
@@ -115,13 +116,12 @@ def plan_outputs(request: AudioExportRequest) -> list[AudioOutput]:
     if not request.is_mix and not request.tracks:
         raise CodedError("audio-export-nothing")
     paths = WorkPaths(Path(request.work_root).expanduser().resolve())
-    if not paths.work_file.is_file():
-        raise CodedError("work-file-missing", path=str(paths.work_file))
-    base = ExportRequest(
-        work_root=paths.root, output=request.output_dir, start_seconds=request.start_seconds,
-        end_seconds=request.end_seconds, speed=request.speed, pitch_semitones=request.pitch_semitones,
-        fine_semitones=request.fine_semitones, is_coupled=request.is_coupled, gains=request.gains, pans=request.pans,
-        equalizers=request.equalizers, is_original_audio=request.is_original_audio)
+    require_work_document(paths)
+    base = AudioRequest(
+        start_seconds=request.start_seconds, end_seconds=request.end_seconds, speed=request.speed,
+        pitch_semitones=request.pitch_semitones, fine_semitones=request.fine_semitones, is_coupled=request.is_coupled,
+        gains=request.gains, pans=request.pans, equalizers=request.equalizers,
+        is_original_audio=request.is_original_audio)
     outputs: list[AudioOutput] = []
     if request.is_mix:
         outputs.append(AudioOutput(output_path(request), plan_audio(base, paths)))
@@ -149,25 +149,19 @@ def render_output(output: AudioOutput, audio_format: str, report_seconds) -> Non
 
     plan, target = output.plan, output.path
     chosen = AUDIO_FORMATS[audio_format]
-    partial = target.with_name(f".{target.name}.part")
     try:
-        target.parent.mkdir(parents=True, exist_ok=True)
         sources = open_sources(plan.source_paths, plan.sample_rate)
         pipeline = MixPipeline(sources, plan.sample_rate, plan.total_frames, plan.speed,
                                plan.pitch_semitones + plan.fine_semitones, plan.is_coupled, plan.gains,
                                pans=plan.pans, eqs=plan.equalizers)
         try:
-            with soundfile.SoundFile(str(partial), "w", plan.sample_rate, 2, chosen.subtype,
-                                     format=chosen.container) as file:
+            with atomic_destination(target) as partial, soundfile.SoundFile(
+                    str(partial), "w", plan.sample_rate, 2, chosen.subtype, format=chosen.container) as file:
                 write_mix_range(pipeline, file, plan.start_frame, plan.end_frame, report_seconds)
         finally:
             pipeline.close()
-        partial.replace(target)
     except OSError as error:
         raise CodedError("audio-export-write-failed", str(error), path=str(target)) from error
-    finally:
-        if partial.exists():
-            partial.unlink()
 
 
 def export_audio(request: AudioExportRequest, reporter: ProgressReporter) -> list[Path]:

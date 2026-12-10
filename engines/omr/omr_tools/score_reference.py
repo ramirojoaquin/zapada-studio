@@ -1,8 +1,8 @@
-"""Partitura de referencia (MusicXML del OMR): eventos de ataque en negras y compases con su métrica.
+"""Reference score (MusicXML from the OMR): onset events in quarter notes and measures with their meter.
 
-El OMR puede perder compases (saltos en la numeración) y equivocar la métrica. Los compases que
-faltan se reponen como compases vacíos del largo del anterior, así la línea de tiempo de la
-partitura deja lugar al material que la interpretación sí toca.
+The OMR can lose measures (jumps in the numbering) and get the meter wrong. Missing measures are restored as empty
+measures of the length of the previous one, so the timeline of the score leaves room for the material the
+performance does play.
 """
 from __future__ import annotations
 
@@ -11,36 +11,36 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from omr_tools.align import OnsetEvent, group_onsets
+from omr_tools.align import AlignmentRejected, OnsetEvent, group_onsets
 
-METER_TOLERANCE = 0.25  # negras: el contenido real del compás coincide con la métrica escrita
-METER_WINDOW = 3  # compases a cada lado para la métrica más común cuando la escrita no calza
-SCORE_ONSET_GROUP = 1e-6  # en la partitura los acordes caen en la misma posición exacta
+METER_TOLERANCE = 0.25  # quarter notes: the real content of the measure matches the written meter
+METER_WINDOW = 3  # measures on each side for the most common meter when the written one does not fit
+SCORE_ONSET_GROUP = 1e-6  # in the score the chords fall at the exact same position
 
 
 @dataclass(frozen=True)
 class ReferenceMeasure:
     number: int
-    offset: float  # negras desde el inicio, contando los compases repuestos
-    length: float  # negras que ocupa en la partitura
-    numerator: int  # negras del compás para el borrador
-    is_placeholder: bool  # compás que el OMR perdió
+    offset: float  # quarter notes from the start, counting the restored measures
+    length: float  # quarter notes it takes in the score
+    numerator: int  # quarter notes of the measure for the draft
+    is_placeholder: bool  # measure the OMR lost
 
 
 @dataclass(frozen=True)
 class ScoreReference:
-    events: list[OnsetEvent]  # posiciones en negras sobre la línea de tiempo con compases repuestos
+    events: list[OnsetEvent]  # positions in quarter notes on the timeline with restored measures
     measures: list[ReferenceMeasure]
 
     def measure_boundaries(self) -> list[float]:
-        """Inicio de cada compás en negras, más el final del último."""
+        """Start of each measure in quarter notes, plus the end of the last one."""
         return [measure.offset for measure in self.measures] + [self.measures[-1].offset + self.measures[-1].length]
 
 
 def infer_numerators(declared: list[float | None], lengths: list[float]) -> list[int]:
-    """Negras por compás: la métrica escrita si calza con el contenido; si no, la más común alrededor.
+    """Quarter notes per measure: the written meter if it fits the content; otherwise, the most common one around.
 
-    Un primer compás más corto que su métrica es una anacrusa y conserva su largo.
+    A first measure shorter than its meter is a pickup and keeps its length.
     """
     rounded = [max(1, round(length)) for length in lengths]
     numerators = []
@@ -60,8 +60,8 @@ def infer_numerators(declared: list[float | None], lengths: list[float]) -> list
 
 def fill_missing_measures(numbers: list[int], offsets: list[float], lengths: list[float],
                           numerators: list[int]) -> tuple[list[ReferenceMeasure], list[float]]:
-    """Repone los compases que faltan según la numeración. Devuelve los compases y, por cada compás
-    original, cuántas negras se corre su posición en la línea de tiempo nueva."""
+    """Restores the measures that are missing according to the numbering. Returns the measures and, for each original
+    measure, how many quarter notes its position shifts on the new timeline."""
     measures: list[ReferenceMeasure] = []
     shifts: list[float] = []
     shift = 0.0
@@ -78,18 +78,18 @@ def fill_missing_measures(numbers: list[int], offsets: list[float], lengths: lis
 
 
 def load_reference(musicxml_path: Path) -> ScoreReference:
-    """Lee el MusicXML con music21: ataques (sin notas de adorno ni continuaciones de ligadura) y compases."""
+    """Reads the MusicXML with music21: onsets (without grace notes or tie continuations) and measures."""
     from music21 import converter, meter
 
     score = converter.parse(str(musicxml_path))
     if not score.parts:
-        raise ValueError(f"{musicxml_path} no tiene pentagramas")
+        raise AlignmentRejected(f"{musicxml_path} has no staves")
     first_part_measures = list(score.parts[0].getElementsByClass("Measure"))
     if len(first_part_measures) < 2:
-        raise ValueError(f"{musicxml_path} tiene menos de 2 compases")
+        raise AlignmentRejected(f"{musicxml_path} has fewer than 2 measures")
     numbers = [measure.number for measure in first_part_measures]
     if any(later <= earlier for earlier, later in itertools.pairwise(numbers)):
-        raise ValueError(f"La numeración de compases de {musicxml_path} no es creciente: no se puede alinear")
+        raise AlignmentRejected(f"The measure numbering of {musicxml_path} is not increasing: it cannot be aligned")
     offsets = [float(measure.offset) for measure in first_part_measures]
     lengths = [later - earlier for earlier, later in itertools.pairwise(offsets)]
     lengths.append(max(float(part.getElementsByClass("Measure")[-1].duration.quarterLength) for part in score.parts))
@@ -113,5 +113,5 @@ def load_reference(musicxml_path: Path) -> ScoreReference:
                         continue
                     onsets.append((position, single.pitch.midi))
     if not onsets:
-        raise ValueError(f"{musicxml_path} no tiene notas")
+        raise AlignmentRejected(f"{musicxml_path} has no notes")
     return ScoreReference(group_onsets(onsets, SCORE_ONSET_GROUP), measures)

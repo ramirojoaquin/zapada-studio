@@ -1,5 +1,5 @@
-"""La ventanita del ecualizador de una pista: las 5 perillas a lo ancho, con su nombre y su valor legibles, y "Plano".
-Se ancla al botón EQ de la tira (marco `Popover`, como la afinación fina) y se cierra al hacer clic afuera."""
+"""The equalizer popup of a track: the 5 knobs across, with their name and value readable, and "Flat". It is anchored to
+the EQ button of the strip (`Popover` frame, like the fine tuning) and closes on a click outside."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, Qt, Signal
@@ -15,7 +15,7 @@ KNOB_HEIGHT = 22
 
 
 class EqPopover(QFrame):
-    """Las perillas ya armadas por la tira se acomodan acá; `flat_requested` pide devolverlas todas a plano."""
+    """The knobs already built by the strip are laid out here; `flat_requested` asks to bring them all back to flat."""
 
     flat_requested = Signal()
 
@@ -51,7 +51,7 @@ class EqPopover(QFrame):
         self.flat_button.setToolTip(translate("Mixer", "Return every band to flat"))
 
     def show_beside(self, anchor: QWidget) -> None:
-        """Abre la ventanita a la derecha del botón (a la izquierda si no entra) y dentro de la pantalla."""
+        """Opens the popup to the right of the button (to the left if it does not fit) and inside the screen."""
         self.adjustSize()
         corner = anchor.mapToGlobal(QPoint(0, 0))
         x = corner.x() + anchor.width() + theme.SPACE_1

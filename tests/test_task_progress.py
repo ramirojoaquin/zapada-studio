@@ -1,16 +1,18 @@
-"""Diálogo de progreso de una importación sin procesos: los eventos de plan entran por JobQueue._consume, las
-filas aparecen en orden, cada estado se ve y el pipeline se encola solo al terminar el fetch."""
+"""Progress dialog of an import without processes: the plan events come in through JobQueue._consume, the rows appear in
+order, each state shows and the pipeline is queued only when the fetch ends."""
 import json
 
 import pytest
+from job_queue_double import held_queue
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
 from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.errors import ErrorInfo
 from zapada.works.modes import MODE_PIANO_SOLO
@@ -19,292 +21,318 @@ from zapada.works.work import WorkPaths
 PLAN = ["metadata", "download-video", "merge"]
 
 
-def evento(**campos):
-    return "@@zapada-progress " + json.dumps(campos) + "\n"
+def event_line(**fields):
+    return "@@zapada-progress " + json.dumps(fields) + "\n"
 
 
-def plan(*pasos):
-    return evento(event="plan", steps=[{"id": paso, "weight": 1} for paso in pasos])
+def plan(*steps):
+    return event_line(event="plan", steps=[{"id": step, "weight": 1} for step in steps])
 
 
 @pytest.fixture
-def ajustes(tmp_path):
+def app_settings(tmp_path):
     return AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
 
 
 @pytest.fixture
-def cola(monkeypatch):
-    cola = JobQueue()
-    monkeypatch.setattr(cola, "_schedule", lambda: None)
-    return cola
+def job_queue():
+    return held_queue()
 
 
 @pytest.fixture
-def obra(tmp_path):
+def work_paths(tmp_path):
     paths = WorkPaths(tmp_path / "obra")
     paths.work_file.parent.mkdir(parents=True)
     paths.work_file.write_text(json.dumps({"title": "Nocturno"}))
     return paths
 
 
-def empezar(cola, trabajo):
-    trabajo.status = JobStatus.RUNNING
-    trabajo.started_at = cola.clock()
+def start_job(job_queue, job):
+    job.status = JobStatus.RUNNING
+    job.started_at = job_queue.clock()
 
 
-def terminar(cola, trabajo, estado=JobStatus.DONE):
-    cola._finish(trabajo, estado, exit_code=0 if estado == JobStatus.DONE else 1)
+def finish_job(job_queue, job, status=JobStatus.DONE):
+    job_queue._finish(job, status, exit_code=0 if status == JobStatus.DONE else 1)
 
 
 @pytest.fixture
-def importacion(qtbot, cola, ajustes, obra):
-    runner = PipelineRunner(cola, ajustes)
-    trabajo = cola.enqueue("Import: Nocturno", ["fetch", "https://example.com/v", str(obra.root)],
-                           obra.root, "fetch", work_title="Nocturno")
-    sesion = ImportSession(cola, runner, NewWorkRequest("https://example.com/v", "Nocturno", False, mode=MODE_PIANO_SOLO), "Nocturno",
-                           obra.root, trabajo)
-    dialogo = TaskProgressDialog(sesion)
-    qtbot.addWidget(dialogo)
-    dialogo.show()
-    return dialogo
+def import_dialog(qtbot, job_queue, app_settings, work_paths):
+    runner = PipelineRunner(job_queue, app_settings)
+    job = job_queue.enqueue("Import: Nocturno", ["fetch", "https://example.com/v", str(work_paths.root)],
+                           work_paths.root, "fetch", work_title="Nocturno")
+    request = NewWorkRequest("https://example.com/v", "Nocturno", False, mode=MODE_PIANO_SOLO)
+    session = ImportSession(job_queue, runner, request, "Nocturno", work_paths.root, job)
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    return dialog
 
 
-def textos(dialogo):
-    return [fila.label.text() for fila in dialogo.step_rows]
+def row_texts(dialog):
+    return [row.label.text() for row in dialog.step_rows]
 
 
-def insignias(dialogo):
-    return [fila.badge.text() for fila in dialogo.step_rows]
+def badges(dialog):
+    return [row.badge.text() for row in dialog.step_rows]
 
 
-def test_las_filas_siguen_los_eventos_de_plan_y_no_una_lista_fija(importacion, cola):
-    sesion = importacion.session
-    assert textos(importacion)[0] == "Import"
-    empezar(cola, sesion.fetch_job)
-    cola._consume(sesion.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
-    assert textos(importacion)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]
-    assert textos(importacion)[3:] == ["Transcribe audio", "Analyze spectrogram", "Generate score"]
-    assert insignias(importacion) == ["Pending"] * 6
+def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job_queue):
+    session = import_dialog.session
+    assert row_texts(import_dialog)[0] == "Import"
+    start_job(job_queue, session.fetch_job)
+    job_queue._consume(session.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
+    assert row_texts(import_dialog)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]
+    assert row_texts(import_dialog)[3:] == ["Transcribe audio", "Analyze spectrogram", "Generate score"]
+    assert badges(import_dialog) == ["Pending"] * 6
 
 
-def test_estados_de_cada_paso_en_orden(importacion, cola):
-    trabajo = importacion.session.fetch_job
-    empezar(cola, trabajo)
-    cola._consume(trabajo, plan(*PLAN), is_final=False)
-    cola._consume(trabajo, evento(event="start", step="metadata") + evento(event="done", step="metadata")
-                  + evento(event="start", step="download-video")
-                  + evento(event="progress", step="download-video", done=25, total=100, unit="bytes"), False)
-    assert insignias(importacion)[:3] == ["OK", "25%", "Pending"]
-    assert importacion.step_rows[0].row.status == StepStatus.DONE
-    assert importacion.step_rows[1].row.status == StepStatus.RUNNING
-    assert importacion.step_rows[1].detail.text() != ""
-    assert importacion.background_button.isVisible()
-    assert not importacion.close_button.isVisible()
+def test_states_of_each_step_in_order(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    job_queue._consume(job, plan(*PLAN), is_final=False)
+    job_queue._consume(job, event_line(event="start", step="metadata") + event_line(event="done", step="metadata")
+                  + event_line(event="start", step="download-video")
+                  + event_line(event="progress", step="download-video", done=25, total=100, unit="bytes"), False)
+    assert badges(import_dialog)[:3] == ["OK", "25%", "Pending"]
+    assert import_dialog.step_rows[0].row.status == StepStatus.DONE
+    assert import_dialog.step_rows[1].row.status == StepStatus.RUNNING
+    assert import_dialog.step_rows[1].detail.text() != ""
+    assert import_dialog.background_button.isVisible()
+    assert not import_dialog.close_button.isVisible()
 
 
-def test_paso_sin_total_es_indeterminado(importacion, cola):
-    trabajo = importacion.session.fetch_job
-    empezar(cola, trabajo)
-    cola._consume(trabajo, plan(*PLAN) + evento(event="start", step="metadata"), is_final=False)
-    assert insignias(importacion)[0] == "Running"
-    assert importacion.step_rows[0].track.target is None
+def test_a_step_without_a_total_is_indeterminate(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    job_queue._consume(job, plan(*PLAN) + event_line(event="start", step="metadata"), is_final=False)
+    assert badges(import_dialog)[0] == "Running"
+    assert import_dialog.step_rows[0].track.target is None
 
 
-def test_falla_muestra_el_error_y_reintentar_encola_de_nuevo(importacion, cola):
-    trabajo = importacion.session.fetch_job
-    empezar(cola, trabajo)
-    cola._consume(trabajo, plan(*PLAN) + evento(event="start", step="metadata")
-                  + evento(event="fail", step="metadata", error="sin red"), is_final=False)
-    terminar(cola, trabajo, JobStatus.FAILED)
-    fila = importacion.step_rows[0]
-    assert insignias(importacion)[0] == "Failed"
-    assert fila.error.text() == "sin red"
-    assert not fila.error.isHidden()
-    assert not fila.retry_button.isHidden()
-    assert importacion.retry_button.isVisible()
-    assert not importacion.final_button.isEnabled()
-    assert insignias(importacion)[-2:] == ["Not run", "Not run"]
-    assert "failed" in importacion.status_label.text().lower()
-    fila.retry_button.click()
-    nuevo = importacion.session.fetch_job
-    assert nuevo is not trabajo and nuevo.status == JobStatus.QUEUED
-    assert nuevo.arguments == trabajo.arguments
-    assert importacion.session.jobs == [nuevo]
-    assert insignias(importacion) == ["Pending"] * len(importacion.step_rows)
+def test_failure_shows_the_error_and_retry_queues_again(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    job_queue._consume(job, plan(*PLAN) + event_line(event="start", step="metadata")
+                  + event_line(event="fail", step="metadata", error="sin red"), is_final=False)
+    finish_job(job_queue, job, JobStatus.FAILED)
+    row = import_dialog.step_rows[0]
+    assert badges(import_dialog)[0] == "Failed"
+    assert row.error.text() == "sin red"
+    assert not row.error.isHidden()
+    assert not row.retry_button.isHidden()
+    assert import_dialog.retry_button.isVisible()
+    assert not import_dialog.final_button.isEnabled()
+    assert badges(import_dialog)[-2:] == ["Not run", "Not run"]
+    assert "failed" in import_dialog.status_label.text().lower()
+    row.retry_button.click()
+    new_job = import_dialog.session.fetch_job
+    assert new_job is not job and new_job.status == JobStatus.QUEUED
+    assert new_job.arguments == job.arguments
+    assert import_dialog.session.jobs == [new_job]
+    assert badges(import_dialog) == ["Pending"] * len(import_dialog.step_rows)
 
 
-def test_falla_del_fetch_con_pasos_en_paralelo_cada_fila_roja_trae_su_error(importacion, cola):
-    trabajo = importacion.session.fetch_job
-    empezar(cola, trabajo)
-    cola._consume(trabajo, evento(event="plan", steps=[
+def test_fetch_failure_with_parallel_steps_each_red_row_carries_its_error(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    job_queue._consume(job, event_line(event="plan", steps=[
         {"id": "download-video", "weight": 1, "group": "download"},
         {"id": "download-audio", "weight": 1, "group": "download"},
         {"id": "merge", "weight": 1, "group": "prepare"}]), is_final=False)
-    cola._consume(trabajo, evento(event="start", step="download-video") + evento(event="start", step="download-audio")
-                  + evento(event="fail", step="download-audio", error="HTTP 404"), is_final=False)
-    trabajo.error = ErrorInfo(detail="HTTP 404")
-    terminar(cola, trabajo, JobStatus.FAILED)
-    filas = importacion.session.rows()
-    rojas = [fila for fila in filas if fila.status == StepStatus.FAILED]
-    assert rojas and all(fila.error for fila in rojas)
-    assert [fila.error for fila in rojas] == [ErrorInfo(detail="HTTP 404")]
-    assert [fila.status for fila in filas[1:]] == [StepStatus.CANCELLED] * (len(filas) - 1)
-    assert not importacion.step_rows[0].error.isHidden()
+    job_queue._consume(job, event_line(event="start", step="download-video")
+                       + event_line(event="start", step="download-audio")
+                       + event_line(event="fail", step="download-audio", error="HTTP 404"), is_final=False)
+    job.error = ErrorInfo(detail="HTTP 404")
+    finish_job(job_queue, job, JobStatus.FAILED)
+    rows = import_dialog.session.rows()
+    rojas = [row for row in rows if row.status == StepStatus.FAILED]
+    assert rojas and all(row.error for row in rojas)
+    assert [row.error for row in rojas] == [ErrorInfo(detail="HTTP 404")]
+    assert [row.status for row in rows[1:]] == [StepStatus.CANCELLED] * (len(rows) - 1)
+    assert not import_dialog.step_rows[0].error.isHidden()
 
 
-def test_reintentar_un_paso_del_pipeline_solo_reencola_ese_y_lo_que_dependia(importacion, cola, obra):
-    sesion = importacion.session
-    terminar(cola, sesion.fetch_job)
-    sesion.start_pipeline(obra.root)
-    audio, analisis, _partitura = sesion.jobs[1:]
-    terminar(cola, audio, JobStatus.FAILED)
-    importacion.retry_failed()
-    assert [trabajo.stage for trabajo in sesion.jobs[1:]] == ["transcribe-audio", "score", "analyze"]
-    assert audio not in sesion.jobs and sesion.jobs[3] is analisis
-    assert sesion.jobs[1].status == JobStatus.QUEUED
-    assert sesion.failed_row() is None
+def test_retrying_a_pipeline_step_requeues_only_it_and_what_depended_on_it(import_dialog, job_queue, work_paths):
+    session = import_dialog.session
+    finish_job(job_queue, session.fetch_job)
+    session.start_pipeline(work_paths.root)
+    audio, analysis, _score = session.jobs[1:]
+    finish_job(job_queue, audio, JobStatus.FAILED)
+    import_dialog.retry_failed()
+    assert [job.stage for job in session.jobs[1:]] == ["transcribe-audio", "score", "analyze"]
+    assert audio not in session.jobs and session.jobs[3] is analysis
+    assert session.jobs[1].status == JobStatus.QUEUED
+    assert session.failed_row() is None
 
 
-def test_abrir_obra_queda_habilitado_al_final_y_emite_la_ruta(importacion, cola, obra, qtbot):
-    sesion = importacion.session
-    terminar(cola, sesion.fetch_job)
-    sesion.start_pipeline(obra.root)
-    assert importacion.final_button.isEnabled()
-    assert importacion.final_button.text() == "Open work"
-    assert not importacion.final_button.property("variant")
-    for trabajo in sesion.jobs[1:]:
-        terminar(cola, trabajo)
-    assert not importacion.background_button.isVisible()
-    assert importacion.close_button.isVisible()
-    assert importacion.final_button.property("variant") == "primary"
-    assert importacion.status_label.text().startswith("Ready")
-    abiertas = []
-    sesion.on_finish = lambda: abiertas.append(sesion.root)
-    importacion.final_button.click()
-    assert abiertas == [obra.root]
-    assert not importacion.isVisible()
+def test_open_work_is_enabled_at_the_end_and_emits_the_path(import_dialog, job_queue, work_paths, qtbot):
+    session = import_dialog.session
+    finish_job(job_queue, session.fetch_job)
+    session.start_pipeline(work_paths.root)
+    assert import_dialog.final_button.isEnabled()
+    assert import_dialog.final_button.text() == "Open work"
+    assert not import_dialog.final_button.property("variant")
+    for job in session.jobs[1:]:
+        finish_job(job_queue, job)
+    assert not import_dialog.background_button.isVisible()
+    assert import_dialog.close_button.isVisible()
+    assert import_dialog.final_button.property("variant") == "primary"
+    assert import_dialog.status_label.text().startswith("Ready")
+    opened = []
+    session.on_finish = lambda: opened.append(session.root)
+    import_dialog.final_button.click()
+    assert opened == [work_paths.root]
+    assert not import_dialog.isVisible()
 
 
-def test_correr_en_segundo_plano_cierra_el_dialogo_y_los_trabajos_siguen(importacion, cola):
-    sesion = importacion.session
-    empezar(cola, sesion.fetch_job)
-    importacion.background_button.click()
-    assert not importacion.isVisible()
-    assert sesion.fetch_job.status == JobStatus.RUNNING
-    assert sesion.is_active
-    cola._consume(sesion.fetch_job, plan(*PLAN), is_final=False)
-    importacion.show()
-    assert len(importacion.step_rows) == len(PLAN) + 3
+def test_run_in_background_closes_the_dialog_and_the_jobs_go_on(import_dialog, job_queue):
+    session = import_dialog.session
+    start_job(job_queue, session.fetch_job)
+    import_dialog.background_button.click()
+    assert not import_dialog.isVisible()
+    assert session.fetch_job.status == JobStatus.RUNNING
+    assert session.is_active
+    job_queue._consume(session.fetch_job, plan(*PLAN), is_final=False)
+    import_dialog.show()
+    assert len(import_dialog.step_rows) == len(PLAN) + 3
 
 
-def test_el_dialogo_se_puede_reabrir_y_muestra_lo_avanzado(importacion, cola):
-    trabajo = importacion.session.fetch_job
-    empezar(cola, trabajo)
-    cola._consume(trabajo, plan(*PLAN) + evento(event="start", step="metadata")
-                  + evento(event="done", step="metadata"), is_final=False)
-    importacion.close()
-    importacion.show()
-    assert insignias(importacion)[0] == "OK"
-    assert importacion.summary.text().startswith("Nocturno  ·  1 of 6 steps")
+def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    job_queue._consume(job, plan(*PLAN) + event_line(event="start", step="metadata")
+                  + event_line(event="done", step="metadata"), is_final=False)
+    import_dialog.close()
+    import_dialog.show()
+    assert badges(import_dialog)[0] == "OK"
+    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 6 steps")
 
 
 @pytest.fixture
-def ventana(qtbot, tmp_path, monkeypatch, obra):
-    ajustes = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))
-    ventana = MainWindow(ajustes)
-    qtbot.addWidget(ventana)
-    monkeypatch.setattr(ventana.queue, "_schedule", lambda: None)
-    monkeypatch.setattr(MainWindow, "_target_folder", staticmethod(lambda request: obra.root))
-    monkeypatch.setattr(QMessageBox, "question", lambda *argumentos, **opciones: QMessageBox.StandardButton.Yes)
-    return ventana
+def window(qtbot, tmp_path, monkeypatch, work_paths):
+    app_settings = AppSettings(QSettings(str(tmp_path / "ventana.ini"), QSettings.Format.IniFormat))
+    window = MainWindow(app_settings)
+    qtbot.addWidget(window)
+    monkeypatch.setattr(window.queue, "_schedule", lambda: None)
+    monkeypatch.setattr(TaskCoordinator, "_target_folder", staticmethod(lambda request: work_paths.root))
+    monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **options: QMessageBox.StandardButton.Yes)
+    return window
 
 
-def importar_y_terminar_el_fetch(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    assert sesion.pending_stages
-    assert ventana.task_dialogs[sesion].isVisible()
-    terminar(ventana.queue, sesion.fetch_job)
-    return sesion
+def import_and_finish_the_fetch(window):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    assert session.pending_stages
+    assert window.tasks.dialogs[session].isVisible()
+    finish_job(window.queue, session.fetch_job)
+    return session
 
 
-def test_el_pipeline_se_encola_solo_al_terminar_el_fetch(ventana):
-    sesion = importar_y_terminar_el_fetch(ventana)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
-    grupo = ventana.queue.group_of(sesion.jobs[1])
-    assert grupo is not None and grupo.label == "Import work"
-    assert sesion.pending_stages == []
+def test_the_pipeline_is_queued_only_when_the_fetch_ends(window):
+    session = import_and_finish_the_fetch(window)
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
+    group = window.queue.group_of(session.jobs[1])
+    assert group is not None and group.label == "Import work"
+    assert session.pending_stages == []
 
 
-def test_si_el_fetch_falla_el_pipeline_no_se_encola(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    terminar(ventana.queue, sesion.fetch_job, JobStatus.FAILED)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch"]
-    assert sesion.is_blocked and not sesion.is_active
+def test_if_the_fetch_fails_the_pipeline_is_not_queued(window):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    finish_job(window.queue, session.fetch_job, JobStatus.FAILED)
+    assert [job.stage for job in session.jobs] == ["fetch"]
+    assert session.is_blocked and not session.is_active
 
 
-def test_reabrir_el_dialogo_desde_la_tarjeta_de_la_biblioteca(ventana, obra):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    dialogo = ventana.task_dialogs[sesion]
-    dialogo.close()
-    assert not dialogo.isVisible()
-    ventana.library_view.import_requested.emit(obra.root)
-    assert dialogo.isVisible()
+def test_reopening_the_dialog_from_the_library_card(window, work_paths):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    dialog = window.tasks.dialogs[session]
+    dialog.close()
+    assert not dialog.isVisible()
+    window.library_view.import_requested.emit(work_paths.root)
+    assert dialog.isVisible()
 
 
-def test_el_boton_del_panel_de_trabajos_reabre_el_dialogo(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    dialogo = ventana.task_dialogs[sesion]
-    dialogo.close()
-    ventana.jobs_panel.set_work(sesion.root, "Nocturno")
-    boton = ventana.jobs_panel.pipeline_view.progress_button
-    assert not boton.isHidden()
-    boton.click()
-    assert dialogo.isVisible()
+def test_the_jobs_panel_button_reopens_the_dialog(window):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    dialog = window.tasks.dialogs[session]
+    dialog.close()
+    window.jobs_panel.set_work(session.root, "Nocturno")
+    button = window.jobs_panel.pipeline_view.progress_button
+    assert not button.isHidden()
+    button.click()
+    assert dialog.isVisible()
 
 
-def anunciar_audio(ventana, trabajo):
-    ventana.queue.job_milestone.emit(trabajo, "audio")
+def announce_audio(window, job):
+    window.queue.job_milestone.emit(job, "audio")
 
 
-def test_con_el_audio_listo_arrancan_solo_los_pasos_que_lo_necesitan(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
-    empezar(ventana.queue, sesion.fetch_job)
-    anunciar_audio(ventana, sesion.fetch_job)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
-    assert sesion.pending_stages == ["score"]
-    terminar(ventana.queue, sesion.fetch_job)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
+def test_with_the_audio_ready_only_the_steps_that_need_it_start(window):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    start_job(window.queue, session.fetch_job)
+    announce_audio(window, session.fetch_job)
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze"]
+    assert session.pending_stages == ["score"]
+    finish_job(window.queue, session.fetch_job)
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", "score"]
 
 
-def test_otro_hito_o_un_aviso_repetido_no_encola_de_mas(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, False, mode=MODE_PIANO_SOLO))
-    ventana.queue.job_milestone.emit(sesion.fetch_job, "otro")
-    assert len(sesion.jobs) == 1
-    anunciar_audio(ventana, sesion.fetch_job)
-    anunciar_audio(ventana, sesion.fetch_job)
-    assert [trabajo.stage for trabajo in sesion.jobs] == ["fetch", "transcribe-audio", "analyze"]
+def test_another_milestone_or_a_repeated_notice_does_not_queue_more(window):
+    request = NewWorkRequest("https://example.com/v", "Nocturno", True, False, mode=MODE_PIANO_SOLO)
+    session = window.tasks.start_import(request)
+    window.queue.job_milestone.emit(session.fetch_job, "otro")
+    assert len(session.jobs) == 1
+    announce_audio(window, session.fetch_job)
+    announce_audio(window, session.fetch_job)
+    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze"]
 
 
-def test_el_proyecto_sin_nombre_se_crea_cuando_no_queda_ningun_trabajo_de_la_importacion(ventana, monkeypatch, obra):
-    destino = obra.root.parent / "proyecto"
-    movidas = []
-    monkeypatch.setattr(MainWindow, "_promote_to_project", lambda self, origen: movidas.append(origen) or destino)
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "", False, False, mode=MODE_PIANO_SOLO))
-    assert sesion.is_promotion_pending
-    empezar(ventana.queue, sesion.fetch_job)
-    anunciar_audio(ventana, sesion.fetch_job)
-    terminar(ventana.queue, sesion.fetch_job)
-    assert movidas == [] and not sesion.can_finish
-    for trabajo in sesion.jobs[1:-1]:
-        terminar(ventana.queue, trabajo)
-    assert movidas == []
-    terminar(ventana.queue, sesion.jobs[-1])
-    assert movidas == [obra.root] and sesion.root == destino
-    assert not sesion.is_promotion_pending and sesion.can_finish
+def test_the_unnamed_project_is_created_when_no_import_job_is_left(window, monkeypatch, work_paths):
+    target = work_paths.root.parent / "proyecto"
+    moved = []
+    monkeypatch.setattr(TaskCoordinator, "_promote_to_project", lambda self, source: moved.append(source) or target)
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "", False, False, mode=MODE_PIANO_SOLO))
+    assert session.is_promotion_pending
+    start_job(window.queue, session.fetch_job)
+    announce_audio(window, session.fetch_job)
+    finish_job(window.queue, session.fetch_job)
+    assert moved == [] and not session.can_finish
+    for job in session.jobs[1:-1]:
+        finish_job(window.queue, job)
+    assert moved == []
+    finish_job(window.queue, session.jobs[-1])
+    assert moved == [work_paths.root] and session.root == target
+    assert not session.is_promotion_pending and session.can_finish
 
 
-def test_con_nombre_no_hay_promocion_pendiente(ventana):
-    sesion = ventana.start_import(NewWorkRequest("https://example.com/v", "Nocturno", False, False, mode=MODE_PIANO_SOLO))
-    assert not sesion.is_promotion_pending
-    terminar(ventana.queue, sesion.fetch_job)
-    assert sesion.can_finish
+def test_with_a_name_there_is_no_pending_promotion(window):
+    request = NewWorkRequest("https://example.com/v", "Nocturno", False, False, mode=MODE_PIANO_SOLO)
+    session = window.tasks.start_import(request)
+    assert not session.is_promotion_pending
+    finish_job(window.queue, session.fetch_job)
+    assert session.can_finish
+
+
+def test_forget_root_drops_the_sessions_and_dialogs_of_that_work(window, work_paths):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    assert session in window.tasks.sessions
+    window.tasks.forget_root(work_paths.root)
+    assert window.tasks.sessions == []
+    assert session not in window.tasks.dialogs
+
+
+def test_a_failed_import_stays_so_its_error_can_be_reopened(window):
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    finish_job(window.queue, session.fetch_job, JobStatus.FAILED)
+    window.tasks.dialogs[session].close()
+    assert session in window.tasks.dialogs
+
+
+def test_in_the_library_only_the_global_actions_are_enabled(window):
+    from zapada.app.shortcuts import SHORTCUTS_BY_ID
+
+    window.show_library()
+    for action_id, action in window.actions_by_id.items():
+        spec = SHORTCUTS_BY_ID.get(action_id)
+        if spec is not None and not spec.is_global:
+            assert not action.isEnabled(), action_id

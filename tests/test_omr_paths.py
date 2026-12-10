@@ -1,4 +1,4 @@
-"""Pruebas de rutas de salida y conversión MIDI a notes.json de pdf2midi."""
+"""Tests of the output paths and the MIDI to notes.json conversion of pdf2midi."""
 import sys
 from pathlib import Path
 

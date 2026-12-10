@@ -13,7 +13,6 @@ from __future__ import annotations
 import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass
-from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -73,15 +72,10 @@ class ChordSpan:
     symbol: str
 
 
-@cache
-def _catalog():
-    return load_catalog()
-
-
 def instrument_drawing(instrument_id: str) -> str:
     """El dibujo del carril según la familia de la ficha; una ficha desconocida es un rollo."""
     try:
-        instrument = _catalog().get(instrument_id)
+        instrument = load_catalog().get(instrument_id)
     except InstrumentNotFoundError:
         return DRAWING_MELODIC
     if instrument.family == "fretted":
@@ -93,7 +87,7 @@ def instrument_drawing(instrument_id: str) -> str:
 def instrument_range(instrument_id: str) -> tuple[int, int]:
     """Rango de alturas de la ficha; sin ficha o sin rango (coro, rollo, batería), DEFAULT_RANGE."""
     try:
-        instrument = _catalog().get(instrument_id)
+        instrument = load_catalog().get(instrument_id)
     except InstrumentNotFoundError:
         return DEFAULT_RANGE
     if instrument.range_low is None or instrument.range_high is None:

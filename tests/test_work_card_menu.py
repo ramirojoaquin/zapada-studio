@@ -1,4 +1,4 @@
-"""Menú de la tarjeta de una obra: botón de tres puntos, clic derecho y cada acción (sin abrir nada de verdad)."""
+"""Card menu of a work: three dots button, right click and each action (without really opening anything)."""
 import json
 from pathlib import Path
 
@@ -16,280 +16,280 @@ from zapada.works import library
 from zapada.works.work import WorkPaths
 
 
-def crear_obra(base: Path, nombre: str, source_url: str = "https://example.com/v", kind: str = "video",
-               con_midi: bool = True) -> Path:
-    root = base / nombre
-    transcripcion = root / "Transcripcion"
-    (transcripcion / "midi").mkdir(parents=True)
+def create_work(base: Path, name: str, source_url: str = "https://example.com/v", kind: str = "video",
+               with_midi: bool = True) -> Path:
+    root = base / name
+    work_root = root / "Transcripcion"
+    (work_root / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     (root / "Video" / "original.mkv").write_text("video")
-    documento = {"version": 1, "title": nombre, "duration": 10.0, "created": "2026-01-01T00:00:00+00:00",
+    document = {"version": 1, "title": name, "duration": 10.0, "created": "2026-01-01T00:00:00+00:00",
                  "source_url": source_url, "kind": kind}
-    (transcripcion / "obra.json").write_text(json.dumps(documento))
-    if con_midi:
-        (transcripcion / "midi" / "audio.notes.json").write_text("{}")
-        (transcripcion / "midi" / "audio.mid").write_bytes(b"MThd-audio")
-        (transcripcion / "midi" / "omr.notes.json").write_text("{}")
-        (transcripcion / "midi" / "omr.mid").write_bytes(b"MThd-omr")
+    (work_root / "obra.json").write_text(json.dumps(document))
+    if with_midi:
+        (work_root / "midi" / "audio.notes.json").write_text("{}")
+        (work_root / "midi" / "audio.mid").write_bytes(b"MThd-audio")
+        (work_root / "midi" / "omr.notes.json").write_text("{}")
+        (work_root / "midi" / "omr.mid").write_bytes(b"MThd-omr")
     return root
 
 
 @pytest.fixture
-def ventana(qtbot, tmp_path, monkeypatch):
-    ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
+def window(qtbot, tmp_path, monkeypatch):
+    app_settings = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     monkeypatch.setattr(library, "find_works", lambda: library.find_works_in(tmp_path / "quick", is_quick=True))
-    ventana = main_window.MainWindow(ajustes)
-    qtbot.addWidget(ventana)
-    monkeypatch.setattr(ventana.queue, "_schedule", lambda: None)
-    abiertos = []
-    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: abiertos.append(url) or True)
-    ventana.abiertos = abiertos
-    monkeypatch.setattr(QMessageBox, "question", lambda *argumentos, **opciones: QMessageBox.StandardButton.Yes)
-    return ventana
+    window = main_window.MainWindow(app_settings)
+    qtbot.addWidget(window)
+    monkeypatch.setattr(window.queue, "_schedule", lambda: None)
+    opened_urls = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened_urls.append(url) or True)
+    window.opened_urls = opened_urls
+    monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **options: QMessageBox.StandardButton.Yes)
+    return window
 
 
-def refrescar(qtbot, ventana, esperadas: int) -> None:
-    ventana.library_view.refresh()
-    qtbot.waitUntil(lambda: ventana.library_view.has_scanned
-                    and len(ventana.library_view.entries) == esperadas, timeout=5000)
+def refresh_library(qtbot, window, expected_count: int) -> None:
+    window.library_view.refresh()
+    qtbot.waitUntil(lambda: window.library_view.has_scanned
+                    and len(window.library_view.entries) == expected_count, timeout=5000)
 
 
-def mostrar(qtbot, ventana) -> None:
-    ventana.resize(1200, 800)
-    ventana.show()
-    qtbot.waitExposed(ventana)
+def show_window(qtbot, window) -> None:
+    window.resize(1200, 800)
+    window.show()
+    qtbot.waitExposed(window)
 
 
-def menu_de(ventana, fila: int = 0) -> QMenu:
-    return ventana.library_view.build_card_menu(ventana.library_view.model.index(fila))
+def menu_of(window, row: int = 0) -> QMenu:
+    return window.library_view.build_card_menu(window.library_view.model.index(row))
 
 
-def accion(menu: QMenu, texto: str):
-    return next(action for action in menu.actions() if action.text() == texto)
+def action_named(menu: QMenu, text: str):
+    return next(action for action in menu.actions() if action.text() == text)
 
 
-def test_el_menu_trae_las_entradas_en_orden(qtbot, ventana, tmp_path):
-    crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    textos = [action.text() for action in menu_de(ventana).actions() if not action.isSeparator()]
-    assert textos == ["Open", "Show steps", "Edit...", "Recreate...", "Show in folder", "Export score...",
+def test_the_menu_has_the_entries_in_order(qtbot, window, tmp_path):
+    create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    row_texts = [action.text() for action in menu_of(window).actions() if not action.isSeparator()]
+    assert row_texts == ["Open", "Show steps", "Edit...", "Recreate...", "Show in folder", "Export score...",
                       "Copy source link", "Delete..."]
 
 
-def test_el_boton_de_tres_puntos_abre_el_menu(qtbot, ventana, tmp_path, monkeypatch):
-    crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    mostrar(qtbot, ventana)
-    abiertos = []
-    monkeypatch.setattr(LibraryView, "exec_card_menu", staticmethod(lambda menu, position: abiertos.append(menu)))
-    vista = ventana.library_view.grid
-    boton = menu_button_rect(vista.visualRect(ventana.library_view.model.index(0)))
-    QTest.mouseClick(vista.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, boton.center())
-    assert len(abiertos) == 1
-    assert "Edit..." in [action.text() for action in abiertos[0].actions()]
+def test_the_three_dots_button_opens_the_menu(qtbot, window, tmp_path, monkeypatch):
+    create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    show_window(qtbot, window)
+    opened_urls = []
+    monkeypatch.setattr(LibraryView, "exec_card_menu", staticmethod(lambda menu, position: opened_urls.append(menu)))
+    view = window.library_view.grid
+    button = menu_button_rect(view.visualRect(window.library_view.model.index(0)))
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, button.center())
+    assert len(opened_urls) == 1
+    assert "Edit..." in [action.text() for action in opened_urls[0].actions()]
 
 
-def test_un_clic_fuera_del_boton_no_abre_el_menu(qtbot, ventana, tmp_path, monkeypatch):
-    crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    mostrar(qtbot, ventana)
+def test_a_click_outside_the_button_does_not_open_the_menu(qtbot, window, tmp_path, monkeypatch):
+    create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    show_window(qtbot, window)
     monkeypatch.setattr(LibraryView, "exec_card_menu", staticmethod(lambda menu, position: pytest.fail("no debe abrir el menú")))
-    vista = ventana.library_view.grid
-    rect = vista.visualRect(ventana.library_view.model.index(0))
-    QTest.mouseClick(vista.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+    view = window.library_view.grid
+    rect = view.visualRect(window.library_view.model.index(0))
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                      QPoint(rect.left() + 30, rect.top() + 30))
 
 
-def test_clic_derecho_abre_el_mismo_menu(qtbot, ventana, tmp_path, monkeypatch):
-    crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    mostrar(qtbot, ventana)
-    abiertos = []
-    monkeypatch.setattr(LibraryView, "exec_card_menu", staticmethod(lambda menu, position: abiertos.append(menu)))
-    vista = ventana.library_view.grid
-    rect = vista.visualRect(ventana.library_view.model.index(0))
-    ventana.library_view._show_card_menu(rect.center())
-    assert len(abiertos) == 1
+def test_right_click_opens_the_same_menu(qtbot, window, tmp_path, monkeypatch):
+    create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    show_window(qtbot, window)
+    opened_urls = []
+    monkeypatch.setattr(LibraryView, "exec_card_menu", staticmethod(lambda menu, position: opened_urls.append(menu)))
+    view = window.library_view.grid
+    rect = view.visualRect(window.library_view.model.index(0))
+    window.library_view._show_card_menu(rect.center())
+    assert len(opened_urls) == 1
 
 
-def test_editar_escribe_el_titulo(qtbot, ventana, tmp_path, monkeypatch):
-    root = crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
+def test_edit_writes_the_title(qtbot, window, tmp_path, monkeypatch):
+    root = create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
 
-    def ejecutar(dialogo):
-        dialogo.title_edit.setText("Nuevo título")
+    def run_action(dialog):
+        dialog.title_edit.setText("Nuevo título")
         return EditWorkDialog.DialogCode.Accepted
 
-    monkeypatch.setattr(EditWorkDialog, "exec", ejecutar)
-    accion(menu_de(ventana), "Edit...").trigger()
-    qtbot.waitUntil(lambda: ventana.library_view.model.visible[0].title == "Nuevo título", timeout=5000)
+    monkeypatch.setattr(EditWorkDialog, "exec", run_action)
+    action_named(menu_of(window), "Edit...").trigger()
+    qtbot.waitUntil(lambda: window.library_view.model.visible[0].title == "Nuevo título", timeout=5000)
     assert json.loads(WorkPaths(root).work_file.read_text())["title"] == "Nuevo título"
 
 
-def test_editar_con_trabajos_en_marcha_queda_deshabilitado_con_motivo(qtbot, ventana, tmp_path):
-    root = crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    ventana.library_view.set_activity({root: 0.5}, {})
-    menu = menu_de(ventana)
-    for texto in ("Edit...", "Recreate..."):
-        assert not accion(menu, texto).isEnabled()
-        assert "job is running" in accion(menu, texto).toolTip()
+def test_edit_with_running_jobs_is_disabled_with_a_reason(qtbot, window, tmp_path):
+    root = create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    window.library_view.set_activity({root: 0.5}, {})
+    menu = menu_of(window)
+    for text in ("Edit...", "Recreate..."):
+        assert not action_named(menu, text).isEnabled()
+        assert "job is running" in action_named(menu, text).toolTip()
 
 
-def test_recrear_encola_fetch_con_copia_y_el_pipeline_sigue(qtbot, ventana, tmp_path, monkeypatch):
-    origen = tmp_path / "fuente.mp4"
-    origen.write_text("video")
-    root = crear_obra(tmp_path / "quick", "q1", source_url=origen.resolve().as_uri())
-    refrescar(qtbot, ventana, 1)
+def test_recreate_queues_the_fetch_with_a_backup_and_the_pipeline_follows(qtbot, window, tmp_path, monkeypatch):
+    source = tmp_path / "fuente.mp4"
+    source.write_text("video")
+    root = create_work(tmp_path / "quick", "q1", source_url=source.resolve().as_uri())
+    refresh_library(qtbot, window, 1)
     monkeypatch.setattr(main_window, "confirm_work_recreation", lambda title, parent: True)
-    ventana.recreate_work(root)
-    trabajo = ventana.queue.jobs[0]
-    assert trabajo.stage == "fetch"
-    assert trabajo.arguments == ["fetch", str(origen.resolve()), str(root), "--title", "q1", "--force"]
-    assert trabajo.before_start is not None
-    assert len(ventana.task_sessions) == 1 and ventana.task_sessions[0].fetch_job is trabajo
-    ventana.task_sessions[0].start_pipeline(root)
-    assert [job.stage for job in ventana.queue.jobs] == ["fetch", "detect-mode", "analyze"]
+    window.recreate_work(root)
+    job = window.queue.jobs[0]
+    assert job.stage == "fetch"
+    assert job.arguments == ["fetch", str(source.resolve()), str(root), "--title", "q1", "--force"]
+    assert job.before_start is not None
+    assert len(window.tasks.sessions) == 1 and window.tasks.sessions[0].fetch_job is job
+    window.tasks.sessions[0].start_pipeline(root)
+    assert [job.stage for job in window.queue.jobs] == ["fetch", "detect-mode", "analyze"]
 
 
-def test_recrear_sin_la_fuente_explica_y_no_hace_nada(qtbot, ventana, tmp_path, monkeypatch):
-    root = crear_obra(tmp_path / "quick", "q1", source_url=(tmp_path / "borrado.mp4").as_uri())
-    refrescar(qtbot, ventana, 1)
-    avisos = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args: avisos.append(args[2]))
+def test_recreate_without_the_source_explains_and_does_nothing(qtbot, window, tmp_path, monkeypatch):
+    root = create_work(tmp_path / "quick", "q1", source_url=(tmp_path / "borrado.mp4").as_uri())
+    refresh_library(qtbot, window, 1)
+    notices = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: notices.append(args[2]))
     monkeypatch.setattr(main_window, "confirm_work_recreation",
                         lambda title, parent: pytest.fail("no debe pedir confirmación"))
-    ventana.recreate_work(root)
-    assert len(avisos) == 1 and "not available" in avisos[0]
-    assert not ventana.queue.jobs and not ventana.task_sessions
+    window.recreate_work(root)
+    assert len(notices) == 1 and "not available" in notices[0]
+    assert not window.queue.jobs and not window.tasks.sessions
 
 
-def test_recrear_cancelado_no_encola(qtbot, ventana, tmp_path, monkeypatch):
-    root = crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
+def test_a_cancelled_recreate_queues_nothing(qtbot, window, tmp_path, monkeypatch):
+    root = create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
     monkeypatch.setattr(main_window, "confirm_work_recreation", lambda title, parent: False)
-    ventana.recreate_work(root)
-    assert not ventana.queue.jobs
+    window.recreate_work(root)
+    assert not window.queue.jobs
 
 
-def exportar(menu: QMenu, formato: str) -> None:
-    submenu = accion(menu, "Export score...").menu()
-    next(action for action in submenu.actions() if action.text() == formato).trigger()
+def export_as(menu: QMenu, file_format: str) -> None:
+    submenu = action_named(menu, "Export score...").menu()
+    next(action for action in submenu.actions() if action.text() == file_format).trigger()
 
 
-def test_exportar_midi_copia_la_mejor_fuente(qtbot, ventana, tmp_path, monkeypatch):
-    crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    destino = tmp_path / "salida.mid"
-    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
-    exportar(menu_de(ventana), "MIDI")
-    assert destino.read_bytes() == b"MThd-audio"
-    assert not ventana.queue.jobs
-    ventana.settings.default_source = "omr"
-    exportar(menu_de(ventana), "MIDI")
-    assert destino.read_bytes() == b"MThd-omr"
+def test_midi_export_copies_the_best_source(qtbot, window, tmp_path, monkeypatch):
+    create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    target = tmp_path / "salida.mid"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(target), ""))
+    export_as(menu_of(window), "MIDI")
+    assert target.read_bytes() == b"MThd-audio"
+    assert not window.queue.jobs
+    window.settings.default_source = "omr"
+    export_as(menu_of(window), "MIDI")
+    assert target.read_bytes() == b"MThd-omr"
 
 
-def test_exportar_midi_cancelado_no_escribe(qtbot, ventana, tmp_path, monkeypatch):
-    crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
+def test_a_cancelled_midi_export_writes_nothing(qtbot, window, tmp_path, monkeypatch):
+    create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: ("", ""))
-    exportar(menu_de(ventana), "MIDI")
+    export_as(menu_of(window), "MIDI")
     assert not list(tmp_path.glob("*.mid"))
 
 
-def test_sin_notas_exportar_midi_avisa_y_no_pregunta_donde_guardar(qtbot, ventana, tmp_path, monkeypatch):
-    crear_obra(tmp_path / "quick", "q1", con_midi=False)
-    refrescar(qtbot, ventana, 1)
+def test_without_notes_midi_export_warns_and_does_not_ask_where_to_save(qtbot, window, tmp_path, monkeypatch):
+    create_work(tmp_path / "quick", "q1", with_midi=False)
+    refresh_library(qtbot, window, 1)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: pytest.fail("no debe preguntar"))
-    exportar(menu_de(ventana), "MIDI")
+    export_as(menu_of(window), "MIDI")
 
 
-def test_exportar_el_pdf_sin_partitura_la_genera_y_despues_pregunta_donde_guardar(qtbot, ventana, tmp_path,
+def test_exporting_the_pdf_without_a_score_generates_it_and_then_asks_where_to_save(qtbot, window, tmp_path,
                                                                                   monkeypatch):
-    root = crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    destino = tmp_path / "partitura.pdf"
-    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
-    exportar(menu_de(ventana), "PDF")
-    assert [job.stage for job in ventana.queue.jobs] == ["score"]
-    sesion = ventana.task_sessions[-1]
-    dialogo = ventana.task_dialogs[sesion]
-    assert dialogo.isVisible() and dialogo.title_label.text() == "Generating score"
-    assert dialogo.final_button.text() == "Export PDF..."
-    assert not destino.exists()
+    root = create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    target = tmp_path / "partitura.pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(target), ""))
+    export_as(menu_of(window), "PDF")
+    assert [job.stage for job in window.queue.jobs] == ["score"]
+    session = window.tasks.sessions[-1]
+    dialog = window.tasks.dialogs[session]
+    assert dialog.isVisible() and dialog.title_label.text() == "Generating score"
+    assert dialog.final_button.text() == "Export PDF..."
+    assert not target.exists()
     paths = WorkPaths(root)
     paths.score_dir.mkdir(parents=True, exist_ok=True)
-    for sufijo in ("musicxml", "tempo.json"):
-        (paths.score_dir / f"audio.{sufijo}").write_text("{}")
+    for suffix in ("musicxml", "tempo.json"):
+        (paths.score_dir / f"audio.{suffix}").write_text("{}")
     (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
-    ventana.queue._finish(ventana.queue.jobs[0], JobStatus.DONE, exit_code=0)
-    assert destino.read_bytes() == b"%PDF-score"
-    assert not dialogo.isVisible()
+    window.queue._finish(window.queue.jobs[0], JobStatus.DONE, exit_code=0)
+    assert target.read_bytes() == b"%PDF-score"
+    assert not dialog.isVisible()
 
 
-def test_exportar_el_pdf_con_la_partitura_lista_no_encola_nada(qtbot, ventana, tmp_path, monkeypatch):
-    root = crear_obra(tmp_path / "quick", "q1")
+def test_exporting_the_pdf_with_the_score_ready_queues_nothing(qtbot, window, tmp_path, monkeypatch):
+    root = create_work(tmp_path / "quick", "q1")
     paths = WorkPaths(root)
     paths.score_dir.mkdir(parents=True, exist_ok=True)
-    for sufijo in ("musicxml", "tempo.json"):
-        (paths.score_dir / f"audio.{sufijo}").write_text("{}")
+    for suffix in ("musicxml", "tempo.json"):
+        (paths.score_dir / f"audio.{suffix}").write_text("{}")
     (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
-    refrescar(qtbot, ventana, 1)
-    destino = tmp_path / "partitura.pdf"
-    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
-    exportar(menu_de(ventana), "PDF")
-    assert destino.read_bytes() == b"%PDF-score"
-    assert not ventana.queue.jobs
+    refresh_library(qtbot, window, 1)
+    target = tmp_path / "partitura.pdf"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(target), ""))
+    export_as(menu_of(window), "PDF")
+    assert target.read_bytes() == b"%PDF-score"
+    assert not window.queue.jobs
 
 
-def test_copiar_el_enlace_pone_la_url_en_el_portapapeles(qtbot, ventana, tmp_path):
-    crear_obra(tmp_path / "quick", "q1", source_url="https://example.com/watch?v=1")
-    refrescar(qtbot, ventana, 1)
+def test_copying_the_link_puts_the_url_in_the_clipboard(qtbot, window, tmp_path):
+    create_work(tmp_path / "quick", "q1", source_url="https://example.com/watch?v=1")
+    refresh_library(qtbot, window, 1)
     QApplication.clipboard().clear()
-    accion(menu_de(ventana), "Copy source link").trigger()
+    action_named(menu_of(window), "Copy source link").trigger()
     assert QApplication.clipboard().text() == "https://example.com/watch?v=1"
 
 
-def test_una_obra_de_archivo_local_no_ofrece_copiar_el_enlace(qtbot, ventana, tmp_path):
-    crear_obra(tmp_path / "quick", "q1", source_url=(tmp_path / "x.mp4").as_uri())
-    refrescar(qtbot, ventana, 1)
-    assert "Copy source link" not in [action.text() for action in menu_de(ventana).actions()]
+def test_a_local_file_work_does_not_offer_to_copy_the_link(qtbot, window, tmp_path):
+    create_work(tmp_path / "quick", "q1", source_url=(tmp_path / "x.mp4").as_uri())
+    refresh_library(qtbot, window, 1)
+    assert "Copy source link" not in [action.text() for action in menu_of(window).actions()]
 
 
-def test_mostrar_en_la_carpeta_llama_al_abridor(qtbot, ventana, tmp_path):
-    root = crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    accion(menu_de(ventana), "Show in folder").trigger()
-    assert ventana.abiertos == [QUrl.fromLocalFile(str(root))]
+def test_show_in_folder_calls_the_opener(qtbot, window, tmp_path):
+    root = create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    action_named(menu_of(window), "Show in folder").trigger()
+    assert window.opened_urls == [QUrl.fromLocalFile(str(root))]
 
 
-def test_borrar_sigue_pidiendo_la_obra(qtbot, ventana, tmp_path, monkeypatch):
+def test_delete_still_asks_for_the_work(qtbot, window, tmp_path, monkeypatch):
     monkeypatch.setattr(main_window, "confirm_work_deletion", lambda title, parent: False)
-    root = crear_obra(tmp_path / "quick", "q1")
-    refrescar(qtbot, ventana, 1)
-    pedidos = []
-    ventana.library_view.delete_requested.connect(pedidos.append)
-    accion(menu_de(ventana), "Delete...").trigger()
-    assert pedidos == [root]
+    root = create_work(tmp_path / "quick", "q1")
+    refresh_library(qtbot, window, 1)
+    requests = []
+    window.library_view.delete_requested.connect(requests.append)
+    action_named(menu_of(window), "Delete...").trigger()
+    assert requests == [root]
 
 
-def test_importando_queda_mostrar_progreso_y_lo_demas_deshabilitado(qtbot, ventana, tmp_path):
-    ventana.library_view.set_activity({tmp_path / "nueva": 0.2}, {tmp_path / "nueva": "Nueva"})
-    menu = menu_de(ventana)
-    assert accion(menu, "Show import progress").isEnabled()
-    for texto in ("Open", "Edit...", "Recreate..."):
-        assert not accion(menu, texto).isEnabled()
+def test_while_importing_show_progress_remains_and_the_rest_is_disabled(qtbot, window, tmp_path):
+    window.library_view.set_activity({tmp_path / "nueva": 0.2}, {tmp_path / "nueva": "Nueva"})
+    menu = menu_of(window)
+    assert action_named(menu, "Show import progress").isEnabled()
+    for text in ("Open", "Edit...", "Recreate..."):
+        assert not action_named(menu, text).isEnabled()
 
 
-def test_doble_clic_en_una_tarjeta_abre_la_obra_una_sola_vez(qtbot, ventana, tmp_path):
-    crear_obra(tmp_path / "quick", "Una")
-    refrescar(qtbot, ventana, 1)
-    mostrar(qtbot, ventana)
-    aperturas = []
-    ventana.library_view.open_requested.connect(aperturas.append)
-    grid = ventana.library_view.grid
-    centro = grid.visualRect(ventana.library_view.model.index(0)).center()
-    QTest.mouseClick(grid.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, centro)
-    QTest.mouseDClick(grid.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, centro)
-    assert len(aperturas) == 1
+def test_double_click_on_a_card_opens_the_work_only_once(qtbot, window, tmp_path):
+    create_work(tmp_path / "quick", "Una")
+    refresh_library(qtbot, window, 1)
+    show_window(qtbot, window)
+    opened_works = []
+    window.library_view.open_requested.connect(opened_works.append)
+    grid = window.library_view.grid
+    center = grid.visualRect(window.library_view.model.index(0)).center()
+    QTest.mouseClick(grid.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, center)
+    QTest.mouseDClick(grid.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, center)
+    assert len(opened_works) == 1

@@ -1,5 +1,5 @@
-"""Proceso del piano en vivo: órdenes del host, fin con la app, el proceso real con sfizz (sin abrir la salida de
-audio) y el pase del hilo de audio a tiempo real."""
+"""Live piano process: host commands, ending with the app, the real process with sfizz (without opening the audio
+output) and the switch of the audio thread to realtime."""
 from __future__ import annotations
 
 import multiprocessing
@@ -11,7 +11,8 @@ import time
 import pytest
 
 from zapada.audio.audio_output import make_thread_realtime
-from zapada.audio.live_piano_host import PARENT_WATCH_SECONDS, PianoHost, serve_piano
+from zapada.audio.host_loop import PARENT_WATCH_SECONDS
+from zapada.audio.live_piano_host import PianoHost, serve_piano
 from zapada.audio.playback_clock import ClockState, PlaybackClock
 from zapada.audio.sfizz_library import find_libsfizz
 from zapada.audio.soundfont import find_piano_sfz
@@ -59,7 +60,7 @@ class BrokenOutput(QuietOutput):
         raise CodedError("live-piano-device-failed", "sin dispositivo")
 
 
-def test_el_host_adopta_el_reloj_y_abre_y_cierra_la_salida():
+def test_the_host_adopts_the_clock_and_opens_and_closes_the_output():
     synth = CountingSynth()
     host = PianoHost(synth, QuietOutput)
     state = ClockState(12.0, 100.0, 0.5, True)
@@ -76,7 +77,7 @@ def test_el_host_adopta_el_reloj_y_abre_y_cierra_la_salida():
     assert synth.is_closed
 
 
-def test_si_la_salida_no_abre_el_host_responde_el_error():
+def test_if_the_output_does_not_open_the_host_answers_the_error():
     host = PianoHost(CountingSynth(), BrokenOutput)
     reply = host.handle(("open",))
     assert reply[0] == "failed" and reply[1].code == "live-piano-device-failed"
@@ -90,7 +91,7 @@ def serve_in_thread(parent_pid: int, loader, output=QuietOutput):
     return app_end, thread
 
 
-def test_el_host_termina_solo_si_la_app_ya_no_es_su_padre():
+def test_the_host_ends_by_itself_if_the_app_is_no_longer_its_parent():
     synth = CountingSynth()
     app_end, thread = serve_in_thread(os.getppid() + 999_999, lambda: synth)
     assert app_end.recv()[0] == "ready"
@@ -99,7 +100,7 @@ def test_el_host_termina_solo_si_la_app_ya_no_es_su_padre():
     assert synth.is_closed
 
 
-def test_el_host_avisa_si_el_piano_no_carga():
+def test_the_host_reports_if_the_piano_does_not_load():
     def missing():
         raise CodedError("live-piano-sfz-missing")
 
@@ -110,7 +111,7 @@ def test_el_host_avisa_si_el_piano_no_carga():
     assert not thread.is_alive()
 
 
-def test_el_host_atiende_ordenes_hasta_shutdown():
+def test_the_host_serves_commands_until_shutdown():
     synth = CountingSynth()
     app_end, thread = serve_in_thread(os.getppid(), lambda: synth)
     assert app_end.recv()[0] == "ready"
@@ -122,7 +123,7 @@ def test_el_host_atiende_ordenes_hasta_shutdown():
     assert not thread.is_alive() and synth.is_closed
 
 
-def test_el_reloj_avisa_cada_estado_nuevo_y_la_duracion():
+def test_the_clock_reports_each_new_state_and_the_duration():
     clock = PlaybackClock()
     received: list[tuple[ClockState, float]] = []
     clock.listener = lambda state, duration: received.append((state, duration))
@@ -137,7 +138,7 @@ def test_el_reloj_avisa_cada_estado_nuevo_y_la_duracion():
 
 
 @pytest.mark.skipif(find_libsfizz() is None or find_piano_sfz() is None, reason="hace falta libsfizz y el piano")
-def test_el_proceso_real_carga_el_piano_y_termina_con_shutdown():
+def test_the_real_process_loads_the_piano_and_ends_with_shutdown():
     from zapada.app.player.live_piano import start_piano_process
 
     connection, finish = start_piano_process()
@@ -157,7 +158,7 @@ def test_el_proceso_real_carga_el_piano_y_termina_con_shutdown():
 
 
 def has_realtime_priority() -> bool:
-    """Solo Linux permite SCHED_FIFO con el límite RLIMIT_RTPRIO del usuario (grupo audio)."""
+    """Only Linux allows SCHED_FIFO with the user's RLIMIT_RTPRIO limit (audio group)."""
     if sys.platform != "linux":
         return False
     import resource
@@ -166,7 +167,7 @@ def has_realtime_priority() -> bool:
 
 
 @pytest.mark.skipif(not has_realtime_priority(), reason="el usuario no tiene RLIMIT_RTPRIO")
-def test_un_hilo_pasa_a_tiempo_real():
+def test_a_thread_switches_to_realtime():
     thread_id: list[int] = []
     release = threading.Event()
 
