@@ -1,14 +1,14 @@
-"""Vista multipista (VIS-30 a VIS-35): la barra de arriba, la columna de cabeceras y el lienzo de los carriles.
+"""Multitrack view (VIS-30 to VIS-35): the top bar, the header column and the lane canvas.
 
-- **Barra**: "Todas las partes" con la cantidad de pistas, la ayuda del doble clic, "Alto de carriles" (40 a 140 px,
-  clic derecho vuelve a 56), el zoom de tiempo con los segundos que se ven y "Seguir cabezal".
-- **Cabecera de cada carril** (290 px, 2 líneas): color, ícono, nombre, instrumento y Abrir; debajo M, S, volumen con
-  su vúmetro y el switch "Yo toco" (exclusivo entre carriles). Con menos de 50 px de alto pasa a 1 línea sin volumen.
-  La multipista es el mezclador: M, S y volumen salen de acá, sobre el mismo estado de la mezcla.
-- **Franja**: con una parte abierta la vista se achica a una fila fina por carril (sin barra ni controles) y un clic
-  en una fila cambia de parte.
+- **Bar**: "All parts" with the number of tracks, the double click hint, "Lane height" (40 to 140 px, right click
+  goes back to 56), the time zoom with the visible seconds and "Follow playhead".
+- **Header of each lane** (290 px, 2 lines): color, icon, name, instrument and Open; below M, S, volume with its
+  meter and the "Yo toco" switch (exclusive among lanes). Below 50 px of height it becomes 1 line without volume. The
+  multitrack is the mixer: M, S and volume come from here, over the same mix state.
+- **Strip**: with a part open the view shrinks to a thin row per lane (no bar or controls) and a click on a row
+  switches part.
 
-La vista solo muestra y pide: quien la usa pone los carriles, la mezcla, el loop y la parte abierta.
+The view only shows and asks: whoever uses it sets the lanes, the mix, the loop and the open part.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan
 from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
-# Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
+# Minimum width of the headers (the mockup's); it grows if a name with its instrument does not fit on the first line.
 HEADER_WIDTH = 290
 COMPACT_LANE_HEIGHT = 50
 LANE_ICON_SIZE = 18
@@ -71,12 +71,12 @@ COLOR_BAR_WIDTH = 3
 PAN_WIDTH = 44
 LANE_HEIGHT_SLIDER_WIDTH = 110
 OPEN_BUTTON_HEIGHT = 20
-# Con poco alto (el panel de trabajos abierto) la franja se achica hasta estos carriles y se desplaza.
+# With little height (the jobs panel open) the strip shrinks down to these lanes and scrolls.
 STRIP_MIN_LANES = 1
 
 
 class LaneHeader(QFrame):
-    """Cabecera de un carril. Emite lo que pide la persona; `apply` la pone al día con la mezcla."""
+    """Header of a lane. It emits what the person asks for; `apply` brings it up to date with the mix."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
@@ -102,7 +102,7 @@ class LaneHeader(QFrame):
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.name_label = ElidedLabel()
         self.name_label.setObjectName("LaneName")
-        # El nombre pide su ancho entero antes que el instrumento (la columna se ensancha para que entren los 2).
+        # The name asks for its whole width before the instrument (the column widens so both fit).
         self.name_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.instrument_label = ElidedLabel()
         self.instrument_label.setObjectName("LaneInstrument")
@@ -162,7 +162,7 @@ class LaneHeader(QFrame):
         self.mine_switch.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
         self.open_button.clicked.connect(lambda: self.open_requested.emit(self.track))
         self.set_layout_mode(DEFAULT_LANE_HEIGHT, False)
-        # Primero los textos y después el reinicio con clic derecho, que agrega su línea al final del tooltip.
+        # First the texts and then the right click reset, which adds its line at the end of the tooltip.
         bind_call(self, self.refresh_texts)
         enable_reset_on_right_click(self.mute_button, lambda: self.mute_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
@@ -172,8 +172,7 @@ class LaneHeader(QFrame):
                                     lambda: translate("TracksPanel", "off"))
 
     def set_lane(self, lane: LaneContent) -> None:
-        """El contenido nuevo del mismo carril (nombre, notas, estado, color): la cabecera y sus controles se
-        conservan."""
+        """The new content of the same lane (name, notes, state, color): the header and its controls are kept."""
         self.lane = lane
         self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
         self.volume.meter.color = lane.color
@@ -196,8 +195,8 @@ class LaneHeader(QFrame):
         self.texts_changed.emit()
 
     def full_width(self) -> int:
-        """El ancho que pide la cabecera en 2 líneas para que el nombre y el instrumento entren enteros al lado de
-        Abrir (sin importar si ahora está compacta o en la franja)."""
+        """The width the header asks for in 2 lines so the name and the instrument fit whole next to Open (whether it is
+        compact now or in the strip)."""
         self.ensurePolished()
         texts = self.name_label.sizeHint().width() + self.instrument_label.sizeHint().width()
         first_line = texts + self.open_button.sizeHint().width() + 2 * theme.SPACE_1
@@ -209,12 +208,12 @@ class LaneHeader(QFrame):
 
     @staticmethod
     def _reset_hint(widget: QWidget) -> str:
-        """La línea de "clic derecho" que deja enable_reset_on_right_click en el tooltip, para no pisarla."""
+        """The "right click" line enable_reset_on_right_click leaves in the tooltip, so it is not overwritten."""
         lines = widget.toolTip().split("\n")
         return "\n" + "\n".join(lines[1:]) if len(lines) > 1 else ""
 
     def set_layout_mode(self, height: int, is_strip: bool) -> None:
-        """2 líneas; 1 sin volumen bajo COMPACT_LANE_HEIGHT; en la franja solo color, ícono y nombre."""
+        """2 lines; 1 without volume below COMPACT_LANE_HEIGHT; in the strip only color, icon and name."""
         self.is_strip = is_strip
         is_compact = height < COMPACT_LANE_HEIGHT
         size = STRIP_ICON_SIZE if is_strip else LANE_ICON_SIZE
@@ -226,7 +225,7 @@ class LaneHeader(QFrame):
         self.open_button.setVisible(not is_strip)
         for widget in (self.mine_switch, self.mine_label):
             widget.setVisible(not is_strip)
-        # La franja conserva M, S y un volumen chico: son los mismos controles y la misma mezcla que los del carril.
+        # The strip keeps M, S and a small volume: they are the same controls and the same mix as the lane's.
         button_size = STRIP_BUTTON_SIZE if is_strip else MUTE_SOLO_SIZE
         for button in (self.mute_button, self.solo_button):
             button.setFixedSize(button_size)
@@ -273,7 +272,7 @@ class LaneHeader(QFrame):
 
 
 class _HeaderColumn(QWidget):
-    """Donde van las cabeceras, cada una a la altura de su carril (se mueven con el desplazamiento del lienzo)."""
+    """Where the headers go, each at the height of its lane (they move with the canvas scrolling)."""
 
     def __init__(self, view: MultitrackView) -> None:
         super().__init__()
@@ -290,7 +289,7 @@ DEFAULT_CHORD_OPTIONS = (DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE, False)
 
 
 class MultitrackView(QWidget):
-    """Barra, cabeceras y lienzo de la multipista. Emite lo que pide la persona."""
+    """Bar, headers and canvas of the multitrack. It emits what the person asks for."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
@@ -306,8 +305,8 @@ class MultitrackView(QWidget):
     section_boundary_moved = Signal(int, float)
     annotation_requested = Signal(str)
     annotation_add_requested = Signal(float)
-    harmony_requested = Signal(str)  # CHORDS_ROW_KEY o SECTIONS_ROW_KEY: leer o buscar (otra vez)
-    chord_options_requested = Signal(str, str, bool)  # fuente, estilo y si se simplifica
+    harmony_requested = Signal(str)  # CHORDS_ROW_KEY or SECTIONS_ROW_KEY: read or search (again)
+    chord_options_requested = Signal(str, str, bool)  # source, style and whether it simplifies
     chord_sheet_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
@@ -372,7 +371,7 @@ class MultitrackView(QWidget):
         self._refresh_corner()
         bind_call(self, self._retranslate)
 
-    # Construcción ----------------------------------------------------------------------------------------------
+    # Construction ----------------------------------------------------------------------------------------------
 
     def _build_top_bar(self) -> QWidget:
         bar = QFrame()
@@ -438,7 +437,7 @@ class MultitrackView(QWidget):
         return bar
 
     def _key_name(self) -> str:
-        """La tonalidad del carril Acordes en el idioma vigente; vacío sin tonalidad."""
+        """The key of the Chords lane in the current language; empty without a key."""
         return key_display_name(self._key) if self._key is not None else ""
 
     def _corner_row(self, title, detail, title_name: str) -> QWidget:
@@ -455,7 +454,7 @@ class MultitrackView(QWidget):
         return row
 
     def _swap_corner_title_for_menu_button(self, row: QWidget, title, tooltip) -> QToolButton:
-        """El rótulo de una fila de la esquina pasa a ser un botón que abre su menú de opciones."""
+        """The label of a corner row becomes a button that opens its options menu."""
         button = QToolButton()
         button.setObjectName("CornerMenuButton")
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -470,7 +469,8 @@ class MultitrackView(QWidget):
         return button
 
     def _build_chords_menu(self) -> None:
-        """El menú del rótulo Acordes: de dónde salen, cómo se escriben, simplificar, leer de nuevo y la hoja."""
+        """The menu of the Chords label: where they come from, how they are written, simplify, read again and the sheet.
+        """
         button = self._swap_corner_title_for_menu_button(
             self.corner_chords, lambda: translate("Multitrack", "Chords"),
             lambda: translate("Multitrack", "Chord options: source, names or degrees, simplify"))
@@ -514,13 +514,14 @@ class MultitrackView(QWidget):
         return action
 
     def chord_options(self) -> tuple[str, str, bool]:
-        """Lo marcado en el menú de acordes: fuente, estilo y si se simplifica."""
+        """What is checked in the chords menu: source, style and whether it simplifies."""
         source = next(value for value, action in self.chord_source_actions.items() if action.isChecked())
         style = next(value for value, action in self.chord_style_actions.items() if action.isChecked())
         return source, style, self.chord_simplify_action.isChecked()
 
     def show_chord_options(self, source: str, style: str, is_simplified: bool, has_audio_chords: bool) -> None:
-        """Marca en el menú lo guardado, sin avisar; la fuente Audio solo se ofrece con acordes leídos del audio."""
+        """Checks in the menu what was saved, without notifying; the Audio source is only offered with chords read from
+        the audio."""
         self.chord_source_actions[source].setChecked(True)
         self.chord_source_actions["audio"].setEnabled(has_audio_chords)
         self.chord_style_actions[style].setChecked(True)
@@ -546,8 +547,8 @@ class MultitrackView(QWidget):
         self.corner_sections.detail_label.hide()
 
     def set_harmony_progress(self, status: dict[str, str]) -> None:
-        """Lo que dicen las filas vacías de acordes y de secciones mientras su trabajo corre (clave de la fila y
-        texto); una fila que no está en `status` vuelve a mostrar su botón."""
+        """What the empty chord and section rows say while their job runs (row key and text); a row not in `status`
+        shows its button again."""
         if status != self.canvas.harmony_status:
             self.canvas.harmony_status = dict(status)
             self.canvas.update()
@@ -560,8 +561,8 @@ class MultitrackView(QWidget):
     # Datos -----------------------------------------------------------------------------------------------------
 
     def set_lanes(self, lanes: Sequence[LaneContent]) -> None:
-        """Con los mismos carriles (cada `refresh_work`) las cabeceras se reusan y el alto elegido se mantiene; con
-        otro conjunto se rearman y, si el alto seguía repartido solo, se vuelve a repartir."""
+        """With the same lanes (each `refresh_work`) the headers are reused and the chosen height is kept; with another
+        set they are rebuilt and, if the height was still shared automatically, it is shared again."""
         self.canvas.lanes = list(lanes)
         self._refresh_corner()
         if [lane.track for lane in lanes] == list(self.headers):
@@ -592,8 +593,8 @@ class MultitrackView(QWidget):
         return header
 
     def _fit_header_width(self) -> None:
-        """Las cabeceras no recortan textos: la columna toma el ancho que pide la más larga, nunca menos que el del
-        mockup. Se recalcula al cambiar de idioma (cada cabecera avisa cuando cambia sus textos)."""
+        """The headers do not clip texts: the column takes the width the longest asks for, never less than the mockup's.
+        It is computed again when the language changes (each header reports when its texts change)."""
         width = max([HEADER_WIDTH] + [header.full_width() for header in self.headers.values()])
         self.header_column_holder.setFixedWidth(width)
 
@@ -605,7 +606,7 @@ class MultitrackView(QWidget):
         self._on_view_changed()
 
     def set_chords(self, chords: Sequence[ChordSpan], key: Key | None) -> None:
-        """La fila global de acordes; sin acordes la fila no se muestra. La tonalidad se nombra en el idioma vigente."""
+        """The global chord row; without chords the row is not shown. The key is named in the current language."""
         self.canvas.chords = list(chords)
         self._key = key
         self.corner_chords.detail_label.setText(self._key_name())
@@ -613,7 +614,7 @@ class MultitrackView(QWidget):
         self._relayout()
 
     def set_sections(self, sections: Sequence[Section]) -> None:
-        """La fila de secciones de la canción; sin secciones la fila no se muestra."""
+        """The row of the song sections; without sections the row is not shown."""
         self.canvas.sections = list(sections)
         self._refresh_corner()
         self._relayout()
@@ -633,8 +634,8 @@ class MultitrackView(QWidget):
             header.apply(is_muted, is_soloed, volume_percent, is_mine, pan_percent)
 
     def set_audible(self, tracks: set[str], mine_track: str, guide_percent: int | None = None) -> None:
-        """Qué carriles suenan (los otros se atenúan) y cuál toca la persona (tinte y rótulo). `guide_percent` es
-        None con la parte silenciada y el nivel de la guía si suena como guía."""
+        """Which lanes sound (the others are dimmed) and which one the person plays (tint and label). `guide_percent` is
+        None with the part muted and the guide level if it sounds as a guide."""
         self.canvas.audible_tracks = set(tracks)
         self.canvas.mine_track = mine_track
         self.canvas.mine_guide_percent = guide_percent
@@ -649,12 +650,12 @@ class MultitrackView(QWidget):
             header.meter.set_levels(*levels.get(track, (0.0, 0.0)))
 
     def reset_levels(self) -> None:
-        """Señal explícita de parada del reproductor: los vúmetros vuelven a cero sin caer poco a poco."""
+        """Explicit stop signal from the player: the meters go back to zero without falling gradually."""
         for header in self.headers.values():
             header.meter.reset()
 
     def set_strip(self, is_strip: bool, open_track: str = "") -> None:
-        """Con una parte abierta, la franja: una fila fina por carril con la abierta resaltada."""
+        """With a part open, the strip: a thin row per lane with the open one highlighted."""
         self.canvas.is_strip = is_strip
         self.canvas.open_track = open_track if is_strip else ""
         self.top_bar.setVisible(not is_strip)
@@ -663,26 +664,26 @@ class MultitrackView(QWidget):
         self.updateGeometry()
 
     def sizeHint(self) -> QSize:
-        """La franja pide el alto de todos sus carriles; si no hay lugar, se achica (strip_minimum_height)."""
+        """The strip asks for the height of all its lanes; if there is no room, it shrinks (strip_minimum_height)."""
         hint = super().sizeHint()
         if self.canvas.is_strip:
             hint.setHeight(self.strip_height())
         return hint
 
     def hasHeightForWidth(self) -> bool:
-        """El alto lo deciden la franja (sizeHint) o el stretch; sin esto, el alto por ancho de algún hijo le gana al
-        sizeHint y la franja queda más baja que sus carriles aunque sobre lugar."""
+        """The height is decided by the strip (sizeHint) or the stretch; without this, the height-for-width of some
+        child beats the sizeHint and the strip ends up shorter than its lanes even with room to spare."""
         return False
 
     def strip_minimum_height(self) -> int:
         return self.canvas.ruler_height() + min(len(self.canvas.lanes), STRIP_MIN_LANES) * STRIP_LANE_HEIGHT
 
     def strip_height(self) -> int:
-        """Alto que necesita la franja para mostrar todos los carriles."""
+        """Height the strip needs to show all the lanes."""
         return self.canvas.ruler_height() + len(self.canvas.lanes) * STRIP_LANE_HEIGHT
 
     def refresh_lanes(self) -> None:
-        """Los datos de algún carril cambiaron (onda, notas, estado): redibuja y actualiza los tooltips."""
+        """The data of some lane changed (waveform, notes, state): redraws and updates the tooltips."""
         self.canvas.clear_render_error()
         for header in self.headers.values():
             header.refresh_texts()
@@ -703,7 +704,7 @@ class MultitrackView(QWidget):
         self._relayout()
 
     def zoom(self, direction: int) -> None:
-        """Acerca (1) o aleja (-1) como los botones de lupa."""
+        """Zooms in (1) or out (-1) like the magnifier buttons."""
         self.canvas.zoom(ZOOM_BUTTON_FACTOR if direction > 0 else 1 / ZOOM_BUTTON_FACTOR)
 
     def show_whole_work(self) -> None:
@@ -713,7 +714,7 @@ class MultitrackView(QWidget):
         self.canvas.update()
 
     def reset_view(self) -> None:
-        """Una obra abre con toda la obra a lo ancho, el alto repartido y siguiendo al cabezal (no se guardan)."""
+        """A work opens with the whole work across, the height shared and following the playhead (not saved)."""
         self._is_height_fitted = True
         self.set_following(True)
         self.canvas.set_scroll(0)
@@ -721,7 +722,7 @@ class MultitrackView(QWidget):
         self._relayout()
 
     def set_mixer_open(self, is_open: bool) -> None:
-        """El botón Mezclador sigue al estado del mezclador (sin señal)."""
+        """The Mixer button follows the mixer state (no signal)."""
         self.mixer_chip.blockSignals(True)
         self.mixer_chip.setChecked(is_open)
         self.mixer_chip.blockSignals(False)
@@ -739,7 +740,7 @@ class MultitrackView(QWidget):
         self.canvas.is_following = is_following
 
     def _fit_lane_height(self) -> None:
-        """Al abrir, los carriles se reparten el alto disponible (56 a 140 px)."""
+        """On open, the lanes share the available height (56 to 140 px)."""
         lanes = len(self.canvas.lanes)
         available = self.canvas.height() - self.canvas.ruler_height()
         if not lanes or available <= 0:

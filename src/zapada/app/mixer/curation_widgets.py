@@ -1,8 +1,9 @@
-"""Lo que suma la curación de Otros al panel Pistas, debajo de las filas: las preguntas de las unidades dudosas
-(MEGA-10) y, plegadas al final, las descartadas con su motivo y el botón para recuperarlas (MEGA-13, MEGA-14).
+"""What the Other curation adds to the Tracks panel, below the rows: the questions of the doubtful units (MEGA-10) and,
+folded at the end, the discarded ones with their reason and the button to recover them (MEGA-13, MEGA-14).
 
-Las preguntas, los candidatos, los nombres y los motivos son datos de la curación (curation.json, en castellano, como
-los nombres del catálogo de instrumentos); los textos propios de la interfaz pasan por tr()."""
+The questions, candidates, names and reasons are curation data (curation.json, in Spanish, like the names of the
+instrument catalog); the interface's own texts go through tr().
+"""
 from __future__ import annotations
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt, Signal
@@ -16,7 +17,7 @@ from zapada.app.ui.live_text import bind_call, bind_text
 from zapada.app.ui.panel_widgets import make_button
 from zapada.separation.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
 
-# Tipos de descarte de la curación (docs/formats.md) y el que deja el usuario al sacar una unidad.
+# Discard kinds of the curation (docs/formats.md) and the one the user leaves when removing a unit.
 DISCARD_KINDS = {
     "empty": QT_TRANSLATE_NOOP("Curation", "Almost silent"),
     "leak": QT_TRANSLATE_NOOP("Curation", "Leak from another"),
@@ -31,7 +32,7 @@ def discard_kind_label(kind: str) -> str:
 
 
 class QuestionCard(QFrame):
-    """Una unidad dudosa: su nombre, la pregunta de la curación y un botón por candidato."""
+    """A doubtful unit: its name, the curation question and one button per candidate."""
 
     answered = Signal(str, str)
 
@@ -63,7 +64,7 @@ class QuestionCard(QFrame):
 
 
 class DiscardedRow(QFrame):
-    """Una descartada: nombre, tipo y motivo (el motivo entero en el tooltip) y Recuperar si guardó audio."""
+    """A discarded unit: name, kind and reason (the whole reason in the tooltip) and Recover if it kept audio."""
 
     recover_requested = Signal(str)
 
@@ -93,7 +94,8 @@ class DiscardedRow(QFrame):
         bind_call(self, self._retranslate)
 
     def _detail(self) -> str:
-        """El tipo traducido y su nivel; el motivo de la curación (en el idioma en que la escribió) va al tooltip."""
+        """The translated kind and its level; the curation reason (in the language it was written in) goes to the
+        tooltip."""
         if self.head.kind == REMOVED_KIND:
             return self.tr("You removed it: it sounds inside Other")
         return self.tr("{kind}, {level} dB").format(kind=discard_kind_label(self.head.kind),
@@ -115,8 +117,8 @@ class DiscardedRow(QFrame):
 
 
 class CurationSection(QWidget):
-    """Preguntas y descartadas de la curación de Otros. Pide lo que el usuario decide; el panel lo pasa al reproductor
-    y la sección se rearma con la curación nueva (`set_curation`)."""
+    """Questions and discarded units of the Other curation. It asks for what the user decides; the panel passes it to
+    the player and the section is rebuilt with the new curation (`set_curation`)."""
 
     answer_requested = Signal(str, str)
     recover_requested = Signal(str)

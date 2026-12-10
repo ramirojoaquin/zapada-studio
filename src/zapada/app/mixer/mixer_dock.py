@@ -1,13 +1,13 @@
-"""Mezclador acoplado (estilo REAPER): una tira de canal por carril de la multipista, con sus mismos colores, orden,
-íconos y nombres traducidos, y la tira maestra a la derecha.
+"""Docked mixer (REAPER style): one channel strip per lane of the multitrack, with the same colors, order, icons and
+translated names, and the master strip on the right.
 
-- **Tira de canal** (72 a 84 px): barra de color, ícono, nombre con tooltip, panorama (L 30 / C / R 30), M, S, el fader
-  vertical con escala en dB y su vúmetro estéreo, "Yo toco" y "Abrir".
-- **Tira maestra**: el volumen general del reproductor y el vúmetro de la salida.
-- **Encabezado**: título, maximizar o restaurar y cerrar.
+- **Channel strip** (72 to 84 px): color bar, icon, name with tooltip, pan (L 30 / C / R 30), M, S, the vertical
+  fader with its dB scale and its stereo meter, "Yo toco" and "Open".
+- **Master strip**: the general player volume and the output meter.
+- **Header**: title, maximize or restore, and close.
 
-El mezclador solo muestra y pide: la sección de la multipista pone el estado de la mezcla y los niveles, y escucha lo
-que la persona cambia, igual que con las cabeceras de los carriles.
+The mixer only shows and asks: the multitrack section sets the mix state and the levels, and listens to what the
+person changes, as with the lane headers.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ DEFAULT_MIXER_HEIGHT = 300
 
 
 class _StripScrollArea(QScrollArea):
-    """La rueda vertical del mouse también recorre las tiras, que solo tienen desplazamiento horizontal."""
+    """The vertical mouse wheel also scrolls the strips, which only scroll horizontally."""
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         delta = event.angleDelta()
@@ -74,7 +74,7 @@ class _StripScrollArea(QScrollArea):
 
 
 class _CenteredLabel(ElidedLabel):
-    """El nombre de la tira: una línea centrada que recorta con elipsis."""
+    """The name of the strip: one centered line elided at the end."""
 
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
@@ -86,7 +86,7 @@ class _CenteredLabel(ElidedLabel):
 
 
 class ChannelStrip(QFrame):
-    """La tira de un carril. Emite lo que pide la persona; `apply` la pone al día con la mezcla."""
+    """The strip of a lane. It emits what the person asks for; `apply` brings it up to date with the mix."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
@@ -200,7 +200,7 @@ class ChannelStrip(QFrame):
 
     @staticmethod
     def _make_eq_knobs() -> dict[str, EqKnob]:
-        """Las 5 perillas con su rango y su valor plano; los nombres se ponen en `refresh_texts`."""
+        """The 5 knobs with their range and flat value; the names are set in `refresh_texts`."""
         return {
             "low": EqKnob("low", -MAX_BAND_DB, MAX_BAND_DB, 0.0, gain_text),
             "mid": EqKnob("mid", -MAX_BAND_DB, MAX_BAND_DB, 0.0, gain_text),
@@ -212,7 +212,7 @@ class ChannelStrip(QFrame):
         }
 
     def set_lane(self, lane: LaneContent) -> None:
-        """El contenido nuevo del mismo carril (nombre, estado y color): la tira y sus controles se conservan."""
+        """The new content of the same lane (name, state and color): the strip and its controls are kept."""
         self.lane = lane
         self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
         self.icon_label.setPixmap(lane.icon.pixmap(QSize(STRIP_ICON_SIZE, STRIP_ICON_SIZE)))
@@ -238,7 +238,7 @@ class ChannelStrip(QFrame):
 
     @staticmethod
     def _reset_hint(widget: QWidget) -> str:
-        """La línea de "clic derecho" que deja enable_reset_on_right_click en el tooltip, para no pisarla."""
+        """The "right click" line enable_reset_on_right_click leaves in the tooltip, so it is not overwritten."""
         lines = widget.toolTip().split("\n")
         return "\n" + "\n".join(lines[1:]) if len(lines) > 1 else ""
 
@@ -266,7 +266,7 @@ class ChannelStrip(QFrame):
         self.name_label.style().polish(self.name_label)
 
     def _show_eq_state(self, is_active: bool) -> None:
-        """El botón EQ con acento mientras la pista esté ecualizada, también con la ventanita cerrada."""
+        """The EQ button with accent while the track is equalized, also with the popup closed."""
         self.eq_button.setProperty("active", is_active)
         self.eq_button.style().unpolish(self.eq_button)
         self.eq_button.style().polish(self.eq_button)
@@ -279,8 +279,8 @@ class ChannelStrip(QFrame):
 
 
 class ToolColumn(QFrame):
-    """Una columna del mezclador acoplado para una tira de otra clase (Metrónomo, Tomas): un título y la tira tal cual
-    la usa el panel Pistas, con desplazamiento vertical si tiene más filas de las que entran."""
+    """A column of the docked mixer for a strip of another kind (Metronome, Takes): a title and the strip as the Tracks
+    panel uses it, with vertical scrolling if it has more rows than fit."""
 
     def __init__(self, width: int, title: Text, content: QWidget, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -292,7 +292,7 @@ class ToolColumn(QFrame):
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         bind_text(self.title_label, title)
         self.title_label.setVisible(bool(resolve_text(title)))
-        # Los controles se apilan desde arriba, como en las tiras de canal; el sobrante queda debajo.
+        # The controls stack from the top, as in the channel strips; the leftover space stays below.
         holder = QWidget()
         holder_layout = QVBoxLayout(holder)
         holder_layout.setContentsMargins(0, 0, 0, 0)
@@ -312,7 +312,7 @@ class ToolColumn(QFrame):
 
 
 class MasterStrip(QFrame):
-    """La tira maestra: el volumen general del reproductor y el vúmetro de la salida."""
+    """The master strip: the general player volume and the output meter."""
 
     volume_changed = Signal(int)
 
@@ -362,7 +362,7 @@ class MasterStrip(QFrame):
 
 
 class MixerDock(QFrame):
-    """El mezclador acoplado: encabezado, las tiras de canal con desplazamiento horizontal y la tira maestra."""
+    """The docked mixer: header, the channel strips with horizontal scrolling and the master strip."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
@@ -400,7 +400,7 @@ class MixerDock(QFrame):
         self.strip_row.setContentsMargins(0, 0, 0, 0)
         self.strip_row.setSpacing(1)
         self.click_strip = ClickStrip()
-        # El título de la columna ya dice "Metrónomo": repetirlo en la tira dejaba sin lugar a M y al volumen.
+        # The column title already says "Metronome": repeating it in the strip left no room for M and the volume.
         self.click_strip.title_label.hide()
         self.takes_strip = TakesStrip()
         self.click_column = ToolColumn(CLICK_COLUMN_WIDTH, lambda: translate("Mixer", "Metronome"), self.click_strip)
@@ -455,7 +455,7 @@ class MixerDock(QFrame):
         self.maximize_toggled.emit(is_maximized)
 
     def set_maximized(self, is_maximized: bool) -> None:
-        """Sin señal: quien lo llama ya acomodó el espacio."""
+        """No signal: the caller already arranged the space."""
         self.maximize_button.blockSignals(True)
         self.maximize_button.setChecked(is_maximized)
         self.maximize_button.blockSignals(False)
@@ -467,7 +467,7 @@ class MixerDock(QFrame):
     # Datos -----------------------------------------------------------------------------------------------------
 
     def set_lanes(self, lanes: Sequence[LaneContent]) -> None:
-        """Con los mismos carriles las tiras se reusan; con otro conjunto se rearman en el orden de los carriles."""
+        """With the same lanes the strips are reused; with another set they are rebuilt in the lane order."""
         if [lane.track for lane in lanes] == list(self.strips):
             for lane in lanes:
                 self.strips[lane.track].set_lane(lane)
@@ -484,7 +484,7 @@ class MixerDock(QFrame):
             strip.show()
 
     def set_takes_available(self, is_available: bool) -> None:
-        """Sin entrada de audio no hay tomas: la columna se oculta (igual que la tira del panel Pistas)."""
+        """Without an audio input there are no takes: the column is hidden (like the strip of the Tracks panel)."""
         self.takes_column.setVisible(is_available)
 
     def _make_strip(self, lane: LaneContent) -> ChannelStrip:
@@ -521,7 +521,7 @@ class MixerDock(QFrame):
         self.master.meter.set_levels(*levels)
 
     def reset_levels(self) -> None:
-        """Señal explícita de parada del reproductor: las barras vuelven a cero sin caer poco a poco."""
+        """Explicit stop signal from the player: the bars go back to zero without falling gradually."""
         for strip in self.strips.values():
             strip.meter.reset()
         self.master.meter.reset()

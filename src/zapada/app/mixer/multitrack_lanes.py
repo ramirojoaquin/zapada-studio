@@ -1,6 +1,6 @@
-"""El dibujo de cada carril de la vista multipista según la familia de su instrumento: la onda, las notas (voz con su
-curva y sus sílabas, las 2 manos, rollo melódico, rasgueos de la guitarra, filas de la batería), el estado de un
-carril sin notas con su botón, el carril de Yo toco y la franja de una parte abierta."""
+"""The drawing of each lane of the multitrack view by its instrument family: the waveform, the notes (voice with its
+curve and syllables, the 2 hands, melodic roll, guitar strums, drum rows), the state of a lane without notes with its
+button, the Yo toco lane and the strip of an open part."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -20,9 +20,9 @@ from zapada.app.viewers.voice.voice_viewer import PitchCurve
 from zapada.audio.track_peaks import TrackPeaks
 from zapada.works.multitrack import DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_VOICE, ChordSpan, Strums
 
-# Un carril de más de este alto dibuja en grande (márgenes, sílabas y puntos más grandes).
+# A lane taller than this draws large (bigger margins, syllables and dots).
 BIG_LANE_HEIGHT = 120
-# Sílabas y acordes de la guitarra entran desde este alto de carril.
+# Syllables and guitar chords appear from this lane height on.
 MIN_TEXT_LANE_HEIGHT = 46
 WAVE_COLUMN = 2.0
 WAVE_ALPHA = 0.11
@@ -45,7 +45,7 @@ DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": 
 
 @dataclass(frozen=True)
 class LyricSyllable:
-    """Una sílaba de la letra para el pie del carril de la voz, con el guion si la palabra sigue."""
+    """A syllable of the lyrics for the bottom of the voice lane, with the hyphen if the word goes on."""
 
     start: float
     end: float
@@ -54,9 +54,9 @@ class LyricSyllable:
 
 @dataclass
 class LaneContent:
-    """Lo que dibuja un carril: la pista, sus nombres para la cabecera (funciones que los arman en el idioma vigente,
-    para que cambien al cambiar el idioma), color, dibujo y rango, y los datos que vayan llegando (onda, notas, golpes,
-    curva, letra, acordes y rasgueos de la guitarra, estado de la transcripción)."""
+    """What a lane draws: the track, its names for the header (functions that build them in the current language, so
+    they change when the language changes), color, drawing and range, and the data as it arrives (waveform, notes,
+    hits, curve, lyrics, guitar chords and strums, transcription state)."""
 
     track: str
     title: Callable[[], str]
@@ -77,14 +77,14 @@ class LaneContent:
     transcription: LaneTranscription = field(default_factory=lambda: LaneTranscription(LaneNotes.MISSING))
 
     def has_drawing(self) -> bool:
-        """Tiene algo que dibujar encima de la onda."""
+        """It has something to draw on top of the waveform."""
         if self.drawing == DRAWING_DRUMS:
             return self.drum_hits is not None and len(self.drum_hits) > 0
         return self.notes is not None and len(self.notes) > 0
 
 
 def build_lyric_syllables(syllables: Sequence) -> list[LyricSyllable]:
-    """Las sílabas de la letra (TimedSyllable) con su guion cuando la palabra sigue en la próxima."""
+    """The syllables of the lyrics (TimedSyllable) with their hyphen when the word goes on in the next one."""
     found: list[LyricSyllable] = []
     for position, syllable in enumerate(syllables):
         is_word_end = position + 1 >= len(syllables) or syllables[position + 1].is_word_start
@@ -115,7 +115,8 @@ def lane_state_text(transcription: LaneTranscription) -> str:
 
 
 def lane_action_text(transcription: LaneTranscription) -> str:
-    """El botón del carril sin notas: Reintentar si falló, Transcribir si nunca se pidió, ninguno en curso."""
+    """The button of the lane without notes: Retry if it failed, Transcribe if it was never asked for, none while
+    running."""
     if transcription.state == LaneNotes.FAILED:
         return translate("Multitrack", "Retry")
     if transcription.state == LaneNotes.MISSING:
@@ -124,7 +125,7 @@ def lane_action_text(transcription: LaneTranscription) -> str:
 
 
 def mine_badge_text(guide_percent: int | None) -> str:
-    """"Silenciada" solo con la parte en MUTED; en GUIDE, la guía con su porcentaje."""
+    """"Muted" only with the part in MUTED; in GUIDE, the guide with its percentage."""
     if guide_percent is None:
         return translate("Multitrack", "Muted: you play it")
     return translate("Multitrack", "Guide, {percent} %").format(percent=guide_percent)
@@ -258,7 +259,7 @@ class LanePaintingMixin:
 
     def _pick_colors(self, choices: list[tuple[np.ndarray, QColor]], default: QColor, count: int,
                      opacity: float) -> np.ndarray:
-        """Un color por nota: el primero de `choices` cuya máscara la elige, si no `default`."""
+        """A color per note: the first of `choices` whose mask picks it, otherwise `default`."""
         colors = np.tile(np.array(with_opacity(default, opacity), dtype=np.float32), (count, 1))
         for mask, color in reversed(choices):
             colors[mask] = with_opacity(color, opacity)
@@ -404,8 +405,8 @@ class LanePaintingMixin:
 
     def _add_button(self, batch: QuadBatch, label: str, left: float, middle: float, key: str,
                     height: float = BUTTON_HEIGHT) -> QRectF:
-        """Un botón dibujado (borde, relleno y texto) con su esquina izquierda en `left` y centrado en `middle`; queda
-        en `_buttons` con `key` para que el clic lo encuentre."""
+        """A drawn button (border, fill and text) with its left corner at `left` and centered on `middle`; it stays in
+        `_buttons` with `key` so the click finds it."""
         width = self._text_width(self._button, label) + BUTTON_PADDING * 2
         button = QRectF(left, middle - height / 2, width, height)
         batch.add_rect(button.x(), button.y(), button.width(), button.height(), theme.BORDER_STRONG, radius=6.0)

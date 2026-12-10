@@ -1,21 +1,21 @@
-"""Lienzo de la vista multipista en la GPU (VIS-30 a VIS-33): la regla con los compases, el loop A-B y la fila de
-acordes, y debajo un carril por instrumento con su onda tenue y sus notas dibujadas según la familia.
+"""Canvas of the multitrack view on the GPU (VIS-30 to VIS-33): the ruler with the bars, the A-B loop and the chord row,
+and below one lane per instrument with its faint waveform and its notes drawn by family.
 
-- **Voz**: rollo chico, la curva de altura en puntos y la letra en sílabas al pie (solo la voz principal).
-- **Teclados**: las 2 manos en 2 tonos (derecha en acento, izquierda en celeste).
-- **Guitarra**: rollo, su propia fila de acordes arriba y los rasgueos (3 notas o más juntas) como bloques.
-- **Bajo, vientos y cuerdas**: rollo en el rango del instrumento.
-- **Batería**: una fila por pieza con un punto por golpe (tamaño según la intensidad).
-- **Carril sin notas**: la onda más marcada y su estado (en cola, transcribiendo con el avance, falló con
-  "Reintentar", sin notas con "Transcribir"). Los botones se dibujan acá (los widgets encima de un QRhi no salen en
-  las capturas fuera de pantalla) y se prueban por posición al hacer clic.
-- **Carril de Yo toco**: tinte cálido y la etiqueta "Silenciada: la tocás vos" arriba a la derecha.
+- **Voice**: small roll, the pitch curve in dots and the lyrics in syllables at the bottom (lead vocals only).
+- **Keyboards**: the 2 hands in 2 tones (right in accent, left in light blue).
+- **Guitar**: roll, its own chord row on top and the strums (3 or more notes together) as blocks.
+- **Bass, winds and strings**: roll in the instrument's range.
+- **Drums**: one row per piece with a dot per hit (size by intensity).
+- **Lane without notes**: the waveform more visible and its state (queued, transcribing with the progress, failed
+  with "Retry", no notes with "Transcribe"). The buttons are drawn here (widgets on top of a QRhi do not show in
+  offscreen captures) and are hit-tested by position on click.
+- **Yo toco lane**: warm tint and the "Muted: you play it" label at the top right.
 
-Con una parte abierta el lienzo pasa a **franja**: regla fina y una fila de 15 px por carril, con la abierta
-resaltada; un clic en una fila cambia de parte.
+With a part open the canvas becomes a **strip**: a thin ruler and a 15 px row per lane, with the open one
+highlighted; a click on a row switches part.
 
-Un solo batch por cuadro (PERF-06). Los textos se juntan aparte y se pasan al atlas antes de dibujarlos: si el atlas
-crece a mitad de cuadro, los textos ya puestos quedarían con coordenadas viejas.
+A single batch per frame (PERF-06). The texts are gathered apart and passed to the atlas before drawing them: if the
+atlas grows mid-frame, the texts already placed would keep stale coordinates.
 """
 from __future__ import annotations
 
@@ -36,13 +36,13 @@ from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan, TimeView, snap_to_measure
 
-# Regla: compases arriba y acordes debajo; con una parte abierta, solo los compases en una regla fina.
+# Ruler: bars on top and chords below; with a part open, only the bars on a thin ruler.
 RULER_BARS_HEIGHT = 22
 RULER_CHORDS_HEIGHT = 24
 RULER_SECTIONS_HEIGHT = 22
 STRIP_RULER_HEIGHT = 20
 STRIP_LANE_HEIGHT = 15
-# Alto de los carriles (el control "Alto de carriles"): al abrir se reparten el alto disponible dentro de este rango.
+# Lane height (the "Lane height" control): on open they share the available height within this range.
 MIN_LANE_HEIGHT = 40
 MAX_LANE_HEIGHT = 140
 FITTED_MIN_LANE_HEIGHT = 56
@@ -51,23 +51,23 @@ HANDLE_SIZE = 14.0
 HANDLE_GRAB = 7.0
 DRAG_THRESHOLD = 3.0
 MIN_LOOP_SECONDS = 0.2
-# Rueda: un paso (120 de angleDelta) son tantos píxeles de desplazamiento; Ctrl+rueda acerca con este factor.
+# Wheel: one step (120 of angleDelta) is this many pixels of scrolling; Ctrl+wheel zooms in with this factor.
 WHEEL_STEP_PIXELS = 60.0
 WHEEL_ZOOM_RATE = 0.0015
 ZOOM_BUTTON_FACTOR = 1.4
-# Los botones de zoom acercan dejando quieto el tiempo en este punto del ancho.
+# The zoom buttons zoom in keeping the time still at this point of the width.
 ZOOM_ANCHOR = 0.3
 MIN_LABEL_SPACING = 22.0
 TIME_LABEL_SPACING = 60.0
 TIME_LABEL_STEPS = (1, 2, 5, 10, 15, 30, 60, 120)
 
-# Anotaciones en la regla: una marca del alto de la fila de compases con las primeras palabras de su texto si entran;
-# un tramo suma un relleno translúcido. Un punto se agarra en ANNOTATION_POINT_WIDTH y se dibuja más fino.
+# Annotations on the ruler: a mark as tall as the bar row with the first words of its text if they fit; a span adds a
+# translucent fill. A point is grabbed within ANNOTATION_POINT_WIDTH and drawn thinner.
 ANNOTATION_POINT_WIDTH = 7.0
 ANNOTATION_MARK_WIDTH = 3.0
 ANNOTATION_LABEL_INSET = 6.0
 ANNOTATION_LABEL_MAX_WIDTH = 150.0
-# Las filas vacías de acordes y secciones piden su lectura con un botón dibujado (la clave llega a `harmony_requested`).
+# The empty chord and section rows ask for their reading with a drawn button (the key reaches `harmony_requested`).
 CHORDS_ROW_KEY = "@chords"
 SECTIONS_ROW_KEY = "@structure"
 HARMONY_ROW_KEYS = (CHORDS_ROW_KEY, SECTIONS_ROW_KEY)
@@ -108,8 +108,8 @@ class _PendingText:
 
 
 class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
-    """La regla y los carriles. Emite lo que pide la persona; el estado (loop, mezcla, parte abierta) lo pone la
-    vista multipista."""
+    """The ruler and the lanes. It emits what the person asks for; the multitrack view sets the state (loop, mix, open
+    part)."""
 
     seek_requested = Signal(float)
     loop_requested = Signal(float, float)
@@ -117,10 +117,10 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     transcribe_requested = Signal(str)
     selection_changed = Signal(str)
     view_changed = Signal()
-    section_rename_requested = Signal(int)  # índice de la sección
-    section_boundary_moved = Signal(int, float)  # índice del límite (entre la sección i y la i + 1) y su tiempo nuevo
+    section_rename_requested = Signal(int)  # section index
+    section_boundary_moved = Signal(int, float)  # boundary index (between section i and i + 1) and its new time
     annotation_requested = Signal(str)
-    annotation_add_requested = Signal(float)  # segundo de la regla donde se pidió una anotación nueva
+    annotation_add_requested = Signal(float)  # second of the ruler where a new annotation was asked for
     harmony_requested = Signal(str)  # CHORDS_ROW_KEY o SECTIONS_ROW_KEY
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
@@ -136,7 +136,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.sections: list[Section] = []
         self.loop: tuple[float, float] | None = None
         self.annotations: list[Annotation] = []
-        # Lo que muestra una fila vacía mientras corre su trabajo: la clave de la fila y el texto con el avance.
+        # What an empty row shows while its job runs: the row key and the text with the progress.
         self.harmony_status: dict[str, str] = {}
         self.ruler_menu: QMenu | None = None
         self.audible_tracks: set[str] = set()
@@ -147,7 +147,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.is_strip = False
         self.lane_height = DEFAULT_LANE_HEIGHT
         self.scroll_y = 0.0
-        # Seguir cabezal: mientras suena, la ventana de tiempo corre para que el cabezal no salga de la vista.
+        # Follow playhead: while playing, the time window moves so the playhead does not leave the view.
         self.is_following = True
         self._loop_drag: _LoopDrag | None = None
         self._pan_drag: _PanDrag | None = None
@@ -164,7 +164,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self._metrics = {atlas.key: QFontMetricsF(atlas.font) for atlas in self._atlases}
         self._text_widths: dict[tuple[str, str], float] = {}
 
-    # Geometría -------------------------------------------------------------------------------------------------
+    # Geometry --------------------------------------------------------------------------------------------------
 
     def ruler_height(self) -> int:
         if self.is_strip:
@@ -200,7 +200,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return self.ruler_height() + position * self.row_height() - self.scroll_y
 
     def lane_at(self, y: float) -> int:
-        """Posición del carril bajo `y`, o -1 en la regla o debajo del último."""
+        """Position of the lane under `y`, or -1 on the ruler or below the last one."""
         if y < self.ruler_height():
             return -1
         position = int((y - self.ruler_height() + self.scroll_y) // self.row_height())
@@ -268,7 +268,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             atlas.register(renderer)
 
     def _prepare_texts(self, texts: list[_PendingText], ratio: float) -> None:
-        """Pasa al atlas los textos del cuadro; si el atlas se vació a mitad de camino, los vuelve a pasar."""
+        """Passes the frame's texts to the atlas; if the atlas was cleared midway, passes them again."""
         for _attempt in range(2):
             versions = [atlas.version for atlas in self._atlases]
             for pending in texts:
@@ -288,7 +288,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return middle + (metrics.ascent() - metrics.descent()) / 2
 
     def _text_width(self, atlas: TextAtlas, text: str) -> float:
-        """Ancho del texto, medido una vez por fuente y texto (sílabas, acordes y compases se repiten cada cuadro)."""
+        """Text width, measured once per font and text (syllables, chords and bars repeat every frame)."""
         key = (atlas.key, text)
         width = self._text_widths.get(key)
         if width is None:
@@ -352,8 +352,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return left - ANNOTATION_POINT_WIDTH / 2, left + ANNOTATION_POINT_WIDTH / 2
 
     def _annotation_label(self, annotation: Annotation, left: float, right: float, next_left: float) -> str:
-        """Las primeras palabras del texto que entran junto a la marca (con "…" si hay más); vacío si ni la primera
-        entra. Un tramo usa su ancho; un punto, hasta la marca que sigue."""
+        """The first words of the text that fit next to the mark (with "…" if there are more); empty if not even the
+        first fits. A span uses its width; a point, up to the next mark."""
         available = right - left if annotation.is_range else min(next_left - left, ANNOTATION_LABEL_MAX_WIDTH)
         available -= ANNOTATION_LABEL_INSET + 4.0
         words = annotation.text.split()
@@ -368,8 +368,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return label
 
     def _annotation_marks(self) -> list[tuple[Annotation, float, float, str]]:
-        """Cada anotación a la vista con su borde izquierdo y derecho en píxeles y el texto que se le muestra (sin
-        texto en la regla fina de la franja)."""
+        """Each visible annotation with its left and right edges in pixels and the text shown for it (no text on the
+        thin ruler of the strip)."""
         ordered = sorted(self.annotations, key=lambda annotation: annotation.start)
         marks = []
         for position, annotation in enumerate(ordered):
@@ -398,7 +398,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
                 self._text(self._small, label, x, baseline, theme.TEXT)
 
     def annotation_at(self, point: QPointF) -> str:
-        """El id de la anotación bajo el punto de la fila de compases ("" si no hay ninguna)."""
+        """The id of the annotation under the point of the bar row ("" if there is none)."""
         bars_bottom = float(STRIP_RULER_HEIGHT if self.is_strip else RULER_BARS_HEIGHT)
         if not 0.0 <= point.y() < bars_bottom:
             return ""
@@ -408,7 +408,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return ""
 
     def annotation_tooltip_at(self, point: QPointF) -> str:
-        """El texto de la anotación bajo el punto con su autor en otra línea; vacío si no hay."""
+        """The text of the annotation under the point with its author on another line; empty if there is none."""
         annotation_id = self.annotation_at(point)
         annotation = next((found for found in self.annotations if found.id == annotation_id), None)
         if annotation is None:
@@ -462,7 +462,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         batch.add_rect(0.0, self.ruler_height() - 1.0, width, 1.0, theme.BORDER)
 
     def _add_empty_harmony_row(self, batch: QuadBatch, rect: QRectF, key: str, action: str) -> None:
-        """Una fila de acordes o de secciones sin datos: el botón para pedirlos o, mientras corre su trabajo, el avance."""
+        """A chord or section row without data: the button to ask for it or, while its job runs, the progress."""
         middle = rect.y() + rect.height() / 2
         status = self.harmony_status.get(key, "")
         if status:
@@ -472,8 +472,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self._add_button(batch, f"+ {action}", HARMONY_BUTTON_LEFT, middle, key, height=rect.height() - 4.0)
 
     def _add_sections(self, batch: QuadBatch, rect: QRectF) -> None:
-        """La fila de secciones: una celda por sección (el color es el de su grupo) con su nombre; el límite que se
-        arrastra va donde está el puntero."""
+        """The section row: one cell per section (the color is its group's) with its name; the boundary being dragged
+        goes where the pointer is."""
         batch.add_rect(0.0, rect.y(), rect.width(), rect.height(), theme.BACKGROUND)
         baseline = self._centered_baseline(self._small_bold, rect.y() + rect.height() / 2 + 0.5)
         groups = list(dict.fromkeys(section.group for section in self.sections))
@@ -492,7 +492,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         batch.add_rect(0.0, rect.y(), rect.width(), 1.0, theme.BORDER)
 
     def _section_edges(self) -> tuple[list[float], list[float]]:
-        """Inicio y fin de cada sección; con un límite arrastrándose, ese límite va donde está el puntero."""
+        """Start and end of each section; with a boundary being dragged, that boundary goes where the pointer is."""
         starts = [section.start for section in self.sections]
         ends = [section.end for section in self.sections]
         if self._boundary_drag is not None:
@@ -520,7 +520,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
                 last_label = x
 
     def _add_time_marks(self, batch: QuadBatch, rect: QRectF) -> None:
-        """Sin compases, la regla marca el tiempo cada tantos segundos como entren con su rótulo."""
+        """Without bars, the ruler marks the time every so many seconds as fit with their label."""
         seconds_per_pixel = self.time_view.shown_seconds() / max(1.0, rect.width())
         step = next((step for step in TIME_LABEL_STEPS if step / seconds_per_pixel >= TIME_LABEL_SPACING),
                     TIME_LABEL_STEPS[-1])
@@ -551,17 +551,17 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             return drag.loop_start, drag.loop_end
         return self.loop
 
-    # Interacción -----------------------------------------------------------------------------------------------
+    # Interaction -----------------------------------------------------------------------------------------------
 
     def button_at(self, point: QPointF) -> str:
-        """La pista del botón Transcribir o Reintentar bajo el punto, vacío si no hay."""
+        """The track of the Transcribe or Retry button under the point, empty if there is none."""
         for rect, track in self._buttons:
             if rect.contains(point):
                 return track
         return ""
 
     def button_rects(self) -> list[tuple[QRectF, str]]:
-        """Los botones dibujados en el último cuadro (para las pruebas y la accesibilidad)."""
+        """The buttons drawn in the last frame (for the tests and accessibility)."""
         return list(self._buttons)
 
     def _is_in_chord_row(self, y: float) -> bool:
@@ -574,7 +574,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         return next((index for index, section in enumerate(self.sections) if section.start <= time < section.end), -1)
 
     def boundary_index_at(self, x: float) -> int:
-        """El límite entre 2 secciones a menos de HANDLE_GRAB píxeles de `x`; -1 si no hay."""
+        """The boundary between 2 sections less than HANDLE_GRAB pixels from `x`; -1 if there is none."""
         for index, section in enumerate(self.sections[:-1]):
             if abs(self.x_of(section.end) - x) < HANDLE_GRAB:
                 return index
@@ -634,8 +634,9 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self._pan_drag = _PanDrag(point.x(), point.y(), self.time_view.start)
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
-        """El clic derecho (y la tecla Menú) sobre la regla ofrece agregar una anotación en ese instante. Va solo por
-        este evento: el clic derecho de un ratón real entrega además un QContextMenuEvent y abriría el menú 2 veces."""
+        """The right click (and the Menu key) on the ruler offers to add an annotation at that instant. It only goes
+        through this event: the right click of a real mouse also delivers a QContextMenuEvent and would open the menu
+        twice."""
         if self.is_strip or event.pos().y() >= self.ruler_height():
             super().contextMenuEvent(event)
             return
@@ -643,7 +644,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         event.accept()
 
     def _show_ruler_menu(self, point: QPointF, global_point: QPoint) -> None:
-        """Menú de la regla: agregar una anotación en el instante del punto (ajustado al compás)."""
+        """Ruler menu: add an annotation at the instant of the point (snapped to the bar)."""
         time = self._snapped(self.time_at(point.x()), Qt.KeyboardModifier.NoModifier)
         menu = QMenu(self)
         action = menu.addAction(translate("Multitrack", "Add an annotation here"))
