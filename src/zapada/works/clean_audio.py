@@ -20,8 +20,9 @@ from pathlib import Path
 
 from zapada.audio.clean_audio import DEFAULT_NOISE_REDUCTION, CleanOptions, CleanReport, clean_audio
 from zapada.errors import CodedError, ErrorInfo
+from zapada.files import atomic_destination, write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.works.pipeline import CLEAN_AUDIO_STAGE
+from zapada.works.stages import CLEAN_AUDIO_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -80,17 +81,12 @@ def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: Progress
     cleaned, report = clean_audio(audio, rate, options,
                                   lambda fraction: reporter.update(CLEAN_STEP, fraction * seconds, seconds, "seconds"))
     target = paths.clean_audio_file
-    partial = target.with_name(f".{target.name}.part")
     try:
-        soundfile.write(str(partial), cleaned, rate, subtype="PCM_24", format="FLAC")
-        partial.replace(target)
-        paths.clean_audio_report_file.write_text(
-            json.dumps(report_payload(options, report, seconds), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        with atomic_destination(target) as partial:
+            soundfile.write(str(partial), cleaned, rate, subtype="PCM_24", format="FLAC")
+        write_json_atomically(paths.clean_audio_report_file, report_payload(options, report, seconds))
     except OSError as error:
         raise CodedError("clean-audio-write-failed", str(error), path=str(target)) from error
-    finally:
-        if partial.exists():
-            partial.unlink()
     reporter.done(CLEAN_STEP)
     return report
 

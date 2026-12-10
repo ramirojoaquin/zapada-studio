@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
-from zapada.transcription.notes_io import write_text_atomically
+from zapada.files import write_text_atomically
 from zapada.transcription.track_notes import (
     MONOPHONIC,
     candidates_file,

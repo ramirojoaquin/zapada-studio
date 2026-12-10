@@ -8,19 +8,22 @@ publicado (tests/fixtures/dawproject).
 """
 from __future__ import annotations
 
-import json
-import os
+import logging
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
 import soundfile
 
+from zapada.errors import CodedError
+from zapada.files import atomic_destination
 from zapada.project import read_version
 from zapada.separation import stems
 from zapada.transcription.notes_io import DEFAULT_VELOCITY
 from zapada.works.midi_export import ExportError, PartNotes, collect_part_notes, estimate_tempo, read_marker_times
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, read_work_document
+
+logger = logging.getLogger(__name__)
 
 DAWPROJECT_VERSION = "1.0"
 APPLICATION_NAME = "Zapada Studio"
@@ -135,10 +138,11 @@ def _to_bytes(root: ElementTree.Element) -> bytes:
 
 
 def read_title_and_artist(paths: WorkPaths) -> tuple[str, str]:
-    """Título y artista de obra.json; el nombre de la carpeta y vacío si no se puede leer."""
+    """Title and artist from obra.json; the folder name and no artist if it cannot be read (logged)."""
     try:
-        document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        document = read_work_document(paths)
+    except CodedError as error:
+        logger.warning("Exporting %s without its title: %s", paths.root, error)
         return paths.root.name, ""
     return str(document.get("title") or paths.root.name), str(document.get("artist") or "")
 
@@ -152,16 +156,13 @@ def export_dawproject(work_root: Path, destination: Path, include_stems: bool = 
     stem_files = [(name, f"{AUDIO_FOLDER}/{file.name}", file)
                   for name, file in (separated_stem_files(paths) if include_stems else [])]
     project = build_project_xml(paths.root, heading, parts, stem_files, bpm)
-    temporary = destination.with_name(destination.name + ".tmp")
     try:
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(temporary, "w") as archive:
+        with atomic_destination(destination) as temporary, zipfile.ZipFile(temporary, "w") as archive:
             archive.writestr("metadata.xml", _to_bytes(build_metadata_xml(heading, artist)),
                              compress_type=zipfile.ZIP_DEFLATED)
             archive.writestr("project.xml", _to_bytes(project), compress_type=zipfile.ZIP_DEFLATED)
             for _name, archive_path, audio_path in stem_files:
                 archive.write(audio_path, archive_path, compress_type=zipfile.ZIP_STORED)
-        os.replace(temporary, destination)
     except OSError as error:
         raise ExportError("export-unwritable", str(error), path=str(destination)) from error
     return len(stem_files) + len(parts)

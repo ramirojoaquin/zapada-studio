@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 from pathlib import Path
+
+from zapada.files import write_json_atomically
 
 logger = logging.getLogger(__name__)
 
@@ -37,10 +38,7 @@ def read_report(path: Path) -> dict:
 
 
 def write_report(path: Path, report: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(temporary, path)
+    write_json_atomically(path, report)
 
 
 def tempo_bpm(report: dict) -> float | None:
