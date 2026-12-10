@@ -100,6 +100,16 @@ def isolate_observed_costs(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: py
     monkeypatch.setenv(OBSERVED_COSTS_ENV, str(tmp_path_factory.mktemp("observed") / "observed-costs.json"))
 
 
+@pytest.fixture(autouse=True)
+def restore_application_style_sheet(qapp):
+    """Every test gives back the style sheet of the shared QApplication: a theme applied by one test would otherwise
+    change the size of every widget measured later in the same worker, and the result would depend on test order."""
+    previous = qapp.styleSheet()
+    yield
+    if qapp.styleSheet() != previous:
+        qapp.setStyleSheet(previous)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def main_thread_collector(qapp):
     """The same collection policy as the app (main_window.run): cyclic garbage holding Qt objects is collected only

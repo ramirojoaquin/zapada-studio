@@ -27,15 +27,12 @@ from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 @pytest.fixture(autouse=True)
 def follow_system_then_dark(qapp):
-    """Like a fresh install: follows the system (dark without a scheme on the test platform). Afterwards the
-    application style sheet goes back to what it was, so later tests in the same process do not inherit it."""
-    previous = qapp.styleSheet()
+    """Like a fresh install: follows the system (dark without a scheme on the test platform)."""
     theme.apply_theme(theme.SYSTEM, qapp)
     theme.apply_palette(color_palettes.STANDARD)
     yield
     theme.apply_theme(theme.DARK, qapp)
     theme.apply_palette(color_palettes.STANDARD)
-    qapp.setStyleSheet(previous)
 
 
 @pytest.fixture

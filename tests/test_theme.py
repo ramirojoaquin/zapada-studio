@@ -63,7 +63,6 @@ def test_unchecked_indicator_is_visible_on_dialog(qtbot, qapp, widget_class):
 
 def test_changing_the_palette_restyles_the_application(qapp):
     """The application style sheet follows the active palette, not only the theme."""
-    previous = qapp.styleSheet()
     theme.apply_theme(theme.DARK, qapp)
     try:
         theme.apply_palette(color_palettes.COLORBLIND)
@@ -71,4 +70,3 @@ def test_changing_the_palette_restyles_the_application(qapp):
     finally:
         theme.apply_palette(color_palettes.STANDARD)
         theme.apply_theme(theme.DARK, qapp)
-        qapp.setStyleSheet(previous)
