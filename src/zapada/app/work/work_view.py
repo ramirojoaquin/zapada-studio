@@ -27,6 +27,7 @@ from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.mixer.takes_strip import TakesStrip
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, PlayerController
+from zapada.app.player.input_services import MicrophoneService, MidiService
 from zapada.app.player.listening import ListeningMode
 from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.midi_render import MidiRenderer
@@ -71,7 +72,7 @@ from zapada.app.work.take_camera import CameraBackend
 from zapada.app.work.takes_session import TakesSession
 from zapada.app.work.video_frame import KEYBOARD_MODES
 from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, INPUT_MIDI, MicrophoneService, MidiService, WaitSession
+from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, INPUT_MIDI, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
 from zapada.app.work.work_annotations import WorkAnnotationsMixin
 from zapada.app.work.work_editing import HANDS_HISTORY, MIX_HISTORY, WorkEditingMixin

@@ -19,9 +19,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.player.input_services import MidiService
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.work.wait_session import MidiService
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.audio_output import SoundDeviceOutput
 from zapada.audio.tap_calibration import (

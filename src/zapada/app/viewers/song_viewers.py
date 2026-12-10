@@ -12,6 +12,7 @@ import numpy as np
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
+from zapada.app.player.input_services import VOICE_INPUT_OWNER, MicrophoneService
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.ui import theme
@@ -30,7 +31,6 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
-from zapada.app.work.wait_session import VOICE_INPUT_OWNER, MicrophoneService
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument

@@ -11,13 +11,14 @@ from gpu_raster import render_scene
 from PySide6.QtCore import QObject, Signal
 from test_midi_io import FakeBackend
 
+from zapada.app.player.input_services import MidiService
 from zapada.app.ui import theme
 from zapada.app.viewers.note_index import HAND_RIGHT, HandNoteIndex
 from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, KeyboardWidget
 from zapada.app.work.panels import PracticePanel
 from zapada.app.work.wait_mode import HandChoice
 from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import MidiService, WaitSession
+from zapada.app.work.wait_session import WaitSession
 from zapada.audio.midi_io import AUTO_PORT, NoteEvent
 
 KEYBOARD_PORT = "Mi Teclado:Mi Teclado MIDI 1 24:0"

@@ -7,9 +7,10 @@ import pytest
 from test_midi_io import FakeBackend
 from test_wait_session import NOTES, OUTPUT_PORT, Scene
 
+from zapada.app.player.input_services import MidiService
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, KeyLightScheduler, guide_wire_channel
 from zapada.app.work.wait_mode import HandChoice
-from zapada.app.work.wait_session import MidiService, WaitSession
+from zapada.app.work.wait_session import WaitSession
 from zapada.audio.midi_io import NoteEvent
 
 

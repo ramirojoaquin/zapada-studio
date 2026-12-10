@@ -11,6 +11,7 @@ from PySide6.QtTest import QTest
 from test_fingering_viewers_e2e import right_click
 from test_wait_session import KEYBOARD_PORT, NOTES, FakeBackend, FakeController
 
+from zapada.app.player.input_services import MicrophoneService, MidiService
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.viewers.note_index import HAND_RIGHT, HandNoteIndex
@@ -18,7 +19,7 @@ from zapada.app.viewers.viewer_catalog import find_instrument
 from zapada.app.viewers.voice.voice_viewer import build_voice_notes
 from zapada.app.work.wait_mode import HandChoice
 from zapada.app.work.wait_panel import WaitPanel
-from zapada.app.work.wait_session import INPUT_MIDI, INPUT_VOICE, MicrophoneService, MidiService, WaitSession
+from zapada.app.work.wait_session import INPUT_MIDI, INPUT_VOICE, WaitSession
 from zapada.app.work.work_view import WorkView
 from zapada.audio import tuning
 from zapada.audio.audio_input import AudioInput

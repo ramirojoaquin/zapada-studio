@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from zapada.app.dialogs.tap_calibration_dialog import TapCalibrationDialog
 from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
 from zapada.app.library.library_folder import ask_library_folder
+from zapada.app.player.input_services import MidiService
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ, clamp_fine_cents, clamp_reference_hz
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import color_palettes, theme
@@ -34,7 +35,6 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, FIRST_GUIDE_CHANNEL, LAST_GUIDE_CHANNEL
-from zapada.app.work.wait_session import MidiService
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
