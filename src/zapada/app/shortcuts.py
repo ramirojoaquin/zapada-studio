@@ -258,6 +258,17 @@ def display_keys(spec: ShortcutSpec) -> str:
     return QCoreApplication.translate("Shortcuts", " or ").join(spec.keys)
 
 
+def display_keys_hint(action_id: str) -> str:
+    """"(Ctrl+Shift+M)" of the shortcut of the action, or nothing if it has none yet."""
+    spec = SHORTCUTS_BY_ID[action_id]
+    return f"({display_keys(spec)})" if spec.keys else ""
+
+
+def with_keys_hint(text: str, action_id: str) -> str:
+    """`text` with its `{keys}` replaced by the shortcut of the action, so a text never names a key by hand."""
+    return " ".join(text.format(keys=display_keys_hint(action_id)).split())
+
+
 def tooltip_with_keys(text: str, spec: ShortcutSpec) -> str:
     """A tooltip text followed by the keys of `spec`, when it has any."""
     return f"{text}  ({display_keys(spec)})" if spec.keys else text

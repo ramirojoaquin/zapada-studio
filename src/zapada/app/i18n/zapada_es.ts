@@ -170,42 +170,42 @@
 <context>
     <name>AnnotationDialog</name>
     <message>
-        <location filename="../work/annotations_panel.py" line="48"/>
+        <location filename="../work/annotations_panel.py" line="42"/>
         <source>Annotation</source>
         <translation>Anotación</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="52"/>
+        <location filename="../work/annotations_panel.py" line="46"/>
         <source>What to remember here</source>
         <translation>Qué recordar acá</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="57"/>
+        <location filename="../work/annotations_panel.py" line="51"/>
         <source>Whole work</source>
         <translation>Obra entera</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="62"/>
+        <location filename="../work/annotations_panel.py" line="56"/>
         <source>Annotation at {position}</source>
         <translation>Anotación en {position}</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="65"/>
+        <location filename="../work/annotations_panel.py" line="59"/>
         <source>Position</source>
         <translation>Posición</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="66"/>
+        <location filename="../work/annotations_panel.py" line="60"/>
         <source>Text</source>
         <translation>Texto</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="67"/>
+        <location filename="../work/annotations_panel.py" line="61"/>
         <source>Author</source>
         <translation>Autor</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="68"/>
+        <location filename="../work/annotations_panel.py" line="62"/>
         <source>Part</source>
         <translation>Parte</translation>
     </message>
@@ -213,47 +213,47 @@
 <context>
     <name>AnnotationsPanel</name>
     <message>
-        <location filename="../work/annotations_panel.py" line="95"/>
+        <location filename="../work/annotations_panel.py" line="89"/>
         <source>Add here</source>
         <translation>Agregar acá</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="96"/>
+        <location filename="../work/annotations_panel.py" line="90"/>
         <source>Note at the current position, or over the loop if there is one</source>
         <translation>Nota en la posición actual, o sobre el loop si hay uno</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="98"/>
+        <location filename="../work/annotations_panel.py" line="92"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="99"/>
+        <location filename="../work/annotations_panel.py" line="93"/>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="103"/>
+        <location filename="../work/annotations_panel.py" line="97"/>
         <source>No annotations yet. Add one to leave a note on a moment or a stretch.</source>
         <translation>Todavía no hay anotaciones. Agregá una para dejar una nota sobre un momento o un tramo.</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="111"/>
+        <location filename="../work/annotations_panel.py" line="105"/>
         <source>Double click a note to jump to it. They travel in the work package.</source>
         <translation>Doble clic en una nota para ir a ella. Viajan en el paquete de la obra.</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="138"/>
+        <location filename="../work/annotations_panel.py" line="132"/>
         <source>(no text)</source>
         <translation>(sin texto)</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="192"/>
+        <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete annotation</source>
         <translation>Borrar anotación</translation>
     </message>
     <message>
-        <location filename="../work/annotations_panel.py" line="192"/>
+        <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete the selected annotation?</source>
         <translation>¿Borrar la anotación seleccionada?</translation>
     </message>
@@ -392,22 +392,22 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="354"/>
+        <location filename="../work/panels.py" line="359"/>
         <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
         <translation>Elegí MIDI o Ambos en la barra de abajo para escuchar la fuente elegida.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="359"/>
+        <location filename="../work/panels.py" line="364"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="361"/>
+        <location filename="../work/panels.py" line="366"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="363"/>
+        <location filename="../work/panels.py" line="368"/>
         <source>BALANCE IN BOTH</source>
         <translation>BALANCE EN AMBOS</translation>
     </message>
@@ -4374,42 +4374,42 @@
 <context>
     <name>KeyLightsPanel</name>
     <message>
-        <location filename="../work/wait_panel.py" line="35"/>
+        <location filename="../work/wait_panel.py" line="36"/>
         <source>Light the keys</source>
         <translation>Iluminar teclas</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="36"/>
+        <location filename="../work/wait_panel.py" line="37"/>
         <source>Light on your keyboard the notes of the hand you practice.</source>
         <translation>Ilumina en tu teclado las notas de la mano que practicás.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="38"/>
+        <location filename="../work/wait_panel.py" line="39"/>
         <source>Choose the MIDI output...</source>
         <translation>Elegir la salida MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="39"/>
+        <location filename="../work/wait_panel.py" line="40"/>
         <source>Opens the Settings to pick the MIDI output of the keyboard</source>
         <translation>Abre los Ajustes para elegir la salida MIDI del teclado</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="44"/>
+        <location filename="../work/wait_panel.py" line="45"/>
         <source>KEYBOARD WITH LIGHTS</source>
         <translation>TECLADO CON LUCES</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="50"/>
+        <location filename="../work/wait_panel.py" line="51"/>
         <source>off</source>
         <translation>apagada</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="65"/>
+        <location filename="../work/wait_panel.py" line="66"/>
         <source>No MIDI output chosen: the keys cannot light.</source>
         <translation>No hay salida MIDI elegida: las teclas no pueden encenderse.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="67"/>
+        <location filename="../work/wait_panel.py" line="68"/>
         <source>Lighting the keys of the hand to practice (channel {channel}).</source>
         <translation>Iluminando las teclas de la mano que practicás (canal {channel}).</translation>
     </message>
@@ -5364,52 +5364,52 @@
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="177"/>
+        <location filename="../work/panels.py" line="179"/>
         <source>Save current loop</source>
         <translation>Guardar loop actual</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="178"/>
-        <source>Save the current A-B loop with a name  (Shift+L)</source>
-        <translation>Guardar el loop A-B actual con un nombre  (Shift+L)</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="180"/>
+        <location filename="../work/panels.py" line="183"/>
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="181"/>
+        <location filename="../work/panels.py" line="184"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="182"/>
+        <location filename="../work/panels.py" line="185"/>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="185"/>
-        <source>No saved loops. Set A and B (L key) and save it here.</source>
-        <translation>No hay loops guardados. Marcá A y B (tecla L) y guardalo acá.</translation>
+        <location filename="../work/panels.py" line="180"/>
+        <source>Save the current A-B loop with a name</source>
+        <translation>Guardar el loop A-B actual con un nombre</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="211"/>
+        <location filename="../work/panels.py" line="189"/>
+        <source>No saved loops. Set A and B {keys} and save it here.</source>
+        <translation>No hay loops guardados. Marcá A y B {keys} y guardalo acá.</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="215"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} a {end}   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="213"/>
+        <location filename="../work/panels.py" line="217"/>
         <source>(untitled)</source>
         <translation>(sin nombre)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="234"/>
+        <location filename="../work/panels.py" line="238"/>
         <source>Rename loop</source>
         <translation>Renombrar loop</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="234"/>
+        <location filename="../work/panels.py" line="238"/>
         <source>Name:</source>
         <translation>Nombre:</translation>
     </message>
@@ -5975,73 +5975,73 @@
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="81"/>
+        <location filename="../work/panels.py" line="82"/>
         <source>Add here</source>
         <translation>Agregar acá</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="82"/>
-        <source>Marker at the current position  (M)</source>
-        <translation>Marcador en la posición actual  (M)</translation>
+        <location filename="../work/panels.py" line="83"/>
+        <source>Marker at the current position</source>
+        <translation>Marcador en la posición actual</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="83"/>
+        <location filename="../work/panels.py" line="85"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="84"/>
+        <location filename="../work/panels.py" line="86"/>
         <source>Delete</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="87"/>
+        <location filename="../work/panels.py" line="89"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>Todavía no hay marcadores. Apretá M mientras suena para poner uno.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="96"/>
+        <location filename="../work/panels.py" line="98"/>
         <source>Double click a marker to jump to it.</source>
         <translation>Doble clic en un marcador para saltar ahí.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="98"/>
+        <location filename="../work/panels.py" line="100"/>
         <source>BARS</source>
         <translation>COMPASES</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="101"/>
-        <location filename="../work/panels.py" line="159"/>
+        <location filename="../work/panels.py" line="103"/>
+        <location filename="../work/panels.py" line="161"/>
         <source>Clear bars</source>
         <translation>Borrar compases</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="101"/>
+        <location filename="../work/panels.py" line="103"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>Borra todos los compases marcados (B marca uno, Shift+B deshace)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="117"/>
+        <location filename="../work/panels.py" line="119"/>
         <source>1 bar marked</source>
         <translation>1 compás marcado</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="117"/>
+        <location filename="../work/panels.py" line="119"/>
         <source>{count} bars marked</source>
         <translation>{count} compases marcados</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="151"/>
+        <location filename="../work/panels.py" line="153"/>
         <source>Rename marker</source>
         <translation>Renombrar marcador</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="151"/>
+        <location filename="../work/panels.py" line="153"/>
         <source>Name:</source>
         <translation>Nombre:</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="160"/>
+        <location filename="../work/panels.py" line="162"/>
         <source>Delete the {count} marked bars?</source>
         <translation>¿Borrar los {count} compases marcados?</translation>
     </message>
@@ -7665,62 +7665,62 @@
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="278"/>
+        <location filename="../work/panels.py" line="282"/>
         <source>Starting speed</source>
         <translation>Velocidad inicial</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="279"/>
+        <location filename="../work/panels.py" line="283"/>
         <source>Increase each time</source>
         <translation>Aumento por paso</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="280"/>
+        <location filename="../work/panels.py" line="284"/>
         <source>Repetitions per step</source>
         <translation>Repeticiones por paso</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="285"/>
+        <location filename="../work/panels.py" line="289"/>
         <source>PROGRESSIVE PRACTICE</source>
         <translation>PRÁCTICA PROGRESIVA</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="287"/>
+        <location filename="../work/panels.py" line="291"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>La velocidad sube un paso cada N pasadas del loop hasta llegar al 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="325"/>
+        <location filename="../work/panels.py" line="329"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>Primero marcá un loop A-B (tecla L, dos veces) o elegí uno guardado.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="329"/>
+        <location filename="../work/panels.py" line="333"/>
         <source>Stop practice  (P)</source>
         <translation>Parar práctica  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="329"/>
+        <location filename="../work/panels.py" line="333"/>
         <source>Start practice  (P)</source>
         <translation>Empezar práctica  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="333"/>
+        <location filename="../work/panels.py" line="337"/>
         <source>Ready to start.</source>
         <translation>Listo para empezar.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="333"/>
-        <source>Set an A-B loop (L key) and start.</source>
-        <translation>Marcá un loop A-B (tecla L) y empezá.</translation>
+        <location filename="../work/panels.py" line="338"/>
+        <source>Set an A-B loop {keys} and start.</source>
+        <translation>Marcá un loop A-B {keys} y empezá.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="336"/>
+        <location filename="../work/panels.py" line="341"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>Práctica terminada: completaste todas las repeticiones al 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="338"/>
+        <location filename="../work/panels.py" line="343"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>Velocidad {speed} %  ·  repetición {current} de {total}</translation>
     </message>
@@ -11643,145 +11643,145 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WaitPanel</name>
     <message>
-        <location filename="../work/wait_panel.py" line="104"/>
+        <location filename="../work/wait_panel.py" line="105"/>
         <source>Reset counts</source>
         <translation>Reiniciar conteos</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="104"/>
+        <location filename="../work/wait_panel.py" line="105"/>
         <source>Clear hits and wrong notes.</source>
         <translation>Borra los aciertos y las notas equivocadas.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="109"/>
+        <location filename="../work/wait_panel.py" line="110"/>
         <source>Hand to practice</source>
         <translation>Mano a practicar</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="110"/>
+        <location filename="../work/wait_panel.py" line="111"/>
         <source>Tolerance</source>
         <translation>Tolerancia</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="111"/>
+        <location filename="../work/wait_panel.py" line="112"/>
         <source>Advance with</source>
         <translation>Avanzar con</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="116"/>
+        <location filename="../work/wait_panel.py" line="117"/>
         <source>WAIT MODE</source>
         <translation>MODO DE ESPERA</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="118"/>
+        <location filename="../work/wait_panel.py" line="119"/>
         <source>Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing or play it into the microphone.</source>
         <translation>La reproducción se detiene en cada acorde de tu mano hasta que lo toques en el teclado MIDI o lo cantes o toques frente al micrófono.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="127"/>
-        <source>Stop at each chord until you play it (W).</source>
-        <translation>Se detiene en cada acorde hasta que lo toques (W).</translation>
+        <location filename="../work/wait_panel.py" line="128"/>
+        <source>Stop at each chord until you play it.</source>
+        <translation>Se detiene en cada acorde hasta que lo toques.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="130"/>
+        <location filename="../work/wait_panel.py" line="132"/>
         <source>How far apart the notes of a chord may be to count as well played. Saved with the loop that is set.</source>
         <translation>Cuánto pueden separarse las notas de un acorde para contar como bien tocado. Se guarda con el loop activo.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="137"/>
-        <location filename="../work/wait_panel.py" line="171"/>
+        <location filename="../work/wait_panel.py" line="139"/>
+        <location filename="../work/wait_panel.py" line="173"/>
         <source>MIDI keyboard</source>
         <translation>Teclado MIDI</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="139"/>
+        <location filename="../work/wait_panel.py" line="141"/>
         <source>What moves the wait forward. The microphone picks up the speakers: use headphones.</source>
         <translation>Qué hace avanzar la espera. El micrófono capta los parlantes: usá auriculares.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="165"/>
+        <location filename="../work/wait_panel.py" line="167"/>
         <source>Both hands</source>
         <translation>Ambas manos</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="165"/>
-        <location filename="../work/wait_panel.py" line="205"/>
+        <location filename="../work/wait_panel.py" line="167"/>
+        <location filename="../work/wait_panel.py" line="207"/>
         <source>Right hand</source>
         <translation>Mano derecha</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="166"/>
-        <location filename="../work/wait_panel.py" line="205"/>
+        <location filename="../work/wait_panel.py" line="168"/>
+        <location filename="../work/wait_panel.py" line="207"/>
         <source>Left hand</source>
         <translation>Mano izquierda</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="171"/>
+        <location filename="../work/wait_panel.py" line="173"/>
         <source>Microphone: voice or single-note instrument</source>
         <translation>Micrófono: voz o instrumento de una nota</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="172"/>
+        <location filename="../work/wait_panel.py" line="174"/>
         <source>Microphone: acoustic piano (experimental)</source>
         <translation>Micrófono: piano acústico (experimental)</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="200"/>
+        <location filename="../work/wait_panel.py" line="202"/>
         <source>Section done: {line}</source>
         <translation>Tramo terminado: {line}</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="208"/>
+        <location filename="../work/wait_panel.py" line="210"/>
         <source>{hand}: {hits} hits, {wrong} wrong, {accuracy} %</source>
         <translation>{hand}: {hits} aciertos, {wrong} errores, {accuracy} %</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="210"/>
+        <location filename="../work/wait_panel.py" line="212"/>
         <source>nothing played yet</source>
         <translation>todavía no tocaste nada</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="217"/>
+        <location filename="../work/wait_panel.py" line="219"/>
         <source>Chords: {ok} of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
         <translation>Acordes: {ok} de {total} bien tocados ({accuracy} %)  ·  racha {current} (mejor {best})</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="223"/>
-        <source>Stop wait mode  (W)</source>
-        <translation>Parar modo de espera  (W)</translation>
-    </message>
-    <message>
-        <location filename="../work/wait_panel.py" line="223"/>
-        <source>Start wait mode  (W)</source>
-        <translation>Empezar modo de espera  (W)</translation>
+        <location filename="../work/wait_panel.py" line="225"/>
+        <source>Stop wait mode</source>
+        <translation>Parar modo de espera</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="225"/>
+        <source>Start wait mode</source>
+        <translation>Empezar modo de espera</translation>
+    </message>
+    <message>
+        <location filename="../work/wait_panel.py" line="228"/>
         <source>Off. The recording plays normally.</source>
         <translation>Apagado. La grabación suena normal.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="227"/>
+        <location filename="../work/wait_panel.py" line="230"/>
         <source>There are no notes of this hand in the section.</source>
         <translation>No hay notas de esta mano en el tramo.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="229"/>
+        <location filename="../work/wait_panel.py" line="232"/>
         <source>Waiting for you to play the chord.</source>
         <translation>Esperando que toques el acorde.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="231"/>
+        <location filename="../work/wait_panel.py" line="234"/>
         <source>Listening to the microphone.</source>
         <translation>Escuchando el micrófono.</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="234"/>
+        <location filename="../work/wait_panel.py" line="237"/>
         <source>Keyboard: {port}</source>
         <translation>Teclado: {port}</translation>
     </message>
     <message>
-        <location filename="../work/wait_panel.py" line="235"/>
+        <location filename="../work/wait_panel.py" line="238"/>
         <source>No MIDI keyboard connected.</source>
         <translation>No hay un teclado MIDI conectado.</translation>
     </message>
@@ -11789,202 +11789,202 @@ Hacé clic para probar de nuevo.</translation>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="409"/>
+        <location filename="../work/panels.py" line="414"/>
         <source>SINGLE STEPS</source>
         <translation>PASOS SUELTOS</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="429"/>
+        <location filename="../work/panels.py" line="434"/>
         <source>SCORE</source>
         <translation>PARTITURA</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="406"/>
+        <location filename="../work/panels.py" line="411"/>
         <source>STEPS</source>
         <translation>PASOS</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="416"/>
+        <location filename="../work/panels.py" line="421"/>
         <source>Separate instruments</source>
         <translation>Separar instrumentos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="417"/>
+        <location filename="../work/panels.py" line="422"/>
         <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
         <translation>Separa la voz, la batería, el bajo, la guitarra y el piano en pistas propias y transcribe solo el piano, para que la partitura no mezcle los otros instrumentos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="430"/>
+        <location filename="../work/panels.py" line="435"/>
         <source>Import score...</source>
         <translation>Importar partitura...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="431"/>
+        <location filename="../work/panels.py" line="436"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>Lee una partitura impresa o escaneada (PDF o imagen) con reconocimiento óptico, o una partitura digital (MusicXML, MuseScore, MEI, ABC, Humdrum), y la pasa a MusicXML y MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="435"/>
+        <location filename="../work/panels.py" line="440"/>
         <source>Tempo...</source>
         <translation>Tempo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="436"/>
+        <location filename="../work/panels.py" line="441"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>Cambia el tempo de reproducción de esta partitura (negras por minuto) y vuelve a generar las notas y el audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="440"/>
+        <location filename="../work/panels.py" line="445"/>
         <source>Convert to project...</source>
         <translation>Convertir en proyecto...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="445"/>
+        <location filename="../work/panels.py" line="450"/>
         <source>HARMONY</source>
         <translation>ARMONÍA</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="448"/>
+        <location filename="../work/panels.py" line="453"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
         <translation>Detecta los acordes de la canción en el audio, sin GPU. Se ven en la fila de acordes de la regla multipista y en la hoja de acordes</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="451"/>
+        <location filename="../work/panels.py" line="456"/>
         <source>Find the sections</source>
         <translation>Buscar las secciones</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="452"/>
+        <location filename="../work/panels.py" line="457"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
         <translation>Encuentra las estrofas, los estribillos y otras secciones de la canción y las nombra según los acordes y la letra</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="455"/>
+        <location filename="../work/panels.py" line="460"/>
         <source>Chord sheet...</source>
         <translation>Hoja de acordes...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="456"/>
+        <location filename="../work/panels.py" line="461"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
         <translation>Los acordes y la letra en una página para leer, imprimir o exportar  (Ctrl+Shift+C)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="463"/>
+        <location filename="../work/panels.py" line="468"/>
         <source>Video...</source>
         <translation>Video...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="552"/>
+        <location filename="../work/panels.py" line="557"/>
         <source>Read the chords again</source>
         <translation>Leer los acordes de nuevo</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="552"/>
+        <location filename="../work/panels.py" line="557"/>
         <source>Read the chords from the audio</source>
         <translation>Leer los acordes del audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="464"/>
+        <location filename="../work/panels.py" line="469"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>Arma un video MP4 con los visores y la mezcla, la velocidad y la transposición actuales, por ejemplo un karaoke sin tu instrumento</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="467"/>
+        <location filename="../work/panels.py" line="472"/>
         <source>Audio...</source>
         <translation>Audio...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="471"/>
+        <location filename="../work/panels.py" line="476"/>
         <source>MIDI...</source>
         <translation>MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="481"/>
+        <location filename="../work/panels.py" line="486"/>
         <source>Work package...</source>
         <translation>Paquete...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="485"/>
+        <location filename="../work/panels.py" line="490"/>
         <source>Include the audio</source>
         <translation>Incluir el audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="486"/>
+        <location filename="../work/panels.py" line="491"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
         <translation>Incluye el audio y las pistas en el paquete. Sin ellos el paquete es chico y Zapada Studio baja el audio de nuevo desde su enlace al importarlo</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="500"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>AUDIO</source>
         <translation>AUDIO</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="468"/>
+        <location filename="../work/panels.py" line="473"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
         <translation>Guarda la mezcla actual y/o las pistas separadas como archivos WAV, FLAC o MP3, con la velocidad y la transposición de hoy</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="502"/>
+        <location filename="../work/panels.py" line="507"/>
         <source>Clean the audio...</source>
         <translation>Limpiar el audio...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="503"/>
+        <location filename="../work/panels.py" line="508"/>
         <source>Takes out the mains hum, the background noise and the clicks of the original audio, without AI, in a separate file you can compare with the original</source>
         <translation>Quita el zumbido de la red, el ruido de fondo y los clics del audio original, sin IA, en un archivo aparte que se compara con el original</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="461"/>
+        <location filename="../work/panels.py" line="466"/>
         <source>EXPORT</source>
         <translation>EXPORTAR</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="472"/>
+        <location filename="../work/panels.py" line="477"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
         <translation>Un archivo MIDI con una pista por parte que tiene notas, más el tempo y los marcadores</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="475"/>
+        <location filename="../work/panels.py" line="480"/>
         <source>MusicXML...</source>
         <translation>MusicXML...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="475"/>
+        <location filename="../work/panels.py" line="480"/>
         <source>The score of all the parts as MusicXML</source>
         <translation>La partitura de todas las partes como MusicXML</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="482"/>
         <source>DAWproject...</source>
         <translation>DAWproject...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="478"/>
+        <location filename="../work/panels.py" line="483"/>
         <source>A project for Bitwig, Studio One and other DAWs: the stems as audio, the MIDI of each part, the tempo and the markers</source>
         <translation>Un proyecto para Bitwig, Studio One y otros DAW: las pistas separadas como audio, el MIDI de cada parte, el tempo y los marcadores</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="482"/>
+        <location filename="../work/panels.py" line="487"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
         <translation>Un archivo .zapada con el mezclador, loops, marcadores, anotaciones, notas, letra, acordes y estructura, para abrir esta obra en otro Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="535"/>
+        <location filename="../work/panels.py" line="540"/>
         <source>Runs in order: {steps}</source>
         <translation>Corre en orden: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="538"/>
+        <location filename="../work/panels.py" line="543"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>No queda nada por correr: los pasos que faltaban ya están en el panel de trabajos</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="541"/>
+        <location filename="../work/panels.py" line="546"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Ahora no se puede correr nada: {steps} esperan un paso que no puede correr (mirá el panel de trabajos)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="545"/>
+        <location filename="../work/panels.py" line="550"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>No falta nada: todos los pasos de esta obra están hechos</translation>
     </message>

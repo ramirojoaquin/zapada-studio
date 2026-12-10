@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QSpinBox, QVBoxLayout, QWidget
 
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change
@@ -124,7 +125,8 @@ class WaitPanel(QWidget):
         layout.addWidget(self.summary_label)
         layout.addWidget(self.reset_button)
         layout.addWidget(self.error_label)
-        bind_tooltip(self.toggle_button, lambda: self.tr("Stop at each chord until you play it (W)."))
+        bind_tooltip(self.toggle_button, lambda: tooltip_with_keys(self.tr("Stop at each chord until you play it."),
+                                                                   SHORTCUTS_BY_ID["toggle_wait_mode"]))
         self.toggle_button.clicked.connect(self.toggle)
         bind_tooltip(self.tolerance_spin, lambda: self.tr(
             "How far apart the notes of a chord may be to count as well played. Saved with the loop that is set."))
@@ -220,7 +222,8 @@ class WaitPanel(QWidget):
 
     def refresh(self) -> None:
         session = self.session
-        self.toggle_button.setText(self.tr("Stop wait mode  (W)") if session.is_enabled else self.tr("Start wait mode  (W)"))
+        label = self.tr("Stop wait mode") if session.is_enabled else self.tr("Start wait mode")
+        self.toggle_button.setText(tooltip_with_keys(label, SHORTCUTS_BY_ID["toggle_wait_mode"]))
         if not session.is_enabled:
             self.status_label.setText(self.tr("Off. The recording plays normally."))
         elif not session.has_chords():

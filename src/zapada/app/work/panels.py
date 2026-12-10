@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 from zapada.app.player.controller import DEFAULT_MIX_BALANCE, PlayerController
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
 from zapada.app.player.transport import format_precise_time
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys, with_keys_hint
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
@@ -79,7 +80,8 @@ class MarkersPanel(DocumentListPanel):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         add_button = make_button(lambda: self.tr("Add here"),
-                                 lambda: self.tr("Marker at the current position  (M)"), "ph.plus", "primary")
+                                 lambda: tooltip_with_keys(self.tr("Marker at the current position"),
+                                                           SHORTCUTS_BY_ID["add_marker"]), "ph.plus", "primary")
         rename_button = make_button(lambda: self.tr("Rename"), "", "ph.pencil-simple")
         delete_button = make_button(lambda: self.tr("Delete"), "", "ph.trash")
         layout = panel_layout(self)
@@ -175,14 +177,16 @@ class LoopsPanel(DocumentListPanel):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         save_button = make_button(lambda: self.tr("Save current loop"),
-                                  lambda: self.tr("Save the current A-B loop with a name  (Shift+L)"),
+                                  lambda: tooltip_with_keys(self.tr("Save the current A-B loop with a name"),
+                                                            SHORTCUTS_BY_ID["save_loop"]),
                                   "ph.plus", "primary")
         play_button = make_button(lambda: self.tr("Play"), "", "ph.play")
         rename_button = make_button(lambda: self.tr("Rename"), "", "ph.pencil-simple")
         delete_button = make_button(lambda: self.tr("Delete"), "", "ph.trash")
         layout = panel_layout(self)
         self.list_area = ListWithEmptyState(
-            self.item_list, "ph.repeat", lambda: self.tr("No saved loops. Set A and B (L key) and save it here.")
+            self.item_list, "ph.repeat", lambda: with_keys_hint(
+                self.tr("No saved loops. Set A and B {keys} and save it here."), "cycle_loop")
         )
         layout.addWidget(self.list_area, 1)
         layout.addWidget(save_button)
@@ -330,7 +334,8 @@ class PracticePanel(QWidget):
         if practice is None:
             has_loop = self.controller.has_loop()
             self.status_label.setText(
-                self.tr("Ready to start.") if has_loop else self.tr("Set an A-B loop (L key) and start.")
+                self.tr("Ready to start.") if has_loop
+                else with_keys_hint(self.tr("Set an A-B loop {keys} and start."), "cycle_loop")
             )
         elif practice.is_finished:
             self.status_label.setText(self.tr("Practice finished: you completed every repetition at 100 %."))
