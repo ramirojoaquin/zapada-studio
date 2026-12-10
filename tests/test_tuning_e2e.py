@@ -109,6 +109,17 @@ def test_el_afinador_muestra_la_nota_y_los_cents_del_microfono_elegido(qtbot, wi
     assert backend.running_streams == 0
 
 
+def test_the_tuner_follows_the_interface_language(qtbot, window, backend):
+    dialog = open_tuner(qtbot, window, backend)
+    index = dialog.instrument_combo.findData("ukulele")
+    assert dialog.instrument_combo.itemText(index) == "Ukulele"
+    assert dialog.instrument_combo.itemText(0) == "Chromatic"
+    assert install_language("es")
+    assert dialog.instrument_combo.itemText(index) == "Ukelele"
+    assert dialog.instrument_combo.itemText(0) == "Cromático"
+    assert dialog.hint_label.text() == "Tocá una nota cerca del micrófono"
+
+
 def test_el_la_de_referencia_del_afinador_se_mueve_con_clics_y_se_reinicia_con_clic_derecho(qtbot, window, backend):
     dialog = open_tuner(qtbot, window, backend)
     for _ in range(8):

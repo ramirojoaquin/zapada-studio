@@ -8,10 +8,8 @@ guardado; tests/test_data_names.py comprueba que el catálogo y las cabezas est�
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject
-from PySide6.QtWidgets import QComboBox
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
-from zapada.app.ui.live_text import on_language_change
 from zapada.separation.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
 from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
 
@@ -288,14 +286,3 @@ def unit_question(unit: CuratedUnit) -> str:
 def discarded_name(head: DiscardedHead | FoldedHead) -> str:
     """El nombre de una cabeza descartada o plegada: la cabeza es lo que sigue a "/" en su clave ("other/violin")."""
     return head_name(head.key.split("/", 1)[-1], head.name)
-
-
-def relabel_combo(owner: QObject, combo: QComboBox, label_for) -> None:
-    """Rotula los ítems de una combo con `label_for(dato)` (el dato de cada ítem no cambia) ahora y cada vez que
-    cambia el idioma."""
-    def apply() -> None:
-        for index in range(combo.count()):
-            combo.setItemText(index, label_for(combo.itemData(index)))
-
-    apply()
-    on_language_change(owner, apply)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import threading
 from collections import deque
+from collections.abc import Callable
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
@@ -16,7 +17,8 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import Stepper
-from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
+from zapada.app.ui.data_names import instrument_name, tuning_name
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.audio import tuning
@@ -34,6 +36,8 @@ EMPTY_READINGS_TO_CLEAR = 4
 IN_TUNE_CENTS = 5.0
 NEEDLE_RANGE_CENTS = 50.0
 CHROMATIC = ""
+# Item data holding the name a tuning is stored under in the catalog, which its shown name is derived from.
+STORED_NAME_ROLE = Qt.ItemDataRole.UserRole + 1
 
 
 class NeedleMeter(QWidget):
@@ -83,6 +87,7 @@ class TunerDialog(QDialog):
         self.reference_hz = settings.tuner_reference_hz
         self.last_reading: tuning.PitchReading | None = None
         self.is_listening = False
+        self._hint: Callable[[], str] | None = None
         self._empty_readings = 0
         self._blocks: deque[np.ndarray] = deque()
         self._buffered_frames = 0
@@ -154,11 +159,17 @@ class TunerDialog(QDialog):
         self.set_reference(self.reference_hz)
         self._select_saved_instrument()
         self._show_idle()
+        on_language_change(self, self._relabel_tunings)
+        bind_call(self, self._refresh_hint)
 
     def _fill_instruments(self) -> None:
-        self.instrument_combo.addItem(translate("TunerDialog", "Chromatic"), CHROMATIC)
+        self.instrument_combo.addItem("", CHROMATIC)
         for instrument in self._instruments:
-            self.instrument_combo.addItem(instrument.name, instrument.id)
+            self.instrument_combo.addItem("", instrument.id)
+        names = {instrument.id: instrument.name for instrument in self._instruments}
+        relabel_combo(self, self.instrument_combo, lambda instrument_id: (
+            translate("TunerDialog", "Chromatic") if instrument_id == CHROMATIC
+            else instrument_name(instrument_id, names[instrument_id])))
 
     def _select_saved_instrument(self) -> None:
         index = max(0, self.instrument_combo.findData(self.settings.tuner_instrument))
@@ -175,11 +186,16 @@ class TunerDialog(QDialog):
         self.tuning_combo.clear()
         if instrument is not None:
             for tuning_option in instrument.tunings:
-                self.tuning_combo.addItem(tuning_option.name, tuning_option.strings)
+                self.tuning_combo.addItem(tuning_name(tuning_option.name), tuning_option.strings)
+                self.tuning_combo.setItemData(self.tuning_combo.count() - 1, tuning_option.name, STORED_NAME_ROLE)
         self.tuning_combo.blockSignals(False)
         self.tuning_combo.setVisible(instrument is not None and self.tuning_combo.count() > 1)
         self.settings.tuner_instrument = self.instrument_combo.currentData() or CHROMATIC
         self._refresh_strings()
+
+    def _relabel_tunings(self) -> None:
+        for index in range(self.tuning_combo.count()):
+            self.tuning_combo.setItemText(index, tuning_name(self.tuning_combo.itemData(index, STORED_NAME_ROLE)))
 
     @property
     def target_strings(self) -> tuple[int, ...]:
@@ -221,7 +237,8 @@ class TunerDialog(QDialog):
         try:
             self.audio_input.subscribe(self._on_block)
         except CodedError as error:
-            self.hint_label.setText(error_text(error.info))
+            info = error.info
+            self._set_hint(lambda: error_text(info))
             return
         self.is_listening = True
         self._timer.start()
@@ -263,7 +280,15 @@ class TunerDialog(QDialog):
         self._task.start(self.detector.detect, window, sample_rate, float(self.reference_hz))
 
     def _show_failure(self, message: str) -> None:
-        self.hint_label.setText(message)
+        self._set_hint(lambda: message)
+
+    def _set_hint(self, text: Callable[[], str]) -> None:
+        """Shows a hint that is rebuilt when the language changes."""
+        self._hint = text
+        self._refresh_hint()
+
+    def _refresh_hint(self) -> None:
+        self.hint_label.setText(self._hint() if self._hint is not None else "")
 
     def _show_reading(self, reading: tuning.PitchReading | None) -> None:
         if reading is None:
@@ -282,7 +307,7 @@ class TunerDialog(QDialog):
         self.note_label.setText(tuning.note_name(note))
         self.meter.set_cents(cents)
         self.cents_label.setText(self._cents_text(cents))
-        self.hint_label.setText(self._direction_text(cents))
+        self._set_hint(lambda: self._direction_text(cents))
         self.cents_label.setStyleSheet(f"color: {(theme.SUCCESS if abs(cents) <= IN_TUNE_CENTS else theme.ACCENT_TEXT).name()};")
 
     @staticmethod
@@ -291,15 +316,16 @@ class TunerDialog(QDialog):
 
     def _direction_text(self, cents: float) -> str:
         if abs(cents) <= IN_TUNE_CENTS:
-            return self.tr("In tune")
-        return self.tr("Too high: tune it down") if cents > 0 else self.tr("Too low: tune it up")
+            return translate("TunerDialog", "In tune")
+        return (translate("TunerDialog", "Too high: tune it down") if cents > 0
+                else translate("TunerDialog", "Too low: tune it up"))
 
     def _show_idle(self) -> None:
         self.note_label.setText("-")
         self.meter.set_cents(None)
         self.cents_label.setText("")
-        self.hint_label.setText(self.tr("Play a note near the microphone") if self.is_listening
-                                else self.tr("The microphone is not available"))
+        self._set_hint(lambda: translate("TunerDialog", "Play a note near the microphone") if self.is_listening
+                       else translate("TunerDialog", "The microphone is not available"))
 
     def done(self, result: int) -> None:
         self.stop_listening()

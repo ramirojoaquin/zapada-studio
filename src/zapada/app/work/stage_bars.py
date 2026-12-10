@@ -10,9 +10,9 @@ from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
 from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
 from zapada.app.ui.controls import ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl
-from zapada.app.ui.data_names import instrument_name, relabel_combo
+from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY, ZoomOptions
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog

@@ -9,6 +9,7 @@ import logging
 from collections.abc import Callable
 
 from PySide6.QtCore import QCoreApplication, QObject
+from PySide6.QtWidgets import QComboBox
 from shiboken6 import getCppPointer
 
 from zapada.app.i18n import notifier
@@ -105,3 +106,13 @@ def bind_tooltip(target, text: Text) -> None:
 def resolve_text(text: Text) -> str:
     """El texto en el idioma vigente: lo llama si es una función, lo devuelve si es un str."""
     return text() if callable(text) else text
+
+
+def relabel_combo(owner: QObject, combo: QComboBox, label_for: Callable[[object], str]) -> None:
+    """Labels the items of a combo with `label_for(data)` (the data of each item never changes) now and on every
+    language change."""
+    def apply() -> None:
+        for index in range(combo.count()):
+            combo.setItemText(index, label_for(combo.itemData(index)))
+
+    bind_call(owner, apply)
