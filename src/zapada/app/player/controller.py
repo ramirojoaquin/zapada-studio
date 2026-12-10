@@ -63,14 +63,15 @@ ORIGINAL_SWITCH_SECONDS = 0.15
 # y audio arrancan juntos; si mpv no avisa en este tiempo, la mezcla sigue igual.
 SEEK_HOLD_LIMIT_SECONDS = 1.0
 MIX_SAVE_DELAY_MILLISECONDS = 300
-# Propiedades de mpv que observa el controlador, con el nombre del método que las recibe. Van por nombre y no como
-# métodos guardados: un método guardado en el controlador lo mencionaría a él mismo (un ciclo de referencias).
+# mpv properties the controller observes, with the name of the method that receives them in the UI thread. They go
+# by name and not as stored methods: a method stored in the controller would refer to the controller itself (a
+# reference cycle).
 MPV_PROPERTY_OBSERVERS = (
-    ("time-pos", "_observe_time"),
-    ("pause", "_observe_pause"),
-    ("duration", "_observe_duration"),
-    ("ab-loop-a", "_observe_loop"),
-    ("ab-loop-b", "_observe_loop"),
+    ("time-pos", "_on_time_observed"),
+    ("pause", "_on_pause_observed"),
+    ("duration", "_on_duration_observed"),
+    ("ab-loop-a", "_on_loop_observed"),
+    ("ab-loop-b", "_on_loop_observed"),
 )
 
 
@@ -117,12 +118,6 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     optimize_invalidated = Signal()
     optimize_stopped = Signal()
 
-    _time_observed = Signal(float)
-    _pause_observed = Signal(bool)
-    _duration_observed = Signal(float)
-    _loop_observed = Signal()
-    _file_loaded_event = Signal()
-    _restart_observed = Signal()
 
     def __init__(self, player: mpv.MPV, parent: QObject | None = None, track_mixer: TrackMixer | None = None) -> None:
         super().__init__(parent)
@@ -198,15 +193,9 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.track_mixer.ended.connect(self._on_mix_process_ended)
         self.track_mixer.counted_in.connect(self._on_counted_in)
         self.track_mixer.position_reported.connect(self._on_mix_position)
-        self._restart_observed.connect(self._release_mix_hold)
-        self._time_observed.connect(self._on_time_observed)
-        self._pause_observed.connect(self._on_pause_observed)
-        self._duration_observed.connect(self._on_duration_observed)
-        self._loop_observed.connect(self._on_loop_observed)
-        self._file_loaded_event.connect(self.file_loaded)
         self._mpv_property_callbacks = [(name, self._bridge_to_main_thread(method_name))
                                         for name, method_name in MPV_PROPERTY_OBSERVERS]
-        self._mpv_event_callback = self._bridge_to_main_thread("_observe_event")
+        self._mpv_event_callback = self._bridge_to_main_thread("_on_mpv_event")
         for name, callback in self._mpv_property_callbacks:
             player.observe_property(name, callback)
         player.register_event_callback(self._mpv_event_callback)
@@ -221,27 +210,12 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
 
         return callback
 
-    def _observe_time(self, _name: str, value: float | None) -> None:
-        if value is not None:
-            self._time_observed.emit(float(value))
-
-    def _observe_pause(self, _name: str, value: bool | None) -> None:
-        if value is not None:
-            self._pause_observed.emit(bool(value))
-
-    def _observe_duration(self, _name: str, value: float | None) -> None:
-        if value is not None:
-            self._duration_observed.emit(float(value))
-
-    def _observe_loop(self, _name: str, _value: float | str | None) -> None:
-        self._loop_observed.emit()
-
-    def _observe_event(self, event: mpv.MpvEvent) -> None:
+    def _on_mpv_event(self, event: mpv.MpvEvent) -> None:
         event_id = event.event_id.value
         if event_id == mpv.MpvEventID.FILE_LOADED:
-            self._file_loaded_event.emit()
+            self.file_loaded.emit()
         elif event_id == mpv.MpvEventID.PLAYBACK_RESTART:
-            self._restart_observed.emit()
+            self._release_mix_hold()
 
     def _forget_mpv_observers(self) -> None:
         """mpv guarda los métodos que lo observan y el controlador guarda a mpv: soltarlos al cerrar corta ese ciclo,
@@ -250,7 +224,10 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             self.player.unobserve_property(name, callback)
         self.player.unregister_event_callback(self._mpv_event_callback)
 
-    def _on_time_observed(self, position: float) -> None:
+    def _on_time_observed(self, _name: str, value: float | None) -> None:
+        if value is None:
+            return
+        position = float(value)
         self._mpv_time = (position, time.monotonic())
         # Con la mezcla sonando el reloj sigue al motor de audio (_on_mix_position); en pausa sigue a mpv (cuadro a
         # cuadro, saltos).
@@ -260,7 +237,10 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._previous_time = position
         self.position_changed.emit(position)
 
-    def _on_pause_observed(self, is_paused: bool) -> None:
+    def _on_pause_observed(self, _name: str, value: bool | None) -> None:
+        if value is None:
+            return
+        is_paused = bool(value)
         self.clock.set_playing(not is_paused)
         if self.is_mix_sounding:
             if is_paused:
@@ -274,13 +254,14 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
                 self.track_mixer.send("play", True)
         self.pause_changed.emit(is_paused)
 
-    def _on_duration_observed(self, duration: float) -> None:
-        if self._fixed_duration is not None:
+    def _on_duration_observed(self, _name: str, value: float | None) -> None:
+        if value is None or self._fixed_duration is not None:
             return
+        duration = float(value)
         self.clock.duration = duration
         self.duration_changed.emit(duration)
 
-    def _on_loop_observed(self) -> None:
+    def _on_loop_observed(self, _name: str, _value: float | str | None) -> None:
         self.loop_start = self._read_loop_point("ab-loop-a")
         self.loop_end = self._read_loop_point("ab-loop-b")
         if self.practice is not None and not self.has_loop():
