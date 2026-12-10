@@ -1,10 +1,13 @@
-"""Indicador de progreso de los trabajos en la barra superior: con clics reales, en la vista de obra y en la biblioteca.
+"""Job progress indicator in the top bar: with real clicks, in the work view and in the library.
 
-Los trabajos son de la cola real con el arranque del proceso reemplazado: el progreso entra como eventos del protocolo
-(zapada.progress) por el mismo camino que usa la cola y se anuncia con las mismas señales."""
+The jobs are the real queue's, with processes that run nothing (job_queue_double): progress comes in as protocol events
+(zapada.progress) through the same path the queue uses and is announced with the same signals."""
 from __future__ import annotations
 
+import json
+
 import pytest
+from job_queue_double import IdleProcess, end_job, job_process
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
@@ -12,8 +15,9 @@ from PySide6.QtWidgets import QMessageBox
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobStatus, apply_event
+from zapada.app.tasks.jobs import apply_event
 from zapada.errors import ErrorInfo
+from zapada.progress import PREFIX
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +32,7 @@ def window(qtbot, tmp_path, monkeypatch):
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "config"))
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)
-    monkeypatch.setattr(window.queue, "_start", lambda job: setattr(job, "status", JobStatus.RUNNING))
+    window.queue.create_process = IdleProcess
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments: QMessageBox.StandardButton.Yes)
     qtbot.addWidget(window)
     window.resize(1400, 900)
@@ -49,7 +53,7 @@ def enqueue_part_transcription(window, tmp_path, track: str = "guitar", root_nam
 
 
 def report(window, job, fraction: float) -> None:
-    """Un evento de avance como el que lee la cola de la salida del proceso."""
+    """A progress event like the ones the queue reads from the process output."""
     now = window.queue.clock()
     if not job.steps:
         apply_event(job, {"event": "plan", "steps": [{"id": "transcribe", "weight": 1.0}]}, now)
@@ -57,6 +61,16 @@ def report(window, job, fraction: float) -> None:
     apply_event(job, {"event": "progress", "step": "transcribe", "done": fraction * 100, "total": 100,
                       "unit": "segments"}, now)
     window.queue.job_changed.emit(job)
+
+
+ENGINE_CRASH = ErrorInfo(detail="engine crashed")
+
+
+def fail(window, job, error: ErrorInfo = ENGINE_CRASH) -> None:
+    """The step reports its failure and its process exits with an error, as a real one does."""
+    process = job_process(window.queue, job)
+    process.print_text(PREFIX + json.dumps({"event": "fail", "step": "transcribe", "error": error.to_payload()}) + "\n")
+    process.end(1)
 
 
 def click(widget) -> None:
@@ -100,15 +114,14 @@ def test_the_indicator_goes_away_when_the_job_finishes(window, tmp_path):
     job = enqueue_part_transcription(window, tmp_path)
     report(window, job, 1.0)
     assert indicator(window).isVisible()
-    window.queue._finish(job, JobStatus.DONE, 0)
+    end_job(window.queue, job)
     assert indicator(window).isHidden()
 
 
 def test_a_failed_job_stays_red_with_its_reason_until_dismissed(window, tmp_path):
     job = enqueue_part_transcription(window, tmp_path)
     report(window, job, 0.6)
-    job.error = ErrorInfo("source-invalid", {"source": "x"})
-    window.queue._finish(job, JobStatus.FAILED, 1)
+    fail(window, job, ErrorInfo("source-invalid", {"source": "x"}))
     chip = indicator(window).chip
     assert indicator(window).isVisible()
     assert chip.property("tone") == "failed"
@@ -123,7 +136,7 @@ def test_a_failed_job_stays_red_with_its_reason_until_dismissed(window, tmp_path
 def test_a_clic_on_a_failed_job_opens_the_panel_and_clears_the_indicator(window, tmp_path):
     job = enqueue_part_transcription(window, tmp_path)
     report(window, job, 0.6)
-    window.queue._finish(job, JobStatus.FAILED, 1)
+    fail(window, job)
     assert indicator(window).chip.property("tone") == "failed"
     click(indicator(window).chip)
     assert window.jobs_dock.isVisible()
@@ -136,9 +149,9 @@ def test_a_failure_while_other_jobs_run_waits_for_the_queue_to_empty(window, tmp
     other = enqueue_part_transcription(window, tmp_path, "bass", "otra")
     report(window, failing, 0.2)
     report(window, other, 0.7)
-    window.queue._finish(failing, JobStatus.FAILED, 1)
+    fail(window, failing)
     assert indicator(window).chip.text() == "Transcribing Bass 70%"
-    window.queue._finish(other, JobStatus.DONE, 0)
+    end_job(window.queue, other)
     assert indicator(window).chip.property("tone") == "failed"
 
 

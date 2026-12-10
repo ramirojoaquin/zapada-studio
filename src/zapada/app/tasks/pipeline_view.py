@@ -163,7 +163,9 @@ def describe_done(state: StageState, last_job: Job | None, now: float) -> str:
 def describe_running(job: Job, now: float) -> str:
     """"Running 45% · 0:12 left"; sin avance medido, solo "Running"."""
     fraction = job.overall_fraction() if job.steps else None
-    if fraction is None:
+    if job.is_cancel_requested:
+        text = translate("PipelineView", "Cancelling...")
+    elif fraction is None:
         text = translate("PipelineView", "Running")
     else:
         text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
@@ -355,7 +357,7 @@ class StageRow(QFrame):
         self.last_now = now
         if job is not None:
             self.hide_confirmation()
-            self._show_job(job, now)
+            self.show_job(job, now)
         elif failed_job is not None:
             self.glyph.set_icon(*STAGE_ICONS["failed"])
             set_text(self.status, describe_failure(failed_job))
@@ -370,7 +372,9 @@ class StageRow(QFrame):
         self.status.update()
         self.label.update()
 
-    def _show_job(self, job: Job, now: float) -> None:
+    def show_job(self, job: Job, now: float) -> None:
+        """The state of the step's queued or running job: what the queue says, without reading the disk."""
+        self.action.setEnabled(not job.is_cancel_requested)
         if job.status == JobStatus.QUEUED:
             self.glyph.set_state(JobStatus.QUEUED)
             set_text(self.status, translate("PipelineView", "Queued"))
@@ -418,6 +422,7 @@ class StageRow(QFrame):
             self.mode = "cancel"
             set_text(self.action, translate("PipelineView", "Cancel"))
             set_property(self.action, "variant", "danger")
+            self.action.setEnabled(not job.is_cancel_requested)
             return
         has_outputs = state.status in (StageStatus.DONE, StageStatus.OUTDATED)
         if failed_job is not None:
@@ -561,7 +566,7 @@ class PipelineView(QWidget):
         self.refresh()
 
     def refresh(self) -> None:
-        """Vuelve a leer el estado del disco (unas decenas de stat) y lo combina con la cola."""
+        """Reads the state from the disk again (a few dozen stat calls) and combines it with the queue."""
         if self.root is None:
             return
         paths = WorkPaths(self.root)
@@ -610,7 +615,7 @@ class PipelineView(QWidget):
         now = self.clock()
         for row in self.rows.values():
             if row.job is not None and row.job.status == JobStatus.RUNNING:
-                row._show_job(row.job, now)
+                row.show_job(row.job, now)
 
     def reveal_job(self, job: Job, open_log: bool = False) -> None:
         """Despliega el paso de este trabajo (con su log abierto si se pide) y lo trae a la vista."""
@@ -636,7 +641,7 @@ class PipelineView(QWidget):
         if row.job is not job or job.status != JobStatus.RUNNING:
             self.refresh()
             return
-        row._show_job(job, self.clock())
+        row.show_job(job, self.clock())
         row.track_box.setVisible(True)
 
     def _on_log_appended(self, job: Job, text: str) -> None:

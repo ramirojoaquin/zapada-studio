@@ -11,7 +11,7 @@ from __future__ import annotations
 import html
 from collections.abc import Callable
 
-from zapada.app.tasks.jobs import translate
+from zapada.app.ui.live_text import translate
 from zapada.app.ui.theme import TEXT_MUTED
 from zapada.errors import CodedError, ErrorInfo
 
