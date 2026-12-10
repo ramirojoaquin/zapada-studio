@@ -61,8 +61,9 @@ class HandEditor(QObject):
         self._redo: list[HandEdit] = []
 
     def bind(self, index: HandNoteIndex | None, overrides: HandOverrideSet | None, notes_path: Path | None) -> None:
-        """Moves to editing another source: the selection and the history do not carry over."""
-        if index is self._index and overrides is self._overrides:
+        """Moves to editing another source: the selection and the history do not carry over. Binding nothing while
+        nothing is bound changes nothing (a part that is not the piano's, on every layer refresh)."""
+        if index is self._index and (overrides is self._overrides or index is None):
             return
         self._index = index
         self._overrides = overrides if overrides is not None else HandOverrideSet()

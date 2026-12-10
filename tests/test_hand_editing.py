@@ -276,3 +276,10 @@ def test_a_finished_gesture_selects_or_clears_and_a_right_click_selects_the_note
     assert not editor.has_selection()
     assert select_for_context_menu(editor, 2) and list(editor.selected_positions()) == [2]
     assert not select_for_context_menu(HandEditor(), None)
+
+
+def test_binding_nothing_twice_keeps_the_editor_quiet(qtbot):
+    editor = HandEditor()
+    editor.bind(None, None, None)
+    with qtbot.assertNotEmitted(editor.selection_changed), qtbot.assertNotEmitted(editor.history_changed):
+        editor.bind(None, None, None)
