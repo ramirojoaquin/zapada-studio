@@ -20,9 +20,16 @@ reglas del proyecto están en [AGENTS.md](AGENTS.md).
 ## Pruebas
 
 ```bash
-QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"     # sin GPU, mpv ni modelos (lo que corre en CI)
+QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa, en paralelo (8 workers)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # en serie, para depurar una prueba
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media" -n auto  # sin GPU, mpv ni modelos (lo que corre en CI)
 ```
+
+La suite usa pytest-xdist (`-n 8` está en `pyproject.toml`; `-n N` o `-n auto` lo cambian). Cada
+prueba trabaja en su `tmp_path` y no usa puertos fijos, así que corren en cualquier orden y a la vez. Las que cargan
+modelos en la GPU llevan la marca `gpu` y toman un candado de archivo (`ZAPADA_GPU_LOCK`, o
+uno en la carpeta base de pytest), así 2 nunca llenan la placa juntas. Una prueba nueva no escribe fuera de `tmp_path`
+ni abre puertos fijos (los servidores de prueba piden el puerto 0).
 
 Las pruebas corren sin ventana (`QT_QPA_PLATFORM=offscreen`). La lógica nueva lleva pruebas unitarias y cada componente
 interactivo nuevo, una prueba de punta a punta con clics reales (QtTest); los archivos `tests/test_*_e2e.py` muestran

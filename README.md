@@ -141,7 +141,7 @@ formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
 ## Pruebas
 
 ```bash
-PYTHONPATH=src QT_QPA_PLATFORM=offscreen uv run pytest -q
+PYTHONPATH=src QT_QPA_PLATFORM=offscreen uv run pytest -q           # en paralelo; `-n 0` la corre en serie
 ```
 
 Las pruebas corren sin ventana y sin GPU. Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md); la estructura del código

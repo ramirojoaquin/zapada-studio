@@ -30,7 +30,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: uv run ruff check src engines scripts tests
       - name: Pruebas (sin las que necesitan GPU, mpv o modelos)
-        run: uv run pytest -q -m "not needs_media"
+        run: uv run pytest -q -m "not needs_media" -n auto
 
   # El PyTorch de AMD (ROCm, Linux) y el de Intel (XPU, Windows) no se instalan en los runners, que no tienen esas
   # placas: se verifica que el lock los resuelva completos, sin bajar las ruedas.
