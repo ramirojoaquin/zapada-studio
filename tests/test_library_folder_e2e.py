@@ -1,5 +1,5 @@
-"""Selector de la carpeta de la biblioteca en Settings: clics reales (QtTest, offscreen) sobre el botón, el reinicio con
-clic derecho y el guardado en config.toml. El diálogo del sistema se reemplaza por una carpeta elegida de antemano."""
+"""Library folder picker in Settings: real clicks (QtTest, offscreen) on the button, the right click reset and saving to
+config.toml. The system dialog is replaced by a folder chosen beforehand."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -38,14 +38,14 @@ def right_click(widget) -> None:
     QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
-def test_el_selector_muestra_la_carpeta_actual_y_las_rutas_reales(qtbot, tmp_path, config):
+def test_the_picker_shows_the_current_folder_and_the_real_paths(qtbot, tmp_path, config):
     dialog = make_dialog(qtbot, tmp_path)
     assert dialog.library_edit.text() == str(locations.default_library_dir())
     assert str(locations.projects_dir()) in dialog.library_caption.text()
     assert str(locations.quick_dir()) in dialog.library_caption.text()
 
 
-def test_elegir_una_carpeta_con_un_clic_la_guarda_en_config_toml(qtbot, tmp_path, config, monkeypatch):
+def test_choosing_a_folder_with_a_click_saves_it_in_config_toml(qtbot, tmp_path, config, monkeypatch):
     chosen = tmp_path / "mi-biblioteca"
     chosen.mkdir()
     monkeypatch.setattr(library_folder.QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(chosen))
@@ -60,7 +60,7 @@ def test_elegir_una_carpeta_con_un_clic_la_guarda_en_config_toml(qtbot, tmp_path
     assert locations.projects_dir() == chosen / locations.PROJECTS_FOLDER_NAME
 
 
-def test_cancelar_el_selector_no_cambia_nada(qtbot, tmp_path, config, monkeypatch):
+def test_cancelling_the_picker_changes_nothing(qtbot, tmp_path, config, monkeypatch):
     monkeypatch.setattr(library_folder.QFileDialog, "getExistingDirectory", lambda *args, **kwargs: "")
     dialog = make_dialog(qtbot, tmp_path)
     qtbot.mouseClick(dialog.library_button, Qt.MouseButton.LeftButton)
@@ -69,7 +69,7 @@ def test_cancelar_el_selector_no_cambia_nada(qtbot, tmp_path, config, monkeypatc
     assert not locations.config_file().exists()
 
 
-def test_clic_derecho_vuelve_a_la_carpeta_por_defecto(qtbot, tmp_path, config, monkeypatch):
+def test_right_click_goes_back_to_the_default_folder(qtbot, tmp_path, config, monkeypatch):
     locations.set_library_dir(tmp_path / "otra")
     dialog = make_dialog(qtbot, tmp_path)
     assert dialog.library_edit.text() == str(tmp_path / "otra")
@@ -79,7 +79,7 @@ def test_clic_derecho_vuelve_a_la_carpeta_por_defecto(qtbot, tmp_path, config, m
     assert locations.read_configured_paths() == {}
 
 
-def test_con_la_variable_puesta_el_selector_queda_apagado(qtbot, tmp_path, config, monkeypatch):
+def test_with_the_variable_set_the_picker_is_disabled(qtbot, tmp_path, config, monkeypatch):
     monkeypatch.setenv("ZAPADA_LIBRARY_DIR", str(tmp_path / "fija"))
     dialog = make_dialog(qtbot, tmp_path)
     assert not dialog.library_button.isEnabled()
@@ -88,6 +88,6 @@ def test_con_la_variable_puesta_el_selector_queda_apagado(qtbot, tmp_path, confi
     assert not locations.config_file().exists()
 
 
-def test_la_paleta_ofrece_la_accion_de_elegir_la_carpeta():
+def test_the_palette_offers_the_choose_folder_action():
     from zapada.app import shortcuts
     assert "choose_library_folder" in {spec.action_id for spec in shortcuts.SHORTCUTS}

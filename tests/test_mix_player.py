@@ -1,6 +1,6 @@
-"""Mezclador conectado al reproductor, con mpv headless (ao=null) y el mezclador en un hilo con la salida nula:
-"Todo" suena por mpv, cualquier otra mezcla por el motor propio con un solo R3, sincronía tras saltos, proxy de
-Optimizar e invalidación, y estado guardado por obra."""
+"""Mixer connected to the player, with headless mpv (ao=null) and the mixer in a thread with the null output: "All"
+sounds through mpv, any other mix through the own engine with a single R3, sync after seeks, Optimize proxy and
+invalidation, and state saved per work."""
 import io
 import json
 import logging
@@ -40,7 +40,7 @@ SEEK_COUNT = 20
 STEADY_MILLISECONDS = 300
 
 def start_thread_host():
-    """El mezclador en un hilo del proceso de la prueba (la salida es la nula de conftest.py)."""
+    """The mixer in a thread of the test process (the output is the null one of conftest.py)."""
     app_end, mixer_end = multiprocessing.Pipe()
     thread = threading.Thread(target=serve_mix, args=(mixer_end, os.getppid(), MixHost()), daemon=True)
     thread.start()
@@ -48,7 +48,7 @@ def start_thread_host():
 
 
 class FakeQueue(QObject):
-    """Cola de trabajos que anota lo encolado; la prueba renderiza el proxy y avisa el final."""
+    """Job queue that records what was queued; the test renders the proxy and reports the end."""
 
     job_finished = Signal(object)
 
@@ -88,7 +88,8 @@ def has_stretch_filter(controller: PlayerController) -> bool:
 
 
 def has_video_shown_frame_after(controller: PlayerController, seek_at: float) -> bool:
-    """mpv informó su posición después del salto y de la última corrección de sincronía (que es otro salto suyo)."""
+    """mpv reported its position after the seek and after the last sync correction (which is another seek of its own).
+    """
     last_jump = max(seek_at, controller._last_sync_correction)
     return controller._mpv_time is not None and controller._mpv_time[1] > last_jump
 
@@ -176,7 +177,7 @@ def test_undo_and_redo_bring_back_the_mix_through_the_player(mix_player, qtbot):
 
 
 def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
-    """Desfase entre el video (mpv) y la mezcla medido 20 veces, después de cada salto (ver docs/app.md)."""
+    """Drift between the video (mpv) and the mix measured 20 times, after each seek (see docs/app.md)."""
     controller = mix_player.controller
     controller.set_track_muted("vocals", True)
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
@@ -185,8 +186,9 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
     for index in range(SEEK_COUNT):
         seek_at = time.monotonic()
         controller.seek(0.5 + (index * 2.7) % 6.0)
-        # El desfase se mide cuando mpv ya mostró el cuadro del salto (o el de la corrección que lo siguió): antes su
-        # posición es la de antes del salto y lo que se mediría es cuánto tarda una máquina cargada, no la sincronía.
+        # The drift is measured once mpv has shown the frame of the seek (or of the correction that followed it): before
+        # that its position is the one before the seek and what would be measured is how long a loaded machine takes,
+        # not the sync.
         qtbot.waitUntil(lambda: has_video_shown_frame_after(controller, seek_at), timeout=10000)
         reports = []
 
@@ -341,8 +343,8 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
 
 
 class KillableHosts:
-    """Arranca el mezclador en un hilo como `start_thread_host` y deja matarlo: el hilo termina y cierra su extremo del
-    Pipe, como cuando muere el proceso."""
+    """Starts the mixer in a thread like `start_thread_host` and lets it be killed: the thread ends and closes its end
+    of the Pipe, as when the process dies."""
 
     def __init__(self) -> None:
         self.app_ends = []

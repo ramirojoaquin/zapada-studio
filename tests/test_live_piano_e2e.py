@@ -1,6 +1,6 @@
-"""Piano en vivo dentro de la vista de la obra, con clics reales en los botones de qué se escucha y de velocidad. El
-sintetizador y la salida de audio son falsos y el host del piano corre en un hilo (el mismo código que en su proceso,
-con el mismo Pipe): no suena nada y no se abre ningún dispositivo."""
+"""Live piano inside the work view, with real clicks on the what-is-heard and speed buttons. The synthesizer and the
+audio output are fake and the piano host runs in a thread (the same code as in its process, with the same Pipe):
+nothing sounds and no device is opened."""
 from __future__ import annotations
 
 import json
@@ -53,7 +53,7 @@ class SilentSynth:
 
 
 class NullOutput:
-    """Salida falsa: guarda la función de render para que la prueba la llame como lo haría el hilo de audio."""
+    """Fake output: keeps the render function so the test calls it as the audio thread would."""
 
     instances: list[NullOutput] = []
 
@@ -90,7 +90,7 @@ def make_midi_work(root: Path, has_audio: bool) -> Path:
 
 
 def start_in_thread(loader):
-    """El host del piano en un hilo de la prueba, con el sintetizador falso y NullOutput."""
+    """The piano host in a test thread, with the fake synthesizer and NullOutput."""
 
     def start():
         app_end, piano_end = multiprocessing.Pipe()
@@ -122,7 +122,7 @@ def synth():
 
 
 @needs_ffmpeg
-def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synth):
+def test_midi_and_speed_with_clicks_play_the_live_piano(qtbot, tmp_path, synth):
     view = make_view(qtbot, tmp_path, lambda: synth)
     try:
         view.live_piano.start_loading()
@@ -131,7 +131,7 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
         qtbot.waitUntil(lambda: view.live_piano.events is not None and len(view.live_piano.events) == 16,
                         timeout=15000)
         controller, piano = view.controller, view.live_piano
-        # Una obra MIDI no tiene grabación: aun en "Original" suena el piano en vivo y mpv queda en silencio.
+        # A MIDI work has no recording: even in "Original" the live piano sounds and mpv stays silent.
         assert piano.is_active and piano.gain > 0
         assert controller.player.volume == 0
         qtbot.waitUntil(lambda: bool(NullOutput.instances) and NullOutput.instances[-1].is_running, timeout=5000)
@@ -153,7 +153,7 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
         QTest.mouseClick(view.transport.volume.mute_button, Qt.MouseButton.LeftButton)
         assert piano.gain > 0
 
-        # El hilo de audio (acá, la prueba) toca las notas del reloj: con play, la primera nota suena.
+        # The audio thread (here, the test) plays the clock's notes: with play, the first note sounds.
         output = NullOutput.instances[-1]
         assert output.is_running
         controller.clock.jump(0.0)
@@ -164,8 +164,8 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
             output.render(buffer, time.monotonic())
             return bool(synth.notes_on)
 
-        # El estado del reloj llega por el Pipe: el hilo del host lo adopta enseguida. Con la máquina cargada,
-        # el primer bloque puede oírse unas notas más adelante (las notas de la obra van de 60 a 67, cada 0,25 s).
+        # The clock state arrives through the Pipe: the host thread adopts it at once. With a loaded machine, the first
+        # block may be heard a few notes later (the work's notes go from 60 to 67, every 0.25 s).
         qtbot.waitUntil(render_block, timeout=5000)
         assert synth.notes_on[0] in range(60, 68)
     finally:
@@ -174,7 +174,7 @@ def test_midi_y_velocidad_con_clics_tocan_el_piano_en_vivo(qtbot, tmp_path, synt
 
 
 @needs_ffmpeg
-def test_una_obra_midi_sin_wav_suena_con_el_piano_en_vivo_sobre_silencio(qtbot, tmp_path, synth):
+def test_a_midi_work_without_wav_sounds_with_the_live_piano_over_silence(qtbot, tmp_path, synth):
     view = make_view(qtbot, tmp_path, lambda: synth)
     messages: list[str] = []
     view.message_posted.connect(messages.append)
@@ -191,7 +191,7 @@ def test_una_obra_midi_sin_wav_suena_con_el_piano_en_vivo_sobre_silencio(qtbot, 
         view.shutdown()
 
 
-def test_si_el_piano_en_vivo_falla_avisa_una_vez_y_sigue_el_wav(qtbot, tmp_path):
+def test_if_the_live_piano_fails_it_says_so_once_and_the_wav_goes_on(qtbot, tmp_path):
     def missing():
         raise CodedError("live-piano-library-missing")
 

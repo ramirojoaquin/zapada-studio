@@ -1,7 +1,8 @@
-"""Panel Pistas, Yo toco y chips de la obra con clics y teclas reales sobre la ventana entera.
+"""Tracks panel, Yo toco and work chips with real clicks and keys on the whole window.
 
-El reproductor de la mezcla es un doble (tests/mix_player_double.py) con la API de F5a: ninguna prueba abre un
-dispositivo de sonido, y mpv corre con ao=null por la plataforma offscreen."""
+The mix player is a double (tests/mix_player_double.py) with the F5a API: no test opens a sound device, and mpv runs
+with ao=null because of the offscreen platform.
+"""
 from __future__ import annotations
 
 import functools
@@ -45,7 +46,7 @@ from zapada.works.work import WorkPaths
 FIXTURES = Path(__file__).parent / "fixtures"
 LEFT = Qt.MouseButton.LeftButton
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"}]
-# Fichas del catálogo de instrumentos (F3) con sus ids y nombres reales; F3 todavía no está en esta rama.
+# Instrument catalog entries (F3) with their real ids and names; F3 is not in this branch yet.
 CATALOG = (
     CatalogInstrument("piano", "Piano", "keyboard"),
     CatalogInstrument("guitar-12-string", "Guitarra de 12 cuerdas", "fretted"),
@@ -96,7 +97,8 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_score: bool = True, mix: MixState | None = None) -> Path:
-    """Copia de la obra de prueba de F5 sin los flac: obra.json, stems.json, notas del piano separado y partitura."""
+    """Copy of the F5 test work without the flac files: obra.json, stems.json, notes of the separated piano and score.
+    """
     transcription = root / "Transcripcion"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "stems").mkdir()
@@ -126,7 +128,7 @@ def open_work(qtbot, window, root: Path) -> None:
 
 
 def click(widget: QWidget, position: QPoint | None = None) -> None:
-    """Clic real. Las opciones recién armadas se muestran en el siguiente turno del bucle de eventos (como en la app)."""
+    """Real click. The options just built show on the next turn of the event loop (as in the app)."""
     QApplication.processEvents()
     assert widget.isVisible() and widget.isEnabled(), widget
     QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
@@ -137,7 +139,7 @@ def right_click(widget: QWidget) -> None:
 
 
 def drag_slider(slider, value: int) -> None:
-    """Arrastra la manija del deslizador hasta `value` con el mouse, como una persona."""
+    """Drags the slider handle to `value` with the mouse, like a person."""
     option = QStyleOptionSlider()
     slider.initStyleOption(option)
     style = slider.style()
@@ -171,7 +173,7 @@ def open_tracks_panel(window) -> None:
 
 
 def mixer_controls(window, track: str):
-    """M, S y volumen de una pista: en su carril de la multipista si lo tiene, si no en su fila del panel Pistas."""
+    """M, S and volume of a track: in its multitrack lane if it has one, otherwise in its row of the Tracks panel."""
     if track in panel(window).lane_tracks:
         return window.work_view.multitrack.view.headers[track]
     return panel(window).rows[track]
@@ -192,7 +194,7 @@ def press_key(widget: QWidget, key: Qt.Key) -> None:
     QTest.keyClick(widget, key)
 
 
-# Chips del encabezado y obra Piano solo (IMP-09, IMP-10)
+# Header chips and Piano solo work (IMP-09, IMP-10)
 
 
 def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tmp_path):
@@ -206,13 +208,13 @@ def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tm
     control = mix(window).control
     assert control.isVisible() and not control.switch.isChecked()
     assert control.part_button.text() == "Choose my part"
-    # TRK-08: recién abierta suena todo, con Yo toco apagado.
+    # TRK-08: just opened everything sounds, with Yo toco off.
     assert player(window).state.is_your_part_enabled is False
     assert player(window).calls == [("open_mix", "banda")]
 
 
 def test_the_notes_chip_names_vocals_when_the_lead_vocals_have_notes(qtbot, window, tmp_path):
-    """La voz se transcribe en la voz principal (lead_vocals): el chip nombra a Voces, como hace con el piano."""
+    """The vocals are transcribed in the lead vocals (lead_vocals): the chip names Vocals, as it does with the piano."""
     root = make_band_work(tmp_path / "banda")
     paths = WorkPaths(root)
     write_track_notes(track_notes_file(paths, "lead_vocals"), "track-lead_vocals", NOTES, None)
@@ -291,7 +293,7 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
     rows = panel(window).rows
     assert tuple(rows) == ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat",
                            "ride", "crash", "bass", "guitar", "piano", "other")
-    # Las pistas con carril se mezclan desde su cabecera en la multipista; las demás, desde su fila.
+    # The tracks with a lane are mixed from their header in the multitrack; the others, from their row.
     lane_tracks = set(panel(window).lane_tracks)
     assert lane_tracks == {"lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano", "other"}
     for track, row in rows.items():
@@ -301,7 +303,7 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
         if track in lane_tracks:
             assert all(control.isHidden() for control in row_controls)
             row_controls = ()
-        # Todos los controles de la fila entran en el ancho de la barra lateral (nada queda recortado).
+        # All the row controls fit in the sidebar width (nothing is clipped).
         for control in (*row_controls, row.notes_button):
             assert not control.visibleRegion().isEmpty() and control.visibleRegion().boundingRect() == control.rect()
         click(controls.mute_button)
@@ -372,7 +374,7 @@ def test_notes_button_shows_the_roll_and_offers_to_transcribe_a_track_without_no
         assert rows[track].notes_button.isEnabled()
         assert rows[track].notes_button.state.status == NotesStatus.CAN_TRANSCRIBE
         assert rows[track].notes_button.toolTip().startswith("Transcribe this track")
-    # Voces se transcribe por principal y coros, y la batería entera: sus piezas no son partes.
+    # Vocals are transcribed as lead and backing, and the drums whole: their pieces are not parts.
     for track in ("vocals", "kick"):
         assert not rows[track].notes_button.isEnabled() and "No notes yet" in rows[track].notes_button.toolTip()
     view.toggle_part("roll")
@@ -380,8 +382,8 @@ def test_notes_button_shows_the_roll_and_offers_to_transcribe_a_track_without_no
         click(rows["piano"].notes_button)
     assert view.stage.visible_parts["roll"]
 
-    # Transcribir el bajo desde su fila: el trabajo entra a la cola y el botón muestra su avance y su final. La cola no
-    # arranca procesos: la prueba le hace decir al trabajo lo que diría el CLI.
+    # Transcribing the bass from its row: the job enters the queue and the button shows its progress and its end. The
+    # queue does not start processes: the test makes the job say what the CLI would say.
     window.queue._schedule = lambda: None
     try:
         transcribe_bass_from_its_row(qtbot, window, root)
@@ -428,7 +430,7 @@ def transcribe_bass_from_its_row(qtbot, window, root: Path) -> None:
 
 
 def rows_now(window):
-    """Las filas de ahora: al terminar un trabajo el panel se rearma con las notas nuevas."""
+    """The current rows: when a job ends the panel is rebuilt with the new notes."""
     return panel(window).rows
 
 
@@ -511,7 +513,7 @@ def test_optimize_with_nothing_to_render_says_why_and_stays_idle(qtbot, window, 
     assert panel(window).optimize_button.text() == "Optimize" and panel(window).optimize_button.isEnabled()
 
 
-# Yo toco: switch, panel, modo, guía y teclas (TRK-08 a TRK-10, TRK-15)
+# Yo toco: switch, panel, mode, guide and keys (TRK-08 to TRK-10, TRK-15)
 
 
 def test_switch_without_a_part_opens_the_panel_and_turns_on_after_choosing(qtbot, window, tmp_path):
@@ -589,7 +591,7 @@ def test_keys_1_to_6_choose_a_track_and_y_toggles_inside_the_panel(qtbot, window
     assert player(window).state.is_your_part_enabled and mix(window).control.switch.isChecked()
     press_key(popover, Qt.Key.Key_Y)
     assert not player(window).state.is_your_part_enabled
-    # Con el buscador enfocado, las teclas son texto.
+    # With the search box focused, the keys are text.
     popover.search.setFocus()
     press_key(popover.search, Qt.Key.Key_2)
     assert popover.search.text() == "2" and player(window).state.your_part.track == "drums"
@@ -691,8 +693,8 @@ def test_spanish_texts(qtbot, window, tmp_path):
 
 
 def test_the_play_along_button_names_the_part_in_the_current_language(qtbot, window, tmp_path):
-    """El botón de Yo toco nombra la parte en el idioma vigente, también si el idioma cambia con la obra abierta: el
-    nombre de la pista y el del instrumento elegido se rehacen igual que el resto del texto."""
+    """The Yo toco button names the part in the current language, also if the language changes with the work open: the
+    track name and the chosen instrument name are rebuilt like the rest of the text."""
     saved = MixState(your_part=YourPart("lead_vocals", PartMode.MUTED, 20, None), is_your_part_enabled=True)
     open_work(qtbot, window, make_band_work(tmp_path / "banda", mix=saved))
     control = mix(window).control
@@ -709,11 +711,11 @@ def test_the_play_along_button_names_the_part_in_the_current_language(qtbot, win
     assert control.part_button.text() == "Alto saxophone: muted"
 
 
-# Deshacer y rehacer del mezclador (TRK-04)
+# Mixer undo and redo (TRK-04)
 
 
 def press_shortcut(window, key: Qt.Key, modifiers: Qt.KeyboardModifier) -> str | None:
-    """Un atajo real sobre la ventana; devuelve lo que avisó la barra de estado, si avisó algo."""
+    """A real shortcut on the window; returns what the status bar reported, if anything."""
     messages: list[str] = []
     window.work_view.message_posted.connect(messages.append)
     window.activateWindow()
@@ -746,7 +748,7 @@ def test_ctrl_z_undoes_presets_and_mixer_changes_and_ctrl_shift_z_redoes_them(qt
     assert player(window).state.tracks == edited and presets.current() == ""
     assert guitar.mute_button.isChecked() and not bass.solo_button.isChecked()
     assert piano_controls.volume.slider.value() == piano.volume_percent
-    # El arrastre entero del volumen es un solo paso.
+    # The whole volume drag is a single step.
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
     assert player(window).state.tracks == {"guitar": TrackSettings(is_muted=True)}
     assert piano_controls.volume.slider.value() == 100

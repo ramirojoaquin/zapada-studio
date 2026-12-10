@@ -7,7 +7,7 @@ REASONS = sorted(value for name, value in vars(pipeline).items() if name.startsw
 
 
 @pytest.mark.parametrize("reason", [reason for reason in REASONS if reason != pipeline.REASON_MIDI_NOTES])
-def test_cada_motivo_de_no_aplica_tiene_su_propio_texto(reason):
+def test_each_not_applicable_reason_has_its_own_text(reason):
     fallback = not_applicable_texts(pipeline.REASON_MIDI_NOTES)
     status, help_text = not_applicable_texts(reason)
     assert status and help_text

@@ -1,6 +1,6 @@
-"""Cuadro de obra nueva con clics reales: "Rápido, sin proyecto" primero y elegido, "Solo audio" sin video ni proxy y
-la letra opcional. El pipeline va simulado (la cola no arranca procesos) salvo el fetch de solo audio, que corre
-de verdad sobre un video generado con ffmpeg: sin red."""
+"""New work dialog with real clicks: "Quick, without a project" first and chosen, "Audio only" without video or proxy
+and the optional lyrics. The pipeline is simulated (the queue does not start processes) except the audio only fetch,
+which really runs on a video generated with ffmpeg: no network."""
 from __future__ import annotations
 
 import functools
@@ -70,7 +70,7 @@ def click(widget) -> None:
 
 
 def click_radio(radio) -> None:
-    """Clic sobre el indicador del botón: el centro de un botón ancho cae fuera de su zona activa."""
+    """Click on the button indicator: the center of a wide button falls outside its active area."""
     assert radio.isEnabled(), radio.text()
     QTest.mouseClick(radio, LEFT, Qt.KeyboardModifier.NoModifier, QPoint(10, radio.height() // 2))
 
@@ -85,7 +85,7 @@ def accept(dialog: NewWorkDialog) -> None:
 
 
 def import_with(window, monkeypatch, source: Path | str, steps) -> object:
-    """Abre el diálogo (de una URL o de un archivo local), corre `steps(dialog)` con clics reales y acepta."""
+    """Opens the dialog (from a URL or a local file), runs `steps(dialog)` with real clicks and accepts."""
     def drive() -> None:
         dialog = QApplication.activeModalWidget()
         try:

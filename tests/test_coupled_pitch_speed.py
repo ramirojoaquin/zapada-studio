@@ -1,4 +1,4 @@
-"""Altura y tempo acoplados (como un plato giradiscos) frente al modo independiente."""
+"""Coupled pitch and tempo (like a turntable) against the independent mode."""
 from __future__ import annotations
 
 import pytest
@@ -39,8 +39,8 @@ def english():
 
 
 class FakeMpv:
-    """mpv de mentira: guarda cada propiedad que se le asigna, en orden, y lleva la cadena de filtros `af` que le
-    piden con `command("af", "set", ...)`. Arranca con el filtro de estiramiento, como el mpv de la app."""
+    """Fake mpv: it keeps each property assigned to it, in order, and carries the `af` filter chain asked for with
+    `command("af", "set", ...)`. It starts with the stretching filter, like the app's mpv."""
 
     def __init__(self) -> None:
         object.__setattr__(self, "assigned", [])
@@ -71,30 +71,30 @@ def controller():
     return PlayerController(FakeMpv())
 
 
-def test_la_razon_acoplada_es_la_de_la_altura():
+def test_the_coupled_ratio_is_the_pitch_ratio():
     assert coupled_rate(0) == 1.0
     assert coupled_rate(-1) == pytest.approx(2 ** (-1 / 12))
     assert coupled_rate(7) == transpose_to_pitch_ratio(7)
     assert [coupled_speed_percent(n) for n in (-12, -1, 0, 1, 12)] == [50, 94, 100, 106, 200]
 
 
-def test_plan_acoplado_estira_con_remuestreo_y_no_toca_la_altura_del_motor():
+def test_coupled_plan_stretches_by_resampling_and_leaves_the_engine_pitch():
     plan = plan_audio(True, 80, -2)
     assert plan.speed == pytest.approx(2 ** (-2 / 12))
     assert plan.pitch_ratio == 1.0 and plan.is_pitch_corrected is False
 
 
-def test_plan_independiente_usa_la_velocidad_propia_y_corrige_la_altura():
+def test_independent_plan_uses_the_own_speed_and_corrects_the_pitch():
     plan = plan_audio(False, 80, -2)
     assert plan.speed == 0.8
     assert plan.pitch_ratio == pytest.approx(2 ** (-2 / 12)) and plan.is_pitch_corrected is True
 
 
-def test_mpv_arranca_con_el_remuestreo_de_alta_calidad():
+def test_mpv_starts_with_the_high_quality_resampling():
     assert build_mpv_options(headless=True)["audio_swresample_o"] == HIGH_QUALITY_RESAMPLER
 
 
-def test_mpv_arranca_en_modo_independiente_con_rubber_band_r3():
+def test_mpv_starts_in_independent_mode_with_rubber_band_r3():
     options = build_mpv_options(headless=True)
     assert options["af"] == STRETCH_FILTER and options["audio_pitch_correction"] is True
     assert STRETCH_FILTER.startswith("rubberband=engine=finer:")
@@ -104,7 +104,7 @@ def chain(controller) -> list[str]:
     return [entry["name"] for entry in controller.player.af]
 
 
-def test_independiente_estira_con_rubber_band_y_acoplado_no_lleva_filtro(controller):
+def test_independent_stretches_with_rubber_band_and_coupled_has_no_filter(controller):
     controller.set_speed_percent(80)
     controller.set_transpose(2)
     assert chain(controller) == ["rubberband"]
@@ -114,7 +114,7 @@ def test_independiente_estira_con_rubber_band_y_acoplado_no_lleva_filtro(control
     assert chain(controller) == ["rubberband"] and controller.player.audio_pitch_correction is True
 
 
-def test_cambiar_la_velocidad_o_la_altura_no_rehace_la_cadena_de_filtros(controller):
+def test_changing_the_speed_or_the_pitch_does_not_rebuild_the_filter_chain(controller):
     for percent in (95, 90, 100, 105):
         controller.set_speed_percent(percent)
     for semitones in (1, 2, 0):
@@ -123,7 +123,7 @@ def test_cambiar_la_velocidad_o_la_altura_no_rehace_la_cadena_de_filtros(control
     assert controller.player.speed == 1.05 and controller.player.pitch == 1.0
 
 
-def test_el_cambio_de_modo_pone_el_filtro_una_sola_vez_y_antes_de_la_velocidad(controller):
+def test_the_mode_change_sets_the_filter_once_and_before_the_speed(controller):
     controller.set_coupled(True)
     controller.set_transpose(3)
     controller.set_coupled(False)
@@ -131,19 +131,19 @@ def test_el_cambio_de_modo_pone_el_filtro_una_sola_vez_y_antes_de_la_velocidad(c
     assert controller.player.commands == [("af", "set", ""), ("af", "set", STRETCH_FILTER), ("af", "set", "")]
 
 
-def test_a_100_y_0_semitonos_el_filtro_sigue_puesto(controller):
+def test_at_100_and_0_semitones_the_filter_stays_in_place(controller):
     controller.set_speed_percent(100)
     controller.set_transpose(0)
     assert chain(controller) == ["rubberband"] and controller.player.commands == []
 
 
-def test_apply_audio_settings_es_idempotente_con_la_cadena(controller):
+def test_apply_audio_settings_is_idempotent_with_the_chain(controller):
     for _ in range(3):
         apply_audio_settings(controller.player, plan_audio(True, 100, 1))
     assert controller.player.commands == [("af", "set", "")]
 
 
-def test_mpv_real_aplica_cada_modo_en_su_cadena():
+def test_real_mpv_applies_each_mode_in_its_chain():
     player = create_mpv(headless=True)
     try:
         assert [entry["name"] for entry in player.af] == ["rubberband"]
@@ -160,7 +160,7 @@ def test_mpv_real_aplica_cada_modo_en_su_cadena():
         player.terminate()
 
 
-def test_acoplado_pide_a_mpv_remuestreo_puro(controller):
+def test_coupled_asks_mpv_for_pure_resampling(controller):
     controller.set_speed_percent(80)
     controller.player.assigned.clear()
     controller.set_coupled(True)
@@ -174,7 +174,7 @@ def test_acoplado_pide_a_mpv_remuestreo_puro(controller):
     assert controller.independent_speed_percent == 80
 
 
-def test_desacoplar_devuelve_la_velocidad_propia_y_la_altura_con_correccion(controller):
+def test_uncoupling_restores_the_own_speed_and_the_corrected_pitch(controller):
     controller.set_speed_percent(80)
     controller.set_coupled(True)
     controller.set_transpose(3)
@@ -186,7 +186,7 @@ def test_desacoplar_devuelve_la_velocidad_propia_y_la_altura_con_correccion(cont
     assert controller.clock.speed == 0.8 and controller.speed_percent == 80
 
 
-def test_acoplada_la_velocidad_manual_solo_se_recuerda(controller):
+def test_when_coupled_the_manual_speed_is_only_remembered(controller):
     controller.set_coupled(True)
     controller.player.assigned.clear()
     controller.set_speed_percent(60)
@@ -196,7 +196,7 @@ def test_acoplada_la_velocidad_manual_solo_se_recuerda(controller):
     assert controller.speed_percent == 60 and controller.player.speed == 0.6
 
 
-def test_el_cambio_de_modo_no_toca_la_posicion_ni_pausa_ni_recarga(controller):
+def test_the_mode_change_does_not_touch_the_position_pause_or_reload(controller):
     controller.clock.jump(12.0)
     controller.clock.set_playing(True)
     before = controller.clock.now()
@@ -209,7 +209,7 @@ def test_el_cambio_de_modo_no_toca_la_posicion_ni_pausa_ni_recarga(controller):
     assert controller.clock.is_playing
 
 
-def test_el_piano_en_vivo_sigue_la_transposicion_acoplada(controller):
+def test_the_live_piano_follows_the_coupled_transposition(controller):
     class FakeLive:
         def __init__(self):
             self.transposes = []
@@ -224,7 +224,7 @@ def test_el_piano_en_vivo_sigue_la_transposicion_acoplada(controller):
     assert live.transposes == [-3] and controller.clock.speed == pytest.approx(2 ** (-3 / 12))
 
 
-def test_la_transposicion_se_limita_y_la_velocidad_acoplada_llega_a_50_y_200(controller):
+def test_the_transposition_is_clamped_and_the_coupled_speed_reaches_50_and_200(controller):
     controller.set_coupled(True)
     controller.set_transpose(99)
     assert controller.transpose_semitones == 12 and controller.speed_percent == 200
@@ -232,7 +232,7 @@ def test_la_transposicion_se_limita_y_la_velocidad_acoplada_llega_a_50_y_200(con
     assert controller.transpose_semitones == -12 and controller.speed_percent == 50
 
 
-def test_la_practica_progresiva_desacopla_y_acoplar_la_detiene(controller):
+def test_progressive_practice_uncouples_and_coupling_stops_it(controller):
     controller.loop_start, controller.loop_end = 1.0, 3.0
     controller.set_coupled(True)
     assert controller.start_practice(PracticeSession(60, 5, 2)) is True
@@ -241,13 +241,13 @@ def test_la_practica_progresiva_desacopla_y_acoplar_la_detiene(controller):
     assert controller.practice is None
 
 
-def test_el_estado_acoplado_se_recuerda_por_obra(tmp_path):
-    ajustes = AppSettings(QSettings(str(tmp_path / "a.ini"), QSettings.Format.IniFormat))
-    uno, otro = tmp_path / "uno", tmp_path / "otro"
-    ajustes.set_work_state(uno, 1.0, 80, True)
-    ajustes.set_work_state(otro, 1.0, 90)
-    assert ajustes.work_is_coupled(uno) and not ajustes.work_is_coupled(otro)
-    assert ajustes.work_speed(uno) == 80
+def test_the_coupled_state_is_remembered_per_work(tmp_path):
+    app_settings = AppSettings(QSettings(str(tmp_path / "a.ini"), QSettings.Format.IniFormat))
+    first, second = tmp_path / "uno", tmp_path / "otro"
+    app_settings.set_work_state(first, 1.0, 80, True)
+    app_settings.set_work_state(second, 1.0, 90)
+    assert app_settings.work_is_coupled(first) and not app_settings.work_is_coupled(second)
+    assert app_settings.work_speed(first) == 80
 
 
 @pytest.fixture
@@ -271,7 +271,7 @@ def open_midi_work(qtbot, view, tmp_path):
     return work
 
 
-def test_e2e_el_enlace_acopla_la_transposicion_con_la_velocidad(qtbot, view, tmp_path):
+def test_e2e_the_link_couples_the_transposition_with_the_speed(qtbot, view, tmp_path):
     open_midi_work(qtbot, view, tmp_path)
     transport = view.transport
     QTest.mouseClick(transport.speed_control.plus_button, BUTTON)
@@ -298,7 +298,7 @@ def test_e2e_el_enlace_acopla_la_transposicion_con_la_velocidad(qtbot, view, tmp
     assert view.controller.player.pitch == pytest.approx(2 ** (1 / 12))
 
 
-def test_e2e_el_modo_acoplado_se_recuerda_al_reabrir_la_obra(qtbot, view, tmp_path):
+def test_e2e_the_coupled_mode_is_remembered_when_the_work_reopens(qtbot, view, tmp_path):
     work = open_midi_work(qtbot, view, tmp_path)
     QTest.mouseClick(view.transport.speed_control.plus_button, BUTTON)
     QTest.mouseClick(view.transport.couple_button, BUTTON)
@@ -313,7 +313,7 @@ def test_e2e_el_modo_acoplado_se_recuerda_al_reabrir_la_obra(qtbot, view, tmp_pa
     assert view.transport.speed_control.value_button.text() == "105%"
 
 
-def test_e2e_acoplado_las_teclas_siguen_la_transposicion_y_el_reloj_la_velocidad(qtbot, view, tmp_path):
+def test_e2e_coupled_the_keys_follow_the_transposition_and_the_clock_the_speed(qtbot, view, tmp_path):
     open_midi_work(qtbot, view, tmp_path)
     QTest.mouseClick(view.transport.couple_button, BUTTON)
     for _ in range(2):

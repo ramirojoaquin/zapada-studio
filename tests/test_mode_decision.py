@@ -1,5 +1,5 @@
-"""Decisión segura o dudosa de la detección de modo y la espera de la importación (IMP-04), sin procesos: la cola no
-arranca nada y su reloj es una lista que el test adelanta."""
+"""Confident or doubtful decision of the mode detection and the import wait (IMP-04), without processes: the queue
+starts nothing and its clock is a list the test advances."""
 from __future__ import annotations
 
 import json

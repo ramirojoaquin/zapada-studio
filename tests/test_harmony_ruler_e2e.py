@@ -1,6 +1,5 @@
-"""La regla de la multipista con clics reales: botones de las filas vacías de acordes y secciones, menú del rótulo
-Acordes, anotaciones en la regla y hoja de acordes en español. Los motores no corren: el lanzador de pasos se
-reemplaza."""
+"""The multitrack ruler with real clicks: buttons of the empty chord and section rows, menu of the Chords label,
+annotations on the ruler and chord sheet in Spanish. The engines do not run: the step launcher is replaced."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -62,7 +61,7 @@ def test_the_chords_corner_menu_changes_the_written_style(qtbot, window, band_wo
 
 
 def test_right_clicking_the_ruler_offers_to_add_an_annotation(qtbot, window, band_work, monkeypatch):
-    """Un ratón real entrega el clic derecho y, después, un QContextMenuEvent: tiene que salir 1 solo menú."""
+    """A real mouse delivers the right click and, after it, a QContextMenuEvent: only 1 menu must show."""
     open_band_work(qtbot, window, band_work)
     canvas = multitrack(window).canvas
     opened: list[AnnotationDialog] = []

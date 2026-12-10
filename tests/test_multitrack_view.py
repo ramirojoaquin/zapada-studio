@@ -1,5 +1,5 @@
-"""Vista multipista con clics reales: cabeceras (M, S, volumen, Yo toco, Abrir, doble clic), regla (clic para ir,
-loop A-B arrastrando), zoom, alto de carriles, seguir cabezal, franja y los 4 estados del carril sin notas."""
+"""Multitrack view with real clicks: headers (M, S, volume, Yo toco, Open, double click), ruler (click to go, A-B loop
+by dragging), zoom, lane height, follow playhead, strip and the 4 states of the lane without notes."""
 import numpy as np
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
@@ -59,7 +59,7 @@ def view(qtbot):
 
 
 def paint(view: MultitrackView) -> None:
-    """Arma el cuadro como lo haría la GPU (así quedan los botones dibujados para el clic)."""
+    """Builds the frame as the GPU would (so the drawn buttons are there for the click)."""
     view.canvas.paint_scene(QuadBatch(), OffscreenImages())
 
 
@@ -262,7 +262,7 @@ def test_vertical_scroll_moves_headers_with_the_lanes(view, qtbot):
 
 
 def test_the_ruler_draws_one_line_per_bar_and_one_cell_per_chord(view):
-    """Las líneas de compás y las celdas de acordes salen en lote, sin perder ninguna (el cuadro entra en 60 fps)."""
+    """The bar lines and the chord cells go out in a batch, without losing any (the frame fits in 60 fps)."""
     batch = QuadBatch()
     view.canvas.paint_scene(batch, OffscreenImages())
     rows = batch.instances()
