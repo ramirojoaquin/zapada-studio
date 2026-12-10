@@ -255,12 +255,21 @@ class MainWindow(QMainWindow):
         message = self.tr("Parallel jobs: manual.") if is_automatic else self.tr("Parallel jobs: automatic.")
         self.toasts.show_message(message, "success")
 
+    def choose_theme(self, choice: str) -> None:
+        """Apply a theme live and remember it."""
+        self.settings.theme = choice
+        theme.apply_theme(choice)
+
+    def choose_palette(self, name: str) -> None:
+        """Apply a data color palette live and remember it."""
+        self.settings.color_palette = name
+        theme.apply_palette(name)
+
     def toggle_colorblind_palette(self) -> None:
         """Paleta: alterna los colores de datos entre Estándar y Daltonismo (Okabe-Ito), en vivo y recordado."""
         is_colorblind = self.settings.color_palette == color_palettes.COLORBLIND
         palette = color_palettes.STANDARD if is_colorblind else color_palettes.COLORBLIND
-        self.settings.color_palette = palette
-        theme.apply_palette(palette)
+        self.choose_palette(palette)
         message = self.tr("Colors: standard.") if is_colorblind else self.tr("Colors: colorblind palette.")
         self.toasts.show_message(message, "success")
 
@@ -268,8 +277,7 @@ class MainWindow(QMainWindow):
         """Paleta de comandos: pasa al tema siguiente (según el sistema, oscuro, claro), en vivo y recordado."""
         choices = theme.THEME_CHOICES
         choice = choices[(choices.index(theme.theme_choice()) + 1) % len(choices)]
-        self.settings.theme = choice
-        theme.apply_theme(choice)
+        self.choose_theme(choice)
         messages = {theme.SYSTEM: self.tr("Theme: follow the system."), theme.DARK: self.tr("Theme: dark."),
                     theme.LIGHT: self.tr("Theme: light.")}
         self.toasts.show_message(messages[choice], "success")
@@ -444,6 +452,10 @@ class MainWindow(QMainWindow):
         has_language_changed = dialog.save()
         if dialog.has_library_changed:
             self.library_view.refresh()
+        self.apply_settings(has_language_changed)
+
+    def apply_settings(self, has_language_changed: bool) -> None:
+        """Put the saved settings into effect: queue, actions, language, keyboard, MIDI and audio input."""
         self.queue.reschedule()
         self.sync_checked_actions()
         if has_language_changed:
