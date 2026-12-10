@@ -72,6 +72,13 @@ def list_avfoundation_cameras() -> list[CameraDevice]:
     return cameras
 
 
+def build_record_command(input_arguments: list[str], path: Path) -> list[str]:
+    """El ffmpeg que graba `input_arguments` en `path`. Sin `-nostdin`: ffmpeg termina al leer "q" por su entrada
+    estándar y con esa opción la ignora, así que la grabación no cerraba el archivo y se terminaba matando el proceso."""
+    return ["ffmpeg", "-hide_banner", "-v", "error", "-y", *input_arguments, "-an", "-c:v", "libx264",
+            "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", str(path)]
+
+
 class FfmpegCameraBackend:
     """Una cámara por vez, con un ffmpeg que escribe el video a disco hasta que se le pide terminar."""
 
@@ -90,8 +97,7 @@ class FfmpegCameraBackend:
         if device_id not in {camera.id for camera in self.devices()}:
             raise CodedError("camera-unavailable", device_id)
         input_format = "avfoundation" if sys.platform == "darwin" else "v4l2"
-        command = ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-f", input_format, "-i", device_id,
-                   "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", str(path)]
+        command = build_record_command(["-f", input_format, "-i", device_id], path)
         try:
             self._process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
         except OSError as error:
