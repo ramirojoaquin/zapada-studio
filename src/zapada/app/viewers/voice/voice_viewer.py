@@ -208,7 +208,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         self.curve = curve
         self.clear_my_voice()
         self._refresh_roll()
-        self.update()
+        self.data_changed()
 
     def _refresh_roll(self) -> None:
         notes = self.voice_notes
@@ -235,7 +235,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
     def set_lyrics(self, lines: list[LyricLine]) -> None:
         self.syllables = flatten_syllables(lines)
         self._syllable_starts = np.array([syllable.start for syllable in self.syllables], dtype=np.float64)
-        self.update()
+        self.data_changed()
 
     def set_lyrics_visible(self, is_visible: bool) -> None:
         self.is_lyrics_visible = is_visible

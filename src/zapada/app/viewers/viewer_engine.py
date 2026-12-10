@@ -221,7 +221,10 @@ class OffscreenSurface:
         return self._offscreen_ratio
 
     def update(self) -> None:
-        """Fuera de pantalla no hay nada que repintar: cada cuadro se dibuja cuando se pide."""
+        """Offscreen there is nothing to repaint: each frame is drawn when it is asked for."""
+
+    def data_changed(self) -> None:
+        """Offscreen a drawing error is raised to the caller, so there is no error state to leave."""
 
     def place_offscreen(self, width: int, height: int, ratio: float, seconds: float) -> None:
         """Fija el tamaño, la densidad y el tiempo del próximo cuadro."""

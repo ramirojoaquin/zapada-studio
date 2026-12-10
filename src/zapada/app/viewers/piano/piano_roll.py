@@ -218,7 +218,7 @@ class PianoRollScene(RollLaneScene):
     def set_layers(self, layers: list[RollLayer]) -> None:
         self.layers = layers
         self._refresh_roll_lane()
-        self.update()
+        self.data_changed()
 
     def _refresh_roll_lane(self) -> None:
         from zapada.app.viewers.roll_lane import build_roll_lane_notes
@@ -376,7 +376,7 @@ class PianoRollScene(RollLaneScene):
         self._add_grid_and_ranges(batch, plot, start, end, seconds_to_x)
         if self.is_notes_visible:
             for layer in self.layers:
-                self._add_notes(batch, renderer, layer, plot, start, end, seconds_to_x, row_height)
+                self._add_notes(batch, layer, plot, start, end, seconds_to_x, row_height)
         self._add_band(batch, plot)
         self._add_header(batch, renderer, plot, start, end, seconds_to_x)
         self._keyboard_image(renderer, plot, row_height, now)
@@ -384,6 +384,7 @@ class PianoRollScene(RollLaneScene):
         playhead_x = plot.left() + (now - start) * seconds_to_x
         self._add_snapped(batch, [(playhead_x - 1, plot.top() - 1, 2, plot.height() + 2)], premultiplied(theme.DANGER),
                           QRectF(0, 0, width, height))
+        self._finger_labels.register(renderer)
 
     def _add_spectrogram(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float) -> None:
         """Solo quedan en la GPU las teselas que se dibujan en este cuadro; las demás se liberan."""
@@ -420,7 +421,7 @@ class PianoRollScene(RollLaneScene):
                   for rect in dashed_line(plot.left() + (marker_time - start) * seconds_to_x, plot)]
         self._add_snapped(batch, dashes, premultiplied(theme.ACCENT_WARM), plot)
 
-    def _add_notes(self, batch: QuadBatch, renderer, layer: RollLayer, plot: QRectF, start: float, end: float,
+    def _add_notes(self, batch: QuadBatch, layer: RollLayer, plot: QRectF, start: float, end: float,
                    seconds_to_x: float, row_height: float) -> None:
         positions = layer.index.visible_positions(start, end)
         if len(positions) == 0:
@@ -437,9 +438,9 @@ class PianoRollScene(RollLaneScene):
                 colors[selected] = lighten(colors[selected])
         self._add_snapped(batch, rects, colors, plot)
         if layer.is_hand_colored:
-            self._add_fingers(batch, renderer, layer, positions, rects, plot)
+            self._add_fingers(batch, layer, positions, rects, plot)
 
-    def _add_fingers(self, batch: QuadBatch, renderer, layer: RollLayer, positions: np.ndarray, rects: np.ndarray,
+    def _add_fingers(self, batch: QuadBatch, layer: RollLayer, positions: np.ndarray, rects: np.ndarray,
                      plot: QRectF) -> None:
         """El dedo sugerido al comienzo de cada nota que cabe entera en el área de las notas."""
         if not self.is_fingering_visible:
@@ -448,16 +449,12 @@ class PianoRollScene(RollLaneScene):
         if fingers is None:
             return
         ratio = self.devicePixelRatioF()
-        labeled = 0
         for (x, y, width, note_height), finger in zip(rects.tolist(), fingers.tolist(), strict=True):
             if finger == 0 or width < MIN_LABELED_NOTE_WIDTH or note_height < MIN_LABELED_NOTE_HEIGHT or x < plot.left() \
                     or x + width > plot.right() or y < plot.top() or y + note_height > plot.bottom():
                 continue
             self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2,
                                          y + (note_height + FINGER_FONT_PIXELS * 0.7) / 2, FINGER_COLOR, ratio)
-            labeled += 1
-        if labeled:
-            self._finger_labels.register(renderer)
 
     def _add_band(self, batch: QuadBatch, plot: QRectF) -> None:
         """El rectángulo de selección mientras se arrastra."""

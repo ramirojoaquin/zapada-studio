@@ -93,7 +93,7 @@ class KaraokeScene:
 
     def set_lines(self, lines: list[LyricLine]) -> None:
         self.lines = list(lines)
-        self.update()
+        self.data_changed()
 
     def set_style(self, style: KaraokeStyle) -> None:
         is_new_size = max(style.current_size, style.other_size) != self.atlas_size
@@ -121,13 +121,8 @@ class KaraokeScene:
         return lefts, cursor
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
-        """Arma primero las piezas de todas las líneas y después las dibuja: el atlas puede crecer mientras se piden
-        las sílabas nuevas, y las coordenadas de la imagen se toman con su tamaño final."""
         ratio = self.devicePixelRatioF()
-        pieces = self.visible_pieces(ratio)
-        for piece in pieces:
-            self._atlas.entry(piece.text, piece.color, ratio)
-        for piece in pieces:
+        for piece in self.visible_pieces(ratio):
             self._add_piece(batch, piece, ratio)
         self._atlas.register(renderer)
 
@@ -185,20 +180,14 @@ class KaraokeScene:
 
     def _add_piece(self, batch: QuadBatch, piece: TextPiece, ratio: float) -> None:
         """Una sílaba del atlas escalada; `share` recorta su parte izquierda (el relleno de lo ya cantado)."""
-        atlas = self._atlas
-        entry = atlas.entry(piece.text, piece.color, ratio)
-        image = atlas.image()
+        entry = self._atlas.entry(piece.text, piece.color, ratio)
         padding = ATLAS_PADDING / ratio
         full_width = entry.width / ratio
         shown_width = full_width if piece.share >= 1.0 else padding + entry.logical_width * piece.share
         scale = piece.scale
         top = piece.baseline - (entry.ascent + padding) * scale
-        u0 = entry.x / image.width()
-        v0 = entry.y / image.height()
-        u1 = (entry.x + shown_width * ratio) / image.width()
-        v1 = (entry.y + entry.height) / image.height()
         rect = np.array([[piece.x - padding * scale, top, shown_width * scale, entry.height / ratio * scale]])
-        batch.add_images(atlas.key, rect, np.array([[u0, v0, u1, v1]]), piece.opacity)
+        self._atlas.add_entry(batch, piece.text, piece.color, rect, piece.opacity, shown_width * ratio)
 
 
 class KaraokeWidget(KaraokeScene, RhiCanvas):

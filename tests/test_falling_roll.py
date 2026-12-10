@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 import pytest
-from gpu_raster import CapturingRenderer, render_scene
+from gpu_raster import render_scene
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QWheelEvent
 from PySide6.QtTest import QTest
@@ -16,6 +16,7 @@ from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.note_sources import load_measure_times
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, VisualPalette
+from zapada.app.viewers.viewer_engine import OffscreenImages
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.keyboard_geometry import ManualAlignment
@@ -210,7 +211,7 @@ def test_cuadro_de_gpu_a_60_fps_en_1080p_de_ancho_con_5000_notas():
     roll.set_notes(HandNoteIndex(build_ballade_like_notes()))
     roll.set_measures(np.arange(2.0, 580.0, 2.1))
     roll.set_lookahead(6)
-    renderer = CapturingRenderer()
+    renderer = OffscreenImages()
     timings = []
     for frame in range(240):
         clock.jump(100.0 + frame / 60)

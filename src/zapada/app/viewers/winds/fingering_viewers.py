@@ -266,7 +266,7 @@ class FingeringScene(RollLaneScene):
         if self.has_buttons:
             self.ring_targets = build_ring_targets(self.viewer, line, context)
         self._refresh_lane()
-        self.update()
+        self.data_changed()
 
     def set_rows(self, rows: tuple[FingeringRow, ...]) -> None:
         """Las líneas de la sección, apiladas en lugar de la línea de la sección (vacío: la línea de la sección).

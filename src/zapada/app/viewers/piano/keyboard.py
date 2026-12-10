@@ -165,7 +165,7 @@ class VisualScene:
     def set_notes(self, index: NoteIndex | None, second_index: NoteIndex | None = None) -> None:
         self._index = index
         self._second_index = second_index
-        self.update()
+        self.data_changed()
 
     def set_transpose(self, semitones: int) -> None:
         """Muestra todo `semitones` semitonos más arriba (o abajo), como suena; los datos no se tocan."""
@@ -291,7 +291,8 @@ class DetachedSurface:
         if self._is_visible:
             self._host.update()
 
-
+    def data_changed(self) -> None:
+        self.update()
 
 
 def pedal_badge_font() -> QFont:

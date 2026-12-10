@@ -1,12 +1,12 @@
-"""Dibujo por GPU con QRhi: cada visualización arma por cuadro una lista de cuadriláteros (`QuadBatch`, numpy
-puro, se prueba sin GPU) y `QuadRenderer` la dibuja con un solo par de shaders instanciados (shaders/quad.*).
+"""GPU drawing with QRhi: every viewer builds a list of quads per frame (`QuadBatch`, plain numpy that is tested
+without a GPU) and `QuadRenderer` draws it with a single pair of instanced shaders (shaders/quad.*).
 
-Las partes fijas (teclas en reposo, carriles, filas) se siguen pintando con QPainter, pero en una imagen que se
-sube como textura solo cuando cambian; por cuadro viajan a la GPU apenas unos kilobytes de instancias.
+The fixed parts (resting keys, lanes, rows) are still painted with QPainter, but into an image that is uploaded as a
+texture only when it changes; per frame only a few kilobytes of instances travel to the GPU.
 
-Toda la ventana usa la misma API de QRhi: OpenGL, porque la API de render de mpv solo existe para OpenGL (en
-Windows también, sobre WGL). Sin plataforma gráfica (pruebas con QT_QPA_PLATFORM=offscreen) se usa la API nula,
-que ejecuta el mismo camino sin dibujar.
+The whole window uses the same QRhi API: OpenGL, because mpv's render API only exists for OpenGL (on Windows too, over
+WGL). Without a graphics platform (tests with QT_QPA_PLATFORM=offscreen) the null API runs the same path without
+drawing.
 """
 from __future__ import annotations
 
@@ -49,10 +49,10 @@ INSTANCE_FLOATS = 25
 INSTANCE_BYTES = INSTANCE_FLOATS * 4
 UNIFORM_BYTES = 16
 MODE_SHAPE = 0.0
-MODE_MASK = 1.0  # más el canal: 1 rojo, 2 verde, 3 azul
+MODE_MASK = 1.0  # plus the channel: 1 red, 2 green, 3 blue
 MODE_IMAGE = 4.0
 MODE_IMAGE_TRANSPOSED = 5.0
-# Columnas de una instancia (ver quad.vert).
+# Columns of an instance, in the order of the inputs of quad.vert.
 RECT = slice(0, 4)
 UV = slice(4, 8)
 COLOR0 = slice(8, 12)
@@ -60,14 +60,23 @@ COLOR1 = slice(12, 16)
 COLOR2 = slice(16, 20)
 SHAPE = slice(20, 24)
 MODE = 24
+# The 4 values of SHAPE: the heights where the vertical gradient starts and ends, the position of its middle stop
+# (0 to 1) and the corner radius of a rounded rectangle.
+GRADIENT_TOP = 20
+GRADIENT_BOTTOM = 21
+GRADIENT_SPAN = slice(GRADIENT_TOP, GRADIENT_BOTTOM + 1)
+GRADIENT_MIDDLE = 22
+CORNER_RADIUS = 23
+# An image is drawn with the alpha of COLOR0 as its opacity.
+IMAGE_OPACITY = 11
 
 
 LAYER_FORMAT = QImage.Format.Format_ARGB32_Premultiplied
 
 
 def new_layer(width: float, height: float, ratio: float) -> QImage:
-    """Imagen transparente para pintar con QPainter una capa fija en píxeles físicos. ARGB32 premultiplicado es el
-    formato nativo del pintor de Qt: con RGBA8888 pintar las teclas costaba de 3 a 5 veces más."""
+    """A transparent image to paint a fixed layer with QPainter in physical pixels. Premultiplied ARGB32 is the native
+    format of Qt's painter: with RGBA8888 painting the keys cost 3 to 5 times more."""
     image = QImage(max(1, round(width * ratio)), max(1, round(height * ratio)), LAYER_FORMAT)
     image.setDevicePixelRatio(ratio)
     image.fill(0)
@@ -75,14 +84,14 @@ def new_layer(width: float, height: float, ratio: float) -> QImage:
 
 
 def premultiplied(color: QColor) -> tuple[float, float, float, float]:
-    """Color en flotantes premultiplicados por su alfa, como los mezcla la GPU."""
+    """A color as floats premultiplied by its alpha, the way the GPU blends them."""
     alpha = color.alphaF()
     return (color.redF() * alpha, color.greenF() * alpha, color.blueF() * alpha, alpha)
 
 
 def clip_rects(rects: np.ndarray, uvs: np.ndarray | None, clip: QRectF) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
-    """Recorta rectángulos (x, y, ancho, alto) a `clip`, ajusta sus coordenadas de textura en proporción y
-    devuelve también la máscara de los que quedan con área."""
+    """Clips rectangles (x, y, width, height) to `clip`, moves their texture coordinates in proportion and also
+    returns the mask of the ones that keep some area."""
     left = np.maximum(rects[:, 0], clip.left())
     top = np.maximum(rects[:, 1], clip.top())
     right = np.minimum(rects[:, 0] + rects[:, 2], clip.right())
@@ -105,7 +114,7 @@ def clip_rects(rects: np.ndarray, uvs: np.ndarray | None, clip: QRectF) -> tuple
 
 
 def snap_rects(rects: np.ndarray, ratio: float) -> np.ndarray:
-    """Bordes redondeados al píxel físico, como pinta QPainter sin antialiasing (bordes nítidos)."""
+    """Edges rounded to the physical pixel, the way QPainter paints without antialiasing (sharp edges)."""
     left = np.round(rects[:, 0] * ratio)
     top = np.round(rects[:, 1] * ratio)
     right = np.round((rects[:, 0] + rects[:, 2]) * ratio)
@@ -120,10 +129,18 @@ def _color_rows(colors, count: int) -> np.ndarray:
     return np.broadcast_to(array, (count, 4)) if array.ndim == 1 else array
 
 
-class QuadBatch:
-    """Cuadriláteros en orden de dibujo; los que usan textura forman tramos por textura (una llamada cada uno).
+def _new_rows(rects) -> np.ndarray:
+    """Empty instances with their rectangles (x, y, width, height) already written."""
+    rects = np.asarray(rects, dtype=np.float32).reshape(-1, 4)
+    rows = np.zeros((len(rects), INSTANCE_FLOATS), dtype=np.float32)
+    rows[:, RECT] = rects
+    return rows
 
-    Las formas sin textura se suman al tramo abierto, sea cual sea su textura, para no cortar tramos.
+
+class QuadBatch:
+    """Quads in drawing order; the ones that use a texture form runs by texture (one draw call each).
+
+    Shapes without a texture join the open run, whatever its texture, so that they do not split runs.
     """
 
     def __init__(self) -> None:
@@ -140,26 +157,24 @@ class QuadBatch:
 
     def add_shapes(self, rects: np.ndarray, colors, *, radius=0.0, colors1=None, colors2=None,
                    gradient: np.ndarray | None = None, middle: float = 1.0) -> None:
-        """Rectángulos (redondeados si `radius` > 0) de color liso o en degradado vertical de hasta 3 paradas.
+        """Rectangles (rounded if `radius` > 0) of a flat color or a vertical gradient of up to 3 stops.
 
-        Sin `gradient` el degradado va del borde de arriba al de abajo de cada rectángulo; con `gradient`
-        (filas y0, y1) usa esas alturas. `middle` es la posición de la parada central (colors1)."""
-        rects = np.asarray(rects, dtype=np.float32).reshape(-1, 4)
-        count = len(rects)
+        Without `gradient` the gradient goes from the top edge to the bottom edge of each rectangle; with `gradient`
+        (rows y0, y1) it uses those heights. `middle` is the position of the middle stop (colors1)."""
+        rows = _new_rows(rects)
+        count = len(rows)
         if not count:
             return
-        rows = np.zeros((count, INSTANCE_FLOATS), dtype=np.float32)
-        rows[:, RECT] = rects
         rows[:, COLOR0] = _color_rows(colors, count)
         rows[:, COLOR1] = rows[:, COLOR0] if colors1 is None else _color_rows(colors1, count)
         rows[:, COLOR2] = rows[:, COLOR1] if colors2 is None else _color_rows(colors2, count)
         if gradient is None:
-            rows[:, 20] = rects[:, 1]
-            rows[:, 21] = rects[:, 1] + rects[:, 3]
+            rows[:, GRADIENT_TOP] = rows[:, 1]
+            rows[:, GRADIENT_BOTTOM] = rows[:, 1] + rows[:, 3]
         else:
-            rows[:, 20:22] = np.asarray(gradient, dtype=np.float32).reshape(-1, 2)
-        rows[:, 22] = middle
-        rows[:, 23] = radius
+            rows[:, GRADIENT_SPAN] = np.asarray(gradient, dtype=np.float32).reshape(-1, 2)
+        rows[:, GRADIENT_MIDDLE] = middle
+        rows[:, CORNER_RADIUS] = radius
         rows[:, MODE] = MODE_SHAPE
         self._append(rows, None)
 
@@ -167,55 +182,50 @@ class QuadBatch:
         self.add_shapes(np.array([[x, y, width, height]]), premultiplied(color), radius=radius)
 
     def add_gradient(self, x: float, y: float, width: float, height: float, top: QColor, bottom: QColor) -> None:
-        """Rectángulo con degradado vertical de `top` (arriba) a `bottom` (abajo)."""
+        """A rectangle with a vertical gradient from `top` (above) to `bottom` (below)."""
         self.add_shapes(np.array([[x, y, width, height]]), premultiplied(top), colors1=premultiplied(bottom))
 
     def add_masks(self, key: str, rects: np.ndarray, uvs: np.ndarray, channels: np.ndarray, colors0, colors1,
                   colors2, gradient: np.ndarray, middle: np.ndarray) -> None:
-        """Formas tomadas de una máscara (canal 0 rojo, 1 verde o 2 azul de la textura `key`) pintadas con un
-        degradado vertical (filas y0, y1 en `gradient`, parada central en `middle`)."""
-        rects = np.asarray(rects, dtype=np.float32).reshape(-1, 4)
-        count = len(rects)
+        """Shapes taken from a mask (channel 0 red, 1 green or 2 blue of the texture `key`) painted with a vertical
+        gradient (rows y0, y1 in `gradient`, middle stop in `middle`)."""
+        rows = _new_rows(rects)
+        count = len(rows)
         if not count:
             return
-        rows = np.zeros((count, INSTANCE_FLOATS), dtype=np.float32)
-        rows[:, RECT] = rects
         rows[:, UV] = uvs
         rows[:, COLOR0] = _color_rows(colors0, count)
         rows[:, COLOR1] = _color_rows(colors1, count)
         rows[:, COLOR2] = _color_rows(colors2, count)
-        rows[:, 20:22] = gradient
-        rows[:, 22] = middle
+        rows[:, GRADIENT_SPAN] = gradient
+        rows[:, GRADIENT_MIDDLE] = middle
         rows[:, MODE] = MODE_MASK + np.asarray(channels, dtype=np.float32)
         self._append(rows, key)
 
     def add_images(self, key: str, rects: np.ndarray, uvs: np.ndarray, opacity: float = 1.0,
-                   is_transposed: bool = False) -> None:
-        """Partes de la imagen premultiplicada `key` (coordenadas de textura 0 a 1) con una opacidad.
+                   is_transposed: bool = False) -> np.ndarray:
+        """Parts of the premultiplied image `key` (texture coordinates 0 to 1) with an opacity; returns the added
+        instances, which stay in the batch (so their coordinates can still be written before drawing).
 
-        Con `is_transposed` la textura se lee girada: la coordenada u sigue el eje y de la pantalla y la v el eje x,
-        así que `uvs` es (v izquierda, u arriba, v derecha, u abajo)."""
-        rects = np.asarray(rects, dtype=np.float32).reshape(-1, 4)
-        count = len(rects)
-        if not count:
-            return
-        rows = np.zeros((count, INSTANCE_FLOATS), dtype=np.float32)
-        rows[:, RECT] = rects
+        With `is_transposed` the texture is read turned: the u coordinate follows the screen's y axis and v its x axis,
+        so `uvs` is (left v, top u, right v, bottom u)."""
+        rows = _new_rows(rects)
         rows[:, UV] = np.asarray(uvs, dtype=np.float32).reshape(-1, 4)
-        rows[:, 11] = opacity
+        rows[:, IMAGE_OPACITY] = opacity
         rows[:, MODE] = MODE_IMAGE_TRANSPOSED if is_transposed else MODE_IMAGE
         self._append(rows, key)
+        return rows
 
     def add_image(self, key: str, x: float, y: float, width: float, height: float, opacity: float = 1.0) -> None:
         self.add_images(key, np.array([[x, y, width, height]]), np.array([[0.0, 0.0, 1.0, 1.0]]), opacity)
 
     def translate(self, dx: float, dy: float) -> None:
-        """Mueve todo (incluidas las alturas de los degradados); sirve para dibujar una escena dentro de otra."""
+        """Moves everything (the heights of the gradients too); used to draw a scene inside another."""
         for chunk in self._chunks:
             chunk[:, 0] += dx
             chunk[:, 1] += dy
-            chunk[:, 20] += dy
-            chunk[:, 21] += dy
+            chunk[:, GRADIENT_TOP] += dy
+            chunk[:, GRADIENT_BOTTOM] += dy
 
     def extend(self, other: QuadBatch) -> None:
         self._chunks.extend(other._chunks)
@@ -227,10 +237,10 @@ class QuadBatch:
         return np.ascontiguousarray(np.concatenate(self._chunks), dtype=np.float32)
 
     def runs(self) -> list[tuple[str | None, int, int]]:
-        """Tramos (textura, primera instancia, cantidad) en orden de dibujo."""
+        """Runs (texture, first instance, count) in drawing order."""
         runs: list[list] = []
         start = 0
-        for chunk, key in zip(self._chunks, self._keys, strict=False):
+        for chunk, key in zip(self._chunks, self._keys, strict=True):
             if runs and (key is None or key == runs[-1][0] or runs[-1][0] is None):
                 if runs[-1][0] is None:
                     runs[-1][0] = key
@@ -242,13 +252,14 @@ class QuadBatch:
 
 
 ATLAS_WIDTH = 1024
+ATLAS_START_HEIGHT = 64
 ATLAS_MAX_HEIGHT = 2048
 ATLAS_PADDING = 1
 
 
 @dataclass(frozen=True)
 class AtlasEntry:
-    """Lugar de un texto en el atlas: rectángulo en píxeles físicos y medidas lógicas respecto de la línea base."""
+    """Where a text is in the atlas: its rectangle in physical pixels and its logical measures from the baseline."""
 
     x: int
     y: int
@@ -258,10 +269,23 @@ class AtlasEntry:
     ascent: float
 
 
-class TextAtlas:
-    """Textos ya rasterizados con QPainter (mismo antialiasing que antes) en una sola imagen-textura.
+@dataclass(frozen=True)
+class _PlacedText:
+    """A text added to a batch during the current frame, whose texture coordinates are written in `register`."""
 
-    Cada texto con su color se dibuja una vez; el atlas se vacía si se llena (se rehace con lo que se pida)."""
+    rows: np.ndarray
+    text: str
+    rgba: int
+    shown_pixels: float | None
+
+
+class TextAtlas:
+    """Texts rasterized with QPainter (so they keep its antialiasing) in a single image used as a texture.
+
+    Each text with its color is drawn once. The image grows as new texts arrive and is emptied when it is full; both
+    can happen in the middle of a frame, after other texts of the same frame were added. So the texture coordinates of
+    the texts added during a frame are written in `register`, once the image has its final size, and the texts that an
+    emptying wiped are placed again: a scene calls `register` after the last text of its frame."""
 
     def __init__(self, font: QFont, key: str) -> None:
         self.font = font
@@ -269,6 +293,7 @@ class TextAtlas:
         self.version = 0
         self._ratio = 0.0
         self._entries: dict[tuple[str, int], AtlasEntry] = {}
+        self._placed: list[_PlacedText] = []
         self._image = QImage()
         self._cursor_x = self._cursor_y = self._row_height = 0
         self._metrics = QFontMetricsF(font)
@@ -276,14 +301,14 @@ class TextAtlas:
     def _reset(self, ratio: float) -> None:
         self._ratio = ratio
         self._entries.clear()
-        self._image = QImage(ATLAS_WIDTH, 64, LAYER_FORMAT)
+        self._image = QImage(ATLAS_WIDTH, ATLAS_START_HEIGHT, LAYER_FORMAT)
         self._image.setDevicePixelRatio(ratio)
         self._image.fill(0)
         self._cursor_x = self._cursor_y = self._row_height = 0
         self.version += 1
 
     def entry(self, text: str, color: QColor, ratio: float) -> AtlasEntry:
-        """Lugar del texto en el atlas, dibujándolo si hace falta."""
+        """Where the text is in the atlas, drawing it there if needed."""
         if ratio != self._ratio:
             self._reset(ratio)
         key = (text, color.rgba())
@@ -320,22 +345,43 @@ class TextAtlas:
         self.version += 1
         return found
 
-    def image(self) -> QImage:
-        return self._image
-
     def add_text(self, batch: QuadBatch, text: str, x: float, baseline: float, color: QColor, ratio: float) -> float:
-        """Texto con su línea base en (x, baseline), ajustado al píxel físico; devuelve su ancho lógico."""
+        """A text with its baseline at (x, baseline), snapped to the physical pixel; returns its logical width."""
         found = self.entry(text, color, ratio)
         left = round(x * ratio) - ATLAS_PADDING
         top = round((baseline - found.ascent) * ratio) - ATLAS_PADDING
-        size = QSize(self._image.width(), self._image.height())
-        batch.add_images(self.key, np.array([[left / ratio, top / ratio, found.width / ratio, found.height / ratio]]),
-                         np.array([[found.x / size.width(), found.y / size.height(),
-                                    (found.x + found.width) / size.width(), (found.y + found.height) / size.height()]]))
+        self.add_entry(batch, text, color, np.array([[left / ratio, top / ratio, found.width / ratio,
+                                                      found.height / ratio]]))
         return found.logical_width
 
+    def add_entry(self, batch: QuadBatch, text: str, color: QColor, rect: np.ndarray, opacity: float = 1.0,
+                  shown_pixels: float | None = None) -> None:
+        """The atlas entry of a text (already placed with `entry`) drawn in `rect`; `shown_pixels` keeps only the left
+        part of the entry, that many physical pixels wide."""
+        rows = batch.add_images(self.key, rect, np.zeros((1, 4)), opacity)
+        self._placed.append(_PlacedText(rows, text, color.rgba(), shown_pixels))
+
     def register(self, renderer: QuadRenderer) -> None:
-        renderer.set_image(self.key, self._image, self.version)
+        """Ends the frame (once, after its last text): writes the texture coordinates of the texts added in it and
+        hands the image to the renderer."""
+        if self._placed:
+            self._write_texture_coordinates()
+        if not self._image.isNull():
+            renderer.set_image(self.key, self._image, self.version)
+
+    def _write_texture_coordinates(self) -> None:
+        placed, self._placed = self._placed, []
+        for text in placed:
+            if (text.text, text.rgba) not in self._entries:
+                # Wiped by an emptying later in the frame. A single frame never fills the whole atlas, so placing the
+                # wiped texts again cannot empty it a second time.
+                self.entry(text.text, QColor.fromRgba(text.rgba), self._ratio)
+        width, height = self._image.width(), self._image.height()
+        for text in placed:
+            found = self._entries[(text.text, text.rgba)]
+            shown = found.width if text.shown_pixels is None else text.shown_pixels
+            text.rows[:, UV] = (found.x / width, found.y / height, (found.x + shown) / width,
+                                (found.y + found.height) / height)
 
 
 @dataclass
@@ -346,7 +392,7 @@ class _Texture:
 
 
 def canvas_api() -> QRhiWidget.Api:
-    """OpenGL con plataforma gráfica (la comparte con mpv); la API nula sin ella (pruebas sin pantalla)."""
+    """OpenGL with a graphics platform (shared with mpv); the null API without one (tests without a screen)."""
     if QGuiApplication.platformName() in ("offscreen", "minimal"):
         return QRhiWidget.Api.Null
     return QRhiWidget.Api.OpenGL
@@ -361,7 +407,7 @@ def _load_shader(name: str) -> QShader:
 
 
 class QuadRenderer:
-    """Pipeline instanciado, búfer de instancias y texturas de una superficie QRhi."""
+    """The instanced pipeline, the instance buffer and the textures of a QRhi surface."""
 
     def __init__(self) -> None:
         self._rhi: QRhi | None = None
@@ -374,11 +420,23 @@ class QuadRenderer:
         self._images: dict[str, tuple[QImage, object]] = {}
         self._pending_blank = False
 
+    @property
+    def is_ready(self) -> bool:
+        return self._pipeline is not None
+
     def ensure(self, rhi: QRhi, pass_descriptor) -> None:
-        """Crea los recursos la primera vez y cada vez que la ventana cambia de QRhi."""
+        """Creates the resources the first time and whenever the window changes its QRhi. Raises `RuntimeError` or
+        `OSError` if a shader is missing or the pipeline cannot be created."""
         if rhi is self._rhi and self._pipeline is not None:
             return
         self.release()
+        try:
+            self._create(rhi, pass_descriptor)
+        except (RuntimeError, OSError):
+            self.release()
+            raise
+
+    def _create(self, rhi: QRhi, pass_descriptor) -> None:
         self._rhi = rhi
         self._uniforms = rhi.newBuffer(QRhiBuffer.Type.Dynamic, QRhiBuffer.UsageFlag.UniformBuffer, UNIFORM_BYTES)
         self._uniforms.create()
@@ -428,11 +486,11 @@ class QuadRenderer:
         return bindings
 
     def set_image(self, key: str, image: QImage, version: object) -> None:
-        """Imagen premultiplicada (RGBA8888) para la textura `key`; se sube solo si cambió `version`."""
+        """A premultiplied image for the texture `key`; it is uploaded only when `version` changed."""
         self._images[key] = (image, version)
 
     def discard_image(self, key: str) -> None:
-        """Olvida una imagen que ya no se va a dibujar (por ejemplo una tesela que salió del caché)."""
+        """Forgets an image that will not be drawn anymore (for example a tile that left the cache)."""
         self._images.pop(key, None)
         if self._rhi is not None:
             self._drop(key)
@@ -465,7 +523,7 @@ class QuadRenderer:
             slot.version = version
 
     def prepare(self, updates, batch: QuadBatch, width: float, height: float, ratio: float) -> np.ndarray:
-        """Sube imágenes cambiadas, instancias y uniformes; devuelve las instancias para dibujar."""
+        """Uploads the changed images, the instances and the uniforms; returns the instances to draw."""
         self._upload_images(updates)
         y_sign = 1.0 if self._rhi.isYUpInNDC() else -1.0
         frame = np.array([max(1.0, width), max(1.0, height), ratio, y_sign], dtype=np.float32)
@@ -508,14 +566,15 @@ class QuadRenderer:
 
 
 class RhiCanvas(QRhiWidget):
-    """Superficie QRhi de una visualización: la subclase llena el `QuadBatch` del cuadro en `paint_scene` (y
-    registra en el renderer las imágenes que usa); esta clase lo sube y lo dibuja en una sola pasada."""
+    """The QRhi surface of a viewer: the subclass fills the frame's `QuadBatch` in `paint_scene` (and registers in the
+    renderer the images it uses); this class uploads and draws it in a single pass."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setApi(canvas_api())
         self.renderer = QuadRenderer()
         self._render_error = ""
+        self._is_setup_failed = False
         self._error_label: QLabel | None = None
 
     def clear_color(self) -> QColor:
@@ -525,33 +584,42 @@ class RhiCanvas(QRhiWidget):
         raise NotImplementedError
 
     def describe_state(self) -> str:
-        """Los datos que explican un error de dibujo en el log (la subclase suma los suyos)."""
+        """The data that explains a drawing error in the log (the subclass adds its own)."""
         return ""
 
     @property
     def render_error(self) -> str:
-        """El error que dejó al visor sin dibujar, vacío si dibuja bien."""
+        """The error that left the viewer without drawing, empty when it draws fine."""
         return self._render_error
 
     def paint_guarded(self, batch: QuadBatch) -> bool:
-        """Llena el cuadro con `paint_scene`. Si falla, lo registra una sola vez con su contexto y deja el visor en
-        estado de error (sin volver a dibujar ni a registrar) hasta `clear_render_error`: un fallo de datos no se
-        repite 30 veces por segundo ni tumba la app."""
+        """Fills the frame with `paint_scene`. If it fails, logs it once with its context and leaves the viewer in an
+        error state (without drawing or logging again) until its data changes: a data error is not repeated 30 times
+        per second and does not bring the app down."""
         if self._render_error:
             return False
         try:
             self.paint_scene(batch, self.renderer)
         except Exception as error:
-            self._render_error = f"{type(error).__name__}: {error}"
-            logger.error("No se pudo dibujar %s (%dx%d, %s): %s", type(self).__name__, self.width(), self.height(),
-                         self.describe_state(), self._render_error, exc_info=True)
-            QTimer.singleShot(0, self._show_render_error)
+            self._fail(f"{type(error).__name__}: {error}")
             return False
         return True
 
+    def _fail(self, message: str) -> None:
+        self._render_error = message
+        logger.error("No se pudo dibujar %s (%dx%d, %s): %s", type(self).__name__, self.width(), self.height(),
+                     self.describe_state(), message, exc_info=True)
+        QTimer.singleShot(0, self._show_render_error)
+
+    def data_changed(self) -> None:
+        """The scene got new data: a viewer left in error by the previous data tries to draw again."""
+        self.clear_render_error()
+        self.update()
+
     def clear_render_error(self) -> None:
-        """Los datos cambiaron: el visor vuelve a intentar dibujar."""
-        if not self._render_error:
+        """The viewer tries to draw again. A pipeline that could not be created stays failed: a missing shader or a
+        driver that rejects it does not fix itself."""
+        if not self._render_error or self._is_setup_failed:
             return
         self._render_error = ""
         if self._error_label is not None:
@@ -584,7 +652,15 @@ class RhiCanvas(QRhiWidget):
         self.clear_render_error()
 
     def initialize(self, command_buffer: QRhiCommandBuffer) -> None:
-        self.renderer.ensure(self.rhi(), self.renderTarget().renderPassDescriptor())
+        """Called by Qt whenever the backing texture is created again. A failure here would otherwise escape from a Qt
+        virtual and repeat on every frame, outside the log and without the viewer's notice."""
+        if self._is_setup_failed:
+            return
+        try:
+            self.renderer.ensure(self.rhi(), self.renderTarget().renderPassDescriptor())
+        except (RuntimeError, OSError) as error:
+            self._is_setup_failed = True
+            self._fail(f"{type(error).__name__}: {error}")
 
     def render(self, command_buffer: QRhiCommandBuffer) -> None:
         batch = QuadBatch()
@@ -593,16 +669,20 @@ class RhiCanvas(QRhiWidget):
         self.render_batch(command_buffer, batch)
 
     def render_batch(self, command_buffer: QRhiCommandBuffer, batch: QuadBatch, before_draw=None) -> None:
-        """Una pasada: sube lo que cambió, limpia, llama a `before_draw` (dibujo externo, el video) y dibuja."""
+        """One pass: uploads what changed, clears, calls `before_draw` (external drawing, the video) and draws. Without
+        a pipeline (see `initialize`) the pass only clears and draws the external part."""
         target = self.renderTarget()
         pixel_size = target.pixelSize()
         updates = self.rhi().nextResourceUpdateBatch()
-        ratio = pixel_size.width() / max(1, self.width())
-        self.renderer.prepare(updates, batch, self.width(), self.height(), ratio)
+        is_ready = self.renderer.is_ready
+        if is_ready:
+            ratio = pixel_size.width() / max(1, self.width())
+            self.renderer.prepare(updates, batch, self.width(), self.height(), ratio)
         command_buffer.beginPass(target, self.clear_color(), QRhiDepthStencilClearValue(1.0, 0), updates)
         if before_draw is not None:
             before_draw(command_buffer)
-        self.renderer.draw(command_buffer, batch, pixel_size)
+        if is_ready:
+            self.renderer.draw(command_buffer, batch, pixel_size)
         command_buffer.endPass()
 
     def releaseResources(self) -> None:

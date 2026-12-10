@@ -56,7 +56,7 @@ class TablatureScene(RollLaneScene):
         self.tab_notes = tab_notes
         self.tuning = tuning
         self._refresh_roll()
-        self.update()
+        self.data_changed()
 
     def _refresh_roll(self) -> None:
         notes = self.tab_notes

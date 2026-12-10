@@ -226,7 +226,7 @@ class DrumScene(ScrollingScene):
 
     def set_hits(self, hits: DrumHits) -> None:
         self.hits = hits
-        self.update()
+        self.data_changed()
 
     def set_measure_times(self, measure_times: np.ndarray) -> None:
         self.measure_times = np.asarray(measure_times, dtype=np.float64)

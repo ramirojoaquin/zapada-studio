@@ -274,7 +274,7 @@ class StringViewerScene(RollLaneScene):
     def set_string_scene(self, scene: StringScene) -> None:
         self.scene = scene
         self._refresh_roll()
-        self.update()
+        self.data_changed()
 
     def _refresh_roll(self) -> None:
         notes = self.scene.notes
@@ -1089,10 +1089,6 @@ class StringViewerWidget(StringViewerScene, RhiCanvas):
 
     def sizeHint(self) -> QSize:
         return QSize(1100, 420)
-
-    def set_string_scene(self, scene: StringScene) -> None:
-        StringViewerScene.set_string_scene(self, scene)
-        self.clear_render_error()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         seconds = self.seek_time_at(event.position().x(), event.position().y())

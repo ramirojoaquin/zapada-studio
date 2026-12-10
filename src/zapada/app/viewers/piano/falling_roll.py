@@ -309,20 +309,22 @@ class FallingRollScene(VisualScene):
         batch.add_image("falling.background", 0.0, 0.0, width, height)
         now = self.current_time()
         self._add_spectrogram(batch, renderer, now)
-        self._add_measures(batch, renderer, now)
+        self._add_measures(batch, now)
         if not self.is_notes_visible:
             pass
         elif self._second_index is not None and len(self._second_index) > 0:
-            self._add_notes(batch, renderer, self._index, now, 0, True)
-            self._add_notes(batch, renderer, self._second_index, now, 1, True)
+            self._add_notes(batch, self._index, now, 0, True)
+            self._add_notes(batch, self._second_index, now, 1, True)
         else:
-            self._add_notes(batch, renderer, self._index, now, 0, False)
+            self._add_notes(batch, self._index, now, 0, False)
         self._add_band(batch)
         fade_height = float(min(TOP_FADE_HEIGHT, self.height() // 4))
         clear = QColor(self._palette.background)
         clear.setAlpha(0)
         batch.add_gradient(0.0, 0.0, width, fade_height, self._palette.background, clear)
         batch.add_rect(0.0, height - 1, width, 1.0, theme.GRID_LINE)
+        self._labels.register(renderer)
+        self._finger_labels.register(renderer)
 
     def _spectrogram_columns(self) -> tuple[np.ndarray, np.ndarray]:
         """Izquierda y derecha de cada bin del espectrograma, recalculadas solo si las teclas cambian de lugar."""
@@ -360,7 +362,7 @@ class FallingRollScene(VisualScene):
             renderer.discard_image(key)
         self._spectrogram_keys = drawn
 
-    def _add_measures(self, batch: QuadBatch, renderer, now: float) -> None:
+    def _add_measures(self, batch: QuadBatch, now: float) -> None:
         times = self._measure_times
         if len(times) == 0:
             return
@@ -381,14 +383,13 @@ class FallingRollScene(VisualScene):
             for position, y in zip(range(first, last), ys.tolist(), strict=False):
                 self._labels.add_text(batch, str(int(self._measure_numbers[position])), 5.0, y - 3,
                                       self._palette.text_muted, ratio)
-            self._labels.register(renderer)
 
     def _typical_measure_seconds(self, first: int, last: int) -> float:
         if last - first >= 2:
             return float(self._measure_times[last - 1] - self._measure_times[first]) / (last - first - 1)
         return 2.0
 
-    def _add_notes(self, batch: QuadBatch, renderer, index, now: float, source: int, is_split: bool) -> None:
+    def _add_notes(self, batch: QuadBatch, index, now: float, source: int, is_split: bool) -> None:
         if index is None or len(index) == 0:
             return
         positions = index.visible_positions(now, now + self._lookahead)
@@ -410,9 +411,9 @@ class FallingRollScene(VisualScene):
             height = float(self.height())
             batch.add_shapes(quads.glow_rects, np.zeros_like(quads.glow_colors), colors1=quads.glow_colors,
                              gradient=np.tile([height - GLOW_HEIGHT, height], (len(quads.glow_rects), 1)))
-        self._add_fingers(batch, renderer, index, positions[quads.kept], quads.rects)
+        self._add_fingers(batch, index, positions[quads.kept], quads.rects)
 
-    def _add_fingers(self, batch: QuadBatch, renderer, index, positions: np.ndarray, rects: np.ndarray) -> None:
+    def _add_fingers(self, batch: QuadBatch, index, positions: np.ndarray, rects: np.ndarray) -> None:
         """El dedo sugerido en el borde de abajo de cada nota, donde se toca."""
         if not self.is_fingering_visible:
             return
@@ -421,16 +422,12 @@ class FallingRollScene(VisualScene):
             return
         ratio = self.devicePixelRatioF()
         height = float(self.height())
-        labeled = 0
         for (x, y, width, note_height), finger in zip(rects.tolist(), fingers.tolist(), strict=True):
             if finger == 0 or width < MIN_LABELED_NOTE_WIDTH or note_height < MIN_LABELED_NOTE_HEIGHT:
                 continue
             baseline = min(y + note_height, height) - 5.0
             self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2, baseline, FINGER_COLOR,
                                          ratio)
-            labeled += 1
-        if labeled:
-            self._finger_labels.register(renderer)
 
     def _add_band(self, batch: QuadBatch) -> None:
         """El rectángulo de selección mientras se arrastra."""
