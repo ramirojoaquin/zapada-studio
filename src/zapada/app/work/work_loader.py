@@ -6,15 +6,19 @@ proceso aparte, que devuelve solo arreglos de numpy. Este módulo no importa Qt:
 from __future__ import annotations
 
 import json
+import logging
 import multiprocessing
 import os
 from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.app.viewers.note_sources import NoteSourceData, read_note_source
 from zapada.errors import CodedError, ErrorInfo
 from zapada.runtime.processes import exit_with_parent
+
+logger = logging.getLogger(__name__)
 
 MAX_PROCESSES = 2
 
@@ -79,7 +83,19 @@ def _modified_ns(path: Path) -> int:
 
 def load_work_sources(requests: list[tuple[str, Path, Path]]) -> WorkSources:
     """Corre en un hilo de fondo: reparte cada fuente (nombre, notas, mapa de tempo) entre los procesos y espera
-    todo. Una fuente rota no frena a las demás."""
+    todo. Una fuente rota no frena a las demás.
+
+    A process that dies (out of memory, a crash in a native library) breaks the whole pool for good: the pool is
+    replaced and the reading runs once more, so the next works still load their notes."""
+    try:
+        return _read_sources(requests)
+    except BrokenProcessPool as error:
+        logger.warning("The note reading processes stopped (%s): starting new ones", error)
+        shutdown_process_pool()
+        return _read_sources(requests)
+
+
+def _read_sources(requests: list[tuple[str, Path, Path]]) -> WorkSources:
     pool = process_pool()
     pending = [(name, notes_path, pool.submit(read_note_source, name, notes_path, tempo_path))
                for name, notes_path, tempo_path in requests]

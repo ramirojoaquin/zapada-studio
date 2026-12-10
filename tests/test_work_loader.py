@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+from concurrent.futures.process import BrokenProcessPool
 
 import numpy as np
 import pytest
@@ -70,3 +72,14 @@ def test_una_fuente_que_desaparece_es_una_falla(tmp_path):
     loaded = load_work_sources([("omr", missing, tmp_path / "omr.tempo.json")])
     assert loaded.sources == []
     assert loaded.failures[0].modified_ns == -1
+
+
+def test_a_dead_process_is_replaced_and_the_reading_runs_again(tmp_path):
+    notes = tmp_path / "midi" / "audio.notes.json"
+    write_notes(notes, NOTES)
+    pool = work_loader.process_pool()
+    with pytest.raises(BrokenProcessPool):
+        pool.submit(os._exit, 1).result()
+    loaded = load_work_sources([("audio", notes, tmp_path / "audio.tempo.json")])
+    assert [source.name for source in loaded.sources] == ["audio"]
+    assert work_loader.process_pool() is not pool
