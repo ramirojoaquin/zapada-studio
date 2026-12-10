@@ -33,8 +33,9 @@ zapada-studio update-translations           # extrae los textos de la interfaz a
 ## Pruebas y lint
 
 ```bash
-QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa, sin ventana
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"     # sin GPU, mpv, modelos ni obras reales (CI)
+QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa, sin ventana, en paralelo (8 workers)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # en serie, para depurar una prueba
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media" -n auto  # sin GPU, mpv, modelos ni obras reales (CI)
 uv run ruff check .                                                 # 0 avisos
 ```
 

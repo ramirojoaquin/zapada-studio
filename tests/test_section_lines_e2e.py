@@ -71,10 +71,10 @@ def test_pistones_apila_las_lineas_de_la_seccion_y_lee_una_sola_desde_el_menu_pa
     choose_viewer(qtbot, window, "piano", "valves")
     assert stage.slots == (StageSlot("valves", SECTION),)
     canvas = view.fingering.canvases["valves"]
-    qtbot.waitUntil(lambda: len(canvas.rows) == 2, timeout=15000)
+    # Las filas aparecen antes que sus líneas de digitación (se calculan aparte): se espera a las dos cosas.
+    qtbot.waitUntil(lambda: len(canvas.rows) == 2 and all(len(row.line) == 8 for row in canvas.rows), timeout=15000)
     first, second = canvas.rows
     assert first.name.endswith(" 1") and second.name.endswith(" 2")
-    assert len(first.line) == len(second.line) == 8
     assert first.line.steps[0].shown > second.line.steps[0].shown
     lane = canvas.layout()[1][1]
     with qtbot.waitSignal(canvas.seek_requested, timeout=2000):

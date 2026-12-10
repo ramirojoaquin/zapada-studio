@@ -223,6 +223,7 @@ código, pasa a su tabla de arriba y a `credits.py`.
 | DAWproject (Bitwig) | MIT | no aplica | API de GitHub de bitwig/dawproject | Apto para COMP-20 |
 | Project.xsd y MetaData.xsd de DAWproject (Bitwig) | MIT | no aplica | `tests/fixtures/dawproject/`, solo para validar la exportación en las pruebas | COMP-20 |
 | lxml | BSD-3-Clause | no aplica | PyPI (solo desarrollo: valida el DAWproject contra el esquema en las pruebas) | COMP-20 |
+| pytest-xdist (y execnet) | MIT | no aplica | PyPI `pytest-xdist` 3.8.0 (solo desarrollo: corre la suite en paralelo, sin entrar en la app) | Apto |
 | pianoplayer | MIT | no usa datos; el dataset PIG no tiene licencia confirmada | API de GitHub de marcomusy/pianoplayer | Solo como referencia: COMP-10 usa el Viterbi propio |
 
 ### Servicios que se consultan a pedido

@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from filelock import FileLock
 
 
 def load_environment_file(path: Path) -> None:
@@ -72,8 +73,44 @@ MEDIA_MODULES = frozenset({
 })
 
 
+# Módulos que cargan modelos de IA en la GPU o llenan su memoria: nunca corren 2 a la vez (la placa tiene 8 GB).
+GPU_MODULES = frozenset({
+    "test_band_work_e2e", "test_basic_pitch_real_works", "test_cello_real_work", "test_guitar_real_work",
+    "test_v1_tour_e2e", "test_wind_violin_real_works",
+})
+
+GPU_LOCK_TIMEOUT_SECONDS = 3600
+
+
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
-        if item.module.__name__.rpartition(".")[2] in MEDIA_MODULES:
+        module_name = item.module.__name__.rpartition(".")[2]
+        if module_name in MEDIA_MODULES:
             item.add_marker(pytest.mark.needs_media)
+        if module_name in GPU_MODULES:
+            item.add_marker(pytest.mark.gpu)
+            # Con `--dist loadgroup` todas caen en el mismo worker y los demás no esperan el candado sin hacer nada.
+            item.add_marker(pytest.mark.xdist_group("gpu"))
+
+
+@pytest.fixture(scope="session")
+def gpu_lock_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """El candado de la GPU: el de ZAPADA_GPU_LOCK si está (lo comparten otras corridas y el comando `flock`), y si
+    no uno en la carpeta base de pytest que comparten todos los workers de xdist."""
+    configured = os.environ.get("ZAPADA_GPU_LOCK")
+    if configured:
+        return Path(configured)
+    return tmp_path_factory.getbasetemp().parent / "gpu.lock"
+
+
+@pytest.fixture(autouse=True)
+def exclusive_gpu(request: pytest.FixtureRequest):
+    """Las pruebas marcadas `gpu` toman el candado de la placa mientras corren: con xdist, 2 workers no cargan
+    modelos a la vez. Las demás ni lo miran."""
+    if request.node.get_closest_marker("gpu") is None:
+        yield
+        return
+    lock_path = request.getfixturevalue("gpu_lock_path")
+    with FileLock(lock_path, timeout=GPU_LOCK_TIMEOUT_SECONDS):
+        yield
 
