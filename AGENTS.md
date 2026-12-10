@@ -51,26 +51,31 @@ src/zapada/
   errors.py, progress.py errores con código estable y protocolo de progreso de los procesos de fondo
   project.py            datos públicos del proyecto (repositorio, contacto, receptor de reportes, versión)
   problem_report.py     Reportar un problema sin Qt: diagnóstico anónimo, desafío ALTCHA y envío
-  runtime/              motores e instaladores, procesador (GPU o CPU), ubicaciones, descarga de modelos, recursos
+  runtime/              motores e instaladores, procesador (GPU o CPU), ubicaciones, descarga de modelos, recursos,
+                        procesos hijos que terminan con la app
   works/                carpeta de obra, biblioteca, importación (fetch y sus descargas y conversiones), modos,
                         pasos del pipeline, partes, multipista sin interfaz, exportación de video, audio, MIDI y DAWproject,
-                        paquete .zapada, anotaciones
+                        paquete .zapada, anotaciones, marcadores, ajustes de vista (view.json) y práctica
   transcription/        notes.json y MIDI, notas por pista, motores de altura y de batería, manos, líneas de sección
-  score/                partitura: partes, confiabilidad, informe de importación, miniatura, tempo, armonía
+  score/                partitura: partes, confiabilidad, informe de importación, tempo, armonía, sincronía con el audio
   chords/               acordes del audio (Chordino portado a NumPy), documento y hoja de acordes
   structure/            secciones de la canción (autosimilitud, etiquetas y ediciones)
   separation/           pistas separadas y su curado
-  audio/                mezclador y su proceso, proxy de Optimizar, Rubber Band, piano en vivo, sfizz, MIDI, CQT
-  instruments/          fichas de instrumentos y digitaciones
-  lyrics/               letra: alineación, idioma, versos y sílabas
+  audio/                mezclador y su proceso con su salida, reloj de reproducción, proxy de Optimizar, Rubber Band,
+                        piano en vivo, sfizz, MIDI, CQT
+  instruments/          fichas de instrumentos y digitaciones, tablatura y notas en las cuerdas, geometría del teclado
+  lyrics/               letra: alineación, idioma, versos y sílabas, y las líneas listas para los visores
   app/                  la app de escritorio
     main_window.py      ventana principal; settings.py, shortcuts.py e i18n.py (con i18n/) son de toda la app
-    ui/                 tema, íconos, controles, avisos, textos que siguen al idioma, dibujo por GPU (QRhi), hilos
-    player/             mpv y su controlador (transporte, mezcla de pistas, Optimizar), reloj, altura y tempo
+    ui/                 tema, íconos, controles, piezas de los paneles, avisos, textos que siguen al idioma, dibujo por
+                        GPU (QRhi), hilos
+    player/             mpv y su controlador (transporte, mezcla de pistas, Optimizar), altura y tempo, puertos MIDI
+                        y micrófono
     work/               vista de obra (partida en mixins por responsabilidad), escenario, barra lateral, modo de espera
-    viewers/            motor y catálogo de visores; piano/, score/, strings/, winds/, drums/, voice/
+    viewers/            motor y catálogo de visores, índice y lectura de notas; piano/ (con el editor de manos),
+                        score/, strings/, winds/, drums/, voice/
     mixer/              mezclador, panel Pistas, Yo toco y vista multipista
-    library/            biblioteca e importación
+    library/            biblioteca (con la miniatura de las partituras) e importación
     tasks/              cola de trabajos, panel de trabajos, pasos y errores de los procesos
     dialogs/            Acerca de, créditos, atajos, exportar video y audio, limpiar audio, hoja de acordes, afinador, calibración,
                         paleta de comandos, Reportar un problema
@@ -95,6 +100,8 @@ motor corre cada comando y `runtime/engines.py`, con qué intérprete y qué scr
 - Pruebas: la lógica nueva lleva pruebas unitarias y cada componente interactivo nuevo, una prueba de punta a punta
   con clics reales; la suite completa pasa antes de dar algo por terminado.
 - Commits atómicos con Conventional Commits, en español.
+- Capas: fuera de `app/` ningún módulo carga PySide6 ni `zapada.app` al importarse, y `app/viewers` no importa
+  `app/work` (lo verifica `tests/test_architecture.py`). La lógica sin interfaz va en su capa y la app la importa de ahí.
 - Formatos de archivo: cualquier cambio en lo que se escribe en una carpeta de obra se documenta en `docs/formats.md`.
 - Dependencias nuevas: solo si hacen falta, con licencia compatible con GPL-3.0-or-later, acreditadas en
   `src/zapada/app/dialogs/credits.py` y `docs/licencias.md`.
