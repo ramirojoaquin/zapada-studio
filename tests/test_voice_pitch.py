@@ -2,6 +2,7 @@
 vibrato) pasan por el analizador y se comparan con las notas de la parte: aciertos, desvío en cents y compensación de la
 latencia. Ninguna prueba abre un micrófono real."""
 import math
+from dataclasses import dataclass
 
 import numpy as np
 import pytest
@@ -10,6 +11,7 @@ from zapada.audio import tuning
 from zapada.audio.audio_input import BLOCK_FRAMES
 from zapada.audio.voice_pitch import (
     HOLD_READINGS,
+    TOLERANCE_CENTS,
     MatchKind,
     PitchAnalyzer,
     PresenceMatcher,
@@ -17,8 +19,6 @@ from zapada.audio.voice_pitch import (
     SungPitch,
     detect_present_notes,
     deviation_cents,
-    evaluate_notes,
-    fold_to_octave_of,
 )
 
 SAMPLE_RATE = 48_000
@@ -27,6 +27,8 @@ PITCHES = np.array([60, 64, 67, 64])
 STARTS = np.array([0.5, 1.5, 2.5, 3.5])
 ENDS = STARTS + 0.8
 TAKE_SECONDS = 4.6
+# A note counts as hit when at least this share of its readings is in tune.
+HIT_SHARE = 0.5
 
 
 def sing(offsets_cents, is_voice=False, delay_seconds=0.0) -> np.ndarray:
@@ -62,6 +64,34 @@ def analyze(signal: np.ndarray, latency_seconds: float = 0.0) -> tuple[np.ndarra
         if reading is not None:
             readings.append(reading)
     return np.array([item.time for item in readings]), np.array([item.midi for item in readings])
+
+
+@dataclass(frozen=True, slots=True)
+class NoteEvaluation:
+    """How a note of the part went: how many readings fell in it, the share in tune, the signed mean deviation
+    (cents) of the voiced ones and whether it counts as hit."""
+
+    reading_count: int
+    in_tune_share: float
+    mean_cents: float
+    is_hit: bool
+
+
+def evaluate_notes(times: np.ndarray, midis: np.ndarray, starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
+                   is_octave_free: bool = True) -> list[NoteEvaluation]:
+    """Scores a whole take against the notes of the part: a note is hit when at least half of its readings are
+    within the tolerance."""
+    results = []
+    for start, end, pitch in zip(starts, ends, pitches, strict=True):
+        values = midis[(times >= start) & (times < end)]
+        voiced = values[~np.isnan(values)]
+        if not len(voiced):
+            results.append(NoteEvaluation(len(values), 0.0, 0.0, False))
+            continue
+        cents = np.array([deviation_cents(float(value), float(pitch), is_octave_free) for value in voiced])
+        share = float(np.count_nonzero(np.abs(cents) <= TOLERANCE_CENTS)) / len(values)
+        results.append(NoteEvaluation(len(values), share, float(cents.mean()), share >= HIT_SHARE))
+    return results
 
 
 @pytest.mark.parametrize("is_voice", [False, True])
@@ -118,8 +148,6 @@ def test_el_desvio_en_cents_y_la_octava():
     assert deviation_cents(72.2, 60) == pytest.approx(20)
     assert deviation_cents(47.7, 60) == pytest.approx(-30)
     assert deviation_cents(72.2, 60, is_octave_free=False) == pytest.approx(1220)
-    assert fold_to_octave_of(48.3, 62) == pytest.approx(60.3)
-    assert fold_to_octave_of(79.0, 62) == pytest.approx(67.0)
 
 
 def sung(midi: float, time: float = 0.0) -> SungPitch:

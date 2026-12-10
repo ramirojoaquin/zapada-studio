@@ -5,15 +5,9 @@ import math
 
 import numpy as np
 import pytest
+from equalizer_response import chain_response_db
 
-from zapada.audio.equalizer import (
-    EqSettings,
-    EqualizerBank,
-    chain_from_text,
-    chain_response_db,
-    chain_to_text,
-    non_flat,
-)
+from zapada.audio.equalizer import EqSettings, EqualizerBank, chain_from_text, chain_to_text, non_flat
 from zapada.errors import CodedError
 
 SAMPLE_RATE = 48000
@@ -60,7 +54,6 @@ def test_band_gain_within_half_db(settings: EqSettings, frequency: float, expect
 def test_flat_is_identity_and_skipped() -> None:
     bank = EqualizerBank(SAMPLE_RATE)
     bank.set_chains({"a": non_flat(EqSettings(mid_hz=3000.0))})
-    assert not bank.has_chain("a")
     block = make_tone(440.0)[:, :1000]
     assert bank.process("a", block, 0) is block
 
@@ -103,7 +96,8 @@ def test_removing_chain_ramps_then_forgets() -> None:
     bank.set_chains({"a": non_flat(EqSettings(high_db=12.0))})
     bank.set_chains({}, is_ramped=True)
     bank.process("a", make_tone(8000.0)[:, :1024], 0, ramp_frames=240)
-    assert not bank.has_chain("a")
+    block = make_tone(8000.0)[:, 1024:2048]
+    assert bank.process("a", block, 1024, ramp_frames=240) is block
 
 
 def test_text_round_trip_and_validation() -> None:

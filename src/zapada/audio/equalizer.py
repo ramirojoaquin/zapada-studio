@@ -168,19 +168,6 @@ def design_sections(settings: EqSettings, sample_rate: int) -> dict[str, np.ndar
     return sections
 
 
-def chain_response_db(chain: EqChain, frequency: float, sample_rate: int) -> float:
-    """Ganancia en dB de la cadena a `frequency`, calculada de los coeficientes (para dibujar y para las pruebas)."""
-    omega = 2.0 * math.pi * frequency / sample_rate
-    point = complex(math.cos(omega), -math.sin(omega))
-    response = 1.0 + 0.0j
-    for settings in chain:
-        for row in design_sections(settings, sample_rate).values():
-            numerator = row[0] + row[1] * point + row[2] * point ** 2
-            denominator = row[3] + row[4] * point + row[5] * point ** 2
-            response *= numerator / denominator
-    return 20.0 * math.log10(max(abs(response), 1e-12))
-
-
 # Estado y proceso --------------------------------------------------------------------------------------------------
 
 StageKey = tuple[int, str]
@@ -240,9 +227,6 @@ class EqualizerBank:
     def __init__(self, sample_rate: int) -> None:
         self.sample_rate = sample_rate
         self._tracks: dict[str, _TrackEqualizer] = {}
-
-    def has_chain(self, name: str) -> bool:
-        return name in self._tracks
 
     def set_chains(self, chains: dict[str, EqChain] | None, is_ramped: bool = False) -> None:
         """Los ajustes de cada fuente (las que no están, o con la cadena vacía, quedan planas). Con `is_ramped`, el

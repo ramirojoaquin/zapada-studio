@@ -308,13 +308,3 @@ class LivePianoEngine:
         np.multiply(self._right[:frames], ramp, out=output[:, 1])
         np.clip(output, -1.0, 1.0, out=output)
 
-
-def render_offline(engine: LivePianoEngine, clock, seconds: float, start_stamp: float = 0.0) -> np.ndarray:
-    """Renderiza `seconds` de tiempo real por la misma ruta que el hilo de audio, bloque a bloque, con el reloj
-    corriendo desde `start_stamp`. Para pruebas, mediciones y para escuchar el resultado sin abrir un dispositivo."""
-    frames = round(seconds * engine.sample_rate)
-    output = np.zeros((frames, 2), dtype=np.float32)
-    block = engine.max_block_frames
-    for first in range(0, frames, block):
-        engine.render(output[first:first + block], start_stamp + first / engine.sample_rate)
-    return output

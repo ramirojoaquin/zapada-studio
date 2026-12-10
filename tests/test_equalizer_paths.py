@@ -9,10 +9,11 @@ import multiprocessing
 import numpy as np
 import pytest
 import soundfile
+from equalizer_response import chain_response_db
 from mix_work import RATE, make_mix_work
 
 from zapada.app.export.video_export import render_audio
-from zapada.audio.equalizer import EqSettings, chain_response_db, non_flat
+from zapada.audio.equalizer import EqSettings, non_flat
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.mix_proxy import RENDER_STEP, render_proxy
 from zapada.audio.track_mix import open_sources

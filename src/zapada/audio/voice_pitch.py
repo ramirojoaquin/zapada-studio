@@ -38,8 +38,6 @@ PRESENCE_RATIO = 6.0
 PRESENCE_READINGS = 2
 PRESENCE_SEARCH_CENTS = 35.0
 PRESENCE_BAND_RATIO = 1.5
-# Una nota de la parte cuenta como acertada si al menos esta parte de las lecturas de su duración está afinada.
-HIT_SHARE = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,11 +63,6 @@ def deviation_cents(sung_midi: float, target_midi: float, is_octave_free: bool =
     if not is_octave_free:
         return cents
     return (cents + CENTS_PER_OCTAVE / 2) % CENTS_PER_OCTAVE - CENTS_PER_OCTAVE / 2
-
-
-def fold_to_octave_of(sung_midi: float, target_midi: float) -> float:
-    """La altura cantada en la octava de la nota (para dibujarla sobre su barra)."""
-    return sung_midi + tuning.SEMITONES_PER_OCTAVE * round((target_midi - sung_midi) / tuning.SEMITONES_PER_OCTAVE)
 
 
 class PitchAnalyzer:
@@ -218,32 +211,3 @@ class PresenceMatcher:
                      if count >= PRESENCE_READINGS and note not in self._done]
         self._done.update(confirmed)
         return sorted(confirmed)
-
-
-@dataclass(frozen=True, slots=True)
-class NoteEvaluation:
-    """Cómo salió una nota de la parte: cuántas lecturas cayeron en su duración, qué parte estaba afinada, el desvío
-    medio con signo (cents) de las que tenían altura y si cuenta por acertada."""
-
-    reading_count: int
-    in_tune_share: float
-    mean_cents: float
-    is_hit: bool
-
-
-def evaluate_notes(times: np.ndarray, midis: np.ndarray, starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
-                   tolerance_cents: float = TOLERANCE_CENTS, is_octave_free: bool = True) -> list[NoteEvaluation]:
-    """Evalúa una toma completa contra las notas de la parte: `times` y `midis` son las lecturas (NaN sin altura) ya
-    compensadas por la latencia. Una nota se acierta si al menos la mitad de sus lecturas está dentro de la
-    tolerancia."""
-    results = []
-    for start, end, pitch in zip(starts, ends, pitches, strict=True):
-        values = midis[(times >= start) & (times < end)]
-        voiced = values[~np.isnan(values)]
-        if not len(voiced):
-            results.append(NoteEvaluation(len(values), 0.0, 0.0, False))
-            continue
-        cents = np.array([deviation_cents(float(value), float(pitch), is_octave_free) for value in voiced])
-        share = float(np.count_nonzero(np.abs(cents) <= tolerance_cents)) / len(values)
-        results.append(NoteEvaluation(len(values), share, float(cents.mean()), share >= HIT_SHARE))
-    return results

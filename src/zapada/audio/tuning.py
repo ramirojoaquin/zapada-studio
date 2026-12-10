@@ -7,7 +7,6 @@ SwiftF0 (MIT, en CPU) da la altura gruesa y si hay un sonido con altura; sus cua
 from __future__ import annotations
 
 import math
-from collections import deque
 from dataclasses import dataclass
 
 import numpy as np
@@ -28,9 +27,6 @@ PARTIAL_COUNT = 4
 PEAK_SEARCH_CENTS = 70.0
 # Relleno con ceros de la ventana antes de la FFT (potencia de 2 por encima de 8 veces el largo).
 ZERO_PADDING_FACTOR = 8
-# Lectura estable: las últimas lecturas de la misma nota con una dispersión menor a este desvío (cents).
-STABILITY_READINGS = 5
-STABLE_SPREAD_CENTS = 3.0
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
@@ -57,10 +53,6 @@ def nearest_note(frequency_hz: float, reference_hz: float = STANDARD_REFERENCE_H
     midi = frequency_to_midi(frequency_hz, reference_hz)
     note = round(midi)
     return note, (midi - note) * CENTS_PER_SEMITONE
-
-
-def cents_between(frequency_hz: float, target_hz: float) -> float:
-    return CENTS_PER_SEMITONE * SEMITONES_PER_OCTAVE * math.log2(frequency_hz / target_hz)
 
 
 def nearest_target(frequency_hz: float, targets: tuple[int, ...],
@@ -145,26 +137,3 @@ class PitchDetector:
         if not np.any(is_voiced):
             return None
         return float(np.median(result.pitch_hz[is_voiced]))
-
-
-class StabilityTracker:
-    """Cuán estable es la afinación: guarda las últimas lecturas y dice si la misma nota se mantuvo dentro de unos
-    pocos cents. Una lectura nula (silencio) la reinicia."""
-
-    def __init__(self, size: int = STABILITY_READINGS, spread_cents: float = STABLE_SPREAD_CENTS) -> None:
-        self._recent: deque[tuple[int, float]] = deque(maxlen=size)
-        self._spread_cents = spread_cents
-
-    def add(self, note: int | None, cents: float = 0.0) -> None:
-        if note is None:
-            self._recent.clear()
-        else:
-            self._recent.append((note, cents))
-
-    @property
-    def is_stable(self) -> bool:
-        if len(self._recent) < (self._recent.maxlen or 1):
-            return False
-        notes = {note for note, _ in self._recent}
-        values = [cents for _, cents in self._recent]
-        return len(notes) == 1 and max(values) - min(values) <= self._spread_cents
