@@ -34,13 +34,6 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, FIRST_GUIDE_CHANNEL, LAST_GUIDE_CHANNEL
-from zapada.app.work.view_state import (
-    DEFAULT_LOOKAHEAD_SECONDS,
-    MAX_LOOKAHEAD_SECONDS,
-    MIN_LOOKAHEAD_SECONDS,
-    STAGE_SIZE_COUNT,
-    clamp_lookahead,
-)
 from zapada.app.work.wait_session import MidiService
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
@@ -48,6 +41,13 @@ from zapada.audio.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 from zapada.errors import CodedError
 from zapada.runtime import device, locations, resource_budget
 from zapada.works import library
+from zapada.works.view_state import (
+    DEFAULT_LOOKAHEAD_SECONDS,
+    MAX_LOOKAHEAD_SECONDS,
+    MIN_LOOKAHEAD_SECONDS,
+    STAGE_SIZE_COUNT,
+    clamp_lookahead,
+)
 
 ORGANIZATION = "zapada"
 APPLICATION = "zapada"

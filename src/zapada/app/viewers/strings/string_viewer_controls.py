@@ -43,18 +43,6 @@ from zapada.app.viewers.viewer_catalog import (
     string_viewer_instrument,
     string_viewer_instruments,
 )
-from zapada.app.work.view_state import (
-    CAPO_VIEWERS,
-    MAX_CAPO_FRET,
-    MAX_POSITION,
-    STRUM_LANE,
-    STRUM_PATTERNS,
-    TABLATURE_LANE,
-    StringViewerSettings,
-    ViewerOptions,
-    string_viewer_options,
-    string_viewer_settings,
-)
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.bowed import POSITIONS
 from zapada.instruments.model import Instrument
@@ -67,6 +55,18 @@ from zapada.instruments.string_notes import (
 )
 from zapada.instruments.tablature import instrument_neck
 from zapada.score.harmony import CapoSuggestion, Key, suggest_capo
+from zapada.works.view_state import (
+    CAPO_VIEWERS,
+    MAX_CAPO_FRET,
+    MAX_POSITION,
+    STRUM_LANE,
+    STRUM_PATTERNS,
+    TABLATURE_LANE,
+    StringViewerSettings,
+    ViewerOptions,
+    string_viewer_options,
+    string_viewer_settings,
+)
 
 STRING_VIEWER_KINDS = {GUITAR_VIEWER: GUITAR_KIND, BASS_VIEWER: BASS_KIND, UKULELE_VIEWER: UKULELE_KIND,
                        BOWED_VIEWER: BOWED_KIND}

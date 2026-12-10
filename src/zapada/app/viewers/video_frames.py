@@ -38,16 +38,10 @@ from zapada.app.viewers.viewer_catalog import (
 )
 from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
-from zapada.app.work.view_state import (
-    STRING_VIEWERS,
-    VIEWERS,
-    resolve_voice_mode,
-    song_viewer_option,
-    viewer_notes_mode,
-)
 from zapada.app.work.work_loader import NoteSourceData, read_note_source
 from zapada.errors import CodedError
 from zapada.works.parts import Part, available_parts
+from zapada.works.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option, viewer_notes_mode
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -216,7 +210,7 @@ def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame
         show_string_settings,
     )
     from zapada.app.viewers.viewer_catalog import string_viewer_instrument
-    from zapada.app.work.view_state import string_viewer_settings
+    from zapada.works.view_state import string_viewer_settings
 
     settings = string_viewer_settings(viewer, notes.plan.viewer_options.get(viewer, {}))
     instrument = string_viewer_instrument(viewer, part.instrument, settings.instrument)

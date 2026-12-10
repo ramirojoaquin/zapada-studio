@@ -42,7 +42,9 @@ from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
 from zapada.app.work.stage_bars import RollToolbar, SelectionBar, TablatureOptions, ViewerBar
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band, visual_palette
-from zapada.app.work.view_state import (
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import VideoRect, fit_video_rect
+from zapada.works.view_state import (
     DEFAULT_PARTS_VISIBLE,
     DEFAULT_ROLL_MODE,
     DEFAULT_STAGE_SLOTS,
@@ -51,8 +53,6 @@ from zapada.app.work.view_state import (
     VIEWERS,
     StageSlot,
 )
-from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.keyboard_geometry import VideoRect, fit_video_rect
 
 # Partes del escenario que se muestran u ocultan: el video y, dentro del visor de piano, el teclado y las notas.
 STAGE_PARTS = ("video", "keyboard", "roll")

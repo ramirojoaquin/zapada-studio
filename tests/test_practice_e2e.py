@@ -139,7 +139,7 @@ def test_el_puntaje_por_acorde_y_la_racha_se_ven_en_el_panel(qtbot, window, tmp_
 
 
 def test_el_historial_muestra_el_tiempo_la_racha_y_el_borrado_pide_confirmacion(qtbot, window, tmp_path, monkeypatch):
-    from zapada.app.work.practice_log import PracticeEntry
+    from zapada.works.practice_log import PracticeEntry
 
     view = open_practice(qtbot, window, tmp_path)
     journal = view.practice_journal

@@ -75,11 +75,11 @@ from zapada.app.viewers.winds.fingering_lines import (
     suggest_key,
     viewer_instruments,
 )
-from zapada.app.work.view_state import NOTES_OPTION
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments import button_accordion
 from zapada.instruments.harmonica import KEY_NAMES
 from zapada.instruments.notes import format_note
+from zapada.works.view_state import NOTES_OPTION
 
 DEFAULT_WINDOW_SECONDS = 6.0
 MIN_WINDOW_SECONDS = 2.0

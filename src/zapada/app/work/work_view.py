@@ -70,19 +70,6 @@ from zapada.app.work.stage_slots import StageSlots
 from zapada.app.work.take_camera import CameraBackend
 from zapada.app.work.takes_session import TakesSession
 from zapada.app.work.video_frame import KEYBOARD_MODES
-from zapada.app.work.view_state import (
-    DEFAULT_PARTS_VISIBLE,
-    NOTES_OWN,
-    ROLL_MODES,
-    VIEW_FILE_NAME,
-    VOICE_MODES,
-    ViewSettings,
-    ViewStateError,
-    clamp_lookahead,
-    merge_viewer_options,
-    read_view_file,
-    write_view_file,
-)
 from zapada.app.work.wait_panel import WaitPanel
 from zapada.app.work.wait_session import DEFAULT_TOLERANCE_MS, INPUT_MIDI, MicrophoneService, MidiService, WaitSession
 from zapada.app.work.work_actions import WorkActionsMixin
@@ -105,6 +92,19 @@ from zapada.score.score_reliability import find_unreliable_reason
 from zapada.works import library
 from zapada.works.media import MediaKind
 from zapada.works.parts import MIX_PART
+from zapada.works.view_state import (
+    DEFAULT_PARTS_VISIBLE,
+    NOTES_OWN,
+    ROLL_MODES,
+    VIEW_FILE_NAME,
+    VOICE_MODES,
+    ViewSettings,
+    ViewStateError,
+    clamp_lookahead,
+    merge_viewer_options,
+    read_view_file,
+    write_view_file,
+)
 from zapada.works.work import WorkPaths, load_work
 
 logger = logging.getLogger(__name__)

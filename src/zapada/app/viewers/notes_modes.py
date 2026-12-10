@@ -12,7 +12,7 @@ from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.roll_lane import FALLING, SCROLL
-from zapada.app.work.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_VIEWERS, ViewerOptions
+from zapada.works.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_VIEWERS, ViewerOptions
 
 # Cómo se llama la representación propia de cada visor en su control.
 OWN_LABELS = {

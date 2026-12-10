@@ -35,7 +35,6 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translat
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_menus import part_name, viewer_label, viewer_reason_text
-from zapada.app.work.view_state import VIEWERS, StageSlot
 from zapada.audio.equalizer import EqChain
 from zapada.works.parts import Part
 from zapada.works.video_export import (
@@ -46,6 +45,7 @@ from zapada.works.video_export import (
     TAKE_VIDEO_CORNERS,
     ExportRequest,
 )
+from zapada.works.view_state import VIEWERS, StageSlot
 
 MINIMUM_WIDTH = 680
 VIDEOS_DIR = Path.home() / "videos"

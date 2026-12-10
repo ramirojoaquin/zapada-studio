@@ -16,9 +16,9 @@ from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.keyboard import KeyboardWidget
 from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY
 from zapada.app.viewers.viewer_catalog import VOICE_VIEWER
-from zapada.app.work.view_state import NOTES_MODES, NOTES_OWN
 from zapada.app.work.work_view import WorkView
 from zapada.audio.midi_io import PedalEvent
+from zapada.works.view_state import NOTES_MODES, NOTES_OWN
 
 
 @pytest.fixture(autouse=True)

@@ -28,10 +28,10 @@ from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
     window,
 )
 
-from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.works.work import WorkPaths
 
 # La menor y do mayor abiertos, rasgueados 2 veces cada uno.

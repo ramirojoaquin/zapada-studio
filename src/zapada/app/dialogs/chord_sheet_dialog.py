@@ -30,11 +30,11 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine
 from zapada.app.work.panels import make_button
-from zapada.app.work.view_state import DEFAULT_CHORD_STYLE, MAX_CAPO_FRET
 from zapada.chords.document import ChordSegment
 from zapada.chords.sheet import ChordOptions, SheetSection, build_sheet, line_index_at, sheet_to_chordpro, sheet_to_text
 from zapada.score.harmony import Key
 from zapada.structure.document import Section
+from zapada.works.view_state import DEFAULT_CHORD_STYLE, MAX_CAPO_FRET
 
 FOLLOW_INTERVAL_MS = 100
 CANVAS_MARGIN = 24

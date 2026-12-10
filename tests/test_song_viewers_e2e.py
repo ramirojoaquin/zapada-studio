@@ -37,9 +37,9 @@ from zapada.app.viewers.drums.drum_viewer import DRUM_LANES
 from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.viewer_engine import OffscreenImages, QuadPainter
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
-from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.app.work.work_view import WorkView
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
 DRUM_NOTES = [{"pitch": pitch, "start": start, "end": start + 0.1, "velocity": 110, "hand": None}
               for start, pitch in ((1.0, 36), (1.5, 42), (2.0, 38), (2.5, 46), (3.0, 50), (3.2, 45))]

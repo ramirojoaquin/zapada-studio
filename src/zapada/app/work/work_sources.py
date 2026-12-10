@@ -33,7 +33,6 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.viewer_menus import part_color, part_name
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.app.work.notes_statistics import compute_statistics
-from zapada.app.work.view_state import STRING_VIEWERS
 from zapada.app.work.work_loader import WorkSources, load_work_sources
 from zapada.audio.live_piano import build_piano_events
 from zapada.instruments.tablature import TabNotes, build_tab_notes
@@ -41,6 +40,7 @@ from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.works import library
 from zapada.works.parts import Part, section_line_parts
+from zapada.works.view_state import STRING_VIEWERS
 
 logger = logging.getLogger(__name__)
 

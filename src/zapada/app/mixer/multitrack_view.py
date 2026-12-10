@@ -55,12 +55,12 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translat
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.work.panels import make_caption
-from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.harmony import Key
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan
+from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
 # Ancho mínimo de las cabeceras (el del mockup); crece si un nombre con su instrumento no entra en la primera línea.
 HEADER_WIDTH = 290

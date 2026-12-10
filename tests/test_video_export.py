@@ -22,7 +22,6 @@ from zapada.app.ui import theme
 from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
 from zapada.app.viewers.viewer_engine import SideBySideFrame
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
-from zapada.app.work.view_state import VIEWERS
 from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
 from zapada.errors import CodedError
 from zapada.progress import PREFIX
@@ -40,6 +39,7 @@ from zapada.works.video_export import (
     video_band_height,
     video_command,
 )
+from zapada.works.view_state import VIEWERS
 
 ROOT = Path(__file__).resolve().parents[1]
 GPU_LOCK = Path(os.environ["ZAPADA_GPU_LOCK"]) if os.environ.get("ZAPADA_GPU_LOCK") else None
@@ -187,7 +187,7 @@ def test_los_visores_de_cuerdas_y_de_digitacion_se_exportan_con_sus_opciones_gua
     """F9a y F9b en el video: cada visor de las 2 familias tiene su escena fuera de pantalla, lee la parte con las
     opciones de view.json (`stage.viewer_options`) y su cuadro depende solo del tiempo."""
     from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
-    from zapada.app.work.view_state import STRING_VIEWERS
+    from zapada.works.view_state import STRING_VIEWERS
 
     view_path = work.transcription_dir / "view.json"
     view = json.loads(view_path.read_text(encoding="utf-8"))

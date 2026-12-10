@@ -35,14 +35,14 @@ from zapada.app.work.hand_editing import (
     rect_at_point,
     rects_in_box,
 )
-from zapada.app.work.view_state import (
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, KeyGeometry
+from zapada.works.view_state import (
     DEFAULT_LOOKAHEAD_SECONDS,
     DEFAULT_NOTES_VISIBLE,
     DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
     clamp_lookahead,
 )
-from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, KeyGeometry
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15
 SEEK_FRACTION_PER_NOTCH = 0.08

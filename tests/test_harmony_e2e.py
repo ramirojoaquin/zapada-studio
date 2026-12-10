@@ -15,9 +15,9 @@ from test_multitrack_e2e import band_work, multitrack, open_band_work, process_p
 
 from zapada.app import main_window
 from zapada.app.mixer.multitrack_canvas import RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT
-from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.structure.document import Section, StructureDocument, read_structure_file, write_structure_file
+from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
 
 LEFT = Qt.MouseButton.LeftButton

@@ -24,11 +24,11 @@ from zapada.app.viewers.winds.fingering_lines import (
     WOODWIND_VIEWER,
     fingering_viewer_for,
 )
-from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS, StageSlot
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.separation.stems import PIANO_STEM
 from zapada.works.parts import MIX_PART, Part
+from zapada.works.view_state import STRING_VIEWERS, VIEWERS, StageSlot
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS

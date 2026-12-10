@@ -30,7 +30,12 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.viewers.voice.lyrics_timeline import LyricLine, read_lyric_lines
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
-from zapada.app.work.view_state import (
+from zapada.app.work.wait_session import VOICE_INPUT_OWNER, MicrophoneService
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.errors import CodedError
+from zapada.instruments.model import Instrument
+from zapada.works.parts import Part
+from zapada.works.view_state import (
     NOTES_OPTION,
     NOTES_OWN,
     SONG_VIEWER_OPTIONS,
@@ -39,11 +44,6 @@ from zapada.app.work.view_state import (
     song_viewer_option,
     song_viewer_options,
 )
-from zapada.app.work.wait_session import VOICE_INPUT_OWNER, MicrophoneService
-from zapada.audio.playback_clock import PlaybackClock
-from zapada.errors import CodedError
-from zapada.instruments.model import Instrument
-from zapada.works.parts import Part
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

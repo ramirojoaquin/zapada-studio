@@ -13,7 +13,7 @@ from test_stage_e2e import click_in_popup, english, open_part_menu, open_work_in
 from test_string_viewers_e2e import choose_viewer, make_strings_work
 
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas
-from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS
+from zapada.works.view_state import STRING_VIEWERS, VIEWERS
 
 SAMPLE_TIMES = (0.0, 0.6, 1.2, 2.0, 4.0, 9.0)
 REAL_WORK = Path(os.environ["ZAPADA_REAL_WORK"]) if os.environ.get("ZAPADA_REAL_WORK") else None

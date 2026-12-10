@@ -27,7 +27,7 @@ from test_multitrack_e2e import (  # noqa: F401
     window,
 )
 
-from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
 
 LEFT = Qt.MouseButton.LeftButton

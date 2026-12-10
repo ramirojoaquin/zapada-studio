@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 from zapada.app.ui.controls import ChipButton, SegmentedControl
 from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
+from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
 CONTROLS_SPACING = 8
 

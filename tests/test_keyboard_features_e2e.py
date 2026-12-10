@@ -18,9 +18,9 @@ from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.keyboard import KeyboardWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
-from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.audio.midi_io import AUTO_PORT
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
 LEFT_BUTTON = Qt.MouseButton.LeftButton
 OUTPUT_PORT = "Salida:Salida 30:0"

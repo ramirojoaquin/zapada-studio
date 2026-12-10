@@ -43,9 +43,9 @@ from zapada.app.work.hand_editing import (
     rect_at_point,
     rects_in_box,
 )
-from zapada.app.work.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, is_black_key
+from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 # Ancho de la columna del teclado: cabe entero el nombre de una fuente ("Separated piano", "Piano separado") a 10 px.
 KEYBOARD_WIDTH = 90

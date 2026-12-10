@@ -22,7 +22,7 @@ from test_stage_e2e import (
 )
 
 from zapada.app.i18n import install_language
-from zapada.app.work.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
+from zapada.works.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
 from zapada.works.work import WorkPaths
 
 __all__ = ["english", "process_pool", "window"]

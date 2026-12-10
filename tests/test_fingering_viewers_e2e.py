@@ -26,9 +26,9 @@ from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
 )
 
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
-from zapada.app.work.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.instruments.notes import parse_note
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 SAX_NOTES = [{"pitch": parse_note(name), "start": 0.5 + index * 0.5, "end": 0.9 + index * 0.5, "velocity": 90,
               "hand": None} for index, name in enumerate(("C#4", "E4", "G4", "A4", "C5"))]

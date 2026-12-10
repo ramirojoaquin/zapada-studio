@@ -33,11 +33,11 @@ from zapada.app.viewers.sounding_notes import (
     find_sounding_notes,
     sort_pedal_spans,
 )
-from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 from zapada.app.work.wait_session import MidiService
 from zapada.chords.document import ChordsDocument, document_key, find_chord_at
 from zapada.score.harmony import Key, chord_label
 from zapada.works.multitrack import estimate_notes_key
+from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
 logger = logging.getLogger(__name__)
 

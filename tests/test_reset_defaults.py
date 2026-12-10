@@ -8,8 +8,8 @@ from zapada.app.player.controller import DEFAULT_MIX_BALANCE, DEFAULT_SPEED_PERC
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
 from zapada.app.ui.reset_default import reset_hint
-from zapada.app.work.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 
 @pytest.fixture(autouse=True)

@@ -3,7 +3,8 @@ import json
 
 import pytest
 
-from zapada.app.work.view_state import (
+from zapada.instruments.keyboard_geometry import ManualAlignment
+from zapada.works.view_state import (
     StageSlot,
     StringViewerSettings,
     ViewSettings,
@@ -17,7 +18,6 @@ from zapada.app.work.view_state import (
     viewer_notes_mode,
     write_view_file,
 )
-from zapada.instruments.keyboard_geometry import ManualAlignment
 
 
 def test_sin_archivo_son_los_ajustes_por_omision(tmp_path):

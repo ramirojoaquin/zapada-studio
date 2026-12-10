@@ -19,8 +19,8 @@ from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
 from zapada.app.viewers.note_index import VisibleNotes
 from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION, build_roll_notes, velocity_alpha, window_bounds
-from zapada.app.work.view_state import ROLL_MODES
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
+from zapada.works.view_state import ROLL_MODES
 
 SCROLL, FALLING = ROLL_MODES
 KEYBOARD_GUTTER = 34.0

@@ -18,14 +18,8 @@ from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
 from zapada.app.work import work_loader
 from zapada.app.work.stage_bars import RollToolbar
-from zapada.app.work.view_state import (
-    DEFAULT_NOTES_VISIBLE,
-    ViewSettings,
-    ViewStateError,
-    read_view_file,
-    write_view_file,
-)
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file
 
 NOTES = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"}]
 
