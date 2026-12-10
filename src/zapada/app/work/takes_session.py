@@ -8,7 +8,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.app.player.controller import PlayerController
+from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, PlayerController
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.work.take_camera import CameraBackend
 from zapada.audio.audio_input import AudioInput
@@ -19,8 +19,12 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-NORMAL_SPEED_PERCENT = 100
 PENDING_VIDEO_NAME = ".recording-video.mp4"
+
+
+def is_at_take_speed(controller: PlayerController) -> bool:
+    """A take is recorded with the work at 100 % and not transposed, so it stays in time with the work."""
+    return controller.speed_percent == DEFAULT_SPEED_PERCENT and controller.pitch_shift_semitones == 0
 
 
 class TakesSession(QObject):
@@ -67,13 +71,13 @@ class TakesSession(QObject):
 
     def start_recording(self) -> None:
         """Abre el micrófono y empieza a juntar; si la obra estaba en pausa, también la pone a sonar. Solo a 100 % de
-        velocidad y sin transporte, para que la toma quede a tiempo con la obra."""
+        velocidad y sin transponer, para que la toma quede a tiempo con la obra."""
         if self._paths is None or self._recorder.is_recording:
             return
         if not self.controller.is_mix_loaded():
             self._report(ErrorInfo("take-needs-mix"))
             return
-        if self.controller.speed_percent != NORMAL_SPEED_PERCENT or self.controller.pitch_shift_semitones != 0:
+        if not is_at_take_speed(self.controller):
             self._report(ErrorInfo("take-needs-normal-speed"))
             return
         try:

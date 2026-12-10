@@ -9,6 +9,7 @@ from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_
 from zapada.app.player.practice_tools import click_block, click_block_text
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.record_chip import record_block_text
+from zapada.app.work.takes_session import is_at_take_speed
 
 
 class PracticeToolsMixin:
@@ -38,16 +39,12 @@ class PracticeToolsMixin:
         can_separate = controller.has_recording and not controller.is_mix_loaded()
         tools = self.transport.practice_tools
         tools.apply_click(controller.click_settings(), block, can_separate)
-        has_mix, is_normal_speed = controller.is_mix_loaded(), self._is_normal_for_recording()
+        has_mix, is_normal_speed = controller.is_mix_loaded(), is_at_take_speed(controller)
         tools.set_record_state(self.takes is not None and self.takes.is_recording(), has_mix, is_normal_speed)
         block = record_block_text(has_mix, is_normal_speed)
         for strip in self._takes_strips():
             strip.set_record_block(block)
         self.mix.click_strip.set_reason(click_block_text(block))
-
-    def _is_normal_for_recording(self) -> bool:
-        controller = self.controller
-        return controller.speed_percent == DEFAULT_SPEED_PERCENT and controller.pitch_shift_semitones == 0
 
     def _set_click_bpm(self, bpm: float | None) -> None:
         self.controller.set_click_bpm(bpm)
@@ -58,7 +55,7 @@ class PracticeToolsMixin:
         volver a 100 % sin transponer y grabar."""
         if self.takes is None:
             return
-        if (not self.takes.is_recording() and self.controller.is_mix_loaded() and not self._is_normal_for_recording()
+        if (not self.takes.is_recording() and self.controller.is_mix_loaded() and not is_at_take_speed(self.controller)
                 and not self._confirm_normal_speed_for_recording()):
             return
         self.takes.toggle_recording()
