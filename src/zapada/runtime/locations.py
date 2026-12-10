@@ -12,11 +12,12 @@ import json
 import logging
 import os
 import sys
-import tempfile
 import tomllib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+
+from zapada.runtime.atomic_files import write_text_atomically
 
 logger = logging.getLogger(__name__)
 
@@ -168,14 +169,7 @@ def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str]
     target = config_file(environ)
     target.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"[{PATHS_TABLE}]"] + [f"{key} = {json.dumps(str(value), ensure_ascii=False)}" for key, value in paths.items()]
-    handle, temporary = tempfile.mkstemp(dir=target.parent, prefix=f".{CONFIG_FILE_NAME}.", suffix=".tmp")
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
-            stream.write("\n".join(lines) + "\n")
-        os.replace(temporary, target)
-    except BaseException:
-        Path(temporary).unlink(missing_ok=True)
-        raise
+    write_text_atomically(target, "\n".join(lines) + "\n")
     return target
 
 

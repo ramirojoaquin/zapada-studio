@@ -29,6 +29,7 @@ from filelock import FileLock
 
 from zapada.errors import CodedError
 from zapada.runtime import locations
+from zapada.runtime.atomic_files import write_json_atomically
 
 MANIFEST_PATH = Path(__file__).with_name("separation_models.json")
 LOCK_NAME = ".download.lock"
@@ -192,9 +193,7 @@ def _read_completed_chunks(partial: Path, size: int) -> set[int]:
 
 
 def _write_state(partial: Path, size: int, completed: set[int]) -> None:
-    temporary = _state_path(partial).with_suffix(".tmp")
-    temporary.write_text(json.dumps({"size": size, "chunk": CHUNK_BYTES, "done": sorted(completed)}), encoding="utf-8")
-    temporary.replace(_state_path(partial))
+    write_json_atomically(_state_path(partial), {"size": size, "chunk": CHUNK_BYTES, "done": sorted(completed)})
 
 
 def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Progress) -> None:
