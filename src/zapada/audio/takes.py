@@ -18,6 +18,7 @@ from statistics import median
 import numpy as np
 
 from zapada.audio.audio_input import AudioInput
+from zapada.audio.latency_calibration import MILLISECONDS
 from zapada.errors import CodedError
 from zapada.runtime.atomic_files import write_json_atomically
 from zapada.works.work import WorkPaths
@@ -26,7 +27,6 @@ FORMAT_VERSION = 1
 TAKE_PREFIX = "take-"
 TAKE_SUBTYPE = "PCM_16"
 TIMESTAMP_FORMAT = "%Y%m%d-%H%M%S"
-MILLISECONDS = 1000.0
 
 
 class TakesError(CodedError):

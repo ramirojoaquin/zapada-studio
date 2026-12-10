@@ -14,9 +14,9 @@ from typing import Protocol
 
 import numpy as np
 
+from zapada.audio.audio_output import SAMPLE_RATE
 from zapada.audio.sfizz_library import ALL_SOUND_OFF_CONTROLLER, FLOAT_POINTER, SUSTAIN_CONTROLLER
 
-SAMPLE_RATE = 48000
 BLOCK_FRAMES = 256
 DEFAULT_VELOCITY = 80
 PEDAL_DOWN = 127
