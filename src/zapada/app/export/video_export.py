@@ -35,7 +35,7 @@ from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
-from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_proxy import add_mix_options, mix_arguments, write_mix_range
 from zapada.audio.mix_state import load_mix_state
 from zapada.audio.takes import read_takes, take_videos
 from zapada.audio.track_mix import open_sources
@@ -260,14 +260,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS, help="esquina del recuadro con la cámara de las tomas")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
-    parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=int, default=0)
-    parser.add_argument("--fine", type=float, default=0.0)
-    parser.add_argument("--coupled", action="store_true")
-    parser.add_argument("--gain", type=parse_gain, action="append")
-    parser.add_argument("--pan", type=parse_gain, action="append")
-    parser.add_argument("--eq", type=parse_eq, action="append")
-    parser.add_argument("--original-audio", action="store_true")
+    add_mix_options(parser, is_export=True)
     parser.add_argument("--encoder", choices=ENCODERS, default="auto")
     parser.add_argument("--workers", type=int)
     parser.add_argument("--language", default="")
@@ -315,18 +308,9 @@ def build_arguments(request: ExportRequest) -> list[str]:
         arguments.append("--background-video")
     if request.take_video_corner:
         arguments += ["--take-video", request.take_video_corner]
-    arguments += ["--speed", repr(float(request.speed)), "--pitch", str(request.pitch_semitones),
-                  "--fine", repr(float(request.fine_semitones))]
-    if request.is_coupled:
-        arguments.append("--coupled")
-    if request.is_original_audio:
-        arguments.append("--original-audio")
-    for name, gain in sorted((request.gains or {}).items()):
-        arguments += ["--gain", f"{name}={gain!r}"]
-    for name, pan in sorted((request.pans or {}).items()):
-        if pan != 0.0:
-            arguments += ["--pan", f"{name}={pan!r}"]
-    arguments += eq_arguments(request.equalizers)
+    arguments += mix_arguments(request.speed, str(request.pitch_semitones), request.is_coupled, request.gains,
+                               request.pans, request.equalizers, fine_semitones=request.fine_semitones,
+                               is_original_audio=request.is_original_audio)
     arguments += ["--encoder", request.encoder]
     if request.workers is not None:
         arguments += ["--workers", str(request.workers)]

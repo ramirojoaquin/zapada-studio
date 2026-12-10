@@ -62,17 +62,43 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
                     gains: dict[str, float], pans: dict[str, float] | None = None,
                     eqs: dict[str, EqChain] | None = None) -> list[str]:
     """Argumentos del CLI para encolar el render."""
-    arguments = [STAGE_ID, str(work_root), "--output", str(output), "--speed", repr(speed),
-                 "--pitch", repr(float(pitch_semitones))]
+    return [STAGE_ID, str(work_root), "--output", str(output),
+            *mix_arguments(speed, repr(float(pitch_semitones)), is_coupled, gains, pans, eqs)]
+
+
+def mix_arguments(speed: float, pitch: str, is_coupled: bool, gains: dict[str, float] | None,
+                  pans: dict[str, float] | None, eqs: dict[str, EqChain] | None, *, fine_semitones: float | None = None,
+                  is_original_audio: bool = False) -> list[str]:
+    """The mix options shared by the proxy and the exports (`add_mix_options` reads them back): speed, pitch as the
+    command line writes it, fine tuning and the original audio (exports only), and the gain, pan (only the off-center
+    ones) and equalizer of each track."""
+    arguments = ["--speed", repr(float(speed)), "--pitch", pitch]
+    if fine_semitones is not None:
+        arguments += ["--fine", repr(float(fine_semitones))]
     if is_coupled:
         arguments.append("--coupled")
-    for name, gain in sorted(gains.items()):
+    if is_original_audio:
+        arguments.append("--original-audio")
+    for name, gain in sorted((gains or {}).items()):
         arguments += ["--gain", f"{name}={gain!r}"]
     for name, pan in sorted((pans or {}).items()):
         if pan != 0.0:
             arguments += ["--pan", f"{name}={pan!r}"]
-    arguments += eq_arguments(eqs)
-    return arguments
+    return arguments + eq_arguments(eqs)
+
+
+def add_mix_options(parser: argparse.ArgumentParser, *, is_export: bool) -> None:
+    """Declares the options `mix_arguments` writes. An export takes the pitch in whole semitones plus `--fine`, and
+    `--original-audio`; the proxy takes the whole pitch as one number."""
+    parser.add_argument("--speed", type=float, default=1.0)
+    parser.add_argument("--pitch", type=int if is_export else float, default=0)
+    if is_export:
+        parser.add_argument("--fine", type=float, default=0.0)
+        parser.add_argument("--original-audio", action="store_true")
+    parser.add_argument("--coupled", action="store_true")
+    parser.add_argument("--gain", type=parse_gain, action="append")
+    parser.add_argument("--pan", type=parse_gain, action="append")
+    parser.add_argument("--eq", type=parse_eq, action="append")
 
 
 def eq_arguments(eqs: dict[str, EqChain] | None) -> list[str]:
@@ -163,20 +189,15 @@ def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog=STAGE_ID, description="Renderiza la mezcla actual de las pistas a un proxy")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=float, default=0.0)
-    parser.add_argument("--coupled", action="store_true")
-    parser.add_argument("--gain", type=parse_gain, action="append", default=[])
-    parser.add_argument("--pan", type=parse_gain, action="append", default=[])
-    parser.add_argument("--eq", type=parse_eq, action="append", default=[])
+    add_mix_options(parser, is_export=False)
     options = parser.parse_args(arguments)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(RENDER_STEP)])
 
     def render() -> None:
         reporter.start(RENDER_STEP)
-        render_proxy(options.work_root, options.output, options.speed, options.pitch, options.coupled,
-                     dict(options.gain), reporter, dict(options.pan), dict(options.eq))
+        render_proxy(options.work_root, options.output, options.speed, float(options.pitch), options.coupled,
+                     dict(options.gain or []), reporter, dict(options.pan or []), dict(options.eq or []))
         reporter.done(RENDER_STEP)
 
     return run_cancellable_job(render, reporter, lambda: RENDER_STEP, f"the mix proxy {options.output}",

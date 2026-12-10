@@ -19,7 +19,7 @@ from pathlib import Path
 
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline
-from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_proxy import add_mix_options, mix_arguments, write_mix_range
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
@@ -190,14 +190,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--track", action="append", default=[], help="una pista separada en su propio archivo")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
-    parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=int, default=0)
-    parser.add_argument("--fine", type=float, default=0.0)
-    parser.add_argument("--coupled", action="store_true")
-    parser.add_argument("--gain", type=parse_gain, action="append")
-    parser.add_argument("--pan", type=parse_gain, action="append")
-    parser.add_argument("--eq", type=parse_eq, action="append")
-    parser.add_argument("--original-audio", action="store_true")
+    add_mix_options(parser, is_export=True)
     return parser
 
 
@@ -215,25 +208,16 @@ def request_from_arguments(arguments: list[str] | None = None) -> AudioExportReq
 def build_arguments(request: AudioExportRequest) -> list[str]:
     """Argumentos del CLI para encolar la exportación (la inversa de `request_from_arguments`)."""
     arguments = [STAGE_ID, str(request.work_root), "--output-dir", str(request.output_dir), "--name", request.name,
-                 "--format", request.audio_format, "--speed", repr(float(request.speed)),
-                 "--pitch", str(request.pitch_semitones), "--fine", repr(float(request.fine_semitones))]
+                 "--format", request.audio_format]
     if request.is_mix:
         arguments.append("--mix")
     for track in request.tracks:
         arguments += ["--track", track]
     numbers = (("--start", request.start_seconds), ("--end", request.end_seconds))
     arguments += [item for flag, value in numbers if value is not None for item in (flag, repr(float(value)))]
-    if request.is_coupled:
-        arguments.append("--coupled")
-    if request.is_original_audio:
-        arguments.append("--original-audio")
-    for name, gain in sorted((request.gains or {}).items()):
-        arguments += ["--gain", f"{name}={gain!r}"]
-    for name, pan in sorted((request.pans or {}).items()):
-        if pan != 0.0:
-            arguments += ["--pan", f"{name}={pan!r}"]
-    arguments += eq_arguments(request.equalizers)
-    return arguments
+    return arguments + mix_arguments(request.speed, str(request.pitch_semitones), request.is_coupled, request.gains,
+                                     request.pans, request.equalizers, fine_semitones=request.fine_semitones,
+                                     is_original_audio=request.is_original_audio)
 
 
 def main(arguments: list[str] | None = None) -> int:
