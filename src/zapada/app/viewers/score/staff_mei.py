@@ -1,11 +1,12 @@
-"""Pentagrama de gran arpa fijo para el visor de notas: arma un MEI mínimo con las notas que suenan y lo graba con
-Verovio. Sin compás, sin barras, sin cursor y sin ritmo: cada pentagrama lleva un acorde de redondas.
+"""Fixed grand staff for the notes viewer: builds a minimal MEI with the sounding notes and engraves it with Verovio. No
+time signature, bars, cursor or rhythm: each staff carries a chord of whole notes.
 
-Espacios invisibles antes del acorde lo separan de la armadura (el widget elige cuántos), las líneas se cortan poco
-después del acorde y una marca "Ped." va siempre debajo, vaciada con el pedal arriba, para que el alto no salte. Del
-SVG se lee dónde quedó cada cabeza de nota, para anotarla al costado.
+Invisible spaces before the chord separate it from the key signature (the widget chooses how many), the lines are cut
+shortly after the chord and a "Ped." mark always goes below, emptied with the pedal up, so the height does not jump.
+Where each note head ended up is read from the SVG, to annotate it beside.
 
-Corre en el hilo de la interfaz: grabar un acorde cuesta unos 3 ms y el resultado se guarda por conjunto de notas."""
+It runs in the interface thread: engraving a chord costs about 3 ms and the result is cached per set of notes.
+"""
 from __future__ import annotations
 
 import logging
@@ -23,40 +24,40 @@ from zapada.score.harmony import Key, SpelledNote
 
 logger = logging.getLogger(__name__)
 
-# Do central: de esta altura para arriba, una nota sin mano va al pentagrama de arriba.
+# Middle C: from this pitch up, a note without a hand goes to the top staff.
 TREBLE_LOWEST_PITCH = 60
-# Notas invisibles que reservan el alto de cada pentagrama (La5 arriba y Mi2 abajo, con sus líneas adicionales):
-# el pentagrama no salta de tamaño cada vez que cambia el acorde, salvo que este se salga de ese rango.
+# Invisible notes that reserve the height of each staff (A5 on top and E2 below, with their ledger lines): the staff
+# does not jump in size every time the chord changes, unless it leaves that range.
 RESERVED_TREBLE_TOP = ("a", 5)
 RESERVED_BASS_BOTTOM = ("e", 2)
-# Cuántos dibujos se guardan en la caché (uno por conjunto de notas, tonalidad y color de tinta).
+# How many drawings the cache keeps (one per set of notes, key and ink color).
 MAX_CACHED_STAVES = 128
-# Tamaño de Verovio (porcentaje), margen de la página en sus unidades (más a la izquierda, para que entre la llave) y
-# distancia entre los dos pentagramas: con poco aire el pentagrama ocupa más alto del panel.
+# Verovio size (percentage), page margin in its units (more on the left, so the brace fits) and distance between the two
+# staves: with little room the staff takes more of the panel height.
 STAFF_SCALE = 40
 PAGE_MARGIN = 6
 PAGE_MARGIN_LEFT = 24
 SPACING_STAFF = 10
-# Ancho de una cabeza de redonda en unidades de Verovio (1,69 espacios de 180 unidades).
+# Width of a whole note head in Verovio units (1.69 spaces of 180 units).
 NOTEHEAD_WIDTH_UNITS = 1.69 * 180
-# Ancho de una clave y de una alteración de la armadura, en las mismas unidades (2,75 y 1 espacio): con ellos se sabe
-# dónde termina la armadura.
+# Width of a clef and of a key signature accidental, in the same units (2.75 and 1 space): with them it is known where
+# the key signature ends.
 CLEF_WIDTH_UNITS = 2.75 * 180
 KEY_ACCIDENTAL_WIDTH_UNITS = 1.0 * 180
-# Cuánto siguen las líneas después del acorde (unidades del SVG): Verovio deja el espacio de una redonda entera y
-# las líneas se cortan acá, cerca de donde empiezan las líneas guía.
+# How far the lines go on after the chord (SVG units): Verovio leaves the space of a whole note and the lines are cut
+# here, close to where the ledger lines start.
 TRAILING_SPACE = 12
-# Id del elemento al que se ancla la marca de pedal y prefijo del id de cada nota (seguido de su altura MIDI).
+# Id of the element the pedal mark anchors to and prefix of the id of each note (followed by its MIDI pitch).
 PEDAL_ANCHOR_ID = "pedal-anchor"
 NOTE_ID_PREFIX = "note-"
-# Código de MEI de cada alteración.
+# MEI code of each accidental.
 DISPLAYED_ACCIDENTALS = {2: "x", 1: "s", 0: "n", -1: "f", -2: "ff"}
 GESTURAL_ACCIDENTALS = {2: "ss", 1: "s", -1: "f", -2: "ff"}
 
 
 @dataclass(frozen=True)
 class StaffNote:
-    """Una nota ya escrita (letra, alteración y octava) con su mano y el color con que se pinta."""
+    """A note already spelled (letter, accidental and octave) with its hand and the color it is painted with."""
 
     spelled: SpelledNote
     hand: int
@@ -64,7 +65,7 @@ class StaffNote:
 
 
 def is_treble_note(midi: int, hand: int) -> bool:
-    """Mano derecha arriba, izquierda abajo; sin mano, por la altura."""
+    """Right hand on top, left below; without a hand, by pitch."""
     if hand == HAND_RIGHT:
         return True
     if hand == HAND_LEFT:
@@ -96,17 +97,18 @@ def _staff_markup(number: int, notes: Sequence[StaffNote], key: Key | None, rese
     content = f"<mSpace{anchor}/>" if not notes else (
         f'<chord dur="1"{anchor}>' + "".join(_note_markup(note, key) for note in notes) + "</chord>")
     letter, octave = reserved
-    spaces = '<space dur="32"/>' * padding  # fusas: pasos chicos (unas 7,5 unidades) para ubicar el acorde
-    # La nota invisible que reserva el alto va en la misma columna que el acorde (tras los mismos espacios): si fuera
-    # antes, la medida duraría más que el acorde y las líneas seguirían de largo después de él.
+    spaces = '<space dur="32"/>' * padding  # thirty-second notes: small steps (about 7.5 units) to place the chord
+    # The invisible note that reserves the height goes in the same column as the chord (after the same spaces): if it
+    # went before, the measure would last longer than the chord and the lines would run on past it.
     reserve = (f'<layer n="2">{spaces}<note dur="1" pname="{letter}" oct="{octave}" accid="s" visible="false"/>'
                '</layer>')
     return f'<staff n="{number}"><layer n="1">{spaces}{content}</layer>{reserve}</staff>'
 
 
 def build_staff_mei(notes: Sequence[StaffNote], key: Key | None, padding: int = 0) -> str:
-    """MEI de una sola medida con el pentagrama de sol (arriba) y el de fa (abajo) unidos por una llave. `padding`
-    espacios invisibles antes del acorde lo separan de la armadura; la marca de pedal va siempre (se vacía después)."""
+    """MEI of a single measure with the treble staff (top) and the bass staff (bottom) joined by a brace. `padding`
+    invisible spaces before the chord separate it from the key signature; the pedal mark is always there (it is
+    emptied afterwards)."""
     treble = [note for note in notes if is_treble_note(note.spelled.midi, note.hand)]
     bass = [note for note in notes if not is_treble_note(note.spelled.midi, note.hand)]
     return (
@@ -125,8 +127,8 @@ def build_staff_mei(notes: Sequence[StaffNote], key: Key | None, padding: int = 
 
 @dataclass(frozen=True)
 class StaffDrawing:
-    """El SVG listo para QtSvg, su tamaño y, en sus mismas unidades, el centro izquierdo de cada cabeza de nota (por
-    altura MIDI), el ancho de una cabeza y dónde terminan la clave y la armadura."""
+    """The SVG ready for QtSvg, its size and, in the same units, the left center of each note head (by MIDI pitch),
+    the width of a head and where the clef and the key signature end."""
 
     svg: bytes
     width: float
@@ -159,8 +161,8 @@ def _staff_toolkit() -> verovio.toolkit:
 
 
 def find_note_heads(svg: str, factor: float) -> dict[int, tuple[float, float]]:
-    """Centro izquierdo de cada cabeza de nota visible del SVG de Verovio, por altura MIDI, en unidades del SVG final
-    (el desplazamiento del margen de la página y la escala `factor` ya aplicados)."""
+    """Left center of each visible note head of the Verovio SVG, by MIDI pitch, in units of the final SVG (the page
+    margin offset and the `factor` scale already applied)."""
     origin_x, origin_y = _page_origin(svg)
     return {int(midi): ((float(x) + origin_x) * factor, (float(y) + origin_y) * factor)
             for midi, x, y in _HEAD.findall(svg)}
@@ -172,7 +174,7 @@ def _page_origin(svg: str) -> tuple[float, float]:
 
 
 def find_signature_right(svg: str, factor: float) -> float:
-    """Dónde termina lo último de la clave y la armadura del SVG de Verovio, en unidades del SVG final."""
+    """Where the last thing of the clef and key signature of the Verovio SVG ends, in units of the final SVG."""
     origin_x, _origin_y = _page_origin(svg)
     ends = [float(x) + (CLEF_WIDTH_UNITS if kind == "clef" else KEY_ACCIDENTAL_WIDTH_UNITS)
             for kind, x in _SIGNATURE_GLYPH.findall(svg)]
@@ -180,8 +182,8 @@ def find_signature_right(svg: str, factor: float) -> float:
 
 
 def crop_svg_width(svg: bytes, width: float) -> bytes | None:
-    """El SVG con el viewBox de la raíz recortado a `width` (las líneas terminan ahí); None si la raíz no tiene un
-    viewBox de 4 números."""
+    """The SVG with the root viewBox clipped to `width` (the lines end there); None if the root has no 4 number
+    viewBox."""
     match = _ROOT_SVG_VIEW_BOX.search(svg)
     if match is None:
         return None
@@ -195,8 +197,8 @@ def crop_svg_width(svg: bytes, width: float) -> bytes | None:
 
 def render_staff(notes: Sequence[StaffNote], key: Key | None, ink: str, padding: int = 0,
                  is_pedal_down: bool = False) -> StaffDrawing:
-    """Dibujo del acorde (o del pentagrama vacío) con `padding` espacios antes; la marca de pedal solo se ve con
-    `is_pedal_down`, pero su lugar está siempre. Repetir el mismo conjunto sale de la caché."""
+    """Drawing of the chord (or the empty staff) with `padding` spaces before; the pedal mark only shows with
+    `is_pedal_down`, but its place is always there. Repeating the same set comes from the cache."""
     cache_key = (tuple(sorted((note.spelled.midi, note.spelled.letter, note.spelled.alter, note.hand, note.color)
                               for note in notes)), key, ink, padding, is_pedal_down)
     cached = _cache.get(cache_key)
