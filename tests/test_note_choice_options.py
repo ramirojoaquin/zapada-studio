@@ -12,7 +12,8 @@ from zapada.works.parts import Part
 
 
 def bass_part(instrument: str = "bass-4-string", has_notes: bool = True) -> Part:
-    return Part("bass", instrument, instrument, "track-bass", has_notes, True, "", "transcribe-track")
+    return Part(track="bass", suggested_instrument=instrument, instrument=instrument, notes_source="track-bass",
+                has_notes=has_notes, reason="", stage="transcribe-track")
 
 
 def test_a_transcribed_part_offers_its_engines_with_the_recommended_one_marked(tmp_path):
@@ -31,9 +32,11 @@ def test_a_part_without_controls_has_no_state(tmp_path):
     transcribe(paths)
     assert read_note_choice_state(paths, None, False) is None
     assert read_note_choice_state(paths, bass_part(has_notes=False), False) is None
-    drums = Part("drums", "drum-kit", "drum-kit", "track-drums", True, True, "", "transcribe-track")
+    drums = Part(track="drums", suggested_instrument="drum-kit", instrument="drum-kit", notes_source="track-drums",
+                 has_notes=True, reason="", stage="transcribe-track")
     assert read_note_choice_state(paths, drums, False) is None
-    piano = Part("piano", "piano", "piano", "piano-stem", True, True, "", "piano-stem")
+    piano = Part(track="piano", suggested_instrument="piano", instrument="piano", notes_source="piano-stem", has_notes=True,
+                 reason="", stage="piano-stem")
     assert read_note_choice_state(paths, piano, False) is None
 
 

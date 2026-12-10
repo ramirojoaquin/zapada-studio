@@ -22,7 +22,8 @@ from zapada.works.view_state import StageSlot
 
 
 def part(track: str, instrument: str, has_notes: bool = True) -> Part:
-    return Part(track, instrument, instrument, f"track-{track}", has_notes, True, "", "transcribe-track")
+    return Part(track=track, suggested_instrument=instrument, instrument=instrument, notes_source=f"track-{track}",
+                has_notes=has_notes, reason="", stage="transcribe-track")
 
 
 PARTS = [part("piano", "piano"), part("bass", "bass-4-string"), part("drums", "drum-kit", has_notes=False),

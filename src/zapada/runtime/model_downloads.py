@@ -315,7 +315,8 @@ def download_model_file(model_file: ModelFile, directory: Path, on_bytes: Progre
             failures.append(failure)
             continue
         except OSError as error:
-            raise CodedError("model-download", str(error), name=model_file.name, url=url) from error
+            # Network failures leave as _SourceFailure: an OSError here is the disk (full, read only, permissions).
+            raise CodedError("model-write-failed", str(error), name=model_file.name, path=str(directory)) from error
         partial.replace(target)
         _state_path(partial).unlink(missing_ok=True)
         return target

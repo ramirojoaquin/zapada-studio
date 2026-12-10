@@ -30,7 +30,7 @@ NOTE_SOURCES = (PIANO_STEM_SOURCE, "audio", *SCORE_NOTE_SOURCES, "midi")
 # The sources the `score` step engraves, in the order it picks one: an imported score already brings its engraving.
 NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCORE_NOTE_SOURCES)
 # Error code of an obra.json that exists but is not a readable JSON object.
-WORK_FILE_UNREADABLE = "package-work-unreadable"
+WORK_FILE_UNREADABLE = "work-file-unreadable"
 # Hexadecimal characters of the work path hash in the name of its Optimize proxies.
 WORK_PATH_HASH_LENGTH = 10
 # The key of zapada.audio.mix_proxy.proxy_key: 12 hexadecimal characters.

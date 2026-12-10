@@ -50,6 +50,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
     "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
     "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the instrument (exit code {exit_code})"),
+    "midi-render-source-missing": lambda: translate("Errors", "{path} does not exist: this source has no MIDI file"),
+    "midi-render-normalize-failed": lambda: translate("Errors", "Could not normalize the rendered audio"),
+    "notes-load-failed": lambda: translate("Errors", "Could not load the notes of the work"),
     "render-parts-failed": lambda: translate(
         "Errors", "Could not render the MIDI of the parts (exit code {exit_code})"),
     "live-piano-library-missing": lambda: translate(
@@ -60,6 +63,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The open piano is not installed: playing the rendered audio instead"),
     "live-piano-load-failed": lambda: translate(
         "Errors", "The live piano could not load {path}: playing the rendered audio instead"),
+    "live-piano-start-failed": lambda: translate(
+        "Errors", "The live piano could not start: playing the rendered audio instead"),
     "live-piano-device-failed": lambda: translate(
         "Errors", "Could not open the audio output for the live piano: playing the rendered audio instead"),
     "live-piano-process-ended": lambda: translate(
@@ -104,6 +109,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "model-missing": lambda: translate("Errors", "The model file {path} is missing (official origin: {origin})"),
     "model-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the published one at {origin})"),
     "model-download": lambda: translate("Errors", "Could not download the model file {name} from {url}: check the internet connection and try again"),
+    "model-write-failed": lambda: translate(
+        "Errors", "Could not save the model file {name} in {path}: check that the disk has free space and can be written"),
     "model-no-space": lambda: translate("Errors", "There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free"),
     "detection-failed": lambda: translate("Errors", "Could not detect the kind of music of the work"),
     "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks: {path}"),
@@ -173,7 +180,6 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "musescore-failed": lambda: translate("Errors", "MuseScore failed (exit code {exit_code})"),
     "audiveris-missing": lambda: translate("Errors", "Audiveris is not installed ({path})"),
     "audiveris-failed": lambda: translate("Errors", "Audiveris failed (exit code {exit_code})"),
-    "mxl-unexpected-files": lambda: translate("Errors", "Audiveris produced {count} files instead of one"),
     "view-version-unsupported": lambda: translate("Errors", "The view file has an unsupported version ({version})"),
     "view-field-invalid": lambda: translate("Errors", "The view file has an invalid value in {field}: {value}"),
     "view-invalid": lambda: translate("Errors", "The view file is not valid"),
@@ -202,7 +208,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The package has an unsupported version ({version}): update Zapada Studio"),
     "package-unsafe-entry": lambda: translate("Errors", "The package has an unsafe entry ({entry}) and was not opened"),
     "package-unwritable": lambda: translate("Errors", "Could not create the work in {path}"),
-    "package-work-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
+    "work-file-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
     "tempo-map-unreadable": lambda: translate("Errors", "Could not read the tempo map {path}"),
     "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
     "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),
@@ -237,6 +243,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The camera recording failed: the take was saved with the audio only"),
     "export-no-take-video": lambda: translate("Errors", "None of the takes has a camera video to show"),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
+    "audio-missing": lambda: translate("Errors", "The work has no audio to transcribe"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),
     "track-is-line": lambda: translate(

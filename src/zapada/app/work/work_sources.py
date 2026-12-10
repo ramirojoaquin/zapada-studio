@@ -40,6 +40,7 @@ from zapada.app.work.notes_statistics import compute_statistics
 from zapada.app.work.stage_slots import FALLBACK_INSTRUMENT
 from zapada.app.work.work_loader import WorkSources, load_work_sources
 from zapada.audio.live_piano import PianoEvents, build_piano_events
+from zapada.errors import ErrorInfo
 from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
@@ -304,7 +305,7 @@ class WorkSourcesMixin(WorkViewHost):
         if not missing:
             self._apply_layers()
             return
-        requests = [(name, self.paths.notes_file(name), self.paths.score_dir / f"{name}.tempo.json")
+        requests = [(name, self.paths.notes_file(name), self.paths.tempo_file(name))
                     for name in missing]
         self._set_roll_status(lambda: translate("WorkView", "Loading notes..."))
         self._is_sources_load_failed = False
@@ -357,7 +358,7 @@ class WorkSourcesMixin(WorkViewHost):
         self._is_sources_load_failed = True
         self._apply_family_viewers()
         self._set_roll_status(lambda: translate("WorkView", "Could not load the notes."), "danger")
-        self.message_posted.emit(translate("WorkView", "Could not load the notes: {error}").format(error=error))
+        self.message_posted.emit(error_text(ErrorInfo("notes-load-failed", detail=error)))
 
     def _preview_track_notes(self, notes_source: str, notes: list[dict]) -> None:
         """While Sensitivity is dragged, the viewers show those notes of the part without writing them: its index in
