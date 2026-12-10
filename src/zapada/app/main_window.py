@@ -55,7 +55,7 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.app.ui.toasts import ToastHost
-from zapada.app.ui.workers import wait_for_background_work
+from zapada.app.ui.workers import LatestTask, wait_for_background_work
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.app.work.take_camera import CameraBackend, FfmpegCameraBackend
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
@@ -67,7 +67,7 @@ from zapada.runtime import legacy_locations, locations, resource_budget
 from zapada.structure.document import is_structure_edited
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
-from zapada.works.package import import_package
+from zapada.works.package import ImportedPackage, import_package
 from zapada.works.work import WorkPaths
 
 GLOBAL_ACTIONS = {"toggle_jobs", "show_help", "quit", "reload_sources", "show_library", "new_from_url",
@@ -216,6 +216,10 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
         self.jobs_dock.setVisible(self.settings.jobs_visible)
         self.toasts = ToastHost(self)
+        self._package_import_toast = None
+        self.package_import_task = LatestTask("importar un paquete de obra", self)
+        self.package_import_task.finished.connect(self._finish_package_import)
+        self.package_import_task.failed.connect(self._fail_package_import)
         for widget in (self.stack, self.work_view.stage, self.work_view.multitrack.view, self.work_view.transport):
             self.toasts.follow(widget)
         self.stack.currentChanged.connect(self.toasts.reposition)
@@ -662,22 +666,45 @@ class MainWindow(QMainWindow):
         if path:
             self.import_package_file(Path(path))
 
-    def import_package_file(self, source: Path) -> Path | None:
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    def import_package_file(self, source: Path) -> None:
+        """Descomprime el paquete en un hilo de fondo (puede traer audio y pistas separadas): la ventana sigue viva y un
+        aviso fijo dice que se está importando hasta que termina."""
+        if self.package_import_task.is_running:
+            self.toasts.show_message(self.tr("A package is already being imported. Wait for it to finish."), "info")
+            return
+        self._package_import_toast = self.toasts.show_message(
+            self.tr("Importing the package \"{name}\"...").format(name=source.stem), "info")
+        self._package_import_toast.keep_open()
+        self.package_import_task.start(self._read_package, source)
+
+    @staticmethod
+    def _read_package(source: Path) -> ImportedPackage | CodedError:
+        """En el hilo de fondo: el error con código viaja como resultado para conservar su código y sus datos."""
         try:
-            imported = import_package(source)
+            return import_package(source)
         except CodedError as error:
             logger.error("No se pudo importar el paquete %s: %s", source, error)
-            QMessageBox.warning(self, self.tr("Import work package"), error_text(error.info))
-            return None
-        finally:
-            QApplication.restoreOverrideCursor()
+            return error
+
+    def _finish_package_import(self, outcome: ImportedPackage | CodedError) -> None:
+        self._close_package_import_toast()
+        if isinstance(outcome, CodedError):
+            QMessageBox.warning(self, self.tr("Import work package"), error_text(outcome.info))
+            return
         self.library_view.refresh()
         self.toasts.show_message(self.tr("Work \"{title}\" imported from the package.").format(
-            title=imported.manifest.title or imported.root.name), "info")
-        if imported.needs_audio_download:
-            self.start_task(self.runner.stage_task(imported.root, "fetch", imported.manifest.title or imported.root.name))
-        return imported.root
+            title=outcome.manifest.title or outcome.root.name), "info")
+        if outcome.needs_audio_download:
+            self.start_task(self.runner.stage_task(outcome.root, "fetch", outcome.manifest.title or outcome.root.name))
+
+    def _fail_package_import(self, message: str) -> None:
+        self._close_package_import_toast()
+        QMessageBox.warning(self, self.tr("Import work package"), message)
+
+    def _close_package_import_toast(self) -> None:
+        toast, self._package_import_toast = self._package_import_toast, None
+        if toast is not None:
+            toast.dismiss()
 
     def start_search_youtube(self) -> None:
         """Paleta: el cuadro de obra nueva con el cursor en el buscador de YouTube."""
