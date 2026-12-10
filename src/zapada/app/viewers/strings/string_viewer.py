@@ -27,142 +27,79 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.note_index import overlapping_positions, pitch_class_name, pitch_name
+from zapada.app.viewers.note_index import pitch_class_name, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
-from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
+from zapada.app.viewers.strings.string_lanes import StringLaneScene
+from zapada.app.viewers.strings.string_layout import (
+    ALTERNATIVE_DOT_RADIUS,
+    BASS_KIND,
+    BEAD_COS,
+    BEAD_SIN,
+    BOARD_COLOR,
+    BOWED_KIND,
+    BOWED_POSITION_LABELS,
+    BOWED_SEMITONES,
+    CHORD_PANEL_HEIGHT,
+    DOT_INK,
+    DOT_RADIUS,
+    DOUBLE_INLAY_FRETS,
+    FALLING_MAX_HEIGHT,
+    FALLING_MIN_HEIGHT,
+    FALLING_SHARE,
+    FINGERS,
+    FRET_COLOR,
+    FRET_NUMBER_HEIGHT,
+    FRETLESS_LINE_COLOR,
+    GUITAR_KIND,
+    INLAY_COLOR,
+    INLAY_FRETS,
+    INTERVALS,
+    LANE_CAPTION_HEIGHT,
+    LEGEND_HEIGHT,
+    MARGIN,
+    MAX_ALTERNATIVE_NOTES,
+    MAX_STRING_GAP,
+    MIN_FULL_HEIGHT,
+    MIN_LANE_HEIGHT,
+    MIN_PANEL_WIDTH,
+    MIN_VIBRATION_STRENGTH,
+    NEXT_DOT_BEADS,
+    NEXT_DOT_RADIUS,
+    NOTE_LANE,
+    NOTE_PANEL_HEIGHT,
+    NOTES,
+    OPEN_CHIP_RADIUS,
+    OPEN_COLUMN,
+    OPEN_DOT_RADIUS,
+    PANEL_GAP,
+    PANEL_WIDTH,
+    STRING_COLOR,
+    STRUM_LANE,
+    TABLATURE_LANE,
+    UKULELE_KIND,
+    UNKNOWN_VELOCITY,
+    UPCOMING_NOTES,
+    VIBRATION_FADE_SECONDS,
+    VISIBLE_FRETS,
+    Board,
+    position_name,
+)
+from zapada.app.viewers.strings.string_panel import StringPanelScene
 from zapada.app.viewers.strings.tablature import DEFAULT_TAB_WINDOW_SECONDS
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES, POSITIONS
+from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES
 from zapada.instruments.string_notes import (
-    DOWN,
-    UP,
     HarmonyNotes,
     StringNotes,
     StrumStrokes,
     chord_at,
-    chord_at_event,
     interval_label,
     next_chord,
     read_chord_of,
 )
-from zapada.instruments.tablature import ONSET_TOLERANCE_SECONDS
 from zapada.score.harmony import ChordReading, Key, chord_label
-
-GUITAR_KIND, BASS_KIND, UKULELE_KIND, BOWED_KIND = "guitar", "bass", "ukulele", "bowed"
-FINGERS, NOTES, INTERVALS = "fingers", "notes", "intervals"
-TABLATURE_LANE, STRUM_LANE, NOTE_LANE = "tablature", "strum", "notes"
-VISIBLE_FRETS = 15
-BOWED_SEMITONES = FINGER_SEMITONES[4] + POSITION_SHIFT_SEMITONES * (POSITIONS[-1] - 1) + 1
-INLAY_FRETS = (3, 5, 7, 9, 15, 17, 19, 21)
-DOUBLE_INLAY_FRETS = (12, 24)
-BOWED_POSITION_LABELS = (3, 5)
-# Sizes in logical pixels.
-MARGIN = 16
-LEGEND_HEIGHT = 28
-OPEN_COLUMN = 46  # left of the nut: the chip of each open string, with its name
-OPEN_CHIP_RADIUS = 11
-FRET_NUMBER_HEIGHT = 22
-PANEL_WIDTH = 250
-LANE_ROW_SPACING = 28.0  # between the note of the line and its double stop in the notes lane
-PANEL_GAP = 24
-MIN_PANEL_WIDTH = 760  # narrower, the panel does not fit and only the fingerboard with its lane remains
-MIN_FULL_HEIGHT = 250  # lower, the viewer turns compact on its own
-MAX_STRING_GAP = 40
-LANE_CAPTION_HEIGHT = 24
-MIN_LANE_HEIGHT = 84
-# Top roll in Falling: its share of the viewer height, with a minimum and a maximum.
-FALLING_SHARE = 0.4
-FALLING_MIN_HEIGHT = 130
-FALLING_MAX_HEIGHT = 240
-TAB_MAX_STRING_GAP = 40.0
-# Height the right panel asks for below the top edge of the fingerboard: chord with its shape and the strum pattern
-# (guitar and ukulele) or big note with its 3 lines (bass and bowed).
-CHORD_PANEL_HEIGHT = 270
-NOTE_PANEL_HEIGHT = 170
-MIN_CHORD_NAME_GAP = 90
-DOT_RADIUS = 13
-OPEN_DOT_RADIUS = 10
-NEXT_DOT_RADIUS = 12
-ALTERNATIVE_DOT_RADIUS = 6
-NEXT_DOT_BEADS = 14
-MAX_ALTERNATIVE_NOTES = 2
-UPCOMING_NOTES = 3
-TAB_NOTE_HEIGHT = 18
-TAB_NOTE_PADDING = 5
-CHORD_BOX_FRETS = 4
-DOT_INK = theme.ON_DATA
-# Vibrating span: from where it is pressed to the bridge. Strength from velocity (0, unknown, counts as half) and decay
-# in the last stretch of the note. The span is flat because a wave shape with 6 sounding strings added about 5 ms per
-# frame (350 more rectangles) against 0.3 ms for the flat span.
-UNKNOWN_VELOCITY = 80
-MIN_VIBRATION_STRENGTH = 0.4
-VIBRATION_FADE_SECONDS = 0.4
-STRING_COLOR = theme.STRING_LINE
-FRET_COLOR = theme.FRET
-FRETLESS_LINE_COLOR = theme.FRETLESS_LINE
-BOARD_COLOR = theme.FRETBOARD
-INLAY_COLOR = theme.INLAY
-PAST_SHADE = theme.PAST_SHADE
-TAB_LINE = theme.TAB_LINE
-BEAD_ANGLES = 2 * np.pi * np.arange(NEXT_DOT_BEADS) / NEXT_DOT_BEADS
-BEAD_COS, BEAD_SIN = np.cos(BEAD_ANGLES), np.sin(BEAD_ANGLES)
-ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
-
-
-# With the context written in each call, pyside6-lupdate extracts the texts of the scene.
-
-
-def english_ordinal(number: int) -> str:
-    return ORDINALS.get(number, f"{number}th")
-
-
-def position_name(position: int) -> str:
-    """The hand position on the bowed strings: "1st position", "3rd position"... (0 is open)."""
-    # English uses the ordinal ("3rd position"); Spanish, the number ("3.ª posición").
-    return translate("StringViewer", "{ordinal} position").format(ordinal=english_ordinal(position), number=position)
-
-
-def role_name(role: str) -> str:
-    """The function of a note in the chord, for the bass panel: "the root", "the 3rd", "the 11th"... (the accidental
-    is already in the chord symbol)."""
-    if role == "R":
-        return translate("StringViewer", "the root")
-    degree = int("".join(character for character in role if character.isdigit()))  # "b7", "maj7", "#11"...
-    return translate("StringViewer", "the {ordinal}").format(ordinal=english_ordinal(degree), number=degree)
-
-
-def fret_x(fret: float, nut: float, length: float, count: int) -> float:
-    """The x of a fret (0 the nut) by the equal temperament rule: each fret is narrower."""
-    return nut + length * (1 - 2 ** (-fret / 12)) / (1 - 2 ** (-count / 12))
-
-
-@dataclass(frozen=True)
-class Board:
-    """The fingerboard on screen: where it is, which frets it shows and the height of each string."""
-
-    left: float
-    top: float
-    right: float
-    bottom: float
-    nut: float
-    first_fret: int
-    count: int
-    string_ys: tuple[float, ...]
-
-    def fret_line_x(self, fret: int) -> float:
-        return fret_x(fret - self.first_fret, self.nut, self.right - self.nut, self.count)
-
-    def note_x(self, fret: int, is_bowed: bool) -> float:
-        """Where it is pressed: between two frets; on the bowed ones, at the exact point of the pitch; open, before
-        the nut."""
-        if fret <= 0 or (fret <= self.first_fret and not is_bowed):
-            return self.nut - OPEN_COLUMN / 2 - 4
-        if is_bowed:
-            return self.fret_line_x(fret)
-        return (self.fret_line_x(fret - 1) + self.fret_line_x(fret)) / 2
-
 
 LOADING_STATUS, FAILED_STATUS, NO_NOTES_STATUS = "loading", "failed", "no-notes"
 
@@ -184,48 +121,13 @@ class StringScene:
     strums: StrumStrokes = field(default_factory=StrumStrokes)
 
 
-class LaneBoxes:
-    """The notes of a lane gathered to draw them in 2 calls (trails and boxes) with their text on top: drawing box by
-    box cost about 5 ms per frame in a dense part."""
-
-    def __init__(self, color: QColor, fill: QColor, radius: float) -> None:
-        trail = QColor(color)
-        trail.setAlpha(70)
-        self._trail = premultiplied(trail)
-        self._sounding = premultiplied(color)
-        self._fill = premultiplied(fill)
-        self._radius = radius
-        self._trails: list[tuple[float, float, float, float]] = []
-        self._boxes: list[tuple[float, float, float, float]] = []
-        self._box_colors: list[tuple[float, float, float, float]] = []
-        self._labels: list[tuple[str, float, float, QColor]] = []
-
-    def add_trail(self, x: float, y: float, width: float, height: float) -> None:
-        self._trails.append((x, y, width, height))
-
-    def add_box(self, x: float, y: float, width: float, height: float, is_sounding: bool) -> None:
-        self._boxes.append((x, y, width, height))
-        self._box_colors.append(self._sounding if is_sounding else self._fill)
-
-    def add_label(self, text: str, x: float, baseline: float, ink: QColor) -> None:
-        self._labels.append((text, x, baseline, ink))
-
-    def paint(self, batch: QuadBatch, atlas: TextAtlas, ratio: float) -> None:
-        if self._trails:
-            batch.add_shapes(np.array(self._trails), self._trail, radius=2.0)
-        if self._boxes:
-            batch.add_shapes(np.array(self._boxes), np.array(self._box_colors), radius=self._radius)
-        for text, x, baseline, ink in self._labels:
-            atlas.add_text(batch, text, x, baseline, ink, ratio)
-
-
 def string_thickness(string: int, count: int) -> float:
     """The drawn thickness of a string: the low ones (higher index from the top) are thicker, less steeply when there
     are many strings."""
     return 1.0 + (count - 1 - string) * (0.45 if count >= 6 else 0.7)
 
 
-class StringViewerScene(ScrollingScene, RollLaneScene):
+class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringLaneScene):
     """Scene of a string viewer. Not a widget: it uses width(), height(), devicePixelRatioF() and update() of its
     surface."""
 
@@ -781,282 +683,8 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
 
     # Right panel.
 
-    def _paint_panel(self, batch: QuadBatch, board: Board, now: float, sounding: np.ndarray, upcoming: list[int],
-                     chord: ChordReading | None, ratio: float) -> None:
-        left = self.width() - PANEL_WIDTH + 8
-        batch.add_rect(left - PANEL_GAP, MARGIN, 1.0, board.bottom + FRET_NUMBER_HEIGHT - MARGIN, theme.BORDER)
-        top = board.top
-        if self.kind in (GUITAR_KIND, UKULELE_KIND):
-            self._paint_chord_panel(batch, left, top, now, sounding, chord, ratio)
-        else:
-            self._paint_note_panel(batch, left, top, sounding, upcoming, chord, ratio)
-
-    def _paint_chord_panel(self, batch: QuadBatch, left: float, top: float, now: float, sounding: np.ndarray,
-                           chord: ChordReading | None, ratio: float) -> None:
-        notes = self.scene.notes
-        if chord is None:
-            if len(sounding):
-                index = int(sounding[-1])
-                self._big.add_text(batch, pitch_name(int(notes.pitches[index])), left, top + 40, theme.TEXT, ratio)
-                self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
-            return
-        self._big.add_text(batch, self._chord_text(chord.symbol), left, top + 40, theme.TEXT, ratio)
-        quality = QUALITY_LABELS.get(chord.quality)
-        if quality:
-            self._caption.add_text(batch, translate("ChordPanel", quality), left, top + 64,
-                                   theme.TEXT_MUTED, ratio)
-        shape = self._shape_of([int(index) for index in sounding]) or self._event_shape(notes.current_event(now))
-        self._paint_chord_box(batch, left + 12, top + 104, 100, 104, shape, True, ratio)
-        following = next_chord(notes, now, chord)
-        if following is not None:
-            self._title.add_text(batch, translate("StringViewer", "Next"), left + 146, top + 96, theme.TEXT_FAINT,
-                                 ratio)
-            self._medium.add_text(batch, self._chord_text(following[1].symbol), left + 146, top + 116, theme.TEXT_MUTED, ratio)
-            self._paint_chord_box(batch, left + 146, top + 148, 60, 60, self._event_shape(following[0]), False, ratio)
-        if self.lane == STRUM_LANE and len(self.scene.strums):
-            pattern = " ".join({DOWN: "↓", UP: "↑"}.get(slot, "·") for slot in self.scene.strums.pattern)
-            self._title.add_text(batch, translate("StringViewer", "Suggested pattern"), left, top + 236,
-                                 theme.TEXT_FAINT, ratio)
-            self._medium.add_text(batch, pattern, left, top + 258, theme.TEXT, ratio)
-
-    def _paint_note_panel(self, batch: QuadBatch, left: float, top: float, sounding: np.ndarray, upcoming: list[int],
-                          chord: ChordReading | None, ratio: float) -> None:
-        notes = self.scene.notes
-        if not len(sounding):
-            return
-        index = int(sounding[0])
-        midi = int(notes.pitches[index])
-        self._big.add_text(batch, pitch_name(midi), left, top + 40, theme.TEXT, ratio)
-        self._caption.add_text(batch, self._place_text(index), left, top + 64, theme.TEXT_MUTED, ratio)
-        if self.is_bowed and len(sounding) > 1:
-            partner = int(sounding[1])
-            text = translate("StringViewer", "Double stop {note}: {place}").format(
-                note=pitch_name(int(notes.pitches[partner])), place=self._place_text(partner))
-            self._caption.add_text(batch, text, left, top + 84, theme.TEXT_MUTED, ratio)
-        if self.kind == BASS_KIND:
-            self._title.add_text(batch, translate("StringViewer", "CHORD"), left, top + 104, theme.TEXT_FAINT, ratio)
-            if chord is not None:
-                role = interval_label(midi, chord)
-                text = translate("StringViewer", "{chord}: it is {role}").format(chord=self._chord_text(chord.symbol),
-                                                                                  role=role_name(role))
-                self._medium.add_text(batch, text, left, top + 128, theme.TEXT, ratio)
-            else:
-                self._caption.add_text(batch, translate("StringViewer", "No chord to compare"), left, top + 128,
-                                       theme.TEXT_MUTED, ratio)
-        else:
-            self._title.add_text(batch, translate("StringViewer", "POSITION"), left, top + 104, theme.TEXT_FAINT, ratio)
-            position = int(notes.hand_positions[index])
-            text = position_name(position) if position else translate("StringViewer", "Open string")
-            self._medium.add_text(batch, text, left, top + 128, theme.TEXT, ratio)
-        names = [self._next_note_name(following) for following in upcoming]
-        if names:
-            text = translate("StringViewer", "Next {notes}").format(notes=", ".join(names))
-            self._caption.add_text(batch, text, left, top + 156, theme.TEXT_MUTED, ratio)
-
-    def _place_text(self, index: int) -> str:
-        """String, fret and finger of a note ("String E, fret 8, finger 4")."""
-        notes = self.scene.notes
-        string = pitch_class_name(self.scene.tuning[int(notes.strings[index])])
-        finger = int(notes.fingers[index])
-        if finger == 0:
-            return translate("StringViewer", "String {string}, open").format(string=string)
-        if self.is_bowed:
-            return translate("StringViewer", "String {string}, finger {finger}").format(string=string, finger=finger)
-        return translate("StringViewer", "String {string}, fret {fret}, finger {finger}").format(
-            string=string, fret=int(notes.frets[index]), finger=finger)
-
-    def _shape_of(self, indexes: list[int]) -> dict[int, tuple[int, int]]:
-        """String -> (fret, finger) of some notes."""
-        notes = self.scene.notes
-        return {int(notes.strings[index]): (int(notes.frets[index]), int(notes.fingers[index])) for index in indexes}
-
-    def _event_shape(self, event: int) -> dict[int, tuple[int, int]]:
-        """The shape that sounds just as an attack starts (in an arpeggio, with the notes still sounding)."""
-        if event < 0:
-            return {}
-        notes = self.scene.notes
-        moment = float(notes.event_starts[event]) + ONSET_TOLERANCE_SECONDS
-        return self._shape_of([int(index) for index in notes.sounding(moment)])
-
-    def _paint_chord_box(self, batch: QuadBatch, left: float, top: float, width: float, height: float,
-                         shape: dict[int, tuple[int, int]], is_large: bool, ratio: float) -> None:
-        """The chord shape: the strings vertical (the lowest on the left), 4 frets from the lowest pressed one, a dot
-        per pressed note (with its finger on the big one), "o" open and "x" on the ones that do not sound."""
-        strings = len(self.scene.tuning)
-        if strings < 2 or not shape:
-            return
-        fretted = [fret for fret, finger in shape.values() if finger]
-        base = min(fretted) if fretted and max(fretted) > CHORD_BOX_FRETS else 1
-        column = width / (strings - 1)
-        row = height / CHORD_BOX_FRETS
-        if base == 1:
-            batch.add_rect(left, top - 4, width, 4, theme.KEY_WHITE_SHADE)
-        else:
-            self._title.add_text(batch, str(base), left - 18, top + row * 0.5 + 4, theme.TEXT_FAINT, ratio)
-        for line in range(CHORD_BOX_FRETS + 1):
-            batch.add_rect(left, top + line * row - 0.75, width, 1.5, FRET_COLOR)
-        radius = 9.0 if is_large else 6.0
-        for string in range(strings):
-            x = left + string * column
-            batch.add_rect(x - 0.6, top, 1.2, height, STRING_COLOR)
-            if string not in shape:
-                self._centered(self._title, batch, "x", x, top - 9, theme.TEXT_FAINT, ratio)
-                continue
-            fret, finger = shape[string]
-            if not finger:
-                batch.add_rect(x - 4.5, top - 17, 9, 9, self.color, 4.5)
-                batch.add_rect(x - 3, top - 15.5, 6, 6, theme.SURFACE, 3.0)
-                continue
-            y = top + (fret - base + 0.5) * row
-            batch.add_rect(x - radius, y - radius, 2 * radius, 2 * radius, self.color, radius)
-            if is_large:
-                self._centered(self._title, batch, str(finger), x, y + 4, DOT_INK, ratio)
 
     # Bottom lane.
-
-    def _paint_roll_lane(self, batch: QuadBatch, renderer: ImageSink, lane: QRectF, now: float, ratio: float) -> None:
-        """The roll in Scroll, in the place of the lane, with the same title."""
-        self._title.add_text(batch, translate("StringViewer", "Notes"), MARGIN, lane.top() - 8, theme.TEXT_MUTED, ratio)
-        self.roll_lane.paint(batch, renderer, lane, now, self.window_seconds, ratio)
-
-    def _paint_lane(self, batch: QuadBatch, lane: QRectF, now: float, ratio: float) -> None:
-        caption = {TABLATURE_LANE: translate("StringViewer", "Tablature"),
-                   STRUM_LANE: translate("StringViewer", "Strum"),
-                   NOTE_LANE: translate("StringViewer", "Notes")}[self.lane]
-        self._title.add_text(batch, caption, MARGIN, lane.top() - 8, theme.TEXT_MUTED, ratio)
-        if self.lane == STRUM_LANE:
-            arrows = translate("StringViewer", "Arrow down: towards the floor. Arrow up: towards your face.")
-            self._title.add_text(batch, arrows,
-                                 MARGIN + 70, lane.top() - 8, theme.TEXT_FAINT, ratio)
-        batch.add_rect(lane.left(), lane.top(), lane.width(), lane.height(), theme.ROLL_BLACK_ROW)
-        start, end = self.visible_window()
-        seconds_to_x = lane.width() / (end - start)
-        playhead = lane.left() + (now - start) * seconds_to_x
-        # What was already played stays in a dimmed band; what sounds is drawn on top with its color.
-        batch.add_rect(lane.left(), lane.top(), playhead - lane.left(), lane.height(), PAST_SHADE)
-        if self.lane == TABLATURE_LANE:
-            self._paint_tab_lane(batch, lane, now, start, end, seconds_to_x, ratio)
-        elif self.lane == STRUM_LANE:
-            self._paint_strum_lane(batch, lane, now, start, end, seconds_to_x, ratio)
-        else:
-            self._paint_note_lane(batch, lane, now, start, end, seconds_to_x, ratio)
-        batch.add_rect(playhead - 1.0, lane.top(), 2.0, lane.height(), theme.DANGER)
-
-    def _visible_notes(self, start: float, end: float) -> np.ndarray:
-        notes = self.scene.notes
-        return overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
-
-    def _paint_chord_names(self, batch: QuadBatch, lane: QRectF, start: float, end: float, seconds_to_x: float,
-                           ratio: float) -> None:
-        """The name of the chord over the lane where it changes."""
-        notes = self.scene.notes
-        first = max(0, int(np.searchsorted(notes.event_starts, start, side="left")) - 1)
-        last = int(np.searchsorted(notes.event_starts, end, side="right"))
-        previous = ""
-        previous_x = -np.inf
-        for event in range(first, last):
-            reading = chord_at_event(notes, event)
-            if reading is None or reading.symbol == previous:
-                continue
-            previous = reading.symbol
-            x = lane.left() + (float(notes.event_starts[event]) - start) * seconds_to_x
-            # In an arpeggio the chord changes note by note: only the one not overlapping the previous is written.
-            if x >= lane.left() and x - previous_x >= MIN_CHORD_NAME_GAP:
-                previous_x = x
-                batch.add_rect(x, lane.top() + 4, 1.5, 18, theme.BORDER_STRONG)
-                self._title.add_text(batch, self._chord_text(reading.symbol), x + 5, lane.top() + 17, theme.TEXT_MUTED, ratio)
-
-    def _paint_tab_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
-                        seconds_to_x: float, ratio: float) -> None:
-        strings = len(self.scene.tuning)
-        if not strings:
-            return
-        top, bottom = lane.top() + 34, lane.bottom() - 14
-        gap = min(TAB_MAX_STRING_GAP, (bottom - top) / max(1, strings - 1))
-        top += ((bottom - top) - gap * (strings - 1)) / 2  # in a tall lane, the lines stay in the middle
-        ys = [top + (strings - 1 - string) * gap for string in range(strings)]
-        batch.add_shapes(np.array([[lane.left(), y - 0.5, lane.width(), 1.0] for y in ys]), premultiplied(TAB_LINE))
-        self._paint_chord_names(batch, lane, start, end, seconds_to_x, ratio)
-        notes = self.scene.notes
-        boxes = LaneBoxes(self.color, theme.ROLL_BLACK_ROW, 4.0)
-        for index in self._visible_notes(start, end):
-            note_start, note_end = float(notes.starts[index]), float(notes.ends[index])
-            x0 = lane.left() + (note_start - start) * seconds_to_x
-            x1 = lane.left() + (note_end - start) * seconds_to_x
-            y = ys[int(notes.strings[index])]
-            label = str(int(notes.frets[index]))
-            is_sounding = note_start <= now < note_end
-            is_past = note_end <= now
-            ink = DOT_INK if is_sounding else theme.TEXT_FAINT if is_past else theme.TEXT
-            box = self._dot.entry(label, ink, ratio).logical_width + 2 * TAB_NOTE_PADDING
-            if x1 > x0 + box / 2 and not is_past:
-                boxes.add_trail(x0 + box / 2, y - 2, x1 - x0 - box / 2, 4)
-            boxes.add_box(x0 - box / 2, y - TAB_NOTE_HEIGHT / 2, box, TAB_NOTE_HEIGHT, is_sounding)
-            boxes.add_label(label, x0 - box / 2 + TAB_NOTE_PADDING, y + 4.5, ink)
-        boxes.paint(batch, self._dot, ratio)
-
-    def _paint_strum_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
-                          seconds_to_x: float, ratio: float) -> None:
-        strums = self.scene.strums
-        self._paint_chord_names(batch, lane, start, end, seconds_to_x, ratio)
-        if not len(strums):
-            self._caption.add_text(batch, translate("StringViewer", "No chords to strum in this part"),
-                                   lane.left() + lane.width() * 0.3, lane.center().y() + 4, theme.TEXT_FAINT, ratio)
-            return
-        middle = lane.top() + 28 + (lane.height() - 28) / 2
-        first = int(np.searchsorted(strums.times, start - strums.unit, side="left"))
-        last = int(np.searchsorted(strums.times, end, side="right"))
-        for stroke in range(first, last):
-            time = float(strums.times[stroke])
-            x = lane.left() + (time - start) * seconds_to_x
-            is_current = time <= now < time + strums.unit
-            ink = self.color if is_current else theme.TEXT_FAINT if time < now else theme.TEXT
-            if is_current:
-                highlight = QColor(self.color)
-                highlight.setAlpha(40)
-                batch.add_rect(x - 16, middle - 26, 32, 52, highlight, 6.0)
-            arrow = "↓" if strums.is_down[stroke] else "↑"
-            self._centered(self._arrows, batch, arrow, x, middle + 9, ink, ratio)
-
-    def _paint_note_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
-                         seconds_to_x: float, ratio: float) -> None:
-        notes = self.scene.notes
-        middle = lane.top() + 22 + (lane.height() - 22) / 2
-        boxes = LaneBoxes(self.color, theme.SURFACE_RAISED, 6.0)
-        for index in self._visible_notes(start, end):
-            y = middle + self._lane_row_offset(int(index))
-            note_start, note_end = float(notes.starts[index]), float(notes.ends[index])
-            x0 = lane.left() + (note_start - start) * seconds_to_x
-            x1 = lane.left() + (note_end - start) * seconds_to_x
-            is_sounding = note_start <= now < note_end
-            is_past = note_end <= now
-            string = pitch_class_name(self.scene.tuning[int(notes.strings[index])])
-            if self.labels == NOTES:
-                label = pitch_name(int(notes.pitches[index]))
-            else:
-                label = f"{string} {int(notes.fingers[index])}"
-            ink = DOT_INK if is_sounding else theme.TEXT_FAINT if is_past else theme.TEXT
-            box = self._dot.entry(label, ink, ratio).logical_width + 2 * TAB_NOTE_PADDING
-            if x1 > x0 + box and not is_past:
-                boxes.add_trail(x0 + box, y - 2, x1 - x0 - box, 4)
-            boxes.add_box(x0, y - 13, box, 26, is_sounding)
-            boxes.add_label(label, x0 + TAB_NOTE_PADDING, y + 4.5, ink)
-        boxes.paint(batch, self._dot, ratio)
-
-    def _lane_row_offset(self, index: int) -> float:
-        """The bowed strings stack the double stop under the note of the line; the bass goes in a single row."""
-        if not self.is_bowed:
-            return 0.0
-        notes = self.scene.notes
-        event = int(np.searchsorted(notes.event_first, index, side="right")) - 1
-        size = int(notes.event_first[event + 1] - notes.event_first[event])
-        return (index - int(notes.event_first[event]) - (size - 1) / 2) * LANE_ROW_SPACING
-
-    @staticmethod
-    def _centered(atlas: TextAtlas, batch: QuadBatch, text: str, x: float, baseline: float, color: QColor,
-                  ratio: float) -> None:
-        width = atlas.entry(text, color, ratio).logical_width
-        atlas.add_text(batch, text, x - width / 2, baseline, color, ratio)
 
 
 class StringViewerWidget(StringViewerScene, ScrollingCanvas):

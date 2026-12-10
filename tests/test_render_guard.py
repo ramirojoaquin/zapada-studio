@@ -13,7 +13,8 @@ from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.drums.drum_viewer import DrumHits, DrumWidget
 from zapada.app.viewers.piano.keyboard import KeyboardWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget
-from zapada.app.viewers.strings.string_viewer import GUITAR_KIND, StringScene, StringSceneError, StringViewerWidget
+from zapada.app.viewers.strings.string_layout import GUITAR_KIND
+from zapada.app.viewers.strings.string_viewer import StringScene, StringSceneError, StringViewerWidget
 from zapada.app.viewers.strings.tablature import TablatureWidget
 from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_viewer import VoiceNotes, VoiceWidget

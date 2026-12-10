@@ -21,7 +21,7 @@ from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.viewers.strings.string_viewer import (
+from zapada.app.viewers.strings.string_layout import (
     BASS_KIND,
     BOWED_KIND,
     FINGERS,
@@ -30,11 +30,9 @@ from zapada.app.viewers.strings.string_viewer import (
     NOTE_LANE,
     NOTES,
     UKULELE_KIND,
-    StringScene,
-    StringViewerScene,
-    StringViewerWidget,
     position_name,
 )
+from zapada.app.viewers.strings.string_viewer import StringScene, StringViewerScene, StringViewerWidget
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
     BOWED_VIEWER,

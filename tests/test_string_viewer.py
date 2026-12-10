@@ -9,14 +9,8 @@ from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
-from zapada.app.viewers.strings.string_viewer import (
-    BASS_KIND,
-    BOWED_KIND,
-    GUITAR_KIND,
-    UKULELE_KIND,
-    OffscreenStringViewer,
-    StringScene,
-)
+from zapada.app.viewers.strings.string_layout import BASS_KIND, BOWED_KIND, GUITAR_KIND, UKULELE_KIND
+from zapada.app.viewers.strings.string_viewer import OffscreenStringViewer, StringScene
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
