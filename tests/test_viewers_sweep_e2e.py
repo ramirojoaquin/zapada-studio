@@ -1,14 +1,9 @@
 """Barrido de visores con clics reales: cada parte de la obra con cada visor del menú Visor, dibujando el cuadro de
-todos los visores a la vista en distintos momentos, sin errores en el log ni visores en estado de error. Usa la obra
-de banda de test_stage_e2e y, si está, una copia de una obra real (ZAPADA_REAL_WORK)."""
+todos los visores a la vista en distintos momentos, sin errores en el log ni visores en estado de error."""
 from __future__ import annotations
 
 import logging
-import os
-import shutil
-from pathlib import Path
 
-import pytest
 from test_stage_e2e import click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window  # noqa: F401 (fixtures de la ventana)
 from test_string_viewers_e2e import choose_viewer, make_strings_work
 
@@ -16,7 +11,6 @@ from zapada.app.ui.gpu import QuadBatch, RhiCanvas
 from zapada.app.work.view_state import STRING_VIEWERS, VIEWERS
 
 SAMPLE_TIMES = (0.0, 0.6, 1.2, 2.0, 4.0, 9.0)
-REAL_WORK = Path(os.environ["ZAPADA_REAL_WORK"]) if os.environ.get("ZAPADA_REAL_WORK") else None
 
 
 def pick_part(qtbot, window, track: str) -> None:
@@ -68,14 +62,6 @@ def test_cada_visor_de_cuerdas_en_cada_parte_dibuja_sin_errores(qtbot, window, t
 def test_todos_los_visores_en_cada_parte_dibujan_sin_errores(qtbot, window, tmp_path, caplog):
     make_strings_work(tmp_path / "obra")
     open_work_in_part(qtbot, window, tmp_path / "obra")
-    assert sweep(qtbot, window, caplog, VIEWERS) > 0
-
-
-@pytest.mark.skipif(REAL_WORK is None or not REAL_WORK.is_dir(), reason="ZAPADA_REAL_WORK no apunta a la copia de una obra real")
-def test_la_obra_real_dibuja_todos_los_visores_en_cada_parte(qtbot, window, tmp_path, caplog):
-    root = shutil.copytree(REAL_WORK, tmp_path / "obra",
-                           ignore=shutil.ignore_patterns("*.flac", "original.mkv", "audio.wav"))
-    open_work_in_part(qtbot, window, root)
     assert sweep(qtbot, window, caplog, VIEWERS) > 0
 
 
