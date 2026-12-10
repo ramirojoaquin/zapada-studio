@@ -50,6 +50,7 @@ from zapada.runtime.device import (
     MPS,
     cpu_thread_count,
     empty_cache,
+    progress_device,
     read_preference,
     resolve_backend,
     select_device,
@@ -241,7 +242,7 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
     with reporter.step("check-memory"):
         if is_transcribing_on_gpu:
             require_gpu_memory(vram_needed_mb("lyrics"), align_device)
-    reporter.device("load-models", "gpu" if is_transcribing_on_gpu else "cpu")
+    reporter.device("load-models", progress_device(transcribe_device))
     started = time.perf_counter()
     with reporter.step("load-models"):
         model = whisperx.load_model(MODEL_NAME, device=transcribe_device, compute_type=compute_type,
@@ -265,7 +266,7 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
         lyrics = build_verse_lyrics_document(transcription["segments"], header)
     else:
         if is_transcribing_on_gpu != (align_device != CPU):
-            reporter.device("align-words", "gpu" if align_device != CPU else "cpu")
+            reporter.device("align-words", progress_device(align_device))
         aligned = align_segments(transcription["segments"], audio, language, align_model, align_device, reporter)
         lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()

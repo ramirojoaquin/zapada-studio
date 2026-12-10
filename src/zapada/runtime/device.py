@@ -102,6 +102,11 @@ def is_gpu_device(torch_device: str) -> bool:
     return torch_device != CPU
 
 
+def progress_device(torch_device: str) -> str:
+    """The processor of a torch device as the progress protocol names it (a value of `progress.DEVICES`)."""
+    return "gpu" if is_gpu_device(torch_device) else "cpu"
+
+
 def read_torch_build() -> str | None:
     """La versión de torch instalada con su sufijo local (`2.14.1+rocm7.14`), sin importarlo; None si no está."""
     try:

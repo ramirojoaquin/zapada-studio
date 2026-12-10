@@ -26,7 +26,7 @@ import torch
 
 from zapada.errors import run_cli
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
+from zapada.runtime.device import peak_memory_mb, progress_device, select_device
 from zapada.transcription.notes_io import write_text_atomically
 
 PEDAL_CONTROLLER = 64
@@ -119,7 +119,7 @@ def main() -> int:
     reporter = ProgressReporter()
     reporter.plan(build_plan(GROUP_BY_SOURCE[args.source]))
     device = select_device(torch)
-    reporter.device("transcribe", "gpu" if is_gpu_device(device) else "cpu")
+    reporter.device("transcribe", progress_device(device))
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):

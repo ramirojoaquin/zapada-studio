@@ -242,3 +242,10 @@ def test_el_pico_y_la_caja_de_memoria_salen_del_modulo_de_torch_de_cada_disposit
     device.empty_cache(torch, "xpu")
     assert torch.xpu.is_cache_emptied
     assert not torch.cuda.is_cache_emptied
+
+
+def test_the_progress_protocol_names_the_processor_of_a_torch_device():
+    from zapada.progress import DEVICES
+
+    assert [device.progress_device(name) for name in ("cuda", "xpu", "mps", "cpu")] == ["gpu", "gpu", "gpu", "cpu"]
+    assert {device.progress_device("cuda"), device.progress_device("cpu")} == set(DEVICES)
