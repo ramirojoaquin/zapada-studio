@@ -13,8 +13,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
 from zapada.app.library.import_session import ImportSession, ModeQuestion
 from zapada.app.library.mode_decision_dialog import ModeDecisionDialog, mode_name
-from zapada.app.tasks.job_widgets import set_text, small_button
 from zapada.app.ui import theme
+from zapada.app.ui.controls import set_text, small_button
 from zapada.app.ui.live_text import on_language_change
 
 

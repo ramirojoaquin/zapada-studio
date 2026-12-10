@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPlainTextEdit,
-    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -36,30 +35,16 @@ from zapada.app.tasks.step_labels import (
     step_label,
 )
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.controls import ElidedLabel, IconButton, set_property, set_text, small_button
 from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
+from zapada.app.ui.live_text import bind_call, translate
 from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 LOG_MAX_BLOCKS = 5000
 LOG_HEIGHT = 180
 DURATION_WIDTH = 46
-
-
-def set_text(label: QLabel, text: str) -> None:
-    if label.text() != text:
-        label.setText(text)
-
-
-def set_property(widget: QWidget, name: str, value) -> None:
-    """Changes a property the style sheet uses and reapplies the style only if it changed."""
-    if widget.property(name) == value:
-        return
-    widget.setProperty(name, value)
-    widget.style().unpolish(widget)
-    widget.style().polish(widget)
 
 
 def make_label(object_name: str = "", font: QFont | None = None) -> QLabel:
@@ -69,22 +54,6 @@ def make_label(object_name: str = "", font: QFont | None = None) -> QLabel:
     if font is not None:
         label.setFont(font)
     return label
-
-
-def small_button(text: Text, icon_name: str = "", variant: str = "") -> QPushButton:
-    button = QPushButton()
-    bind_text(button, text)
-    button.setProperty("size", "small")
-    button.setCursor(Qt.CursorShape.PointingHandCursor)
-    button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-    if variant:
-        button.setProperty("variant", variant)
-    if icon_name:
-        is_primary = variant == "primary"
-        button.setIcon(icon(icon_name, theme.ON_ACCENT if is_primary else theme.TEXT_MUTED,
-                            theme.ON_ACCENT if is_primary else theme.TEXT))
-        button.setIconSize(QSize(14, 14))
-    return button
 
 
 def step_detail(step: StepProgress, now: float) -> str:

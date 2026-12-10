@@ -15,8 +15,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, Q
 
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.tasks.job_widgets import small_button
 from zapada.app.ui import theme
+from zapada.app.ui.controls import small_button
 from zapada.app.ui.data_names import instrument_name as translated_instrument_name
 from zapada.app.ui.data_names import unit_name
 from zapada.app.ui.icons import icon

@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl
+from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF, lane_label
@@ -188,10 +188,7 @@ class VoiceOptions(QWidget):
         if is_blocked:
             self.my_voice_button.setChecked(False)
         self.my_voice_button.setCheckable(not is_blocked)
-        self.my_voice_button.setProperty("blocked", is_blocked)
-        style = self.my_voice_button.style()
-        style.unpolish(self.my_voice_button)
-        style.polish(self.my_voice_button)
+        set_property(self.my_voice_button, "blocked", is_blocked)
         self._refresh_my_voice_tooltip()
 
     def _on_my_voice_clicked(self) -> None:

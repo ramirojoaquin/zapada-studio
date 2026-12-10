@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
@@ -316,10 +316,7 @@ class ScoreView(QWidget):
             self.bar_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         size = NOTES_CLOSE_SIZE if is_notes else PanelCloseButton.SIZE
         self.close_button.setFixedSize(size, size)
-        if self.property("layout") != self.layout_name:
-            self.setProperty("layout", self.layout_name)
-            self.style().unpolish(self)
-            self.style().polish(self)
+        set_property(self, "layout", self.layout_name)
 
     @property
     def state(self) -> str:

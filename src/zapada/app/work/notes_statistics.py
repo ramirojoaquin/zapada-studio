@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel
+from zapada.app.ui.controls import ElidedLabel, set_property
 from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, on_language_change
@@ -233,9 +233,7 @@ class NotesStatisticsBar(QFrame):
         """Status of the notes instead of the statistics; tone "danger" for an error. A function rebuilds the text in the
         current language when it changes."""
         self._message = text
-        self.message_label.setProperty("tone", tone)
-        self.message_label.style().unpolish(self.message_label)
-        self.message_label.style().polish(self.message_label)
+        set_property(self.message_label, "tone", tone)
         self._apply_message()
         self._show_message(True)
         self.secondary.setVisible(False)

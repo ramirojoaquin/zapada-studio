@@ -23,6 +23,7 @@ from zapada.app.ui.controls import (
     SpeedControl,
     Stepper,
     VolumeControl,
+    set_property,
 )
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -293,10 +294,8 @@ class TransportBar(CompactBar):
     def set_overlay(self, is_overlay: bool) -> None:
         """In full screen the keyboard control appears (with its label, it never compacts); the bar adjusts to its new
         width."""
-        self.setProperty("overlay", is_overlay)
+        set_property(self, "overlay", is_overlay)
         self.keyboard_button.setVisible(is_overlay)
-        self.style().unpolish(self)
-        self.style().polish(self)
         self.refresh_compact_minimum()
 
     def compact_level_count(self) -> int:

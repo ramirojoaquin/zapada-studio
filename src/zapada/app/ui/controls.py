@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMenu,
+    QPushButton,
     QSizePolicy,
     QSlider,
     QStyleOptionToolButton,
@@ -35,6 +36,36 @@ from zapada.audio.playback_limits import (
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72
+
+
+def set_text(label: QLabel, text: str) -> None:
+    """Sets the text only when it changes (a label refreshed on every tick does not relayout for nothing)."""
+    if label.text() != text:
+        label.setText(text)
+
+
+def set_property(widget: QWidget, name: str, value) -> None:
+    """Changes a property the style sheet uses and reapplies the style only if it changed."""
+    if widget.property(name) == value:
+        return
+    widget.setProperty(name, value)
+    repolish(widget)
+
+
+def small_button(text: Text, icon_name: str = "", variant: str = "") -> QPushButton:
+    button = QPushButton()
+    bind_text(button, text)
+    button.setProperty("size", "small")
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
+    button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    if variant:
+        button.setProperty("variant", variant)
+    if icon_name:
+        is_primary = variant == "primary"
+        button.setIcon(icon(icon_name, theme.ON_ACCENT if is_primary else theme.TEXT_MUTED,
+                            theme.ON_ACCENT if is_primary else theme.TEXT))
+        button.setIconSize(QSize(14, 14))
+    return button
 
 
 class IconButton(QToolButton):

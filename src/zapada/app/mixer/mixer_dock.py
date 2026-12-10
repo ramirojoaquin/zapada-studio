@@ -34,7 +34,7 @@ from zapada.app.mixer.takes_strip import TakesStrip
 from zapada.app.mixer.tracks_panel import make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.controls import ElidedLabel, IconButton, set_property
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, resolve_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -267,9 +267,7 @@ class ChannelStrip(QFrame):
 
     def _show_eq_state(self, is_active: bool) -> None:
         """The EQ button with accent while the track is equalized, also with the popup closed."""
-        self.eq_button.setProperty("active", is_active)
-        self.eq_button.style().unpolish(self.eq_button)
-        self.eq_button.style().polish(self.eq_button)
+        set_property(self.eq_button, "active", is_active)
 
     def set_available(self, is_available: bool) -> None:
         self._is_available = is_available

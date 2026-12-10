@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSlider,
 
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, IconButton, Stepper
+from zapada.app.ui.controls import ChipButton, IconButton, Stepper, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.record_chip import RecordChip, record_block_text
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
@@ -281,9 +281,7 @@ class PracticeTools(QWidget):
 
     @staticmethod
     def _set_flag(widget: QWidget, name: str, is_set: bool) -> None:
-        widget.setProperty(name, is_set)
-        widget.style().unpolish(widget)
-        widget.style().polish(widget)
+        set_property(widget, name, is_set)
 
     def set_record_state(self, is_recording: bool, has_mix: bool, is_normal_speed: bool) -> None:
         """Recording needs the separated tracks and the work at 100 % without transposing."""
