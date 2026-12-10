@@ -7,11 +7,11 @@ import json
 import pytest
 from PySide6.QtCore import QSettings
 
-from zapada.app.library.import_session import ImportSession, ModeQuestion, NewWorkRequest
-from zapada.app.library.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.import_session import ImportSession, ModeQuestion, NewWorkRequest
 from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.step_labels import stage_row_label
 from zapada.works import pipeline

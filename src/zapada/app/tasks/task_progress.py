@@ -13,11 +13,11 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.app.library.import_session import ImportSession
-from zapada.app.library.mode_decision_panel import ModeDecisionPanel
 from zapada.app.tasks.error_messages import error_html
+from zapada.app.tasks.import_session import ImportSession
 from zapada.app.tasks.job_widgets import group_detail, make_label
 from zapada.app.tasks.jobs import StepStatus
+from zapada.app.tasks.mode_decision_panel import ModeDecisionPanel
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_labels import format_remaining
 from zapada.app.tasks.task_session import TaskRow, TaskSession, has_failed_row

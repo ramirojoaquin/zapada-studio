@@ -10,9 +10,8 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.app.library.file_filters import score_file_filters
-from zapada.app.library.import_quality import read_quality
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.tasks.import_quality import read_quality
 from zapada.app.tasks.job_widgets import LogView, StepList, make_label
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
@@ -21,6 +20,7 @@ from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_device, f
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property, set_text, small_button
 from zapada.app.ui.display_format import format_clock, format_percent
+from zapada.app.ui.file_filters import score_file_filters
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment

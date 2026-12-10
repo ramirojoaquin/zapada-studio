@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from zapada.app.library.import_session import ImportSession, NewWorkRequest
+from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import JobQueue
 
 logger = logging.getLogger(__name__)

@@ -13,7 +13,6 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
-from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES, PlayerController
@@ -26,6 +25,7 @@ from zapada.app.player.transport import TransportBar
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.import_quality import read_quality
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.ui import theme

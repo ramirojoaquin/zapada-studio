@@ -6,8 +6,8 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from zapada.app.library.import_batch import ImportBatch
-from zapada.app.library.import_session import ImportSession, NewWorkRequest
+from zapada.app.tasks.import_batch import ImportBatch
+from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.progress_track import ProgressTrack
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton

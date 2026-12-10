@@ -29,8 +29,6 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.dialogs.tuner_dialog import TunerDialog
 from zapada.app.header_bar import HEADER_PART_ACTIONS, HeaderBar
 from zapada.app.i18n import install_language
-from zapada.app.library.file_filters import media_file_filters
-from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.library.library_folder import ask_library_folder
 from zapada.app.library.library_view import LibraryView
 from zapada.app.library.work_dialogs import (
@@ -42,6 +40,7 @@ from zapada.app.library.work_dialogs import (
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, ShortcutSpec, tooltip_for, translated
 from zapada.app.tasks.error_messages import error_text, exception_text
+from zapada.app.tasks.import_session import NewWorkRequest
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
@@ -49,6 +48,7 @@ from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.ui.controls import PanelCloseButton, PanelTitleBar
 from zapada.app.ui.dialog_runner import run_dialog
+from zapada.app.ui.file_filters import media_file_filters
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.main_thread_gc import install_main_thread_collector

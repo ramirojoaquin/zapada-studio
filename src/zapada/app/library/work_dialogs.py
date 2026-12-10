@@ -18,8 +18,8 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
-from zapada.app.library.import_session import NewWorkRequest
-from zapada.app.library.mode_decision_dialog import mode_name
+from zapada.app.tasks.import_session import NewWorkRequest
+from zapada.app.tasks.mode_decision_dialog import mode_name
 from zapada.app.ui import theme
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
 from zapada.runtime import locations

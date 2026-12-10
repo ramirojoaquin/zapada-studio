@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-from zapada.app.library.import_batch import ImportBatch
+from zapada.app.tasks.import_batch import ImportBatch
 from zapada.app.tasks.import_queue_strip import ImportQueueStrip
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner

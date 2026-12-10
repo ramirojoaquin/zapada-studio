@@ -11,8 +11,8 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
-from zapada.app.library.import_session import ImportSession, ModeQuestion
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, AudioPreview
+from zapada.app.tasks.import_session import ImportSession, ModeQuestion
 from zapada.app.ui import theme
 from zapada.app.ui.controls import set_text, small_button
 from zapada.app.ui.live_text import bind_text, on_language_change, translate

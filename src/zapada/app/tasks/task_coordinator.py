@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QMessageBox, QWidget
 
-from zapada.app.library.import_batch import ImportBatch
-from zapada.app.library.import_session import ImportSession, NewWorkRequest
-from zapada.app.library.library_view import LibraryView
 from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.import_batch import ImportBatch
+from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import LYRICS_STAGE, STRUCTURE_STAGE, PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
@@ -22,6 +22,9 @@ from zapada.lyrics.document import is_lyrics_edited
 from zapada.structure.document import is_structure_edited
 from zapada.works import library, pipeline
 from zapada.works.work import WorkPaths
+
+if TYPE_CHECKING:
+    from zapada.app.library.library_view import LibraryView
 
 logger = logging.getLogger(__name__)
 

@@ -11,7 +11,6 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QLabel
 
 from zapada.app.i18n import install_language
-from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.settings import AppSettings
 from zapada.app.tasks import error_messages
 from zapada.app.tasks.error_messages import (
@@ -23,6 +22,7 @@ from zapada.app.tasks.error_messages import (
     error_text,
     exception_text,
 )
+from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
