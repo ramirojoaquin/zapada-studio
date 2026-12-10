@@ -1,14 +1,28 @@
-name: Pruebas
+name: Tests
 
-# Solo a pedido: la suite corre en Ubuntu, Windows y macOS sin GPU, mpv ni modelos. Un solo entorno con todos los
-# motores (`engines`): PyTorch de CPU en Ubuntu y Windows (`cpu`, sin CUDA), el de PyPI en macOS.
+# The suite runs on Ubuntu, Windows and macOS without a GPU or models (`-m "not needs_media"`). A single environment
+# holds every engine (`engines`): CPU PyTorch on Ubuntu and Windows (`cpu`, no CUDA), the PyPI one on macOS.
+# libmpv, ffmpeg and FluidSynth are installed on each system so the player and import tests are collected and run.
 on:
+  push:
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.12"
 
 jobs:
   tests:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -22,33 +36,77 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - name: Instalar Python 3.12 y las dependencias
-        run: uv sync --locked --python 3.12 ${{ matrix.extras }}
-      - name: Ruff
-        if: matrix.os == 'ubuntu-latest'
-        run: uv run ruff check src engines scripts tests
-      - name: Pruebas (sin las que necesitan GPU, mpv o modelos)
-        run: uv run pytest -q -m "not needs_media" -n auto
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
 
-  # El PyTorch de AMD (ROCm, Linux) y el de Intel (XPU, Windows) no se instalan en los runners, que no tienen esas
-  # placas: se verifica que el lock los resuelva completos, sin bajar las ruedas.
+      - name: Install system libraries (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libmpv-dev ffmpeg fluidsynth libegl1 libgl1 libxkbcommon0 libxkbcommon-x11-0 \
+            libfontconfig1 libdbus-1-3 libpulse0 libxcb-cursor0
+
+      - name: Install system libraries (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install mpv ffmpeg fluid-synth
+          # python-mpv looks for libmpv with ctypes, which does not search Homebrew's prefix on its own.
+          echo "DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix)/lib" >> "$GITHUB_ENV"
+
+      - name: Install system libraries (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          choco install ffmpeg -y --no-progress
+          # python-mpv needs libmpv-2.dll on the PATH; the mpv-dev archive of the Windows builds ships it.
+          gh release download -R zhongfly/mpv-winbuild --pattern 'mpv-dev-x86_64-2*.7z' --dir "$RUNNER_TEMP/mpv"
+          7z x "$RUNNER_TEMP"/mpv/mpv-dev-x86_64-*.7z -o"$RUNNER_TEMP/mpv/dev" -y
+          echo "$RUNNER_TEMP/mpv/dev" >> "$GITHUB_PATH"
+
+      - name: Install Python and the dependencies
+        run: uv sync --locked ${{ matrix.extras }}
+
+      - name: Ruff
+        if: runner.os == 'Linux'
+        run: uv run ruff check .
+
+      - name: Translations are complete and up to date
+        if: runner.os == 'Linux'
+        run: |
+          uv run zapada-studio update-translations
+          git diff --exit-code -- src/zapada/app/i18n
+          if grep -q 'type="unfinished"' src/zapada/app/i18n/zapada_es.ts; then
+            echo "zapada_es.ts has unfinished translations"
+            exit 1
+          fi
+
+      - name: Tests (without the ones that need a GPU, models or media)
+        run: uv run pytest -q -rs -m "not needs_media"
+
+  # AMD's PyTorch (ROCm, Linux) and Intel's (XPU, Windows) are not installed on the runners, which have no such
+  # accelerators: the lock is checked to resolve them completely, without downloading the wheels.
   accelerator-locks:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: lock ROCm en Linux
+          - name: ROCm lock on Linux
             os: ubuntu-latest
             extra: rocm
-          - name: lock XPU en Windows
+          - name: XPU lock on Windows
             os: windows-latest
             extra: xpu
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - name: Resolver el extra sin instalarlo
-        run: uv sync --locked --python 3.12 --extra engines --extra ${{ matrix.extra }} --dry-run
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Resolve the extra without installing it
+        run: uv sync --locked --extra engines --extra ${{ matrix.extra }} --dry-run

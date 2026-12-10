@@ -1,6 +1,9 @@
 """Configuración común de las pruebas."""
 import os
+import shutil
+import sys
 import tempfile
+import types
 from pathlib import Path
 
 import pytest
@@ -23,9 +26,51 @@ def load_environment_file(path: Path) -> None:
 
 
 load_environment_file(Path(__file__).resolve().parent.parent / ".env")
-# La recolección evalúa los skipif (¿hay piano?, ¿hay motores?) antes de cualquier fixture: sin esto leería el
-# config.toml real de la máquina y decidiría distinto que la prueba, que corre aislada.
-os.environ.setdefault("ZAPADA_CONFIG_DIR", tempfile.mkdtemp(prefix="zapada-tests-config-"))
+
+
+def install_mpv_stub_without_libmpv() -> None:
+    """python-mpv loads libmpv when imported, so a module that imports the player aborts the whole pytest collection
+    when the library is missing. Without it, the `mpv` module becomes a replacement whose objects fail when used:
+    tests that play nothing are collected and run, and those that need the real mpv are marked `needs_media`."""
+    try:
+        import mpv  # noqa: F401
+    except OSError:
+        pass
+    else:
+        return
+
+    class ShutdownError(Exception):
+        pass
+
+    def unavailable(name: str) -> type:
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def refuse(self, *args, **kwargs):
+            raise OSError(f"libmpv is not installed: mpv.{name} is unavailable")
+
+        return type(name, (), {"__init__": refuse})
+
+    stub = types.ModuleType("mpv")
+    stub.ShutdownError = ShutdownError
+    stub.__getattr__ = unavailable
+    sys.modules["mpv"] = stub
+
+
+install_mpv_stub_without_libmpv()
+
+# The collection evaluates the skipif conditions (is there a piano? are there engines?) before any fixture: without
+# this it would read the machine's real config.toml and decide differently from the test, which runs isolated. Each
+# xdist worker inherits the variable from the controller, so only the process that creates the folder removes it.
+tests_config_dir: str | None = None
+if "ZAPADA_CONFIG_DIR" not in os.environ:
+    tests_config_dir = tempfile.mkdtemp(prefix="zapada-tests-config-")
+    os.environ["ZAPADA_CONFIG_DIR"] = tests_config_dir
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    if tests_config_dir is not None:
+        shutil.rmtree(tests_config_dir, ignore_errors=True)
 
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE

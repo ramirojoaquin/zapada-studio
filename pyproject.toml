@@ -34,8 +34,8 @@ Homepage = "https://github.com/ramirojoaquin/zapada-studio"
 Issues = "https://github.com/ramirojoaquin/zapada-studio/issues"
 
 [project.optional-dependencies]
-# Un extra por motor, para instalar solo lo que se usa; `engines` los trae todos. Cada motor corre en su propio subproceso
-# con este mismo entorno (el torch y el CUDA se instalan una sola vez).
+# One extra per engine, to install only what is used; `engines` brings them all. Each engine runs in its own
+# subprocess with this same environment (torch and CUDA are installed once).
 transkun = [
     "transkun==2.0.1",
     "soundfile>=0.14.0",
@@ -50,7 +50,7 @@ pitch = [
     "basic-pitch==0.4.0",
     "onnxruntime==1.32.0",
     "swift-f0==0.3.0",
-    # resampy (que usa Basic Pitch para remuestrear) importa pkg_resources, que la 84 de setuptools ya no trae.
+    # resampy (used by Basic Pitch to resample) imports pkg_resources, which setuptools 84 no longer ships.
     "setuptools==80.9.0",
 ]
 yourmt3 = [
@@ -62,29 +62,29 @@ yourmt3 = [
 ]
 separation = [
     "audio-separator==0.49.1",
-    # audio-separator lo importa (spec_utils) y no lo declara.
+    # audio-separator imports it (spec_utils) and does not declare it.
     "audioread",
     "einops>=0.8.2",
     "beartype",
     "rotary-embedding-torch",
     "PoPE-pytorch",
     "pyyaml",
-    # CLAP (etiquetado de instrumentos)
+    # CLAP (instrument tagging)
     "transformers",
 ]
 lyrics = [
     "whisperx==3.8.6",
-    # nltk 3.10 se niega a leer los datos de punkt de una carpeta con permiso de escritura para el grupo (umask 002), que es
-    # donde whisperx los busca para partir la letra en frases; la 3.9 los lee igual.
+    # nltk 3.10 refuses to read the punkt data from a folder writable by the group (umask 002), which is where whisperx
+    # looks for it to split lyrics into phrases; 3.9 reads it anyway.
     "nltk>=3.9.1,<3.10",
 ]
 engines = [
     "zapada-studio[transkun,omr,pitch,yourmt3,separation,lyrics]",
 ]
-# Qué PyTorch (uno solo por entorno): `cuda` el de CUDA 12.6 (Linux y Windows con GPU NVIDIA; comparte cuBLAS y cuDNN con
-# CTranslate2 de faster-whisper), `rocm` el de ROCm 7.14 (Linux con GPU AMD RX 7000 o 9000), `xpu` el de Intel (Linux y
-# Windows con Arc o Core Ultra con Arc), `cpu` el de CPU (sin GPU compatible; también AMD en Windows, que aún no tiene rueda
-# de PyTorch 2.14). En macOS ninguno: el de PyPI usa MPS en Apple Silicon.
+# Which PyTorch (only one per environment): `cuda` is CUDA 12.6 (Linux and Windows with an NVIDIA GPU; shares cuBLAS and
+# cuDNN with faster-whisper's CTranslate2), `rocm` is ROCm 7.14 (Linux with an AMD RX 7000 or 9000 GPU), `xpu` is Intel's
+# (Linux and Windows with Arc or Core Ultra with Arc), `cpu` is the CPU one (no supported GPU; also AMD on Windows, which
+# has no PyTorch 2.14 wheel yet). On macOS none: the PyPI one uses MPS on Apple Silicon.
 cuda = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
 cpu = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
 rocm = [
@@ -92,8 +92,8 @@ rocm = [
     "torchaudio; sys_platform == 'linux'",
     "torchvision; sys_platform == 'linux'",
     "triton-rocm; sys_platform == 'linux'",
-    # El PyTorch de ROCm pide el SDK de ROCm (`rocm[device-all,libraries]`) y uv solo lleva al índice de PyTorch los paquetes
-    # que figuran acá, así que se listan todos (el SDK y el código de cada familia de GPU AMD).
+    # The ROCm PyTorch asks for the ROCm SDK (`rocm[device-all,libraries]`) and uv only sends to the PyTorch index the
+    # packages listed here, so all of them are listed (the SDK and the code for each AMD GPU family).
     "rocm[device-all,libraries]==7.14.*; sys_platform == 'linux'",
     "rocm-sdk-core==7.14.*; sys_platform == 'linux'",
     "rocm-sdk-libraries==7.14.*; sys_platform == 'linux'",
@@ -150,47 +150,47 @@ dev = [
 
 [tool.pytest.ini_options]
 markers = [
-    "needs_media: necesita GPU, mpv, modelos o herramientas instaladas aparte (se omite en CI)",
-    "gpu: carga modelos en la GPU: toma el candado de la placa mientras corre (con xdist, nunca 2 a la vez)",
+    "needs_media: needs a GPU, mpv, models or separately installed tools (skipped in CI)",
+    "gpu: loads models on the GPU: takes the GPU lock while it runs (with xdist, never 2 at once)",
 ]
-# La suite corre en paralelo con pytest-xdist: 8 workers, medidos en la máquina de desarrollo (24 hilos, 31 GB, con otras
-# sesiones usando CPU): con 12 la carga hace vencer esperas de Qt y la RAM libre baja de 3 GB. `-n 0` la corre en
-# serie (para depurar) y `-n auto` usa un worker por núcleo (CI). Se usa el reparto `load` y no `loadgroup`: si un worker
-# muere (un segfault de Qt), `load` lo reemplaza y la corrida termina; `loadgroup` queda colgado.
-addopts = "-n 8"
-# Un cuelgue vuelca la pila de todos los hilos a los 15 minutos (también dentro de cada worker).
+# The suite runs in parallel with pytest-xdist: one worker per core, capped at 8 (measured on the development machine:
+# with 12 workers the load makes Qt waits expire and free RAM drops below 3 GB). `-n 0` runs it serially (to debug).
+# The `load` distribution is used and not `loadgroup`: if a worker dies (a Qt segfault), `load` replaces it and the run
+# ends; `loadgroup` hangs.
+addopts = "-n auto --maxprocesses=8"
+# A hang dumps the stack of every thread after 15 minutes (also inside each worker).
 faulthandler_timeout = 900
-# pytest borra el tmp_path de cada prueba que pasa: las pruebas del mezclador generan obras de ~100 MB cada una.
+# pytest deletes the tmp_path of each passing test: the mixer tests generate works of ~100 MB each.
 tmp_path_retention_policy = "failed"
 
 [tool.ruff]
-# El ancho de línea del proyecto: lo usan el orden de imports (I) y las sugerencias que dependen de si algo entra.
+# The project line width: used by the import order (I) and by the suggestions that depend on whether something fits.
 line-length = 120
 extend-exclude = ["engines/*/vendor_*"]
 
 [tool.ruff.lint]
 select = ["F", "E9", "I", "B", "UP", "SIM", "PERF", "RUF"]
 ignore = [
-    # Los textos de interfaz llevan comillas tipográficas, × y flechas a propósito.
+    # UI texts carry typographic quotes, × and arrows on purpose.
     "RUF001", "RUF002", "RUF003",
 ]
 
 [tool.ruff.lint.isort]
-# Los imports que entran en una línea van en una línea, aunque tengan coma final.
+# Imports that fit on one line go on one line, even with a trailing comma.
 split-on-trailing-comma = false
 
 [tool.ruff.lint.flake8-bugbear]
-# Los Qt rowCount(parent=QModelIndex()) y el estilo del karaoke (dataclass congelada) son valores inmutables.
+# Qt's rowCount(parent=QModelIndex()) and the karaoke style (a frozen dataclass) are immutable values.
 extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voice.karaoke_style.KaraokeStyle"]
 
 [tool.ruff.lint.per-file-ignores]
-# Las fixtures de pytest se importan de otro módulo y se piden por nombre; las clases dobles de prueba guardan estado
-# de clase a propósito; los lambdas de espera corren dentro de la misma vuelta del bucle.
+# pytest fixtures are imported from another module and requested by name; test doubles keep class state on purpose;
+# wait lambdas run within the same turn of the loop.
 "tests/**" = ["F811", "RUF012", "B023"]
 
 [tool.uv]
-# Sin esto uv instala las dependencias sin bytecode y, con PYTHONDONTWRITEBYTECODE, nunca se genera: importar numpy,
-# scipy y Qt tarda 3 veces más y la app arranca 0,4 s más lenta.
+# Without this uv installs dependencies without bytecode and, with PYTHONDONTWRITEBYTECODE, it is never generated:
+# importing numpy, scipy and Qt takes 3 times longer and the app starts 0.4 s slower.
 compile-bytecode = true
 environments = [
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
@@ -199,19 +199,19 @@ environments = [
 ]
 conflicts = [[{ extra = "cpu" }, { extra = "cuda" }, { extra = "rocm" }, { extra = "xpu" }]]
 override-dependencies = [
-    # whisperx fija torchcodec<0.8; con el PyTorch 2.14 hace falta el 0.8 en adelante (ver dependency-metadata).
+    # whisperx pins torchcodec<0.8; PyTorch 2.14 needs 0.8 or later (see dependency-metadata).
     "torchcodec>=0.8",
-    # Basic Pitch 0.4.0 pide TensorFlow en Linux, pero trae el mismo modelo en ONNX: se usa ONNX Runtime (CPU).
+    # Basic Pitch 0.4.0 asks for TensorFlow on Linux, but ships the same model as ONNX: ONNX Runtime (CPU) is used.
     "tensorflow; sys_platform == 'never'",
     "tensorflow-macos; sys_platform == 'never'",
     "coremltools; sys_platform == 'never'",
-    # YourMT3 pedía numpy 1.26 y transformers 4.45; el vendorizado anda con numpy 2 y transformers 4.57.
+    # YourMT3 asked for numpy 1.26 and transformers 4.45; the vendored one works with numpy 2 and transformers 4.57.
     "numpy==2.5.5",
     "transformers>=4.57,<4.58",
 ]
 
-# whisperx 3.8.6 fija torch~=2.8, torchaudio~=2.8 y torchvision~=0.23. Un override de torch no recibe el índice de PyTorch
-# (uv lo toma de PyPI), así que se publica su metadata con esos topes relajados: es la misma lista que declara en PyPI.
+# whisperx 3.8.6 pins torch~=2.8, torchaudio~=2.8 and torchvision~=0.23. A torch override does not get the PyTorch index
+# (uv takes it from PyPI), so its metadata is published with those caps relaxed: it is the same list it declares on PyPI.
 [[tool.uv.dependency-metadata]]
 name = "whisperx"
 version = "3.8.6"
@@ -252,7 +252,7 @@ torchvision = [
     { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
 
-# triton lo trae cada PyTorch con su nombre propio (triton-rocm, triton-xpu) desde el mismo índice que él.
+# triton comes with each PyTorch under its own name (triton-rocm, triton-xpu) from the same index as it.
 triton-rocm = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
 rocm = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
 rocm-sdk-core = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
