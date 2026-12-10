@@ -81,10 +81,6 @@ def take_term(take_id: str) -> str:
     return TAKE_PREFIX + take_id
 
 
-def is_take_term(name: str) -> bool:
-    return name.startswith(TAKE_PREFIX)
-
-
 def take_path(paths: WorkPaths, take: Take) -> Path:
     return paths.takes_dir / take.file
 

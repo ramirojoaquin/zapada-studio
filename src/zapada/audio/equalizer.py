@@ -32,7 +32,6 @@ MID_QUALITY = 0.9
 BUTTERWORTH_QUALITY = 1.0 / math.sqrt(2.0)
 # Cuánto cambia un ajuste por debajo del cual no se rehace el filtro (ruido del deslizador).
 GAIN_EPSILON_DB = 1e-6
-BAND_KINDS = ("high_pass", "low", "mid", "high")
 
 
 @dataclass(frozen=True)

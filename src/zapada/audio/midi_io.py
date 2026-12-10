@@ -25,7 +25,6 @@ CONTROL_CHANGE = 0xB0
 ALL_NOTES_OFF = 123
 SUSTAIN_CONTROLLER = 64
 SUSTAIN_THRESHOLD = 64  # desde este valor el pedal sostiene; por debajo suelta (el medio pedal viaja entero en PedalEvent)
-CHANNEL_COUNT = 16
 # Clientes que nunca se listan ni se eligen solos: el monitor de actividad conectado al piano real.
 HIDDEN_PORT_PREFIXES = ("aw-watcher",)
 # Puertos que existen en toda máquina pero no son un teclado: no se eligen solos.
