@@ -1,6 +1,6 @@
-"""Calibrar la latencia de entrada a mano con clics reales sobre la ventana entera (COMP-06): un clic regular falso, toques
-con el botón, la barra espaciadora y el micrófono falso, el valor que queda en Ajustes, el clic derecho que lo reinicia y
-la paleta de comandos. Ninguna prueba abre un parlante ni un micrófono reales."""
+"""Calibrar la latencia de entrada a mano con clics reales sobre la ventana entera (COMP-06): un clic regular falso,
+toques con el botón, la barra espaciadora y el micrófono falso, el valor que queda en Ajustes, el clic derecho que lo
+reinicia y la paleta de comandos. Ninguna prueba abre un parlante ni un micrófono reales."""
 from __future__ import annotations
 
 import numpy as np

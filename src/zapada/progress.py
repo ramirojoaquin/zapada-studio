@@ -7,7 +7,8 @@ Cada trabajo anuncia primero su plan (ids de paso estables, un peso relativo par
 corresponde, el grupo de pasos que la interfaz muestra como una sola fila) y después, por paso: start, progress
 (hecho y total en una unidad, con ritmo y tiempo restante medidos), done, skip o fail. Un trabajo puede además
 avisar un hito (`ready`): algo que otros trabajos esperaban de él ya está disponible aunque él siga corriendo
-(fetch avisa que el audio ya está), y qué procesador usa un paso (`device`: gpu o cpu). La interfaz traduce los ids a textos: el CLI nunca manda la etiqueta visible.
+(fetch avisa que el audio ya está), y qué procesador usa un paso (`device`: gpu o cpu). La interfaz traduce los ids a
+textos: el CLI nunca manda la etiqueta visible.
 """
 from __future__ import annotations
 
@@ -200,12 +201,14 @@ class ProgressReporter:
         self._write(event)
 
     def forward(self, event: dict) -> None:
-        """Reenvía tal cual un evento que emitió otro proceso (por ejemplo el motor OMR): fetch lo anuncia en su plan."""
+        """Reenvía tal cual un evento que emitió otro proceso (por ejemplo el motor OMR): fetch lo anuncia en su
+        plan."""
         self._write(event)
 
     @contextmanager
     def step(self, step: str) -> Iterator[None]:
-        """start al entrar, done al salir bien; ante una excepción emite fail con su error estructurado y la deja pasar."""
+        """start al entrar, done al salir bien; ante una excepción emite fail con su error estructurado y la deja
+        pasar."""
         self.start(step)
         try:
             yield

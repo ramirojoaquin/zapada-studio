@@ -123,7 +123,8 @@ def write_markers_file(path: Path, data: MarkersData) -> None:
 
 
 def read_downbeats(path: Path | None) -> list[float]:
-    """Los tiempos fuertes (segundos) marcados en `markers.json`; vacío si no hay archivo o no se puede leer (se registra)."""
+    """Los tiempos fuertes (segundos) marcados en `markers.json`; vacío si no hay archivo o no se puede leer (se
+    registra)."""
     if path is None:
         return []
     try:

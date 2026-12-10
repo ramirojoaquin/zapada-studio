@@ -29,7 +29,8 @@ def build_shortcuts_html() -> str:
                      f"<td>{escape(translated(spec.label))}</td></tr>")
     parts.append("</table>")
     mouse = QCoreApplication.translate(
-        "Help", "With the mouse: click an empty spot of the notes or the progress bar to jump there, and drag to scrub; "
+        "Help",
+        "With the mouse: click an empty spot of the notes or the progress bar to jump there, and drag to scrub; "
         "click a note to select it, Shift+click to add or remove one, Ctrl+drag to select a box (Shift+drag adds "
         "the box), right click to change the hand, Esc to clear the selection. Click the video to pause or "
         "resume and double click it for fullscreen. {keys} opens the command palette with every action, "

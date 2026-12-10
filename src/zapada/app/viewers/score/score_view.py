@@ -750,7 +750,8 @@ class ScoreView(QWidget):
             seconds = self.clock.now()
             if self.clock.is_playing or seconds != self._followed_seconds:
                 bar = self.view.horizontalScrollBar()
-                offset = self.view.mapFromScene(QPointF(x, band.center().y())).x() - PLAYHEAD_FRACTION * self.view.viewport().width()
+                center = self.view.mapFromScene(QPointF(x, band.center().y())).x()
+                offset = center - PLAYHEAD_FRACTION * self.view.viewport().width()
                 bar.setValue(bar.value() + round(offset))
             self._followed_seconds = seconds
             return
@@ -835,7 +836,8 @@ class ScoreView(QWidget):
         if len(anchors) < 2:
             anchors = arm_from_downbeats(self._table.measure_count, read_downbeats(self.sources.markers))
         if len(anchors) < 2:
-            self.sync_message.emit(self.tr("There are no detected beats to arm the sync from: click the measures while it plays"))
+            self.sync_message.emit(self.tr("There are no detected beats to arm the sync from: click the measures while "
+                                           "it plays"))
             return False
         return self._edit_sync(self._table.replace_all(anchors))
 
@@ -943,5 +945,6 @@ class ScoreView(QWidget):
                            self.tap_next_measure),
             PaletteCommand("score_sync:arm", translate("ScoreView", "Arm the sync from the detected beats"), group,
                            self.arm_sync),
-            PaletteCommand("score_sync:clear", translate("ScoreView", "Clear the sync anchors"), group, self.clear_sync),
+            PaletteCommand("score_sync:clear", translate("ScoreView", "Clear the sync anchors"), group,
+                           self.clear_sync),
         ]

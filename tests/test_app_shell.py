@@ -54,8 +54,10 @@ def test_traduccion_al_espanol_completa(qapp):
     assert install_language("es")
     try:
         assert QCoreApplication.translate("Shortcuts", "Play / pause") == "Reproducir / pausar"
-        assert QCoreApplication.translate("Visualization", "Wheel: seek. Ctrl+wheel: change how much of the "
-                                          "future is visible. Drag: scrub. Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand.").startswith("Rueda")
+        help_text = QCoreApplication.translate("Visualization", "Wheel: seek. Ctrl+wheel: change how much of the "
+                                               "future is visible. Drag: scrub. Click: select a note. Shift+click: "
+                                               "add or remove. Ctrl+drag: select a box. Right click: change hand.")
+        assert help_text.startswith("Rueda")
     finally:
         install_language("en")
     assert QCoreApplication.translate("Shortcuts", "Play / pause") == "Play / pause"

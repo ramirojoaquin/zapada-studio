@@ -1,13 +1,13 @@
 """Armónica (VIS-22): agujero, soplar o aspirar y tonalidad. Lógica pura sobre las disposiciones de data/layouts.
 
 Convención de Zapada Studio (decisión 8): soplar = número positivo ("4"), aspirar = número negativo ("-4").
-Cada ficha de armónica nombra su disposición en Do (`layout`): la diatónica usa la Richter de 10 agujeros y las cromáticas
-la afinación solista de 12 o 16. La tonalidad de la armónica es la nota de su agujero 1 al soplar: la de Do se corre por
-semitonos, en el camino más corto (la de Sol suena Sol3, la de Mi bemol suena Mi bemol4).
+Cada ficha de armónica nombra su disposición en Do (`layout`): la diatónica usa la Richter de 10 agujeros y las
+cromáticas la afinación solista de 12 o 16. La tonalidad de la armónica es la nota de su agujero 1 al soplar: la de Do
+se corre por semitonos, en el camino más corto (la de Sol suena Sol3, la de Mi bemol suena Mi bemol4).
 
 Diatónica: las bendas (aspirar o soplar y bajar 1 a 3 semitonos) salen de la tabla de la disposición y se activan por
-defecto. Los overblows y overdraws (un semitono por encima de la otra nota del agujero) son avanzados y están apagados por
-defecto. Cromática: la corredera sube un semitono cualquier agujero; no tiene bendas modeladas.
+defecto. Los overblows y overdraws (un semitono por encima de la otra nota del agujero) son avanzados y están apagados
+por defecto. Cromática: la corredera sube un semitono cualquier agujero; no tiene bendas modeladas.
 """
 from __future__ import annotations
 
@@ -162,9 +162,11 @@ def harmonica_options(
         elif bend.kind == "overdraw" and include_advanced:
             options.append(HarmonicaOption(hole=bend.hole, blow=False, slide=False, overdraw=True))
         elif bend.kind == "draw" and include_bends:
-            options.append(HarmonicaOption(hole=bend.hole, blow=False, slide=False, bend_semitones=draw_midi - bend.midi))
+            options.append(HarmonicaOption(hole=bend.hole, blow=False, slide=False,
+                                           bend_semitones=draw_midi - bend.midi))
         elif bend.kind == "blow" and include_bends:
-            options.append(HarmonicaOption(hole=bend.hole, blow=True, slide=False, bend_semitones=blow_midi - bend.midi))
+            options.append(HarmonicaOption(hole=bend.hole, blow=True, slide=False,
+                                           bend_semitones=blow_midi - bend.midi))
     return tuple(options)
 
 

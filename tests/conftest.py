@@ -184,8 +184,8 @@ def exclusive_gpu(request: pytest.FixtureRequest):
 
 @pytest.fixture
 def work_view_factory(qtbot, tmp_path):
-    """Builds a `WorkView` with its own settings in `tmp_path`, optionally sized and shown; every view built is shut down
-    when the test ends. Extra keyword arguments go to `WorkView` (live_piano_factory, audio_input, ...)."""
+    """Builds a `WorkView` with its own settings in `tmp_path`, optionally sized and shown; every view built is shut
+    down when the test ends. Extra keyword arguments go to `WorkView` (live_piano_factory, audio_input, ...)."""
     from PySide6.QtCore import QSettings
 
     from zapada.app.settings import AppSettings

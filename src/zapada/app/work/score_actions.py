@@ -78,7 +78,8 @@ class ScoreActions(QObject):
             self._export_midi(root, title)
             return
         self._with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
-                         lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
+                         lambda: translate("ScoreActions",
+                                           "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def show_in_view(self, root: Path, title: str, show) -> None:
         """For the viewer of the work: if the score is missing it builds it with the progress dialog and, when it ends
@@ -92,7 +93,8 @@ class ScoreActions(QObject):
             return None
         notes = paths.notes_file(musicxml.stem) if self.is_score_work(paths) else None
         source = musicxml.stem
-        return ScoreSources(musicxml, paths.tempo_file(source), paths.midi_file(source), notes, paths.parts_file(source),
+        return ScoreSources(musicxml, paths.tempo_file(source), paths.midi_file(source), notes,
+                            paths.parts_file(source),
                             paths.sync_file(source), paths.markers_file)
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:

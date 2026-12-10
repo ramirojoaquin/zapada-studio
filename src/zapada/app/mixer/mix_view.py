@@ -146,8 +146,9 @@ class WorkChips(QWidget):
     def _retranslate(self) -> None:
         count = max(1, len(self._tracks))
         self.tracks_chip.setText(self.tr("1 track") if count == 1 else self.tr("{count} tracks").format(count=count))
-        self.tracks_chip.setToolTip(", ".join(track_label(track) for track in self._tracks) if self._tracks
-                                    else self.tr("Recording without separating: Separate instruments in the Work panel"))
+        self.tracks_chip.setToolTip(
+            ", ".join(track_label(track) for track in self._tracks) if self._tracks
+            else self.tr("Recording without separating: Separate instruments in the Work panel"))
         names = ", ".join(track_label(part).lower() for part in self._parts_with_notes)
         self.notes_chip.setText(self.tr("Notes: {parts}").format(parts=names))
         self.notes_chip.setToolTip(self.tr("Tracks with transcribed notes"))
@@ -333,7 +334,9 @@ class MixSection(QObject):
         self._show_part_midi()
         self._show_click()
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
-        self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument),
+        self.control.apply(state,
+                           functools.partial(your_part_name, self.tree, state.your_part.track,
+                                             state.your_part.instrument),
                            node_icon(node) if node is not None and node.unit is not None else None)
         self.popover.apply(state)
         self.state_changed.emit()
@@ -393,7 +396,9 @@ class MixSection(QObject):
             return
         state = self.player.mix_state()
         if is_enabled and state.your_part.track is None:
-            self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument))
+            self.control.apply(state,
+                               functools.partial(your_part_name, self.tree, state.your_part.track,
+                                                 state.your_part.instrument))
             self.show_panel()
             return
         self.player.set_play_along(is_enabled)

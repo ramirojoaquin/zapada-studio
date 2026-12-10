@@ -29,7 +29,8 @@ def test_without_a_file_the_settings_are_the_defaults(tmp_path):
 def test_round_trip_with_manual_alignment_and_panels(tmp_path):
     path = tmp_path / "Transcripcion" / "view.json"
     settings = ViewSettings(keyboard_mode="manual", manual_alignment=ManualAlignment(0.01, 0.99, 21, 108),
-                            lookahead_seconds=7.5, roll_mode="falling", panels={"spectrogram": True, "inspector": False})
+                            lookahead_seconds=7.5, roll_mode="falling",
+                            panels={"spectrogram": True, "inspector": False})
     write_view_file(path, settings)
     assert read_view_file(path) == settings
     assert not list(path.parent.glob("*.tmp"))
@@ -120,7 +121,8 @@ def test_stage_viewers_and_their_ratio_round_trip(tmp_path):
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
                                  "split_sizes": [420, 300], "tablature_instrument": "", "viewer_options": {},
-                                 "multitrack": {"open_part": "", "mixer": {"open": False, "height": 0, "maximized": False}}}
+                                 "multitrack": {"open_part": "",
+                                                "mixer": {"open": False, "height": 0, "maximized": False}}}
     assert read_view_file(path) == settings
 
 

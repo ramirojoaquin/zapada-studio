@@ -151,7 +151,8 @@ def test_the_import_popup_shows_the_translated_error_and_changes_language(qtbot,
     job = job_queue.enqueue("Import: Nocturno", ["fetch", "https://example.com/v", str(work_paths.root)],
                             work_paths.root, "fetch", work_title="Nocturno")
     request = NewWorkRequest("https://example.com/v", "Nocturno", False)
-    session = ImportSession(job_queue, PipelineRunner(job_queue, app_settings), request, "Nocturno", work_paths.root, job)
+    session = ImportSession(job_queue, PipelineRunner(job_queue, app_settings), request, "Nocturno", work_paths.root,
+                            job)
     dialog = TaskProgressDialog(session)
     qtbot.addWidget(dialog)
     dialog.show()

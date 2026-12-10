@@ -21,7 +21,8 @@ from zapada.lyrics.document import (
 from zapada.lyrics.sources import ProvidedLyrics
 from zapada.lyrics.verses import split_into_verses
 
-# Una letra con tiempo se alinea verso por verso en su ventana (hasta el verso siguiente); el último, hasta esta duración.
+# Una letra con tiempo se alinea verso por verso en su ventana (hasta el verso siguiente); el último, hasta esta
+# duración.
 LAST_LINE_WINDOW_SECONDS = 10.0
 MIN_WINDOW_SECONDS = 0.5
 # Alrededor de un verso que se realinea (el motor la agranda para no cortar una palabra que se movió).
@@ -37,7 +38,8 @@ def alignment_segments(provided: ProvidedLyrics, duration: float) -> list[dict]:
     segments = []
     for index, line in enumerate(provided.lines):
         start = min(line.start, max(duration - MIN_WINDOW_SECONDS, 0.0))
-        following = provided.lines[index + 1].start if index + 1 < len(provided.lines) else start + LAST_LINE_WINDOW_SECONDS
+        following = provided.lines[index
+                                   + 1].start if index + 1 < len(provided.lines) else start + LAST_LINE_WINDOW_SECONDS
         end = min(max(following, start + MIN_WINDOW_SECONDS), duration)
         segments.append({"text": line.text, "start": start, "end": end})
     return segments
@@ -45,7 +47,8 @@ def alignment_segments(provided: ProvidedLyrics, duration: float) -> list[dict]:
 
 def group_words_by_line(words: list[dict], line_texts: list[str]) -> list[list[dict]] | None:
     """Reparte las palabras alineadas en los versos del usuario según cuántas palabras tiene cada uno; None si las
-    cantidades no coinciden (el motor perdió o partió una palabra), para que el llamador corte los versos por su cuenta."""
+    cantidades no coinciden (el motor perdió o partió una palabra), para que el llamador corte los versos por su
+    cuenta."""
     counts = [len(text.split()) for text in line_texts]
     if sum(counts) != len(words):
         return None
@@ -84,7 +87,8 @@ def build_provided_verse_document(provided: ProvidedLyrics, header: LyricsHeader
     verses = []
     for index, line in enumerate(provided.lines):
         following = provided.lines[index + 1].start if index + 1 < len(provided.lines) else None
-        end = following if following is not None else min(line.start + LAST_LINE_WINDOW_SECONDS, header.duration_seconds)
+        end = following if following is not None else min(line.start + LAST_LINE_WINDOW_SECONDS,
+                                                          header.duration_seconds)
         entries = [build_word_entry(word, header.language) for word in untimed_words(line.text)]
         verses.append({"start": round(line.start, 3), "end": round(max(end, line.start), 3), "words": entries})
     return {**header.to_payload(ALIGNMENT_VERSE, None), "verses": verses}

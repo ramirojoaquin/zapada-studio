@@ -272,8 +272,8 @@ def bleed_source(paths: WorkPaths, track: str) -> tuple[Path, float] | None:
 
 def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instrument,
                    notes: list[dict]) -> list[PresenceScores]:
-    """Cuánto pasa cada nota las pruebas del umbral (zapada.transcription.note_presence): caer donde la pista suena (contra su
-    propio nivel y el de la mezcla), no ser eco de otra pista y tener altura propia."""
+    """Cuánto pasa cada nota las pruebas del umbral (zapada.transcription.note_presence): caer donde la pista suena
+    (contra su propio nivel y el de la mezcla), no ser eco de otra pista y tener altura propia."""
     mix = read_levels(paths.audio_file) if paths.audio_file.is_file() else None
     bleed = bleed_source(paths, track)
     source, below_db = (read_track_audio(bleed[0]), bleed[1]) if bleed is not None else (None, BLEED_BELOW_DB)
@@ -387,7 +387,10 @@ def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrumen
     mode = section_mode(mode, polyphony, engine)
     # Without a requested engine, the one the measurement chose is the track's recommended engine; with a requested
     # one, the previous recommendation stays.
-    recommended = engine if requested is None else previous.get("recommended_engine") or transcription_engine(instrument)
+    if requested is None:
+        recommended = engine
+    else:
+        recommended = previous.get("recommended_engine") or transcription_engine(instrument)
     notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
     with reporter.step("check-presence"):
         scores = check_presence(paths, track, stem_files[track], instrument, notes)
@@ -428,11 +431,14 @@ def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=STAGE_ID, description="Transcribe una pista separada según su instrumento")
     parser.add_argument("work", type=Path, help="carpeta de la obra")
     parser.add_argument("--track", required=True,
-                        help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada (other/saxophone)")
+                        help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada "
+                             "(other/saxophone)")
     parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
-    parser.add_argument("--engine", help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun, yourmt3)")
+    parser.add_argument("--engine",
+                        help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun, yourmt3)")
     parser.add_argument("--instrument-choice", choices=INSTRUMENT_CHOICES, default=CHOICE_USER,
-                        help="quién eligió la ficha: user (a propósito, por omisión) o suggested (la sugerencia automática)")
+                        help="quién eligió la ficha: user (a propósito, por omisión) o suggested (la sugerencia "
+                             "automática)")
     options = parser.parse_args(arguments)
     entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter(),
                              engine=options.engine, instrument_choice=options.instrument_choice)

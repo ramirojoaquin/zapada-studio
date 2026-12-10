@@ -63,7 +63,8 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
     """(state, help) of a step this work cannot run, by why."""
     if reason in (pipeline.REASON_MIDI_NO_AUDIO, pipeline.REASON_SCORE_NO_AUDIO):
         return (translate("PipelineView", "This work has no rendered audio"),
-                translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
+                translate("PipelineView",
+                          "Install fluidsynth and a General MIDI soundfont, then import the file again"))
     if reason == pipeline.REASON_SCORE_NOTES:
         return (translate("PipelineView", "The notes come from the score"),
                 translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
@@ -422,7 +423,8 @@ class StageRow(QFrame):
         else:
             self.mode = "run"
             is_asking = self.stage == "import-score"
-            set_text(self.action, translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
+            set_text(self.action,
+                     translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
         set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
             self.action.setEnabled(False)

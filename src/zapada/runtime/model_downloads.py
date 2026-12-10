@@ -1,8 +1,8 @@
 """Pesos de los modelos de separación: manifiesto, descarga del origen en el primer uso y verificación (OSS-06).
 
 La fuente única es `separation_models.json` (modelos, archivos, URL de origen, sha256, tamaño, licencia). Los pesos no
-viajan con el repositorio: la primera separación los baja a la carpeta de modelos (la carpeta `models` de los datos de la app, o la que fije
-`ZAPADA_SEPARATOR_MODELS`), a un `.part` que solo se renombra si el sha256 coincide.
+viajan con el repositorio: la primera separación los baja a la carpeta de modelos (la carpeta `models` de los datos de
+la app, o la que fije `ZAPADA_SEPARATOR_MODELS`), a un `.part` que solo se renombra si el sha256 coincide.
 
 Descarga: si el servidor acepta rangos se baja en trozos por varias conexiones a la vez (el estado de los trozos
 completos queda junto al `.part`, así un corte se retoma sin repetir lo hecho); si no, por una sola conexión que
@@ -50,7 +50,8 @@ ProgressCallback = Callable[[int, int], None]
 
 @dataclass(frozen=True)
 class ModelFile:
-    """Un archivo de un modelo: nombre local, sha256 y tamaño publicados, y las URL del origen en orden de preferencia."""
+    """Un archivo de un modelo: nombre local, sha256 y tamaño publicados, y las URL del origen en orden de
+    preferencia."""
 
     name: str
     sha256: str
@@ -301,9 +302,9 @@ def _download_from(url: str, model_file: ModelFile, partial: Path, progress: Pro
 
 def download_model_file(model_file: ModelFile, directory: Path, on_bytes: ProgressCallback,
                         connections: int = CONNECTIONS) -> Path:
-    """Baja un archivo de su origen a `<archivo>.part`, lo verifica por sha256 y recién entonces lo renombra. Prueba cada
-    URL en orden; si todas fallan sale `model-hash` (alguna entregó otro archivo) o `model-download` (ninguna respondió).
-    Un corte deja el `.part` y su estado: la próxima llamada retoma sin repetir los trozos completos."""
+    """Baja un archivo de su origen a `<archivo>.part`, lo verifica por sha256 y recién entonces lo renombra. Prueba
+    cada URL en orden; si todas fallan sale `model-hash` (alguna entregó otro archivo) o `model-download` (ninguna
+    respondió). Un corte deja el `.part` y su estado: la próxima llamada retoma sin repetir los trozos completos."""
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / model_file.name
     partial = directory / f"{model_file.name}.part"

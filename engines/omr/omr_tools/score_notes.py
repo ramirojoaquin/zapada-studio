@@ -4,7 +4,8 @@ Starts from the already repaired MusicXML and returns the notes in quarter notes
 `renderToTimemap` with the repeats unfolded the way the viewer does it, the pitch from `getMIDIValuesForElement` and
 the staff from the MEI that Verovio generates from the same score. Each note carries the id of the Verovio element
 (`score_id`, stable thanks to `XML_ID_SEED`), with which the staff lights it up and jumps to it without matching by
-time and pitch. Converting quarter notes to seconds (with the chosen tempo) is up to whoever writes notes.json and the MIDI.
+time and pitch. Converting quarter notes to seconds (with the chosen tempo) is up to whoever writes notes.json and the
+MIDI.
 """
 from __future__ import annotations
 
@@ -75,7 +76,8 @@ def _first_number(value: str | None) -> int | None:
 
 
 def _beat_unit(element: ET.Element, current: int) -> int:
-    """Figure that gives the beat (4 is the quarter note) after a `scoreDef` or `staffDef`; `current` if the meter does not change."""
+    """Figure that gives the beat (4 is the quarter note) after a `scoreDef` or `staffDef`; `current` if the meter does
+    not change."""
     unit = _first_number(element.get("meter.unit"))
     for meter in element.iter(f"{MEI_NAMESPACE}meterSig"):
         unit = _first_number(meter.get("unit")) or unit
@@ -89,7 +91,8 @@ class _Layout:
     staff_of_note: dict[str, int] = field(default_factory=dict)
     measure_order: dict[str, int] = field(default_factory=dict)
     ties: list[tuple[str, str]] = field(default_factory=list)
-    pedals: dict[str, list[tuple[float, str]]] = field(default_factory=dict)  # measure: (quarter notes from its start, mark)
+    # measure: (quarter notes from its start, mark)
+    pedals: dict[str, list[tuple[float, str]]] = field(default_factory=dict)
 
 
 def _read_layout(mei: str) -> _Layout:
@@ -192,11 +195,15 @@ def read_score(musicxml: Path) -> ScoreReading:
         if end - start < QUARTER_EPSILON:
             continue
         number = layout.staff_of_note.get(strip_repeat_suffix(note_id))
-        hand = None if len(staves) < 2 or number is None else RIGHT_STAFF_HAND if number == staves[0] else LEFT_STAFF_HAND
+        if len(staves) < 2 or number is None:
+            hand = None
+        else:
+            hand = RIGHT_STAFF_HAND if number == staves[0] else LEFT_STAFF_HAND
         pitch = int(toolkit.getMIDIValuesForElement(note_id)["pitch"])
         reading.notes.append(QuarterNote(note_id, pitch, start, end, hand))
     reading.notes.sort(key=lambda note: (note.start, note.pitch))
     reading.measure_starts = [(layout.measure_order[strip_repeat_suffix(measure_id)], start)
-                              for measure_id, start in measures if strip_repeat_suffix(measure_id) in layout.measure_order]
+                              for measure_id, start in measures
+                              if strip_repeat_suffix(measure_id) in layout.measure_order]
     reading.pedal = _pedal_spans(layout, measures, end_of_score)
     return reading

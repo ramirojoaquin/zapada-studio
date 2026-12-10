@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Measures the real cost of a zapada-studio CLI step: peak VRAM, peak RAM and time.
 
-Usage: uv run python scripts/measure-resources.py --label detect-mode --device auto|cpu --output measurements.jsonl -- detect-mode <work>
-Everything after `--` is the zapada-studio arguments. A GPU step takes the machine-wide shared lock (a filelock on the
-file of `--lock` or ZAPADA_GPU_LOCK, which is a flock and coexists with the flock command) while it runs and releases it
-when done. The VRAM peak is that of the process and those it launched (nvidia-smi per pid, every 0.2 s), without what
-the other processes on the card do (measuring the whole card minus the baseline polluted the figure with the desktop
-and other programs); the RAM is the highest resident size of the sum of the process and its children (psutil, every
-0.2 s). Writes one JSON line per measurement.
+Usage: uv run python scripts/measure-resources.py --label detect-mode --device auto|cpu --output measurements.jsonl --
+detect-mode <work> Everything after `--` is the zapada-studio arguments. A GPU step takes the machine-wide shared lock
+(a filelock on the file of `--lock` or ZAPADA_GPU_LOCK, which is a flock and coexists with the flock command) while it
+runs and releases it when done. The VRAM peak is that of the process and those it launched (nvidia-smi per pid, every
+0.2 s), without what the other processes on the card do (measuring the whole card minus the baseline polluted the figure
+with the desktop and other programs); the RAM is the highest resident size of the sum of the process and its children
+(psutil, every 0.2 s). Writes one JSON line per measurement.
 """
 from __future__ import annotations
 

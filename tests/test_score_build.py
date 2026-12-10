@@ -79,5 +79,6 @@ def test_triplet_pieces_are_cut_at_beats():
     from fractions import Fraction
 
     from omr_tools.build_score import _writable_segments
-    assert _writable_segments(Fraction(5, 3), Fraction(7, 3)) == [(Fraction(5, 3), Fraction(2)), (Fraction(2), Fraction(7, 3))]
+    assert _writable_segments(Fraction(5, 3), Fraction(7, 3)) == [(Fraction(5, 3), Fraction(2)),
+                                                                  (Fraction(2), Fraction(7, 3))]
     assert _writable_segments(Fraction(0), Fraction(2, 3)) == [(Fraction(0), Fraction(2, 3))]

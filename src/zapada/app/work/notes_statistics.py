@@ -230,8 +230,8 @@ class NotesStatisticsBar(QFrame):
         on_language_change(self, self._apply_message)
 
     def set_message(self, text: Text, tone: str = "") -> None:
-        """Status of the notes instead of the statistics; tone "danger" for an error. A function rebuilds the text in the
-        current language when it changes."""
+        """Status of the notes instead of the statistics; tone "danger" for an error. A function rebuilds the text in
+        the current language when it changes."""
         self._message = text
         set_property(self.message_label, "tone", tone)
         self._apply_message()

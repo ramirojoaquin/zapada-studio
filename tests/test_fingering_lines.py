@@ -206,7 +206,8 @@ def test_el_saxo_se_sugiere_por_registro_y_se_puede_cambiar():
 
 
 def test_el_acordeon_de_botones_elige_un_boton_por_nota_y_lee_los_acordes():
-    """VIS-27: cada nota del acorde tiene su botón; con 3 filas no hay alternativas y con 5 la nota repetida las trae."""
+    """VIS-27: cada nota del acorde tiene su botón; con 3 filas no hay alternativas y con 5 la nota repetida las
+    trae."""
     instrument = CATALOG.get("button-accordion")
     starts = np.array([0.0, 0.0, 1.0])
     ends = np.array([0.8, 0.8, 1.8])

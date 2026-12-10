@@ -38,7 +38,8 @@ class MidiService(QObject):
     _note_from_thread = Signal(object)
     _pedal_from_thread = Signal(object)
 
-    def __init__(self, backend_factory: Callable[[], MidiBackend] = RtMidiBackend, parent: QObject | None = None) -> None:
+    def __init__(self, backend_factory: Callable[[], MidiBackend] = RtMidiBackend,
+                 parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._backend_factory = backend_factory
         self._io: MidiIO | None = None

@@ -243,7 +243,9 @@ class WorkCardDelegate(QStyledItemDelegate):
             kind = f"{entry.artist}  ·  {kind}"
         if is_active:
             status = translate("LibraryView", "working")
-            return f"{kind}  ·  {status} {format_percent(fraction)}" if fraction is not None else f"{kind}  ·  {status}..."
+            if fraction is None:
+                return f"{kind}  ·  {status}..."
+            return f"{kind}  ·  {status} {format_percent(fraction)}"
         sources = ", ".join(entry.sources) if entry.sources else translate("LibraryView", "not transcribed yet")
         return f"{kind}  ·  {sources}"
 

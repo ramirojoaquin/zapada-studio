@@ -21,7 +21,8 @@ def make_note(duration: int, voice: str = "1", staff: str = "1", chord: bool = F
 def make_score(measures: list[str], first_time: str = "<time><beats>4</beats><beat-type>4</beat-type></time>") -> str:
     body = ""
     for index, notes in enumerate(measures, start=1):
-        attributes = f"<attributes><divisions>12</divisions>{first_time}<staves>2</staves></attributes>" if index == 1 else ""
+        attributes = (f"<attributes><divisions>12</divisions>{first_time}<staves>2</staves></attributes>"
+                      if index == 1 else "")
         body += f'<measure number="{index}">{attributes}{notes}</measure>'
     return f'<score-partwise version="4.0"><part-list/><part id="P1">{body}</part></score-partwise>'
 
@@ -29,7 +30,8 @@ def make_score(measures: list[str], first_time: str = "<time><beats>4</beats><be
 def test_read_measure_places_notes_with_backup_and_forward():
     measure = ET.fromstring(
         "<measure>" + make_note(24) + "<backup><duration>24</duration></backup>"
-        "<forward><duration>12</duration><voice>2</voice><staff>1</staff></forward>" + make_note(12, voice="2") + "</measure>"
+        "<forward><duration>12</duration><voice>2</voice><staff>1</staff></forward>" + make_note(12, voice="2")
+        + "</measure>"
     )
     content = read_measure(measure, 12)
     assert [(event.voice, event.start, event.duration) for event in content.events] == [("1", 0, 24), ("2", 12, 12)]
@@ -44,7 +46,8 @@ def test_chord_notes_stay_with_their_first_note():
 
 
 def test_longer_meter_is_adopted_when_voices_agree_and_short_measures_do_not_undo_it():
-    ends = [[FULL_4, FULL_4]] * 3 + [[FULL_6_4, FULL_6_4, FULL_6_4]] * 4 + [[Fraction(27, 16), FULL_6_4, FULL_6_4]] + [[FULL_4, FULL_4]] * 12
+    ends = ([[FULL_4, FULL_4]] * 3 + [[FULL_6_4, FULL_6_4, FULL_6_4]] * 4 + [[Fraction(27, 16), FULL_6_4, FULL_6_4]]
+            + [[FULL_4, FULL_4]] * 12)
     lengths = infer_measure_lengths(ends, [FULL_4] + [None] * 19)
     assert lengths == [FULL_4] * 3 + [FULL_6_4] * 17
 
@@ -93,8 +96,10 @@ def test_meter_for_length_prefers_the_declared_denominator():
 
 
 def test_repair_writes_six_four_and_trims_voices_that_overflow(tmp_path):
-    full_6_4 = "".join(make_note(12) for _ in range(6)) + "<backup><duration>72</duration></backup>" + "".join(make_note(24, "5", "2") for _ in range(3))
-    overflowing = "".join(make_note(12) for _ in range(6)) + make_note(6) + "<backup><duration>78</duration></backup>" + "".join(make_note(24, "5", "2") for _ in range(3))
+    lower_voice = "".join(make_note(24, "5", "2") for _ in range(3))
+    full_6_4 = "".join(make_note(12) for _ in range(6)) + "<backup><duration>72</duration></backup>" + lower_voice
+    overflowing = ("".join(make_note(12) for _ in range(6)) + make_note(6) + "<backup><duration>78</duration></backup>"
+                   + lower_voice)
     source = tmp_path / "in.musicxml"
     source.write_text(make_score([full_6_4] * 3 + [overflowing] + [full_6_4] * 3, first_time=""))
     target = tmp_path / "out.musicxml"
@@ -111,7 +116,8 @@ def make_tuplet_note(duration: int, voice: str = "1", note_type: str = "eighth",
                      tuplet: str | None = None, extra_notations: str = "") -> str:
     tag = f'<tuplet type="{tuplet}" number="1"/>' if tuplet else ""
     notations = f"<notations>{tag}{extra_notations}</notations>" if tag or extra_notations else ""
-    return (f"<note><pitch><step>E</step><octave>5</octave></pitch><duration>{duration}</duration><voice>{voice}</voice>"
+    return (f"<note><pitch><step>E</step><octave>5</octave></pitch><duration>{duration}</duration>"
+            f"<voice>{voice}</voice>"
             f"<type>{note_type}</type><time-modification><actual-notes>{ratio[0]}</actual-notes>"
             f"<normal-notes>{ratio[1]}</normal-notes></time-modification><staff>1</staff>{notations}</note>")
 
@@ -131,7 +137,10 @@ def test_voices_are_fixed_per_staff_so_musescore_does_not_carry_them_across_meas
                + "".join(f"<forward><duration>{12 * lane}</duration></forward>" + make_note(12, voice=str(lane + 2))
                          + f"<backup><duration>{12 * lane + 12}</duration></backup>" for lane in range(4))
                + make_note(48, voice="1", staff="2"))
-    measures = repaired_measures(tmp_path, [crowded, make_note(48) + "<backup><duration>48</duration></backup>" + make_note(48, voice="1", staff="2")])
+    measures = repaired_measures(tmp_path,
+                                 [crowded,
+                                  make_note(48) + "<backup><duration>48</duration></backup>"
+                                  + make_note(48, voice="1", staff="2")])
     for measure in measures:
         voices_by_staff = {}
         for note in measure.findall("note"):
@@ -140,7 +149,8 @@ def test_voices_are_fixed_per_staff_so_musescore_does_not_carry_them_across_meas
         assert voices_by_staff["2"] <= {5, 6, 7, 8}
     content = read_measure(measures[0], 12)
     assert len(content.events) == 6
-    assert sorted((event.staff, event.start) for event in content.events) == [("1", 0), ("1", 0), ("1", 12), ("1", 24), ("1", 36), ("2", 0)]
+    assert sorted((event.staff, event.start) for event in content.events) == [
+        ("1", 0), ("1", 0), ("1", 12), ("1", 24), ("1", 36), ("2", 0)]
 
 
 def test_incomplete_tuplet_is_completed_with_a_hidden_rest_in_its_gap(tmp_path):
@@ -201,7 +211,8 @@ def test_figure_for_duration_knows_dots():
 
 
 def eighth(duration: int, pitch: str = "C", voice: str = "1", staff: str = "1", modified: bool = False) -> str:
-    modification = "<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>" if modified else ""
+    modification = ("<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes>"
+                    "</time-modification>" if modified else "")
     return (f"<note><pitch><step>{pitch}</step><octave>4</octave></pitch><duration>{duration}</duration>"
             f"<voice>{voice}</voice><type>eighth</type>{modification}<staff>{staff}</staff></note>")
 
@@ -213,7 +224,8 @@ def sixteenth(duration: int, voice: str = "1") -> str:
 
 def repair_to_notes(tmp_path, measures, time="<time><beats>2</beats><beat-type>2</beat-type></time>", divisions=12):
     source = tmp_path / "in.musicxml"
-    text = make_score(measures, first_time=time).replace("<divisions>12</divisions>", f"<divisions>{divisions}</divisions>")
+    text = make_score(measures, first_time=time).replace("<divisions>12</divisions>",
+                                                         f"<divisions>{divisions}</divisions>")
     source.write_text(text, encoding="utf-8")
     target = tmp_path / "out.musicxml"
     report = repair_musicxml(source, target)
@@ -237,7 +249,8 @@ def test_implicit_triplets_in_cut_time_keep_all_twelve_notes(tmp_path):
 
 
 def test_implicit_triplets_in_common_time_fill_the_measure(tmp_path):
-    report, root = repair_to_notes(tmp_path, [eighth(6) * 12], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    report, root = repair_to_notes(tmp_path, [eighth(6) * 12],
+                                   time="<time><beats>4</beats><beat-type>4</beat-type></time>")
     assert len(voice_notes(root)) == 12 and report.tuplets_inferred == 4 and report.events_dropped == 0
 
 
@@ -251,7 +264,8 @@ def test_implicit_triplets_scale_divisions_when_a_third_of_a_note_is_not_whole(t
 
 
 def test_sixteenths_in_groups_of_six_become_a_sextuplet_reading(tmp_path):
-    # 4/4 (48 divisiones): 12 semicorcheas de 3 ocupan 36, el resto son 2 negras; como seisillos ocupan 24 y con las 2 negras llenan 48
+    # 4/4 (48 divisiones): 12 semicorcheas de 3 ocupan 36, el resto son 2 negras; como seisillos ocupan 24 y con las 2
+    # negras llenan 48
     quarter = ("<note><pitch><step>E</step><octave>4</octave></pitch><duration>12</duration>"
                "<voice>1</voice><type>quarter</type><staff>1</staff></note>")
     measure = sixteenth(3) * 12 + quarter * 2
@@ -263,8 +277,9 @@ def test_sixteenths_in_groups_of_six_become_a_sextuplet_reading(tmp_path):
 
 
 def test_overflow_that_is_not_a_triplet_reading_is_cut_and_counted(tmp_path):
-    # 9 eighths in 4/4 (8 fit): as triplets they would take 6, do not fill the measure and there are no explicit triplets before.
-    # The neighboring 4/4 measures hold the meter: an isolated measure that overflows is a rhythm error.
+    # 9 eighths in 4/4 (8 fit): as triplets they would take 6, do not fill the measure and there are no explicit
+    # triplets before. The neighboring 4/4 measures hold the meter: an isolated measure that overflows is a rhythm
+    # error.
     report, root = repair_to_notes(tmp_path, [eighth(6) * 9, eighth(6) * 8, eighth(6) * 8],
                                    time="<time><beats>4</beats><beat-type>4</beat-type></time>")
     assert report.tuplets_inferred == 0
@@ -273,9 +288,11 @@ def test_overflow_that_is_not_a_triplet_reading_is_cut_and_counted(tmp_path):
 
 
 def test_explicit_tuplets_earlier_in_the_part_justify_a_reading_that_does_not_fill_the_measure(tmp_path):
-    # 4/4 of 48 divisions: measure 1 has marked triplets; measure 2 has 9 eighths and as triplets 12 divisions are left over
+    # 4/4 of 48 divisions: measure 1 has marked triplets; measure 2 has 9 eighths and as triplets 12 divisions are left
+    # over
     first = eighth(4, modified=True) * 12
     second = eighth(6) * 9
-    report, root = repair_to_notes(tmp_path, [first, second], time="<time><beats>4</beats><beat-type>4</beat-type></time>")
+    report, root = repair_to_notes(tmp_path, [first, second],
+                                   time="<time><beats>4</beats><beat-type>4</beat-type></time>")
     assert report.tuplets_inferred == 3 and report.events_dropped == 0
     assert len(voice_notes(root, 1)) == 9

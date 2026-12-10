@@ -33,7 +33,8 @@ def make_work(base: Path, original_name: str, converted: str | None = None) -> W
     (root / "Video" / original_name).write_bytes(b"x")
     if converted:
         shutil.copyfile(FIXTURE, root / "Transcripcion" / "score" / converted)
-    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"kind": "score", "original": f"Video/{original_name}"}))
+    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"kind": "score",
+                                                                  "original": f"Video/{original_name}"}))
     return WorkPaths(root)
 
 

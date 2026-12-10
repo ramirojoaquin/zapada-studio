@@ -1,5 +1,5 @@
-"""Lo que depende del sistema operativo, con la plataforma simulada: bibliotecas nativas, carpeta de proxies, tiempo real
-del audio y candados de archivo. Cada prueba corre en cualquier sistema (monkeypatch de sys.platform)."""
+"""Lo que depende del sistema operativo, con la plataforma simulada: bibliotecas nativas, carpeta de proxies, tiempo
+real del audio y candados de archivo. Cada prueba corre en cualquier sistema (monkeypatch de sys.platform)."""
 from __future__ import annotations
 
 import builtins
@@ -38,13 +38,15 @@ def test_libsfizz_prefiere_la_variable_y_si_apunta_a_nada_no_busca_otra(tmp_path
 
 def test_libsfizz_cae_en_la_busqueda_del_sistema(tmp_path, monkeypatch):
     monkeypatch.setattr(sfizz_library, "libsfizz_candidates", lambda *arguments: (tmp_path / "no.so",))
-    monkeypatch.setattr(sfizz_library.ctypes.util, "find_library", lambda name: "libsfizz.so.1" if name == "sfizz" else None)
+    monkeypatch.setattr(sfizz_library.ctypes.util, "find_library",
+                        lambda name: "libsfizz.so.1" if name == "sfizz" else None)
     assert sfizz_library.find_libsfizz({}) == Path("libsfizz.so.1")
     monkeypatch.setattr(sfizz_library.ctypes.util, "find_library", lambda name: None)
     assert sfizz_library.find_libsfizz({}) is None
 
 
-@pytest.mark.parametrize(("platform", "first_name"), [("linux", "librubberband.so.3"), ("darwin", "librubberband.3.dylib"),
+@pytest.mark.parametrize(("platform", "first_name"),
+                         [("linux", "librubberband.so.3"), ("darwin", "librubberband.3.dylib"),
                                                       ("win32", "rubberband.dll")])
 def test_rubberband_prueba_la_variable_el_sistema_y_los_nombres_de_la_plataforma(platform, first_name, monkeypatch):
     monkeypatch.setattr(rubberband.ctypes.util, "find_library", lambda name: "del-sistema")
@@ -128,7 +130,8 @@ def test_el_candado_de_la_gpu_convive_con_el_flock_externo(tmp_path):
 
 def test_varias_sesiones_registran_costos_a_la_vez_sin_perder_ninguno(tmp_path):
     path = tmp_path / "costs.json"
-    threads = [threading.Thread(target=observed_costs.record_observed_peak, args=(f"paso-{number}", number, number, 1.0, path))
+    threads = [threading.Thread(target=observed_costs.record_observed_peak,
+                                args=(f"paso-{number}", number, number, 1.0, path))
                for number in range(12)]
     for thread in threads:
         thread.start()

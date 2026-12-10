@@ -75,7 +75,8 @@ class ClickStrip(QFrame):
 
     def _refresh_tooltip(self) -> None:
         if self._can_click:
-            self.power_button.setToolTip(translate("ClickStrip", "Metronome click over the music, following the tempo of the work"))
+            self.power_button.setToolTip(translate("ClickStrip",
+                                                   "Metronome click over the music, following the tempo of the work"))
         else:
             self.power_button.setToolTip(translate(
                 "ClickStrip", "The click needs the separated tracks and a tempo (mark the bars or detect them)"))

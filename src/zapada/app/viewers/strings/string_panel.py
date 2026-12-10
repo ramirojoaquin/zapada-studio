@@ -65,7 +65,8 @@ class StringPanelScene:
         if following is not None:
             self._title.add_text(batch, translate("StringViewer", "Next"), left + 146, top + 96, theme.TEXT_FAINT,
                                  ratio)
-            self._medium.add_text(batch, self._chord_text(following[1].symbol), left + 146, top + 116, theme.TEXT_MUTED, ratio)
+            self._medium.add_text(batch, self._chord_text(following[1].symbol), left + 146, top + 116, theme.TEXT_MUTED,
+                                  ratio)
             self._paint_chord_box(batch, left + 146, top + 148, 60, 60, self._event_shape(following[0]), False, ratio)
         if self.lane == STRUM_LANE and len(self.scene.strums):
             pattern = " ".join({DOWN: "↓", UP: "↑"}.get(slot, "·") for slot in self.scene.strums.pattern)

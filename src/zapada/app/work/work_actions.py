@@ -108,7 +108,8 @@ class WorkActionsMixin(WorkViewHost):
             return
         states = self.runner.states(self.paths.root)
         plan = pipeline.plan_remaining(states, self.queue.active_stages(self.paths.root))
-        self.actions_panel.set_missing_steps(plan, not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
+        self.actions_panel.set_missing_steps(plan,
+                                             not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
 
     def _refresh_separate_action(self) -> None:
         """"Separate instruments" is offered in works with a recording that have no separated tracks yet."""
@@ -163,7 +164,8 @@ class WorkActionsMixin(WorkViewHost):
     def _generate_score_for_view(self) -> None:
         if self.paths is None:
             return
-        self.score_actions.show_in_view(self.paths.root, self.work_title(), lambda _paths: self._refresh_score_sources())
+        self.score_actions.show_in_view(self.paths.root, self.work_title(),
+                                        lambda _paths: self._refresh_score_sources())
 
     def view_score(self) -> None:
         if self.paths is not None:

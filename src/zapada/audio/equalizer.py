@@ -46,7 +46,8 @@ class EqSettings:
     high_pass_hz: float = 0.0
 
     def is_flat(self) -> bool:
-        """No cambia el sonido: sin ganancia en ninguna banda y sin pasa altos (la frecuencia de los medios no cuenta)."""
+        """No cambia el sonido: sin ganancia en ninguna banda y sin pasa altos (la frecuencia de los medios no
+        cuenta)."""
         return (abs(self.low_db) < GAIN_EPSILON_DB and abs(self.mid_db) < GAIN_EPSILON_DB
                 and abs(self.high_db) < GAIN_EPSILON_DB and self.high_pass_hz <= 0.0)
 

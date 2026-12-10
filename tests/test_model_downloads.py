@@ -1,6 +1,6 @@
-"""Pesos de los modelos de separación (OSS-06): el manifiesto es la fuente única y la descarga del origen se prueba contra
-un servidor HTTP local (sin internet): baja, verifica por sha256, rechaza un hash malo, reintenta, retoma y prueba la
-URL siguiente."""
+"""Pesos de los modelos de separación (OSS-06): el manifiesto es la fuente única y la descarga del origen se prueba
+contra un servidor HTTP local (sin internet): baja, verifica por sha256, rechaza un hash malo, reintenta, retoma y
+prueba la URL siguiente."""
 from __future__ import annotations
 
 import hashlib

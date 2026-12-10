@@ -1,13 +1,14 @@
-"""Proceso del mezclador de pistas: lectura de las pistas, la mezcla, el único Rubber Band R3 y la salida de audio corren
-en un proceso propio, con su propio GIL (como el piano en vivo: en el proceso de la interfaz el callback de audio
+"""Proceso del mezclador de pistas: lectura de las pistas, la mezcla, el único Rubber Band R3 y la salida de audio
+corren en un proceso propio, con su propio GIL (como el piano en vivo: en el proceso de la interfaz el callback de audio
 esperaba el GIL detrás del repintado de Qt y vaciaba el buffer). Sin Qt.
 
 La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas de una obra, cambiar el juego de pistas
 sin cortar (una unidad curada recuperada o sacada), ganancias, velocidad y altura, loop, volumen, saltar, retener,
 reproducir, cambiar al proxy de Optimizar, la grilla y los ajustes del clic, la cuenta previa, abrir y cerrar la salida)
-y recibe respuestas: cargada, falló, salida abierta o cerrada, cuenta previa terminada y unas 30 veces por segundo mientras suena la posición que se
-oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos procesos) y el nivel de cada pista y de la salida, por canal (izquierdo, derecho).
-Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
+y recibe respuestas: cargada, falló, salida abierta o cerrada, cuenta previa terminada y unas 30 veces por segundo
+mientras suena la posición que se oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos
+procesos) y el nivel de cada pista y de la salida, por canal (izquierdo, derecho). Si la app muere, el proceso lo nota
+por el Pipe cerrado o por os.getppid()."""
 from __future__ import annotations
 
 import logging
@@ -76,7 +77,8 @@ class MixHost:
             "audio": self._set_audio,
             "loop": self._set_loop, "master": self._set_master, "seek": self._seek, "hold": self._hold,
             "play": self._play, "proxy": self._set_proxy,
-            "click_grid": self._set_click_grid, "click": self._set_click, "count_in": self._count_in, "open": self._open_output, "close": self._close_output,
+            "click_grid": self._set_click_grid, "click": self._set_click, "count_in": self._count_in,
+            "open": self._open_output, "close": self._close_output,
         }
         if name not in handlers:
             raise ValueError(f"Orden desconocida para el mezclador: {name}")

@@ -1,5 +1,6 @@
-"""Servidor HTTP local (en un hilo) que simula el receptor de reportes: GET /challenge entrega un desafío ALTCHA v2 de los
-vectores de altcha-lib y POST /reports lo valida (que el payload resuelva ese desafío) y responde con el estado pedido."""
+"""Servidor HTTP local (en un hilo) que simula el receptor de reportes: GET /challenge entrega un desafío ALTCHA v2 de
+los vectores de altcha-lib y POST /reports lo valida (que el payload resuelva ese desafío) y responde con el estado
+pedido."""
 from __future__ import annotations
 
 import base64
@@ -51,7 +52,8 @@ class ReportServer:
                     return
                 report = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 if server.status != 201:
-                    self.reply(server.status, {"error": {403: "captcha", 429: "rate_limited"}.get(server.status, "error")})
+                    self.reply(server.status,
+                               {"error": {403: "captcha", 429: "rate_limited"}.get(server.status, "error")})
                     return
                 payload = json.loads(base64.b64decode(report["altcha"]))
                 if payload["challenge"] != server.challenge:

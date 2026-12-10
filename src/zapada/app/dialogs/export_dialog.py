@@ -4,7 +4,8 @@ toco, volúmenes y silencios) con la velocidad y la transposición de la vista; 
 
 Los visores salen del catálogo (`view_state.VIEWERS`), sin lista fija, y todos se pueden dibujar fuera de pantalla
 (`video_frames.OFFSCREEN_VIEWERS`): una parte que el visor elegido no puede mostrar sale apagada con su motivo. El
-karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video` (zapada.app.export.video_export)."""
+karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video`
+(zapada.app.export.video_export)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -391,7 +392,8 @@ class ExportDialog(ValidatedDialog):
             take_video_corner=self.take_video_corner.current()
             if self.take_video_check.isChecked() and context.has_take_video else "",
             start_seconds=start_seconds, end_seconds=end_seconds,
-            speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones, is_coupled=context.is_coupled,
+            speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones,
+            is_coupled=context.is_coupled,
             gains=context.gains, pans=context.pans or None, equalizers=context.equalizers or None,
             is_original_audio=context.gains is None, language=context.language,
             karaoke_style=context.karaoke_style)

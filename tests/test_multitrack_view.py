@@ -52,7 +52,8 @@ def view(qtbot):
     widget.resize(1200, 700)
     widget.set_lanes([make_lane("vocals", "voice"), make_lane("drums", "drums"), make_lane("bass")])
     widget.set_timeline(DURATION, np.arange(0.0, 60.0, 2.0), np.arange(1, 31))
-    widget.set_chords([ChordSpan(float(start), float(start) + 2, "Am") for start in range(0, 60, 2)], find_key("A minor"))
+    widget.set_chords([ChordSpan(float(start), float(start) + 2, "Am") for start in range(0, 60, 2)],
+                      find_key("A minor"))
     widget.show()
     QTest.qWaitForWindowExposed(widget)
     return widget

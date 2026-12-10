@@ -1,6 +1,6 @@
-"""Cola de importación, búsqueda de YouTube y listas (COMP-22, COMP-23 y COMP-24) con clics reales sobre el cuadro de obra
-nueva y el panel de trabajos. Los buscadores y listadores son falsos con salidas de yt-dlp grabadas (sin red) y la cola
-no arranca procesos."""
+"""Cola de importación, búsqueda de YouTube y listas (COMP-22, COMP-23 y COMP-24) con clics reales sobre el cuadro de
+obra nueva y el panel de trabajos. Los buscadores y listadores son falsos con salidas de yt-dlp grabadas (sin red) y la
+cola no arranca procesos."""
 from __future__ import annotations
 
 import functools
@@ -121,7 +121,8 @@ def check_result(dialog: NewWorkDialog, row: int) -> None:
     """Marca un resultado con un clic sobre su casilla."""
     results = dialog.search_panel.results
     rect = results.visualItemRect(results.item(row))
-    QTest.mouseClick(results.viewport(), LEFT, Qt.KeyboardModifier.NoModifier, QPoint(rect.left() + CHECKBOX_LEFT, rect.center().y()))
+    QTest.mouseClick(results.viewport(), LEFT, Qt.KeyboardModifier.NoModifier,
+                     QPoint(rect.left() + CHECKBOX_LEFT, rect.center().y()))
 
 
 def drive_dialog(window, qtbot, steps) -> None:
@@ -272,7 +273,8 @@ def test_the_palette_actions_exist_and_the_search_one_opens_the_dialog_on_the_se
 
     def inspect() -> None:
         dialog = QApplication.activeModalWidget()
-        seen["focus"] = dialog.search_panel.search_edit.hasFocus() or dialog.focusWidget() is dialog.search_panel.search_edit
+        search_edit = dialog.search_panel.search_edit
+        seen["focus"] = search_edit.hasFocus() or dialog.focusWidget() is search_edit
         dialog.reject()
 
     QTimer.singleShot(50, inspect)

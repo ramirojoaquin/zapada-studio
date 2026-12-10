@@ -38,11 +38,13 @@ def write_track(paths: WorkPaths, track: str, instrument_id: str, source: str | 
 
 
 def test_families_follow_the_score_order():
-    ids = ["violin", "bass-4-string", "guitar", "piano", "tenor", "drum-kit", "trumpet-bb", "flute", "diatonic-harmonica"]
+    ids = ["violin", "bass-4-string", "guitar", "piano", "tenor", "drum-kit", "trumpet-bb", "flute",
+           "diatonic-harmonica"]
     ranked = sorted(ids, key=lambda identifier: order_key(instrument(identifier), identifier))
     assert ranked == ["flute", "diatonic-harmonica", "trumpet-bb", "drum-kit", "tenor", "piano", "guitar",
                       "bass-4-string", "violin"]
-    assert [score_family(instrument(identifier)) for identifier in ("guitar", "bass-4-string", "diatonic-harmonica")] == [
+    assert [score_family(instrument(identifier))
+            for identifier in ("guitar", "bass-4-string", "diatonic-harmonica")] == [
         "plucked", "bass", "woodwind"]
     assert set(map(score_family, load_catalog().instruments)) <= set(SCORE_FAMILY_ORDER)
 

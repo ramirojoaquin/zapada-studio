@@ -154,6 +154,7 @@ def assign_bandoneon(midis: list[int] | tuple[int, ...]) -> tuple[BandoneonChoic
         previous = path[index - 1] if index > 0 else None
         following = path[index + 1] if index + 1 < len(path) else None
         same, other = _alternatives(midi, path[index], candidates[index], previous, following)
-        choices.append(BandoneonChoice(midi=midi, chosen=path[index], same_direction=tuple(same), other_direction=tuple(other)))
+        choices.append(BandoneonChoice(midi=midi, chosen=path[index], same_direction=tuple(same),
+                                       other_direction=tuple(other)))
     return tuple(choices)
 

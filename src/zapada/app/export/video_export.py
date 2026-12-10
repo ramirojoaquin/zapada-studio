@@ -257,7 +257,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tablature-instrument")
     parser.add_argument("--play-along-track")
     parser.add_argument("--background-video", action="store_true")
-    parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS, help="esquina del recuadro con la cámara de las tomas")
+    parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS,
+                        help="esquina del recuadro con la cámara de las tomas")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
     add_mix_options(parser, is_export=True)
@@ -754,7 +755,8 @@ def main(arguments: list[str] | None = None) -> int:
         logger.info("Video exported: %s", export.run())
 
     return run_cancellable_job(run, reporter, lambda: export.step, f"the video {request.output}",
-                               lambda error: ErrorInfo("export-write-failed", {"path": str(request.output)}, str(error)))
+                               lambda error: ErrorInfo("export-write-failed", {"path": str(request.output)},
+                                                       str(error)))
 
 
 if __name__ == "__main__":

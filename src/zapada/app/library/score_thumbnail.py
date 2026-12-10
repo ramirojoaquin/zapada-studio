@@ -50,7 +50,8 @@ def choose_source(paths: WorkPaths, original: Path | None) -> tuple[ScoreSource,
         return ScoreSource.IMAGE, original
     suffix = original.suffix.lower() if original is not None else ""
     if suffix and suffix not in SCORE_OPTICAL_SUFFIXES:
-        converted = next((file for source in SCORE_NOTE_SOURCES if (file := paths.score_file(source, "musicxml")).is_file()),
+        converted = next((file for source in SCORE_NOTE_SOURCES
+                          if (file := paths.score_file(source, "musicxml")).is_file()),
                          None)
         if converted is not None:
             return ScoreSource.DIGITAL, converted

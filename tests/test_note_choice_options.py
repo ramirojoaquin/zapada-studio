@@ -1,5 +1,5 @@
-"""Qué muestran Sensibilidad y Motor para cada parte (zapada.app.viewers.note_choice_options.read_note_choice_state) y el
-motor con que corre un trabajo de transcribe-track (zapada.transcription.track_notes.requested_engine)."""
+"""Qué muestran Sensibilidad y Motor para cada parte (zapada.app.viewers.note_choice_options.read_note_choice_state) y
+el motor con que corre un trabajo de transcribe-track (zapada.transcription.track_notes.requested_engine)."""
 from __future__ import annotations
 
 from test_note_choices import bass_work, transcribe
@@ -35,7 +35,8 @@ def test_a_part_without_controls_has_no_state(tmp_path):
     drums = Part(track="drums", suggested_instrument="drum-kit", instrument="drum-kit", notes_source="track-drums",
                  has_notes=True, reason="", stage="transcribe-track")
     assert read_note_choice_state(paths, drums, False) is None
-    piano = Part(track="piano", suggested_instrument="piano", instrument="piano", notes_source="piano-stem", has_notes=True,
+    piano = Part(track="piano", suggested_instrument="piano", instrument="piano", notes_source="piano-stem",
+                 has_notes=True,
                  reason="", stage="piano-stem")
     assert read_note_choice_state(paths, piano, False) is None
 

@@ -1,9 +1,10 @@
 """Atomic file writes and inter-process locks for the files Zapada keeps (contract in docs/formats.md, "Escrituras").
 
 Every writer goes through a temporary next to the target, `.<name>.<random>.part<extension>` (the extension of the
-target, so a tool that picks the format from it still can), renamed over the target only once it is complete: a reader sees the previous file or the new one, never half of one, and two processes writing
-the same file never share a temporary. A read-modify-write of a file that several processes update (obra.json,
-midi/tracks.json) also holds `file_lock`, so neither loses the other's change.
+target, so a tool that picks the format from it still can), renamed over the target only once it is complete: a reader
+sees the previous file or the new one, never half of one, and two processes writing the same file never share a
+temporary. A read-modify-write of a file that several processes update (obra.json, midi/tracks.json) also holds
+`file_lock`, so neither loses the other's change.
 """
 from __future__ import annotations
 

@@ -203,7 +203,8 @@ class FakeMixPlayer(QObject):
         self.state.expanded = list(track_ids)
         self._changed("set_expanded_tracks", tuple(track_ids))
 
-    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los picos.
+    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los
+    # picos.
     is_mix_sounding = True
     volume_percent = 100
 

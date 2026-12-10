@@ -43,7 +43,8 @@ def fixture_notes(shift: float = 0.0) -> list[dict]:
 def aligned_map(notes: list[dict]):
     reference = load_reference(REFERENCE)
     events = group_onsets([(note["start"], note["pitch"]) for note in notes], ONSET_GROUP_SECONDS)
-    return tempo_map_from_alignment(reference, align_performance(reference.events, events, reference.measure_boundaries()), [])
+    return tempo_map_from_alignment(reference,
+                                    align_performance(reference.events, events, reference.measure_boundaries()), [])
 
 
 def measure_times(tempo_map) -> list[float]:

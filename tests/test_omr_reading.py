@@ -28,8 +28,8 @@ TUPLET_ROLE = ("start", None, "stop")
 def note(step: str, octave: int, duration: int, note_type: str, *, voice: str = "1", staff: str = "1",
          chord: bool = False, tie: str | None = None, triplet: bool = False, beam: str | None = None,
          tuplet: str | None = None) -> str:
-    modification = ("<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>"
-                    if triplet else "")
+    modification = ("<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes>"
+                    "</time-modification>" if triplet else "")
     notations = (f'<tied type="{tie}"/>' if tie else "") + (f'<tuplet type="{tuplet}" number="1"/>' if tuplet else "")
     return (f"<note>{'<chord/>' if chord else ''}<pitch><step>{step}</step><octave>{octave}</octave></pitch>"
             f"<duration>{duration}</duration>{f'<tie type=\"{tie}\"/>' if tie else ''}<voice>{voice}</voice>"
@@ -101,7 +101,8 @@ def test_chord_member_has_no_beam_or_tuplet_of_its_own(tmp_path):
                + triplet_group([("G", 5), ("E", 5), ("C", 5)]))
     repaired, notes = repair_and_read(tmp_path, [measure])
     assert len(notes) == 13
-    for member in (element for element in ET.parse(repaired).getroot().iter("note") if element.find("chord") is not None):
+    for member in (element for element in ET.parse(repaired).getroot().iter("note")
+                   if element.find("chord") is not None):
         assert member.find("beam") is None
         assert member.find("notations/tuplet") is None
         assert member.find("time-modification") is not None

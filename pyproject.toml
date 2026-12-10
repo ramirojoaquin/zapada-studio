@@ -169,7 +169,7 @@ line-length = 120
 extend-exclude = ["engines/*/vendor_*"]
 
 [tool.ruff.lint]
-select = ["F", "E9", "I", "B", "UP", "SIM", "PERF", "RUF"]
+select = ["F", "E9", "E501", "I", "B", "UP", "SIM", "PERF", "RUF"]
 ignore = [
     # UI texts carry typographic quotes, × and arrows on purpose.
     "RUF001", "RUF002", "RUF003",
@@ -187,6 +187,13 @@ extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voic
 # pytest fixtures are imported from another module and requested by name; test doubles keep class state on purpose;
 # wait lambdas run within the same turn of the loop.
 "tests/**" = ["F811", "RUF012", "B023"]
+# Long lines of the separation code wait for the separation work that is rewriting these files.
+"src/zapada/separation/**" = ["E501"]
+"engines/separation/**" = ["E501"]
+"src/zapada/works/pipeline.py" = ["E501"]
+"src/zapada/works/detect_mode.py" = ["E501"]
+"src/zapada/app/mixer/tracks_panel*.py" = ["E501"]
+"src/zapada/audio/analyze.py" = ["E501"]
 
 [tool.uv]
 # Without this uv installs dependencies without bytecode and, with PYTHONDONTWRITEBYTECODE, it is never generated:

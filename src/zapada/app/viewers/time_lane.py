@@ -56,7 +56,8 @@ class LaneNotes:
     colors: tuple[int, ...] = ()
 
 
-def bar_rect(row_top: float, row_height: float, x_start: float, x_end: float, label_width: float) -> tuple[float, float, float, float]:
+def bar_rect(row_top: float, row_height: float, x_start: float, x_end: float,
+             label_width: float) -> tuple[float, float, float, float]:
     """(x, y, width, height) of the bar of a note: as long as its duration, and never narrower than its label."""
     width = max(x_end - x_start, label_width + 2 * LABEL_PADDING)
     return x_start, row_top + BAR_INSET, width, row_height - 2 * BAR_INSET

@@ -59,8 +59,10 @@ class NewWorkDialog(QDialog):
             self.source_edit.setPlaceholderText("/path/to/file.mp4")
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(self.tr("Empty: the title of the source is used"))
-        self.quick_radio = QRadioButton(self.tr("Quick, without a project ({folder})").format(folder=locations.quick_dir()))
-        self.project_radio = QRadioButton(self.tr("Create a project in {folder}").format(folder=locations.projects_dir()))
+        self.quick_radio = QRadioButton(
+            self.tr("Quick, without a project ({folder})").format(folder=locations.quick_dir()))
+        self.project_radio = QRadioButton(
+            self.tr("Create a project in {folder}").format(folder=locations.projects_dir()))
         self.quick_radio.setChecked(True)
         for radio in (self.quick_radio, self.project_radio):
             enable_reset_on_right_click(radio, lambda: self.quick_radio.setChecked(True),

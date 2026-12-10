@@ -185,7 +185,8 @@ def test_changing_the_detected_mode_records_the_users_choice(session):
 
 @pytest.mark.parametrize(("mode", "is_doubtful", "scores", "expected"), [
     (MODE_BAND, False, {"clap": {"piano": 0.05, "orchestra": 0.1, "many": 0.85}}, "85 % band against 10 % orchestra"),
-    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}}, "90 % orchestra against 10 % band"),
+    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}},
+     "90 % orchestra against 10 % band"),
     (MODE_PIANO_SOLO, False, {"clap": {"piano": 0.8, "orchestra": 0.1, "many": 0.1}, "stem_shares": {"piano": 0.92}},
      "80 % confidence). After separating a short excerpt, the piano carries 92 % of the sound."),
     (MODE_BAND, True, {"clap": {"piano": 0.0, "orchestra": 0.45, "many": 0.55}}, "55 % like a band and 45 % like an "

@@ -64,10 +64,12 @@ def make_work_view(qtbot, tmp_path, backend) -> WorkView:
     return view
 
 
-def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases_the_microphone(qtbot, tmp_path, backend):
+def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases_the_microphone(
+        qtbot, tmp_path, backend):
     view = make_work_view(qtbot, tmp_path, backend)
     voice = view.stage.voice
-    voice.set_voice(build_voice_notes(np.array([-50.0]), np.array([100.0]), np.array([64]), find_instrument("tenor")), None)
+    voice.set_voice(build_voice_notes(np.array([-50.0]), np.array([100.0]), np.array([64]), find_instrument("tenor")),
+                    None)
     # Without mpv the clock of the work stops by itself: My voice and the microphone look at an own clock that plays.
     playing_clock = PlaybackClock()
     playing_clock.jump(10.0)

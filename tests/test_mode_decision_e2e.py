@@ -245,7 +245,8 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert decision.headline.text() == "It looks like Band, but it could be an orchestra."
     assert "55 % like a band and 45 % like an orchestra" in decision.reason.text()
     assert decision.notice.text() == "Meanwhile, the steps that serve both are already running."
-    assert panel.message.text() == "It is not clear whether it is a band or an orchestra. It is waiting for your decision."
+    assert panel.message.text() == ("It is not clear whether it is a band or an orchestra. "
+                                    "It is waiting for your decision.")
     analyze = next(job for job in session.jobs if job.stage == "analyze")
     assert analyze.is_active, "el análisis, común a banda y orquesta, ya está en la cola"
     assert "separate-stems" not in stages(session) and "transcribe-audio" not in stages(session)

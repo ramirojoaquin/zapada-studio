@@ -342,7 +342,8 @@ def fill_rows(image: QImage, color: QColor) -> list[int]:
     for y in range(image.height()):
         for x in range(0, image.width(), 2):
             pixel = image.pixelColor(x, y)
-            if abs(pixel.red() - color.red()) + abs(pixel.green() - color.green()) + abs(pixel.blue() - color.blue()) < 40:
+            if (abs(pixel.red() - color.red()) + abs(pixel.green() - color.green())
+                    + abs(pixel.blue() - color.blue()) < 40):
                 rows.append(y)
                 break
     return rows

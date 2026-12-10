@@ -203,7 +203,8 @@ def sing_on_scene(scene: OffscreenVoice, midi: float, first: float, last: float)
 
 
 def is_near(color: QColor, reference: QColor) -> bool:
-    return abs(color.red() - reference.red()) + abs(color.green() - reference.green()) + abs(color.blue() - reference.blue()) < 110
+    return (abs(color.red() - reference.red()) + abs(color.green() - reference.green())
+            + abs(color.blue() - reference.blue()) < 110)
 
 
 def has_color_near(image: QImage, scene: OffscreenVoice, seconds: float, midi: float, reference: QColor) -> bool:

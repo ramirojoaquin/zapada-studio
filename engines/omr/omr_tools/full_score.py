@@ -113,7 +113,8 @@ def transposing_instrument(part: ScorePart) -> instrument.Instrument:
 def build_pitched_part(part: ScorePart, notes: list[QuantizedNote], measures: list[tuple[int, int]],
                        tonality: key.Key, clef_spec: ClefSpec, name: str) -> stream.Part:
     """A pitched part. If the instrument sheet asks for another key (clarinet, saxophones), the notes and the key
-    signature are written in that key and the MusicXML carries `<transpose>`; otherwise the notes stay at their real pitch."""
+    signature are written in that key and the MusicXML carries `<transpose>`; otherwise the notes stay at their real
+    pitch."""
     shift = part.transposition
     written_key = tonality.transpose(-shift) if shift else tonality
     written = [QuantizedNote(q.pitch - shift, q.start, q.end, q.velocity, q.hand, q.lyric) for q in notes]

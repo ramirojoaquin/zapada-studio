@@ -143,7 +143,8 @@ def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarra
     events = [places[event_first[event]:event_first[event + 1]] for event in range(len(event_starts))]
     positions = hand_positions(events)
     hand = np.repeat(np.asarray(positions, dtype=np.int16), np.diff(event_first))
-    fingers = [finger for event, position in zip(events, positions, strict=True) for finger in event_fingers(event, position)]
+    fingers = [finger for event, position in zip(events, positions, strict=True)
+               for finger in event_fingers(event, position)]
     return _finish(tab.starts, tab.ends, shown, tab.strings, tab.frets, fingers, hand, tab.octaves, tab.dropped,
                    tab.velocities)
 

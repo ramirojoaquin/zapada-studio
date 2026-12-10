@@ -31,8 +31,9 @@ EVENT_NOTE_ON = 2
 # fuente): se cortan las notas y se sigue desde ahí sin tocar lo salteado. Por debajo, son correcciones del reloj.
 BACKWARD_TOLERANCE_SECONDS = 0.05
 FORWARD_JUMP_SECONDS = 0.25
-# sfizz deja el piano abierto unos 15 dB por debajo del máximo, y el WAV renderizado sale normalizado a -1 dBFS:
-# este factor (+8 dB) acerca el nivel de pico de los dos caminos y deja margen para los pasajes densos (el recorte final protege).
+# sfizz deja el piano abierto unos 15 dB por debajo del máximo, y el WAV renderizado sale normalizado a -1 dBFS: este
+# factor (+8 dB) acerca el nivel de pico de los dos caminos y deja margen para los pasajes densos (el recorte final
+# protege).
 LIVE_OUTPUT_GAIN = 2.5
 LOWEST_MIDI_NOTE = 0
 HIGHEST_MIDI_NOTE = 127

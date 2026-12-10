@@ -121,8 +121,9 @@ def test_terminal_gets_readable_lines():
 
 def test_bash_emitter_cli(capsys):
     assert progress.main(["fail", "write-midi", "write-midi-failed", "no", "pudo"]) == 0
-    assert parse_line(capsys.readouterr().out.strip()) == {"event": "fail", "step": "write-midi",
-                                                              "error": {"code": "write-midi-failed", "params": {}, "detail": "no pudo"}}
+    assert parse_line(capsys.readouterr().out.strip()) == {
+        "event": "fail", "step": "write-midi",
+        "error": {"code": "write-midi-failed", "params": {}, "detail": "no pudo"}}
     assert progress.main(["progress", "x"]) == 2
 
 

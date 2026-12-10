@@ -124,8 +124,8 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
     panorama de cada pista (`pan_gains`); sin él, o en 0, la pista suena centrada. Con `peaks`, guarda ahí el pico de
     cada canal (izquierdo, derecho) de cada pista que se lee, el máximo entre lo que tenía y este bloque, ya con
     su ganancia y su panorama o, si está en `meter_gains`, con la ganancia con que se oye (la de una unidad curada,
-    que suena por diferencia). Con `equalizers`, cada pista se ecualiza apenas se lee (antes de los picos, la ganancia y el
-    panorama), con el mismo código en la mezcla en vivo, el proxy y la exportación."""
+    que suena por diferencia). Con `equalizers`, cada pista se ecualiza apenas se lee (antes de los picos, la ganancia y
+    el panorama), con el mismo código en la mezcla en vivo, el proxy y la exportación."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
     # One work buffer for the whole block, whatever the number of tracks: each track is scaled into it and added.
     scaled = np.empty((2, frame_count), dtype=np.float32)
@@ -168,7 +168,8 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
                 scale_right = max(abs(before * right_before), abs(target * right_target))
             peak_left, peak_right = np.abs(block).max(axis=1)
             old_left, old_right = peaks.get(name, (0.0, 0.0))
-            peaks[name] = (max(old_left, float(peak_left) * scale_left), max(old_right, float(peak_right) * scale_right))
+            peaks[name] = (max(old_left, float(peak_left) * scale_left),
+                           max(old_right, float(peak_right) * scale_right))
     return mix
 
 

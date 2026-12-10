@@ -207,8 +207,8 @@ class MixPipeline:
         self.equalizers.set_chains(eqs, is_ramped=True)
 
     def set_audio(self, speed: float, pitch_semitones: float, is_coupled: bool) -> None:
-        """Velocidad, transposición y modo. En el independiente el R3 cambia en vivo; pasar de un modo al otro, o cambiar
-        la velocidad del acoplado, rehace la etapa desde la posición actual (con la rampa de entrada)."""
+        """Velocidad, transposición y modo. En el independiente el R3 cambia en vivo; pasar de un modo al otro, o
+        cambiar la velocidad del acoplado, rehace la etapa desde la posición actual (con la rampa de entrada)."""
         position = self.media_frame()
         is_rebuilt = is_coupled != self.is_coupled or (is_coupled and pitch_semitones != self.pitch_semitones)
         self.user_speed = clamp_speed(speed)
@@ -246,7 +246,8 @@ class MixPipeline:
         self._anchor_output = self._delivered_frames
 
     def seek(self, frame: int) -> None:
-        """Búsqueda: todas las pistas saltan a la misma muestra y la etapa arranca de nuevo (sin resto del tramo viejo)."""
+        """Búsqueda: todas las pistas saltan a la misma muestra y la etapa arranca de nuevo (sin resto del tramo
+        viejo)."""
         self._input_frame = max(0, min(frame, self.total_frames))
         self._delivered_frames = 0
         self._reanchor(float(self._input_frame))

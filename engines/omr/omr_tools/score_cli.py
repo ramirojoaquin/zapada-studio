@@ -116,7 +116,8 @@ def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> 
     if len(taps) >= 2:
         return tempo_map_from_downbeats(taps, beats, downbeats if is_tracked else [])
     if not is_tracked:
-        print("Warning: there is no audio.wav, using a fixed tempo estimated from the notes (not following rubato)", file=sys.stderr)
+        print("Warning: there is no audio.wav, using a fixed tempo estimated from the notes (not following rubato)",
+              file=sys.stderr)
     return tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER if is_tracked else SOURCE_FIXED)
 
 
@@ -131,7 +132,8 @@ def load_part_notes(transcription_dir: Path, part: ScorePart, lyrics: dict | Non
     notes_path = transcription_dir / "midi" / f"{part.source}.notes.json"
     if not notes_path.is_file():
         return []
-    notes = sorted(json.loads(notes_path.read_text(encoding="utf-8"))["notes"], key=lambda item: (item["start"], item["pitch"]))
+    notes = sorted(json.loads(notes_path.read_text(encoding="utf-8"))["notes"],
+                   key=lambda item: (item["start"], item["pitch"]))
     if part.staff == STAFF_GRAND and notes:
         notes = assign_hands(notes_path, notes)
     if part.has_lyrics and lyrics is not None:
@@ -171,7 +173,8 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
         if not loaded:
             raise CodedError("notes-empty", source=name)
         primary = next((notes for part, notes in loaded if part.source == name), None)
-        tempo_notes = primary or sorted((note for part, notes in loaded if part.staff != STAFF_PERCUSSION for note in notes),
+        tempo_notes = primary or sorted((note for part, notes in loaded if part.staff != STAFF_PERCUSSION
+                                         for note in notes),
                                         key=lambda item: (item["start"], item["pitch"])) or loaded[0][1]
     with reporter.step("tempo-map"):
         tempo_map = build_tempo_map(transcription_dir, name, tempo_notes)
@@ -237,7 +240,8 @@ def main() -> int:
     transcription_dir = root / "Transcripcion" if (root / "Transcripcion").is_dir() else root
     name = output_name(transcription_dir, arguments.source)
     work_file = transcription_dir / WORK_FILE_NAME
-    title = json.loads(work_file.read_text(encoding="utf-8")).get("title", root.name) if work_file.is_file() else root.name
+    title = json.loads(work_file.read_text(encoding="utf-8")).get("title",
+                                                                  root.name) if work_file.is_file() else root.name
     reporter = ProgressReporter()
     reporter.plan(PLAN)
     parts = parts_for(transcription_dir.parent, name, arguments.source)

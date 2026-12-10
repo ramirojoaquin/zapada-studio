@@ -193,8 +193,8 @@ class ClickTrack:
         self.reset()
 
     def render_count_in(self, out: np.ndarray, start: int) -> int:
-        """Toca la cuenta previa en `out` desde el cuadro `start` y devuelve cuántos cuadros ocupó; al terminar la cuenta
-        deja de estar activa y la salida sigue con la reproducción en el cuadro siguiente."""
+        """Toca la cuenta previa en `out` desde el cuadro `start` y devuelve cuántos cuadros ocupó; al terminar la
+        cuenta deja de estar activa y la salida sigue con la reproducción en el cuadro siguiente."""
         if self._count_in is None:
             return 0
         beats, frames_per_beat, per_measure = self._count_in

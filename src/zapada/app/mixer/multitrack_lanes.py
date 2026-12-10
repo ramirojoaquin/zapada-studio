@@ -315,7 +315,8 @@ class LanePaintingMixin:
         sounding = (visible.starts <= now) & (visible.ends > now)
         hands = visible.hands
         is_left = np.zeros(len(visible.starts), dtype=bool) if hands is None else hands == HAND_LEFT
-        colors = self._pick_colors([(sounding & is_left, theme.LEFT_HAND_SOUNDING), (sounding, theme.RIGHT_HAND_SOUNDING),
+        colors = self._pick_colors([(sounding & is_left, theme.LEFT_HAND_SOUNDING),
+                                    (sounding, theme.RIGHT_HAND_SOUNDING),
                                     (is_left, theme.LEFT_HAND)], theme.RIGHT_HAND, len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 

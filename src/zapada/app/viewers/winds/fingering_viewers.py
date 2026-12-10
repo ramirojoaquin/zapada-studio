@@ -619,7 +619,8 @@ class FingeringViewers(QObject):
         self.option_widgets[viewer].show_state(context.instrument.id, context.pitch_mode, options.get(OPTION_KEY, ""),
                                                built.suggested_key or KEY_NAMES[0], context.system,
                                                context.row_count, built.show_rings)
-        self._notices[viewer] = NoticeFacts(instrument_name(context.instrument.id, context.instrument.name) if built.is_suggested_instrument else "",
+        self._notices[viewer] = NoticeFacts(instrument_name(context.instrument.id, context.instrument.name)
+                                            if built.is_suggested_instrument else "",
                                             context.key_name if built.is_auto_key else "", line.octave_shift,
                                             line.uncovered)
 

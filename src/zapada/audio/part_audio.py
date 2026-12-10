@@ -1,11 +1,12 @@
 """Audio MIDI de cada parte transcripta (docs/app.md, "Sonido de cada instrumento"; docs/formats.md, "Renders de
-las partes"): las notas activas de cada carril se renderizan con el sonido de su ficha (zapada.audio.instrument_sounds) a un
-FLAC al lado de sus stems, con la misma tasa y el mismo largo, para que el mezclador los sume como una pista más.
+las partes"): las notas activas de cada carril se renderizan con el sonido de su ficha (zapada.audio.instrument_sounds)
+a un FLAC al lado de sus stems, con la misma tasa y el mismo largo, para que el mezclador los sume como una pista más.
 
 El render queda en la caché `midi/renders/<fuente>.<clave>.flac`; la clave resume todo lo que cambia el audio (las
 notas, que reescriben la Sensibilidad y el Motor; el sonido; el audio de la pista, con el que se iguala el nivel), así
-que un render viejo nunca se usa y se borra al reemplazarlo. Se usa como comando (`zapada-studio render-parts <obra>`) para
-que la app lo corra en segundo plano: varias partes a la vez, cada una un subproceso de sfizz o FluidSynth. Sin Qt."""
+que un render viejo nunca se usa y se borra al reemplazarlo. Se usa como comando (`zapada-studio render-parts <obra>`)
+para que la app lo corra en segundo plano: varias partes a la vez, cada una un subproceso de sfizz o FluidSynth. Sin
+Qt."""
 from __future__ import annotations
 
 import argparse
@@ -58,9 +59,10 @@ RENDERS_DIR_NAME = "renders"
 RENDER_SUFFIX = ".flac"
 KEY_LENGTH = 16
 STEP_ID = "render-parts"
-# Medido en docs/app.md ("Sonido de cada instrumento"): cada render es un proceso de un solo núcleo; FluidSynth usa
-# 66 MB y sfizz con un SFZ grande 700 MB (el piano) a 1,5 GB (el sintetizador Caveman Cosmonaut). Con 4 a la vez el render de toda la obra queda dominado por la
-# parte más larga y quedan núcleos libres para la app y para lo que la persona tenga abierto.
+# Medido en docs/app.md ("Sonido de cada instrumento"): cada render es un proceso de un solo núcleo; FluidSynth usa 66
+# MB y sfizz con un SFZ grande 700 MB (el piano) a 1,5 GB (el sintetizador Caveman Cosmonaut). Con 4 a la vez el render
+# de toda la obra queda dominado por la parte más larga y quedan núcleos libres para la app y para lo que la persona
+# tenga abierto.
 DEFAULT_WORKERS = 4
 MAX_WORKERS = 6
 WORKERS_ENV = "ZAPADA_RENDER_PARTS"
@@ -187,7 +189,8 @@ def build_part_command(sound: ResolvedSound, midi: Path, output: Path, sample_ra
     Lanza CodedError si no hay con qué."""
     sfizz_render = find_sfizz_render()
     if sound.sfz is not None and sfizz_render is not None:
-        sfz = stage_sfz(sound, scratch) if scratch is not None and sound.sound.sampled != PIANO_SAMPLED_SOUND else sound.sfz
+        sfz = stage_sfz(sound,
+                        scratch) if scratch is not None and sound.sound.sampled != PIANO_SAMPLED_SOUND else sound.sfz
         options = {name: value for name, value in (("polyphony", sound.sound.polyphony),
                                                    ("resampling_quality", sound.sound.resampling_quality)) if value}
         return build_sfizz_command(sfizz_render, sfz, midi, output, sample_rate, **options)

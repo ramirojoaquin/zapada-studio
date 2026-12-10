@@ -2,10 +2,10 @@
 y modo) renderizada a un archivo, para que reproducirla cueste lo que cuesta leer un archivo. Sin Qt.
 
 El archivo vive en la carpeta de proxies (`zapada.works.work.mix_proxy_path`), con el id de la obra y una clave de la
-configuración en el nombre: `<id>-mix-<clave>.flac`. La clave cambia con cualquier cosa que cambie el sonido (y con el manifiesto de las
-pistas), así un proxy nunca suena con otra configuración. El render usa el mismo pipeline que la mezcla en vivo
-(el mismo R3 y las mismas opciones) desde el principio de la obra; el resultado dura la obra dividida por la
-velocidad.
+configuración en el nombre: `<id>-mix-<clave>.flac`. La clave cambia con cualquier cosa que cambie el sonido (y con el
+manifiesto de las pistas), así un proxy nunca suena con otra configuración. El render usa el mismo pipeline que la
+mezcla en vivo (el mismo R3 y las mismas opciones) desde el principio de la obra; el resultado dura la obra dividida por
+la velocidad.
 
 Uso (lo encola la app como trabajo de CPU): python -m zapada.audio.mix_proxy <carpeta-obra> --output <archivo>
 --speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ... [--pan voces=-0.3 ...] [--eq bajo=<json> ...]"""
@@ -48,9 +48,11 @@ def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_
               manifest_stamp: int, pans: dict[str, float] | None = None,
               eqs: dict[str, EqChain] | None = None) -> str:
     """Clave de la configuración: ganancias (redondeadas), panoramas (solo los que no están al centro, así las claves
-    de las mezclas sin panorama no cambian), ecualizadores (solo los que no son planos), velocidad, transposición, modo y la fecha del manifiesto."""
+    de las mezclas sin panorama no cambian), ecualizadores (solo los que no son planos), velocidad, transposición, modo
+    y la fecha del manifiesto."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
-               "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled, "stems": manifest_stamp}
+               "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled,
+               "stems": manifest_stamp}
     off_center = {name: round(pan, GAIN_DIGITS) for name, pan in sorted((pans or {}).items()) if pan != 0.0}
     if off_center:
         payload["pans"] = off_center
@@ -161,7 +163,8 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
     total_seconds = total / manifest.sample_rate
     try:
         with (atomic_destination(output) as temporary,
-              soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE, format="FLAC") as target):
+              soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE,
+                                  format="FLAC") as target):
             write_mix_range(pipeline, target, 0, total, lambda seconds: reporter.update(
                 RENDER_STEP, min(seconds, total_seconds), total_seconds, "seconds"))
     finally:

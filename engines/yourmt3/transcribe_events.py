@@ -31,7 +31,8 @@ from zapada.transcription.notes_io import write_text_atomically
 
 
 def download_weights(reporter: ProgressReporter) -> Path:
-    """The verified weights file; the first time it downloads it from the origin and counts its bytes in the load-model step."""
+    """The verified weights file; the first time it downloads it from the origin and counts its bytes in the load-model
+    step."""
     model = load_models()[MODEL_ID]
     paths = ensure_model_files(list(model.files), models_directory(),
                                lambda done, total: reporter.update("load-model", done, total or None, "bytes"))

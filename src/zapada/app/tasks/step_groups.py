@@ -175,7 +175,8 @@ def job_groups(job: Job) -> list[StepGroup]:
     if job.status == JobStatus.FAILED and job.failed_step is None:
         target = next((group for group in groups if group.status not in FINISHED_STEP_STATUSES), None)
         if target is not None:
-            position = next(index for index, status in enumerate(target.statuses) if status not in FINISHED_STEP_STATUSES)
+            position = next(index for index, status in enumerate(target.statuses)
+                            if status not in FINISHED_STEP_STATUSES)
             target.statuses[position] = StepStatus.FAILED
             target.failed_step_id, target.error = target.steps[position].id, job.error
     return groups

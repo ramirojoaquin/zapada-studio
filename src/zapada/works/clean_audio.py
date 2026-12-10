@@ -64,7 +64,8 @@ def report_payload(options: CleanOptions, report: CleanReport, seconds: float) -
 
 
 def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: ProgressReporter) -> CleanReport:
-    """Limpia `audio.wav` y escribe el resultado y su informe. El archivo se arma como `.part` y se renombra al final."""
+    """Limpia `audio.wav` y escribe el resultado y su informe. El archivo se arma como `.part` y se renombra al
+    final."""
     import soundfile
 
     if not paths.audio_file.is_file():

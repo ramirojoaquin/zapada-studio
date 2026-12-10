@@ -270,7 +270,8 @@ class JobGroup:
     def overall_fraction(self) -> float:
         weights = [STAGES_BY_ID[job.stage].weight if job.stage in STAGES_BY_ID else 1.0 for job in self.jobs]
         total = sum(weights) or 1.0
-        return sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False)) / total
+        return sum(weight * (job.overall_fraction() or 0.0)
+                   for weight, job in zip(weights, self.jobs, strict=False)) / total
 
     def elapsed(self, now: float) -> float | None:
         return elapsed_of(self.jobs, self.is_active, now)
@@ -454,7 +455,8 @@ class JobQueue(QObject):
     def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic,
                  device_preference: Callable[[], str] = lambda: device.AUTO,
                  has_gpu: Callable[[], bool] = device.has_gpu_driver,
-                 parallel_setting: Callable[[], resource_budget.ParallelSetting] = lambda: resource_budget.MANUAL_DEFAULT,
+                 parallel_setting: Callable[[],
+                                            resource_budget.ParallelSetting] = lambda: resource_budget.MANUAL_DEFAULT,
                  read_machine: Callable[[], resource_budget.Machine] = resource_budget.read_machine,
                  read_step_usage: Callable[[int], tuple[int, int]] = resource_budget.read_step_usage,
                  record_peak: Callable[..., None] = observed_costs.record_observed_peak,
@@ -600,7 +602,8 @@ class JobQueue(QObject):
             self.cancel(job)
 
     def _resource_of(self, job: Job) -> Resource:
-        """The step's resource; for transcribe-track it depends on the instrument's engine (track_notes.ENGINE_RESOURCES)."""
+        """The step's resource; for transcribe-track it depends on the instrument's engine
+        (track_notes.ENGINE_RESOURCES)."""
         if job.stage == TRACK_TRANSCRIPTION_STAGE:
             return transcription_resource(job.arguments)
         stage = STAGES_BY_ID.get(job.stage)
@@ -893,7 +896,10 @@ class JobQueue(QObject):
         else:
             logger.error("Job %s (%s) ended with code %s", job.id, job.label, exit_code)
             failed = job.failed_step
-            job.error = failed.error if failed is not None and failed.error else ErrorInfo(detail=last_log_line(job.log))
+            if failed is not None and failed.error:
+                job.error = failed.error
+            else:
+                job.error = ErrorInfo(detail=last_log_line(job.log))
             if exit_code == EXIT_GPU_MEMORY and not job.error.is_gpu_memory:
                 job.error = ErrorInfo(GPU_OUT_OF_MEMORY, detail=job.error.detail)
             if job.error.is_gpu_memory and self._can_retry_alone(job):

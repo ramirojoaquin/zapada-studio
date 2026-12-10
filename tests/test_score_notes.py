@@ -37,7 +37,8 @@ def rest(divisions: int, staff: int) -> str:
     return f"<note><rest/><duration>{divisions}</duration><voice>{staff}</voice><staff>{staff}</staff></note>"
 
 
-def write_score(folder: Path, measures: list[str], first_attributes: str = ATTRIBUTES, name: str = "score.musicxml") -> Path:
+def write_score(folder: Path, measures: list[str], first_attributes: str = ATTRIBUTES,
+                name: str = "score.musicxml") -> Path:
     body = "".join(f'<measure number="{index}">{first_attributes if index == 1 else ""}{content}</measure>'
                    for index, content in enumerate(measures, start=1))
     path = folder / name
@@ -54,7 +55,8 @@ def spans(reading) -> list[tuple[int, float, float, str | None]]:
 def test_a_tied_note_is_one_sounding_note_with_the_id_of_the_first(tmp_path):
     first = note("C", 5, 8, "whole", tie="start")
     second = note("C", 5, 4, "half", tie="stop")
-    reading = read_score(write_score(tmp_path, [first, second], first_attributes=ATTRIBUTES.replace("<staves>2</staves>", "")))
+    reading = read_score(write_score(tmp_path, [first, second],
+                                     first_attributes=ATTRIBUTES.replace("<staves>2</staves>", "")))
     assert len(reading.notes) == 1
     assert (reading.notes[0].start, reading.notes[0].end) == (0.0, 6.0)
 
@@ -74,7 +76,8 @@ def test_a_triplet_keeps_its_fractional_quarters(tmp_path):
     triplet_notes[2] = triplet_notes[2].replace("</note>", bracket("stop") + "</note>")
     measure = ("".join(triplet_notes)
                + note("F", 4, 6, "half") + note("G", 4, 3, "quarter"))
-    attributes = ATTRIBUTES.replace("<divisions>2</divisions>", "<divisions>3</divisions>").replace("<staves>2</staves>", "")
+    attributes = ATTRIBUTES.replace("<divisions>2</divisions>",
+                                    "<divisions>3</divisions>").replace("<staves>2</staves>", "")
     starts = [n.start for n in read_score(write_score(tmp_path, [measure], first_attributes=attributes)).notes]
     assert starts == pytest.approx([0.0, 1 / 3, 2 / 3, 1.0, 3.0])
 
@@ -102,7 +105,8 @@ def test_a_single_staff_leaves_the_hand_unassigned(tmp_path):
 
 def test_the_pedal_marks_become_spans_in_quarters(tmp_path):
     pedal = lambda kind: f'<direction><direction-type><pedal type="{kind}" line="yes"/></direction-type></direction>'
-    measures = [pedal("start") + note("C", 5, 8, "whole"), note("D", 5, 4, "half") + pedal("change") + note("E", 5, 4, "half"),
+    measures = [pedal("start") + note("C", 5, 8, "whole"),
+                note("D", 5, 4, "half") + pedal("change") + note("E", 5, 4, "half"),
                 note("F", 5, 8, "whole") + pedal("stop")]
     reading = read_score(write_score(tmp_path, measures))
     first, second = [(round(span.start, 1), round(span.end, 1)) for span in reading.pedal]
@@ -129,7 +133,8 @@ def test_notes_json_and_midi_scale_the_quarters_with_the_tempo(tmp_path):
 
     summary = write_midi_and_notes(path, outputs, "omr", tempo_override=120)
     payload = json.loads(outputs.notes.read_text(encoding="utf-8"))
-    assert summary["tempo"].source == "manual" and [(n["start"], n["end"]) for n in payload["notes"] if n["pitch"] == 74] == [(2.0, 4.0)]
+    assert summary["tempo"].source == "manual" and [(n["start"], n["end"]) for n in payload["notes"] if n["pitch"]
+                                                    == 74] == [(2.0, 4.0)]
     midi = mido.MidiFile(str(outputs.midi))
     tempos = [message.tempo for track in midi.tracks for message in track if message.type == "set_tempo"]
     ticks = [(message.type, message.time) for message in midi.tracks[1] if message.type.startswith("note")]
@@ -145,7 +150,8 @@ def test_a_score_without_notes_is_an_error(tmp_path):
     assert error.value.info.code == "score-no-notes"
 
 
-TEMPO_CHANGES = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"  # negra=60, negra=120, "Presto" (184), sin marca
+# negra=60, negra=120, "Presto" (184), sin marca
+TEMPO_CHANGES = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
 
 
 def seconds_by_pitch(payload: dict) -> dict[int, tuple[float, float]]:

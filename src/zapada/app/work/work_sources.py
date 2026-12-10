@@ -243,7 +243,8 @@ class WorkSourcesMixin(WorkViewHost):
         except OSError:
             return name in self._failed_sources
         cached = self._note_cache.get(name)
-        return (cached is not None and cached.modified_ns == modified_ns) or self._failed_sources.get(name) == modified_ns
+        return (cached is not None and cached.modified_ns
+                == modified_ns) or self._failed_sources.get(name) == modified_ns
 
     def chosen_source(self) -> str:
         """The note source chosen in Source, even if the combo shows the name of the open part."""
@@ -333,7 +334,8 @@ class WorkSourcesMixin(WorkViewHost):
             if loaded is None:
                 continue
             index = loaded.index
-            statistics.append(compute_statistics(display_name, color, index.starts, index.ends, index.pitches, index.hands,
+            statistics.append(compute_statistics(display_name, color, index.starts, index.ends, index.pitches,
+                                                 index.hands,
                                                  self.controller.transpose_semitones))
         if statistics:
             self.statistics_bar.set_statistics(statistics)
@@ -619,4 +621,5 @@ class WorkSourcesMixin(WorkViewHost):
         position = sources.index(current) if current in sources else -1
         self._select_source(self.source_combo, sources[(position + 1) % len(sources)])
         self._on_source_choice_changed()
-        self.message_posted.emit(translate("WorkView", "Notes: {source}").format(source=self.source_combo.currentText()))
+        self.message_posted.emit(translate("WorkView",
+                                           "Notes: {source}").format(source=self.source_combo.currentText()))

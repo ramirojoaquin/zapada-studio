@@ -317,7 +317,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             is_current = chord.start <= now < chord.end
             if has_cells:
                 left, right = max(rect.x(), x0), min(rect.right(), x1)
-                fill = theme.CHORD_CELL_CURRENT if is_current else (theme.CHORD_CELL_ODD if position % 2 else theme.CHORD_CELL)
+                fill = theme.CHORD_CELL_CURRENT if is_current else (theme.CHORD_CELL_ODD if position % 2
+                                                                    else theme.CHORD_CELL)
                 if right - left > 2:
                     cells.append((left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0))
                     cell_colors.append(premultiplied(fill))
@@ -512,7 +513,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         lines = np.column_stack([xs, np.full(len(xs), rect.y() + inset), np.ones(len(xs)),
                                  np.full(len(xs), rect.height() - inset)])
         batch.add_shapes(lines, premultiplied(theme.DOWNBEAT_COLOR))
-        covered = [(left, right + self._text_width(self._small, label) + ANNOTATION_LABEL_INSET + 6.0 if label else right)
+        covered = [(left,
+                    right + self._text_width(self._small, label) + ANNOTATION_LABEL_INSET + 6.0 if label else right)
                    for _annotation, left, right, label in self._annotation_marks()]
         for position, x in zip(visible.tolist(), xs.tolist(), strict=False):
             if x - last_label > MIN_LABEL_SPACING and not any(left - 4.0 <= x <= right for left, right in covered):

@@ -36,7 +36,8 @@ class ScoreSources:
     midi: Path | None = None
     notes: Path | None = None  # notes.json of an imported score: its notes carry the Verovio id (`score_id`)
     parts: Path | None = None  # <source>.parts.json: the parts of the full score
-    sync: Path | None = None  # <source>.sync.json: the anchors (measure, second) that synchronize the score with the audio
+    # <source>.sync.json: the anchors (measure, second) that synchronize the score with the audio
+    sync: Path | None = None
     markers: Path | None = None  # markers.json: its downbeats build the anchors when there is no tempo map
 
 
@@ -138,14 +139,16 @@ def read_part_rows(path: Path | None) -> list[PartRow]:
         return []
 
 
-def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str, part_indices=None) -> LoadedScore | ErrorInfo:
+def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str,
+               part_indices=None) -> LoadedScore | ErrorInfo:
     """Runs in a background thread: an error with a code comes back as a value to show it translated."""
     try:
         engraved = engrave(sources.musicxml, layout, transpose, ink, part_indices)
         notes = read_score_notes(sources.notes, engraved.timemap)
         base_clock = build_clock(engraved.timemap, sources)
         anchors = read_anchors(sources, len(measure_quarters(engraved.timemap)))
-        return LoadedScore(engraved, build_timing(engraved.timemap, base_clock, notes, anchors), base_clock, notes, anchors)
+        return LoadedScore(engraved, build_timing(engraved.timemap, base_clock, notes, anchors), base_clock, notes,
+                           anchors)
     except CodedError as error:
         logger.error("No se pudo preparar la partitura %s: %s", sources.musicxml, error)
         return error.info

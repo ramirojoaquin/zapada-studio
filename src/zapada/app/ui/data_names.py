@@ -184,7 +184,8 @@ DOUBTFUL_NAME = QT_TRANSLATE_NOOP("DataNames", "{name} (doubtful)")
 # Las frases de las preguntas que se arman con datos: la cabeza que el modelo no distingue y las que oyeron lo mismo.
 INDISTINGUISHABLE_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model cannot tell {name} from other instruments. "
                                                             "Which one is it?")
-MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames", "The same sound was detected by heads of other families: {names}.")
+MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames",
+                                         "The same sound was detected by heads of other families: {names}.")
 # Candidatos de las preguntas que no son una ficha del catálogo (su nombre guardado).
 EXTRA_CANDIDATE_NAMES = {
     "Concertina": QT_TRANSLATE_NOOP("DataNames", "Concertina"),

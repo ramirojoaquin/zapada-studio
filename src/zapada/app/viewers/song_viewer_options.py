@@ -80,7 +80,8 @@ class DrumOptions(QWidget):
             bind_text(action, lambda name=lane: lane_label(name))
             action.toggled.connect(lambda _checked: self.hidden_lanes_changed.emit(self.hidden_lanes()))
             self.lane_actions[lane] = action
-        self.pieces_button = ChipButton(lambda: self.tr("Pieces"), "ph.eye", lambda: self.tr("Choose which pieces to show"))
+        self.pieces_button = ChipButton(lambda: self.tr("Pieces"), "ph.eye",
+                                        lambda: self.tr("Choose which pieces to show"))
         self.pieces_button.setMenu(self.pieces_menu)
         self.pieces_button.setPopupMode(ChipButton.ToolButtonPopupMode.InstantPopup)
         enable_reset_on_right_click(self.pieces_button, lambda: self._reset_pieces(), lambda: self.tr("All pieces"))
@@ -131,11 +132,14 @@ class VoiceOptions(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.mode_control = SegmentedControl()
-        self.mode_control.add_option("roll", lambda: self.tr("Roll"), lambda: self.tr("The notes on a pitch grid with the keyboard"),
+        self.mode_control.add_option("roll", lambda: self.tr("Roll"),
+                                     lambda: self.tr("The notes on a pitch grid with the keyboard"),
                                      "ph.keyboard")
-        self.mode_control.add_option("karaoke", lambda: self.tr("Karaoke"), lambda: self.tr("The lyrics, karaoke style"),
+        self.mode_control.add_option("karaoke", lambda: self.tr("Karaoke"),
+                                     lambda: self.tr("The lyrics, karaoke style"),
                                      "ph.text-aa")
-        self.mode_control.add_option("both", lambda: self.tr("Both"), lambda: self.tr("The roll with the karaoke beside it"),
+        self.mode_control.add_option("both", lambda: self.tr("Both"),
+                                     lambda: self.tr("The roll with the karaoke beside it"),
                                      "ph.columns")
         self.mode_control.set_current("both")
         self.mode_control.selected.connect(self.mode_chosen)

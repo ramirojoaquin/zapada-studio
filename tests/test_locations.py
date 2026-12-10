@@ -1,5 +1,6 @@
-"""Ubicaciones de la app (zapada.runtime.locations): prioridad variable, archivo y defecto; claves derivadas; escritura atómica y
-entorno de los motores. Contrato en docs/formats.md, "Ubicaciones y configuración". Todo en carpetas temporales."""
+"""Ubicaciones de la app (zapada.runtime.locations): prioridad variable, archivo y defecto; claves derivadas; escritura
+atómica y entorno de los motores. Contrato en docs/formats.md, "Ubicaciones y configuración". Todo en carpetas
+temporales."""
 from __future__ import annotations
 
 import json
@@ -134,6 +135,7 @@ def test_el_nombre_de_la_carpeta_sigue_la_costumbre_del_sistema():
 def test_environment_for_engines_reads_config_toml_once(tmp_path, monkeypatch):
     config_reads = []
     original = locations.read_configured_paths
-    monkeypatch.setattr(locations, "read_configured_paths", lambda environ=None: config_reads.append(1) or original(environ))
+    monkeypatch.setattr(locations, "read_configured_paths",
+                        lambda environ=None: config_reads.append(1) or original(environ))
     locations.environment_for_engines({"ZAPADA_CONFIG_DIR": str(tmp_path), "HOME": str(tmp_path)})
     assert len(config_reads) == 1

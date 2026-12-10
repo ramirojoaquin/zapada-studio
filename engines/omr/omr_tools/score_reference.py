@@ -65,7 +65,8 @@ def fill_missing_measures(numbers: list[int], offsets: list[float], lengths: lis
     measures: list[ReferenceMeasure] = []
     shifts: list[float] = []
     shift = 0.0
-    for index, (number, offset, length, numerator) in enumerate(zip(numbers, offsets, lengths, numerators, strict=True)):
+    for index, (number, offset, length,
+                numerator) in enumerate(zip(numbers, offsets, lengths, numerators, strict=True)):
         if index > 0 and number > numbers[index - 1] + 1:
             previous = measures[-1]
             for missing in range(numbers[index - 1] + 1, number):

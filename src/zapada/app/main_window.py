@@ -248,7 +248,8 @@ class MainWindow(QMainWindow):
         self.queue.job_changed.connect(lambda _job: self._update_activity())
 
     def toggle_automatic_parallelism(self) -> None:
-        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en Settings)."""
+        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en
+        Settings)."""
         is_automatic = self.settings.parallel_mode == resource_budget.AUTOMATIC
         self.settings.parallel_mode = resource_budget.MANUAL if is_automatic else resource_budget.AUTOMATIC
         self.queue.reschedule()
@@ -328,8 +329,8 @@ class MainWindow(QMainWindow):
         return activity, importing
 
     def _update_job_indicator(self, active: list[Job], running: Job | None) -> None:
-        """The header indicator: what runs (or waits) with its progress; with nothing active, the failure nobody has seen
-        yet; otherwise nothing."""
+        """The header indicator: what runs (or waits) with its progress; with nothing active, the failure nobody has
+        seen yet; otherwise nothing."""
         indicator = self.header.job_indicator
         if active:
             shown = running if running is not None else active[0]
@@ -529,8 +530,9 @@ class MainWindow(QMainWindow):
             library.trash_work(root, move_path_to_trash)
         except (library.LibraryError, OSError) as error:
             logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
-            self.toasts.show_message(lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
-                title=title, error=exception_text(failure)), "error")
+            self.toasts.show_message(
+                lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
+                    title=title, error=exception_text(failure)), "error")
             return
         self.settings.forget_work(root)
         self.tasks.forget_root(root)
@@ -600,7 +602,8 @@ class MainWindow(QMainWindow):
         self._ask_new_work(is_url=True)
 
     def start_open_local(self) -> None:
-        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), media_file_filters())
+        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()),
+                                                    media_file_filters())
         if path:
             self._ask_new_work(is_url=False, source=path)
 
@@ -641,7 +644,8 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(self.tr("Work \"{title}\" imported from the package.").format(
             title=outcome.manifest.title or outcome.root.name), "info")
         if outcome.needs_audio_download:
-            self.tasks.start_task(self.runner.stage_task(outcome.root, "fetch", outcome.manifest.title or outcome.root.name))
+            self.tasks.start_task(self.runner.stage_task(outcome.root, "fetch",
+                                                         outcome.manifest.title or outcome.root.name))
 
     def _fail_package_import(self, message: str) -> None:
         self._close_package_import_toast()

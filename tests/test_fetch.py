@@ -50,7 +50,8 @@ def make_nvm_node(home: Path, version: str) -> Path:
 
 def test_download_command_uses_required_flags(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
-    command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT, Path("/t/video.%(ext)s"))
+    command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT,
+                                                    Path("/t/video.%(ext)s"))
     for flag in ("--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
         assert flag in command
     assert command[command.index("--progress-template") + 1] == media_download.YT_DLP_PROGRESS_TEMPLATE
@@ -84,7 +85,8 @@ def test_ffmpeg_progress_flags_go_before_the_inputs():
 
 def test_download_command_contains_resolved_js_runtime(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
-    command = media_download.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT, Path("/t/audio.%(ext)s"))
+    command = media_download.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT,
+                                                    Path("/t/audio.%(ext)s"))
     assert command[command.index("--js-runtimes") + 1] == "node:/opt/node/bin/node"
 
 
@@ -214,7 +216,8 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
 
 def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):
     info = tmp_path / "info.json"
-    with_info = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s", info)
+    with_info = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s",
+                                                      info)
     assert with_info[with_info.index("--load-info-json") + 1] == str(info)
     assert "https://youtu.be/x" not in with_info and "--js-runtimes" not in with_info
     assert with_info[with_info.index("-f") + 1] == fetch.AUDIO_FORMAT

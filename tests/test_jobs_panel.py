@@ -224,7 +224,8 @@ def test_the_strip_lists_only_what_runs_or_waits_in_other_works(panel, work_path
     other_job.status, other_job.started_at = JobStatus.RUNNING, panel.queue.clock()
     panel.queue._consume(other_job,
                          '@@zapada-progress {"event": "plan", "steps": [{"id": "transcribe", "weight": 1}]}\n'
-                         '@@zapada-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, "unit": "blocks"}\n',
+                         '@@zapada-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, '
+                         '"unit": "blocks"}\n',
                          is_final=False)
     assert panel.other_works.isVisible()
     [button] = panel.other_works.buttons.values()

@@ -23,8 +23,9 @@ MAX_HUM_HARMONICS = 8
 HUM_WINDOW_SECONDS = 4.0
 # Compuerta espectral: cuánto del ruido estimado se resta (1 = todo) y el piso de la máscara.
 DEFAULT_NOISE_REDUCTION = 0.85
-# Clics: un residuo (cada muestra contra el promedio de sus vecinas) más de CLICK_THRESHOLD veces la desviación robusta del residuo, en tramos
-# de a lo sumo CLICK_MAX_SECONDS (más largo ya es parte de la música, como el ataque de un platillo).
+# Clics: un residuo (cada muestra contra el promedio de sus vecinas) más de CLICK_THRESHOLD veces la desviación robusta
+# del residuo, en tramos de a lo sumo CLICK_MAX_SECONDS (más largo ya es parte de la música, como el ataque de un
+# platillo).
 CLICK_THRESHOLD = 12.0
 CLICK_MAX_SECONDS = 0.002
 # Piso absoluto (fracción de la escala completa): en señales muy lisas la desviación robusta es 0 y todo sería un clic.
@@ -51,7 +52,8 @@ class CleanOptions:
 
 @dataclass(frozen=True)
 class CleanReport:
-    """Lo que se hizo y lo que se midió, antes y después (en dB; el piso de ruido es el nivel de los tramos más calmos)."""
+    """Lo que se hizo y lo que se midió, antes y después (en dB; el piso de ruido es el nivel de los tramos más
+    calmos)."""
 
     hum_hz: float
     hum_before_db: float
@@ -135,7 +137,8 @@ def remove_hum(audio: np.ndarray, rate: int, mains_hz: float) -> np.ndarray:
 
 
 def find_click_mask(channel: np.ndarray, rate: int) -> np.ndarray:
-    """Las muestras de los clics de un canal: picos del residuo contra sus vecinas, cortos y bien por encima del ruido."""
+    """Las muestras de los clics de un canal: picos del residuo contra sus vecinas, cortos y bien por encima del
+    ruido."""
     residual = np.zeros(len(channel))
     residual[1:-1] = channel[1:-1] - (channel[:-2] + channel[2:]) / 2
     deviation = float(np.median(np.abs(residual))) / 0.6745

@@ -1,9 +1,9 @@
 """Alinear un texto sobre una voz larga sin agotar la memoria de la GPU.
 
 Un texto sin tiempos se alinea como un solo segmento con toda la voz, y el modelo de alineación (wav2vec2) calcula sus
-emisiones de una vez: con una canción de 5 minutos la atención pide más de 1,8 GiB extra y una placa de 8 GB se queda sin
-memoria. Este envoltorio parte el audio en ventanas de la longitud con la que se entrenó el modelo y une las emisiones
-(la misma longitud de ventana que usa Whisper), de modo que el pico de memoria no depende de la duración."""
+emisiones de una vez: con una canción de 5 minutos la atención pide más de 1,8 GiB extra y una placa de 8 GB se queda
+sin memoria. Este envoltorio parte el audio en ventanas de la longitud con la que se entrenó el modelo y une las
+emisiones (la misma longitud de ventana que usa Whisper), de modo que el pico de memoria no depende de la duración."""
 from __future__ import annotations
 
 from itertools import pairwise

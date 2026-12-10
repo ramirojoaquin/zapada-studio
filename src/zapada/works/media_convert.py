@@ -175,7 +175,8 @@ def build_audio_command(original: Path, destination: Path) -> list[str]:
 
 
 def build_audio_track_command(source: Path, destination: Path) -> list[str]:
-    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier códec)."""
+    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier
+    códec)."""
     return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map", "0:a:0", "-c:a", "copy", str(destination)]
 
 

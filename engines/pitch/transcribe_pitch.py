@@ -94,7 +94,8 @@ def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample
     outputs: dict[str, list[np.ndarray]] = {name: [] for name in names}
     total = len(windows)
     for first in range(0, total, BATCH_WINDOWS):
-        results = session.run([OUTPUT_NAMES[name] for name in names], {INPUT_NAME: windows[first:first + BATCH_WINDOWS]})
+        results = session.run([OUTPUT_NAMES[name] for name in names],
+                              {INPUT_NAME: windows[first:first + BATCH_WINDOWS]})
         for name, result in zip(names, results, strict=False):
             outputs[name].append(result)
         reporter.update("transcribe", min(total, first + BATCH_WINDOWS), total, "segments")
@@ -141,7 +142,8 @@ def swift_f0_payload(frames: swift_f0_notes.PitchResult, has_curve: bool) -> dic
 
 
 def model_polyphony(model_output: dict[str, np.ndarray], audio: np.ndarray) -> float:
-    """The polyphony of the track (zapada.transcription.section_polyphony) over the "note" output of the model and the level of each frame."""
+    """The polyphony of the track (zapada.transcription.section_polyphony) over the "note" output of the model and the
+    level of each frame."""
     note = model_output["note"]
     return measure_polyphony(note, frame_levels(audio, AUDIO_SAMPLE_RATE / ANNOTATIONS_FPS, note.shape[0]))
 
@@ -199,12 +201,14 @@ def write_payload(output_path: Path, payload: dict) -> None:
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="transcribe_pitch", description="Notes of a track with Basic Pitch or SwiftF0")
+    parser = argparse.ArgumentParser(prog="transcribe_pitch",
+                                     description="Notes of a track with Basic Pitch or SwiftF0")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--engine", choices=(BASIC_PITCH, swift_f0_notes.ENGINE), default=BASIC_PITCH)
     parser.add_argument("--curve", action="store_true", help="also the continuous pitch curve (voices)")
-    parser.add_argument("--low", type=int, help="lowest MIDI note of the instrument sheet (SwiftF0 searches only inside the range)")
+    parser.add_argument("--low", type=int,
+                        help="lowest MIDI note of the instrument sheet (SwiftF0 searches only inside the range)")
     parser.add_argument("--high", type=int, help="highest MIDI note of the instrument sheet")
     parser.add_argument("--section-check", action="store_true",
                         help="measure the polyphony and, if the track is a section, transcribe it with Basic Pitch")

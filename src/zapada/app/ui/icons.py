@@ -78,8 +78,10 @@ def _paint_metronome(painter: QPainter, rect: QRectF, color: QColor) -> None:
     painter.setBrush(Qt.BrushStyle.NoBrush)
     width, height = rect.width(), rect.height()
     left, top = rect.left(), rect.top()
-    body = QPolygonF([QPointF(left + width * 0.34, top + height * 0.1), QPointF(left + width * 0.66, top + height * 0.1),
-                      QPointF(left + width * 0.88, top + height * 0.9), QPointF(left + width * 0.12, top + height * 0.9)])
+    body = QPolygonF([QPointF(left + width * 0.34, top + height * 0.1),
+                      QPointF(left + width * 0.66, top + height * 0.1),
+                      QPointF(left + width * 0.88, top + height * 0.9),
+                      QPointF(left + width * 0.12, top + height * 0.9)])
     painter.drawPolygon(body)
     painter.drawLine(QPointF(left + width * 0.5, top + height * 0.74), QPointF(left + width * 0.7, top + height * 0.22))
     painter.setPen(Qt.PenStyle.NoPen)
@@ -152,7 +154,8 @@ def icon(name: str, color: QColor | None = None, active: QColor | None = None, c
         return QIcon(PaintedIconEngine(PAINTERS[name], color, active, checked))
     return qtawesome.icon(
         name, color=color, color_active=active, color_selected=active, color_on=checked, color_on_active=checked,
-        color_off=color, color_off_active=active, color_disabled=theme.TEXT_DISABLED, color_on_disabled=theme.TEXT_DISABLED,
+        color_off=color, color_off_active=active, color_disabled=theme.TEXT_DISABLED,
+        color_on_disabled=theme.TEXT_DISABLED,
     )
 
 

@@ -67,10 +67,12 @@ class ClickPanel(QWidget):
         layout.addWidget(self.status_label)
         layout.addWidget(self.separate_button)
         bind_tooltip(self.count_in_control, lambda: self.tr("Bars of click before playing starts from a pause."))
-        bind_tooltip(self.bpm_spin, lambda: self.tr("Use this tempo instead of the one of the work (0: the one of the work)."))
+        bind_tooltip(self.bpm_spin,
+                     lambda: self.tr("Use this tempo instead of the one of the work (0: the one of the work)."))
         enable_reset_on_right_click(self.count_in_control, lambda: self.count_in_control.choose("0"),
                                     lambda: self.tr("Off"))
-        enable_reset_on_right_click(self.bpm_spin, lambda: self.bpm_spin.setValue(AUTOMATIC_BPM), lambda: self.tr("Auto"))
+        enable_reset_on_right_click(self.bpm_spin, lambda: self.bpm_spin.setValue(AUTOMATIC_BPM),
+                                    lambda: self.tr("Auto"))
         self.click_check.toggled.connect(controller.set_click_enabled)
         self.count_in_control.selected.connect(lambda key: controller.set_count_in_bars(int(key)))
         self.bpm_spin.valueChanged.connect(self._on_bpm_changed)
@@ -140,7 +142,8 @@ class HistoryPanel(QWidget):
 
     def _confirm_clear(self) -> None:
         answer = QMessageBox.question(
-            self, self.tr("Delete history"), self.tr("Delete the practice time and scores of this work? This cannot be undone."))
+            self, self.tr("Delete history"),
+            self.tr("Delete the practice time and scores of this work? This cannot be undone."))
         if answer == QMessageBox.StandardButton.Yes:
             self.journal.clear_history()
 

@@ -25,7 +25,8 @@ def mean_score(timed_chars: list[dict]) -> float | None:
 
 
 def words_from_alignment(aligned: dict) -> list[dict]:
-    """Palabras de la alineación de WhisperX con su tiempo, confianza y letras (sin espacios), para build_lyrics_document."""
+    """Palabras de la alineación de WhisperX con su tiempo, confianza y letras (sin espacios), para
+    build_lyrics_document."""
     words = []
     for segment in aligned["segments"]:
         segment_words = segment.get("words", [])

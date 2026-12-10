@@ -50,7 +50,8 @@ class ResultList(QListWidget):
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         item = self.itemAt(event.position().toPoint())
-        if item is not None and item.flags() & Qt.ItemFlag.ItemIsEnabled and event.button() == Qt.MouseButton.LeftButton:
+        is_left_click = event.button() == Qt.MouseButton.LeftButton
+        if item is not None and item.flags() & Qt.ItemFlag.ItemIsEnabled and is_left_click:
             is_on_checkbox = event.position().x() < self.visualItemRect(item).left() + CHECK_ZONE_WIDTH
             if not is_on_checkbox:
                 is_checked = item.checkState() == Qt.CheckState.Checked

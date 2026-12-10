@@ -19,7 +19,8 @@ from zapada.score.harmony import find_key, read_chord
 
 
 def spell_sounding_notes(notes, key):
-    """La ortografía de cada altura leída como acorde (Fa# y no Solb en un acorde de Re mayor), con la escala de la tonalidad."""
+    """La ortografía de cada altura leída como acorde (Fa# y no Solb en un acorde de Re mayor), con la escala de la
+    tonalidad."""
     reading = read_chord([pitch for pitch, _hand in notes], key)
     return {} if reading is None else {note.midi: note for note in reading.spelled}
 
@@ -47,7 +48,8 @@ def test_no_key_has_an_empty_signature():
 def test_hands_choose_the_staff_and_unknown_hand_goes_by_pitch():
     assert is_treble_note(40, HAND_RIGHT) and not is_treble_note(80, HAND_LEFT)
     assert is_treble_note(60, HAND_UNKNOWN) and not is_treble_note(59, HAND_UNKNOWN)
-    mei = build_staff_mei(staff_notes([(72, HAND_LEFT), (48, HAND_RIGHT), (62, HAND_UNKNOWN), (50, HAND_UNKNOWN)]), None)
+    mei = build_staff_mei(staff_notes([(72, HAND_LEFT), (48, HAND_RIGHT), (62, HAND_UNKNOWN), (50, HAND_UNKNOWN)]),
+                          None)
     treble, bass = staff_content(mei, 1), staff_content(mei, 2)
     assert 'pname="c" oct="3"' in treble and 'pname="d" oct="4"' in treble
     assert 'pname="c" oct="5"' in bass and 'pname="d" oct="3"' in bass

@@ -782,7 +782,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             view = read_view_file(path) if path.is_file() else defaults
         except ViewStateError as error:
             logger.error("Could not read %s: %s", path, error)
-            self.message_posted.emit(self.tr("Could not read the saved view: {error}").format(error=exception_text(error)))
+            self.message_posted.emit(
+                self.tr("Could not read the saved view: {error}").format(error=exception_text(error)))
             view = defaults
         self.view_settings = view
         self.stage.set_manual_alignment(view.manual_alignment)

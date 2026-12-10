@@ -1,4 +1,5 @@
-"""Las líneas de una sección en el resto de la obra: menú Parte, carriles, árbol del mezclador y fuentes de la mezcla."""
+"""Las líneas de una sección en el resto de la obra: menú Parte, carriles, árbol del mezclador y fuentes de la
+mezcla."""
 from __future__ import annotations
 
 import numpy as np

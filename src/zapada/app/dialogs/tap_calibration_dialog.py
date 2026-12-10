@@ -43,7 +43,8 @@ MIDI_OWNER = "tap-calibration"
 FINISH_POLL_MS = 100
 
 
-def open_sound_output(render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int) -> SoundDeviceOutput:
+def open_sound_output(render: Callable[[np.ndarray, float], None], sample_rate: int,
+                      block_frames: int) -> SoundDeviceOutput:
     return SoundDeviceOutput(render, sample_rate, block_frames)
 
 

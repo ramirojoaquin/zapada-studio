@@ -36,7 +36,8 @@ class ResetOnRightClick(QObject):
         on_language_change(self, self.refresh_hint)
 
     def refresh_hint(self) -> None:
-        """Vuelve a poner la pista al final del tooltip; sirve también cuando el control cambió su tooltip por su cuenta."""
+        """Vuelve a poner la pista al final del tooltip; sirve también cuando el control cambió su tooltip por su
+        cuenta."""
         default_text = self._default_text() if callable(self._default_text) else self._default_text
         hint = reset_hint(default_text)
         for index, widget in enumerate(self._widgets):
@@ -61,7 +62,8 @@ def set_tooltip_keeping_reset_hint(widget: QWidget, text: str) -> None:
     widget.setToolTip("\n".join([text, *hint_lines]))
 
 
-def enable_reset_on_right_click(target: QWidget, reset: Callable[[], None], default_text: Text = "") -> ResetOnRightClick:
+def enable_reset_on_right_click(target: QWidget, reset: Callable[[], None],
+                                default_text: Text = "") -> ResetOnRightClick:
     """Activa el reinicio con clic derecho y agrega la pista al tooltip del control y de los hijos que ya tienen uno.
 
     Hay que llamarla cuando el control ya tiene sus hijos y sus tooltips."""

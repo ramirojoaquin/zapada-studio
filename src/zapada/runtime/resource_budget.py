@@ -2,9 +2,9 @@
 
 Cada paso del pipeline pide una VRAM, una RAM y unos núcleos (de las mediciones de docs/app.md, "Recursos por paso",
 con margen). La cola arranca un paso solo si lo que pide entra en lo que la máquina tiene libre en ese momento:
-VRAM libre según torch si el proceso ya lo tiene o según nvidia-smi y rocm-smi (la app no carga torch), RAM disponible según psutil y núcleos físicos. Lo que ya usan
-otros procesos (el escritorio, otros programas) no está disponible: se lee de la máquina, no se supone. Sin Qt ni
-torch, para que lo importen la app y las pruebas.
+VRAM libre según torch si el proceso ya lo tiene o según nvidia-smi y rocm-smi (la app no carga torch), RAM disponible
+según psutil y núcleos físicos. Lo que ya usan otros procesos (el escritorio, otros programas) no está disponible: se
+lee de la máquina, no se supone. Sin Qt ni torch, para que lo importen la app y las pruebas.
 
 Un paso recién arrancado todavía no cargó su modelo, así que la lectura de memoria libre no lo refleja: durante
 RAMP_SECONDS se le reserva lo que pide. Pasado ese tiempo ya está en la lectura.
@@ -49,7 +49,8 @@ CORES_PER_CPU_JOB = 4
 MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION = 1
 # Cuánto tarda un paso recién arrancado en reflejarse en la memoria libre (carga de modelo y primeras pasadas).
 RAMP_SECONDS = 45.0
-# Variable con la que el modo manual fija las cabezas por pasada del Mega a las 8 de siempre (el automático las calcula).
+# Variable con la que el modo manual fija las cabezas por pasada del Mega a las 8 de siempre (el automático las
+# calcula).
 MEGA_PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
 MANUAL_MEGA_PASS_SIZE = 8
 # Cabezas por pasada del Mega (separate-others): cada pasada repite el tronco, así que más cabezas son menos pasadas
@@ -81,8 +82,8 @@ class StepCost:
     cores: int = 0
 
 
-# Pasos de IA en la GPU: pico por proceso medido sobre canciones enteras de 3, 5 y 8 min (docs/app.md, "Recursos por paso")
-# más margen. La VRAM no depende de la duración (los bloques entran de a uno); la RAM sí, y aquí va la de 8 min.
+# Pasos de IA en la GPU: pico por proceso medido sobre canciones enteras de 3, 5 y 8 min (docs/app.md, "Recursos por
+# paso") más margen. La VRAM no depende de la duración (los bloques entran de a uno); la RAM sí, y aquí va la de 8 min.
 # lyrics y las transcripciones siguen con el recorte de 60 s hasta medirlos enteros (la cola aprende el real).
 GPU_STEP_COSTS: dict[str, StepCost] = {
     # En el peor caso (el tramo dudoso se separa con BS-Roformer-SW); con CLAP claro no pasa de unos MB.
@@ -104,7 +105,8 @@ CPU_STEP_COST = StepCost(ram_mb=1500, cores=CORES_PER_CPU_JOB)
 # Un paso de IA que corre en CPU: sus hilos (device.cpu_thread_count) y la RAM medida en CPU (docs/app.md).
 # RAM pico medida de cada paso de IA con ZAPADA_DEVICE=cpu (excerpt de 60 s)
 CPU_AI_STEP_RAM_MB: dict[str, int] = {
-    "detect-mode": 1400, "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300, "transcribe-tracks": 3000, "separate-others": 3200,
+    "detect-mode": 1400, "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300,
+    "transcribe-tracks": 3000, "separate-others": 3200,
     "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 3000,
 }
 DEFAULT_CPU_AI_RAM_MB = 4000
@@ -202,12 +204,13 @@ def read_available_ram_mb() -> int:
 
 
 def read_gpu_memory_by_pid() -> dict[int, int]:
-    """VRAM en MB que usa cada proceso con la GPU (nvidia-smi); vacío si no responde. Es lo que le toca a un paso, sin lo
-    que ocupan el escritorio y los otros programas."""
+    """VRAM en MB que usa cada proceso con la GPU (nvidia-smi); vacío si no responde. Es lo que le toca a un paso, sin
+    lo que ocupan el escritorio y los otros programas."""
     try:
         result = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
                                 capture_output=True, text=True, check=True, timeout=10)
-        return {int(pid): int(used) for pid, used in (line.split(",") for line in result.stdout.splitlines() if line.strip())}
+        return {int(pid): int(used)
+                for pid, used in (line.split(",") for line in result.stdout.splitlines() if line.strip())}
     except (OSError, subprocess.SubprocessError, ValueError):
         return {}
 
@@ -365,7 +368,8 @@ def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], 
              setting: ParallelSetting, is_cpu_transcription_running: bool) -> bool:
     """Si un paso con ese costo puede arrancar ahora. Manual: los cupos fijos (1 de CPU mientras una transcripción
     de IA corre en CPU). Automático: entra en la VRAM libre, la RAM disponible y los núcleos que quedan; siempre
-    arranca el primero de su recurso, para que la cola nunca se trabe (el motor avisa con su error si no hay memoria)."""
+    arranca el primero de su recurso, para que la cola nunca se trabe (el motor avisa con su error si no hay
+    memoria)."""
     same_resource = [step for step in running if step.is_gpu_resource == is_gpu_resource]
     if not setting.is_automatic:
         if is_gpu_resource:

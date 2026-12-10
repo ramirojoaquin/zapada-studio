@@ -1,6 +1,6 @@
 """Notas por pista (docs/formats.md, "Notas por pista"): nombres, manifiesto tracks.json y qué ficha se transcribe
-cómo. Liviano a propósito (sin audio ni modelos): lo usan la etapa transcribe-track, el menú Parte (zapada.works.parts) y la
-cola de trabajos de la app para encolarla.
+cómo. Liviano a propósito (sin audio ni modelos): lo usan la etapa transcribe-track, el menú Parte (zapada.works.parts)
+y la cola de trabajos de la app para encolarla.
 """
 from __future__ import annotations
 
@@ -49,13 +49,13 @@ BASIC_PITCH = "basic-pitch"
 SWIFT_F0 = "swift-f0"
 TRANSKUN = "transkun"
 YOURMT3 = "yourmt3"
-# El motor de cada familia de transcripción, elegido por la medición de docs/app.md ("Calidad de la transcripción
-# por familia"): SwiftF0 más su segmentación gana en la voz, el bajo y los metales; YourMT3 gana en las cuerdas
-# frotadas (violín y viola; el violonchelo y el contrabajo siguen con SwiftF0: el contrabajo le saca 0,852 contra 0,669). La guitarra
-# va con Basic Pitch más el umbral de presencia: Transkun, un modelo de piano, ganaba en la guitarra limpia de
-# Guitar-TECHS pero sobre la guitarra separada y distorsionada de una obra real cubre el 5 % de lo que suena
-# ("Umbral de presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir)
-# y el resto siguen con Basic Pitch. Transkun queda solo para el piano, en su propia etapa (piano-stem).
+# El motor de cada familia de transcripción, elegido por la medición de docs/app.md ("Calidad de la transcripción por
+# familia"): SwiftF0 más su segmentación gana en la voz, el bajo y los metales; YourMT3 gana en las cuerdas frotadas
+# (violín y viola; el violonchelo y el contrabajo siguen con SwiftF0: el contrabajo le saca 0,852 contra 0,669). La
+# guitarra va con Basic Pitch más el umbral de presencia: Transkun, un modelo de piano, ganaba en la guitarra limpia de
+# Guitar-TECHS pero sobre la guitarra separada y distorsionada de una obra real cubre el 5 % de lo que suena ("Umbral de
+# presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir) y el resto
+# siguen con Basic Pitch. Transkun queda solo para el piano, en su propia etapa (piano-stem).
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
 # Fichas que no siguen el motor de su familia. Los saxos son maderas, pero en URMP SwiftF0 les da nota F1 de 0,895
 # contra 0,772 de Basic Pitch (que parte las notas largas y suma armónicos): ver docs/app.md, "Vientos y violín de
@@ -97,7 +97,8 @@ def track_midi_file(paths: WorkPaths, track: str) -> Path:
 
 
 def candidates_file(paths: WorkPaths, track: str, engine: str) -> Path:
-    """Los candidatos de un motor para una pista (zapada.transcription.note_choices): `track-<pista>.<motor>.candidates.json`."""
+    """Los candidatos de un motor para una pista (zapada.transcription.note_choices):
+    `track-<pista>.<motor>.candidates.json`."""
     return paths.midi_dir / f"{track_source(track)}.{engine}{CANDIDATES_SUFFIX}"
 
 

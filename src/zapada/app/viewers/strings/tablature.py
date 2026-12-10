@@ -105,7 +105,8 @@ class TablatureScene(ScrollingScene, RollLaneScene):
         # as in a window, instead of covering the name ("E12").
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         for string, midi in enumerate(self.tuning):
-            self._frets.add_text(batch, pitch_class_name(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED, ratio)
+            self._frets.add_text(batch, pitch_class_name(midi), 12.0, self.lane_y(string) + 4.0, theme.TEXT_MUTED,
+                                 ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
         batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)

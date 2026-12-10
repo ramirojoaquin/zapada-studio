@@ -41,7 +41,8 @@ class KeyLightScheduler:
         return set(self._lit)
 
     def update(self, now: float, transpose: int) -> list[NoteEvent]:
-        """Turns off what no longer applies and lights what started; it does not repeat what is already as it should be."""
+        """Turns off what no longer applies and lights what started; it does not repeat what is already as it should
+        be."""
         wanted = self._wanted(now, transpose)
         events = [NoteEvent(False, pitch, 0) for pitch in sorted(self._lit) if pitch not in wanted]
         events += [NoteEvent(True, pitch, velocity) for pitch, velocity in sorted(wanted.items())

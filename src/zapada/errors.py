@@ -34,7 +34,8 @@ def is_gpu_memory_exception(error: BaseException) -> bool:
     if any(kind.__name__ == "OutOfMemoryError" for kind in type(error).__mro__):
         return True
     text = str(error).lower()
-    return isinstance(error, RuntimeError) and "out of memory" in text and any(name in text for name in GPU_MEMORY_MESSAGES)
+    return isinstance(error,
+                      RuntimeError) and "out of memory" in text and any(name in text for name in GPU_MEMORY_MESSAGES)
 
 
 @dataclass(frozen=True)
@@ -139,7 +140,8 @@ def run_cli(main: Callable[[], int]) -> int:
 
 
 def _install_termination_handlers() -> dict[int, Any]:
-    """Installs the termination handler and returns the previous ones. Signals can only be handled on the main thread."""
+    """Installs the termination handler and returns the previous ones. Signals can only be handled on the main
+    thread."""
     if threading.current_thread() is not threading.main_thread():
         return {}
     numbers = [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]

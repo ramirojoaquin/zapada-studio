@@ -146,8 +146,10 @@ def test_el_dialogo_guarda_el_procesador(qapp, tmp_path):
 
 
 @pytest.mark.parametrize("backend, expected_backend, expected_device", [
-    ("cuda", "cuda", "cuda"), ("rocm", "rocm", "cuda"), ("xpu", "xpu", "xpu"), ("mps", "mps", "mps"), ("cpu", "cpu", "cpu")])
-def test_detecta_el_backend_de_cada_torch_y_elige_su_dispositivo(monkeypatch, backend, expected_backend, expected_device):
+    ("cuda", "cuda", "cuda"), ("rocm", "rocm", "cuda"), ("xpu", "xpu", "xpu"), ("mps", "mps", "mps"),
+    ("cpu", "cpu", "cpu")])
+def test_detecta_el_backend_de_cada_torch_y_elige_su_dispositivo(monkeypatch, backend, expected_backend,
+                                                                 expected_device):
     monkeypatch.delenv(device.DEVICE_ENV, raising=False)
     monkeypatch.setattr(device, "physical_core_count", lambda: 4)
     monkeypatch.setattr(device, "lower_priority", lambda: None)
@@ -216,7 +218,8 @@ def test_el_nombre_de_la_gpu_de_cada_marca_sale_de_su_herramienta(monkeypatch):
     intel = json.dumps({"device_list": [{"device_name": "Intel(R) Arc(TM) A770", "driver_version": "1.3"}]})
     monkeypatch.setattr(device, "run_tool", tool_output({"nvidia-smi": nvidia, "rocm-smi": amd, "xpu-smi": intel,
                                                          "sysctl": "Apple M2\n"}))
-    assert device.read_gpu("2.14.1+cu126") == {"backend": "cuda", "name": "NVIDIA GeForce GPU NVIDIA de 8 GB", "driver": "595.71"}
+    assert device.read_gpu("2.14.1+cu126") == {"backend": "cuda", "name": "NVIDIA GeForce GPU NVIDIA de 8 GB",
+                                               "driver": "595.71"}
     assert device.read_gpu("2.14.1+rocm7.14") == {"backend": "rocm", "name": "AMD Radeon RX 7900 XTX", "driver": "6.12"}
     assert device.read_gpu("2.14.1+xpu") == {"backend": "xpu", "name": "Intel(R) Arc(TM) A770", "driver": "1.3"}
     monkeypatch.setattr(device, "is_apple_silicon", lambda: True)

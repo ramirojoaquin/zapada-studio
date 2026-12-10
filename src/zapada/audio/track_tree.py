@@ -93,7 +93,8 @@ class PartChoice:
 
 
 def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
-                     curated: CuratedTracks | None = None, lines: dict[str, str] | None = None) -> tuple[TrackNode, ...]:
+                     curated: CuratedTracks | None = None,
+                     lines: dict[str, str] | None = None) -> tuple[TrackNode, ...]:
     """Pistas de la obra en el orden del panel; vacío si la obra no se separó. Una pista madre lleva como hijas las
     piezas que el manifiesto trae (Batería en sus 6 piezas, Voces en principal y coros) y Otros las unidades curadas
     (una familia curada, como Vientos, con sus instrumentos). Una sección partida en líneas (`lines`, línea a
@@ -258,7 +259,8 @@ def active_preset(state: MixState) -> MixPreset | None:
     """El atajo que describe el estado actual, o None si el usuario lo cambió a mano después."""
     soloed = {name for name, settings in state.tracks.items() if settings.is_soloed}
     is_any_muted = any(settings.is_muted for settings in state.tracks.values())
-    is_any_lowered = any(settings.volume_percent != TrackSettings().volume_percent for settings in state.tracks.values())
+    is_any_lowered = any(settings.volume_percent != TrackSettings().volume_percent
+                         for settings in state.tracks.values())
     part = state.your_part.track
     if state.is_your_part_enabled:
         return MixPreset.WITHOUT_MY_PART if part is not None and not soloed else None

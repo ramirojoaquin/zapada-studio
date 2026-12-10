@@ -424,7 +424,8 @@ class KeyboardScene(VisualScene):
             painter.drawPath(self._key_path(rect, False))
             if pitch % 12 == 0 and rect.width >= 14:
                 painter.setPen(palette.key_label)
-                painter.drawText(QRectF(rect.x, height - 15, rect.width, 13), Qt.AlignmentFlag.AlignCenter, pitch_name(pitch))
+                painter.drawText(QRectF(rect.x, height - 15, rect.width, 13), Qt.AlignmentFlag.AlignCenter,
+                                 pitch_name(pitch))
         face = QLinearGradient(0, top, 0, self._black_bottom())
         face.setColorAt(0, palette.black_key)
         face.setColorAt(0.8, palette.black_key)
@@ -447,7 +448,8 @@ class KeyboardScene(VisualScene):
         side = min(1.5, rect.width / 6)
         radius = min(2.0, rect.width / 4)
         path = QPainterPath()
-        path.addRoundedRect(QRectF(rect.x + side, top - radius, rect.width - 2 * side, bottom - top + radius), radius, radius)
+        path.addRoundedRect(QRectF(rect.x + side, top - radius, rect.width - 2 * side, bottom - top + radius), radius,
+                            radius)
         return path
 
     def _build_mask(self) -> QImage:
@@ -517,7 +519,8 @@ class KeyboardScene(VisualScene):
         visible = self._index.visible(now - RELEASE_SECONDS, now)
         hands = None if visible.hands is None else visible.hands.tolist()
         for position, (start, end, pitch, velocity) in enumerate(zip(
-            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist(), strict=True
+            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist(),
+            strict=True
         )):
             pitch += self.transpose_semitones
             if start > now or not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
@@ -749,7 +752,8 @@ class KeyboardWidget(KeyboardScene, VisualWidget):
 
     def _apply_alignment_tooltip(self) -> None:
         self.setToolTip(
-            translate("Visualization", "Drag the handles to align the keyboard with the video. Double click a handle to reset.")
+            translate("Visualization",
+                      "Drag the handles to align the keyboard with the video. Double click a handle to reset.")
             if self._is_editing else ""
         )
 

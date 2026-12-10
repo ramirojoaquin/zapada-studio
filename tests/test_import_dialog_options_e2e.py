@@ -77,7 +77,8 @@ def click_radio(radio) -> None:
 
 def right_click(widget) -> None:
     center = widget.rect().center()
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, center, widget.mapToGlobal(center)))
+    QApplication.sendEvent(widget,
+                           QContextMenuEvent(QContextMenuEvent.Reason.Mouse, center, widget.mapToGlobal(center)))
 
 
 def accept(dialog: NewWorkDialog) -> None:

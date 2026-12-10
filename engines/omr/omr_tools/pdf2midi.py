@@ -1,4 +1,5 @@
-"""Optical music recognition (PDF or image) with Audiveris and the step from MusicXML to MIDI and notes.json with Verovio.
+"""Optical music recognition (PDF or image) with Audiveris and the step from MusicXML to MIDI and notes.json with
+Verovio.
 
 Audiveris progress goes out through the zapada.progress protocol and is read from its log (how many sheets the book
 has and each StepMonitoring step that finishes per sheet). The complete command (with digital notation and the
@@ -75,7 +76,8 @@ def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) 
     if not AUDIVERIS_BIN.is_file():
         raise CodedError("audiveris-missing", path=str(AUDIVERIS_BIN))
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
-    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(score_path)]
+    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants,
+               str(score_path)]
     progress = AudiverisProgress()
     tail: deque[str] = deque(maxlen=LOG_TAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -93,7 +95,8 @@ def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) 
 
 def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr",
                          tempo_override: float | None = None) -> dict:
-    """MusicXML to notes.json and MIDI with the notes Verovio reads, the same reader that draws the staff (score_notes.py).
+    """MusicXML to notes.json and MIDI with the notes Verovio reads, the same reader that draws the staff
+    (score_notes.py).
 
     The time in quarter notes comes from Verovio; the seconds, from the tempo map of the score: the initial tempo
     (metronome mark, tempo word or 120, tempo_marking.py) and each metronome or word change, at its position with the
@@ -105,7 +108,8 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
     points = [(0.0, initial.bpm)]
     marks = read_tempo_marks(musicxml_path)
     for measure, start in reading.measure_starts:
-        points.extend((start + mark.offset, mark.bpm) for mark in marks if mark.measure == measure and start + mark.offset > 0)
+        points.extend((start + mark.offset, mark.bpm) for mark in marks if mark.measure == measure and start
+                      + mark.offset > 0)
     tempo_map = TempoMap(points)
     choice = initial
     if tempo_override:
@@ -116,7 +120,8 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
              for note in reading.notes if MIN_PITCH <= note.pitch <= MAX_PITCH]
     if not notes:
         raise CodedError("score-no-notes", name=musicxml_path.name)
-    pedal = [{"start": tempo_map.seconds_at(span.start), "end": tempo_map.seconds_at(span.end)} for span in reading.pedal]
+    pedal = [{"start": tempo_map.seconds_at(span.start), "end": tempo_map.seconds_at(span.end)}
+             for span in reading.pedal]
     write_notes_file(outputs.notes, source, notes, pedal)
     write_midi_file(outputs.midi, notes, pedal, tempo_map)
     return {"notes": len(notes), "measures": reading.measures, "staves": reading.staves, "tempo": choice}

@@ -156,7 +156,8 @@ class ClickPopup(QFrame):
         self.volume_slider.valueChanged.connect(self.volume_requested)
         enable_reset_on_right_click(self.bpm_stepper, lambda: self.bpm_requested.emit(None),
                                     lambda: translate("PracticeTools", "Auto"))
-        enable_reset_on_right_click(self.volume_slider, lambda: self.volume_slider.setValue(DEFAULT_CLICK_VOLUME_PERCENT),
+        enable_reset_on_right_click(self.volume_slider,
+                                    lambda: self.volume_slider.setValue(DEFAULT_CLICK_VOLUME_PERCENT),
                                     f"{DEFAULT_CLICK_VOLUME_PERCENT}%")
 
     def set_bpm(self, bpm: float | None) -> None:

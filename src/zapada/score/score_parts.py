@@ -146,7 +146,8 @@ def known_instrument(instrument_id: str) -> Instrument:
     try:
         return catalog.get(instrument_id)
     except InstrumentNotFoundError:
-        print(f"Aviso: no hay ficha de {instrument_id!r}; la parte se escribe como {FALLBACK_INSTRUMENT}", file=sys.stderr)
+        print(f"Aviso: no hay ficha de {instrument_id!r}; la parte se escribe como {FALLBACK_INSTRUMENT}",
+              file=sys.stderr)
         return catalog.get(FALLBACK_INSTRUMENT)
 
 

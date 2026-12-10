@@ -273,8 +273,8 @@ class SettingsDialog(QDialog):
             logger.warning("Could not go back to the microphone %r: %s", self._initial_input_device, error)
 
     def _build_library_controls(self) -> None:
-        """La carpeta de la biblioteca: donde van los proyectos y las obras rápidas. Se elige con un selector de carpetas;
-        clic derecho vuelve a la de por defecto. Si ZAPADA_LIBRARY_DIR manda, el selector queda apagado."""
+        """La carpeta de la biblioteca: donde van los proyectos y las obras rápidas. Se elige con un selector de
+        carpetas; clic derecho vuelve a la de por defecto. Si ZAPADA_LIBRARY_DIR manda, el selector queda apagado."""
         self.library_folder = locations.library_dir()
         self._saved_library_folder = self.library_folder
         self.has_library_changed = False
@@ -294,7 +294,8 @@ class SettingsDialog(QDialog):
             self.library_row.setEnabled(False)
             self.library_row.setToolTip(self.tr("Set by the ZAPADA_LIBRARY_DIR environment variable."))
         self._show_library_caption()
-        enable_reset_on_right_click(self.library_row, self.reset_library_folder, lambda: str(locations.default_library_dir()))
+        enable_reset_on_right_click(self.library_row, self.reset_library_folder,
+                                    lambda: str(locations.default_library_dir()))
 
     def _show_library_caption(self) -> None:
         """Dónde quedan los proyectos y las obras rápidas: las carpetas reales, no un nombre fijo."""
@@ -303,7 +304,8 @@ class SettingsDialog(QDialog):
         else:
             projects = self.library_folder / locations.PROJECTS_FOLDER_NAME
             quick = self.library_folder / locations.QUICK_FOLDER_NAME
-        self.library_caption.setText(self.tr("Projects: {projects}\nQuick works: {quick}\nExisting works are not moved.")
+        self.library_caption.setText(self.tr("Projects: {projects}\nQuick works: {quick}\n"
+                                             "Existing works are not moved.")
                                      .format(projects=projects, quick=quick))
 
     def choose_library_folder(self) -> None:
@@ -433,7 +435,8 @@ class SettingsDialog(QDialog):
             inputs, outputs = [], []
             self.status_label.setText(error_text(error.info))
         for combo, saved, ports, first in (
-            (self.midi_input_combo, self.settings.midi_input, inputs, (self.tr("Automatic (the only keyboard)"), AUTO_PORT)),
+            (self.midi_input_combo, self.settings.midi_input, inputs,
+             (self.tr("Automatic (the only keyboard)"), AUTO_PORT)),
             (self.midi_output_combo, self.settings.midi_output, outputs, None),
         ):
             combo.addItem(self.tr("None"), NO_PORT)
@@ -447,7 +450,8 @@ class SettingsDialog(QDialog):
             combo.setCurrentIndex(max(0, combo.findData(saved)))
         self.midi_input_combo.setToolTip(self.tr("Your MIDI keyboard, used by the wait mode in the Practice panel."))
         self.midi_output_combo.setToolTip(self.tr("Where the hand you are not practicing is played and where the key "
-                                                  "lights are sent, for example your digital piano. None sends nothing."))
+                                                  "lights are sent, for example your digital piano. "
+                                                  "None sends nothing."))
         self.midi_guide_spin.setToolTip(self.tr("MIDI channel (1 to 16) on which your keyboard lights its keys. Check "
                                                 "your keyboard manual: it depends on the brand and model."))
         enable_reset_on_right_click(self.midi_guide_spin, lambda: self.midi_guide_spin.setValue(DEFAULT_GUIDE_CHANNEL),

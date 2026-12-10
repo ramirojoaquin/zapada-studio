@@ -139,7 +139,8 @@ def isotonic_increasing(values: np.ndarray) -> np.ndarray:
 
 
 def outlier_mask(score_values: np.ndarray, times: np.ndarray) -> np.ndarray:
-    """Marks anchors that stray more than one quarter note (at the local tempo) from the line between their neighbours."""
+    """Marks anchors that stray more than one quarter note (at the local tempo) from the line between their
+    neighbours."""
     count = len(times)
     mask = np.zeros(count, dtype=bool)
     span = OUTLIER_NEIGHBOURS

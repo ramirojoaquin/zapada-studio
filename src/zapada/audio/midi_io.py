@@ -24,7 +24,8 @@ NOTE_ON = 0x90
 CONTROL_CHANGE = 0xB0
 ALL_NOTES_OFF = 123
 SUSTAIN_CONTROLLER = 64
-SUSTAIN_THRESHOLD = 64  # desde este valor el pedal sostiene; por debajo suelta (el medio pedal viaja entero en PedalEvent)
+# desde este valor el pedal sostiene; por debajo suelta (el medio pedal viaja entero en PedalEvent)
+SUSTAIN_THRESHOLD = 64
 # Clientes que nunca se listan ni se eligen solos: el monitor de actividad conectado al piano real.
 HIDDEN_PORT_PREFIXES = ("aw-watcher",)
 # Puertos que existen en toda máquina pero no son un teclado: no se eligen solos.
@@ -352,7 +353,8 @@ class MidiIO:
             logger.error("Falló el envío MIDI a %s: %s", lost, error)
 
     def silence_output(self) -> None:
-        """Apaga todas las notas de la salida, en cada canal por el que se mandó algo (corte de pausa, salto o cierre)."""
+        """Apaga todas las notas de la salida, en cada canal por el que se mandó algo (corte de pausa, salto o
+        cierre)."""
         if self._output is None:
             return
         try:

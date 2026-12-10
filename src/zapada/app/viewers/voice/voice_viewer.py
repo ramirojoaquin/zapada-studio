@@ -341,7 +341,8 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         for pitch in range(notes.grid_low, notes.grid_high + 1):
             y = self.pitch_y(pitch) - row / 2
             is_black = is_black_key(pitch)
-            batch.add_rect(plot.left(), y, plot.width(), row, theme.ROLL_BLACK_ROW if is_black else theme.ROLL_WHITE_ROW)
+            batch.add_rect(plot.left(), y, plot.width(), row,
+                           theme.ROLL_BLACK_ROW if is_black else theme.ROLL_WHITE_ROW)
             if pitch % OCTAVE == 0:
                 batch.add_rect(plot.left(), y + row - 0.5, plot.width(), 1.0, theme.ROLL_OCTAVE_LINE)
             is_in_range = notes.range_low is None or notes.range_low <= pitch <= notes.range_high

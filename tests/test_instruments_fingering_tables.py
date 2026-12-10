@@ -1,5 +1,5 @@
-"""Tablas de digitación de maderas: consistencia de cada tabla (sin huecos, llaves del diagrama, principales distintas por
-registro, octava del saxo y duodécima del clarinete), búsqueda por altura real y rechazo de tablas rotas."""
+"""Tablas de digitación de maderas: consistencia de cada tabla (sin huecos, llaves del diagrama, principales distintas
+por registro, octava del saxo y duodécima del clarinete), búsqueda por altura real y rechazo de tablas rotas."""
 import shutil
 from pathlib import Path
 
@@ -181,7 +181,8 @@ def test_oboe_re5_y_mib5_con_medio_agujero():
 
 def test_las_dudas_quedan_marcadas_y_tienen_texto():
     doubtful = [
-        fingering for table_id in TABLE_IDS for fingering in load_fingering_table(table_id).fingerings if fingering.is_doubtful
+        fingering for table_id in TABLE_IDS for fingering in load_fingering_table(table_id).fingerings
+        if fingering.is_doubtful
     ]
     assert doubtful
     assert all(len(fingering.doubt) > 10 for fingering in doubtful)
@@ -244,7 +245,8 @@ def test_rechaza_una_tabla_hija_que_usa_una_llave_quitada(tmp_path):
 def test_rechaza_una_ficha_cuya_tabla_se_sale_del_rango(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "quena.toml", 'low = "G4"', 'low = "F#4"')
-    _replace(data / "fingerings" / "quena.toml", 'note = "G4"', 'note = "F#4"\nregister = 1\nkeys = []\n\n[[fingering]]\nnote = "G4"')
+    _replace(data / "fingerings" / "quena.toml", 'note = "G4"',
+             'note = "F#4"\nregister = 1\nkeys = []\n\n[[fingering]]\nnote = "G4"')
     with pytest.raises(InstrumentDataError, match="se sale del rango escrito"):
         load_catalog.__wrapped__(data)
 

@@ -79,7 +79,8 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       WOODWIND_VIEWER: ("alto-sax", "woodwind"), VALVES_VIEWER: ("trumpet-bb", "brass"),
                       SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
                       BANDONEON_VIEWER: ("bandoneon", "keyboard"),
-                      BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
+                      BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"),
+                      DRUM_VIEWER: ("drum-kit", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
 # Viewers without an instrument sheet: their icon is one of the interface.
 VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}

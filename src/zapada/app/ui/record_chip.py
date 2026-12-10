@@ -12,7 +12,8 @@ from zapada.app.ui.live_text import bind_call, translate
 
 
 def record_block_text(has_mix: bool, is_normal_speed: bool) -> str:
-    """Por qué no se puede grabar ("" si se puede): grabar necesita las pistas separadas y la obra a 100 % sin transponer."""
+    """Por qué no se puede grabar ("" si se puede): grabar necesita las pistas separadas y la obra a 100 % sin
+    transponer."""
     if not has_mix:
         return translate("RecordChip", "Recording needs the separated tracks of the work")
     if not is_normal_speed:

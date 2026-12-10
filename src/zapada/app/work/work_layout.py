@@ -55,7 +55,8 @@ class WorkLayoutMixin(WorkViewHost):
         self.multitrack.open_requested.connect(self.open_part)
         self.stage.all_parts_requested.connect(self.show_all_parts)
         self.video.double_clicked.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
-        self.stage.video_frame.fullscreen_toggled.connect(lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
+        self.stage.video_frame.fullscreen_toggled.connect(
+            lambda: self.fullscreen_requested.emit(not self.is_fullscreen))
         self.stage.video_frame.mouse_moved.connect(self._on_overlay_activity)
         self.transport.keyboard_placement_requested.connect(
             lambda code: self.set_keyboard_placement(code, is_announced=True))

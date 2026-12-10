@@ -186,7 +186,8 @@ class SpectrogramTiles(QObject):
                 continue
             u0 = (visible_start - tile_start) * self.info.pixels_per_second / image.width()
             u1 = (visible_end - tile_start) * self.info.pixels_per_second / image.width()
-            target = (plot.left() + (visible_start - window_start) * seconds_to_x, plot.top() - semitone_offset * semitone_height,
+            target = (plot.left() + (visible_start - window_start) * seconds_to_x,
+                      plot.top() - semitone_offset * semitone_height,
                       (visible_end - visible_start) * seconds_to_x, plot.height())
             placed.append(TilePlacement(index, target, (u0, 0.0, u1, 1.0)))
         self.request_tile(visible.stop)

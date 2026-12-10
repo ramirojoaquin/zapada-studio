@@ -24,7 +24,8 @@ def aligned_words(texts, start=1.0):
 
 def make_session():
     header = LyricsHeader("es", "fixed", None, "m", "c", 20.0)
-    return LyricsEditSession(build_lyrics_document(aligned_words(["hola", "mundo", "cruel", "de", "nuevo"]), header, "x"))
+    return LyricsEditSession(build_lyrics_document(aligned_words(["hola", "mundo", "cruel", "de", "nuevo"]), header,
+                                                   "x"))
 
 
 def test_segments_follow_the_timed_lines_or_cover_the_whole_voice():

@@ -1,6 +1,6 @@
-"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por `zapada-studio install-piano-sound`):
-el piano en tiempo real. Sin Qt: ctypes suelta el GIL mientras corre cada función de C, así cargar el SFZ o renderizar
-un bloque no frena a la interfaz."""
+"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por `zapada-studio
+install-piano-sound`): el piano en tiempo real. Sin Qt: ctypes suelta el GIL mientras corre cada función de C, así
+cargar el SFZ o renderizar un bloque no frena a la interfaz."""
 from __future__ import annotations
 
 import ctypes
@@ -25,8 +25,8 @@ FLOAT_POINTER = ctypes.POINTER(ctypes.c_float)
 
 def libsfizz_candidates(platform: str | None = None, bin_directory: Path | None = None,
                         lib_directory: Path | None = None) -> tuple[Path, ...]:
-    """Dónde la deja la instalación: la carpeta de bibliotecas de zapada.runtime.locations (y la de programas en Windows, donde
-    las DLL viven junto a los programas), con el nombre de la plataforma."""
+    """Dónde la deja la instalación: la carpeta de bibliotecas de zapada.runtime.locations (y la de programas en
+    Windows, donde las DLL viven junto a los programas), con el nombre de la plataforma."""
     platform = sys.platform if platform is None else platform
     bin_directory = locations.bin_dir() if bin_directory is None else bin_directory
     lib_directory = locations.lib_dir() if lib_directory is None else lib_directory

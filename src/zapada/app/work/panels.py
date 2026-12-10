@@ -355,7 +355,8 @@ class AudioPanel(QWidget):
         self.balance_slider = QSlider(Qt.Orientation.Horizontal)
         self.balance_slider.setRange(0, 100)
         self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100))
-        enable_reset_on_right_click(self.balance_slider, lambda: self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100)))
+        enable_reset_on_right_click(self.balance_slider,
+                                    lambda: self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100)))
         self._status: Text = lambda: translate(
             "AudioPanel", "Choose MIDI or Both in the bar below to hear the selected source.")
         self.status_label = make_caption("")
@@ -403,7 +404,8 @@ class WorkActionsPanel(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._has_chords = False
-        self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play", "primary")
+        self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play",
+                                           "primary")
         self._missing_plan = RemainingPlan()
         self._is_pipeline_running = False
         self.step_buttons: dict[str, QPushButton] = {}

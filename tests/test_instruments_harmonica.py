@@ -22,7 +22,8 @@ RICHTER_BLOW = ("C4", "E4", "G4", "C5", "E5", "G5", "C6", "E6", "G6", "C7")
 RICHTER_DRAW = ("D4", "G4", "B4", "D5", "F5", "A5", "B5", "D6", "F6", "A6")
 # (agujero, nota, semitonos que baja)
 DRAW_BENDS = (
-    (1, "Db4", 1), (2, "F#4", 1), (2, "F4", 2), (3, "Bb4", 1), (3, "A4", 2), (3, "Ab4", 3), (4, "Db5", 1), (6, "Ab5", 1),
+    (1, "Db4", 1), (2, "F#4", 1), (2, "F4", 2), (3, "Bb4", 1), (3, "A4", 2), (3, "Ab4", 3), (4, "Db5", 1),
+    (6, "Ab5", 1),
 )
 BLOW_BENDS = ((8, "Eb6", 1), (9, "F#6", 1), (10, "B6", 1), (10, "Bb6", 2))
 OVERBLOWS = ((1, "Eb4"), (4, "Eb5"), (5, "F#5"), (6, "Bb5"))
@@ -149,7 +150,8 @@ def test_cromatica_16_cada_agujero_soplado_aspirado_y_con_corredera(hole):
     )
     for notes, blow, slide in cases:
         options = harmonica_options(parse_note(notes[hole - 1]), "C", SOLO_16)
-        assert any(option.hole == hole and option.blow == blow and option.slide == slide for option in options), notes[hole - 1]
+        assert any(option.hole == hole and option.blow == blow and option.slide == slide
+                   for option in options), notes[hole - 1]
 
 
 def test_cromatica_16_cubre_cada_semitono_de_do3_a_do_sostenido7_y_nada_mas():
@@ -174,7 +176,8 @@ def test_cromatica_no_tiene_bendas_ni_overblows():
 def test_cromatica_12_es_la_16_sin_la_octava_grave():
     layout_12 = load_harmonica_layout(SOLO_12)
     layout_16 = load_harmonica_layout(SOLO_16)
-    assert [(blow, draw) for _, blow, draw in layout_12.holes] == [(blow, draw) for _, blow, draw in layout_16.holes[4:]]
+    assert [(blow, draw) for _, blow, draw in layout_12.holes] == [(blow, draw)
+                                                                   for _, blow, draw in layout_16.holes[4:]]
 
 
 @pytest.mark.parametrize("instrument", CATALOG.by_family("harmonica"), ids=lambda instrument: instrument.id)

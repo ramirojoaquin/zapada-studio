@@ -71,5 +71,6 @@ def import_midi_notes(source: Path, midi_dir: Path) -> float:
     """Escribe midi.notes.json y midi.mid en `midi_dir`; devuelve la duración del archivo en segundos."""
     notes, pedal, duration = read_general_midi(source)
     write_notes_file(midi_dir / f"{MIDI_SOURCE}.notes.json", MIDI_SOURCE, notes, pedal)
-    write_midi_file(midi_dir / f"{MIDI_SOURCE}.mid", apply_saved_hands(midi_dir / f"{MIDI_SOURCE}.notes.json", notes), pedal)
+    write_midi_file(midi_dir / f"{MIDI_SOURCE}.mid", apply_saved_hands(midi_dir / f"{MIDI_SOURCE}.notes.json", notes),
+                    pedal)
     return duration

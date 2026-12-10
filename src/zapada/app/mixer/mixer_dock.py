@@ -342,7 +342,8 @@ class MasterStrip(QFrame):
         self._refresh_db()
 
     def _refresh_db(self) -> None:
-        self.db_label.setText(translate("Mixer", "{db} dB").format(db=format_db(self.fader.value(), VOLUME_CURVE_EXPONENT)))
+        self.db_label.setText(translate("Mixer",
+                                        "{db} dB").format(db=format_db(self.fader.value(), VOLUME_CURVE_EXPONENT)))
 
     def _on_fader_changed(self, percent: float) -> None:
         self._refresh_db()

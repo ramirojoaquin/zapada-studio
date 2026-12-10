@@ -520,7 +520,8 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
 def run_score_engine(score: Path, paths: WorkPaths, reporter: ProgressReporter) -> None:
     """Corre engines/omr (import-score) y reenvía sus eventos. Si las notas quedaron pero el PDF grabado falló, el
     evento fail de "engrave" ya salió por `reporter` y fetch sigue; cualquier otra falla lanza el error del motor."""
-    run_engine_command(engines.omr_invocation("import_score", [str(score), str(paths.transcription_dir), "--work-folder"]),
+    run_engine_command(engines.omr_invocation("import_score",
+                                              [str(score), str(paths.transcription_dir), "--work-folder"]),
                        reporter)
 
 
@@ -552,7 +553,8 @@ def run_engine_command(invocation: engines.Invocation, reporter: ProgressReporte
 
 def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
                      existing_work: dict | None, reporter: ProgressReporter) -> None:
-    """Una partitura: el motor OMR la convierte a MusicXML, MIDI, notes.json y PDF; el audio se renderiza con FluidSynth."""
+    """Una partitura: el motor OMR la convierte a MusicXML, MIDI, notes.json y PDF; el audio se renderiza con
+    FluidSynth."""
     is_optical = is_optical_score(local_file)
     source = "omr" if is_optical else "notation"
     if existing_work is not None:
@@ -583,8 +585,8 @@ def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, forc
 
 
 def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter, source: str = MIDI_SOURCE) -> None:
-    """audio.wav de una obra con notas de `source` (MIDI o partitura). Sin FluidSynth o soundfont la obra igual se abre con sus notas: el aviso va por
-    stderr y la app lo muestra al abrirla."""
+    """audio.wav de una obra con notas de `source` (MIDI o partitura). Sin FluidSynth o soundfont la obra igual se abre
+    con sus notas: el aviso va por stderr y la app lo muestra al abrirla."""
     if not should_run(paths.audio_file, force):
         reporter.skip("render-midi")
     elif (reason := missing_renderer_reason()) is not None:

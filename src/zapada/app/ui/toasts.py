@@ -24,7 +24,8 @@ MAX_TOASTS = 4
 
 
 class Toast(QFrame):
-    """Un aviso (un texto fijo, o una función que lo arma en el idioma vigente y lo rehace al cambiarlo); con `action_text` suma un botón (por ejemplo, ver el detalle de un trabajo que falló)."""
+    """Un aviso (un texto fijo, o una función que lo arma en el idioma vigente y lo rehace al cambiarlo); con
+    `action_text` suma un botón (por ejemplo, ver el detalle de un trabajo que falló)."""
 
     def __init__(self, text: Text, kind: str, parent: QWidget, action_text: str = "",
                  on_action: Callable[[], None] | None = None) -> None:
@@ -122,7 +123,8 @@ class ToastHost(QWidget):
         self.follow(window)
 
     def follow(self, widget: QWidget) -> None:
-        """Reacomoda los avisos cuando `widget` cambia de tamaño, se mueve, aparece o se oculta (lo que mueve el área)."""
+        """Reacomoda los avisos cuando `widget` cambia de tamaño, se mueve, aparece o se oculta (lo que mueve el
+        área)."""
         widget.installEventFilter(self)
         self.reposition()
 

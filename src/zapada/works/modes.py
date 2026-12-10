@@ -47,7 +47,8 @@ OTHER_INSTRUMENT_STEMS = ("vocals", "bass", "drums", "guitar")
 
 @dataclass(frozen=True)
 class ModeChoice:
-    """Modo de la obra: `value` es uno de MODES; `scores` guarda lo que midió la detección (vacío si lo eligió el usuario)."""
+    """Modo de la obra: `value` es uno de MODES; `scores` guarda lo que midió la detección (vacío si lo eligió el
+    usuario)."""
 
     value: str
     chosen_by: str

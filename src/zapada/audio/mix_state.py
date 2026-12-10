@@ -103,7 +103,8 @@ class MixState:
     def to_payload(self) -> dict:
         return {
             "version": MIX_VERSION,
-            "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted, "soloed": settings.is_soloed,
+            "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted,
+                              "soloed": settings.is_soloed,
                                      "pan": settings.pan_percent, **self._eq_payload(settings)}
                        for name, settings in self.tracks.items()},
             "expanded": list(self.expanded),

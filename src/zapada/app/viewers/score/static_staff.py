@@ -257,7 +257,8 @@ class StaticStaff(QWidget):
         names = {note.midi: note.name() for note in reading.spelled}
         right_edge = target.left() + max(x + drawing.head_width for x, _y in drawing.heads.values()) * scale
         labels = [NoteLabel(target.top() + y * scale, names[midi], roles.get(midi, ""),
-                            pick_label_color(hands.get(midi, 0), midi in self._held_pitches), midi in self._held_pitches)
+                            pick_label_color(hands.get(midi, 0), midi in self._held_pitches),
+                            midi in self._held_pitches)
                   for midi, (_x, y) in drawing.heads.items() if midi in names]
         labels.sort(key=lambda label: label.head_y)
         return right_edge, labels
@@ -304,7 +305,8 @@ class StaticStaff(QWidget):
             painter.setOpacity(1.0)
             painter.setFont(self._name_font)
             painter.setPen(label.color)
-            name_rect = QRectF(label_x, label_y - name_metrics.height() / 2, NOTE_NAME_WIDTH + 24, name_metrics.height())
+            name_rect = QRectF(label_x, label_y - name_metrics.height() / 2, NOTE_NAME_WIDTH + 24,
+                               name_metrics.height())
             painter.drawText(name_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, label.name)
             if not label.role:
                 continue

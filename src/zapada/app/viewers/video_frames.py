@@ -371,8 +371,8 @@ class StageFrames:
 
 
 def image_bytes(image: QImage) -> np.ndarray:
-    """The BGRA pixels of an ARGB32 QImage (the memory order on a little endian processor), without padding. It is a view
-    of the image memory: it is no good after the image is freed."""
+    """The BGRA pixels of an ARGB32 QImage (the memory order on a little endian processor), without padding. It is a
+    view of the image memory: it is no good after the image is freed."""
     width, height = image.width(), image.height()
     raw = np.frombuffer(image.constBits(), dtype=np.uint8, count=image.bytesPerLine() * height)
     return raw.reshape(height, image.bytesPerLine())[:, :width * 4]

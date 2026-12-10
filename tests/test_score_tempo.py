@@ -34,7 +34,8 @@ def metronome(unit: str, per_minute: int, dots: int = 0) -> str:
 
 
 def test_metronome_mark_wins_over_a_tempo_word(tmp_path):
-    score = write_score(tmp_path / "score.musicxml", metronome("quarter", 84), "<movement-title>Allegro</movement-title>")
+    score = write_score(tmp_path / "score.musicxml", metronome("quarter", 84),
+                        "<movement-title>Allegro</movement-title>")
     choice = choose_tempo(score)
     assert (choice.bpm, choice.source) == (84, "metronome")
 

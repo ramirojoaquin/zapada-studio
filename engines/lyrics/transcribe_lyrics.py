@@ -69,10 +69,11 @@ SAMPLE_RATE = 16000
 # 30 s windows spread over the song to detect the language (a single one may be the instrumental intro).
 LANGUAGE_WINDOWS = 8
 LANGUAGE_WINDOW_SECONDS = 30
-# The alignment runs with Whisper already freed: it asks for its model weights plus this margin for the computation (in a
-# band work, 1204 MB of weights and a process peak of 2768 MB when aligning; docs/app.md).
+# The alignment runs with Whisper already freed: it asks for its model weights plus this margin for the computation (in
+# a band work, 1204 MB of weights and a process peak of 2768 MB when aligning; docs/app.md).
 ALIGN_WORKSPACE_MB = 1600
-# Alignment models are downloaded from their official origin (first use of each language); afterwards the stage does not use the network.
+# Alignment models are downloaded from their official origin (first use of each language); afterwards the stage does not
+# use the network.
 LYRICS_GROUP = "lyrics"
 LYRICS_PLAN = (PlannedStep("check-memory", 1, LYRICS_GROUP), PlannedStep("load-models", 2, LYRICS_GROUP),
                PlannedStep("transcribe-vocals", 6, LYRICS_GROUP), PlannedStep("download-model", 2, LYRICS_GROUP),
@@ -246,7 +247,8 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
     started = time.perf_counter()
     with reporter.step("load-models"):
         model = whisperx.load_model(MODEL_NAME, device=transcribe_device, compute_type=compute_type,
-                                    language=fixed_language, threads=4 if is_transcribing_on_gpu else cpu_thread_count())
+                                    language=fixed_language,
+                                    threads=4 if is_transcribing_on_gpu else cpu_thread_count())
     loaded = time.perf_counter()
     with reporter.step("transcribe-vocals"):
         if fixed_language:
@@ -283,7 +285,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Lyrics of the lead vocals with WhisperX")
     parser.add_argument("work_dir", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--provided", action="store_true", help="align the lyrics of lyrics/provided.json without transcribing")
+    mode.add_argument("--provided", action="store_true",
+                      help="align the lyrics of lyrics/provided.json without transcribing")
     mode.add_argument("--realign-verse", type=int, metavar="N", help="align verse N of lyrics.json again")
     parser.add_argument("--replace-edited", action="store_true",
                         help="allow overwriting lyrics corrected by hand (without this the engine protects them)")

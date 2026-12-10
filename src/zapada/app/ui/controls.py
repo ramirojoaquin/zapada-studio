@@ -127,7 +127,8 @@ class RestorePartButton(QToolButton):
 
 
 class PanelTitleBar(QFrame):
-    """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la derecha."""
+    """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la
+    derecha."""
 
     def __init__(self, title: Text, close_button: PanelCloseButton, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -444,7 +445,9 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        self._bind_tooltip(self.value_button, lambda: tooltip_with_keys(translate("SpeedControl", "Back to 100%"), SHORTCUTS_BY_ID["speed_reset"]))
+        self._bind_tooltip(self.value_button,
+                           lambda: tooltip_with_keys(translate("SpeedControl", "Back to 100%"),
+                                                     SHORTCUTS_BY_ID["speed_reset"]))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)

@@ -25,8 +25,8 @@ from zapada.app.work.wait_session import (
 
 
 class KeyLightsPanel(QWidget):
-    """Keyboard with lights: a switch of its own, because it works without the wait mode. Without a chosen MIDI output it
-    says why nothing lights up and brings the button that opens the Settings."""
+    """Keyboard with lights: a switch of its own, because it works without the wait mode. Without a chosen MIDI output
+    it says why nothing lights up and brings the button that opens the Settings."""
 
     output_settings_requested = Signal()
 
@@ -85,7 +85,8 @@ class WaitPanel(QWidget):
         for choice in HandChoice:
             self.hand_combo.addItem("", choice)
         self.tolerance_spin = QSpinBox()
-        self.tolerance_spin.setRange(round(MIN_TOLERANCE_SECONDS * MILLISECONDS), round(MAX_TOLERANCE_SECONDS * MILLISECONDS))
+        self.tolerance_spin.setRange(round(MIN_TOLERANCE_SECONDS * MILLISECONDS),
+                                     round(MAX_TOLERANCE_SECONDS * MILLISECONDS))
         self.tolerance_spin.setSuffix(" ms")
         self.tolerance_spin.setValue(DEFAULT_TOLERANCE_MS)
         # What moves the wait forward: the MIDI keyboard or, with an audio input, the microphone (COMP-05).
@@ -116,7 +117,8 @@ class WaitPanel(QWidget):
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("WAIT MODE"), "SectionTitle"))
         layout.addWidget(make_caption(
-            lambda: self.tr("Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing or play it into the microphone.")
+            lambda: self.tr("Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing "
+                            "or play it into the microphone.")
         ))
         layout.addLayout(form)
         layout.addWidget(self.toggle_button)
@@ -130,7 +132,8 @@ class WaitPanel(QWidget):
         self.toggle_button.clicked.connect(self.toggle)
         bind_tooltip(self.tolerance_spin, lambda: self.tr(
             "How far apart the notes of a chord may be to count as well played. Saved with the loop that is set."))
-        enable_reset_on_right_click(self.tolerance_spin, lambda: session.edit_tolerance(None), f"{DEFAULT_TOLERANCE_MS} ms")
+        enable_reset_on_right_click(self.tolerance_spin, lambda: session.edit_tolerance(None),
+                                    f"{DEFAULT_TOLERANCE_MS} ms")
         self.tolerance_spin.valueChanged.connect(self._on_tolerance_changed)
         session.tolerance_changed.connect(self._show_tolerance)
         self.hand_combo.currentIndexChanged.connect(self._on_hand_changed)
@@ -170,7 +173,8 @@ class WaitPanel(QWidget):
             self.hand_combo.setItemText(position, names[self.hand_combo.itemData(position)])
 
     def _fill_source_combo(self) -> None:
-        names = {INPUT_MIDI: self.tr("MIDI keyboard"), INPUT_VOICE: self.tr("Microphone: voice or single-note instrument"),
+        names = {INPUT_MIDI: self.tr("MIDI keyboard"),
+                 INPUT_VOICE: self.tr("Microphone: voice or single-note instrument"),
                  INPUT_PIANO: self.tr("Microphone: acoustic piano (experimental)")}
         for position in range(self.source_combo.count()):
             self.source_combo.setItemText(position, names[self.source_combo.itemData(position)])
@@ -236,7 +240,8 @@ class WaitPanel(QWidget):
             name = session.midi.input_name()
             self.status_label.setText(self.tr("Keyboard: {port}").format(port=name) if name
                                       else self.tr("No MIDI keyboard connected."))
-        stats_text = "\n".join(line for line in (self._stats_line(session.stats()), self._score_line(session.stats())) if line)
+        stats_text = "\n".join(line for line in (self._stats_line(session.stats()), self._score_line(session.stats()))
+                               if line)
         set_caption_text(self.stats_label, stats_text if session.is_enabled else "")
         set_caption_text(self.summary_label, self._summary if session.is_enabled else "")
         errors = session.midi.errors() if session.is_enabled else []

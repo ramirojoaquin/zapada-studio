@@ -32,7 +32,8 @@ def test_cada_ficha_del_catalogo_tiene_nombre_en_ingles_y_su_traduccion_es_el_no
     for item in instruments:
         assert data_names.instrument_name(item.id, item.name) == data_names.INSTRUMENT_NAMES[item.id]
     install_language("es")
-    assert [data_names.instrument_name(item.id, item.name) for item in instruments] == [item.name for item in instruments]
+    names = [data_names.instrument_name(item.id, item.name) for item in instruments]
+    assert names == [item.name for item in instruments]
 
 
 def test_cada_cabeza_de_la_curacion_tiene_nombre_en_ingles_y_su_traduccion_es_el_nombre_guardado():
@@ -40,7 +41,8 @@ def test_cada_cabeza_de_la_curacion_tiene_nombre_en_ingles_y_su_traduccion_es_el
     assert all(data_names.head_name(head).isascii() for head in TAXONOMY)
     assert data_names.head_name("wind") == "Winds" and data_names.head_name("brass") == "Brass"
     install_language("es")
-    assert {head: data_names.head_name(head) for head in TAXONOMY} == {head: entry.name for head, entry in TAXONOMY.items()}
+    names = {head: data_names.head_name(head) for head in TAXONOMY}
+    assert names == {head: entry.name for head, entry in TAXONOMY.items()}
 
 
 def test_la_voz_bajo_y_la_cabeza_bajo_no_se_confunden():

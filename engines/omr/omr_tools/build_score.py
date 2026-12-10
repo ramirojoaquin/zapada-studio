@@ -23,7 +23,8 @@ def detect_key(notes: list[QuantizedNote]) -> key.Key:
 
 
 def spell_pitch(midi_number: int, tonality: key.Key) -> pitch.Pitch:
-    """Spelling according to the key: scale notes with their own name and chromatic ones with flats or sharps according to the key signature."""
+    """Spelling according to the key: scale notes with their own name and chromatic ones with flats or sharps according
+    to the key signature."""
     scale_names = {degree.pitchClass: degree.name for degree in (tonality.pitchFromDegree(d) for d in range(1, 8))}
     if tonality.mode == "minor":
         scale_names[tonality.pitchFromDegree(7).transpose(1).pitchClass] = tonality.pitchFromDegree(7).transpose(1).name
@@ -136,7 +137,8 @@ def chords_for_hand(hand_notes: list[QuantizedNote]) -> list[tuple[Fraction, Fra
 
 
 def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]], tonality: key.Key,
-               clef_object: clef.Clef, part_name: str, *, events: list[tuple[Fraction, Fraction, list[int]]] | None = None,
+               clef_object: clef.Clef, part_name: str, *,
+               events: list[tuple[Fraction, Fraction, list[int]]] | None = None,
                make_factory: Callable[[list[int]], Callable] | None = None, lyrics: dict[Fraction, str] | None = None,
                with_key: bool = True, instruments: list[instrument.Instrument] | None = None) -> stream.Part:
     """One voice of the score. `events` (start, length, pitches) and `make_factory` (what is written per event) are

@@ -68,7 +68,8 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
     # The measurement of each run stays in the job log, as in transcribe_audio.py.
     peak_gpu_mb = peak_memory_mb(torch, device)
     print(f"Transkun on {device}: model {load_seconds:.1f} s, inference {infer_seconds:.1f} s for "
-          f"{len(audio) / model.fs:.1f} s of audio, {len(events)} notes, GPU peak {peak_gpu_mb:.0f} MB", file=sys.stderr)
+          f"{len(audio) / model.fs:.1f} s of audio, {len(events)} notes, GPU peak {peak_gpu_mb:.0f} MB",
+          file=sys.stderr)
 
 
 def main(arguments: list[str]) -> int:

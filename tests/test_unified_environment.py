@@ -20,19 +20,22 @@ def run_python(code: str, environment: dict[str, str]) -> subprocess.CompletedPr
 
 def test_the_app_starts_without_importing_torch():
     """PyTorch costs seconds and gigabytes of memory: only the engines, in their subprocess, load it."""
-    result = run_python("import sys, zapada.app.main_window\nassert 'torch' not in sys.modules, 'the app imported torch'",
+    result = run_python("import sys, zapada.app.main_window\nassert 'torch' not in sys.modules, 'the app imported "
+                        "torch'",
                         APP_ENVIRONMENT)
     assert result.returncode == 0, result.stderr
 
 
 def test_the_cli_and_the_engine_table_do_not_import_torch():
-    result = run_python("import sys, zapada.cli, zapada.runtime.engines\nassert 'torch' not in sys.modules", APP_ENVIRONMENT)
+    result = run_python("import sys, zapada.cli, zapada.runtime.engines\nassert 'torch' not in sys.modules",
+                        APP_ENVIRONMENT)
     assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="falta el extra omr (uv sync --extra engines)")
 def test_the_score_stage_finds_librosa_and_music21_in_the_same_environment():
-    """The separate-environment bug: omr_tools.score_cli imports zapada.transcription.line_audio, which imports librosa."""
+    """The separate-environment bug: omr_tools.score_cli imports zapada.transcription.line_audio, which imports
+    librosa."""
     path = engines.prepend_path(engines.ENGINES["omr"].directory, engines.SOURCE_DIR, environ=APP_ENVIRONMENT)
     result = run_python("import librosa, music21, beat_this, omr_tools.score_cli, zapada.transcription.line_audio",
                         {**APP_ENVIRONMENT, "PYTHONPATH": path})

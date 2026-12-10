@@ -32,8 +32,8 @@ HIT_SHARE = 0.5
 
 
 def sing(offsets_cents, is_voice=False, delay_seconds=0.0) -> np.ndarray:
-    """La toma como llega al micrófono: cada nota con su desvío (cents) y, si `is_voice`, con armónicos, vibrato de 5,5 Hz
-    de 30 cents y algo de ruido; `delay_seconds` la atrasa como la latencia del dispositivo."""
+    """La toma como llega al micrófono: cada nota con su desvío (cents) y, si `is_voice`, con armónicos, vibrato de 5,5
+    Hz de 30 cents y algo de ruido; `delay_seconds` la atrasa como la latencia del dispositivo."""
     total = int((TAKE_SECONDS + delay_seconds) * SAMPLE_RATE)
     signal = np.zeros(total, dtype=np.float64)
     generator = np.random.default_rng(7)
@@ -192,13 +192,15 @@ def test_un_grave_sostenido_dos_segundos_cuenta_una_sola_nota(frequency, is_voic
     elapsed = np.arange(int(2.0 * SAMPLE_RATE)) / SAMPLE_RATE
     wave = np.sin(2 * np.pi * frequency * elapsed)
     if is_voice:
-        wave = 0.7 * (wave + 0.5 * np.sin(4 * np.pi * frequency * elapsed) + 0.3 * np.sin(6 * np.pi * frequency * elapsed))
+        wave = 0.7 * (wave + 0.5 * np.sin(4 * np.pi * frequency * elapsed) + 0.3
+                      * np.sin(6 * np.pi * frequency * elapsed))
     pad = np.zeros(int(0.4 * SAMPLE_RATE))
     times, midis = analyze(np.concatenate([pad, 0.25 * wave, pad]).astype(np.float32))
     midi = tuning.frequency_to_midi(frequency)
     expected = round(midi)
     matcher = SungNoteMatcher()
-    kinds = [matcher.update(SungPitch(time, float(value)), [expected]).kind for time, value in zip(times, midis, strict=True)]
+    kinds = [matcher.update(SungPitch(time, float(value)), [expected]).kind
+             for time, value in zip(times, midis, strict=True)]
     assert kinds.count(MatchKind.HIT) == 1 and kinds.count(MatchKind.WRONG) == 0
     held = midis[(times > 0.9) & (times < 2.2)]
     assert np.isfinite(held).sum() >= len(held) - 1

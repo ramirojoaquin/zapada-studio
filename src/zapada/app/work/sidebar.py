@@ -1,4 +1,5 @@
-"""Collapsible sidebar: a rail of icons (Tracks, Markers, Annotations, Loops, Practice, Audio, Work) and the chosen panel."""
+"""Collapsible sidebar: a rail of icons (Tracks, Markers, Annotations, Loops, Practice, Audio, Work) and the chosen
+panel."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
@@ -106,7 +107,8 @@ class Sidebar(QWidget):
             self.set_collapsed(False)
 
     def toggle_page(self, key: str) -> None:
-        """Opens the section or, if it is already open, collapses the bar (the shortcut of a section opens and closes it)."""
+        """Opens the section or, if it is already open, collapses the bar (the shortcut of a section opens and closes
+        it)."""
         self._on_rail_clicked(key)
 
     def toggle(self) -> None:

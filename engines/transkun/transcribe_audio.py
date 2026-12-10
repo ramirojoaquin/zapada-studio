@@ -31,13 +31,15 @@ from zapada.transcription.notes_io import write_text_atomically
 
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
-# The MIDI is written by zapada.runtime.engines.write_midi with notes_io from the root environment, which also reports the
-# write-midi step. Source of the notes and step group of each input: the mix (audio.wav) or the separated piano track.
+# The MIDI is written by zapada.runtime.engines.write_midi with notes_io from the root environment, which also reports
+# the write-midi step. Source of the notes and step group of each input: the mix (audio.wav) or the separated piano
+# track.
 GROUP_BY_SOURCE = {"audio": "transcribe-audio", "piano-stem": "transcribe-piano-stem"}
 
 
 def build_plan(group: str) -> tuple[PlannedStep, ...]:
-    return (PlannedStep("load-model", 2, group), PlannedStep("read-audio", 1, group), PlannedStep("transcribe", 30, group),
+    return (PlannedStep("load-model", 2, group), PlannedStep("read-audio", 1, group),
+            PlannedStep("transcribe", 30, group),
             PlannedStep("write-notes", 1, group), PlannedStep("write-midi", 1, group))
 
 

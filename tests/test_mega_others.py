@@ -38,7 +38,8 @@ def test_other_stem_silent_means_separate_others_is_not_applicable(tmp_path):
     paths.stems_dir.mkdir()
     paths.work_file.write_text("{}", encoding="utf-8")
     pipeline.record_mode(paths, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
-    write_manifest(paths.stems_manifest_file, StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -80.0)]))
+    write_manifest(paths.stems_manifest_file,
+                   StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -80.0)]))
     state = pipeline.derive_stage_state(paths, "separate-others")
     assert state.status == StageStatus.NOT_APPLICABLE
     assert state.reason == pipeline.REASON_OTHER_STEM_SILENT
@@ -48,7 +49,8 @@ def test_separate_others_writes_the_curation_and_reads_back_as_v2(tmp_path):
     paths = WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
     paths.stems_dir.mkdir()
-    write_manifest(paths.stems_manifest_file, StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -20.0)]))
+    write_manifest(paths.stems_manifest_file,
+                   StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -20.0)]))
     curation.write_curation_manifest(paths.curation_file, {"units": [], "discarded": [], "folds": [], "questions": []})
     loaded = json.loads(paths.curation_file.read_text(encoding="utf-8"))
     assert loaded["version"] == curation.CURATION_VERSION == 2

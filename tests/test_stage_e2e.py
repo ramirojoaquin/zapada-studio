@@ -113,7 +113,8 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_bass_notes: bool = False) -> Path:
-    """A work separated into tracks (without the flac files): obra.json, stems.json and the notes of the separated piano."""
+    """A work separated into tracks (without the flac files): obra.json, stems.json and the notes of the separated
+    piano."""
     transcription = root / "Transcripcion"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "stems").mkdir()

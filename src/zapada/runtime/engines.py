@@ -52,8 +52,8 @@ SYSTEM_TESSDATA = Path("/usr/share/tesseract-ocr/5/tessdata")
 
 
 def engine_interpreter(environ: Mapping[str, str] | None = None) -> Path:
-    """El Python de los motores: el de la app, o el de ENGINE_INTERPRETER_VARIABLE si está definida (corre los motores en
-    otro entorno, y las pruebas lo usan para poner un motor de mentira)."""
+    """El Python de los motores: el de la app, o el de ENGINE_INTERPRETER_VARIABLE si está definida (corre los motores
+    en otro entorno, y las pruebas lo usan para poner un motor de mentira)."""
     override = (os.environ if environ is None else environ).get(ENGINE_INTERPRETER_VARIABLE)
     return Path(override) if override else Path(sys.executable)
 
@@ -110,8 +110,8 @@ def prepend_path(first: Path, *others: Path, environ: Mapping[str, str] | None =
 
 def model_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     """El entorno de los motores de IA: el paquete zapada en PYTHONPATH, sin avisos, y las cachés de modelos
-    compartidas: cada ubicación de zapada.runtime.locations va en su variable ZAPADA_* (más HF_HOME y TORCH_HOME), así los motores
-    leen la misma configuración que la app."""
+    compartidas: cada ubicación de zapada.runtime.locations va en su variable ZAPADA_* (más HF_HOME y TORCH_HOME), así
+    los motores leen la misma configuración que la app."""
     base = dict(os.environ if environ is None else environ)
     base["PYTHONPATH"] = prepend_path(SOURCE_DIR, environ=base)
     base["PYTHONWARNINGS"] = "ignore"
@@ -147,7 +147,8 @@ def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     directory = ENGINES["omr"].directory
     state = prepare_omr_state()
     base = dict(os.environ if environ is None else environ)
-    # Las ubicaciones se resuelven antes de cambiar XDG_*: el motor no ve el config.toml de la app, solo estas variables.
+    # Las ubicaciones se resuelven antes de cambiar XDG_*: el motor no ve el config.toml de la app, solo estas
+    # variables.
     base.update(locations.environment_for_engines(base))
     base["PYTHONPATH"] = prepend_path(directory, SOURCE_DIR, environ=base)
     base["XDG_CONFIG_HOME"] = str(state / "config")
@@ -171,7 +172,8 @@ def omr_invocation(module: str, arguments: Sequence[str]) -> Invocation:
 
 def terminate_process_tree(process: subprocess.Popen, *, force: bool = False) -> None:
     """Ends the engine and every child it started (Audiveris, MuseScore, ffmpeg). On POSIX the engine leads its own
-    process group, so one signal reaches all of them; Windows has no groups to signal, so `taskkill /T` walks the tree."""
+    process group, so one signal reaches all of them; Windows has no groups to signal, so `taskkill /T` walks the
+    tree."""
     if process.poll() is not None:
         return
     if sys.platform == "win32":

@@ -539,7 +539,8 @@ def parse_chord_symbol(symbol: str) -> ChordParts | None:
     rest = symbol[root_length:]
     bass: int | None = None
     slash = rest.rfind("/")
-    if slash >= 0 and rest[slash + 1:slash + 2] in tuple(LETTERS) and _name_length(rest[slash + 1:]) == len(rest) - slash - 1:
+    if slash >= 0 and rest[slash + 1:slash
+                           + 2] in tuple(LETTERS) and _name_length(rest[slash + 1:]) == len(rest) - slash - 1:
         bass = _pitch_class_of_name(rest[slash + 1:])
         rest = rest[:slash]
     return ChordParts(_pitch_class_of_name(symbol[:root_length]), rest, bass, _suffix_quality(rest))
@@ -598,7 +599,8 @@ def _roman_name(offset: int, mode: str, is_lower: bool) -> str:
 
 
 def _roman_suffix(parts: ChordParts) -> str:
-    """Lo que sigue al numeral: el sufijo del símbolo sin la `m` de menor, con ° (disminuido), ø (semidisminuido) y +."""
+    """Lo que sigue al numeral: el sufijo del símbolo sin la `m` de menor, con ° (disminuido), ø (semidisminuido) y
+    +."""
     suffix = parts.suffix
     if parts.quality == "diminished":
         return "°" + suffix[3:]

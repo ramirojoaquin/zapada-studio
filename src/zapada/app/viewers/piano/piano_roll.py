@@ -144,7 +144,8 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
         start, end = window_bounds(self.clock.now(), self.window_seconds)
         positions = layer.index.visible_positions(start, end)
         rects, _colors = build_roll_notes(layer.index.take(positions), None, layer.color, plot, start,
-                                          plot.width() / (end - start), plot.height() / KEY_COUNT, self.transpose_semitones)
+                                          plot.width() / (end - start), plot.height() / KEY_COUNT,
+                                          self.transpose_semitones)
         return positions, rects
 
     def note_at(self, point: QPointF) -> int | None:
@@ -259,8 +260,10 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
                 is_black = is_black_key(pitch)
                 key_width = KEYBOARD_WIDTH * (BLACK_KEY_SHARE if is_black else 1.0)
                 painter.fillRect(QRectF(0, top, KEYBOARD_WIDTH, row_height), theme.KEY_WHITE_SHADE)
-                painter.fillRect(QRectF(0, top, key_width, row_height), theme.KEY_BLACK if is_black else theme.KEY_WHITE)
-                active = [layer.color for layer, pitches in zip(self.layers, sounding, strict=False) if pitch in pitches]
+                painter.fillRect(QRectF(0, top, key_width, row_height),
+                                 theme.KEY_BLACK if is_black else theme.KEY_WHITE)
+                active = [layer.color for layer, pitches in zip(self.layers, sounding, strict=False)
+                          if pitch in pitches]
                 for position, color in enumerate(active):
                     share = row_height / len(active)
                     painter.fillRect(QRectF(0, top + position * share, KEYBOARD_WIDTH, share), color)
@@ -375,8 +378,10 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
             return
         ratio = self.devicePixelRatioF()
         for (x, y, width, note_height), finger in zip(rects.tolist(), fingers.tolist(), strict=True):
-            if finger == 0 or width < MIN_LABELED_NOTE_WIDTH or note_height < MIN_LABELED_NOTE_HEIGHT or x < plot.left() \
-                    or x + width > plot.right() or y < plot.top() or y + note_height > plot.bottom():
+            is_too_small = width < MIN_LABELED_NOTE_WIDTH or note_height < MIN_LABELED_NOTE_HEIGHT
+            is_outside = (x < plot.left() or x + width > plot.right() or y < plot.top()
+                          or y + note_height > plot.bottom())
+            if finger == 0 or is_too_small or is_outside:
                 continue
             self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2,
                                          y + (note_height + FINGER_FONT_PIXELS * 0.7) / 2, FINGER_COLOR, ratio)

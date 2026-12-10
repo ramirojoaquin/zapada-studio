@@ -82,7 +82,8 @@ class WorkPaths:
     @property
     def pending_mode_file(self) -> Path:
         """The mode detected while obra.json does not exist yet (detection runs once the audio is ready while fetch
-        goes on with the video): fetch moves it into obra.json when it writes it (docs/formats.md, "Modo de la obra")."""
+        goes on with the video): fetch moves it into obra.json when it writes it (docs/formats.md, "Modo de la
+        obra")."""
         return self.transcription_dir / "mode.pending.json"
 
     def find_original(self) -> Path | None:

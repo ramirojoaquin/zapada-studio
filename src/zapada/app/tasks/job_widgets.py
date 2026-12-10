@@ -318,7 +318,8 @@ class LogView(QWidget):
         except OSError as error:
             logger.error("Could not save the log in %s: %s", target, error)
             QMessageBox.warning(self, translate("Jobs", "Download log"),
-                                translate("Jobs", "Could not save the log:\n{error}").format(error=exception_text(error)))
+                                translate("Jobs",
+                                          "Could not save the log:\n{error}").format(error=exception_text(error)))
             return None
         return target
 
