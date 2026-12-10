@@ -311,10 +311,6 @@ class Stage(QWidget):
         self.piano_body_layout.insertWidget(0, self.restore_buttons[first])
         self.piano_body_layout.addWidget(self.restore_buttons[second])
 
-    def ordered_parts(self) -> tuple[str, ...]:
-        """The video and, inside the piano viewer, the keyboard and the notes in the order of the mode."""
-        return ("video", *PIANO_PART_ORDER[self.roll_mode])
-
     # Viewers: which slot shows each one.
 
     def set_slots(self, slots: tuple[StageSlot, ...]) -> None:

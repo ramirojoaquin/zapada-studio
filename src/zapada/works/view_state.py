@@ -20,7 +20,6 @@ DEFAULT_ROLL_MODE = "scroll"
 CHORD_SOURCES = ("audio", "notes")
 DEFAULT_CHORD_SOURCE = "audio"
 DEFAULT_CHORD_STYLE = "names"
-PARTS = ("video", "keyboard", "roll", "score")
 # Vistas del visor de partitura: el pentagrama fijo (por omisión) y las dos de partitura entera.
 SCORE_LAYOUTS = ("notes", "pages", "strip")
 DEFAULT_SCORE_LAYOUT = "notes"
