@@ -15,8 +15,6 @@ class WorkAnnotationsMixin:
     """Las anotaciones de WorkView: texto anclado a un instante o a un tramo, con autor y parte."""
 
     def _open_annotations(self) -> None:
-        if self.annotations is not None:
-            self.annotations.deleteLater()
         self.annotations = AnnotationsDocument(self.paths.annotations_file, self)
         self.annotations.changed.connect(self._on_annotations_changed)
         self.annotations.error_occurred.connect(self._on_annotations_error)

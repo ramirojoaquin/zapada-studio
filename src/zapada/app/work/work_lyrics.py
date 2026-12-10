@@ -175,6 +175,13 @@ class LyricsSourceMixin:
         self.lyrics_editor = editor
         editor.show()
 
+    def close_lyrics_editor(self) -> None:
+        """The editor belongs to the open work: it closes with it, so it never edits or realigns another work."""
+        editor, self.lyrics_editor = self.lyrics_editor, None
+        if editor is not None:
+            editor.close()
+            editor.deleteLater()
+
     def _on_editor_closed(self) -> None:
         editor, self.lyrics_editor = self.lyrics_editor, None
         if editor is not None:

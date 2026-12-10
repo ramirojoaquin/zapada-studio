@@ -109,3 +109,19 @@ def test_a_cancelled_missing_step_turns_complete_missing_steps_back_on(opened):
     queue.cancel_all()
     assert button.isEnabled()
     assert button.toolTip() == MISSING_TOOLTIP
+
+
+@needs_ffmpeg
+def test_a_job_that_finishes_after_closing_the_work_does_not_touch_it(opened):
+    view, queue, _requests, root = opened
+    refreshes = []
+    view._refresh_after_new_notes = lambda: refreshes.append(True)
+    view.close_work()
+    assert view.paths is None and view.work_document == {}
+    assert view.markers is None and view.annotations is None
+    assert view.markers_panel.document is None and view.annotations_panel.document is None
+
+    job = queue.enqueue("Transcribe", ["transcribe-audio", str(root)], root, "transcribe")
+    job.status = JobStatus.DONE
+    queue.job_finished.emit(job)
+    assert refreshes == []

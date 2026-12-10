@@ -278,3 +278,20 @@ def test_la_paleta_ofrece_deshacer_y_alinear_con_el_editor_abierto(qtbot, window
     click(editor.close_button)
     qtbot.waitUntil(lambda: view.lyrics_editor is None)
     assert "lyrics:undo" not in {command.command_id for command in view.lyrics_palette_commands()}
+
+
+def test_the_editor_closes_with_its_work(qtbot, window, tmp_path, monkeypatch):
+    first = make_work(tmp_path / "first")
+    second = make_work(tmp_path / "second")
+    view, editor, enqueued = open_editor(qtbot, window, first, monkeypatch)
+    window.open_work(second.root)
+    qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
+    assert view.lyrics_editor is None
+    assert not editor.isVisible()
+    assert enqueued.calls == []
+
+    view.sidebar.show_page("work")
+    click(view.actions_panel.lyrics_source.edit_button)
+    assert view.lyrics_editor is not None
+    window.show_library()
+    assert view.lyrics_editor is None

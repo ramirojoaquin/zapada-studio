@@ -887,8 +887,6 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         video = self._resolve_video(paths, document)
         self._pending_video = video
         self._load_pending_video()
-        if self.markers is not None:
-            self.markers.deleteLater()
         self.markers = MarkersDocument(paths.markers_file, self)
         self.markers.changed.connect(self._on_markers_changed)
         self.markers.error_occurred.connect(self._on_markers_error)
@@ -1104,7 +1102,22 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         self.mix.close_work()
         self.multitrack.close_work()
         self.close_chord_sheet()
+        self.close_lyrics_editor()
         self.note_choices.open_work(None)
+        self._release_work_documents()
+        self.paths = None
+        self.work_document = {}
+
+    def _release_work_documents(self) -> None:
+        """The markers and annotations of the closed work leave their panels, so nothing edits a work that is gone."""
+        self.markers_panel.set_document(None)
+        self.loops_panel.set_document(None)
+        self.annotations_panel.set_document(None)
+        for document in (self.markers, self.annotations):
+            if document is not None:
+                document.deleteLater()
+        self.markers = None
+        self.annotations = None
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
