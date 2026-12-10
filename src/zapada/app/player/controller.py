@@ -628,10 +628,6 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_mute))
         self._apply_levels()
 
-    # Mezclador de pistas ------------------------------------------------------------------------------------------
-
-    # Proxy de Optimizar -------------------------------------------------------------------------------------------
-
     def shutdown(self) -> None:
         if self.is_terminated:
             return
