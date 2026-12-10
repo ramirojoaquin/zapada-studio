@@ -1,5 +1,5 @@
-"""La partitura completa en MusicXML: una parte por instrumento con su clave, su tono escrito, su letra y su
-pentagrama de percusión. Necesita el entorno del motor (music21): se omite si no está instalado."""
+"""The full score in MusicXML: one part per instrument with its clef, its written pitch, its lyrics and its
+percussion staff. Needs the engine environment (music21): skipped if it is not installed."""
 import sys
 import xml.etree.ElementTree as ElementTree
 from fractions import Fraction

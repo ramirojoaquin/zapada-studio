@@ -1,4 +1,4 @@
-"""Alineación contra una partitura MusicXML real (music21): se omiten si music21 no está instalado."""
+"""Alignment against a real MusicXML score (music21): skipped if music21 is not installed."""
 import json
 import shutil
 import sys

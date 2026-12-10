@@ -81,7 +81,7 @@ def test_app_rules_keep_one_voice_in_range(bench):
 
     flute = load_catalog().get("flute")
     events = [{"pitch": 72, "start": 0.0, "end": 1.0, "amplitude": 0.8},
-              {"pitch": 84, "start": 0.2, "end": 0.6, "amplitude": 0.2},  # armónico adentro y más débil
+              {"pitch": 84, "start": 0.2, "end": 0.6, "amplitude": 0.2},  # inner harmonic and weaker
               {"pitch": 40, "start": 1.0, "end": 2.0, "amplitude": 0.9}]  # fuera del rango de la flauta
     assert [note["pitch"] for note in bench.apply_app_rules(events, flute)] == [72]
 

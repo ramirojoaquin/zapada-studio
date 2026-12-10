@@ -1,8 +1,8 @@
-"""El piano roll y la pauta leen las mismas notas: notes.json sale de Verovio, el lector que dibuja la pauta.
+"""The piano roll and the staff read the same notes: notes.json comes from Verovio, the reader that draws the staff.
 
-Cada clase de fallo que Audiveris deja en el MusicXML se arma como una partitura mínima, se repara, se escribe
-notes.json y se comprueba contra una segunda lectura de Verovio (su mapa de tiempos y sus ligaduras) que el rollo tiene
-las mismas notas, con los mismos ids, alturas y tiempos."""
+Each class of failure that Audiveris leaves in the MusicXML is built as a minimal score, repaired, written to
+notes.json and checked against a second Verovio reading (its timemap and its ties) that the roll has the same
+notes, with the same ids, pitches and times."""
 import json
 import re
 import sys
@@ -58,8 +58,8 @@ def write_score(folder: Path, measures: list[str]) -> Path:
 
 
 def verovio_onsets(musicxml: Path) -> dict[str, tuple[int, float]]:
-    """Segunda lectura, independiente del constructor de notas: por cada inicio del mapa de tiempos que no sea la
-    continuación de una ligadura, (altura, negra de inicio)."""
+    """Second reading, independent of the notes builder: for each timemap onset that is not the continuation of a
+    tie, (pitch, quarter-note start)."""
     verovio.enableLog(verovio.LOG_OFF)
     toolkit = verovio.toolkit()
     toolkit.setOptions({"breaks": "none", "xmlIdSeed": XML_ID_SEED})
@@ -72,8 +72,8 @@ def verovio_onsets(musicxml: Path) -> dict[str, tuple[int, float]]:
 
 
 def assert_roll_equals_verovio(folder: Path, musicxml: Path) -> list[dict]:
-    """Escribe notes.json con el tempo de la partitura y comprueba que tiene las notas de Verovio, ni una más ni una
-    menos. Devuelve las notas."""
+    """Writes notes.json with the tempo of the score and checks that it has the Verovio notes, not one more and not
+    one less. Returns the notes."""
     outputs = resolve_omr_outputs(folder / "out")
     summary = write_midi_and_notes(musicxml, outputs, "omr")
     seconds_per_quarter = 60.0 / summary["tempo"].bpm

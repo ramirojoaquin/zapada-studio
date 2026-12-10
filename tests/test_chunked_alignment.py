@@ -7,11 +7,11 @@ import torch
 from zapada.lyrics.chunked_alignment import ChunkedEmissionModel
 
 CHUNK = 1000
-FRAME = 100  # muestras por cuadro de emisión del modelo falso
+FRAME = 100  # samples per emission frame of the fake model
 
 
 class FakeModel:
-    """Un cuadro de emisión cada FRAME muestras, con 3 clases; guarda el largo de cada llamada."""
+    """One emission frame every FRAME samples, with 3 classes; records the length of each call."""
 
     def __init__(self) -> None:
         self.calls: list[int] = []

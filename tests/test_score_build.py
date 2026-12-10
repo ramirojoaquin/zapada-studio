@@ -1,4 +1,4 @@
-"""Pruebas que necesitan el entorno del motor (music21): se omiten si no está instalado."""
+"""Tests that need the engine environment (music21): skipped if it is not installed."""
 import json
 import sys
 from pathlib import Path

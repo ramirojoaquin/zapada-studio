@@ -1,4 +1,4 @@
-"""Tempo de una partitura importada: marca de metrónomo, palabra de tempo, 120 por omisión y cambio desde la app."""
+"""Tempo of an imported score: metronome mark, tempo word, 120 by default and change from the app."""
 import io
 import json
 import sys

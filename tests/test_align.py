@@ -1,4 +1,4 @@
-"""Pruebas de la alineación con la partitura y del mapa de tempo (lógica pura con numpy)."""
+"""Tests of the alignment with the score and of the tempo map (pure logic with numpy)."""
 import json
 import sys
 from pathlib import Path
@@ -95,7 +95,7 @@ def test_read_downbeats_accepts_old_files_without_the_field(tmp_path):
 
 def test_downbeats_only_use_taps_as_measure_starts_and_tracked_beats_inside():
     tracked = [0.1 + index * 0.5 + 0.03 * (index % 2) for index in range(40)]
-    taps = [tracked[index] + 0.02 for index in (2, 6, 10, 13)]  # el tercer compás es de 3 pulsos
+    taps = [tracked[index] + 0.02 for index in (2, 6, 10, 13)]  # the third measure has 3 beats
     tempo_map = tempo_map_from_downbeats(taps, tracked, [tracked[index] for index in range(16, 40, 4)])
     assert tempo_map.source == SOURCE_DOWNBEATS
     starts = [tempo_map.beats[start] for start, _ in tempo_map.measures]
@@ -147,7 +147,7 @@ def test_notes_outside_the_span_are_left_out_with_a_warning():
 
 
 def tail_with_extra_events() -> tuple[list[OnsetEvent], list[OnsetEvent]]:
-    """Partitura de 16 eventos; la interpretación agrega un evento ajeno después de cada uno de los últimos 8."""
+    """A score of 16 events; the performance adds a foreign event after each of the last 8."""
     score = scale_events(1.0, repeats=2)
     performance = []
     for index, event in enumerate(score):
