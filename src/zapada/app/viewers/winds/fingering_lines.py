@@ -160,6 +160,9 @@ class ButtonAccordionStep:
         return bool(self.notes)
 
 
+FingeringStep = WoodwindStep | BrassStep | HarmonicaStep | BandoneonStep | ButtonAccordionStep
+
+
 @dataclass(frozen=True)
 class FingeringLine:
     """The steps of a part on an instrument, sorted by start. `octave_shift` is the most common shift of the notes
@@ -169,7 +172,7 @@ class FingeringLine:
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
-    steps: tuple = ()
+    steps: tuple[FingeringStep, ...] = ()
     octave_shift: int = 0
     uncovered: int = 0
     note_starts: np.ndarray = field(default_factory=lambda: np.zeros(0))

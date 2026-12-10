@@ -30,6 +30,7 @@ from zapada.app.ui.gpu import (
     RECT,
     SHAPE,
     UV,
+    ImageSink,
     QuadBatch,
 )
 from zapada.app.viewers.roll_lane import RollLane
@@ -237,10 +238,18 @@ class OffscreenSurface:
         """The scene redoes what depends on the size (the keys, for example)."""
 
 
+class OffscreenScene(Protocol):
+    """A GPU scene that can be drawn offscreen: an `OffscreenSurface` with its `paint_scene`."""
+
+    def place_offscreen(self, width: int, height: int, ratio: float, seconds: float) -> None: ...
+
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None: ...
+
+
 class QuadFrame:
     """Offscreen viewer made with a GPU scene (`OffscreenSurface` and `paint_scene`)."""
 
-    def __init__(self, scene) -> None:
+    def __init__(self, scene: OffscreenScene) -> None:
         self.scene = scene
         self.images = OffscreenImages()
         self.painter = QuadPainter()

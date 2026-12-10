@@ -4,6 +4,7 @@ per work (`NotesModes`, in view.json `stage.viewer_options.<viewer>.notes`), whi
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Protocol
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QWidget
@@ -25,6 +26,12 @@ OWN_LABELS = {
     "button-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Buttons"),
     "drum-kit": QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"), "voice": QT_TRANSLATE_NOOP("NotesModeOptions", "Bars"),
 }
+
+
+class NotesModeCanvas(Protocol):
+    """The canvas of a viewer that shows its notes in its own representation or in the roll."""
+
+    def set_notes_mode(self, mode: str) -> None: ...
 
 
 class NotesModeOptions(QWidget):
@@ -61,7 +68,7 @@ class NotesModes(QObject):
     options_changed = Signal()
     mode_applied = Signal(str, str)
 
-    def __init__(self, widgets: dict[str, NotesModeOptions], canvases: dict[str, QWidget],
+    def __init__(self, widgets: dict[str, NotesModeOptions], canvases: dict[str, NotesModeCanvas],
                  parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.widgets = widgets

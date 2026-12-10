@@ -28,6 +28,7 @@ from zapada.app.ui.data_names import instrument_name, relabel_combo
 from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
@@ -64,6 +65,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     BrassStep,
     ButtonAccordionStep,
     FingeringLine,
+    FingeringStep,
     WoodwindStep,
     build_bandoneon_line,
     build_brass_line,
@@ -96,7 +98,7 @@ FALLING_PANEL_WIDTH = 340.0
 PITCH_MODE_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER)
 
 
-def lane_label(viewer: str, context: PanelContext, step) -> str:
+def lane_label(viewer: str, context: PanelContext, step: FingeringStep) -> str:
     """The lane text: the note on the woodwinds, the valves, the position, the hole or the notes of the chord."""
     if isinstance(step, WoodwindStep):
         midi = step.shown if context.pitch_mode == PITCH_CONCERT else step.written
@@ -115,7 +117,7 @@ def lane_color(context: PanelContext, step) -> QColor:
     return context.note_color
 
 
-def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[object, bool]:
+def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[FingeringStep | None, bool]:
     """(step the panel shows, whether it is the coming one): the sounding one; if nothing sounds, the next one if it
     is close."""
     if viewer in BUTTON_VIEWERS:
@@ -335,7 +337,7 @@ class FingeringScene(ScrollingScene, RollLaneScene):
         panel_width = self._stacked_panel_width()
         return QRectF(panel_width, 0.0, float(self.width()) - panel_width, float(self.height()))
 
-    def panel_state(self, seconds: float) -> tuple[object, bool]:
+    def panel_state(self, seconds: float) -> tuple[FingeringStep | None, bool]:
         return panel_state(self.viewer, self.line, seconds)
 
     def seek_time_at(self, x: float, y: float) -> float | None:
@@ -506,8 +508,8 @@ class FingeringBuild:
     show_rings: bool = False
 
 
-def build_fingering(viewer: str, index, part_instrument: str, options: dict[str, str], transpose: int,
-                    color: QColor) -> FingeringBuild:
+def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: str, options: dict[str, str],
+                    transpose: int, color: QColor) -> FingeringBuild:
     """The line and the context of a fingering viewer with the notes of the part (`index`, a HandNoteIndex or None),
     its instrument and its options. Used by the viewer on screen and by the video export (`video_frames`)."""
     if index is None:
@@ -593,8 +595,8 @@ class FingeringViewers(QObject):
         self._applied.pop(viewer, None)
         self.options_changed.emit()
 
-    def apply(self, viewer: str, index, part_instrument: str, transpose: int, color: QColor,
-              lines: tuple[tuple[str, object], ...] = ()) -> None:
+    def apply(self, viewer: str, index: HandNoteIndex | None, part_instrument: str, transpose: int, color: QColor,
+              lines: tuple[tuple[str, HandNoteIndex | None], ...] = ()) -> None:
         """Builds the line of the viewer with the notes of the part (`index`, a HandNoteIndex or None) and, if the
         part is a split section, one row per line (`lines`: name and notes of each, the highest first), read with the
         instrument and the key of the section; only if the notes, the instrument, the options, the transposition or
