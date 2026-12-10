@@ -51,9 +51,17 @@ def x_of(scene: OffscreenDrums, seconds: float) -> int:
 
 
 def is_violet(color: QColor) -> bool:
-    """El violeta de las notas, entero o a media opacidad sobre el fondo gris (los grises tienen azul y verde
-    parejos)."""
-    return color.blue() > 100 and color.blue() - color.green() > 40
+    """El color de las notas, entero o con la opacidad mínima de un golpe suave sobre el fondo del tema: el píxel
+    cae sobre la mezcla de BACKGROUND con COLOR, y a más de un cuarto del camino (las rayas de los carriles y las
+    líneas de pulso quedan cerca del fondo)."""
+    background = theme.BACKGROUND
+    channels = [(color.red(), background.red(), COLOR.red()), (color.green(), background.green(), COLOR.green()),
+                (color.blue(), background.blue(), COLOR.blue())]
+    pixel_value, base, target = max(channels, key=lambda channel: abs(channel[2] - channel[1]))
+    share = (pixel_value - base) / (target - base)
+    if share < 0.25:
+        return False
+    return all(abs(value - (start + share * (end - start))) < 12 for value, start, end in channels)
 
 
 def is_note_colored(image: QImage, x: int, y: int) -> bool:

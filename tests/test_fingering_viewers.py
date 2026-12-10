@@ -10,14 +10,7 @@ from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.piano.keyboard import HandNoteIndex
-from zapada.app.viewers.time_lane import (
-    CHIP_LANE_FRACTION,
-    CHIP_LANE_MAX_HEIGHT,
-    CHIP_LANE_MIN_HEIGHT,
-    ChipLane,
-    LaneNotes,
-    LaneRow,
-)
+from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.app.viewers.winds.fingering_diagrams import (
     OPENING_COLOR,
@@ -69,14 +62,16 @@ def scene_for(viewer: str, instrument_id: str, line, pitch_mode: str = PITCH_WRI
     return scene
 
 
-def diagram_rect() -> QRectF:
-    """El rectángulo del diagrama dentro del cuadro de WIDTH x HEIGHT (el panel queda arriba del carril)."""
-    lane = min(CHIP_LANE_MAX_HEIGHT, max(CHIP_LANE_MIN_HEIGHT, HEIGHT * CHIP_LANE_FRACTION))
-    return panel_rects(QRectF(0, 0, WIDTH, round(HEIGHT - lane)))[1]
+def diagram_rect(scene: OffscreenFingering) -> QRectF:
+    """El rectángulo del diagrama en el panel que la escena ya dibujó (el panel queda arriba del carril, y el alto
+    del carril lo decide la escena según su tipo)."""
+    return panel_rects(scene.layout()[0][0])[1]
 
 
 def is_tinted(color: QColor, target: QColor) -> bool:
-    return abs(color.hue() - target.hue()) < 12 and color.saturation() > 120
+    """El tono del color buscado, con al menos 2/3 de su saturación: el borde aclarado de un botón encendido entra
+    y los botones apagados, grises, no."""
+    return abs(color.hue() - target.hue()) < 12 and color.saturation() > target.saturation() * 2 / 3
 
 
 def pixel(image: QImage, point: QPointF) -> QColor:
@@ -103,7 +98,7 @@ def test_el_saxo_alto_marca_las_llaves_de_la_digitacion():
     assert pressed == {"lh1", "bis"}
     scene = scene_for(WOODWIND_VIEWER, "alto-sax", line)
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
-    _, places = woodwind_geometry(diagram_rect(), instrument.fingering_table)
+    _, places = woodwind_geometry(diagram_rect(scene), instrument.fingering_table)
     for key_id, (center, _) in places.items():
         assert is_tinted(pixel(image, center), theme.ACCENT) == (key_id in pressed), key_id
     lines = info_lines(scene.context, line.steps[0], False)
@@ -119,7 +114,7 @@ def test_lo_que_la_tabla_no_cubre_no_inventa_llaves():
     assert line.steps[0].fingering is None and line.uncovered == 1
     scene = scene_for(WOODWIND_VIEWER, "oboe", line)
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
-    _, places = woodwind_geometry(diagram_rect(), instrument.fingering_table)
+    _, places = woodwind_geometry(diagram_rect(scene), instrument.fingering_table)
     assert not any(is_tinted(pixel(image, center), theme.ACCENT) for center, _ in places.values())
     warnings = info_lines(scene.context, line.steps[0], False).warnings
     assert warnings[0][0] == "Not in the fingering table: no fingering shown"
@@ -139,7 +134,7 @@ def test_la_trompeta_baja_los_pistones_1_y_3():
     assert line.steps[0].fingering.valves == (1, 3)
     scene = scene_for(VALVES_VIEWER, "trumpet-bb", line)
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
-    geometry = valve_geometry(diagram_rect(), instrument)
+    geometry = valve_geometry(diagram_rect(scene), instrument)
     for valve, center in geometry.centers.items():
         is_down = valve in (1, 3)
         cap = QPointF(center.x() - geometry.radius * 0.6, center.y() + (geometry.press_offset if is_down else 0))
@@ -152,7 +147,7 @@ def test_el_trombon_marca_la_posicion_de_la_vara():
     assert line.steps[0].fingering.slide_position == 2
     scene = scene_for(SLIDE_VIEWER, "trombone-tenor", line)
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
-    geometry = slide_geometry(diagram_rect(), instrument)
+    geometry = slide_geometry(diagram_rect(scene), instrument)
     for position, center in geometry.marks.items():
         inside = QPointF(center.x() - geometry.radius * 0.6, center.y())
         assert is_tinted(pixel(image, inside), theme.ACCENT) == (position == 2), position
@@ -166,7 +161,7 @@ def test_la_armonica_marca_el_agujero_y_el_sentido():
     assert (option.hole, option.blow) == (2, False)
     scene = scene_for(HARMONICA_VIEWER, "diatonic-harmonica", line)
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
-    geometry = harmonica_geometry(diagram_rect(), instrument.layout)
+    geometry = harmonica_geometry(diagram_rect(scene), instrument.layout)
     for hole, rect in geometry.holes.items():
         corner = QPointF(rect.left() + 6, rect.top() + 6)
         assert is_tinted(pixel(image, corner), theme.ACCENT) == (hole == 2), hole
@@ -184,7 +179,7 @@ def test_el_bandoneon_enciende_los_botones_del_acorde_con_el_color_del_fuelle():
     lit = {(note.choice.chosen.hand, note.choice.chosen.number) for note in step.notes}
     color = OPENING_COLOR if step.direction == "open" else theme.VIOLET
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.5)
-    geometry = bandoneon_geometry(diagram_rect())
+    geometry = bandoneon_geometry(diagram_rect(scene))
     for place, (center, radius) in geometry.buttons.items():
         top = QPointF(center.x(), center.y() - radius * 0.75)
         if place in lit:

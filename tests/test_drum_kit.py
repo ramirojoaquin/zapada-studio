@@ -6,6 +6,7 @@ import pytest
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
+from zapada.app.ui import theme
 from zapada.app.viewers.drums.drum_kit import (
     DECAY_SECONDS,
     HIHAT_OPEN_DECAY_SECONDS,
@@ -59,7 +60,15 @@ def piece_pixel(scene: OffscreenDrums, piece: str) -> tuple[int, int]:
 
 
 def is_orange(color: QColor) -> bool:
-    return color.red() > 110 and color.red() - color.blue() > 60
+    """El naranja del golpe: el tono de COLOR y bien saturado (los parches grises y el bronce apagado de los platillos
+    en reposo, en los 2 temas, quedan afuera)."""
+    return abs(color.hue() - COLOR.hue()) < 15 and color.saturation() > 150
+
+
+def distance_to_background(color: QColor) -> int:
+    background = theme.BACKGROUND
+    return (abs(color.red() - background.red()) + abs(color.green() - background.green())
+            + abs(color.blue() - background.blue()))
 
 
 def test_solo_se_enciende_la_pieza_que_suena_y_el_brillo_sigue_la_velocidad():
@@ -133,7 +142,8 @@ def test_una_pieza_oculta_no_se_enciende_y_se_ve_atenuada():
     baseline = render_frame(QuadFrame(shown), WIDTH, HEIGHT, 5.0)
     dimmed = render_frame(QuadFrame(hidden), WIDTH, HEIGHT, 5.0)
     kick_x, kick_y = piece_pixel(shown, "kick")
-    assert dimmed.pixelColor(kick_x, kick_y).lightness() < baseline.pixelColor(kick_x, kick_y).lightness()
+    assert (distance_to_background(dimmed.pixelColor(kick_x, kick_y))
+            < distance_to_background(baseline.pixelColor(kick_x, kick_y)))
 
 
 def test_el_kit_ocupa_la_izquierda_y_ocultarlo_devuelve_el_lugar_a_los_carriles():
