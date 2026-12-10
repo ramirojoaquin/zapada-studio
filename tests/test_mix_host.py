@@ -56,11 +56,12 @@ def test_loading_an_unreadable_track_fails_with_its_code(tmp_path):
 def test_playing_reports_the_heard_position_and_the_levels(host):
     assert host.handle(("open",))[0] == "opened"
     host.handle(("seek", 1.0, False))
+    started = time.monotonic()
     host.handle(("play", True))
-    time.sleep(0.3)
+    time.sleep(0.3)  # let it sound for a while, so the levels have something to measure
     name, seconds, stamp, levels, master = wait_for_report(host)
     assert name == "position"
-    assert seconds == pytest.approx(1.0 + (stamp - time.monotonic()) + 0.3, abs=0.15)
+    assert seconds == pytest.approx(1.0 + (stamp - started), abs=0.15)
     assert max(levels["vocals"]) > 0.05 and levels["bass"] == (0.0, 0.0)
     assert max(master) > 0.05
     assert host.handle(("close",))[0] == "closed"

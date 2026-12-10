@@ -8,7 +8,7 @@ import threading
 import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtTest import QTest
 from test_fingering_viewers_e2e import right_click
 from test_wait_session import KEYBOARD_PORT, NOTES, FakeBackend, FakeController
@@ -38,6 +38,12 @@ def sine(midi: float, seconds: float = 0.7) -> np.ndarray:
 
 def silence(seconds: float = 0.4) -> np.ndarray:
     return np.zeros(int(seconds * SAMPLE_RATE), dtype=np.float32)
+
+
+def wait_for_the_analysis(qtbot, microphone: MicrophoneService) -> None:
+    """Waits until every block pushed so far is analyzed, then delivers the readings already posted to the UI thread."""
+    qtbot.waitUntil(microphone.is_idle, timeout=5000)
+    QCoreApplication.processEvents()
 
 
 @pytest.fixture
@@ -78,7 +84,7 @@ def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases
     _shown, cents = voice.my_voice_placement(times, midis)
     voiced = cents[~np.isnan(cents)]
     assert len(voiced) >= 3 and np.all(np.abs(voiced) <= 50)
-    qtbot.wait(500)  # what was left of the previous analysis finishes arriving
+    wait_for_the_analysis(qtbot, view.microphone)
     voice.clear_my_voice()
     stream.push(sine(64.8, 1.5))
     qtbot.waitUntil(lambda: len(voice.my_voice_points()[0]) >= 12, timeout=5000)
@@ -97,7 +103,7 @@ def test_my_voice_with_the_clock_stopped_does_not_draw(qtbot, tmp_path, backend)
     view.song_viewers.clock = PlaybackClock()
     left_click(view.stage.voice_options.my_voice_button)
     backend.active_stream.push(sine(64.0))
-    qtbot.wait(300)
+    wait_for_the_analysis(qtbot, view.microphone)
     assert len(view.stage.voice.my_voice_points()[0]) == 0
     view.stage.voice_options.my_voice_button.setChecked(False)
     assert backend.running_streams == 0
@@ -130,8 +136,7 @@ class MicrophoneScene:
         step = stream._block_frames * 8
         for start in range(0, len(samples), step):
             stream.push(samples[start:start + step])
-            while self.microphone._blocks.qsize() > 0:
-                qtbot.wait(2)
+            wait_for_the_analysis(qtbot, self.microphone)
 
 
 @pytest.fixture
