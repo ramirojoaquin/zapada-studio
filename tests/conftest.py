@@ -1,4 +1,4 @@
-"""Configuración común de las pruebas."""
+"""Common test configuration."""
 import os
 import shutil
 import sys
@@ -11,8 +11,8 @@ from filelock import FileLock
 
 
 def load_environment_file(path: Path) -> None:
-    """Carga las variables KEY=VALUE de un `.env` sin pisar las que el entorno ya trae; las vacías se ignoran.
-    Ahí van las rutas de los sonidos y los modelos reales de la máquina (ver `.env.example`)."""
+    """Loads the KEY=VALUE variables of a `.env` without overriding the ones the environment already has; empty ones
+    are ignored. That is where the paths to the machine's real sounds and models go (see `.env.example`)."""
     if not path.is_file():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -79,16 +79,16 @@ from zapada.runtime.observed_costs import OBSERVED_COSTS_ENV
 
 @pytest.fixture(autouse=True)
 def silence_audio_device(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Ninguna prueba manda audio a la placa: la salida del mezclador va al dispositivo nulo (también en los procesos
-    hijos, que heredan el entorno)."""
+    """No test sends audio to the sound card: the mixer output goes to the null device (also in child processes,
+    which inherit the environment)."""
     monkeypatch.setenv(AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE)
 
 
 @pytest.fixture(autouse=True)
 def isolate_locations(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
-    """Ninguna prueba lee ni escribe el config.toml ni las carpetas reales de la máquina: la configuración y la
-    caché van a carpetas temporales, y una prueba que necesita otras ubicaciones las fija con su variable ZAPADA_*.
-    Los datos (modelos y sonidos) se leen de donde estén: así las pruebas con medios reales los encuentran."""
+    """No test reads or writes the real config.toml or folders of the machine: the configuration and the cache go to
+    temporary folders, and a test that needs other locations sets them with its ZAPADA_* variable. The data (models
+    and sounds) is read from wherever it is, so the real-media tests find it."""
     isolated = tmp_path_factory.mktemp("locations")
     monkeypatch.setenv("ZAPADA_CONFIG_DIR", str(isolated / "config"))
     monkeypatch.setenv("ZAPADA_CACHE_DIR", str(isolated / "cache"))
@@ -96,19 +96,19 @@ def isolate_locations(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.
 
 @pytest.fixture(autouse=True)
 def isolate_observed_costs(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
-    """Ninguna prueba lee ni escribe los costos observados reales de la máquina (caché de la app)."""
+    """No test reads or writes the real observed costs of the machine (app cache)."""
     monkeypatch.setenv(OBSERVED_COSTS_ENV, str(tmp_path_factory.mktemp("observed") / "observed-costs.json"))
 
 
 @pytest.fixture(scope="session", autouse=True)
 def main_thread_collector(qapp):
-    """La misma política de recolección que la app (main_window.run): la basura cíclica, con objetos Qt adentro, se
-    recolecta solo en el hilo principal, cuando una prueba espera eventos."""
+    """The same collection policy as the app (main_window.run): cyclic garbage holding Qt objects is collected only
+    on the main thread, when a test waits for events."""
     return install_main_thread_collector(qapp)
 
 
-# Módulos que corren contra lo que no hay en un servidor de CI: motores instalados, GPU, mpv, sfizz o
-# Audiveris. Se marcan acá, en un solo lugar, y `pytest -m "not needs_media"` los omite.
+# Modules that run against what a CI server lacks: installed engines, GPU, mpv, sfizz or Audiveris. They are marked
+# here, in a single place, and `pytest -m "not needs_media"` skips them.
 MEDIA_MODULES = frozenset({
     "test_app_player", "test_installed_sounds", "test_live_piano_e2e", "test_live_piano_host", "test_pitch_tracking",
     "test_playback_open_e2e", "test_score_tempo_e2e", "test_score_works", "test_video_export", "test_viewers_sweep_e2e",
@@ -118,17 +118,25 @@ MEDIA_MODULES = frozenset({
 GPU_LOCK_TIMEOUT_SECONDS = 3600
 
 
-def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    collected_modules = set()
     for item in items:
         module_name = item.module.__name__.rpartition(".")[2]
+        collected_modules.add(module_name)
         if module_name in MEDIA_MODULES:
             item.add_marker(pytest.mark.needs_media)
+    # A misspelled or removed name would silently run a media module on CI. Only checked on a full collection:
+    # running a single file legitimately leaves the others out.
+    if not config.args or all(Path(argument).is_dir() for argument in config.args):
+        unknown = sorted(MEDIA_MODULES - collected_modules)
+        if unknown:
+            raise pytest.UsageError(f"MEDIA_MODULES names modules that do not exist: {', '.join(unknown)}")
 
 
 @pytest.fixture(scope="session")
 def gpu_lock_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """El candado de la GPU: el de ZAPADA_GPU_LOCK si está (lo comparten otras corridas y el comando `flock`), y si
-    no uno en la carpeta base de pytest que comparten todos los workers de xdist."""
+    """The GPU lock: the one in ZAPADA_GPU_LOCK if set (shared with other runs and the `flock` command), otherwise
+    one in the pytest base folder that all xdist workers share."""
     configured = os.environ.get("ZAPADA_GPU_LOCK")
     if configured:
         return Path(configured)
@@ -137,8 +145,8 @@ def gpu_lock_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture(autouse=True)
 def exclusive_gpu(request: pytest.FixtureRequest):
-    """Las pruebas marcadas `gpu` toman el candado de la placa mientras corren: con xdist, 2 workers no cargan
-    modelos a la vez. Las demás ni lo miran."""
+    """Tests marked `gpu` take the GPU lock while they run: with xdist, 2 workers never load models at the same
+    time. The others do not look at it."""
     if request.node.get_closest_marker("gpu") is None:
         yield
         return

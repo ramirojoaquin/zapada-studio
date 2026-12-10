@@ -4,7 +4,7 @@ notas. Con clics reales se pasa a MIDI, `zapada-studio render-parts` renderiza e
 el S del bajo deja sonando solo su render en el mezclador."""
 from __future__ import annotations
 
-import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -24,8 +24,8 @@ from zapada.audio.soundfont import find_soundfont_file
 
 SECONDS = 6.0
 RENDER_TIMEOUT_MS = 60000
-pytestmark = pytest.mark.skipif(find_soundfont_file() is None or not os.path.exists("/usr/bin/fluidsynth"),
-                                reason="sin FluidSynth ni soundfont General MIDI")
+pytestmark = pytest.mark.skipif(find_soundfont_file() is None or not shutil.which("fluidsynth") is not None,
+                                reason="no FluidSynth or General MIDI soundfont")
 
 
 @pytest.fixture(scope="module", autouse=True)

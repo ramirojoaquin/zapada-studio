@@ -1,7 +1,7 @@
 """Sonido de cada instrumento y audio MIDI de las partes: la tabla única de sonidos, un SFZ instalado que se usa sin
 tocar más que la tabla, el MIDI con su programa General MIDI, el nivel del render y la caché que se invalida cuando
 cambian las notas (Sensibilidad y Motor) o el sonido."""
-import os
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,9 +32,9 @@ from zapada.works.work import WorkPaths
 
 RATE = 22050
 SECONDS = 2.0
-HAS_FLUIDSYNTH = find_soundfont_file() is not None and os.path.exists("/usr/bin/fluidsynth")
-needs_fluidsynth = pytest.mark.skipif(not HAS_FLUIDSYNTH, reason="sin FluidSynth ni soundfont General MIDI")
-needs_sfizz = pytest.mark.skipif(find_sfizz_render() is None, reason="sin sfizz_render")
+HAS_FLUIDSYNTH = find_soundfont_file() is not None and shutil.which("fluidsynth") is not None
+needs_fluidsynth = pytest.mark.skipif(not HAS_FLUIDSYNTH, reason="no FluidSynth or General MIDI soundfont")
+needs_sfizz = pytest.mark.skipif(find_sfizz_render() is None, reason="no sfizz_render")
 
 
 def write_tone(path: Path, seconds: float, rate: int = RATE, amplitude: float = 0.3) -> None:
