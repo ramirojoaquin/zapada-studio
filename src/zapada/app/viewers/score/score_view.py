@@ -37,6 +37,7 @@ from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.ui.layout_direction import keep_left_to_right
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
@@ -308,6 +309,7 @@ class ScoreGraphicsView(QGraphicsView):
 
     def __init__(self, scene: QGraphicsScene, parent: QWidget | None = None) -> None:
         super().__init__(scene, parent)
+        keep_left_to_right(self)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)

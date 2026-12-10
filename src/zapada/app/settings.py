@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings
 
-from zapada.app.i18n import DEFAULT_LANGUAGE, LANGUAGES
+from zapada.app.i18n import DEFAULT_LANGUAGE, language_choices
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ, clamp_fine_cents, clamp_reference_hz
 from zapada.app.ui import color_palettes, theme
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
@@ -64,7 +64,7 @@ class AppSettings:
 
     @property
     def language(self) -> str:
-        return self._text("interface/language", DEFAULT_LANGUAGE, LANGUAGES)
+        return self._text("interface/language", DEFAULT_LANGUAGE, language_choices())
 
     @language.setter
     def language(self, value: str) -> None:

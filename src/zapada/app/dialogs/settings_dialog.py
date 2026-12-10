@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.dialogs.tap_calibration_dialog import TapCalibrationDialog
-from zapada.app.i18n import LANGUAGES
+from zapada.app.i18n import SYSTEM_LANGUAGE, available_languages
 from zapada.app.library.library_folder import ask_library_folder
 from zapada.app.settings import (
     FULLSCREEN_KEYBOARD_CHOICES,
@@ -99,7 +99,8 @@ class SettingsDialog(QDialog):
         self.setWindowTitle(self.tr("Settings"))
         self.setMinimumWidth(640)
         self.language_combo = QComboBox()
-        for code, name in LANGUAGES.items():
+        self.language_combo.addItem(self.tr("System"), SYSTEM_LANGUAGE)
+        for code, name in available_languages():
             self.language_combo.addItem(name, code)
         self.language_combo.setCurrentIndex(self.language_combo.findData(settings.language))
         self._build_theme_controls()
