@@ -402,3 +402,14 @@ def test_una_opcion_de_acordes_invalida_falla_con_view_state_error(tmp_path, cho
     path.write_text(json.dumps({"version": 1, "chords": chords}), encoding="utf-8")
     with pytest.raises(ViewStateError):
         read_view_file(path)
+
+
+@pytest.mark.parametrize(("document", "field"), [
+    ({"keyboard": []}, "keyboard"), ({"roll": "x"}, "roll"), ({"panels": [1]}, "panels"),
+    ({"stage": {"multitrack": []}}, "stage.multitrack"), ({"stage": []}, "stage")])
+def test_a_block_of_the_wrong_type_is_view_field_invalid(tmp_path, document, field):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, **document}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as caught:
+        read_view_file(path)
+    assert caught.value.info.code == "view-field-invalid" and caught.value.info.params["field"] == field
