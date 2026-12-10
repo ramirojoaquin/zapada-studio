@@ -147,8 +147,8 @@ def test_recrear_encola_fetch_con_copia_y_el_pipeline_sigue(qtbot, ventana, tmp_
     assert trabajo.stage == "fetch"
     assert trabajo.arguments == ["fetch", str(origen.resolve()), str(root), "--title", "q1", "--force"]
     assert trabajo.before_start is not None
-    assert len(ventana.task_sessions) == 1 and ventana.task_sessions[0].fetch_job is trabajo
-    ventana.task_sessions[0].start_pipeline(root)
+    assert len(ventana.tasks.sessions) == 1 and ventana.tasks.sessions[0].fetch_job is trabajo
+    ventana.tasks.sessions[0].start_pipeline(root)
     assert [job.stage for job in ventana.queue.jobs] == ["fetch", "detect-mode", "analyze"]
 
 
@@ -161,7 +161,7 @@ def test_recrear_sin_la_fuente_explica_y_no_hace_nada(qtbot, ventana, tmp_path, 
                         lambda title, parent: pytest.fail("no debe pedir confirmación"))
     ventana.recreate_work(root)
     assert len(avisos) == 1 and "not available" in avisos[0]
-    assert not ventana.queue.jobs and not ventana.task_sessions
+    assert not ventana.queue.jobs and not ventana.tasks.sessions
 
 
 def test_recrear_cancelado_no_encola(qtbot, ventana, tmp_path, monkeypatch):
@@ -213,8 +213,8 @@ def test_exportar_el_pdf_sin_partitura_la_genera_y_despues_pregunta_donde_guarda
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destino), ""))
     exportar(menu_de(ventana), "PDF")
     assert [job.stage for job in ventana.queue.jobs] == ["score"]
-    sesion = ventana.task_sessions[-1]
-    dialogo = ventana.task_dialogs[sesion]
+    sesion = ventana.tasks.sessions[-1]
+    dialogo = ventana.tasks.dialogs[sesion]
     assert dialogo.isVisible() and dialogo.title_label.text() == "Generating score"
     assert dialogo.final_button.text() == "Export PDF..."
     assert not destino.exists()

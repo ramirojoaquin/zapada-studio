@@ -141,8 +141,8 @@ def opened(qtbot, window, tmp_path, monkeypatch):
         view.sidebar.show_page("work")
         enqueued = Enqueued()
         monkeypatch.setattr(view.runner, "run_stage", enqueued.run_stage)
-        monkeypatch.setattr(window, "ask_lyrics_replacement", enqueued.ask_lyrics_replacement)
-        monkeypatch.setattr(window, "_show_task_dialog", lambda _session: None)
+        monkeypatch.setattr(window.tasks, "ask_lyrics_replacement", enqueued.ask_lyrics_replacement)
+        monkeypatch.setattr(window.tasks, "_show_task_dialog", lambda _session: None)
         monkeypatch.setattr(main_window.TaskSession, "from_request", lambda *_arguments: object())
         return view, paths, enqueued
     return open_work

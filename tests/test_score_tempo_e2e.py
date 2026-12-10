@@ -109,13 +109,13 @@ def test_aceptar_el_tempo_encola_el_cambio_y_el_motor_lo_deja_manual(qtbot, wind
     open_work_panel(qtbot, window)
     answer_tempo_dialog("90", QDialogButtonBox.StandardButton.Ok)
     click_tempo(window)
-    session = window.task_sessions[-1]
+    session = window.tasks.sessions[-1]
     job = session.jobs[0]
     assert job.arguments == ["set-tempo", str(root), "90"] and job.status == JobStatus.QUEUED
-    assert window.task_dialogs[session].isVisible()
+    assert window.tasks.dialogs[session].isVisible()
     run_engine_set_tempo(root, job.arguments[2])
     window.queue._finish(job, JobStatus.DONE, exit_code=0)
-    assert session.has_finished and not window.task_dialogs[session].isVisible()
+    assert session.has_finished and not window.tasks.dialogs[session].isVisible()
     report = read_work_report(root)
     assert report["tempo"] == {"bpm": 90.0, "source": "manual"} and report["repair"] == {"notes_cut": 1}
 
@@ -126,7 +126,7 @@ def test_cancelar_el_tempo_no_encola_nada_ni_cambia_el_informe(qtbot, window, tm
     open_work_panel(qtbot, window)
     answer_tempo_dialog("90", QDialogButtonBox.StandardButton.Cancel)
     click_tempo(window)
-    assert window.task_sessions == [] and window.queue.jobs == []
+    assert window.tasks.sessions == [] and window.queue.jobs == []
     assert read_work_report(root)["tempo"] == DEFAULT_TEMPO
 
 
@@ -135,7 +135,7 @@ def test_aceptar_el_mismo_tempo_no_encola_nada(qtbot, window, tmp_path):
     open_work_panel(qtbot, window)
     answer_tempo_dialog(None, QDialogButtonBox.StandardButton.Ok)
     click_tempo(window)
-    assert window.task_sessions == []
+    assert window.tasks.sessions == []
 
 
 def test_el_detalle_del_paso_avisa_si_se_cortaron_notas(qtbot, window, tmp_path):

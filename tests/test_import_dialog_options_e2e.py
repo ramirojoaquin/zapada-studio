@@ -105,7 +105,7 @@ def import_with(window, monkeypatch, source: Path | str, steps) -> object:
         monkeypatch.setattr(NewWorkDialog, "__init__", lambda self, _source, is_url, parent=None: original(
             self, source, is_url, parent))
         window.start_new_from_url()
-    return window.task_sessions[-1]
+    return window.tasks.sessions[-1]
 
 
 def finish_fetch(window, session, document: dict | None = None) -> None:

@@ -91,7 +91,7 @@ def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
         monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("/music/song.mp3", ""))
         QTimer.singleShot(50, lambda: drive_dialog(mode))
         window.start_open_local()
-    return window.task_sessions[-1]
+    return window.tasks.sessions[-1]
 
 
 def finish_fetch(window, session) -> None:
@@ -110,7 +110,7 @@ def queued_stages(window, session) -> list[str]:
 def follow_the_detected_mode(window, session) -> None:
     """La detección segura cuenta hacia atrás: "Seguir ya" en la franja del diálogo, con un clic real."""
     assert session.mode_question == ModeQuestion.COUNTDOWN
-    button = window.task_dialogs[session].mode_panel.follow_now_button
+    button = window.tasks.dialogs[session].mode_panel.follow_now_button
     assert button.isVisible()
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     assert session.mode_question == ModeQuestion.NONE

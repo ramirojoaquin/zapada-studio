@@ -147,7 +147,7 @@ def enqueued_stages(window, monkeypatch):
         return object()
 
     monkeypatch.setattr(window.work_view.runner, "run_stage", run_stage)
-    monkeypatch.setattr(window, "_show_task_dialog", lambda _session: None)
+    monkeypatch.setattr(window.tasks, "_show_task_dialog", lambda _session: None)
     monkeypatch.setattr(main_window.TaskSession, "from_request", lambda *_arguments: object())
     return stages
 
