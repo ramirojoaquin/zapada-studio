@@ -9,6 +9,9 @@ from pathlib import Path
 
 REPOSITORY_URL = "https://github.com/ramirojoaquin/zapada-studio"
 ISSUES_URL = f"{REPOSITORY_URL}/issues"
+RELEASES_URL = f"{REPOSITORY_URL}/releases"
+# Every release publishes latest.json as an asset; this address always answers with the newest one (no API limit).
+LATEST_RELEASE_URL = f"{RELEASES_URL}/latest/download/latest.json"
 CONTACT_EMAIL = "contacto@zapada.com.ar"
 DEFAULT_REPORTS_URL = "https://zapada.com.ar/api"
 REPORTS_URL_VARIABLE = "ZAPADA_REPORTS_URL"

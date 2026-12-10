@@ -216,12 +216,19 @@ def desktop_entry_path() -> Path:
     return data_home / "applications" / "zapada-studio.desktop"
 
 
-def install_desktop() -> int:
-    """Instala el lanzador de Zapada Studio en el menú de aplicaciones (solo archivos en ~/.local/share). Solo Linux:
-    en Windows y macOS el empaquetado trae su propio acceso."""
-    if not sys.platform.startswith("linux"):
-        say(f"install-desktop no aplica en {sys.platform}: el acceso al menú lo trae el empaquetado de cada sistema.")
-        return 0
+APPIMAGE_VARIABLE = "APPIMAGE"
+
+
+def desktop_command(environ: Mapping[str, str] | None = None) -> str:
+    """The Exec line of the menu entry: the AppImage file itself (its runtime exports APPIMAGE), or this Python with
+    `-m zapada app` from a checkout."""
+    appimage = (os.environ if environ is None else environ).get(APPIMAGE_VARIABLE)
+    parts = (appimage,) if appimage else (*engines.CLI_PROGRAM, "app")
+    return " ".join(f'"{part}"' if " " in part else part for part in parts)
+
+
+def write_desktop_entry(environ: Mapping[str, str] | None = None) -> Path:
+    """Writes the Zapada Studio entry of the applications menu and its icons (only files in ~/.local/share)."""
     entry = desktop_entry_path()
     icon_directory = entry.parents[1] / "icons" / "hicolor" / "scalable" / "apps"
     entry.parent.mkdir(parents=True, exist_ok=True)
@@ -233,12 +240,34 @@ def install_desktop() -> int:
         sized_directory.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(png, sized_directory / "zapada.png")
     (entry.parent / "zapada.desktop").unlink(missing_ok=True)
-    command = " ".join(f'"{part}"' if " " in part else part for part in (*engines.CLI_PROGRAM, "app"))
-    entry.write_text(DESKTOP_ENTRY.format(command=command, description=read_description()), encoding="utf-8")
+    entry.write_text(DESKTOP_ENTRY.format(command=desktop_command(environ), description=read_description()),
+                     encoding="utf-8")
     if shutil.which("update-desktop-database"):
         subprocess.run(["update-desktop-database", str(entry.parent)], check=False)
-    say(f"Instalado: {entry}")
+    return entry
+
+
+def install_desktop() -> int:
+    """Installs the Zapada Studio launcher in the applications menu. Linux only: on Windows and macOS the installer
+    brings its own shortcut."""
+    if not sys.platform.startswith("linux"):
+        say(f"install-desktop no aplica en {sys.platform}: el acceso al menú lo trae el empaquetado de cada sistema.")
+        return 0
+    say(f"Instalado: {write_desktop_entry()}")
     return 0
+
+
+def ensure_appimage_desktop_entry(environ: Mapping[str, str] | None = None) -> bool:
+    """When the app runs from an AppImage, adds it to the applications menu, or points the entry to this AppImage if
+    it was moved or replaced. True if the entry was written (the app says so once)."""
+    if not sys.platform.startswith("linux") or not (os.environ if environ is None else environ).get(APPIMAGE_VARIABLE):
+        return False
+    entry = desktop_entry_path()
+    expected = f"Exec={desktop_command(environ)}\n"
+    if entry.is_file() and expected in entry.read_text(encoding="utf-8"):
+        return False
+    write_desktop_entry(environ)
+    return True
 
 
 def translation_sources(application_directory: Path) -> list[Path]:

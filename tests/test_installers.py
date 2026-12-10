@@ -111,6 +111,22 @@ def test_el_lanzador_de_escritorio_se_instala_en_linux_con_su_icono(tmp_path, mo
         assert (tmp_path / "icons" / "hicolor" / f"{pixels}x{pixels}" / "apps" / "zapada.png").is_file()
 
 
+def test_an_appimage_adds_itself_to_the_menu_once_and_again_when_moved(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setattr(installers.shutil, "which", lambda name, **keywords: None)
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    assert not installers.ensure_appimage_desktop_entry()
+    monkeypatch.setenv("APPIMAGE", "/home/ana/Aplicaciones/Zapada Studio-1.0.0-x86_64.AppImage")
+    assert installers.ensure_appimage_desktop_entry()
+    entry = tmp_path / "applications" / "zapada-studio.desktop"
+    assert 'Exec="/home/ana/Aplicaciones/Zapada Studio-1.0.0-x86_64.AppImage"\n' in entry.read_text(encoding="utf-8")
+    assert not installers.ensure_appimage_desktop_entry()
+    monkeypatch.setenv("APPIMAGE", "/home/ana/.local/bin/Zapada-Studio.AppImage")
+    assert installers.ensure_appimage_desktop_entry()
+    assert "Exec=/home/ana/.local/bin/Zapada-Studio.AppImage\n" in entry.read_text(encoding="utf-8")
+
+
 def test_las_fuentes_a_traducir_excluyen_las_de_su_propia_tr_y_suman_las_visualizaciones(tmp_path):
     for name in ("main_window.py", "keyboard.py", "falling_roll.py", "jobs.py"):
         (tmp_path / name).write_text("", encoding="utf-8")

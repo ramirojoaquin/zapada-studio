@@ -86,11 +86,18 @@ def platform_score(tag_platform: str, platform: str) -> int | None:
     return 2
 
 
+def runs_on_python(interpreter: str, abi: str) -> bool:
+    """Whether a wheel's interpreter and ABI tags load on CPython 3.12: its own build, a pure Python wheel or a stable
+    ABI (abi3) build for 3.12 or older."""
+    if abi == "abi3":
+        return interpreter.startswith("cp") and interpreter[2:].isdigit() and int(interpreter[2:]) <= 312
+    return interpreter in (PYTHON_TAG, "py3", "py312") and abi in (PYTHON_TAG, "none")
+
+
 def wheel_score(filename: str, platform: str) -> int | None:
     """The best fit among the tags of a wheel for CPython 3.12 on the system, or None if none fits."""
     _name, _version, _build, tags = parse_wheel_filename(filename)
-    scores = [platform_score(tag.platform, platform) for tag in tags
-              if tag.interpreter in (PYTHON_TAG, "py3", "py312") and tag.abi in (PYTHON_TAG, "abi3", "none")]
+    scores = [platform_score(tag.platform, platform) for tag in tags if runs_on_python(tag.interpreter, tag.abi)]
     fitting = [score for score in scores if score is not None]
     return max(fitting) if fitting else None
 
