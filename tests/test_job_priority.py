@@ -2,15 +2,14 @@
 from pathlib import Path
 
 import pytest
+from job_queue_double import held_queue
 
 from zapada.app.tasks.jobs import JobQueue
 
 
 @pytest.fixture
-def queue(monkeypatch):
-    queue = JobQueue()
-    monkeypatch.setattr(queue, "_schedule", lambda: None)
-    return queue
+def queue():
+    return held_queue()
 
 
 def labels(queue: JobQueue) -> list[str]:

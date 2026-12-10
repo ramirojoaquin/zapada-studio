@@ -4,12 +4,13 @@ import json
 import os
 
 import pytest
+from job_queue_double import held_queue
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.errors import ErrorInfo
@@ -36,8 +37,7 @@ def obra(tmp_path):
 
 @pytest.fixture
 def panel(qtbot, tmp_path, monkeypatch):
-    cola = JobQueue()
-    monkeypatch.setattr(cola, "_schedule", lambda: None)
+    cola = held_queue()
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     vista = JobsPanel(cola, PipelineRunner(cola, ajustes))
     qtbot.addWidget(vista)

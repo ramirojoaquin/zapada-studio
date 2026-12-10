@@ -3,13 +3,14 @@ filas aparecen en orden, cada estado se ve y el pipeline se encola solo al termi
 import json
 
 import pytest
+from job_queue_double import held_queue
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
 from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.errors import ErrorInfo
@@ -33,10 +34,8 @@ def ajustes(tmp_path):
 
 
 @pytest.fixture
-def cola(monkeypatch):
-    cola = JobQueue()
-    monkeypatch.setattr(cola, "_schedule", lambda: None)
-    return cola
+def cola():
+    return held_queue()
 
 
 @pytest.fixture

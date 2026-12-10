@@ -5,11 +5,12 @@ import io
 import json
 
 import pytest
+from job_queue_double import held_queue
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
@@ -43,10 +44,8 @@ def primer_paso(key):
 
 
 @pytest.fixture
-def cola(monkeypatch):
-    cola = JobQueue()
-    monkeypatch.setattr(cola, "_schedule", lambda: None)
-    return cola
+def cola():
+    return held_queue()
 
 
 @pytest.fixture
