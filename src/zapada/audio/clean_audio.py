@@ -76,22 +76,33 @@ def noise_floor_db(audio: np.ndarray, rate: int, frame_seconds: float = NOISE_FR
     return to_db(float(np.percentile(energy, 10)))
 
 
-def band_level_db(audio: np.ndarray, rate: int, frequency: float, half_width_hz: float = 1.0) -> float:
-    """El nivel (dB) de una banda angosta alrededor de `frequency`, medido con una ventana larga de Welch."""
+@dataclass(frozen=True, slots=True)
+class Spectrum:
+    """Power spectrum of the mono mix, measured once with a long Welch window and read by every hum measurement."""
+
+    frequencies: np.ndarray
+    power: np.ndarray
+
+
+def measure_spectrum(audio: np.ndarray, rate: int) -> Spectrum:
     mono = audio.mean(axis=1)
     size = int(min(len(mono), rate * HUM_WINDOW_SECONDS))
-    freqs, power = signal.welch(mono, rate, nperseg=max(size, 256), window="hann")
+    frequencies, power = signal.welch(mono, rate, nperseg=max(size, 256), window="hann")
+    return Spectrum(frequencies, power)
+
+
+def band_level_db(spectrum: Spectrum, frequency: float, half_width_hz: float = 1.0) -> float:
+    """El nivel (dB) de una banda angosta alrededor de `frequency`."""
+    freqs, power = spectrum.frequencies, spectrum.power
     selected = (freqs >= frequency - half_width_hz) & (freqs <= frequency + half_width_hz)
     if not selected.any():
         return LEVEL_FLOOR_DB
     return to_db(float(np.sqrt(power[selected].sum() * (freqs[1] - freqs[0]))))
 
 
-def hum_prominence_db(audio: np.ndarray, rate: int, frequency: float) -> float:
+def hum_prominence_db(spectrum: Spectrum, frequency: float) -> float:
     """Cuánto sobresale la banda de `frequency` (dB) de las bandas vecinas, de 4 a 12 Hz a cada lado."""
-    mono = audio.mean(axis=1)
-    size = int(min(len(mono), rate * HUM_WINDOW_SECONDS))
-    freqs, power = signal.welch(mono, rate, nperseg=max(size, 256), window="hann")
+    freqs, power = spectrum.frequencies, spectrum.power
     distance = np.abs(freqs - frequency)
     center = distance <= max(1.0, freqs[1] - freqs[0])
     sides = (distance >= 4.0) & (distance <= 12.0)
@@ -100,11 +111,11 @@ def hum_prominence_db(audio: np.ndarray, rate: int, frequency: float) -> float:
     return 10.0 * float(np.log10(max(float(power[center].max()), 1e-18) / max(float(np.median(power[sides])), 1e-18)))
 
 
-def detect_mains(audio: np.ndarray, rate: int) -> float:
+def detect_mains(spectrum: Spectrum) -> float:
     """50 o 60 Hz si alguno sobresale con claridad de su entorno; 0 si no hay zumbido."""
     best, best_db = 0.0, HUM_DETECTION_DB
     for frequency in MAINS_FREQUENCIES:
-        prominence = hum_prominence_db(audio, rate, frequency)
+        prominence = hum_prominence_db(spectrum, frequency)
         if prominence > best_db:
             best, best_db = frequency, prominence
     return best
@@ -187,8 +198,9 @@ def clean_audio(audio: np.ndarray, rate: int, options: CleanOptions,
             report_progress(fraction)
 
     cleaned = audio.astype(np.float32)
-    mains = options.mains_hz or (detect_mains(cleaned, rate) if options.is_hum_removed else 0.0)
-    hum_before = band_level_db(cleaned, rate, mains) if mains else LEVEL_FLOOR_DB
+    spectrum_before = measure_spectrum(cleaned, rate) if options.mains_hz or options.is_hum_removed else None
+    mains = options.mains_hz or (detect_mains(spectrum_before) if options.is_hum_removed else 0.0)
+    hum_before = band_level_db(spectrum_before, mains) if mains else LEVEL_FLOOR_DB
     floor_before = noise_floor_db(cleaned, rate)
     advance(0.1)
     if options.is_hum_removed and mains:
@@ -204,8 +216,9 @@ def clean_audio(audio: np.ndarray, rate: int, options: CleanOptions,
     peak = float(np.max(np.abs(cleaned))) if cleaned.size else 0.0
     if peak > 1.0:
         cleaned = cleaned / peak
+    hum_after = band_level_db(measure_spectrum(cleaned, rate), mains) if mains else LEVEL_FLOOR_DB
     report = CleanReport(
-        hum_hz=mains, hum_before_db=hum_before, hum_after_db=band_level_db(cleaned, rate, mains) if mains else LEVEL_FLOOR_DB,
+        hum_hz=mains, hum_before_db=hum_before, hum_after_db=hum_after,
         clicks_removed=clicks, noise_floor_before_db=floor_before, noise_floor_after_db=noise_floor_db(cleaned, rate))
     advance(1.0)
     return cleaned, report

@@ -9,6 +9,7 @@ from zapada.audio.clean_audio import (
     band_level_db,
     clean_audio,
     detect_mains,
+    measure_spectrum,
     noise_floor_db,
     remove_clicks,
     remove_hum,
@@ -45,16 +46,16 @@ def with_hum(base: np.ndarray, mains: float) -> np.ndarray:
 @pytest.mark.parametrize("mains", [50.0, 60.0])
 def test_the_hum_is_detected_and_attenuated_with_its_harmonics(mains):
     audio = stereo(with_hum(melody(), mains))
-    assert detect_mains(audio, RATE) == mains
+    assert detect_mains(measure_spectrum(audio, RATE)) == mains
     cleaned = remove_hum(audio, RATE, mains)
     for harmonic in (1, 2, 3):
-        before = band_level_db(audio, RATE, mains * harmonic)
-        after = band_level_db(cleaned, RATE, mains * harmonic)
+        before = band_level_db(measure_spectrum(audio, RATE), mains * harmonic)
+        after = band_level_db(measure_spectrum(cleaned, RATE), mains * harmonic)
         assert before - after > 20.0, (harmonic, before, after)
 
 
 def test_there_is_no_hum_in_clean_music():
-    assert detect_mains(stereo(melody()), RATE) == 0.0
+    assert detect_mains(measure_spectrum(stereo(melody()), RATE)) == 0.0
 
 
 @pytest.mark.parametrize("mains", [50.0, 60.0])
@@ -62,7 +63,7 @@ def test_the_useful_signal_survives_the_hum_removal(mains):
     base = stereo(melody())
     cleaned = remove_hum(stereo(with_hum(melody(), mains)), RATE, mains)
     for frequency in (330.0, 659.25, 1174.66):
-        assert abs(band_level_db(cleaned, RATE, frequency, 3.0) - band_level_db(base, RATE, frequency, 3.0)) < 1.0
+        assert abs(band_level_db(measure_spectrum(cleaned, RATE), frequency, 3.0) - band_level_db(measure_spectrum(base, RATE), frequency, 3.0)) < 1.0
 
 
 def test_the_clicks_are_removed_and_the_music_is_kept():
@@ -98,7 +99,7 @@ def test_the_full_cleaning_improves_the_levels_and_reports_them():
     assert noise_floor_db(cleaned, RATE) < noise_floor_db(audio, RATE)
     assert cleaned.shape == audio.shape and cleaned.dtype == np.float32
     assert np.abs(cleaned).max() <= 1.0
-    assert abs(band_level_db(cleaned, RATE, 440.0, 3.0) - band_level_db(audio, RATE, 440.0, 3.0)) < 3.0
+    assert abs(band_level_db(measure_spectrum(cleaned, RATE), 440.0, 3.0) - band_level_db(measure_spectrum(audio, RATE), 440.0, 3.0)) < 3.0
 
 
 def test_each_stage_can_be_turned_off():
