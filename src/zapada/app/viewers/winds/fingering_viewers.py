@@ -626,9 +626,8 @@ class FingeringViewers(QObject):
         la ficha y la tonalidad de la sección; solo si cambiaron las notas, la ficha, las opciones, la transposición
         o el color."""
         options = self._options.get(viewer, {})
-        key = (id(index), None if index is None else len(index.starts), part_instrument, transpose,
-               tuple(sorted(options.items())), color.rgba(),
-               tuple((name, id(notes), None if notes is None else len(notes.starts)) for name, notes in lines))
+        # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
+        key = (index, part_instrument, transpose, tuple(sorted(options.items())), color.rgba(), lines)
         if self._applied.get(viewer) == key:
             return
         self._applied[viewer] = key

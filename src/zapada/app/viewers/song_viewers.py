@@ -329,7 +329,8 @@ class SongViewers(QObject):
 
     def _apply_drums(self, part: Part | None, index: HandNoteIndex | None) -> None:
         """Los golpes de la parte; la regla la pone la vista de obra con los compases (`DrumScene.set_measure_times`)."""
-        key = (id(index), None if index is None else len(index.starts))
+        # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
+        key = (index,)
         if key != self._drum_key:
             self._drum_key = key
             self.stage.drums.set_hits(build_part_drum_hits(index))
@@ -360,9 +361,8 @@ class SongViewers(QObject):
         """La voz de la parte con el rango de su ficha si es una voz (`voice_instrument`) y su curva original."""
         instrument = voice_instrument(part)
         curve = self._pitch_curve(paths, part)
-        key = (id(index), None if index is None else len(index.starts), None if instrument is None
-               else instrument.id, transpose, id(curve),
-               tuple((id(notes), None if notes is None else len(notes.starts)) for notes in line_indexes))
+        # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
+        key = (index, None if instrument is None else instrument.id, transpose, curve, line_indexes)
         if key != self._voice_key:
             self._voice_key = key
             self.voice_notes = build_part_voice_notes(index, instrument, transpose, line_indexes)

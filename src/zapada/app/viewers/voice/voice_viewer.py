@@ -74,9 +74,10 @@ MY_VOICE_GAP_SECONDS = 0.15
 MY_VOICE_JUMP_BACK_SECONDS = 0.5
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class PitchCurve:
-    """La altura continua de la voz: un valor MIDI con decimales cada `step` segundos desde `start` (NaN sin voz)."""
+    """The continuous pitch of the voice: a MIDI value with decimals every `step` seconds from `start` (NaN without
+    voice). Compared by identity, like the note indexes: caches keep the curve they were built from."""
 
     start: float
     step: float
