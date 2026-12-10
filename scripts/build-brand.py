@@ -23,8 +23,8 @@ BRAND = ASSETS / "brand"
 CAVEAT_DIRECTORY = BRAND / "source" / "fonts"
 CAVEAT = CAVEAT_DIRECTORY / "CaveatBrush-Regular.ttf"
 
-AMBER, SKY, BACKGROUND = "#f5a524", "#38bdf8", "#0e1014"
-TEXT_ON_DARK, TEXT_ON_LIGHT = "#e8eaef", "#14161a"
+AMBER, SKY, BACKGROUND = "#fa9b1d", "#56b4e9", "#14100d"
+TEXT_ON_DARK, TEXT_ON_LIGHT = "#eee8e4", "#1b1715"
 # Grilla de 128: las 2 notas naranjas son las rayas del "=" de Caveat Brush; las celestes, píldoras en escalera.
 TOP_NOTE, BOTTOM_NOTE = (26, 26, 76, 17), (26, 85, 76, 17)
 BLUE_NOTES = [(72, 47, 30, 10), (49, 59, 30, 10), (26, 71, 30, 10)]
