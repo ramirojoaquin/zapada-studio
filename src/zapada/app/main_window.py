@@ -246,7 +246,6 @@ class MainWindow(QMainWindow):
         self.queue.job_milestone.connect(self.tasks.on_milestone)
         self.queue.job_added.connect(lambda _job: self._update_activity())
         self.queue.job_changed.connect(lambda _job: self._update_activity())
-        self.queue.jobs_removed.connect(lambda _jobs: self._update_activity())
 
     def toggle_automatic_parallelism(self) -> None:
         """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en Settings)."""

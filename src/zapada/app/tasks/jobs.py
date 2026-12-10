@@ -449,7 +449,6 @@ class JobQueue(QObject):
     job_changed = Signal(object)
     job_finished = Signal(object)
     job_milestone = Signal(object, str)
-    jobs_removed = Signal(list)
     log_appended = Signal(object, str)
 
     def __init__(self, parent: QObject | None = None, clock: Callable[[], float] = time.monotonic,
