@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from multiprocessing.connection import Connection
 from pathlib import Path
 
@@ -20,7 +21,7 @@ import numpy as np
 from zapada.audio.audio_output import limit_realtime_cpu
 from zapada.audio.click import ClickGrid
 from zapada.audio.equalizer import EqChain
-from zapada.audio.host_loop import serve_connection
+from zapada.audio.host_loop import PARENT_WATCH_SECONDS, serve_connection
 from zapada.audio.mix_output import MixOutput, open_output_stream
 from zapada.audio.mix_pipeline import MixPipeline, ProxyPipeline
 from zapada.audio.track_mix import open_sources, track_levels
@@ -30,6 +31,21 @@ from zapada.separation.stems import present_children
 logger = logging.getLogger(__name__)
 
 REPORT_INTERVAL_SECONDS = 1.0 / 30.0
+
+
+@dataclass(frozen=True, slots=True)
+class MixAudio:
+    """Speed and pitch of the mix: `is_coupled` moves the pitch with the speed, like a tape."""
+
+    speed: float = 1.0
+    pitch_semitones: float = 0.0
+    is_coupled: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ClickSettings:
+    is_enabled: bool = False
+    amplitude: float = 0.0
 
 
 class MixHost:
@@ -46,10 +62,11 @@ class MixHost:
         self._meter_gains: dict[str, float] = {}
         self._pans: dict[str, float] = {}
         self._eqs: dict[str, EqChain] = {}
-        self._audio = (1.0, 0, False)
+        self._audio = MixAudio()
         self._loop: tuple[float | None, float | None] = (None, None)
         self._proxy: tuple[str, float] | None = None
         self._click_grid: ClickGrid | None = None
+        self._click = ClickSettings()
         self._last_report = 0.0
 
     def handle(self, command: tuple) -> tuple | None:
@@ -64,6 +81,7 @@ class MixHost:
         if name not in handlers:
             raise ValueError(f"Orden desconocida para el mezclador: {name}")
         if self.output is None and name not in ("load", "unload"):
+            logger.debug("No mix is loaded: the %s order is dropped", name)
             return None
         return handlers[name](*arguments)
 
@@ -71,11 +89,11 @@ class MixHost:
         return None if seconds is None else round(seconds * self._sample_rate)
 
     def _build_live(self) -> MixPipeline:
-        speed, pitch, is_coupled = self._audio
+        audio = self._audio
         sources = open_sources(self._stem_paths, self._sample_rate)
         total = max((source.frames for source in sources.values()), default=0)
-        pipeline = MixPipeline(sources, self._sample_rate, total, speed, pitch, is_coupled, self._gains,
-                               self._meter_gains, self._pans, self._eqs)
+        pipeline = MixPipeline(sources, self._sample_rate, total, audio.speed, audio.pitch_semitones,
+                               audio.is_coupled, self._gains, self._meter_gains, self._pans, self._eqs)
         pipeline.set_loop(*(self._frame(seconds) for seconds in self._loop))
         return pipeline
 
@@ -86,7 +104,7 @@ class MixHost:
         self._stem_paths, self._sample_rate = dict(stem_paths), sample_rate
         self._pans, self._eqs = dict(pans or {}), dict(eqs or {})
         self._children_of = present_children(stem_paths)
-        self._gains, self._meter_gains, self._audio = dict(gains), dict(meter_gains or {}), audio
+        self._gains, self._meter_gains, self._audio = dict(gains), dict(meter_gains or {}), MixAudio(*audio)
         self._loop, self._proxy = (None, None), None
         try:
             pipeline = self._build_live()
@@ -95,16 +113,16 @@ class MixHost:
         self._total_frames = pipeline.total_frames
         self.output = MixOutput(pipeline, stream_factory=self._stream_factory)
         self.output.click.set_grid(self._click_grid)
+        self._apply_click()
         return ("loaded", self._total_frames / sample_rate)
 
     def _unload(self) -> None:
         output, self.output = self.output, None
         if output is None:
-            return None
+            return
         output.stop()
         output.pipeline.close()
         self._close_retired(output)
-        return None
 
     def _close_retired(self, output: MixOutput) -> None:
         for pipeline in output.collect_retired():
@@ -137,7 +155,7 @@ class MixHost:
         return None
 
     def _set_audio(self, speed: float, pitch_semitones: float, is_coupled: bool) -> None:
-        self._audio = (speed, pitch_semitones, is_coupled)
+        self._audio = MixAudio(speed, pitch_semitones, is_coupled)
         if self._proxy is None:
             self.output.call(lambda pipeline: pipeline.set_audio(speed, pitch_semitones, is_coupled))
 
@@ -165,8 +183,13 @@ class MixHost:
         self.output.click.set_grid(self._click_grid)
 
     def _set_click(self, is_enabled: bool, amplitude: float) -> None:
-        self.output.click.is_enabled = is_enabled
-        self.output.click.gain = max(0.0, float(amplitude))
+        """The click settings outlive the output: loading another work keeps them, like the grid."""
+        self._click = ClickSettings(is_enabled, max(0.0, float(amplitude)))
+        self._apply_click()
+
+    def _apply_click(self) -> None:
+        self.output.click.is_enabled = self._click.is_enabled
+        self.output.click.gain = self._click.amplitude
 
     def _count_in(self, bars: int) -> None:
         """Reproduce con `bars` compases de cuenta previa; al terminar la reproducción sigue y se avisa."""
@@ -220,6 +243,13 @@ class MixHost:
                                                                                 self._children_of)
         return ("position", seconds, now, levels, self.output.take_master_peaks())
 
+    def poll_seconds(self) -> float:
+        """How long the service loop waits for an order: short while the output is open, so the position is reported
+        on time; with no output open there is nothing to report and it only wakes up to watch the app."""
+        if self.output is None or not self.output.is_open:
+            return PARENT_WATCH_SECONDS
+        return REPORT_INTERVAL_SECONDS / 2
+
     def close(self) -> None:
         self._unload()
 
@@ -229,7 +259,7 @@ def serve_mix(connection: Connection, parent_pid: int, host: MixHost) -> None:
     suena. Corre en el proceso del mezclador (y en un hilo en las pruebas)."""
     try:
         serve_connection(connection, parent_pid, host.handle, process_name="mixer",
-                         poll_seconds=REPORT_INTERVAL_SECONDS / 2, report=host.report)
+                         poll_seconds=host.poll_seconds, report=host.report)
     finally:
         host.close()
 

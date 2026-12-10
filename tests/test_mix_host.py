@@ -7,7 +7,8 @@ import time
 import pytest
 from mix_work import RATE, make_mix_work
 
-from zapada.audio.mix_host import MixHost, serve_mix
+from zapada.audio.host_loop import PARENT_WATCH_SECONDS
+from zapada.audio.mix_host import REPORT_INTERVAL_SECONDS, MixHost, serve_mix
 from zapada.audio.rubberband import open_stretcher_count
 from zapada.separation.stems import read_manifest
 
@@ -159,3 +160,19 @@ def test_count_in_without_a_grid_starts_playing_at_once(host):
     host.handle(("seek", 0.0, False))
     host.handle(("count_in", 2))
     assert wait_for_report(host)[0] in ("counted_in", "position")
+
+
+def test_the_click_settings_survive_loading_another_work(host, tmp_path):
+    host.handle(("click", True, 0.6))
+    other = make_mix_work(tmp_path / "otra", seconds=2.0)
+    assert host.handle(("load", stem_paths_of(other), RATE, {"vocals": 1.0}, (1.0, 0, False)))[0] == "loaded"
+    assert host.output.click.is_enabled and host.output.click.gain == pytest.approx(0.6)
+
+
+def test_the_service_loop_waits_long_while_no_output_is_open(host):
+    assert host.poll_seconds() == PARENT_WATCH_SECONDS
+    host.handle(("open",))
+    assert host.poll_seconds() == pytest.approx(REPORT_INTERVAL_SECONDS / 2)
+    host.handle(("close",))
+    assert host.poll_seconds() == PARENT_WATCH_SECONDS
+    assert MixHost().poll_seconds() == PARENT_WATCH_SECONDS
