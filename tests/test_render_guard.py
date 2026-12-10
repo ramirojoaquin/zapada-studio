@@ -1,5 +1,5 @@
-"""Un error al dibujar un visor se registra una vez, deja al visor en estado de error y no se repite por cuadro (el
-cierre de la app por el visor de guitarra con notas de más cuerdas que su afinación, 2026-12-03)."""
+"""An error while drawing a viewer is logged once, leaves the viewer in an error state and does not repeat on every
+frame; new data for the viewer clears it."""
 from __future__ import annotations
 
 import logging
@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.drums.drum_viewer import DrumHits, DrumWidget
@@ -39,7 +39,7 @@ def guitar_scene(instrument_id: str = "guitar") -> StringScene:
 
 
 def mismatched_scene() -> StringScene:
-    """Notas de la guitarra de 6 cuerdas sobre la afinación de un bajo de 4."""
+    """Notes of the 6 string guitar on the tuning of a 4 string bass."""
     scene = guitar_scene()
     scene.tuning = instrument_neck(CATALOG.get("bass-4-string")).tuning
     assert int(scene.notes.strings.max()) >= len(scene.tuning)
@@ -53,25 +53,30 @@ def viewer():
     return widget
 
 
-def test_la_escena_coherente_dibuja(viewer, caplog):
+def shown_error(widget) -> bool:
+    """Whether the viewer shows its drawing error notice."""
+    return any(label.isVisible() for label in widget.findChildren(QLabel))
+
+
+def test_a_consistent_scene_draws(viewer, caplog):
     viewer.set_string_scene(guitar_scene())
     assert viewer.paint_guarded(QuadBatch())
     assert viewer.render_error == ""
     assert not caplog.records
 
 
-def test_sin_afinacion_todavia_no_dibuja_ni_falla(viewer):
+def test_without_a_tuning_the_viewer_does_not_fail(viewer):
     assert viewer.paint_guarded(QuadBatch())
     assert viewer.render_error == ""
 
 
-def test_las_notas_fuera_de_la_afinacion_son_un_error_de_datos(viewer):
+def test_notes_outside_the_tuning_are_a_data_error(viewer):
     viewer.set_string_scene(mismatched_scene())
-    with pytest.raises(StringSceneError, match="cuerda 5"):
+    with pytest.raises(StringSceneError, match="string 5"):
         viewer.paint_scene(QuadBatch(), viewer.renderer)
 
 
-def test_un_error_al_dibujar_se_registra_una_vez_y_el_visor_queda_en_error(viewer, caplog):
+def test_a_drawing_error_is_logged_once_and_the_viewer_stays_in_error(viewer, caplog):
     viewer.set_string_scene(mismatched_scene())
     with caplog.at_level(logging.ERROR):
         results = [viewer.paint_guarded(QuadBatch()) for _ in range(30)]
@@ -79,32 +84,23 @@ def test_un_error_al_dibujar_se_registra_una_vez_y_el_visor_queda_en_error(viewe
     errors = [record for record in caplog.records if record.levelno >= logging.ERROR]
     assert len(errors) == 1
     assert "StringViewerWidget" in errors[0].getMessage()
-    assert "afinación (28, 33, 38, 43)" in errors[0].getMessage()
-    assert "cuerda 5" in viewer.render_error
+    assert "tuning (28, 33, 38, 43)" in errors[0].getMessage()
+    assert "string 5" in viewer.render_error
 
 
-def test_el_aviso_del_visor_se_ve_y_se_va_cuando_cambian_los_datos(viewer):
+def test_the_viewer_notice_shows_and_goes_away_when_the_data_changes(viewer, qtbot):
+    qtbot.addWidget(viewer)
     viewer.show()
     viewer.set_string_scene(mismatched_scene())
-    viewer.paint_guarded(QuadBatch())
-    viewer._show_render_error()
-    assert viewer._error_label.isVisible()
+    assert not viewer.paint_guarded(QuadBatch())
+    qtbot.waitUntil(lambda: shown_error(viewer))
     viewer.set_string_scene(guitar_scene())
     assert viewer.render_error == ""
-    assert not viewer._error_label.isVisible()
+    assert not shown_error(viewer)
     assert viewer.paint_guarded(QuadBatch())
 
 
-def test_sin_afinacion_el_tablero_viejo_fallaba_con_indexerror(viewer):
-    """La causa del cierre: con la afinación vacía `board()` arma 1 cuerda y `_paint_board` lee `tuning[0]`."""
-    assert viewer.scene.tuning == ()
-    board = viewer.board(0)
-    assert len(board.string_ys) == 1
-    with pytest.raises(IndexError):
-        viewer._paint_board(QuadBatch(), board, 1.0, 0.0, np.zeros(0, dtype=np.int64), None)
-
-
-def test_sin_afinacion_el_visor_dice_que_falta_y_que_hacer(viewer):
+def test_without_a_tuning_the_viewer_draws_what_is_missing(viewer):
     batch = QuadBatch()
     assert viewer.paint_guarded(batch)
     assert viewer.render_error == ""
@@ -154,11 +150,11 @@ def test_a_viewer_in_error_draws_again_when_its_part_changes(build, qtbot, monke
     widget.show()
     monkeypatch.setattr(widget, "paint_scene", failing_paint)
     assert not widget.paint_guarded(QuadBatch())
-    qtbot.waitUntil(lambda: widget._error_label is not None and widget._error_label.isVisible())
+    qtbot.waitUntil(lambda: shown_error(widget))
     monkeypatch.undo()
     give_new_data()
     assert widget.render_error == ""
-    assert not widget._error_label.isVisible()
+    assert not shown_error(widget)
     assert widget.paint_guarded(QuadBatch())
 
 
