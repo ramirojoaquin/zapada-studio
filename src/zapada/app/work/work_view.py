@@ -26,7 +26,6 @@ from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.mixer.takes_strip import TakesStrip
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, DEFAULT_TRANSPOSE_SEMITONES, PlayerController
 from zapada.app.player.listening import ListeningMode
 from zapada.app.player.live_piano import LivePiano
@@ -99,6 +98,7 @@ from zapada.audio.audio_input import AudioInput
 from zapada.audio.click import build_click_grid
 from zapada.audio.live_piano import PianoEvents
 from zapada.audio.mix_state import MixPreset
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason

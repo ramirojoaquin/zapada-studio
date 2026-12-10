@@ -4,11 +4,11 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.midi_render import cached_wav_path, is_cache_current
 from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wrapped
 from zapada.app.shortcuts import SHORTCUTS
 from zapada.app.viewers.note_index import NoteIndex, is_black_key
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.soundfont import build_fluidsynth_command
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import pipeline_steps

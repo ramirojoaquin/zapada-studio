@@ -28,10 +28,10 @@ from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
 from zapada.app.mixer.section_names import section_text
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
 from zapada.works.multitrack import ChordSpan, TimeView, snap_to_measure

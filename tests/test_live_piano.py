@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from zapada.app.player.clock import ClockState
 from zapada.audio.live_piano import (
     BLOCK_FRAMES,
     SAMPLE_RATE,
@@ -14,6 +13,7 @@ from zapada.audio.live_piano import (
     render_offline,
     wrap_into_loop,
 )
+from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROLLER
 
 

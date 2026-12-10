@@ -12,7 +12,6 @@ from collections.abc import Callable
 import numpy as np
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.controller import PlayerController
 from zapada.app.viewers.piano.keyboard import FEEDBACK_CORRECT, FEEDBACK_WRONG, HandNoteIndex
 from zapada.app.work.key_lights import DEFAULT_GUIDE_CHANNEL, KeyLightScheduler, guide_wire_channel
@@ -27,6 +26,7 @@ from zapada.app.work.wait_mode import (
 )
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, MidiBackend, MidiIO, NoteEvent, RtMidiBackend
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.tuning import PitchDetector
 from zapada.audio.voice_pitch import MatchKind, PitchAnalyzer, PresenceMatcher, SungNoteMatcher, SungPitch
 from zapada.errors import CodedError, ErrorInfo

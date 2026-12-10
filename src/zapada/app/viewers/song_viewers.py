@@ -12,7 +12,6 @@ import numpy as np
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.ui import theme
@@ -41,6 +40,7 @@ from zapada.app.work.view_state import (
     song_viewer_options,
 )
 from zapada.app.work.wait_session import VOICE_INPUT_OWNER, MicrophoneService
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.works.parts import Part

@@ -16,7 +16,6 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo, tuning_name
@@ -64,6 +63,7 @@ from zapada.app.work.view_state import (
     string_viewer_options,
     string_viewer_settings,
 )
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.bowed import POSITIONS
 from zapada.instruments.model import Instrument
 from zapada.score.harmony import CapoSuggestion, Key, suggest_capo

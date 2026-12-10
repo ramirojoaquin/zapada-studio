@@ -8,7 +8,6 @@ from __future__ import annotations
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QFrame, QSplitter, QStackedWidget, QVBoxLayout, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.ui.controls import RestorePartButton
 from zapada.app.viewers.drums.drum_viewer import DrumWidget
@@ -53,6 +52,7 @@ from zapada.app.work.view_state import (
     VIEWERS,
     StageSlot,
 )
+from zapada.audio.playback_clock import PlaybackClock
 
 # Partes del escenario que se muestran u ocultan: el video y, dentro del visor de piano, el teclado y las notas.
 STAGE_PARTS = ("video", "keyboard", "roll")

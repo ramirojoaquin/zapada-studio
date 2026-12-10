@@ -27,7 +27,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change
@@ -60,6 +59,7 @@ from zapada.app.viewers.piano.key_geometry import (
     build_geometry,
 )
 from zapada.app.viewers.viewer_engine import OffscreenSurface
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.piano_fingering import suggest_fingering
 
 # Códigos de "mano" que usa el modo de espera para colorear las teclas tocadas por el usuario.

@@ -34,7 +34,6 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.dialogs.command_palette import PaletteCommand
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl
@@ -77,6 +76,7 @@ from zapada.app.viewers.score.score_timing import (
     strip_repeat_suffix,
 )
 from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError, ErrorInfo
 from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.notes_io import read_notes_file

@@ -6,7 +6,6 @@ from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.piano.keyboard import HandNoteIndex
@@ -39,6 +38,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     build_woodwind_line,
 )
 from zapada.app.viewers.winds.fingering_viewers import FingeringRow, FingeringViewers, OffscreenFingering
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
 

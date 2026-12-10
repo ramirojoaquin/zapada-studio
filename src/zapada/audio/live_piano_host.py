@@ -14,9 +14,9 @@ import time
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 
-from zapada.app.player.clock import ClockState
 from zapada.audio.audio_output import SoundDeviceOutput, limit_realtime_cpu
 from zapada.audio.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine
+from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import SfizzSynth, find_libsfizz, load_library
 from zapada.audio.soundfont import PIANO_POLYPHONY, PIANO_RESAMPLING_QUALITY, find_piano_sfz
 from zapada.errors import CodedError

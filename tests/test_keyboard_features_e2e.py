@@ -14,12 +14,12 @@ from test_curation_palette_e2e import run_from_palette
 from test_midi_io import FakeBackend
 from test_staff_pane import english, make_work, open_work, process_pool, window  # noqa: F401
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.keyboard import HandNoteIndex, KeyboardWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
 from zapada.app.work.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.audio.midi_io import AUTO_PORT
+from zapada.audio.playback_clock import PlaybackClock
 
 LEFT_BUTTON = Qt.MouseButton.LeftButton
 OUTPUT_PORT = "Salida:Salida 30:0"

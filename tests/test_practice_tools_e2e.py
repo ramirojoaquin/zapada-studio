@@ -169,8 +169,8 @@ def test_without_separated_tracks_the_tools_explain_and_offer_to_separate(qtbot,
 
 
 def test_the_labels_drop_to_icons_from_the_right_and_the_tools_never_leave_the_bar(qtbot, english):
-    from zapada.app.player.clock import PlaybackClock
     from zapada.app.player.transport import COMPACT_LEVELS, TransportBar
+    from zapada.audio.playback_clock import PlaybackClock
     bar = TransportBar(PlaybackClock())
     qtbot.addWidget(bar)
     tools = bar.practice_tools
@@ -198,8 +198,8 @@ def test_the_labels_drop_to_icons_from_the_right_and_the_tools_never_leave_the_b
 
 
 def test_the_compact_levels_follow_the_agreed_order(qtbot, english):
-    from zapada.app.player.clock import PlaybackClock
     from zapada.app.player.transport import TransportBar
+    from zapada.audio.playback_clock import PlaybackClock
     bar = TransportBar(PlaybackClock())
     qtbot.addWidget(bar)
     bar.apply_compact_level(0)

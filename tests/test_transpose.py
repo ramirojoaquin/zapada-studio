@@ -12,7 +12,6 @@ from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
 from zapada.app.i18n import install_language
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
 from zapada.app.viewers.piano.key_geometry import KeyGeometry
@@ -21,6 +20,7 @@ from zapada.app.viewers.piano.piano_roll import KEYBOARD_WIDTH, PianoRollWidget,
 from zapada.app.viewers.piano.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
 from zapada.app.work import work_loader
 from zapada.app.work.notes_statistics import compute_statistics
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.transcription.notes_io import (
     hands_file_for,
     read_hand_overrides,

@@ -10,10 +10,10 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, VisualPalette
+from zapada.audio.playback_clock import PlaybackClock
 
 DEFAULT_WIDTH_RATIO = 0.6
 WHITE_KEYS = 52

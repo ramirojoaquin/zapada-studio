@@ -22,7 +22,6 @@ from PySide6.QtCore import QCoreApplication, QRectF, QSize, Signal
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.viewers.piano.keyboard import NOTE_NAMES
@@ -49,6 +48,7 @@ from zapada.app.viewers.strings.tablature import (
     TAB_ZOOM_FACTOR,
 )
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES, POSITIONS
 from zapada.score.harmony import ChordReading, Key, chord_label
 

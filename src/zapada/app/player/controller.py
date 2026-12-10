@@ -11,7 +11,6 @@ import mpv
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, QTimer, Signal
 
 from zapada.app.player.click_control import ClickControlMixin
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.listening import (
     DEFAULT_LISTENING_MODE,
     ListeningMode,
@@ -41,6 +40,7 @@ from zapada.app.tasks.jobs import JobQueue
 from zapada.app.ui.workers import post_to_main_thread
 from zapada.audio.click import ClickGrid, ClickSettings
 from zapada.audio.mix_state import NO_CURATION, MixHistory, MixState
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.takes import Take
 from zapada.separation.curated_tracks import CuratedTracks
 from zapada.works.work import WorkPaths

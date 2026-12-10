@@ -11,7 +11,6 @@ from PySide6.QtTest import QTest
 from test_fingering_viewers_e2e import right_click
 from test_wait_session import KEYBOARD_PORT, NOTES, FakeBackend, FakeController
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.viewers.piano.keyboard import HAND_RIGHT, HandNoteIndex
@@ -24,6 +23,7 @@ from zapada.app.work.work_view import WorkView
 from zapada.audio import tuning
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.midi_io import AUTO_PORT
+from zapada.audio.playback_clock import PlaybackClock
 
 SAMPLE_RATE = 48_000
 

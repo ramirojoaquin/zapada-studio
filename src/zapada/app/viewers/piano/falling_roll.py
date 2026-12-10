@@ -8,7 +8,6 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import bind_tooltip
@@ -43,6 +42,7 @@ from zapada.app.work.view_state import (
     DEFAULT_SPECTROGRAM_OPACITY_PERCENT,
     clamp_lookahead,
 )
+from zapada.audio.playback_clock import PlaybackClock
 
 LOOKAHEAD_WHEEL_FACTOR = 1.15
 SEEK_FRACTION_PER_NOTCH = 0.08

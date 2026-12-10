@@ -9,9 +9,9 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.i18n import install_language
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.ui import theme
 from zapada.app.viewers.score.score_view import OverlaySvgItem, ScoreSources, ScoreView
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"

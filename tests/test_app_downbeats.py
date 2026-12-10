@@ -6,11 +6,11 @@ import pytest
 from PySide6.QtWidgets import QMessageBox
 
 from zapada.app.i18n import install_language
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.timeline import TimelineWidget
 from zapada.app.shortcuts import SHORTCUTS
 from zapada.app.work.markers_store import MarkersDocument, read_markers_file
 from zapada.app.work.panels import MarkersPanel
+from zapada.audio.playback_clock import PlaybackClock
 
 
 @pytest.fixture(autouse=True)

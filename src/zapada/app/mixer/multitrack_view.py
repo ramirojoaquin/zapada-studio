@@ -47,7 +47,6 @@ from zapada.app.mixer.multitrack_canvas import (
 from zapada.app.mixer.multitrack_lanes import LaneContent
 from zapada.app.mixer.play_along import ToggleSwitch
 from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
-from zapada.app.player.clock import PlaybackClock
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton
@@ -57,6 +56,7 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.app.work.panels import make_caption
 from zapada.app.work.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
+from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.harmony import Key
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
