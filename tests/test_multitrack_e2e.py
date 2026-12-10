@@ -1,4 +1,4 @@
-"""Multipista de punta a punta con clics reales sobre la ventana entera (MTK-01 a MTK-09): la obra de banda abre en
+"""Multipista de punta a punta con clics reales sobre la ventana entera (MTK-01 a MTK-09): la obra sintética de banda abre en
 la multipista con el reproductor real (mpv con ao=null), cada control de las cabeceras cambia la misma mezcla que el
 panel Pistas (Ctrl+Z incluido), la regla lleva el cabezal y arma el loop, zoom, alto y seguir cabezal; abrir una parte
 (Abrir, doble clic, franja), la ruta, el menú Visor, Dividir, Escape y la parte abierta guardada en view.json; los 4

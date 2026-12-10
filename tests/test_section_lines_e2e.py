@@ -43,7 +43,7 @@ LINES = {"other~1": SECTION, "other~2": SECTION}
 
 
 def make_trumpets_work(root: Path) -> Path:
-    """La obra de banda con `other` transcripta como trompeta a 2 voces y ya partida en sus 2 líneas."""
+    """La obra sintética de banda con `other` transcripta como trompeta a 2 voces y ya partida en sus 2 líneas."""
     make_band_work(root)
     paths = WorkPaths(root)
     audio = tone(72, 4.0) + tone(64, 4.0)

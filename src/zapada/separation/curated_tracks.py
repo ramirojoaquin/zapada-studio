@@ -235,7 +235,7 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
 
 def _recovered_track(discarded: dict) -> dict:
     """Una descartada que vuelve como unidad: su nombre y familia de la taxonomía; si es ambigua, dudosa con su
-    pregunta (la viola de la obra de tango pregunta "¿viola o violín?")."""
+    pregunta (una viola descartada vuelve preguntando "¿viola o violín?")."""
     head = str(discarded["head"])
     entry = TAXONOMY.get(head)
     ambiguity = AMBIGUOUS.get(head)

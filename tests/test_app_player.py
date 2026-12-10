@@ -1,28 +1,11 @@
-"""mpv headless: carga el proxy de una obra real (solo lectura), salta, avanza cuadros y lee time-pos. La carpeta con
-obras reales sale de ZAPADA_TEST_WORKS; sin ella la prueba se omite."""
-import json
-import os
+"""mpv headless: carga un proxy de video generado, salta, avanza cuadros y lee time-pos."""
 import time
-from pathlib import Path
 
 import pytest
+from mix_work import make_video
 
 from zapada.app.player.listening import build_mix_filter
 from zapada.app.player.mpv_video import build_mpv_options, create_mpv
-
-TEST_WORKS_VARIABLE = "ZAPADA_TEST_WORKS"
-
-
-def find_real_proxy() -> Path | None:
-    """El proxy de la primera obra de ZAPADA_TEST_WORKS que lo tenga en disco."""
-    folder = os.environ.get(TEST_WORKS_VARIABLE)
-    if not folder:
-        return None
-    for work_file in sorted(Path(folder).glob("*/Transcripcion/obra.json")):
-        proxy = json.loads(work_file.read_text(encoding="utf-8")).get("proxy")
-        if proxy and Path(proxy).is_file():
-            return Path(proxy)
-    return None
 
 
 def test_mpv_no_carga_config_ni_scripts():
@@ -35,12 +18,12 @@ def test_filtro_de_mezcla_usa_amix():
     assert "amix" in build_mix_filter(1, 2, 0.5)
 
 
-@pytest.mark.skipif(find_real_proxy() is None, reason="ZAPADA_TEST_WORKS no apunta a una carpeta con obras que tengan proxy")
-def test_mpv_headless_carga_salta_y_avanza_cuadros():
-    proxy = str(find_real_proxy())
+def test_mpv_headless_carga_salta_y_avanza_cuadros(tmp_path):
+    proxy = tmp_path / "proxy.mkv"
+    make_video(proxy, 70.0)
     reproductor = create_mpv(headless=True)
     try:
-        reproductor.loadfile(proxy)
+        reproductor.loadfile(str(proxy))
         reproductor.wait_for_property("duration", bool, timeout=15)
         reproductor.command("seek", 60.0, "absolute+exact")
         time.sleep(0.5)

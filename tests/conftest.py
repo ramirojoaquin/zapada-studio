@@ -9,7 +9,7 @@ from filelock import FileLock
 
 def load_environment_file(path: Path) -> None:
     """Carga las variables KEY=VALUE de un `.env` sin pisar las que el entorno ya trae; las vacías se ignoran.
-    Ahí van las rutas de las obras, los sonidos y los modelos reales de la máquina (ver `.env.example`)."""
+    Ahí van las rutas de los sonidos y los modelos reales de la máquina (ver `.env.example`)."""
     if not path.is_file():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -62,22 +62,13 @@ def main_thread_collector(qapp):
     return install_main_thread_collector(qapp)
 
 
-# Módulos que corren contra lo que no hay en un servidor de CI: motores instalados, obras reales, GPU, mpv, sfizz o
+# Módulos que corren contra lo que no hay en un servidor de CI: motores instalados, GPU, mpv, sfizz o
 # Audiveris. Se marcan acá, en un solo lugar, y `pytest -m "not needs_media"` los omite.
 MEDIA_MODULES = frozenset({
-    "test_app_player", "test_band_work_e2e", "test_basic_pitch_real_works", "test_cello_real_work",
-    "test_curation_folds", "test_doubt_questions_e2e", "test_guitar_real_work", "test_installed_sounds",
-    "test_live_piano_e2e", "test_live_piano_host", "test_note_choices_e2e", "test_pitch_tracking",
-    "test_playback_open_e2e", "test_score_tempo_e2e", "test_score_works", "test_v1_tour_e2e", "test_video_export",
-    "test_viewers_sweep_e2e", "test_wind_violin_real_works",
+    "test_app_player", "test_installed_sounds", "test_live_piano_e2e", "test_live_piano_host", "test_pitch_tracking",
+    "test_playback_open_e2e", "test_score_tempo_e2e", "test_score_works", "test_video_export", "test_viewers_sweep_e2e",
 })
 
-
-# Módulos que cargan modelos de IA en la GPU o llenan su memoria: nunca corren 2 a la vez (la placa tiene 8 GB).
-GPU_MODULES = frozenset({
-    "test_band_work_e2e", "test_basic_pitch_real_works", "test_cello_real_work", "test_guitar_real_work",
-    "test_v1_tour_e2e", "test_wind_violin_real_works",
-})
 
 GPU_LOCK_TIMEOUT_SECONDS = 3600
 
@@ -87,8 +78,6 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         module_name = item.module.__name__.rpartition(".")[2]
         if module_name in MEDIA_MODULES:
             item.add_marker(pytest.mark.needs_media)
-        if module_name in GPU_MODULES:
-            item.add_marker(pytest.mark.gpu)
 
 
 @pytest.fixture(scope="session")

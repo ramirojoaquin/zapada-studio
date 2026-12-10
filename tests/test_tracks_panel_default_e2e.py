@@ -1,5 +1,5 @@
 """El panel Pistas queda abierto por omisión (obra nueva y primera vez); lo que la persona cierra o cambia a mano se
-respeta al reabrir. Clics reales en el riel de la barra lateral, con la ventana y la obra de banda de test_stage_e2e."""
+respeta al reabrir. Clics reales en el riel de la barra lateral, con la ventana y la obra sintética de banda de test_stage_e2e."""
 from __future__ import annotations
 
 from test_stage_e2e import click, english, make_band_work, open_work, process_pool, window  # noqa: F401
