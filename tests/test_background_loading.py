@@ -1,14 +1,15 @@
-"""Carga en segundo plano de la interfaz: obras, teselas del espectrograma y biblioteca."""
+"""Background loading of the interface: works, spectrogram tiles and library."""
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QRectF, QSettings
+from PySide6.QtCore import QCoreApplication, QRectF
 from PySide6.QtGui import QColor, QImage
+from work_view_support import wait_for_notes
 
-from zapada.app.settings import AppSettings
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
 from zapada.app.work import work_loader
 from zapada.works import library
@@ -35,49 +36,40 @@ def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:
 
 
 @pytest.fixture
-def view(qtbot, tmp_path):
-    from zapada.app.tasks.jobs import JobQueue
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    widget = WorkView(JobQueue(), settings)
-    qtbot.addWidget(widget)
-    yield widget
-    widget.shutdown()
+def view(work_view_factory):
+    return work_view_factory()
 
 
-def wait_for_notes(qtbot, view) -> None:
-    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
-
-
-def test_abrir_otra_obra_rapido_aplica_solo_la_ultima(qtbot, view, tmp_path):
+def test_opening_another_work_quickly_applies_only_the_last(qtbot, view, tmp_path):
     first = make_work(tmp_path / "primera", note_count=12)
     second = make_work(tmp_path / "segunda", note_count=5)
     view.open_work(first)
     assert view.statistics_bar.message_label.text() == "Loading notes..."
     view.open_work(second)
     wait_for_notes(qtbot, view)
-    qtbot.wait(100)
+    # The reading of the first work also ended, and its late result was delivered and dropped.
+    assert view.sources_task.pool.waitForDone(15000)
+    QCoreApplication.processEvents()
     assert [len(layer.index) for layer in view.roll.layers] == [5]
     assert len(view.keyboard._index) == 5
 
 
-def test_una_fuente_rota_se_avisa_al_usuario(qtbot, view, tmp_path):
+def test_a_broken_source_is_reported_to_the_user(qtbot, view, tmp_path):
     work = make_work(tmp_path / "rota", note_count=3, broken_source="omr")
     view.open_work(work)
     wait_for_notes(qtbot, view)
     messages: list[str] = []
     view.message_posted.connect(messages.append)
     with qtbot.waitSignal(view.message_posted, timeout=15000,
-                          check_params_cb=lambda text: "Could not read the notes of omr" in text):
+                          check_params_cb=lambda text: "Could not read the notes of Score (OMR)" in text):
         view.compare_check.setChecked(True)
         view.compare_combo.setCurrentIndex(view.compare_combo.findData("omr"))
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
     assert [layer.name for layer in view.roll.layers] == ["Audio"]
     view.compare_check.setChecked(False)
     view.compare_check.setChecked(True)
-    qtbot.wait(100)
-    assert sum("Could not read the notes of omr" in text for text in messages) == 1
+    qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
+    assert sum("Could not read the notes of Score (OMR)" in text for text in messages) == 1
 
 
 def write_tiles(directory: Path, tile_names: list[str]) -> None:
@@ -87,7 +79,7 @@ def write_tiles(directory: Path, tile_names: list[str]) -> None:
         encoding="utf-8")
 
 
-def test_las_teselas_se_cargan_en_segundo_plano(qtbot, tmp_path):
+def test_the_tiles_load_in_the_background(qtbot, tmp_path):
     directory = tmp_path / "analysis"
     write_tiles(directory, ["t0.png", "t1.png", "falta.png"])
     gray = QImage(100, 88, QImage.Format.Format_Grayscale8)
@@ -111,7 +103,30 @@ def test_las_teselas_se_cargan_en_segundo_plano(qtbot, tmp_path):
     assert not tiles.tasks.is_pending(2)
 
 
-def test_la_biblioteca_busca_y_lee_miniaturas_en_segundo_plano(qtbot, tmp_path, monkeypatch):
+def test_the_spectrogram_is_read_again_only_when_its_index_changes(qtbot, view, tmp_path, monkeypatch):
+    from zapada.app.work import work_sources
+
+    root = make_work(tmp_path / "obra", note_count=4)
+    directory = root / "Transcripcion" / "analysis"
+    write_tiles(directory, ["t0.png"])
+    loads = []
+    real_load = work_sources.SpectrogramTiles.load
+    monkeypatch.setattr(work_sources.SpectrogramTiles, "load",
+                        lambda folder: loads.append(folder) or real_load(folder))
+    view.open_work(root)
+    wait_for_notes(qtbot, view)
+    assert len(loads) == 1 and view.roll.spectrogram is not None
+    # A part that finishes its transcription reads the sources again: the tiles in memory stay.
+    view.reload_sources(is_forced=True)
+    assert len(loads) == 1
+    index = directory / "cqt.json"
+    changed = index.stat().st_mtime_ns + 1_000_000_000
+    os.utime(index, ns=(changed, changed))
+    view.reload_sources(is_forced=True)
+    assert len(loads) == 2
+
+
+def test_the_library_searches_and_reads_thumbnails_in_the_background(qtbot, tmp_path, monkeypatch):
     from zapada.app.library.library_view import LibraryView
 
     root = make_work(tmp_path / "obra", note_count=1)
@@ -132,7 +147,7 @@ def test_la_biblioteca_busca_y_lee_miniaturas_en_segundo_plano(qtbot, tmp_path, 
     assert not view.model.thumbnails[root].isNull()
 
 
-def test_una_biblioteca_ilegible_se_avisa(qtbot, monkeypatch):
+def test_an_unreadable_library_is_reported(qtbot, monkeypatch):
     from zapada.app.library.library_view import LibraryView
 
     def broken() -> list:
@@ -147,7 +162,7 @@ def test_una_biblioteca_ilegible_se_avisa(qtbot, monkeypatch):
     assert blocker.args[1] == "error"
 
 
-def test_las_notas_de_video_y_fusionadas_de_obras_viejas_se_ignoran(qtbot, view, tmp_path):
+def test_video_and_merged_notes_of_old_works_are_ignored(qtbot, view, tmp_path):
     work = make_work(tmp_path / "vieja", note_count=4)
     midi = work / "Transcripcion" / "midi"
     for old_source in ("video", "fused"):

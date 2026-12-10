@@ -1,6 +1,6 @@
-"""Modo de espera de punta a punta con QTest: un reproductor falso (sin mpv) y un teclado MIDI falso, sin tocar
-ningún puerto real. Se prueba que la reproducción para en el acorde, reanuda al tocarlo y que los conteos y las
-teclas iluminadas siguen lo que toca el usuario."""
+"""Wait mode end to end with QTest: a fake player (no mpv) and a fake MIDI keyboard, without touching any real port.
+It checks that playback stops at the chord, resumes when it is played and that the counts and the lit keys follow
+what the user plays."""
 from __future__ import annotations
 
 import os
@@ -42,7 +42,7 @@ class FakeClock:
 
 
 class FakeController(QObject):
-    """Lo que el modo de espera usa del reproductor: señales, reloj, bucle, transposición y órdenes."""
+    """What the wait mode uses from the player: signals, clock, loop, transposition and orders."""
 
     position_changed = Signal(float)
     pause_changed = Signal(bool)
@@ -111,14 +111,14 @@ def scene(qtbot):
     scene.session.set_enabled(False)
 
 
-def test_sin_activar_el_modo_no_se_abre_ningun_puerto_ni_se_calla_el_original(scene):
+def test_without_turning_the_mode_on_no_port_opens_and_the_original_is_not_silenced(scene):
     assert scene.backend.opened_inputs == []
     assert scene.controller.is_silenced is False
     scene.controller.play_to(1.2)
     assert scene.controller.log == []
 
 
-def test_la_reproduccion_para_en_el_acorde_y_reanuda_al_tocarlo(scene, qtbot):
+def test_playback_stops_at_the_chord_and_resumes_when_it_is_played(scene, qtbot):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     assert scene.controller.is_silenced is True
@@ -132,13 +132,12 @@ def test_la_reproduccion_para_en_el_acorde_y_reanuda_al_tocarlo(scene, qtbot):
     scene.controller.log.clear()
     with qtbot.waitSignal(scene.session.stats_changed, timeout=2000):
         scene.play(60)
-        qtbot.wait(50)
     assert scene.controller.log == ["resume"]
     assert not scene.session.is_waiting
     assert scene.session.stats().hand(HAND_RIGHT).hits == 1
 
 
-def test_una_nota_equivocada_cuenta_error_y_no_reanuda(scene, qtbot):
+def test_a_wrong_note_counts_a_mistake_and_does_not_resume(scene, qtbot):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     scene.controller.play_to(1.0)
@@ -155,7 +154,7 @@ def test_una_nota_equivocada_cuenta_error_y_no_reanuda(scene, qtbot):
     assert scene.session.stats().hand(HAND_RIGHT).accuracy == pytest.approx(50.0)
 
 
-def test_un_acorde_espera_todas_sus_notas_en_cualquier_orden_y_el_tramo_termina_con_resumen(scene, qtbot):
+def test_a_chord_waits_for_all_its_notes_in_any_order_and_the_section_ends_with_a_summary(scene, qtbot):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     scene.controller.play_to(1.0)
@@ -182,9 +181,9 @@ def wait_at_second_chord(scene) -> None:
     assert scene.session.tracker.expected_pitches() == {64: HAND_RIGHT, 67: HAND_RIGHT}
 
 
-def test_un_acorde_tocado_junto_cuenta_en_tiempo_aunque_la_interfaz_atienda_las_notas_tarde(scene, qtbot):
-    """El acorde se mide con el instante en que llegó cada nota, no con el de su atención: con la interfaz ocupada
-    entre una nota y la otra, dos teclas tocadas a 10 ms siguen siendo un acorde en tiempo."""
+def test_a_chord_played_together_counts_in_time_even_if_the_interface_handles_the_notes_late(scene, qtbot):
+    """The chord is measured with the instant each note arrived, not the one it was handled: with the interface busy
+    between one note and the other, two keys played 10 ms apart are still a chord in time."""
     wait_at_second_chord(scene)
     scene.midi.note_received.emit(NoteEvent(True, 64, 90, received_at=500.000))
     qtbot.wait(120)
@@ -193,7 +192,7 @@ def test_un_acorde_tocado_junto_cuenta_en_tiempo_aunque_la_interfaz_atienda_las_
     assert scene.session.stats().hand(HAND_RIGHT).chords_ok == 2
 
 
-def test_un_acorde_con_notas_muy_separadas_no_cuenta_en_tiempo_aunque_se_atiendan_juntas(scene):
+def test_a_chord_with_notes_far_apart_is_not_in_time_even_if_handled_together(scene):
     wait_at_second_chord(scene)
     scene.midi.note_received.emit(NoteEvent(True, 64, 90, received_at=500.000))
     scene.midi.note_received.emit(NoteEvent(True, 67, 90, received_at=500.200))
@@ -202,7 +201,7 @@ def test_un_acorde_con_notas_muy_separadas_no_cuenta_en_tiempo_aunque_se_atienda
     assert (hand.chords_ok, hand.chords_total) == (1, 2)
 
 
-def test_la_otra_mano_sale_por_la_salida_elegida_y_espera_al_acorde(scene, qtbot):
+def test_the_other_hand_goes_out_the_chosen_output_and_waits_at_the_chord(scene, qtbot):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     scene.controller.clock.position = 0.5
@@ -221,7 +220,7 @@ def test_la_otra_mano_sale_por_la_salida_elegida_y_espera_al_acorde(scene, qtbot
     assert (OUTPUT_PORT, [0xB0, 123, 0]) in scene.backend.sent
 
 
-def test_la_transposicion_cambia_la_altura_esperada(scene):
+def test_transposition_changes_the_expected_pitch(scene):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     scene.controller.transpose_semitones = 2
@@ -230,7 +229,7 @@ def test_la_transposicion_cambia_la_altura_esperada(scene):
     assert scene.session.tracker.expected_pitches() == {62: HAND_RIGHT}
 
 
-def test_dentro_de_un_loop_solo_cuentan_sus_acordes(scene, qtbot):
+def test_inside_a_loop_only_its_chords_count(scene, qtbot):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     scene.controller.loop_start, scene.controller.loop_end = 1.9, 3.0
@@ -241,7 +240,7 @@ def test_dentro_de_un_loop_solo_cuentan_sus_acordes(scene, qtbot):
     assert scene.session.tracker.expected_pitches() == {64: HAND_RIGHT, 67: HAND_RIGHT}
 
 
-def test_reanudar_a_mano_mientras_se_espera_vuelve_a_pausar(scene):
+def test_resuming_by_hand_while_waiting_pauses_again(scene):
     scene.session.set_hand_choice(HandChoice.RIGHT)
     scene.session.set_enabled(True)
     scene.controller.play_to(1.0)
@@ -250,7 +249,7 @@ def test_reanudar_a_mano_mientras_se_espera_vuelve_a_pausar(scene):
     assert scene.controller.log == ["resume", "pause"]
 
 
-def test_apagar_el_modo_devuelve_el_sonido_y_cierra_los_puertos(scene):
+def test_turning_the_mode_off_brings_the_sound_back_and_closes_the_ports(scene):
     scene.session.set_enabled(True)
     assert scene.backend.opened_inputs
     scene.session.set_enabled(False)
@@ -259,7 +258,7 @@ def test_apagar_el_modo_devuelve_el_sonido_y_cierra_los_puertos(scene):
     assert scene.pressed_log[-1] == ({}, {})
 
 
-def test_el_teclado_ilumina_acierto_error_y_espera_con_los_colores_del_tema():
+def test_the_keyboard_lights_hit_mistake_and_wait_with_the_theme_colors():
     widget = KeyboardWidget()
     widget.resize(1040, 100)
     widget.set_geometry_mode("full")
@@ -277,10 +276,10 @@ def test_el_teclado_ilumina_acierto_error_y_espera_con_los_colores_del_tema():
     assert widget._lit_keys(0.0) == {}
 
 
-def test_el_panel_muestra_conteos_resumen_y_se_reinicia(scene, qtbot):
+def test_the_panel_shows_counts_summary_and_restarts(scene, qtbot):
     panel = PracticePanel(scene.controller)
     wait_panel = WaitPanel(scene.session)
-    panel.add_section(wait_panel)
+    panel.set_sections((panel.progressive, wait_panel))
     qtbot.addWidget(panel)
     wait_panel.hand_combo.setCurrentIndex(wait_panel.hand_combo.findData(HandChoice.RIGHT))
     wait_panel.toggle_button.click()
@@ -304,7 +303,7 @@ def test_el_panel_muestra_conteos_resumen_y_se_reinicia(scene, qtbot):
     assert not scene.session.is_enabled
 
 
-def test_con_dos_teclados_el_panel_avisa_que_no_hay_ninguno_elegido(qtbot):
+def test_with_two_keyboards_the_panel_says_none_is_chosen(qtbot):
     backend = FakeBackend(["A:A 20:0", "B:B 21:0"])
     controller = FakeController()
     midi = MidiService(lambda: backend)
@@ -317,7 +316,7 @@ def test_con_dos_teclados_el_panel_avisa_que_no_hay_ninguno_elegido(qtbot):
     session.set_enabled(False)
 
 
-def test_foto_del_teclado_con_el_feedback(tmp_path):
+def test_picture_of_the_keyboard_with_the_feedback(tmp_path):
     folder = os.environ.get("ZAPADA_PNG_DIR")
     if not folder:
         pytest.skip("sin carpeta de capturas")
@@ -331,25 +330,25 @@ def test_foto_del_teclado_con_el_feedback(tmp_path):
     assert (Path(folder) / "keyboard-feedback.png").is_file()
 
 
-def test_el_dialogo_guarda_los_puertos_midi_elegidos(qapp, tmp_path, monkeypatch):
+def test_the_dialog_saves_the_chosen_midi_ports(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import QSettings
 
     from zapada.app import settings as settings_module
     from zapada.app.settings import AppSettings, SettingsDialog
 
     monkeypatch.setattr(settings_module, "list_ports", lambda: ([KEYBOARD_PORT], [OUTPUT_PORT]))
-    ajustes = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    assert (ajustes.midi_input, ajustes.midi_output) == (AUTO_PORT, "")
-    dialogo = SettingsDialog(ajustes)
-    assert dialogo.midi_input_combo.findData("Mi Teclado:Mi Teclado MIDI 1") >= 0
-    dialogo.midi_input_combo.setCurrentIndex(dialogo.midi_input_combo.findData("Mi Teclado:Mi Teclado MIDI 1"))
-    dialogo.midi_output_combo.setCurrentIndex(dialogo.midi_output_combo.findData("Salida de prueba:Salida de prueba"))
-    dialogo.save()
-    assert ajustes.midi_input == "Mi Teclado:Mi Teclado MIDI 1"
-    assert ajustes.midi_output == "Salida de prueba:Salida de prueba"
+    app_settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    assert (app_settings.midi_input, app_settings.midi_output) == (AUTO_PORT, "")
+    dialog = SettingsDialog(app_settings)
+    assert dialog.midi_input_combo.findData("Mi Teclado:Mi Teclado MIDI 1") >= 0
+    dialog.midi_input_combo.setCurrentIndex(dialog.midi_input_combo.findData("Mi Teclado:Mi Teclado MIDI 1"))
+    dialog.midi_output_combo.setCurrentIndex(dialog.midi_output_combo.findData("Salida de prueba:Salida de prueba"))
+    dialog.save()
+    assert app_settings.midi_input == "Mi Teclado:Mi Teclado MIDI 1"
+    assert app_settings.midi_output == "Salida de prueba:Salida de prueba"
 
 
-def test_el_servicio_midi_abre_con_el_primero_cierra_con_el_ultimo_y_solo_abre_la_salida_si_alguien_la_pide(qtbot):
+def test_the_midi_service_opens_with_the_first_closes_with_the_last_and_opens_the_output_only_on_request(qtbot):
     backend = FakeBackend([KEYBOARD_PORT], [OUTPUT_PORT])
     midi = MidiService(lambda: backend)
     midi.configure(AUTO_PORT, "Salida de prueba:Salida de prueba")
@@ -362,4 +361,4 @@ def test_el_servicio_midi_abre_con_el_primero_cierra_con_el_ultimo_y_solo_abre_l
     midi.release_input("staff")
     assert not midi.is_input_open() and backend.opened_inputs == []
     midi.release_input("staff")
-    assert all(message[1][0] & 0xF0 not in (0x80, 0x90) for message in backend.sent)  # solo el apagado de notas al cerrar
+    assert all(message[1][0] & 0xF0 not in (0x80, 0x90) for message in backend.sent)  # only the note off messages on close

@@ -1,5 +1,5 @@
-"""Adaptador Qt del historial de práctica: mide el tiempo que suena la obra y lo guarda en `practice.json` por tramos
-(misma velocidad y mismo loop). La cuenta y el archivo están en `practice_log.py`, sin Qt."""
+"""Qt adapter of the practice history: measures the time the work plays and saves it to `practice.json` in spans (same
+speed and same loop). The counting and the file live in `practice_log.py`, without Qt."""
 from __future__ import annotations
 
 import logging
@@ -25,8 +25,8 @@ MIN_SEGMENT_SECONDS = 1.0
 
 
 class PracticeJournal(QObject):
-    """Acumula el tiempo de reproducción de la obra abierta y lo escribe cuando cambia el tramo (pausa, otro loop u otra
-    velocidad), cada 30 s y al cerrar."""
+    """Adds up the playing time of the open work and writes it when the span changes (pause, another loop or another
+    speed), every 30 s and on close."""
 
     changed = Signal()
     error_occurred = Signal(object)
@@ -54,7 +54,7 @@ class PracticeJournal(QObject):
         controller.speed_changed.connect(lambda _percent: self._start_new_segment())
 
     def open(self, path: Path | None) -> None:
-        """Cierra lo que había y carga el historial de la obra; sin ruta, no registra nada."""
+        """Closes what was open and loads the history of the work; without a path, it records nothing."""
         self.close()
         self._path = path
         self.data = PracticeData()
@@ -62,7 +62,7 @@ class PracticeJournal(QObject):
             try:
                 self.data = practice_log.read_practice_file(path)
             except PracticeLogError as error:
-                logger.warning("No se pudo leer el historial de práctica: %s", error)
+                logger.warning("Could not read the practice history: %s", error)
                 self.error_occurred.emit(error.info)
         self._reset_segment()
         if path is not None:
@@ -104,7 +104,7 @@ class PracticeJournal(QObject):
         self.changed.emit()
 
     def tick(self) -> None:
-        """Suma el tiempo desde el último llamado si la obra está sonando; se llama cada segundo."""
+        """Adds the time since the last call if the work is playing; it is called every second."""
         now = self._clock()
         if self._last_tick is not None and self.controller.clock.is_playing and not self.controller.is_counting_in():
             self._seconds += now - self._last_tick
@@ -140,11 +140,11 @@ class PracticeJournal(QObject):
         return total.hits, total.wrong, total.chords_ok, total.chords_total
 
     def _flush(self) -> None:
-        """Pasa el tramo en curso al historial (junto al anterior si es el mismo día, velocidad y loop) y lo guarda."""
+        """Moves the current span into the history (joined to the previous one if same day, speed and loop) and saves it."""
         if self._path is None:
             return
         counts = self._wait_counts()
-        # Reiniciar los conteos del modo espera los baja: el tramo empieza de cero.
+        # Restarting the counts of the wait mode lowers them: the span starts from zero.
         delta = counts if any(now < before for now, before in zip(counts, self._counted, strict=True)) else tuple(
             now - before for now, before in zip(counts, self._counted, strict=True))
         self._counted = counts
@@ -174,5 +174,5 @@ class PracticeJournal(QObject):
         try:
             practice_log.write_practice_file(self._path, self.data)
         except PracticeLogError as error:
-            logger.warning("No se pudo guardar el historial de práctica: %s", error)
+            logger.warning("Could not save the practice history: %s", error)
             self.error_occurred.emit(error.info)

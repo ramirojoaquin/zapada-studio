@@ -1,4 +1,4 @@
-"""Paneles de la barra lateral de la obra: marcadores, loops, práctica, audio y acciones de la obra."""
+"""Panels of the sidebar of the work: markers, loops, practice, audio and the actions of the work."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -47,21 +47,44 @@ STEP_ICONS = {
 SINGLE_STEPS = tuple(STEP_ICONS)
 
 
-class MarkersPanel(QWidget):
+class DocumentListPanel(QWidget):
+    """A sidebar list of items of the markers document (markers or loops): it follows the document of the open work
+    and knows which item is chosen. Each subclass fills `item_list` in `refresh` with the item id as user data."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.document: MarkersDocument | None = None
+        self.item_list = make_list()
+
+    def set_document(self, document: MarkersDocument | None) -> None:
+        if self.document is not None:
+            self.document.changed.disconnect(self.refresh)
+        self.document = document
+        if document is not None:
+            document.changed.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self) -> None:
+        raise NotImplementedError
+
+    def _selected_id(self) -> str | None:
+        item = self.item_list.currentItem()
+        return None if item is None else item.data(Qt.ItemDataRole.UserRole)
+
+
+class MarkersPanel(DocumentListPanel):
     jump_requested = Signal(float)
     add_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.document: MarkersDocument | None = None
-        self.marker_list = make_list()
         add_button = make_button(lambda: self.tr("Add here"),
                                  lambda: self.tr("Marker at the current position  (M)"), "ph.plus", "primary")
         rename_button = make_button(lambda: self.tr("Rename"), "", "ph.pencil-simple")
         delete_button = make_button(lambda: self.tr("Delete"), "", "ph.trash")
         layout = panel_layout(self)
         self.list_area = ListWithEmptyState(
-            self.marker_list, "ph.flag", lambda: self.tr("No markers yet. Press M while playing to drop one.")
+            self.item_list, "ph.flag", lambda: self.tr("No markers yet. Press M while playing to drop one.")
         )
         layout.addWidget(self.list_area, 1)
         layout.addWidget(add_button)
@@ -86,24 +109,16 @@ class MarkersPanel(QWidget):
         add_button.clicked.connect(self.add_requested)
         rename_button.clicked.connect(self.rename_selected)
         delete_button.clicked.connect(self.delete_selected)
-        self.marker_list.itemDoubleClicked.connect(self._jump_to_item)
+        self.item_list.itemDoubleClicked.connect(self._jump_to_item)
         self.refresh()
         on_language_change(self, self.refresh)
-
-    def set_document(self, document: MarkersDocument | None) -> None:
-        if self.document is not None:
-            self.document.changed.disconnect(self.refresh)
-        self.document = document
-        if document is not None:
-            document.changed.connect(self.refresh)
-        self.refresh()
 
     def downbeat_text(self, count: int) -> str:
         return self.tr("1 bar marked") if count == 1 else self.tr("{count} bars marked").format(count=count)
 
     def refresh(self) -> None:
         selected = self._selected_id()
-        self.marker_list.clear()
+        self.item_list.clear()
         count = 0 if self.document is None else len(self.document.data.downbeats)
         self.downbeat_label.setText(self.downbeat_text(count))
         markers = [] if self.document is None else self.document.data.markers
@@ -112,18 +127,14 @@ class MarkersPanel(QWidget):
             item = QListWidgetItem(f"{format_precise_time(marker.time)}   {marker.label or self.tr('(untitled)')}")
             item.setIcon(icon("ph.flag", theme.ACCENT_TEXT))
             item.setData(Qt.ItemDataRole.UserRole, marker.id)
-            self.marker_list.addItem(item)
+            self.item_list.addItem(item)
             if marker.id == selected:
-                self.marker_list.setCurrentItem(item)
-
-    def _selected_id(self) -> str | None:
-        item = self.marker_list.currentItem()
-        return None if item is None else item.data(Qt.ItemDataRole.UserRole)
+                self.item_list.setCurrentItem(item)
 
     def select_marker(self, marker_id: str) -> None:
-        for row in range(self.marker_list.count()):
-            if self.marker_list.item(row).data(Qt.ItemDataRole.UserRole) == marker_id:
-                self.marker_list.setCurrentRow(row)
+        for row in range(self.item_list.count()):
+            if self.item_list.item(row).data(Qt.ItemDataRole.UserRole) == marker_id:
+                self.item_list.setCurrentRow(row)
 
     def _jump_to_item(self, item: QListWidgetItem) -> None:
         marker_id = item.data(Qt.ItemDataRole.UserRole)
@@ -157,14 +168,12 @@ class MarkersPanel(QWidget):
             self.document.delete_marker(marker_id)
 
 
-class LoopsPanel(QWidget):
+class LoopsPanel(DocumentListPanel):
     play_requested = Signal(float, float)
     save_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.document: MarkersDocument | None = None
-        self.loop_list = make_list()
         save_button = make_button(lambda: self.tr("Save current loop"),
                                   lambda: self.tr("Save the current A-B loop with a name  (Shift+L)"),
                                   "ph.plus", "primary")
@@ -173,12 +182,12 @@ class LoopsPanel(QWidget):
         delete_button = make_button(lambda: self.tr("Delete"), "", "ph.trash")
         layout = panel_layout(self)
         self.list_area = ListWithEmptyState(
-            self.loop_list, "ph.repeat", lambda: self.tr("No saved loops. Set A and B (L key) and save it here.")
+            self.item_list, "ph.repeat", lambda: self.tr("No saved loops. Set A and B (L key) and save it here.")
         )
         layout.addWidget(self.list_area, 1)
         layout.addWidget(save_button)
-        # Reproducir en su fila y Renombrar con Borrar debajo, como en Marcadores: 3 botones en una fila no entran en
-        # el ancho de la barra lateral en castellano.
+        # Play in its own row and Rename with Delete below, as in Markers: 3 buttons in a row do not fit in the width of
+        # the sidebar in Spanish.
         layout.addWidget(play_button)
         row = QHBoxLayout()
         row.setSpacing(theme.SPACE_2)
@@ -189,21 +198,13 @@ class LoopsPanel(QWidget):
         play_button.clicked.connect(self._play_selected)
         rename_button.clicked.connect(self.rename_selected)
         delete_button.clicked.connect(self.delete_selected)
-        self.loop_list.itemDoubleClicked.connect(lambda _item: self._play_selected())
+        self.item_list.itemDoubleClicked.connect(lambda _item: self._play_selected())
         self.refresh()
         on_language_change(self, self.refresh)
 
-    def set_document(self, document: MarkersDocument | None) -> None:
-        if self.document is not None:
-            self.document.changed.disconnect(self.refresh)
-        self.document = document
-        if document is not None:
-            document.changed.connect(self.refresh)
-        self.refresh()
-
     def refresh(self) -> None:
         selected = self._selected_id()
-        self.loop_list.clear()
+        self.item_list.clear()
         loops = [] if self.document is None else self.document.data.loops
         self.list_area.set_empty(not loops)
         for loop in loops:
@@ -213,13 +214,9 @@ class LoopsPanel(QWidget):
             ))
             item.setIcon(icon("ph.repeat", theme.SUCCESS))
             item.setData(Qt.ItemDataRole.UserRole, loop.id)
-            self.loop_list.addItem(item)
+            self.item_list.addItem(item)
             if loop.id == selected:
-                self.loop_list.setCurrentItem(item)
-
-    def _selected_id(self) -> str | None:
-        item = self.loop_list.currentItem()
-        return None if item is None else item.data(Qt.ItemDataRole.UserRole)
+                self.item_list.setCurrentItem(item)
 
     def _play_selected(self) -> None:
         loop_id = self._selected_id()
@@ -244,18 +241,15 @@ class LoopsPanel(QWidget):
             self.document.delete_loop(loop_id)
 
 
-# Alto mínimo que la barra lateral le da a la práctica: el metrónomo, la práctica progresiva y el botón del modo de
-# espera entran sin desplazarse con la ventana de 900 px; lo que sigue (teclado con luces, historial) se desplaza, así
-# sumar secciones no agranda la ventana.
+# Minimum height the sidebar gives to the practice: the metronome, the progressive practice and the wait mode button
+# fit without scrolling in a 900 px window; what follows (keyboard with lights, history) scrolls, so adding sections
+# does not grow the window.
 PRACTICE_VISIBLE_HEIGHT = 560
-PROGRESSIVE_SLOT = 10
 
 
 class PracticePanel(QWidget):
-    """La barra lateral de práctica, ordenada por frecuencia de uso: cada sección declara su lugar con `PRACTICE_SLOT`
-    (metrónomo 0, práctica progresiva 10, modo de espera 20, teclado con luces 30, historial 40)."""
-
-    PRACTICE_SLOT = PROGRESSIVE_SLOT
+    """The practice sidebar: its own progressive practice block (`progressive`) and the sections the view places
+    around it with `set_sections`."""
 
     def __init__(self, controller: PlayerController, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -298,10 +292,8 @@ class PracticePanel(QWidget):
         content = QWidget()
         layout = panel_layout(content)
         layout.setSpacing(0)
-        layout.addWidget(self.progressive)
         layout.addStretch(1)
         self._layout = layout
-        self._slots: list[tuple[int, QWidget]] = [(PROGRESSIVE_SLOT, self.progressive)]
         self.scroll = QScrollArea()
         self.scroll.setObjectName("TaskScroll")
         content.setObjectName("TaskRows")
@@ -319,12 +311,10 @@ class PracticePanel(QWidget):
         self.refresh()
         on_language_change(self, self.refresh)
 
-    def add_section(self, section: QWidget) -> None:
-        """Agrega un bloque en el lugar que declara su `PRACTICE_SLOT` (sin él, al final)."""
-        slot = getattr(section, "PRACTICE_SLOT", max(slot for slot, _widget in self._slots) + PROGRESSIVE_SLOT)
-        position = sum(1 for existing, _widget in self._slots if existing <= slot)
-        self._slots.insert(position, (slot, section))
-        self._layout.insertWidget(position, section)
+    def set_sections(self, sections: tuple[QWidget, ...]) -> None:
+        """The blocks of the panel from top to bottom; `progressive` goes where it is listed."""
+        for position, section in enumerate(sections):
+            self._layout.insertWidget(position, section)
 
     def toggle(self) -> None:
         if self.controller.practice is not None:
@@ -351,7 +341,7 @@ class PracticePanel(QWidget):
 
 
 class AudioPanel(QWidget):
-    """Balance entre el original y el MIDI en "Both"; qué se escucha se elige en el transporte."""
+    """Balance between the original and the MIDI in "Both"; what is heard is chosen in the transport."""
 
     balance_changed = Signal(float)
 
@@ -379,7 +369,7 @@ class AudioPanel(QWidget):
         self.balance_slider.valueChanged.connect(lambda value: self.balance_changed.emit(value / 100))
 
     def set_status(self, text: Text) -> None:
-        """El estado del audio; una función lo rearma en el idioma vigente cuando este cambia."""
+        """The state of the audio; a function rebuilds it in the current language when it changes."""
         self._status = text
         self._apply_status()
 
@@ -532,9 +522,9 @@ class WorkActionsPanel(QWidget):
         on_language_change(self, self._refresh_pipeline_tooltip)
 
     def set_missing_steps(self, plan: RemainingPlan, is_running: bool) -> None:
-        """"Completar lo que falta" se apaga cuando no hay nada por correr, con el motivo en el tooltip: todo hecho, lo
-        que faltaba ya está en la cola (`is_running`) o lo que falta espera un paso que no puede correr. Con pasos por
-        correr, el tooltip dice cuáles y en qué orden."""
+        """"Complete what is missing" turns off when there is nothing to run, with the reason in the tooltip: everything
+        done, what was missing is already queued (`is_running`) or what is missing waits for a step that cannot run.
+        With steps to run, the tooltip says which ones and in which order."""
         self._missing_plan, self._is_pipeline_running = plan, is_running
         self.pipeline_button.setEnabled(bool(plan.steps))
         self._refresh_pipeline_tooltip()
@@ -562,7 +552,7 @@ class WorkActionsPanel(QWidget):
         return self.tr("Read the chords again") if self._has_chords else self.tr("Read the chords from the audio")
 
     def set_has_chords(self, has_chords: bool) -> None:
-        """Con los acordes ya leídos, el botón ofrece leerlos de nuevo."""
+        """With the chords already read, the button offers to read them again."""
         self._has_chords = has_chords
         self.analyze_chords_button.setText(self._analyze_chords_text())
 

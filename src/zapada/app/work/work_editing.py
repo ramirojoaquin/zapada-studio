@@ -1,8 +1,9 @@
-"""Ediciones del usuario en la vista de obra: manos de las notas, marcadores, compases, loops guardados y alineación del
-teclado, con el deshacer compartido con el mezclador."""
+"""The user's edits in the work view: hands of the notes, markers, bars, saved loops and the alignment of the
+keyboard, with the undo shared with the mixer."""
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QInputDialog, QMenu
 
@@ -14,22 +15,40 @@ from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.piano.hand_editing import HandEditor
 from zapada.app.work.undo_order import UndoOrder
 from zapada.errors import ErrorInfo
+from zapada.instruments.keyboard_geometry import ManualAlignment
+
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
 
 logger = logging.getLogger(__name__)
 
-# Las historias que comparten Ctrl+Z: las manos de las notas, el mezclador y las anclas de la partitura.
+# The histories that share Ctrl+Z: the hands of the notes, the mixer and the anchors of the score.
 HANDS_HISTORY = "hands"
 MIX_HISTORY = "mix"
 SYNC_HISTORY = "sync"
 
 
-class WorkEditingMixin:
-    """Las ediciones de WorkView: lo que el usuario cambia de la obra a mano."""
+class WorkEditingMixin(WorkViewHost):
+    """The edits of WorkView: what the user changes in the work by hand."""
 
-    def _build_hand_editing(self) -> None:
-        """Selección de notas y corrección de manos: el editor es de esta vista y lo comparten el rollo, la cascada
-        y la barra de selección."""
+    def _init_editing_state(self) -> None:
+        """Note selection and hand correction: the editor belongs to this view and the roll, the falling notes and
+        the selection bar share it."""
         self.hand_editor = HandEditor(self)
+        self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix,
+                                     SYNC_HISTORY: self.score_view})
+        self.hand_menu = QMenu(self)
+        for text, handler in (
+                (lambda: translate("WorkView", "Move to left hand"), lambda: self.move_selection_to_hand(HAND_LEFT)),
+                (lambda: translate("WorkView", "Move to right hand"), lambda: self.move_selection_to_hand(HAND_RIGHT)),
+                (lambda: translate("WorkView", "Swap hands"), self.swap_selection_hands)):
+            action = self.hand_menu.addAction("")
+            bind_text(action, text)
+            action.triggered.connect(handler)
+
+    def _connect_editing_signals(self) -> None:
         self.roll.set_editor(self.hand_editor)
         self.falling.set_editor(self.hand_editor)
         bar = self.stage.selection_bar
@@ -42,21 +61,22 @@ class WorkEditingMixin:
         self.hand_editor.history_changed.connect(self._update_fingering_availability)
         self.hand_editor.save_failed.connect(lambda error: self.message_posted.emit(
             translate("WorkView", "Could not save the hand changes: {error}").format(error=error)))
-        self.undo_order = UndoOrder({HANDS_HISTORY: self.hand_editor, MIX_HISTORY: self.mix,
-                                     SYNC_HISTORY: self.score_view})
         self.mix.edited.connect(self._note_mix_edit)
         self.score_view.sync_edited.connect(lambda: self.undo_order.note_edit(SYNC_HISTORY))
         self.score_view.sync_message.connect(self.message_posted)
-        self.hand_menu = QMenu(self)
-        for text, handler in (
-                (lambda: translate("WorkView", "Move to left hand"), lambda: self.move_selection_to_hand(HAND_LEFT)),
-                (lambda: translate("WorkView", "Move to right hand"), lambda: self.move_selection_to_hand(HAND_RIGHT)),
-                (lambda: translate("WorkView", "Swap hands"), self.swap_selection_hands)):
-            action = self.hand_menu.addAction("")
-            bind_text(action, text)
-            action.triggered.connect(handler)
         for widget in (self.roll, self.falling):
             widget.context_menu_requested.connect(self.hand_menu.popup)
+        self.markers_panel.jump_requested.connect(self.controller.seek)
+        self.markers_panel.add_requested.connect(self.add_marker_here)
+        self.loops_panel.play_requested.connect(self.controller.play_loop)
+        self.loops_panel.save_requested.connect(self.save_current_loop)
+        strip = self.stage.keyboard_strip
+        strip.mode_requested.connect(self.set_keyboard_mode)
+        strip.align_toggled.connect(self.set_alignment_editing)
+        strip.reset_requested.connect(self.reset_alignment)
+        self.keyboard.alignment_changed.connect(self.stage.set_manual_alignment)
+        self.keyboard.alignment_committed.connect(self._on_alignment_committed)
+        self.keyboard.alignment_reset.connect(self.reset_alignment)
 
     def move_selection_to_hand(self, code: int) -> None:
         if self.hand_editor.move_selection(code):
@@ -67,7 +87,7 @@ class WorkEditingMixin:
             self.undo_order.note_edit(HANDS_HISTORY)
 
     def score_sync_palette_commands(self) -> list[PaletteCommand]:
-        """Las acciones de sincronía de la partitura para la paleta, con el deshacer y rehacer de sus anclas."""
+        """The score sync actions for the palette, with the undo and redo of its anchors."""
         commands = self.score_view.sync_palette_commands()
         if not commands:
             return []
@@ -84,8 +104,8 @@ class WorkEditingMixin:
         self.undo_order.note_edit(MIX_HISTORY)
 
     def undo(self, history: str | None = None) -> None:
-        """Ctrl+Z: deshace el último cambio de la sesión, de las manos o del mezclador (o el de la historia pedida desde
-        la paleta)."""
+        """Ctrl+Z: undoes the last change of the session, of the hands, the mixer or the score anchors (or the one of
+        the history asked for from the palette)."""
         if self.undo_order.undo(history) is None:
             self.message_posted.emit(translate("WorkView", "Nothing to undo"))
 
@@ -94,7 +114,7 @@ class WorkEditingMixin:
             self.message_posted.emit(translate("WorkView", "Nothing to redo"))
 
     def hand_counts(self) -> tuple[int, int]:
-        """Notas de la izquierda y de la derecha en la fuente que se puede corregir (0, 0 si no hay)."""
+        """Notes of the left and right hand in the source that can be corrected (0, 0 without one)."""
         index = self.hand_editor.index
         return index.hand_counts() if index is not None else (0, 0)
 
@@ -114,12 +134,12 @@ class WorkEditingMixin:
             widget.update()
         self.hands_changed.emit()
 
-    def add_marker_here(self, ask_label: bool = False) -> None:
+    def add_marker_here(self, is_label_asked: bool = False) -> None:
         if self.markers is None:
             return
         label = ""
         position = self.controller.current_time()
-        if ask_label:
+        if is_label_asked:
             label, accepted = QInputDialog.getText(self, translate("WorkView", "New marker"),
                                                    translate("WorkView", "Marker name:"))
             if not accepted:
@@ -162,7 +182,7 @@ class WorkEditingMixin:
             self.sidebar.show_page("loops")
 
     def set_alignment_editing(self, is_editing: bool) -> None:
-        """Al alinear se pasa a modo manual, partiendo de lo que se ve; las manijas quedan en el teclado."""
+        """Aligning switches to manual mode, starting from what is shown; the handles stay on the keyboard."""
         if is_editing:
             self.show_part("keyboard")
             if self.view_settings.keyboard_mode != "manual":
@@ -175,7 +195,7 @@ class WorkEditingMixin:
             self.message_posted.emit(translate("WorkView", "Drag the handles to align the keyboard with the video."))
         self.state_changed.emit()
 
-    def _on_alignment_committed(self, alignment) -> None:
+    def _on_alignment_committed(self, alignment: ManualAlignment) -> None:
         self.view_settings.manual_alignment = alignment
         self.stage.set_manual_alignment(alignment)
         self._save_view_settings()

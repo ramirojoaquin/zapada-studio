@@ -1,5 +1,5 @@
-"""Clic, cuenta previa e historial de práctica dentro del panel de práctica: activar el clic, cuántos compases cuenta
-antes de arrancar, un tempo fijo opcional, y el tiempo practicado, la racha de días y la precisión por loop."""
+"""Click, count-in and practice history inside the practice panel: turning the click on, how many bars it counts
+before starting, an optional fixed tempo, and the time practiced, the streak of days and the accuracy of each loop."""
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
@@ -28,10 +28,8 @@ AUTOMATIC_BPM = 0
 
 
 class ClickPanel(QWidget):
-    """El metrónomo y la cuenta previa, arriba de la práctica. Sin pistas separadas no puede sonar: lo dice y trae el
-    botón que lo arregla."""
-
-    PRACTICE_SLOT = 0
+    """The metronome and the count-in, at the top of the practice. Without separated tracks it cannot sound: it says so
+    and brings the button that fixes it."""
 
     bpm_edited = Signal()
     separate_requested = Signal()
@@ -62,7 +60,7 @@ class ClickPanel(QWidget):
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("METRONOME AND COUNT-IN"), "SectionTitle"))
         layout.addWidget(self.click_check)
-        # La cuenta previa va debajo de su rótulo: en español las 3 opciones no caben al lado en el ancho de la barra.
+        # The count-in goes below its label: in Spanish the 3 options do not fit beside it in the width of the bar.
         layout.addWidget(make_label(lambda: self.tr("Count-in")))
         layout.addWidget(self.count_in_control)
         layout.addLayout(form)
@@ -119,10 +117,8 @@ class ClickPanel(QWidget):
 
 
 class HistoryPanel(QWidget):
-    """El historial de práctica: tiempo practicado, racha de días y una línea por loop. Borrarlo es un botón de ícono en
-    la fila del título."""
-
-    PRACTICE_SLOT = 40
+    """The practice history: time practiced, streak of days and a line per loop. Clearing it is an icon button in the
+    title row."""
 
     def __init__(self, journal: PracticeJournal, parent: QWidget | None = None) -> None:
         super().__init__(parent)

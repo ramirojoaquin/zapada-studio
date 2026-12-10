@@ -1,9 +1,9 @@
-"""Orden de Ctrl+Z entre las manos y el mezclador: deshace lo último que se hizo, sea de la historia que sea."""
+"""Order of Ctrl+Z between the hands and the mixer: it undoes the last thing done, whatever its history."""
 from zapada.app.work.undo_order import UndoOrder
 
 
 class CountingHistory:
-    """Una historia de pasos contados, como la del editor de manos o la del mezclador."""
+    """A history of counted steps, like the one of the hands editor or the mixer."""
 
     def __init__(self) -> None:
         self.done = 0
@@ -74,7 +74,7 @@ def test_a_history_that_forgot_its_steps_is_skipped():
     order, hands, mix = make_order()
     edit(order, mix, "mix")
     edit(order, hands, "hands")
-    hands.done = 0  # se cambió de fuente de notas: la historia de manos se vació
+    hands.done = 0  # the note source changed: the hands history emptied
     assert order.undo() == "mix"
     order.clear()
     assert order.undo() is None and order.redo() is None

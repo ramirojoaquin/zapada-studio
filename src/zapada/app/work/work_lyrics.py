@@ -1,18 +1,19 @@
-"""Letra de la obra abierta (COMP-16 y COMP-17): elegir su fuente (LRCLIB, texto pegado, archivo `.lrc` o volver a
-Whisper), corregirla en el editor. Lo que corre en el motor se encola con los
-argumentos `--provided` y `--realign-verse` de la etapa `lyrics` (docs/formats.md, "Letra")."""
+"""Lyrics of the open work (COMP-16 and COMP-17): their language, choosing their source (LRCLIB, pasted text, a
+`.lrc` file or back to Whisper) and correcting them in the editor. What runs in the engine is queued with the
+`--provided` and `--realign-verse` arguments of the `lyrics` stage (docs/formats.md, "Letra")."""
 from __future__ import annotations
 
 import logging
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QFileDialog, QInputDialog
 
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.dialogs.lyrics_source_dialogs import LrclibSearchDialog, PasteLyricsDialog
 from zapada.app.tasks.error_messages import exception_text
-from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.tasks.pipeline_runner import LYRICS_STAGE
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.voice.lyrics_editor import LyricsEditorDialog
@@ -29,33 +30,78 @@ from zapada.lyrics.sources import (
 )
 from zapada.works import pipeline
 
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
+
 logger = logging.getLogger(__name__)
 
 PROVIDED_FILE_NAME = "provided.json"
 
 
-class LyricsSourceMixin:
-    """Las acciones de la letra de WorkView; se apoyan en `paths`, `runner`, `queue` y `task_requested` de la vista."""
+class WorkLyricsMixin(WorkViewHost):
+    """The lyrics actions of WorkView."""
 
-    lyrics_editor: LyricsEditorDialog | None = None
+    def _init_lyrics_state(self) -> None:
+        self.lyrics_editor: LyricsEditorDialog | None = None
+        self.search_dialog: LrclibSearchDialog | None = None
+        self.paste_dialog: PasteLyricsDialog | None = None
 
-    # Estado que muestra el panel Obra.
+    def _connect_lyrics_signals(self) -> None:
+        self.actions_panel.lyrics_language.language_chosen.connect(self.set_lyrics_language)
+        source_section = self.actions_panel.lyrics_source
+        source_section.search_requested.connect(self.search_lyrics_online)
+        source_section.paste_requested.connect(self.paste_lyrics)
+        source_section.file_requested.connect(self.open_lyrics_file)
+        source_section.whisper_requested.connect(self.back_to_whisper)
+        source_section.edit_requested.connect(self.edit_lyrics)
+
+    # What the Work panel shows.
+    def _refresh_lyrics_language(self) -> None:
+        """The lyrics language is offered where there can be lyrics: works with a recording that are or can be
+        separated (not solo piano nor orchestra). It shows the language fixed in obra.json and the one the lyrics
+        were made with."""
+        section = self.actions_panel.lyrics_language
+        state = pipeline.derive_stage_state(self.paths, LYRICS_STAGE, self.work_kind)
+        is_possible = state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_SEPARATION)
+        section.setVisible(is_possible)
+        self.actions_panel.lyrics_source.setVisible(is_possible)
+        self.refresh_lyrics_source()
+        section.show_language(self._fixed_lyrics_language(), read_lyrics_language(self.paths.lyrics_file),
+                              state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE)
+
+    def set_lyrics_language(self, language: str) -> None:
+        """Fixes the lyrics language in obra.json ("" detects it again): the lyrics stage becomes outdated if its
+        lyrics were made in another language, to redo them from the Jobs panel."""
+        if self.paths is None:
+            return
+        try:
+            pipeline.record_lyrics_language(self.paths, language or None)
+        except (CodedError, OSError) as error:
+            logger.error("Could not save the lyrics language of %s: %s", self.paths.root, error)
+            self.message_posted.emit(translate("WorkView", "Could not save the lyrics language: {error}")
+                                     .format(error=exception_text(error)))
+        self._refresh_lyrics_language()
+        self.stages_changed.emit()
+
     def refresh_lyrics_source(self) -> None:
-        """La fuente de la letra que hay y si se corrigió, en el panel Obra; el editor abierto se cierra si la letra se
-        fue (otra obra)."""
+        """The source of the lyrics and whether they were corrected, in the Work panel."""
         section = self.actions_panel.lyrics_source
         has_lyrics = self.paths is not None and self.paths.lyrics_file.is_file()
         source = read_lyrics_source(self.paths.lyrics_file) if has_lyrics else None
         section.show_source(source, has_lyrics and is_lyrics_edited(self.paths.lyrics_file), has_lyrics)
-        if not has_lyrics and self.lyrics_editor is not None:
-            self.lyrics_editor.close()
+        if not has_lyrics:
+            self.close_lyrics_editor()
 
-    # Elegir la fuente.
+    # Choosing the source.
     def search_lyrics_online(self) -> None:
         if self.paths is None:
             return
-        dialog = LrclibSearchDialog(self.work_title(), str(self.work_document.get("artist") or self.work_document.get("uploader") or ""),
-                                    float(self.work_document.get("duration") or 0.0) or None, parent=self)
+        document = self.work_document
+        artist = str(document.get("artist") or document.get("uploader") or "")
+        dialog = LrclibSearchDialog(self.work_title(), artist, float(document.get("duration") or 0.0) or None,
+                                    parent=self)
         dialog.finished.connect(lambda code: self._on_search_finished(dialog, code))
         self.search_dialog = dialog
         dialog.open()
@@ -106,15 +152,16 @@ class LyricsSourceMixin:
         self.use_provided_lyrics(provided)
 
     def use_provided_lyrics(self, provided: ProvidedLyrics) -> None:
-        """Deja la letra elegida para el motor y encola su alineación con la voz. Sin idioma conocido, lo pregunta: el
-        modelo de alineación es el del idioma."""
+        """Leaves the chosen lyrics for the engine and queues their alignment with the voice. Without a known
+        language it asks for it: the alignment model is the one of the language."""
         if self.paths is None:
             return
-        language = self._known_lyrics_language() or self._ask_lyrics_language()
+        known_language = self._known_lyrics_language()
+        language = known_language or self._ask_lyrics_language()
         if not language:
             return
         try:
-            if language != self._known_lyrics_language():
+            if language != known_language:
                 pipeline.record_lyrics_language(self.paths, language)
             write_provided(self.paths.lyrics_file.parent / PROVIDED_FILE_NAME, provided)
         except (CodedError, OSError) as error:
@@ -123,16 +170,22 @@ class LyricsSourceMixin:
         self._enqueue_lyrics(("--provided",))
 
     def back_to_whisper(self) -> None:
-        """Vuelve a la letra que transcribe Whisper de la voz."""
+        """Back to the lyrics Whisper transcribes from the voice."""
         if self.paths is None:
             return
         self._enqueue_lyrics(())
 
-    def _known_lyrics_language(self) -> str | None:
+    def _fixed_lyrics_language(self) -> str | None:
+        """The lyrics language fixed in obra.json; None if it is not fixed or the value is not valid (logged)."""
         try:
-            fixed = read_fixed_language(pipeline.read_work_document(self.paths))
-        except CodedError:
-            fixed = None
+            return read_fixed_language(pipeline.read_work_document(self.paths))
+        except CodedError as error:
+            logger.warning("Invalid lyrics language in %s: %s", self.paths.work_file, error)
+            return None
+
+    def _known_lyrics_language(self) -> str | None:
+        """The fixed language or, if there is none, the one the current lyrics were made with."""
+        fixed = self._fixed_lyrics_language()
         if fixed:
             return fixed
         written = read_lyrics_language(self.paths.lyrics_file)
@@ -152,12 +205,12 @@ class LyricsSourceMixin:
                                                         extra_arguments=extra_arguments))
 
     def _report_lyrics_error(self, error: BaseException) -> None:
-        logger.error("Letra de la obra %s: %s", self.paths.root if self.paths else "", error)
+        logger.error("Lyrics of the work %s: %s", self.paths.root if self.paths else "", error)
         self.message_posted.emit(translate("WorkView", "Lyrics: {error}").format(error=exception_text(error)))
 
     # Editor.
     def edit_lyrics(self) -> None:
-        """Abre el editor de la letra (sin bloquear la ventana: alinear un verso corre en la cola)."""
+        """Opens the lyrics editor (without blocking the window: aligning a verse runs in the queue)."""
         if self.paths is None or not self.paths.lyrics_file.is_file():
             return
         if self.lyrics_editor is not None:
@@ -175,13 +228,20 @@ class LyricsSourceMixin:
         self.lyrics_editor = editor
         editor.show()
 
+    def close_lyrics_editor(self) -> None:
+        """The editor belongs to the open work: it closes with it, so it never edits or realigns another work."""
+        editor, self.lyrics_editor = self.lyrics_editor, None
+        if editor is not None:
+            editor.close()
+            editor.deleteLater()
+
     def _on_editor_closed(self) -> None:
         editor, self.lyrics_editor = self.lyrics_editor, None
         if editor is not None:
             editor.deleteLater()
 
     def _on_lyrics_edited(self) -> None:
-        """El editor guardó una corrección: el panel y los visores de letra la releen."""
+        """The editor saved a correction: the panel and the lyrics viewers read it again."""
         self.refresh_lyrics_source()
         self._apply_layers()
 
@@ -189,17 +249,17 @@ class LyricsSourceMixin:
         if self.paths is not None:
             self._enqueue_lyrics(("--realign-verse", str(index)))
 
-    def reload_lyrics_after_job(self, job) -> None:
-        """Terminó un trabajo de letra: el panel, los visores y el editor abierto toman lo que dejó el motor."""
+    def reload_lyrics_after_job(self, job: Job) -> None:
+        """A lyrics job finished: the panel, the viewers and the open editor take what the engine left."""
         if job.stage != LYRICS_STAGE or job.status != JobStatus.DONE:
             return
         self.refresh_lyrics_source()
         if self.lyrics_editor is not None and "--realign-verse" in job.arguments:
             self.lyrics_editor.reload_from_disk()
 
-    # Paleta de comandos.
+    # Command palette.
     def lyrics_palette_commands(self) -> list[PaletteCommand]:
-        """Las acciones de la letra para la paleta (Ctrl+K), las que se pueden usar con esta obra abierta."""
+        """The lyrics actions for the palette (Ctrl+K) that can be used with this work open."""
         if self.paths is None or not self.actions_panel.lyrics_source.isVisibleTo(self.actions_panel):
             return []
         group = translate("LyricsSource", "Lyrics")

@@ -1,5 +1,5 @@
-"""Grabarse tocando (COMP-04): la sesión que une el micrófono, el reproductor y la carpeta de tomas de la obra abierta.
-La tira del mezclador solo muestra y pide; acá se graba, se guarda alineado con la latencia calibrada y se avisa."""
+"""Recording yourself playing (COMP-04): the session that joins the microphone, the player and the takes folder of the
+open work. The mixer strip only shows and asks; here it records, saves aligned with the calibrated latency and tells."""
 from __future__ import annotations
 
 import logging
@@ -8,7 +8,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.app.player.controller import PlayerController
+from zapada.app.player.controller import DEFAULT_SPEED_PERCENT, PlayerController
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.work.take_camera import CameraBackend
 from zapada.audio.audio_input import AudioInput
@@ -19,13 +19,17 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-NORMAL_SPEED_PERCENT = 100
 PENDING_VIDEO_NAME = ".recording-video.mp4"
 
 
+def is_at_take_speed(controller: PlayerController) -> bool:
+    """A take is recorded with the work at 100 % and not transposed, so it stays in time with the work."""
+    return controller.speed_percent == DEFAULT_SPEED_PERCENT and controller.pitch_shift_semitones == 0
+
+
 class TakesSession(QObject):
-    """Una sesión por vista de obra. `takes_changed` avisa que cambió la lista; `recording_changed`, que empezó o
-    terminó una grabación; `error_occurred` lleva el texto ya traducido."""
+    """One session per work view. `takes_changed` tells that the list changed; `recording_changed`, that a recording
+    started or ended; `error_occurred` carries the text already translated."""
 
     takes_changed = Signal()
     recording_changed = Signal(bool)
@@ -66,20 +70,20 @@ class TakesSession(QObject):
             self.start_recording()
 
     def start_recording(self) -> None:
-        """Abre el micrófono y empieza a juntar; si la obra estaba en pausa, también la pone a sonar. Solo a 100 % de
-        velocidad y sin transporte, para que la toma quede a tiempo con la obra."""
+        """Opens the microphone and starts collecting; if the work was paused, it also plays it. Only at 100 % speed and
+        not transposed, so the take stays in time with the work."""
         if self._paths is None or self._recorder.is_recording:
             return
         if not self.controller.is_mix_loaded():
             self._report(ErrorInfo("take-needs-mix"))
             return
-        if self.controller.speed_percent != NORMAL_SPEED_PERCENT or self.controller.pitch_shift_semitones != 0:
+        if not is_at_take_speed(self.controller):
             self._report(ErrorInfo("take-needs-normal-speed"))
             return
         try:
             self._recorder.start()
         except CodedError as error:
-            logger.error("No se pudo abrir el micrófono para grabar: %s", error.info)
+            logger.error("Could not open the microphone to record: %s", error.info)
             self._report(error.info)
             return
         if self.controller.is_paused():
@@ -88,7 +92,7 @@ class TakesSession(QObject):
         self.recording_changed.emit(True)
 
     def stop_recording(self) -> None:
-        """Cierra el micrófono y guarda lo captado como una toma nueva (llamada "Toma N")."""
+        """Closes the microphone and saves what was captured as a new take (named "Take N")."""
         if not self._recorder.is_recording or self._paths is None:
             return
         capture = self._recorder.stop()
@@ -101,7 +105,7 @@ class TakesSession(QObject):
             save_take(paths, self.tr("Take {number}").format(number=number), capture, self._latency_ms(),
                       manifest_rate, datetime.now(), video)
         except CodedError as error:
-            logger.error("No se pudo guardar la toma de %s: %s", paths.root, error.info)
+            logger.error("Could not save the take of %s: %s", paths.root, error.info)
             if video is not None:
                 video.path.unlink(missing_ok=True)
             self._report(error.info)
@@ -109,7 +113,7 @@ class TakesSession(QObject):
         self._reload()
 
     def _start_video(self) -> None:
-        """Con una cámara elegida, graba su video junto con la toma. Si no abre, la toma sigue solo con el audio."""
+        """With a chosen camera, records its video along with the take. If it does not open, the take goes on with the audio only."""
         camera_id = self._camera_id()
         if self.camera is None or not camera_id:
             return
@@ -118,7 +122,7 @@ class TakesSession(QObject):
             path.parent.mkdir(parents=True, exist_ok=True)
             self.camera.start(camera_id, path)
         except (CodedError, OSError) as error:
-            logger.error("No se pudo abrir la cámara %s: %s", camera_id, error)
+            logger.error("Could not open the camera %s: %s", camera_id, error)
             self._report(error.info if isinstance(error, CodedError) else ErrorInfo("camera-unavailable"))
             return
         self._pending_video = CapturedVideo(path, self.controller.current_time())
@@ -153,7 +157,7 @@ class TakesSession(QObject):
         try:
             change(self._paths)
         except CodedError as error:
-            logger.error("No se pudo cambiar la toma en %s: %s", self._paths.root, error.info)
+            logger.error("Could not change the take in %s: %s", self._paths.root, error.info)
             self._report(error.info)
         self._reload()
 

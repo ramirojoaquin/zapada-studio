@@ -1,6 +1,6 @@
-"""Micrófono en la práctica (COMP-05) de punta a punta con clics reales (QtTest) y la entrada falsa de
-`fake_audio_input.py`: se prende Mi voz y se canta afinado y desafinado, y el modo espera con micrófono avanza con la
-nota esperada y se queda esperando con una equivocada. Ningún micrófono ni reproductor reales."""
+"""Microphone in the practice (COMP-05) end to end with real clicks (QtTest) and the fake input of
+`fake_audio_input.py`: My voice turns on and sings in and out of tune, and the wait mode with the microphone advances
+with the expected note and keeps waiting with a wrong one. No real microphone or player."""
 from __future__ import annotations
 
 import numpy as np
@@ -56,11 +56,11 @@ def make_work_view(qtbot, tmp_path, backend) -> WorkView:
     return view
 
 
-def test_mi_voz_con_clics_dibuja_lo_cantado_afinado_y_desafinado_y_suelta_el_micrófono(qtbot, tmp_path, backend):
+def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases_the_microphone(qtbot, tmp_path, backend):
     view = make_work_view(qtbot, tmp_path, backend)
     voice = view.stage.voice
     voice.set_voice(build_voice_notes(np.array([-50.0]), np.array([100.0]), np.array([64]), find_instrument("tenor")), None)
-    # Sin mpv el reloj de la obra se detiene solo: Mi voz y el micrófono miran un reloj propio que suena.
+    # Without mpv the clock of the work stops by itself: My voice and the microphone look at an own clock that plays.
     playing_clock = PlaybackClock()
     playing_clock.jump(10.0)
     playing_clock.set_playing(True)
@@ -76,21 +76,21 @@ def test_mi_voz_con_clics_dibuja_lo_cantado_afinado_y_desafinado_y_suelta_el_mic
     _shown, cents = voice.my_voice_placement(times, midis)
     voiced = cents[~np.isnan(cents)]
     assert len(voiced) >= 3 and np.all(np.abs(voiced) <= 50)
-    qtbot.wait(500)  # termina de llegar lo que quedaba del análisis anterior
+    qtbot.wait(500)  # what was left of the previous analysis finishes arriving
     voice.clear_my_voice()
     stream.push(sine(64.8, 1.5))
     qtbot.waitUntil(lambda: len(voice.my_voice_points()[0]) >= 12, timeout=5000)
     times, midis = voice.my_voice_points()
     _shown, cents = voice.my_voice_placement(times, midis)
     voiced = cents[~np.isnan(cents)]
-    # Las primeras lecturas de una toma mezclan el final de la anterior: cuentan las últimas.
+    # The first readings of a take mix the end of the previous one: the last ones count.
     assert len(voiced) >= 5 and np.all(np.abs(voiced[-3:]) > 50)
     right_click(button)
     assert not button.isChecked() and not voice.is_my_voice_visible
     assert backend.running_streams == 0
 
 
-def test_mi_voz_con_el_reloj_detenido_no_dibuja(qtbot, tmp_path, backend):
+def test_my_voice_with_the_clock_stopped_does_not_draw(qtbot, tmp_path, backend):
     view = make_work_view(qtbot, tmp_path, backend)
     view.song_viewers.clock = PlaybackClock()
     left_click(view.stage.voice_options.my_voice_button)
@@ -102,7 +102,7 @@ def test_mi_voz_con_el_reloj_detenido_no_dibuja(qtbot, tmp_path, backend):
 
 
 class MicrophoneScene:
-    """El modo de espera con el micrófono falso: el panel real, el servicio real y un reproductor falso."""
+    """The wait mode with the fake microphone: the real panel, the real service and a fake player."""
 
     def __init__(self, backend: FakeInputBackend, qtbot) -> None:
         self.controller = FakeController()
@@ -120,8 +120,9 @@ class MicrophoneScene:
         self.backend = backend
 
     def sing(self, midi: float, qtbot) -> None:
-        """Entrega la toma de a unos bloques y espera a que el análisis vacíe la cola antes de seguir: así no se
-        descartan bloques por la carga de la máquina y el resultado no depende de la velocidad del hilo de análisis."""
+        """Delivers the take a few blocks at a time and waits for the analysis to empty its queue before going on: so no
+        block is dropped by the load of the machine and the result does not depend on the speed of the analysis
+        thread."""
         stream = self.backend.active_stream
         samples = np.concatenate([silence(), sine(midi), silence()])
         step = stream._block_frames * 8
@@ -144,7 +145,7 @@ def choose_microphone(scene: MicrophoneScene) -> None:
     assert scene.session.input_source == INPUT_VOICE
 
 
-def test_la_espera_con_micrófono_avanza_con_la_nota_afinada_y_se_queda_con_la_equivocada(qtbot, mic_scene):
+def test_the_wait_with_the_microphone_advances_with_the_tuned_note_and_stays_with_the_wrong_one(qtbot, mic_scene):
     choose_microphone(mic_scene)
     left_click(mic_scene.panel.toggle_button)
     assert mic_scene.session.is_enabled and mic_scene.backend.running_streams == 1
@@ -161,7 +162,7 @@ def test_la_espera_con_micrófono_avanza_con_la_nota_afinada_y_se_queda_con_la_e
     assert (stats.hits, stats.wrong) == (1, 1)
 
 
-def test_la_espera_con_micrófono_acepta_otra_octava_y_rechaza_setenta_cents(qtbot, mic_scene):
+def test_the_wait_with_the_microphone_accepts_another_octave_and_rejects_seventy_cents(qtbot, mic_scene):
     choose_microphone(mic_scene)
     mic_scene.session.set_enabled(True)
     mic_scene.controller.play_to(1.0)
@@ -173,14 +174,14 @@ def test_la_espera_con_micrófono_acepta_otra_octava_y_rechaza_setenta_cents(qtb
     assert mic_scene.session.stats().hand(HAND_RIGHT).hits == 1
 
 
-def test_con_el_teclado_midi_la_espera_sigue_igual_y_el_micrófono_no_se_abre(qtbot, mic_scene):
+def test_with_the_midi_keyboard_the_wait_is_unchanged_and_the_microphone_does_not_open(qtbot, mic_scene):
     assert mic_scene.session.input_source == INPUT_MIDI
     mic_scene.session.set_enabled(True)
     assert mic_scene.backend.running_streams == 0
     mic_scene.session.set_enabled(False)
 
 
-def test_el_micrófono_se_comparte_entre_mi_voz_y_la_espera_y_se_suelta_al_final(qtbot, mic_scene):
+def test_the_microphone_is_shared_by_my_voice_and_the_wait_and_released_at_the_end(qtbot, mic_scene):
     choose_microphone(mic_scene)
     mic_scene.session.set_enabled(True)
     assert mic_scene.microphone.acquire("voice")
@@ -191,13 +192,13 @@ def test_el_micrófono_se_comparte_entre_mi_voz_y_la_espera_y_se_suelta_al_final
     assert mic_scene.backend.running_streams == 0
 
 
-def test_clic_derecho_en_el_origen_vuelve_al_teclado_midi(qtbot, mic_scene):
+def test_right_click_on_the_input_goes_back_to_the_midi_keyboard(qtbot, mic_scene):
     choose_microphone(mic_scene)
     right_click(mic_scene.panel.source_combo)
     assert mic_scene.session.input_source == INPUT_MIDI
 
 
-def test_el_piano_acustico_detecta_por_bloques_la_nota_esperada(qtbot, mic_scene):
+def test_the_acoustic_piano_detects_the_expected_note_by_blocks(qtbot, mic_scene):
     combo = mic_scene.panel.source_combo
     combo.setCurrentIndex(2)
     mic_scene.session.set_enabled(True)

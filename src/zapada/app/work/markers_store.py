@@ -1,5 +1,5 @@
-"""Marcadores y loops de la obra abierta: el estado en memoria, que se guarda en `markers.json` y se recarga ante
-cambios externos. El formato del archivo vive en zapada.works.markers."""
+"""Markers and loops of the open work: the state in memory, saved to `markers.json` and reloaded when the file changes
+from outside. The file format lives in zapada.works.markers."""
 from __future__ import annotations
 
 import logging
@@ -26,7 +26,7 @@ LOOP_MATCH_SECONDS = 0.001
 
 
 class MarkersDocument(QObject):
-    """Estado de marcadores y loops con persistencia y vigilancia del archivo."""
+    """State of markers and loops, saved to disk and watching its file."""
 
     changed = Signal()
     error_occurred = Signal(object)
@@ -54,7 +54,7 @@ class MarkersDocument(QObject):
         return (stat.st_mtime_ns, stat.st_size)
 
     def _refresh_watches(self) -> None:
-        """Un rename atómico reemplaza el inodo y Qt deja de vigilar el archivo: se vuelve a agregar."""
+        """An atomic rename replaces the inode and Qt stops watching the file: it is added again."""
         directory = str(self.path.parent)
         if self.path.parent.is_dir() and directory not in self._watcher.directories():
             self._watcher.addPath(directory)
@@ -65,7 +65,7 @@ class MarkersDocument(QObject):
         self._reload_timer.start()
 
     def reload_if_modified(self) -> bool:
-        """Recarga si el archivo cambió desde la última lectura o escritura propia."""
+        """Reloads if the file changed since the last own read or write."""
         self._refresh_watches()
         signature = self._signature()
         if signature == self._last_signature:
@@ -126,7 +126,7 @@ class MarkersDocument(QObject):
                 return
 
     def find_loop(self, start: float, end: float) -> SavedLoop | None:
-        """El loop guardado que coincide con el tramo A-B dado (dentro de 1 ms)."""
+        """The saved loop that matches the given A-B span (within 1 ms)."""
         for loop in self.data.loops:
             if abs(loop.start - start) <= LOOP_MATCH_SECONDS and abs(loop.end - end) <= LOOP_MATCH_SECONDS:
                 return loop
@@ -144,7 +144,7 @@ class MarkersDocument(QObject):
         self.save()
 
     def add_downbeat(self, at_seconds: float) -> Downbeat:
-        """Primer tiempo de un compás tocado a mano; la lista queda ordenada por tiempo."""
+        """First beat of a bar tapped by hand; the list stays sorted by time."""
         taken = {downbeat.id for downbeat in self.data.downbeats}
         downbeat = Downbeat(id=build_identifier("d", taken), time=max(0.0, at_seconds))
         self.data.downbeats.append(downbeat)
@@ -153,7 +153,7 @@ class MarkersDocument(QObject):
         return downbeat
 
     def undo_downbeat(self) -> Downbeat | None:
-        """Quita el último compás tocado (el de id más reciente, no el de tiempo mayor)."""
+        """Removes the last tapped bar (the one with the newest id, not the latest time)."""
         if not self.data.downbeats:
             return None
         latest = max(self.data.downbeats, key=lambda downbeat: identifier_stamp(downbeat.id))

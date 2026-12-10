@@ -1,8 +1,8 @@
-"""Modo de espera ("wait mode") sin Qt: agrupa las notas de la mano que se practica en acordes, decide cuándo la
-reproducción debe parar, compara lo que toca el usuario con lo esperado, cuenta aciertos y errores por mano y
-reparte la mano que no se practica hacia la salida MIDI.
+"""Wait mode without Qt: groups the notes of the practiced hand into chords, decides when playback must stop, compares
+what the user plays with what is expected, counts hits and mistakes per hand and sends the hand that is not practiced
+to the MIDI output.
 
-La altura esperada es la que se ve en pantalla: la de la nota más la transposición."""
+The expected pitch is the one shown on screen: the pitch of the note plus the transposition."""
 from __future__ import annotations
 
 from bisect import bisect_left
@@ -33,7 +33,7 @@ class HandChoice(Enum):
 
 
 def practiced_mask(hands: np.ndarray, choice: HandChoice) -> np.ndarray:
-    """Notas que se practican: ambas manos (también las de mano desconocida) o solo la elegida."""
+    """Notes that are practiced: both hands (also the ones with an unknown hand) or only the chosen one."""
     if choice == HandChoice.RIGHT:
         return hands == HAND_RIGHT
     if choice == HandChoice.LEFT:
@@ -43,7 +43,7 @@ def practiced_mask(hands: np.ndarray, choice: HandChoice) -> np.ndarray:
 
 @dataclass(frozen=True)
 class Chord:
-    """Notas que empiezan juntas (dentro de CHORD_WINDOW_SECONDS); `hands` va en el mismo orden que `pitches`."""
+    """Notes that start together (within CHORD_WINDOW_SECONDS); `hands` is in the same order as `pitches`."""
 
     time: float
     pitches: tuple[int, ...]
@@ -51,13 +51,13 @@ class Chord:
 
     @property
     def hand(self) -> int:
-        """La mano con más notas en el acorde (a igual cantidad, la derecha): a ella se le cuentan los errores."""
+        """The hand with more notes in the chord (on a tie, the right one): the mistakes count for it."""
         counts = Counter(self.hands)
         return min(counts, key=lambda code: (-counts[code], code))
 
 
 def build_chords(starts: np.ndarray, pitches: np.ndarray, hands: np.ndarray, choice: HandChoice) -> list[Chord]:
-    """Acordes de la mano elegida, en orden de tiempo; las notas llegan ordenadas por inicio."""
+    """Chords of the chosen hand, in time order; the notes arrive sorted by start."""
     chords: list[Chord] = []
     group_time = 0.0
     group: dict[int, int] = {}
@@ -88,19 +88,19 @@ class HandStats:
 
     @property
     def chord_accuracy(self) -> float | None:
-        """Porcentaje de acordes tocados completos, sin notas de más y dentro de la tolerancia; None si no hubo."""
+        """Percentage of chords played complete, without extra notes and within the tolerance; None if there were none."""
         return None if self.chords_total == 0 else 100.0 * self.chords_ok / self.chords_total
 
     @property
     def accuracy(self) -> float | None:
-        """Porcentaje de aciertos sobre aciertos más errores; None si todavía no se tocó nada."""
+        """Percentage of hits over hits plus mistakes; None if nothing was played yet."""
         total = self.hits + self.wrong
         return None if total == 0 else 100.0 * self.hits / total
 
 
 @dataclass
 class Stats:
-    """Aciertos y errores por mano (código de `note_index`)."""
+    """Hits and mistakes per hand (code of `note_index`)."""
 
     by_hand: dict[int, HandStats] = field(default_factory=dict)
 
@@ -146,11 +146,11 @@ class PressResult:
 
 
 class WaitTracker:
-    """Estado de la espera: qué acorde viene, si se está esperando y qué teclas del acorde ya se tocaron.
+    """State of the wait: which chord comes next, whether it is waiting and which keys of the chord were already played.
 
-    `advance_to(t)` se llama con cada posición de reproducción y devuelve el acorde en que hay que parar; `press`
-    con cada nota encendida del teclado. Un loop A-B limita los acordes a los de su tramo; al volver de B a A
-    (o ante cualquier salto) el cursor se reubica solo."""
+    `advance_to(t)` is called with every playback position and returns the chord to stop at; `press` with every note
+    on from the keyboard. An A-B loop limits the chords to the ones of its span; when going back from B to A (or on any
+    jump) the cursor places itself again."""
 
     def __init__(self) -> None:
         self.transpose = 0
@@ -172,7 +172,7 @@ class WaitTracker:
         self._previous: float | None = None
 
     def set_tolerance(self, seconds: float) -> None:
-        """Tolerancia del loop: margen de entrada al tramo y separación máxima entre las notas de un acorde."""
+        """Tolerance of the loop: margin to enter the span and maximum gap between the notes of a chord."""
         self.tolerance_seconds = min(MAX_TOLERANCE_SECONDS, max(MIN_TOLERANCE_SECONDS, seconds))
         self._refresh_active()
 
@@ -194,10 +194,14 @@ class WaitTracker:
         else:
             start, end = self._bounds
             self._active = [chord for chord in self._chords if start - self.tolerance_seconds <= chord.time < end]
-        self.waiting = None
-        self._clear_chord()
+        self.stop_waiting()
         self._previous = None
         self._cursor = 0
+
+    def stop_waiting(self) -> None:
+        """No chord is awaited any more, and nothing of the half-played one is kept."""
+        self.waiting = None
+        self._clear_chord()
 
     def _clear_chord(self) -> None:
         self._matched.clear()
@@ -209,14 +213,14 @@ class WaitTracker:
         return bool(self._active)
 
     def expected_pitches(self) -> dict[int, int]:
-        """Altura mostrada -> mano de las notas del acorde en espera que faltan por tocar."""
+        """Shown pitch -> hand of the notes of the awaited chord still to be played."""
         if self.waiting is None:
             return {}
         return {pitch + self.transpose: hand for pitch, hand in zip(self.waiting.pitches, self.waiting.hands, strict=True)
                 if pitch + self.transpose not in self._matched}
 
     def next_stop_time(self) -> float | None:
-        """Instante del próximo acorde en que se parará (el de espera, si lo hay); None si no queda ninguno."""
+        """Instant of the next chord where playback will stop (the awaited one, if any); None if none is left."""
         if self.waiting is not None:
             return self.waiting.time
         return self._active[self._cursor].time if self._cursor < len(self._active) else None
@@ -226,12 +230,11 @@ class WaitTracker:
         self._cursor = bisect_left(times, seconds - self.tolerance_seconds)
 
     def advance_to(self, seconds: float) -> Chord | None:
-        """Devuelve el acorde en que la reproducción debe parar ahora, o None."""
+        """Returns the chord playback must stop at now, or None."""
         if self.waiting is not None:
             if abs(seconds - self.waiting.time) <= WAIT_DRIFT_SECONDS:
                 return None
-            self.waiting = None
-            self._clear_chord()
+            self.stop_waiting()
             self._sync(seconds)
         elif self._previous is None or not (
             self._previous - JUMP_BACK_SECONDS <= seconds <= self._previous + JUMP_FORWARD_SECONDS
@@ -245,8 +248,8 @@ class WaitTracker:
         return None
 
     def press(self, pitch: int, at: float | None = None) -> PressResult:
-        """Una tecla tocada (`at`, en segundos de un reloj monótono, para medir la separación entre las notas del
-        acorde). Solo cuenta mientras se espera un acorde; una nota de más es un error."""
+        """A key played (`at`, in seconds of a monotonic clock, to measure the gap between the notes of the chord). It only
+        counts while a chord is awaited; an extra note is a mistake."""
         chord = self.waiting
         if chord is None:
             return PressResult(PressKind.IDLE)
@@ -266,8 +269,7 @@ class WaitTracker:
             return PressResult(PressKind.HIT)
         is_chord_ok = self._is_chord_in_time() and not self._has_wrong
         self._record_chord(chord.hand, is_chord_ok)
-        self.waiting = None
-        self._clear_chord()
+        self.stop_waiting()
         self._cursor += 1
         is_pass_done = self._cursor >= len(self._active)
         if is_pass_done:
@@ -303,10 +305,10 @@ class WaitTracker:
 
 
 class AccompanimentScheduler:
-    """Notas de la mano que no se practica, como notas encendidas y apagadas hacia la salida MIDI.
+    """Notes of the hand that is not practiced, as note on and note off messages to the MIDI output.
 
-    Avanza con el reloj de reproducción: pausa, salto o vuelta del loop apagan todo lo que suena. `cap` es el
-    instante del próximo acorde en que se parará: las notas que empiezan ahí esperan a que se reanude."""
+    It moves with the playback clock: a pause, a jump or the loop going back turn off everything that sounds. `cap` is
+    the instant of the next chord where playback will stop: the notes that start there wait until it resumes."""
 
     def __init__(self, starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, velocities: np.ndarray,
                  hands: np.ndarray, choice: HandChoice) -> None:
@@ -356,7 +358,7 @@ class AccompanimentScheduler:
         return events
 
     def silence(self) -> list[NoteEvent]:
-        """Apaga lo que suena y vuelve a esperar un reloj nuevo (al apagar el modo)."""
+        """Turns off what sounds and waits for a new clock again (when the mode turns off)."""
         events = [NoteEvent(False, pitch, 0) for pitch in self._sounding]
         self._sounding.clear()
         self._previous = None

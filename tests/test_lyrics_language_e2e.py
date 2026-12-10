@@ -1,8 +1,8 @@
-"""Idioma de la letra en el panel Obra con clics reales (decisión 5, LYR-08): sobre una obra de banda con letra
-detectada en español, elegir otro idioma lo guarda en obra.json y deja la etapa de letra desactualizada en el panel de
-trabajos; volver al idioma detectado la deja hecha, y el clic derecho vuelve a "Detectar automáticamente".
+"""Language of the lyrics in the Work panel with real clicks (decision 5, LYR-08): on a band work with lyrics detected
+in Spanish, choosing another language saves it in obra.json and leaves the lyrics stage outdated in the jobs panel;
+going back to the detected language leaves it done, and the right click goes back to "Detect automatically".
 
-El reproductor de la mezcla es un doble (tests/mix_player_double.py): nada abre un dispositivo de sonido."""
+The player of the mix is a double (tests/mix_player_double.py): nothing opens a sound device."""
 from __future__ import annotations
 
 import functools
@@ -61,7 +61,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work_with_spanish_lyrics(root: Path) -> WorkPaths:
-    """Obra de banda separada, con voz principal y una letra que Whisper detectó en español."""
+    """Separated band work, with a lead voice and lyrics Whisper detected in Spanish."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
@@ -81,7 +81,7 @@ def click(widget: QWidget, position: QPoint | None = None) -> None:
 
 
 def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
-    """Abre la lista con un clic, se mueve con las flechas (saltan los separadores) y elige con Enter."""
+    """Opens the list with a click, moves with the arrows (they skip the separators) and chooses with Enter."""
     click(combo)
     popup = combo.view()
     assert popup.isVisible()
@@ -105,7 +105,7 @@ def fixed_language(paths: WorkPaths) -> str | None:
     return json.loads(paths.work_file.read_text(encoding="utf-8")).get(LYRICS_LANGUAGE_KEY)
 
 
-def test_elegir_el_idioma_de_la_letra_la_deja_desactualizada_en_trabajos(qtbot, window, tmp_path):
+def test_choosing_the_lyrics_language_leaves_them_outdated_in_jobs(qtbot, window, tmp_path):
     paths = make_band_work_with_spanish_lyrics(tmp_path / "obra")
     window.open_work(paths.root)
     qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
@@ -126,7 +126,7 @@ def test_elegir_el_idioma_de_la_letra_la_deja_desactualizada_en_trabajos(qtbot, 
     assert row.status.text() == "Outdated: the lyrics language changed"
     assert "Redo Lyrics in the Jobs panel" in section.status.text()
 
-    # Fijar el mismo idioma que se detectó no obliga a rehacer.
+    # Fixing the same language that was detected does not force a redo.
     choose_in_combo(qtbot, section.combo, "es")
     assert fixed_language(paths) == "es"
     assert row.status.text().startswith("Done ")
@@ -138,7 +138,7 @@ def test_elegir_el_idioma_de_la_letra_la_deja_desactualizada_en_trabajos(qtbot, 
     assert row.status.text().startswith("Done ")
 
 
-def test_cada_idioma_de_whisper_tiene_nombre_y_los_alineados_van_primero():
+def test_each_whisper_language_has_a_name_and_the_aligned_ones_go_first():
     assert set(LANGUAGE_NAMES) == set(WHISPER_LANGUAGES) and len(WHISPER_LANGUAGES) == 100
     ordered = ordered_languages()
     aligned = [code for code in ordered if has_word_alignment(code)]

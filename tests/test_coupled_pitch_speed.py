@@ -251,17 +251,8 @@ def test_el_estado_acoplado_se_recuerda_por_obra(tmp_path):
 
 
 @pytest.fixture
-def view(qtbot, tmp_path):
-    from zapada.app.tasks.jobs import JobQueue
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    widget = WorkView(JobQueue(), settings)
-    qtbot.addWidget(widget)
-    widget.resize(1400, 800)
-    widget.show()
-    yield widget
-    widget.shutdown()
+def view(work_view_factory):
+    return work_view_factory(size=(1400, 800), is_shown=True)
 
 
 def open_midi_work(qtbot, view, tmp_path):

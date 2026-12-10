@@ -1,8 +1,9 @@
-"""Fuente de la letra en el panel Obra con clics reales (COMP-16): buscar en LRCLIB (servidor falso por
-`ZAPADA_LRCLIB_URL`), pegar un texto, abrir un `.lrc`, volver a Whisper y no pisar lo corregido sin preguntar.
+"""Source of the lyrics in the Work panel with real clicks (COMP-16): search LRCLIB (a fake server through
+`ZAPADA_LRCLIB_URL`), paste a text, open an `.lrc`, go back to Whisper and never overwrite corrected lyrics without
+asking.
 
-Nada corre el motor: `runner.run_stage` queda anotado y devuelve un trabajo falso. El reproductor de la mezcla es un
-doble (tests/mix_player_double.py)."""
+Nothing runs the engine: `runner.run_stage` is recorded and returns a fake job. The player of the mix is a double
+(tests/mix_player_double.py)."""
 from __future__ import annotations
 
 import functools
@@ -56,7 +57,7 @@ def english():
 
 @pytest.fixture
 def lrclib_server(monkeypatch):
-    """Un servidor HTTP local que contesta `/api/search` con la respuesta grabada y anota lo que le pidieron."""
+    """A local HTTP server that answers `/api/search` with the recorded response and notes what it was asked."""
     requests: list[dict] = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -98,8 +99,8 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 class Enqueued:
-    """Lo que la vista pidió al motor: (etapa, argumentos extra) de cada trabajo de letra encolado, y las veces que la
-    ventana preguntó si se reemplaza la letra corregida (`answer` es lo que contesta el usuario)."""
+    """What the view asked the engine for: (stage, extra arguments) of each queued lyrics job, and the times the window
+    asked whether the corrected lyrics are replaced (`answer` is what the user answers)."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, tuple[str, ...]]] = []
@@ -116,7 +117,7 @@ class Enqueued:
 
 
 def make_work(root: Path, is_edited: bool = False) -> WorkPaths:
-    """Obra de banda separada con una letra de Whisper en español (corregida a mano si `is_edited`)."""
+    """Separated band work with Whisper lyrics in Spanish (corrected by hand if `is_edited`)."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
@@ -132,7 +133,7 @@ def make_work(root: Path, is_edited: bool = False) -> WorkPaths:
 
 @pytest.fixture
 def opened(qtbot, window, tmp_path, monkeypatch):
-    """La obra abierta, con la cola cortada: lo que se encola queda en `enqueued.calls`."""
+    """The open work, with the queue cut off: what is queued stays in `enqueued.calls`."""
     def open_work(is_edited: bool = False):
         paths = make_work(tmp_path / "obra", is_edited)
         window.open_work(paths.root)
@@ -161,7 +162,7 @@ def right_click(widget: QWidget) -> None:
 
 
 def choose_source(qtbot, section, name: str) -> None:
-    """Abre el menú "Otra fuente" con un clic y elige su acción con otro."""
+    """Opens the "Other source" menu with a click and chooses its action with another."""
     click(section.more_button)
     qtbot.waitUntil(section.menu.isVisible)
     action = getattr(section, f"{name}_action")
@@ -170,7 +171,7 @@ def choose_source(qtbot, section, name: str) -> None:
                      section.menu.actionGeometry(action).center())
 
 
-def test_el_panel_dice_la_fuente_y_si_se_corrigio(qtbot, opened):
+def test_the_panel_says_the_source_and_whether_it_was_corrected(qtbot, opened):
     view, _paths, _enqueued = opened()
     section = view.actions_panel.lyrics_source
     assert section.isVisible()
@@ -179,7 +180,7 @@ def test_el_panel_dice_la_fuente_y_si_se_corrigio(qtbot, opened):
     assert not section.credit.isVisible()
 
 
-def test_buscar_en_lrclib_elige_un_resultado_y_encola_la_alineacion(qtbot, opened, lrclib_server):
+def test_searching_lrclib_chooses_a_result_and_queues_the_alignment(qtbot, opened, lrclib_server):
     view, paths, enqueued = opened()
     section = view.actions_panel.lyrics_source
     choose_source(qtbot, section, "search")
@@ -204,7 +205,7 @@ def test_buscar_en_lrclib_elige_un_resultado_y_encola_la_alineacion(qtbot, opene
     assert [(line.text, line.start) for line in provided.lines] == [("hola", 1.0), ("mundo", 2.5)]
 
 
-def test_cancelar_la_busqueda_no_encola_nada(qtbot, opened, lrclib_server):
+def test_cancelling_the_search_queues_nothing(qtbot, opened, lrclib_server):
     view, _paths, enqueued = opened()
     choose_source(qtbot, view.actions_panel.lyrics_source, "search")
     dialog = view.search_dialog
@@ -214,7 +215,7 @@ def test_cancelar_la_busqueda_no_encola_nada(qtbot, opened, lrclib_server):
     assert enqueued.calls == [] and lrclib_server == []
 
 
-def test_pegar_un_texto_lo_encola_como_texto_pegado(qtbot, opened):
+def test_pasting_a_text_queues_it_as_pasted_text(qtbot, opened):
     view, paths, enqueued = opened()
     choose_source(qtbot, view.actions_panel.lyrics_source, "paste")
     dialog = view.paste_dialog
@@ -229,7 +230,7 @@ def test_pegar_un_texto_lo_encola_como_texto_pegado(qtbot, opened):
     assert provided.source == SOURCE_PASTED and [line.text for line in provided.lines] == ["uno dos", "tres"]
 
 
-def test_abrir_un_lrc_lo_encola_con_sus_tiempos(qtbot, opened, tmp_path, monkeypatch):
+def test_opening_an_lrc_queues_it_with_its_times(qtbot, opened, tmp_path, monkeypatch):
     view, paths, enqueued = opened()
     lrc = tmp_path / "cancion.lrc"
     lrc.write_text("[00:01.00]hola\n[00:02.00]mundo\n", encoding="utf-8")
@@ -241,7 +242,7 @@ def test_abrir_un_lrc_lo_encola_con_sus_tiempos(qtbot, opened, tmp_path, monkeyp
     assert provided.source == SOURCE_LRC and provided.lines[1].start == 2.0
 
 
-def test_un_archivo_sin_letra_avisa_y_no_encola(qtbot, opened, tmp_path, monkeypatch):
+def test_a_file_without_lyrics_warns_and_queues_nothing(qtbot, opened, tmp_path, monkeypatch):
     view, _paths, enqueued = opened()
     empty = tmp_path / "vacio.lrc"
     empty.write_text("\n\n", encoding="utf-8")
@@ -251,7 +252,7 @@ def test_un_archivo_sin_letra_avisa_y_no_encola(qtbot, opened, tmp_path, monkeyp
     assert message.args[0].startswith("Lyrics: ") and enqueued.calls == []
 
 
-def test_sin_idioma_conocido_lo_pregunta_y_si_se_cancela_no_encola(qtbot, opened, monkeypatch):
+def test_without_a_known_language_it_asks_and_cancelling_queues_nothing(qtbot, opened, monkeypatch):
     view, paths, enqueued = opened()
     paths.lyrics_file.unlink()
     view.refresh_lyrics_source()
@@ -264,7 +265,7 @@ def test_sin_idioma_conocido_lo_pregunta_y_si_se_cancela_no_encola(qtbot, opened
     assert asked == ["Language of the lyrics"] and enqueued.calls == []
 
 
-def test_volver_a_whisper_encola_la_letra_sin_argumentos(qtbot, opened):
+def test_back_to_whisper_queues_the_lyrics_without_arguments(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
     section = view.actions_panel.lyrics_source
     assert "Corrected by hand" in section.status.text() and section.whisper_action.isEnabled()
@@ -272,7 +273,7 @@ def test_volver_a_whisper_encola_la_letra_sin_argumentos(qtbot, opened):
     assert enqueued.questions == 1 and enqueued.calls == [("lyrics", ())]
 
 
-def test_lo_corregido_no_se_pisa_sin_preguntar(qtbot, opened):
+def test_corrected_lyrics_are_not_overwritten_without_asking(qtbot, opened):
     view, paths, enqueued = opened(is_edited=True)
     section = view.actions_panel.lyrics_source
     before = paths.lyrics_file.read_bytes()
@@ -282,14 +283,14 @@ def test_lo_corregido_no_se_pisa_sin_preguntar(qtbot, opened):
     enqueued.answer = True
     choose_source(qtbot, section, "whisper")
     assert enqueued.calls == [("lyrics", ())]
-    # Rehacer la letra desde la lista de pasos también pregunta.
+    # Redoing the lyrics from the list of steps also asks.
     enqueued.answer = False
     view.run_step("lyrics")
     assert enqueued.questions == 3 and len(enqueued.calls) == 1
     assert paths.lyrics_file.read_bytes() == before
 
 
-def test_elegir_otra_fuente_con_lo_corregido_pregunta_y_si_se_niega_no_encola(qtbot, opened):
+def test_choosing_another_source_over_corrected_lyrics_asks_and_a_no_queues_nothing(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
     enqueued.answer = False
     choose_source(qtbot, view.actions_panel.lyrics_source, "paste")
@@ -299,13 +300,13 @@ def test_elegir_otra_fuente_con_lo_corregido_pregunta_y_si_se_niega_no_encola(qt
     assert enqueued.questions == 1 and enqueued.calls == []
 
 
-def test_sin_correcciones_rehacer_la_letra_no_pregunta(qtbot, opened):
+def test_without_corrections_redoing_the_lyrics_does_not_ask(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=False)
     view.run_step("lyrics")
     assert enqueued.questions == 0 and enqueued.calls == [("lyrics", ())]
 
 
-def test_hacer_todo_pregunta_si_la_letra_corregida_esta_entre_los_pasos(qtbot, opened, monkeypatch):
+def test_run_everything_asks_if_the_corrected_lyrics_are_among_the_steps(qtbot, opened, monkeypatch):
     view, _paths, enqueued = opened(is_edited=True)
     monkeypatch.setattr(view.runner, "remaining_plan", lambda _root: type("Plan", (), {"steps": ["lyrics"]})())
     enqueued.answer = False
@@ -313,7 +314,7 @@ def test_hacer_todo_pregunta_si_la_letra_corregida_esta_entre_los_pasos(qtbot, o
     assert enqueued.questions == 1 and enqueued.calls == []
 
 
-def test_rehacer_la_letra_en_el_panel_de_trabajos_pide_confirmacion_y_al_cancelar_queda_intacta(qtbot, opened, window):
+def test_redoing_the_lyrics_in_the_jobs_panel_asks_and_cancelling_keeps_them(qtbot, opened, window):
     _view, paths, enqueued = opened(is_edited=True)
     before = paths.lyrics_file.read_bytes()
     window.jobs_dock.show()
@@ -334,7 +335,7 @@ def test_rehacer_la_letra_en_el_panel_de_trabajos_pide_confirmacion_y_al_cancela
     assert enqueued.questions == 2 and enqueued.calls == [("lyrics", ())]
 
 
-def test_rehacer_la_letra_sin_correcciones_en_el_panel_de_trabajos_no_pregunta(qtbot, opened, window):
+def test_redoing_uncorrected_lyrics_in_the_jobs_panel_does_not_ask(qtbot, opened, window):
     _view, _paths, enqueued = opened(is_edited=False)
     window.jobs_dock.show()
     panel = window.jobs_panel.pipeline_view
@@ -346,13 +347,13 @@ def test_rehacer_la_letra_sin_correcciones_en_el_panel_de_trabajos_no_pregunta(q
     assert enqueued.questions == 0 and enqueued.calls == [("lyrics", ())]
 
 
-def test_clic_derecho_en_el_estado_vuelve_a_whisper(qtbot, opened):
+def test_right_click_on_the_state_goes_back_to_whisper(qtbot, opened):
     view, _paths, enqueued = opened(is_edited=True)
     right_click(view.actions_panel.lyrics_source.status)
     assert enqueued.calls == [("lyrics", ())]
 
 
-def test_el_credito_de_lrclib_solo_sale_con_esa_fuente(qtbot, opened):
+def test_the_lrclib_credit_shows_only_with_that_source(qtbot, opened):
     view, paths, _enqueued = opened()
     section = view.actions_panel.lyrics_source
     document = json.loads(paths.lyrics_file.read_text(encoding="utf-8"))
@@ -364,7 +365,7 @@ def test_el_credito_de_lrclib_solo_sale_con_esa_fuente(qtbot, opened):
 
 
 def with_open_palette(window, act) -> None:
-    """Ctrl+K y, ya abierta la paleta, `act(palette)`; si `act` falla la paleta se cierra igual."""
+    """Ctrl+K and, with the palette open, `act(palette)`; if `act` fails the palette closes anyway."""
     errors: list[BaseException] = []
     opened_flag: list[bool] = []
 
@@ -391,7 +392,7 @@ def with_open_palette(window, act) -> None:
         raise errors[0]
 
 
-def test_la_paleta_ofrece_las_acciones_de_la_letra(qtbot, window, opened, lrclib_server):
+def test_the_palette_offers_the_lyrics_actions(qtbot, window, opened, lrclib_server):
     view, _paths, _enqueued = opened()
     shown: list[str] = []
 

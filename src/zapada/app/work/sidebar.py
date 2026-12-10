@@ -1,4 +1,4 @@
-"""Barra lateral plegable: riel de iconos (Pistas, Marcadores, Loops, Práctica, Audio, Obra) y el panel elegido."""
+"""Collapsible sidebar: a rail of icons (Tracks, Markers, Annotations, Loops, Practice, Audio, Work) and the chosen panel."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
@@ -11,6 +11,8 @@ from zapada.app.ui.live_text import Text, on_language_change
 
 
 class Sidebar(QWidget):
+    """The rail of section icons and the panel of the chosen section; collapsed, only the rail stays."""
+
     collapsed_changed = Signal(bool)
     page_changed = Signal(str)
 
@@ -80,8 +82,8 @@ class Sidebar(QWidget):
         return key in self._pages and key not in self._unavailable
 
     def set_page_available(self, key: str, is_available: bool) -> None:
-        """Oculta del riel una sección que la obra no tiene (Pistas en una obra de una sola pista). Si era la
-        sección abierta, pasa a la primera que quede."""
+        """Hides from the rail a section the work does not have (Tracks in a work of a single track). If it was the open
+        section, the first one left opens."""
         if is_available:
             self._unavailable.discard(key)
         else:
@@ -104,7 +106,7 @@ class Sidebar(QWidget):
             self.set_collapsed(False)
 
     def toggle_page(self, key: str) -> None:
-        """Abre la sección o, si ya está abierta, pliega la barra (el atajo de una sección la abre y la cierra)."""
+        """Opens the section or, if it is already open, collapses the bar (the shortcut of a section opens and closes it)."""
         self._on_rail_clicked(key)
 
     def toggle(self) -> None:
