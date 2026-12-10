@@ -1,6 +1,6 @@
 """Tokens de diseño (colores, espaciado, radios, tipografía, tiempos) y la hoja de estilo completa de la app.
 
-Superficies grafito casi negras en capas, bordes finos, un único acento ámbar (mano derecha) y celeste
+Superficies tostadas casi negras en capas, bordes finos, un único acento ámbar (mano derecha) y celeste
 para la mano izquierda. Toda la interfaz toma los valores de acá: no hay colores sueltos en los widgets.
 """
 from __future__ import annotations
@@ -13,40 +13,40 @@ from zapada.app.ui import color_palettes
 from zapada.app.ui.theme_images import write_indicator_marks, write_spin_arrows
 
 # Superficies, de la más profunda a la más elevada.
-BACKGROUND = QColor("#0e1014")
-SURFACE = QColor("#14171c")
-SURFACE_RAISED = QColor("#1b1f26")
-SURFACE_HOVER = QColor("#232832")
-SURFACE_PRESSED = QColor("#2b313c")
-OVERLAY = QColor(14, 16, 20, 214)
-BORDER = QColor("#242932")
-BORDER_STRONG = QColor("#353b47")
+BACKGROUND = QColor("#14100d")
+SURFACE = QColor("#1a1613")
+SURFACE_RAISED = QColor("#211d1a")
+SURFACE_HOVER = QColor("#292421")
+SURFACE_PRESSED = QColor("#302c28")
+OVERLAY = QColor(20, 16, 13, 214)
+BORDER = QColor("#2a2522")
+BORDER_STRONG = QColor("#3e3936")
 
 # Texto (contraste AA sobre BACKGROUND y SURFACE).
-TEXT = QColor("#e8eaef")
-TEXT_MUTED = QColor("#9aa1ae")
-TEXT_FAINT = QColor("#6c7380")
-TEXT_DISABLED = QColor(154, 161, 174, 90)  # lo apagado de verdad: el gris tenue a ~35 % de opacidad
+TEXT = QColor("#eee8e4")
+TEXT_MUTED = QColor("#afaaa5")
+TEXT_FAINT = QColor("#847f7b")
+TEXT_DISABLED = QColor(175, 170, 165, 90)  # lo apagado de verdad: el gris tenue a ~35 % de opacidad
 
 # Acento y estados.
-ACCENT = QColor("#f5a524")
-ACCENT_HOVER = QColor("#ffb84d")
-ACCENT_PRESSED = QColor("#d98c12")
-ACCENT_SOFT = QColor(245, 165, 36, 36)
-ON_ACCENT = QColor("#1c1405")
-SKY = QColor("#38bdf8")
-DANGER = QColor("#f87171")
-SUCCESS = QColor("#4ade80")
-VIOLET = QColor("#a78bfa")
+ACCENT = QColor("#fa9b1d")
+ACCENT_HOVER = QColor("#ffb15f")
+ACCENT_PRESSED = QColor("#de8705")
+ACCENT_SOFT = QColor(250, 155, 29, 36)
+ON_ACCENT = QColor("#1d1105")
+SKY = QColor("#56b4e9")
+DANGER = QColor("#ec5d4b")
+SUCCESS = QColor("#67d283")
+VIOLET = QColor("#af95df")
 
 # Colores de datos (manos, fuentes, comparar): objetos propios que `apply_palette` cambia en el lugar, así todo lo que
 # los referencia los toma sin reiniciar. SUCCESS, DANGER y VIOLET también son de datos (aciertos, errores, comparar).
 ACCENT_WARM = ACCENT
 RIGHT_HAND = QColor(ACCENT)
 LEFT_HAND = QColor(SKY)
-RIGHT_HAND_SOUNDING = QColor("#ffc766")
-LEFT_HAND_SOUNDING = QColor("#7dd3fc")
-PLAYHEAD = QColor("#f8fafc")
+RIGHT_HAND_SOUNDING = QColor("#ffbf7f")
+LEFT_HAND_SOUNDING = QColor("#7bcdfe")
+PLAYHEAD = QColor("#fcf9f7")
 SOURCE_COLORS = {
     "audio": RIGHT_HAND,
     "notation": RIGHT_HAND,
@@ -54,34 +54,34 @@ SOURCE_COLORS = {
     "midi": RIGHT_HAND,
 }
 COMPARE_SECOND_COLOR = QColor(SKY)
-DOWNBEAT_COLOR = QColor(167, 139, 250, 190)
-LOOP_FILL = QColor(245, 165, 36, 46)
+DOWNBEAT_COLOR = QColor(175, 149, 223, 190)
+LOOP_FILL = QColor(250, 155, 29, 46)
 
 # Pistas del mezclador: un color por pista, el mismo en el panel Pistas, Yo toco y el encabezado. Las piezas de la
 # batería van en violetas y los coros en el rosa claro de la voz.
 TRACK_COLORS = {
-    "vocals": QColor("#f472b6"), "lead_vocals": QColor("#f472b6"), "backing_vocals": QColor("#f9a8d4"),
-    "drums": QColor("#a78bfa"), "kick": QColor("#7c3aed"), "snare": QColor("#a78bfa"), "toms": QColor("#8b5cf6"),
-    "hi_hat": QColor("#ddd6fe"), "ride": QColor("#c4b5fd"), "crash": QColor("#ede9fe"),
-    "bass": QColor("#2dd4bf"), "guitar": QColor("#a3e635"), "piano": QColor("#e8eaef"), "other": QColor("#94a3b8"),
+    "vocals": QColor("#e170a0"), "lead_vocals": QColor("#e170a0"), "backing_vocals": QColor("#f09ebe"),
+    "drums": QColor("#7679de"), "kick": QColor("#6061c3"), "snare": QColor("#7679de"), "toms": QColor("#6b6dd0"),
+    "hi_hat": QColor("#bcc1eb"), "ride": QColor("#a2a8e7"), "crash": QColor("#cfd2ed"),
+    "bass": QColor("#52d0b3"), "guitar": QColor("#c5df66"), "piano": QColor("#f1eae3"), "other": QColor("#7e726a"),
 }
 # Familias del catálogo de instrumentos en Yo toco.
 FAMILY_COLORS = {
-    "keyboard": QColor("#e8eaef"), "fretted": QColor("#a3e635"), "bowed": QColor("#f87171"),
-    "woodwind": QColor("#fb923c"), "brass": QColor("#fde047"), "harmonica": QColor("#93c5fd"),
-    "percussion": QColor("#a78bfa"), "voice": QColor("#f472b6"), "generic": QColor("#94a3b8"),
+    "keyboard": QColor("#f1eae3"), "fretted": QColor("#c5df66"), "bowed": QColor("#ed756e"),
+    "woodwind": QColor("#f49752"), "brass": QColor("#f4d660"), "harmonica": QColor("#8ec5ec"),
+    "percussion": QColor("#7679de"), "voice": QColor("#e170a0"), "generic": QColor("#7e726a"),
 }
 TRACK_METER_HEIGHT = 3
 
 # Piano roll y teclado.
-ROLL_WHITE_ROW = QColor("#13161b")
-ROLL_BLACK_ROW = QColor("#0f1115")
-ROLL_OCTAVE_LINE = QColor("#262b34")
+ROLL_WHITE_ROW = QColor("#191411")
+ROLL_BLACK_ROW = QColor("#14100d")
+ROLL_OCTAVE_LINE = QColor("#2a2522")
 ROLL_GRID = QColor(255, 255, 255, 18)
-KEY_WHITE = QColor("#eceae4")
-KEY_WHITE_SHADE = QColor("#d6d3cb")
-KEY_BLACK = QColor("#16181c")
-KEY_LABEL = QColor("#7b818c")
+KEY_WHITE = QColor("#eee7e0")
+KEY_WHITE_SHADE = QColor("#d3cdc6")
+KEY_BLACK = QColor("#1b1714")
+KEY_LABEL = QColor("#847f7b")
 
 # Espaciado (grilla de 4 y 8 px), radios y tamaños.
 SPACE_1 = 4

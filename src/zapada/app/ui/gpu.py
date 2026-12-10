@@ -40,6 +40,8 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QLabel, QRhiWidget, QWidget
 
+from zapada.app.ui import theme
+
 logger = logging.getLogger(__name__)
 
 SHADER_DIR = Path(__file__).resolve().parent / "shaders"
@@ -565,7 +567,7 @@ class RhiCanvas(QRhiWidget):
             label = QLabel(message, self)
             label.setWordWrap(True)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            label.setStyleSheet("color: #f87171; background: rgba(0, 0, 0, 170); padding: 12px;")
+            label.setStyleSheet(f"color: {theme.DANGER.name()}; background: rgba(0, 0, 0, 170); padding: 12px;")
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             self._error_label = label
         self._error_label.setGeometry(self.rect())

@@ -30,11 +30,11 @@ MIN_BRIGHTNESS = 0.25
 # Los encendidos se cuantizan para saber cuándo hay que repintar el dibujo.
 LIGHT_STEPS = 8
 HIDDEN_OPACITY = 0.3
-SHELL_COLOR = QColor("#252a33")
-HEAD_COLOR = QColor("#3a414d")
+SHELL_COLOR = QColor("#2b2623")
+HEAD_COLOR = QColor("#443e3a")
 CYMBAL_COLOR = QColor("#5b5340")
-OUTLINE_COLOR = QColor("#6c7380")
-STAND_COLOR = QColor("#4a505c")
+OUTLINE_COLOR = QColor(theme.TEXT_FAINT)
+STAND_COLOR = QColor("#524c48")
 HIHAT_GAP_CLOSED = 1.2
 HIHAT_GAP_OPEN = 5.0
 KICK_RADIUS = 17.0

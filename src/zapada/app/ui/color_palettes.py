@@ -31,17 +31,17 @@ class DataPalette:
 
 
 STANDARD_PALETTE = DataPalette(
-    right_hand="#f5a524", left_hand="#38bdf8", right_hand_sounding="#ffc766", left_hand_sounding="#7dd3fc",
-    compare_second="#38bdf8", compare="#a78bfa", success="#4ade80", danger="#f87171",
+    right_hand="#fa9b1d", left_hand="#56b4e9", right_hand_sounding="#ffbf7f",
+    left_hand_sounding="#7bcdfe",
+    compare_second="#56b4e9", compare="#af95df", success="#67d283", danger="#ec5d4b",
     tracks=MappingProxyType({
-        "vocals": "#f472b6", "lead_vocals": "#f472b6", "backing_vocals": "#f9a8d4",
-        "drums": "#a78bfa", "kick": "#7c3aed", "snare": "#a78bfa", "toms": "#8b5cf6",
-        "hi_hat": "#ddd6fe", "ride": "#c4b5fd", "crash": "#ede9fe",
-        "bass": "#2dd4bf", "guitar": "#a3e635", "piano": "#e8eaef", "other": "#94a3b8",
+        "vocals": "#e170a0", "lead_vocals": "#e170a0", "backing_vocals": "#f09ebe", "drums": "#7679de",
+        "kick": "#6061c3", "snare": "#7679de", "toms": "#6b6dd0", "hi_hat": "#bcc1eb", "ride": "#a2a8e7",
+        "crash": "#cfd2ed", "bass": "#52d0b3", "guitar": "#c5df66", "piano": "#f1eae3", "other": "#7e726a",
     }),
     families=MappingProxyType({
-        "keyboard": "#e8eaef", "fretted": "#a3e635", "bowed": "#f87171", "woodwind": "#fb923c", "brass": "#fde047",
-        "harmonica": "#93c5fd", "percussion": "#a78bfa", "voice": "#f472b6", "generic": "#94a3b8",
+        "keyboard": "#f1eae3", "fretted": "#c5df66", "bowed": "#ed756e", "woodwind": "#f49752", "brass": "#f4d660",
+        "harmonica": "#8ec5ec", "percussion": "#7679de", "voice": "#e170a0", "generic": "#7e726a",
     }),
 )
 
