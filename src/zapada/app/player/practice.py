@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-MAX_SPEED_PERCENT = 100
+PRACTICE_TARGET_PERCENT = 100
 DEFAULT_START_PERCENT = 50
 DEFAULT_STEP_PERCENT = 10
 DEFAULT_REPETITIONS = 3
@@ -17,7 +17,7 @@ class PracticeSession:
     def __init__(self, start_percent: int, step_percent: int, repetitions: int) -> None:
         if step_percent <= 0 or repetitions <= 0:
             raise ValueError("El paso y las repeticiones deben ser positivos")
-        if not 0 < start_percent <= MAX_SPEED_PERCENT:
+        if not 0 < start_percent <= PRACTICE_TARGET_PERCENT:
             raise ValueError("La velocidad inicial debe estar entre 1 y 100")
         self.step_percent = step_percent
         self.repetitions = repetitions
@@ -32,10 +32,10 @@ class PracticeSession:
         self.repetition += 1
         if self.repetition < self.repetitions:
             return False
-        if self.speed_percent >= MAX_SPEED_PERCENT:
+        if self.speed_percent >= PRACTICE_TARGET_PERCENT:
             self.is_finished = True
             return True
-        self.speed_percent = min(self.speed_percent + self.step_percent, MAX_SPEED_PERCENT)
+        self.speed_percent = min(self.speed_percent + self.step_percent, PRACTICE_TARGET_PERCENT)
         self.repetition = 0
         return True
 
