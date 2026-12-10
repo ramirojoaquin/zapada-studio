@@ -138,7 +138,8 @@ def test_balance_vuelve_al_centro(qtbot):
 
 
 def test_ajustes_restauran_la_anticipacion(qtbot, tmp_path):
-    from zapada.app.settings import AppSettings, SettingsDialog
+    from zapada.app.dialogs.settings_dialog import SettingsDialog
+    from zapada.app.settings import AppSettings
     ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     dialogo = SettingsDialog(ajustes)
     qtbot.addWidget(dialogo)

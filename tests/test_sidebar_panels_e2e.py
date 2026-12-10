@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication, QLabel, QWidget
 from test_practice_e2e import right_click
 from test_stage_e2e import click, make_band_work, open_work, process_pool, window  # noqa: F401
 
-from zapada.app.settings import SettingsDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.ui.controls import ToggleSwitch
 from zapada.app.ui.panel_widgets import SwitchRow
 from zapada.app.work.annotations_panel import AnnotationDialog, AnnotationsPanel

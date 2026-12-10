@@ -334,10 +334,11 @@ def test_foto_del_teclado_con_el_feedback(tmp_path):
 def test_el_dialogo_guarda_los_puertos_midi_elegidos(qapp, tmp_path, monkeypatch):
     from PySide6.QtCore import QSettings
 
-    from zapada.app import settings as settings_module
-    from zapada.app.settings import AppSettings, SettingsDialog
+    from zapada.app.dialogs import settings_dialog as settings_dialog_module
+    from zapada.app.dialogs.settings_dialog import SettingsDialog
+    from zapada.app.settings import AppSettings
 
-    monkeypatch.setattr(settings_module, "list_ports", lambda: ([KEYBOARD_PORT], [OUTPUT_PORT]))
+    monkeypatch.setattr(settings_dialog_module, "list_ports", lambda: ([KEYBOARD_PORT], [OUTPUT_PORT]))
     ajustes = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     assert (ajustes.midi_input, ajustes.midi_output) == (AUTO_PORT, "")
     dialogo = SettingsDialog(ajustes)

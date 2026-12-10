@@ -18,12 +18,14 @@ from PySide6.QtWidgets import QApplication, QWidget
 from test_curation_palette_e2e import run_from_palette
 
 from zapada.app import main_window
+from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput
+from zapada.errors import CodedError
 from zapada.transcription.notes_io import write_notes_file
 
 LEFT = Qt.MouseButton.LeftButton
@@ -201,7 +203,7 @@ def test_la_afinacion_de_cada_obra_se_recuerda_al_reabrirla(qtbot, window, tmp_p
 
 
 def test_settings_elige_el_dispositivo_y_calibra_la_latencia_con_un_clic(qtbot, window, backend):
-    dialog = main_window.SettingsDialog(window.settings, window, window.audio_input)
+    dialog = SettingsDialog(window.settings, window, window.audio_input)
     qtbot.addWidget(dialog)
     dialog.show()
     assert dialog.latency_label.text() == "Not calibrated"
@@ -223,13 +225,13 @@ def test_settings_elige_el_dispositivo_y_calibra_la_latencia_con_un_clic(qtbot, 
 def test_calibrar_sin_oir_los_clics_avisa_en_vez_de_guardar_cero(qtbot, window, backend, monkeypatch):
     monkeypatch.setattr(backend, "record_loopback",
                         lambda device_name, signal, sample_rate: np.zeros(len(signal), dtype=np.float32))
-    dialog = main_window.SettingsDialog(window.settings, window, window.audio_input)
+    dialog = SettingsDialog(window.settings, window, window.audio_input)
     qtbot.addWidget(dialog)
     dialog.show()
     click(dialog.calibrate_button)
     qtbot.waitUntil(lambda: dialog.calibrate_button.isEnabled(), timeout=20000)
     assert dialog.input_latency_ms == 0.0
-    assert "did not pick up" in dialog.midi_status.text()
+    assert "did not pick up" in dialog.status_label.text()
 
 
 def test_el_afinador_esta_en_la_paleta(qtbot, window, backend):
@@ -256,3 +258,30 @@ def test_las_cuatro_herramientas_de_tocar_siguen_a_la_vista_con_todo_activo(qtbo
     for control in (tools.metronome_group, tools.count_in_chip, tools.tuner_button):
         assert control.isVisibleTo(window.work_view.transport)
     assert window.work_view.transport.tuning_control.isVisibleTo(window.work_view.transport)
+
+
+def test_cancelling_the_settings_puts_the_previous_microphone_back(qtbot, window, backend):
+    previous = window.audio_input.device_name
+    dialog = SettingsDialog(window.settings, window, window.audio_input)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    dialog.input_device_combo.setCurrentIndex(2)
+    click(dialog.calibrate_button)
+    qtbot.waitUntil(lambda: dialog.calibrate_button.isEnabled(), timeout=20000)
+    assert window.audio_input.device_name == "Otro micrófono falso"
+    dialog.reject()
+    assert window.audio_input.device_name == previous
+
+
+def test_a_microphone_that_cannot_be_selected_is_reported_in_the_settings(qtbot, window, monkeypatch):
+    def refuse(device_name: str) -> None:
+        raise CodedError("audio_input_unavailable", "no such device")
+
+    dialog = SettingsDialog(window.settings, window, window.audio_input)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    dialog.input_device_combo.setCurrentIndex(2)
+    monkeypatch.setattr(window.audio_input, "select_device", refuse)
+    click(dialog.calibrate_button)
+    assert dialog.status_label.text()
+    assert dialog.calibrate_button.isEnabled()

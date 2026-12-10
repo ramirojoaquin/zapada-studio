@@ -328,7 +328,7 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
                                   lambda action_id=action_id: translated(SHORTCUTS_BY_ID[action_id].label))
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
                                else "tracks")
-        self.sidebar.set_collapsed(self.settings.sidebar_collapsed, is_animated=False)
+        self.sidebar.set_collapsed(self.settings.is_sidebar_collapsed, is_animated=False)
         self.sidebar.set_page_available("tracks", self.mix.is_available())
         self.center = QWidget()
         self.center.setObjectName("Center")
@@ -872,7 +872,7 @@ class WorkView(PracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkE
         self.controller.set_transpose(0)
         self.controller.set_fine_tuning(self.settings.work_fine_cents(paths.root),
                                         self.settings.work_reference_hz(paths.root))
-        self.controller.set_coupled(self.settings.work_is_coupled(paths.root))
+        self.controller.set_coupled(self.settings.is_work_coupled(paths.root))
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)
         self.controller.clock.duration = float(document.get("duration") or 0.0)

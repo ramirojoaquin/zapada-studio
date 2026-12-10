@@ -27,6 +27,7 @@ from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.dialogs.tuner_dialog import TunerDialog
 from zapada.app.i18n import install_language
 from zapada.app.library.file_filters import media_file_filters
@@ -40,7 +41,7 @@ from zapada.app.library.library_view import (
     confirm_work_deletion,
     confirm_work_recreation,
 )
-from zapada.app.settings import AppSettings, SettingsDialog
+from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, tooltip_for, translated
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.tasks.job_indicator import JobIndicator
@@ -215,7 +216,7 @@ class MainWindow(QMainWindow):
         self.jobs_dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         self.jobs_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
-        self.jobs_dock.setVisible(self.settings.jobs_visible)
+        self.jobs_dock.setVisible(self.settings.is_jobs_visible)
         self.toasts = ToastHost(self)
         self._package_import_toast = None
         self.package_import_task = LatestTask("importar un paquete de obra", self)
@@ -460,7 +461,7 @@ class MainWindow(QMainWindow):
             self._update_activity()
         if self._is_closing or self._is_switching_fullscreen or self.work_view.is_fullscreen or not self.isVisible():
             return
-        self.settings.jobs_visible = is_visible
+        self.settings.is_jobs_visible = is_visible
         if not is_visible and self.jobs_dock.height() > 0:
             self.settings.jobs_height = self.jobs_dock.height()
 
@@ -546,7 +547,7 @@ class MainWindow(QMainWindow):
             self.showFullScreen()
         else:
             self.showNormal()
-            self.jobs_dock.setVisible(self.settings.jobs_visible)
+            self.jobs_dock.setVisible(self.settings.is_jobs_visible)
         self._is_switching_fullscreen = False
         self.work_view.set_fullscreen(is_fullscreen)
         self.sync_checked_actions()

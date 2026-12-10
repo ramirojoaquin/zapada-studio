@@ -246,7 +246,7 @@ def test_el_estado_acoplado_se_recuerda_por_obra(tmp_path):
     uno, otro = tmp_path / "uno", tmp_path / "otro"
     ajustes.set_work_state(uno, 1.0, 80, True)
     ajustes.set_work_state(otro, 1.0, 90)
-    assert ajustes.work_is_coupled(uno) and not ajustes.work_is_coupled(otro)
+    assert ajustes.is_work_coupled(uno) and not ajustes.is_work_coupled(otro)
     assert ajustes.work_speed(uno) == 80
 
 
@@ -304,7 +304,7 @@ def test_e2e_el_modo_acoplado_se_recuerda_al_reabrir_la_obra(qtbot, view, tmp_pa
     QTest.mouseClick(view.transport.couple_button, BUTTON)
     QTest.mouseClick(view.transport.transpose_stepper.plus_button, BUTTON)
     view.close_work()
-    assert view.settings.work_is_coupled(work) and view.settings.work_speed(work) == 105
+    assert view.settings.is_work_coupled(work) and view.settings.work_speed(work) == 105
     view.open_work(work)
     qtbot.waitUntil(lambda: view.controller.clock.duration > 0, timeout=10000)
     assert view.controller.is_coupled and view.transport.couple_button.isChecked()

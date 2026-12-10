@@ -12,7 +12,8 @@ from test_curation_palette_e2e import run_from_palette
 from test_tap_calibration import FakeOutput
 from test_tuning_e2e import backend, click, english, process_pool, right_click, window  # noqa: F401
 
-from zapada.app import settings as settings_module
+from zapada.app.dialogs import settings_dialog as settings_dialog_module
+from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.dialogs.tap_calibration_dialog import SOURCE_KEYBOARD, SOURCE_MICROPHONE, TapCalibrationDialog
 from zapada.audio.tap_calibration import CLICK_COUNT
 
@@ -42,7 +43,7 @@ class TapRig:
 @pytest.fixture
 def rig(monkeypatch) -> TapRig:
     rig = TapRig()
-    monkeypatch.setattr(settings_module, "TapCalibrationDialog", rig.build)
+    monkeypatch.setattr(settings_dialog_module, "TapCalibrationDialog", rig.build)
     return rig
 
 
@@ -52,7 +53,7 @@ def run_in_modal(action) -> None:
 
 
 def test_tapping_with_the_button_and_the_space_bar_sets_the_latency_in_settings(qtbot, window, rig):
-    dialog_settings = settings_module.SettingsDialog(window.settings, window, window.audio_input, window.work_view.midi)
+    dialog_settings = SettingsDialog(window.settings, window, window.audio_input, window.work_view.midi)
     qtbot.addWidget(dialog_settings)
     dialog_settings.show()
     assert dialog_settings.latency_label.text() == "Not calibrated"
@@ -84,7 +85,7 @@ def test_tapping_with_the_button_and_the_space_bar_sets_the_latency_in_settings(
 
 
 def test_tapping_too_few_times_shows_the_error_and_keeps_the_old_latency(qtbot, window, rig):
-    dialog_settings = settings_module.SettingsDialog(window.settings, window, window.audio_input, window.work_view.midi)
+    dialog_settings = SettingsDialog(window.settings, window, window.audio_input, window.work_view.midi)
     dialog_settings.input_latency_ms = 41.0
     qtbot.addWidget(dialog_settings)
     dialog_settings.show()
@@ -109,7 +110,7 @@ def test_tapping_too_few_times_shows_the_error_and_keeps_the_old_latency(qtbot, 
 
 
 def test_microphone_hits_count_as_taps(qtbot, window, backend, rig):
-    dialog_settings = settings_module.SettingsDialog(window.settings, window, window.audio_input, window.work_view.midi)
+    dialog_settings = SettingsDialog(window.settings, window, window.audio_input, window.work_view.midi)
     qtbot.addWidget(dialog_settings)
     dialog_settings.show()
 
@@ -135,11 +136,14 @@ def test_microphone_hits_count_as_taps(qtbot, window, backend, rig):
 
 def test_the_palette_opens_the_tap_calibration(qtbot, window, rig):
     opened: list[str] = []
+    sources: list[object] = []
 
     def close_modal() -> None:
         modal = QApplication.activeModalWidget()
         if modal is not None:
             opened.append(type(modal).__name__)
+            if isinstance(modal, TapCalibrationDialog):
+                sources.append(modal.source_combo.currentData())
             modal.reject()
         if "SettingsDialog" not in opened:
             QTimer.singleShot(50, close_modal)
@@ -148,4 +152,4 @@ def test_the_palette_opens_the_tap_calibration(qtbot, window, rig):
     shown = run_from_palette(window, "tapping", "Calibrate the input latency by tapping")
     assert "Calibrate the input latency by tapping" in shown
     qtbot.waitUntil(lambda: opened == ["TapCalibrationDialog", "SettingsDialog"], timeout=5000)
-    assert rig.dialogs[-1].source_combo.currentData() == SOURCE_KEYBOARD
+    assert sources == [SOURCE_KEYBOARD]

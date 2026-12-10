@@ -139,7 +139,7 @@ class WorkLayoutMixin:
             self.overlay_effect.setEnabled(False)
 
     def _on_sidebar_collapsed(self, is_collapsed: bool) -> None:
-        self.settings.sidebar_collapsed = is_collapsed
+        self.settings.is_sidebar_collapsed = is_collapsed
         self.state_changed.emit()
 
     def _on_sidebar_page(self, page: str) -> None:
