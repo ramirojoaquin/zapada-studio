@@ -77,7 +77,7 @@ def test_alignment_ignores_material_before_and_after_the_score():
     assert measure_times(tempo_map) == pytest.approx(expected, abs=TOLERANCE_SECONDS)
     kept, warnings = filter_notes_to_span(notes, tempo_map.span)
     assert len(kept) == len(fixture_notes())
-    assert len(warnings) == 2 and "antes del primer compás" in warnings[0]
+    assert len(warnings) == 2 and "before the first measure" in warnings[0]
 
 
 def make_work(tmp_path: Path, with_reference: bool, taps: list[float]) -> Path:

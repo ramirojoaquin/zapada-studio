@@ -1,9 +1,9 @@
-"""Tempo de una partitura importada: la marca de metrónomo si la trae; si no, la palabra de tempo (Adagio, Allegro...)
-con el punto medio de su rango convencional; si no, 120.
+"""Tempo of an imported score: the metronome mark if it has one; otherwise the tempo word (Adagio, Allegro...)
+with the midpoint of its conventional range; otherwise 120.
 
-Los rangos son los de la lista de indicaciones de tempo del artículo "Tempo" de Wikipedia (consultado el 2026-11-28),
-en pulsos por minuto aproximados para un compás de 4/4: una palabra sola nunca fija un metrónomo exacto (el propio
-artículo lo aclara), por eso se toma el punto medio y el usuario puede cambiarlo desde la app (set_tempo.py).
+The ranges are those of the list of tempo markings in the Wikipedia article "Tempo" (consulted on 2026-11-28), in
+approximate beats per minute for a 4/4 measure: a word alone never fixes an exact metronome (the article itself says
+so), which is why the midpoint is taken and the user can change it from the app (set_tempo.py).
 """
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_BPM = 120.0
-# Texto de la partitura donde puede estar la palabra: Audiveris la lee como título, compositor o palabras sueltas
+# Score text where the word may be: Audiveris reads it as title, composer or loose words
 TEXT_TAGS = ("words", "credit-words", "movement-title", "work-title", "creator")
-# Duración en negras de la figura que lleva la marca de metrónomo
+# Duration in quarter notes of the figure that carries the metronome mark
 BEAT_UNIT_QUARTERS = {"whole": 4.0, "half": 2.0, "quarter": 1.0, "eighth": 0.5, "16th": 0.25}
-# Rango de pulsos por minuto de cada palabra; los dos extremos iguales son los que el artículo da abiertos ("y menos", "y más")
+# Range of beats per minute of each word; the two equal ends are those the article gives as open ("and below", "and above")
 TEMPO_RANGES: dict[str, tuple[float, float]] = {
     "larghissimo": (24, 24),
     "adagissimo": (24, 40),
@@ -43,7 +43,7 @@ TEMPO_RANGES: dict[str, tuple[float, float]] = {
     "presto": (168, 200),
     "prestissimo": (200, 200),
 }
-# La palabra más larga primero: "allegro moderato" gana a "allegro" en la misma posición
+# Longest word first: "allegro moderato" beats "allegro" at the same position
 WORD_PATTERN = re.compile(r"\b(" + "|".join(sorted(map(re.escape, TEMPO_RANGES), key=len, reverse=True)) + r")\b",
                           re.IGNORECASE)
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)?")
@@ -51,7 +51,7 @@ NUMBER_PATTERN = re.compile(r"\d+(?:[.,]\d+)?")
 
 @dataclass(frozen=True)
 class TempoChoice:
-    """`source`: metronome (marca de la partitura), word (palabra de tempo), default o manual (lo fijó el usuario)."""
+    """`source`: metronome (mark of the score), word (tempo word), default or manual (set by the user)."""
 
     bpm: float
     source: str
@@ -62,7 +62,7 @@ class TempoChoice:
 
 
 def tempo_from_word(text: str) -> TempoChoice | None:
-    """La primera palabra de tempo del texto con el punto medio de su rango; None si no hay ninguna."""
+    """The first tempo word of the text with the midpoint of its range; None if there is none."""
     match = WORD_PATTERN.search(text)
     if match is None:
         return None
@@ -72,7 +72,7 @@ def tempo_from_word(text: str) -> TempoChoice | None:
 
 
 def beats_per_minute(metronome: ET.Element) -> float | None:
-    """Negras por minuto de una marca <metronome> (una negra con puntillo a 60 son 90 negras por minuto)."""
+    """Quarter notes per minute of a <metronome> mark (a dotted quarter at 60 is 90 quarter notes per minute)."""
     unit = metronome.findtext("beat-unit")
     per_minute = NUMBER_PATTERN.search(metronome.findtext("per-minute") or "")
     if unit not in BEAT_UNIT_QUARTERS or per_minute is None:
@@ -86,8 +86,8 @@ def beats_per_minute(metronome: ET.Element) -> float | None:
 
 
 def choose_tempo(musicxml: Path) -> TempoChoice:
-    """La marca de metrónomo o `<sound tempo>` más temprana del MusicXML; sin ella, la palabra de tempo que aparezca
-    primero en sus textos; sin ninguna, 120."""
+    """The earliest metronome mark or `<sound tempo>` of the MusicXML; without it, the tempo word that appears
+    first in its texts; without any, 120."""
     root = ET.parse(musicxml).getroot()
     for element in root.iter():
         if element.tag == "metronome":
@@ -107,7 +107,7 @@ def choose_tempo(musicxml: Path) -> TempoChoice:
 
 @dataclass(frozen=True)
 class TempoMark:
-    """Un cambio de tempo dentro de la partitura: compás (posición en el documento, desde 0), negras desde su inicio."""
+    """A tempo change inside the score: measure (position in the document, from 0), quarter notes from its start."""
 
     measure: int
     offset: float
@@ -115,7 +115,7 @@ class TempoMark:
 
 
 def _direction_bpm(direction: ET.Element) -> float | None:
-    """El tempo que fija una `<direction>`: su marca de metrónomo o `<sound tempo>`; si no, su palabra de tempo."""
+    """The tempo a `<direction>` sets: its metronome mark or `<sound tempo>`; otherwise its tempo word."""
     for element in direction.iter():
         if element.tag == "metronome":
             bpm = beats_per_minute(element)
@@ -132,8 +132,8 @@ def _direction_bpm(direction: ET.Element) -> float | None:
 
 
 def read_tempo_marks(musicxml: Path) -> list[TempoMark]:
-    """Los cambios de tempo del primer instrumento, en orden: marcas de metrónomo y palabras de tempo con su posición
-    exacta en el compás (se sigue la cuenta de divisiones con notas, acordes, `<backup>` y `<forward>`)."""
+    """The tempo changes of the first instrument, in order: metronome marks and tempo words with their exact
+    position in the measure (the division count is followed through notes, chords, `<backup>` and `<forward>`)."""
     part = ET.parse(musicxml).getroot().find("part")
     marks: list[TempoMark] = []
     if part is None:

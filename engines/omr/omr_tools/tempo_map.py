@@ -1,5 +1,5 @@
-"""Mapa de tempo del borrador: pulsos (segundos) y compases, desde la alineación con la partitura,
-los tiempos fuertes marcados en la app o el seguimiento de pulsos, en ese orden de prioridad."""
+"""Tempo map of the draft: beats (seconds) and measures, from the alignment with the score, the downbeats marked in
+the app or the beat tracking, in that order of priority."""
 from __future__ import annotations
 
 import itertools
@@ -21,19 +21,19 @@ SOURCE_DOWNBEATS = "downbeats"
 SOURCE_BEAT_TRACKER = "beat_this"
 SOURCE_FIXED = "fixed"
 
-TAP_MATCH_RATIO = 0.5  # un tiempo fuerte marcado corrige el compás alineado más cercano si está a menos de medio compás
-CORRECTION_REACH_MEASURES = 2  # la corrección de un tiempo fuerte se apaga en este número de compases
-INNER_BEAT_MARGIN = 0.3  # fracción del pulso: un pulso detectado tan cerca del borde del compás no cuenta como interno
-SPAN_TOLERANCE_SECONDS = 0.1  # notas que arrancan apenas antes del primer compás se conservan
+TAP_MATCH_RATIO = 0.5  # a marked downbeat corrects the nearest aligned measure if it is within half a measure
+CORRECTION_REACH_MEASURES = 2  # the correction of a downbeat fades out over this number of measures
+INNER_BEAT_MARGIN = 0.3  # fraction of the beat: a detected beat this close to the measure edge does not count as inner
+SPAN_TOLERANCE_SECONDS = 0.1  # notes that start just before the first measure are kept
 
 
 @dataclass
 class TempoMap:
     source: str
-    beats: list[float]  # segundos; incluye el final del último compás
-    measures: list[tuple[int, int]]  # (pulso de inicio, pulsos del compás), as full_score expects
+    beats: list[float]  # seconds; includes the end of the last measure
+    measures: list[tuple[int, int]]  # (starting beat, beats of the measure), as full_score expects
     numbers: list[int]
-    span: tuple[float, float] | None  # tramo cubierto; las notas de afuera quedan fuera del borrador
+    span: tuple[float, float] | None  # covered span; notes outside it are left out of the draft
     details: dict = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
@@ -59,7 +59,7 @@ def save_tempo_map(tempo_map: TempoMap, path: Path) -> None:
 
 
 def read_downbeats(markers_path: Path) -> list[float]:
-    """Tiempos fuertes marcados en la app (`downbeats` de markers.json), ordenados; vacío si no hay."""
+    """Downbeats marked in the app (`downbeats` of markers.json), sorted; empty if there are none."""
     if not markers_path.is_file():
         return []
     document = json.loads(markers_path.read_text(encoding="utf-8"))
@@ -72,7 +72,7 @@ def read_downbeats(markers_path: Path) -> list[float]:
 
 def _grid_from_boundaries(boundaries: list[float], numerators: list[int],
                           inner_beats: list[list[float] | None]) -> tuple[list[float], list[tuple[int, int]]]:
-    """Pulsos y compases desde los inicios de compás (más el final del último) y los pulsos internos."""
+    """Beats and measures from the measure starts (plus the end of the last one) and the inner beats."""
     beats: list[float] = []
     measures: list[tuple[int, int]] = []
     for index, numerator in enumerate(numerators):
@@ -88,8 +88,8 @@ def _grid_from_boundaries(boundaries: list[float], numerators: list[int],
 
 
 def assign_taps_to_measures(taps: list[float], measure_times: np.ndarray) -> tuple[dict[int, float], list[float]]:
-    """Cada tiempo fuerte marcado va al compás alineado más cercano (a menos de medio compás).
-    Devuelve {compás: tiempo} y los tiempos que no calzaron con ninguno."""
+    """Each marked downbeat goes to the nearest aligned measure (within half a measure).
+    Returns {measure: time} and the times that matched none."""
     durations = np.diff(measure_times)
     assigned: dict[int, float] = {}
     ignored: list[float] = []
@@ -108,8 +108,8 @@ def assign_taps_to_measures(taps: list[float], measure_times: np.ndarray) -> tup
 
 
 def local_correction(beat_count: int, anchors: dict[int, float], reach: dict[int, int]) -> np.ndarray:
-    """Corrección por pulso: exacta en cada pulso anclado, lineal entre anclas vecinas y apagándose
-    en `reach` pulsos cuando la vecina está más lejos."""
+    """Correction per beat: exact at each anchored beat, linear between neighbouring anchors and fading out
+    over `reach` beats when the neighbour is farther away."""
     correction = np.zeros(beat_count)
     positions = sorted(anchors)
     for beat in range(beat_count):
@@ -132,8 +132,8 @@ def local_correction(beat_count: int, anchors: dict[int, float], reach: dict[int
 
 
 def tempo_map_from_alignment(reference: ScoreReference, alignment: Alignment, taps: list[float]) -> TempoMap:
-    """Compases y métricas del OMR; cada pulso es una fracción pareja del compás en negras, llevada a
-    segundos por el mapa de la alineación. Los tiempos fuertes marcados lo corrigen localmente."""
+    """Measures and meters from the OMR; each beat is an even fraction of the measure in quarter notes, carried to
+    seconds by the alignment map. Marked downbeats correct it locally."""
     positions: list[float] = []
     measures: list[tuple[int, int]] = []
     for measure in reference.measures:
@@ -145,16 +145,16 @@ def tempo_map_from_alignment(reference: ScoreReference, alignment: Alignment, ta
     warnings: list[str] = []
     if alignment.released_measures:
         numbers = [reference.measures[index].number for index in alignment.released_measures]
-        warnings.append(f"La alineación amontonaba {len(numbers)} compases (entre el {numbers[0]} y el {numbers[-1]}): "
-                        "se soltaron sus anclas y se reparten al tempo de los compases vecinos")
+        warnings.append(f"The alignment piled up {len(numbers)} measures (between {numbers[0]} and {numbers[-1]}): "
+                        "their anchors were released and they are spread at the tempo of the neighbouring measures")
     source = SOURCE_ALIGNMENT
     used_taps = 0
     if len(taps) >= 2:
         start_beats = [start for start, _ in measures] + [len(positions) - 1]
         assigned, ignored = assign_taps_to_measures(taps, times[start_beats])
         if ignored:
-            warnings.append(f"{len(ignored)} tiempos fuertes marcados no calzan con ningún compás alineado y no se usan "
-                            f"(entre {ignored[0]:.2f} y {ignored[-1]:.2f} s)")
+            warnings.append(f"{len(ignored)} marked downbeats match no aligned measure and are not used "
+                            f"(between {ignored[0]:.2f} and {ignored[-1]:.2f} s)")
         if assigned:
             anchors = {measures[index][0]: tap - times[measures[index][0]] for index, tap in assigned.items()}
             reach = {measures[index][0]: CORRECTION_REACH_MEASURES * measures[index][1] for index in assigned}
@@ -181,8 +181,8 @@ def tempo_map_from_alignment(reference: ScoreReference, alignment: Alignment, ta
 
 
 def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float], tracked_downbeats: list[float]) -> TempoMap:
-    """Los tiempos fuertes marcados son inicios de compás exactos (el primero es el compás 1). Los pulsos
-    internos salen del seguimiento; después del último marcado sigue con los tiempos fuertes detectados."""
+    """The marked downbeats are exact measure starts (the first is measure 1). The inner beats come from the
+    tracking; after the last marked one it continues with the detected downbeats."""
     if len(taps) < 2:
         raise CodedError("downbeats-too-few")
     if len(tracked_beats) < 2:
@@ -212,7 +212,7 @@ def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float], trac
 
 
 def tempo_map_from_beat_tracker(notes: list[dict], beats: list[float], downbeats: list[float], source: str) -> TempoMap:
-    """Camino anterior: pulsos y tiempos fuertes detectados, extendidos para cubrir todas las notas."""
+    """Previous path: detected beats and downbeats, extended to cover all the notes."""
     fitted = fit_beats_to_notes(notes, beats)
     starts = measure_starts(fitted, downbeats)
     last_beat = int(np.ceil(max(beat_position(note["end"], fitted) for note in notes)))
@@ -222,7 +222,7 @@ def tempo_map_from_beat_tracker(notes: list[dict], beats: list[float], downbeats
 
 
 def filter_notes_to_span(notes: list[dict], span: tuple[float, float] | None) -> tuple[list[dict], list[str]]:
-    """Deja las notas cuyo ataque cae dentro del tramo; avisa el rango de tiempo de lo que queda afuera."""
+    """Keeps the notes whose onset falls inside the span; warns of the time range of what is left outside."""
     if span is None:
         return notes, []
     start, end = span
@@ -231,9 +231,9 @@ def filter_notes_to_span(notes: list[dict], span: tuple[float, float] | None) ->
     after = [note for note in notes if note["start"] >= end]
     warnings = []
     if before:
-        warnings.append(f"{len(before)} notas antes del primer compás quedan fuera del borrador "
-                        f"({before[0]['start']:.2f} a {before[-1]['start']:.2f} s)")
+        warnings.append(f"{len(before)} notes before the first measure are left out of the draft "
+                        f"({before[0]['start']:.2f} to {before[-1]['start']:.2f} s)")
     if after:
-        warnings.append(f"{len(after)} notas después del último compás quedan fuera del borrador "
-                        f"({after[0]['start']:.2f} a {after[-1]['start']:.2f} s)")
+        warnings.append(f"{len(after)} notes after the last measure are left out of the draft "
+                        f"({after[0]['start']:.2f} to {after[-1]['start']:.2f} s)")
     return inside, warnings

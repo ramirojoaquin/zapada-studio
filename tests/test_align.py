@@ -143,7 +143,7 @@ def test_notes_outside_the_span_are_left_out_with_a_warning():
     notes = [{"start": 0.5}, {"start": 2.0}, {"start": 3.0}, {"start": 9.0}]
     kept, warnings = filter_notes_to_span(notes, (1.0, 5.0))
     assert [note["start"] for note in kept] == [2.0, 3.0]
-    assert "0.50 a 0.50 s" in warnings[0] and "9.00 a 9.00 s" in warnings[1]
+    assert "0.50 to 0.50 s" in warnings[0] and "9.00 to 9.00 s" in warnings[1]
 
 
 def tail_with_extra_events() -> tuple[list[OnsetEvent], list[OnsetEvent]]:

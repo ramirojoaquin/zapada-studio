@@ -47,7 +47,7 @@ from zapada.score.score_parts import (
     select_score_parts,
 )
 from zapada.transcription.hands import split_hands
-from zapada.transcription.notes_io import apply_saved_hands
+from zapada.transcription.notes_io import apply_saved_hands, write_text_atomically
 from zapada.works.work import WORK_FILE_NAME, WorkPaths
 
 SOURCE_ORDER = ("piano-stem", "audio", "midi")
@@ -203,9 +203,9 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
     with reporter.step("write-musicxml"):
         score_dir.mkdir(parents=True, exist_ok=True)
         save_tempo_map(tempo_map, score_dir / f"{name}.tempo.json")
-        (score_dir / f"{name}.parts.json").write_text(
-            json.dumps({"version": PARTS_VERSION, "source": name, "parts": rows}, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8")
+        write_text_atomically(
+            score_dir / f"{name}.parts.json",
+            json.dumps({"version": PARTS_VERSION, "source": name, "parts": rows}, ensure_ascii=False, indent=2) + "\n")
         score.write("musicxml", fp=str(musicxml_path))
     with reporter.step("engrave"):
         engrave_pdf(musicxml_path, pdf_path)

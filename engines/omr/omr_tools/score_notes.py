@@ -1,10 +1,10 @@
-"""Las notas de una partitura leídas con Verovio, el mismo lector que dibuja la pauta de la app.
+"""The notes of a score read with Verovio, the same reader that draws the staff in the app.
 
-Parte del MusicXML ya reparado y devuelve las notas en negras (no en segundos): el tiempo sale de `renderToTimemap` con
-las repeticiones desplegadas como lo hace el visor, la altura de `getMIDIValuesForElement` y el pentagrama del MEI que
-Verovio genera de la misma partitura. Cada nota lleva el id del elemento de Verovio (`score_id`, estable gracias a `XML_ID_SEED`), con el que la pauta
-la enciende y salta a ella sin emparejar por tiempo y altura. Pasar de negras a segundos (con el tempo elegido) es cosa
-de quien escribe notes.json y el MIDI.
+Starts from the already repaired MusicXML and returns the notes in quarter notes (not seconds): the time comes from
+`renderToTimemap` with the repeats unfolded the way the viewer does it, the pitch from `getMIDIValuesForElement` and
+the staff from the MEI that Verovio generates from the same score. Each note carries the id of the Verovio element
+(`score_id`, stable thanks to `XML_ID_SEED`), with which the staff lights it up and jumps to it without matching by
+time and pitch. Converting quarter notes to seconds (with the chosen tempo) is up to whoever writes notes.json and the MIDI.
 """
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ from zapada.score.verovio_ids import XML_ID_SEED
 
 MEI_NAMESPACE = "{http://www.music-encoding.org/ns/mei}"
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
-REPEAT_SUFFIX = re.compile(r"-rend\d+$")  # Verovio repite los id de una sección desplegada con este sufijo
-QUARTER_EPSILON = 1e-6  # el mapa de tiempos de Verovio entrega negras en coma flotante
-DEFAULT_VELOCITY = 90  # Verovio no entrega la intensidad; es la que daba music21 al escribir el MIDI
+REPEAT_SUFFIX = re.compile(r"-rend\d+$")  # Verovio repeats the ids of an unfolded section with this suffix
+QUARTER_EPSILON = 1e-6  # the Verovio timemap delivers quarter notes in floating point
+DEFAULT_VELOCITY = 90  # Verovio does not deliver the velocity; it is the one music21 gave when writing the MIDI
 RIGHT_STAFF_HAND = "R"
 LEFT_STAFF_HAND = "L"
 PEDAL_DOWN, PEDAL_UP, PEDAL_BOUNCE = "down", "up", "bounce"
@@ -30,7 +30,7 @@ PEDAL_DOWN, PEDAL_UP, PEDAL_BOUNCE = "down", "up", "bounce"
 
 @dataclass(frozen=True)
 class QuarterNote:
-    """Una nota que suena: inicio y fin en negras desde el comienzo, con las repeticiones desplegadas."""
+    """A sounding note: start and end in quarter notes from the beginning, with the repeats unfolded."""
 
     score_id: str
     pitch: int
@@ -51,11 +51,11 @@ class ScoreReading:
     pedal: list[QuarterPedal] = field(default_factory=list)
     measures: int = 0
     staves: int = 0
-    measure_starts: list[tuple[int, float]] = field(default_factory=list)  # (compás del documento, negra de inicio)
+    measure_starts: list[tuple[int, float]] = field(default_factory=list)  # (document measure, starting quarter note)
 
 
 def strip_repeat_suffix(element_id: str) -> str:
-    """El id que tiene el elemento en el SVG: Verovio agrega `-rendN` al de las notas de una repetición."""
+    """The id the element has in the SVG: Verovio appends `-rendN` to that of the notes of a repeat."""
     return REPEAT_SUFFIX.sub("", element_id)
 
 
@@ -75,7 +75,7 @@ def _first_number(value: str | None) -> int | None:
 
 
 def _beat_unit(element: ET.Element, current: int) -> int:
-    """Figura que da el pulso (4 es la negra) tras un `scoreDef` o `staffDef`; `current` si no cambia el compás."""
+    """Figure that gives the beat (4 is the quarter note) after a `scoreDef` or `staffDef`; `current` if the meter does not change."""
     unit = _first_number(element.get("meter.unit"))
     for meter in element.iter(f"{MEI_NAMESPACE}meterSig"):
         unit = _first_number(meter.get("unit")) or unit
@@ -84,12 +84,12 @@ def _beat_unit(element: ET.Element, current: int) -> int:
 
 @dataclass
 class _Layout:
-    """Lo que el MEI sabe y el mapa de tiempos no: pentagrama de cada nota, ligaduras y pedal por compás."""
+    """What the MEI knows and the timemap does not: staff of each note, ties and pedal per measure."""
 
     staff_of_note: dict[str, int] = field(default_factory=dict)
     measure_order: dict[str, int] = field(default_factory=dict)
     ties: list[tuple[str, str]] = field(default_factory=list)
-    pedals: dict[str, list[tuple[float, str]]] = field(default_factory=dict)  # compás: (negras desde su inicio, marca)
+    pedals: dict[str, list[tuple[float, str]]] = field(default_factory=dict)  # measure: (quarter notes from its start, mark)
 
 
 def _read_layout(mei: str) -> _Layout:
@@ -121,7 +121,7 @@ def _read_layout(mei: str) -> _Layout:
 
 
 def _sounding_spans(timemap: list[dict]) -> tuple[dict[str, tuple[float, float]], list[tuple[str, float]], float]:
-    """Inicio y fin de cada nota (por id, con el sufijo de repetición), inicio de cada compás y fin de la partitura."""
+    """Start and end of each note (by id, with the repeat suffix), start of each measure and end of the score."""
     on: dict[str, float] = {}
     off: dict[str, float] = {}
     measures: list[tuple[str, float]] = []
@@ -136,8 +136,8 @@ def _sounding_spans(timemap: list[dict]) -> tuple[dict[str, tuple[float, float]]
 
 
 def _tied_chains(spans: dict[str, tuple[float, float]], ties: list[tuple[str, str]]) -> dict[str, str]:
-    """De cada nota que ata a la siguiente, la siguiente; solo si empieza justo donde termina (en una repetición
-    desplegada la nota siguiente en el MEI puede no ser la que sigue en el tiempo)."""
+    """For each note that ties to the next, the next one; only if it starts right where it ends (in an unfolded
+    repeat the next note in the MEI may not be the one that follows in time)."""
     by_base: dict[str, list[str]] = {}
     for note_id in spans:
         by_base.setdefault(strip_repeat_suffix(note_id), []).append(note_id)
@@ -172,7 +172,7 @@ def _pedal_spans(layout: _Layout, measures: list[tuple[str, float]], end_of_scor
 
 
 def read_score(musicxml: Path) -> ScoreReading:
-    """Notas (ligadas fundidas en una sola), pedal, compases y pentagramas de un MusicXML según Verovio."""
+    """Notes (tied ones merged into one), pedal, measures and staves of a MusicXML according to Verovio."""
     toolkit = _load_toolkit(Path(musicxml))
     timemap = toolkit.renderToTimemap({"includeMeasures": True, "includeRests": False})
     spans, measures, end_of_score = _sounding_spans(timemap)

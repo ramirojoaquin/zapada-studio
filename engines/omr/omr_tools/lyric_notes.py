@@ -1,15 +1,15 @@
-"""Pone las sílabas de la letra (lyrics.json) en las notas de la voz principal: cada sílaba va en la nota que empieza
-más cerca de su inicio, dentro de una ventana, y una nota lleva una sola. Lógica pura."""
+"""Puts the lyric syllables (lyrics.json) on the notes of the lead voice: each syllable goes on the note that starts
+closest to its start, within a window, and a note carries only one. Pure logic."""
 from __future__ import annotations
 
 from bisect import bisect_left
 
-MAX_SYLLABLE_OFFSET = 0.35  # segundos entre el inicio de la sílaba y el de su nota
+MAX_SYLLABLE_OFFSET = 0.35  # seconds between the start of the syllable and that of its note
 
 
 def syllable_texts(document: dict) -> list[tuple[float, str]]:
-    """(inicio, texto) de cada sílaba con tiempo, en orden. Las de una palabra partida llevan guion: al final si la
-    palabra sigue y al principio si viene de otra sílaba (`Me-`, `-lo-`, `-di`); build_score lo vuelve begin, middle y end."""
+    """(start, text) of each timed syllable, in order. Those of a split word carry a hyphen: at the end if the
+    word continues and at the start if it follows another syllable (`Me-`, `-lo-`, `-di`); build_score turns it into begin, middle and end."""
     syllables = []
     for verse in document.get("verses", []):
         for word in verse.get("words", []):
@@ -24,7 +24,7 @@ def syllable_texts(document: dict) -> list[tuple[float, str]]:
 
 
 def attach_lyrics(notes: list[dict], document: dict) -> tuple[list[dict], int]:
-    """Las notas (ordenadas por inicio) con su sílaba en `lyric`, y cuántas sílabas quedaron sin nota."""
+    """The notes (sorted by start) with their syllable in `lyric`, and how many syllables were left without a note."""
     starts = [note["start"] for note in notes]
     lyrics: dict[int, str] = {}
     unplaced = 0
