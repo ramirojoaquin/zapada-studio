@@ -6,8 +6,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtWidgets import QApplication, QDialog, QMenu
 from test_chord_sheet_e2e import open_sheet
 from test_harmony_e2e import LEFT, NO_MODIFIER, chord_texts, enqueued_stages, write_harmony_files  # noqa: F401
 from test_multitrack_e2e import band_work, multitrack, open_band_work, paint, process_pool, window  # noqa: F401
@@ -61,6 +62,7 @@ def test_the_chords_corner_menu_changes_the_written_style(qtbot, window, band_wo
 
 
 def test_right_clicking_the_ruler_offers_to_add_an_annotation(qtbot, window, band_work, monkeypatch):
+    """Un ratón real entrega el clic derecho y, después, un QContextMenuEvent: tiene que salir 1 solo menú."""
     open_band_work(qtbot, window, band_work)
     canvas = multitrack(window).canvas
     opened: list[AnnotationDialog] = []
@@ -70,12 +72,31 @@ def test_right_clicking_the_ruler_offers_to_add_an_annotation(qtbot, window, ban
         return QDialog.DialogCode.Rejected
 
     monkeypatch.setattr(AnnotationDialog, "exec", reject_dialog)
-    QTest.mouseClick(canvas, Qt.MouseButton.RightButton, NO_MODIFIER, QPoint(round(canvas.x_of(6.0)), 8))
+    menus: list[QMenu] = []
+    original_popup = QMenu.popup
+    monkeypatch.setattr(QMenu, "popup", lambda menu, *args: (menus.append(menu), original_popup(menu, *args))[1])
+    point = QPoint(round(canvas.x_of(6.0)), 8)
+    expected_time = canvas._snapped(canvas.time_at(point.x()), Qt.KeyboardModifier.NoModifier)
+    requested: list[float] = []
+    canvas.annotation_add_requested.connect(requested.append)
+    QTest.mousePress(canvas, Qt.MouseButton.RightButton, NO_MODIFIER, point)
+    QApplication.sendEvent(canvas, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, point, canvas.mapToGlobal(point)))
+    QTest.mouseRelease(canvas, Qt.MouseButton.RightButton, NO_MODIFIER, point)
     qtbot.waitUntil(lambda: canvas.ruler_menu is not None and canvas.ruler_menu.isVisible(), timeout=3000)
+    assert len(menus) == 1
     menu = canvas.ruler_menu
     assert [action.text() for action in menu.actions()] == ["Add an annotation here"]
     QTest.mouseClick(menu, LEFT, NO_MODIFIER, menu.actionGeometry(menu.actions()[0]).center())
     qtbot.waitUntil(lambda: len(opened) == 1, timeout=3000)
+    assert requested == [expected_time]
+
+
+def test_the_ruler_menu_does_not_open_below_the_ruler(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    canvas = multitrack(window).canvas
+    point = QPoint(round(canvas.x_of(6.0)), round(canvas.ruler_height()) + 20)
+    QApplication.sendEvent(canvas, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, point, canvas.mapToGlobal(point)))
+    assert canvas.ruler_menu is None
 
 
 def test_the_sheet_names_the_key_in_spanish(qtbot, window, band_work):

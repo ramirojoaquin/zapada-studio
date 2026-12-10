@@ -6307,27 +6307,27 @@ Detalle: {error}</translation>
         <translation>Cerrar el mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="403"/>
+        <location filename="../mixer/mixer_dock.py" line="405"/>
         <source>Metronome</source>
         <translation>Metrónomo</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="438"/>
         <source>restored</source>
         <translation>restaurado</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="440"/>
+        <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Mixer</source>
         <translation>Mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="446"/>
+        <location filename="../mixer/mixer_dock.py" line="448"/>
         <source>Restore the mixer</source>
         <translation>Restaurar el mezclador</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="446"/>
+        <location filename="../mixer/mixer_dock.py" line="448"/>
         <source>Maximize the mixer</source>
         <translation>Maximizar el mezclador</translation>
     </message>
@@ -6761,7 +6761,7 @@ Detalle: {error}</translation>
         <translation>Buscar las secciones</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="657"/>
+        <location filename="../mixer/multitrack_canvas.py" line="661"/>
         <source>Add an annotation here</source>
         <translation>Agregar una anotación acá</translation>
     </message>
