@@ -37,7 +37,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, resolve_text, translate
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.audio.equalizer import (
     DEFAULT_MID_HZ,
     FLAT_EQ,
@@ -225,22 +225,16 @@ class ChannelStrip(QFrame):
         self.name_label.setToolTip("\n".join(text for text in (title, subtitle) if text))
         self.mine_button.setText(translate("Multitrack", "I play"))
         mine_tooltip = translate("Multitrack", "I play this part")
-        self.mine_button.setToolTip(mine_tooltip + self._reset_hint(self.mine_button))
+        set_tooltip_keeping_reset_hint(self.mine_button, mine_tooltip)
         self.open_button.setToolTip(translate("Multitrack", "Open in its viewer (double-click the lane)"))
         self.pan_label.setText(pan_text(self.pan.value()))
         self.eq_button.setText(translate("Mixer", "EQ"))
-        self.eq_button.setToolTip(translate("Mixer", "Equalizer of this track") + self._reset_hint(self.eq_button))
+        set_tooltip_keeping_reset_hint(self.eq_button, translate("Mixer", "Equalizer of this track"))
         labels = {"low": translate("Mixer", "Low"), "mid": translate("Mixer", "Mid"),
                   "mid_hz": translate("Mixer", "Mid Hz"), "high": translate("Mixer", "High"),
                   "high_pass": translate("Mixer", "High-pass")}
         for band, knob in self.eq_knobs.items():
             knob.set_label(lambda text=labels[band]: text)
-
-    @staticmethod
-    def _reset_hint(widget: QWidget) -> str:
-        """The "right click" line enable_reset_on_right_click leaves in the tooltip, so it is not overwritten."""
-        lines = widget.toolTip().split("\n")
-        return "\n" + "\n".join(lines[1:]) if len(lines) > 1 else ""
 
     def _on_pan_changed(self, percent: int) -> None:
         self.pan_label.setText(pan_text(percent))
@@ -445,8 +439,7 @@ class MixerDock(QFrame):
         is_maximized = self.maximize_button.isChecked()
         self.maximize_button.setIcon(icon("ph.arrows-in-simple" if is_maximized else "ph.arrows-out-simple"))
         tooltip = translate("Mixer", "Restore the mixer") if is_maximized else translate("Mixer", "Maximize the mixer")
-        hint_lines = self.maximize_button.toolTip().split("\n")[1:]
-        self.maximize_button.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self.maximize_button, tooltip)
 
     def _on_maximize_toggled(self, is_maximized: bool) -> None:
         self._refresh_maximize_button()

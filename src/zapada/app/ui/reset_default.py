@@ -54,6 +54,13 @@ class ResetOnRightClick(QObject):
         return super().eventFilter(watched, event)
 
 
+def set_tooltip_keeping_reset_hint(widget: QWidget, text: str) -> None:
+    """Rewrites the tooltip of a control with right-click reset: `text` replaces the first line and the reset line
+    that `enable_reset_on_right_click` added below it stays."""
+    hint_lines = widget.toolTip().split("\n")[1:]
+    widget.setToolTip("\n".join([text, *hint_lines]))
+
+
 def enable_reset_on_right_click(target: QWidget, reset: Callable[[], None], default_text: Text = "") -> ResetOnRightClick:
     """Activa el reinicio con clic derecho y agrega la pista al tooltip del control y de los hijos que ya tienen uno.
 
