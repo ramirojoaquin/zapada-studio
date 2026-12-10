@@ -11,6 +11,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QTimer
 
 from zapada.app.player.listening import ListeningMode, listening_gains
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui.workers import LatestTask
 from zapada.audio.equalizer import FLAT_EQ, EqChain
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.mix_state import (
@@ -44,7 +45,9 @@ from zapada.audio.mix_state import (
 from zapada.audio.takes import Take, read_takes, take_sources
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
-from zapada.separation.stems import OTHERS_STEM, StemsManifest, present_children, read_manifest_or_none
+from zapada.separation.recuration import recurate_work
+from zapada.separation.stem_curation import SENSITIVITIES
+from zapada.separation.stems import StemsManifest, present_children, read_manifest_or_none
 from zapada.transcription.section_split import line_files, section_lines_of
 from zapada.transcription.track_notes import read_tracks_manifest
 from zapada.works.work import WorkPaths
@@ -69,6 +72,16 @@ SEEK_HOLD_LIMIT_SECONDS = 1.0
 MIX_SAVE_DELAY_MILLISECONDS = 300
 
 
+def recurate_in_background(stems_dir: Path, sensitivity: str) -> ErrorInfo | None:
+    """Curates the work again at `sensitivity` (seconds, no model); the error, if any, for the interface."""
+    try:
+        recurate_work(stems_dir, sensitivity)
+    except CodedError as error:
+        logger.error("Could not curate %s again at %s: %s", stems_dir, sensitivity, error.info)
+        return error.info
+    return None
+
+
 class MixControlMixin:
     """The separated-track mix of PlayerController. The host provides `track_mixer`, the clock, the listening mode
     and `_mpv_time`."""
@@ -79,6 +92,9 @@ class MixControlMixin:
         self._stem_names: tuple[str, ...] = ()
         self._curated: CuratedTracks | None = None
         self._curated_mix = NO_CURATION
+        self._recuration = LatestTask("curate the separated tracks again", self)
+        self._recuration.finished.connect(self._on_recurated)
+        self._recuration.failed.connect(self._on_recuration_failed)
         self._line_files: dict[str, str] = {}
         self._manifest_stamp = 0
         self._mix_state = MixState()
@@ -190,10 +206,11 @@ class MixControlMixin:
         self._invalidate_stale_proxy()
 
     def _read_curation(self) -> None:
-        """Reads the Other curation of the open work (if it has one) and forgets the state of the units that no longer
-        exist. An unreadable curation.json is reported and the mixer goes on with the tracks of stems.json."""
+        """Reads the curation of the open work (its 6 SW tracks and Other, if it has one) and forgets the state of the
+        units that no longer exist. An unreadable curation.json is reported and the mixer goes on with the tracks of
+        stems.json."""
         self._curated, self._curated_mix = None, NO_CURATION
-        if OTHERS_STEM in self._stem_names:
+        if self._stem_names:
             try:
                 self._curated = read_curated_tracks(self._mix_paths.curation_file)
             except CodedError as error:
@@ -274,6 +291,7 @@ class MixControlMixin:
         self._takes, self._take_files = [], {}
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
+        self._recuration.cancel()
         self._mix_state = MixState()
         self._mix_history.clear()
 
@@ -412,17 +430,52 @@ class MixControlMixin:
         self._change_mix(state)
 
     def record_curation(self, key: str, action: str, choice: str | None = None, instrument: str | None = None) -> None:
-        """What the user decides about the Other curation (MEGA-10, MEGA-11, MEGA-14): recover, remove, fold, return,
-        answer or confirm. It is saved in curation.json and the mix keeps sounding with the new tracks."""
+        """What the user decides about the curation (MEGA-10, MEGA-11, MEGA-14): recover, remove, fold, return, answer
+        or confirm. It is saved in curation.json and the mix keeps sounding with the new tracks."""
         if self._mix_paths is None or self._curated is None:
-            raise ValueError("The open work has no Other curation")
+            raise ValueError("The open work has no curation")
         try:
             record_curation_decision(self._mix_paths.curation_file, key, action, choice, instrument)
         except CodedError as error:
             logger.error("Could not save the decision %s on %s: %s", action, key, error.info)
             self._report_error(error.info)
             return
-        previous_sources = self._curated.source_files()
+        self._reload_curation()
+
+    def is_recurating(self) -> bool:
+        """A change of sensitivity is curating the work again in the background."""
+        return self._recuration.is_running
+
+    def set_sensitivity(self, sensitivity: str) -> None:
+        """Curates the work again at another sensitivity, in the background and without separating again (seconds):
+        the user's decisions are kept and the mix swaps its tracks when it ends (`curation_changed`). While it runs a
+        new change is ignored."""
+        if self._mix_paths is None or self._curated is None:
+            raise ValueError("The open work has no curation")
+        if sensitivity not in SENSITIVITIES:
+            raise ValueError(f"unknown sensitivity {sensitivity!r}")
+        if self._recuration.is_running or sensitivity == self._curated.sensitivity:
+            return
+        self._recuration.start(recurate_in_background, self._mix_paths.stems_dir, sensitivity)
+        self.curation_changed.emit()
+
+    def _on_recurated(self, error: ErrorInfo | None) -> None:
+        if error is not None:
+            self._report_error(error)
+        if self._mix_paths is None:
+            return
+        self._reload_curation()
+
+    def _on_recuration_failed(self, message: str) -> None:
+        """An unexpected error (not a CodedError) while curating again: the work keeps its curation as it was."""
+        logger.error("Curating the separated tracks again failed: %s", message)
+        if self._mix_paths is not None:
+            self._reload_curation()
+
+    def _reload_curation(self) -> None:
+        """Reads curation.json again after a decision or a new sensitivity: the mixer swaps the sources that changed
+        and the panel tracks are rebuilt."""
+        previous_sources = self._curated.source_files() if self._curated is not None else {}
         previous_state = self._mix_state.copy()
         self._read_curation()
         changed, self._mix_state = self._mix_state, previous_state

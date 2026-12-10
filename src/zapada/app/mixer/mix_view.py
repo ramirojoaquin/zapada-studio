@@ -80,6 +80,8 @@ class MixPlayer(Protocol):
     def section_lines(self) -> dict[str, str]: ...
     def record_curation(self, key: str, action: str, choice: str | None = None,
                         instrument: str | None = None) -> None: ...
+    def set_sensitivity(self, sensitivity: str) -> None: ...
+    def is_recurating(self) -> bool: ...
     def is_original_active(self) -> bool: ...
     def is_part_midi_wanted(self) -> bool: ...
     def is_optimized(self) -> bool: ...
@@ -220,6 +222,7 @@ class MixSection(QObject):
         panel.solo_requested.connect(player.set_track_solo)
         panel.volume_requested.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
         panel.curation_requested.connect(self.decide_curation)
+        panel.sensitivity_requested.connect(player.set_sensitivity)
         self.click_strip.enabled_requested.connect(player.set_click_enabled)
         self.click_strip.mute_requested.connect(player.set_click_muted)
         self.click_strip.volume_requested.connect(player.set_click_volume)
@@ -290,6 +293,7 @@ class MixSection(QObject):
             return
         state = self.player.mix_state()
         self.panel.set_tree(self.tree, tuple(state.expanded), self.player.curated_tracks())
+        self.panel.curation_section.set_sensitivity_busy(self.player.is_recurating())
         self.panel.set_optimize_state(OPTIMIZE_READY if self.player.is_optimized() else OPTIMIZE_IDLE)
         self.popover.set_contents(self.tree, load_catalog())
         if state.your_part.track is not None and state.your_part.track not in track_ids(self.tree):

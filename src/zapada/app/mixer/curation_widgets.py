@@ -1,5 +1,6 @@
-"""What the Other curation adds to the Tracks panel, below the rows: the questions of the doubtful units (MEGA-10) and,
-folded at the end, the discarded ones with their reason and the button to recover them (MEGA-13, MEGA-14).
+"""What the curation adds to the Tracks panel, below the rows: the questions (the doubtful units of Other, MEGA-10, and
+whether the drums are a drum kit or percussion) and, folded at the end, the discarded ones (SW tracks and heads of
+Other) with their reason and the button to recover them (MEGA-13, MEGA-14), next to the sensitivity of the curation.
 
 The questions, candidates, names and reasons are curation data (curation.json, in Spanish, like the names of the
 instrument catalog); the interface's own texts go through tr().
@@ -10,12 +11,14 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, IconButton
-from zapada.app.ui.data_names import candidate_name, discarded_name, unit_name, unit_question
+from zapada.app.ui.controls import ElidedLabel, IconButton, SegmentedControl
+from zapada.app.ui.data_names import candidate_name, unit_name, unit_question
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_call, bind_text
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.panel_widgets import make_button
+from zapada.app.ui.track_visuals import discarded_label
 from zapada.separation.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
+from zapada.separation.stem_curation import DEFAULT_SENSITIVITY, stem_of_key
 
 # Discard kinds of the curation (docs/formats.md) and the one the user leaves when removing a unit.
 DISCARD_KINDS = {
@@ -24,6 +27,15 @@ DISCARD_KINDS = {
     "redundant": QT_TRANSLATE_NOOP("Curation", "Same as another"),
     "minor": QT_TRANSLATE_NOOP("Curation", "Too little"),
     REMOVED_KIND: QT_TRANSLATE_NOOP("Curation", "You removed it"),
+}
+
+
+# Sensitivity of the curation (stem_curation.SENSITIVITIES), from today's thresholds to the most permissive.
+SENSITIVITY_LABELS = {
+    "normal": QT_TRANSLATE_NOOP("Curation", "Normal"),
+    "high": QT_TRANSLATE_NOOP("Curation", "High"),
+    "very-high": QT_TRANSLATE_NOOP("Curation", "Very high"),
+    "highest": QT_TRANSLATE_NOOP("Curation", "Highest"),
 }
 
 
@@ -72,7 +84,7 @@ class DiscardedRow(QFrame):
         super().__init__(parent)
         self.head = head
         self.setObjectName("DiscardedRow")
-        self.name_label = ElidedLabel(discarded_name(head))
+        self.name_label = ElidedLabel(discarded_label(head))
         self.name_label.setObjectName("TrackName")
         self.detail_label = ElidedLabel()
         self.detail_label.setObjectName("TrackDetail")
@@ -102,13 +114,15 @@ class DiscardedRow(QFrame):
                                                     level=f"{self.head.level_db:.1f}")
 
     def _recover_tooltip(self) -> str:
+        if stem_of_key(self.head.key) is not None:
+            return self.tr("Bring it back as a track of the mixer")
         if self.head.is_recoverable:
             return self.tr("Bring it back as a track of its own inside Other")
         return self.tr("Its audio was not kept (more than 30 dB below Other): it cannot be recovered")
 
     def _retranslate(self) -> None:
         detail = self._detail()
-        name = discarded_name(self.head)
+        name = discarded_label(self.head)
         tooltip = "\n".join(text for text in (name, detail, self.head.reason) if text)
         self.name_label.setText(name)
         self.detail_label.setText(detail)
@@ -117,11 +131,12 @@ class DiscardedRow(QFrame):
 
 
 class CurationSection(QWidget):
-    """Questions and discarded units of the Other curation. It asks for what the user decides; the panel passes it to
-    the player and the section is rebuilt with the new curation (`set_curation`)."""
+    """Questions, discarded units and sensitivity of the curation. It asks for what the user decides; the panel passes
+    it to the player and the section is rebuilt with the new curation (`set_curation`)."""
 
     answer_requested = Signal(str, str)
     recover_requested = Signal(str)
+    sensitivity_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -144,14 +159,32 @@ class CurationSection(QWidget):
         self.discarded_layout.setContentsMargins(0, 0, 0, 0)
         self.discarded_layout.setSpacing(1)
         self.discarded_widget.hide()
+        self.sensitivity_caption = QLabel()
+        self.sensitivity_caption.setObjectName("TrackDetail")
+        bind_text(self.sensitivity_caption, lambda: self.tr("Sensitivity"))
+        bind_tooltip(self.sensitivity_caption, self._sensitivity_tooltip)
+        self.sensitivity_control = SegmentedControl()
+        for key, label in SENSITIVITY_LABELS.items():
+            self.sensitivity_control.add_option(key, lambda label=label: QCoreApplication.translate("Curation", label),
+                                                self._sensitivity_tooltip)
+        self.sensitivity_control.set_dropdown(True)
+        self.sensitivity_control.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        footer = QHBoxLayout()
+        footer.setContentsMargins(0, 0, 0, 0)
+        footer.setSpacing(theme.SPACE_1)
+        footer.addWidget(self.discarded_toggle, 1)
+        footer.addStretch(0)
+        footer.addWidget(self.sensitivity_caption)
+        footer.addWidget(self.sensitivity_control)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, theme.SPACE_2, 0, 0)
         layout.setSpacing(theme.SPACE_1)
         layout.addWidget(self.questions_title)
         layout.addWidget(self.questions_widget)
-        layout.addWidget(self.discarded_toggle)
+        layout.addLayout(footer)
         layout.addWidget(self.discarded_widget)
         self.discarded_toggle.toggled.connect(self._on_discarded_toggled)
+        self.sensitivity_control.selected.connect(self.sensitivity_requested)
         bind_call(self, self._retranslate)
         self.set_curation(None)
 
@@ -175,8 +208,21 @@ class CurationSection(QWidget):
         self.questions_title.setVisible(bool(questions))
         self.questions_widget.setVisible(bool(questions))
         self.discarded_toggle.setVisible(bool(discarded))
+        has_sensitivity = curation is not None
+        self.sensitivity_control.set_current(curation.sensitivity if has_sensitivity else DEFAULT_SENSITIVITY)
+        self.sensitivity_caption.setVisible(has_sensitivity)
+        self.sensitivity_control.setVisible(has_sensitivity)
         self.setVisible(curation is not None)
         self._retranslate()
+
+    def set_sensitivity_busy(self, is_busy: bool) -> None:
+        """While the work is curated again at another sensitivity the control waits (a few seconds)."""
+        self.sensitivity_control.setEnabled(not is_busy)
+
+    def _sensitivity_tooltip(self) -> str:
+        return self.tr("How faint a separated track or instrument can be and still be kept. Higher keeps more (and "
+                       "more leaks from other instruments); it sorts the tracks again in seconds, without separating "
+                       "again, and keeps what you recovered or removed")
 
     def _on_discarded_toggled(self, is_open: bool) -> None:
         self.discarded_widget.setVisible(is_open)
@@ -187,7 +233,7 @@ class CurationSection(QWidget):
         self.discarded_toggle.setIcon(icon(name, theme.TEXT_MUTED, theme.TEXT, theme.TEXT))
 
     def _discarded_tooltip(self) -> str:
-        return self.tr("What the separation found in Other but did not keep as a track, and why")
+        return self.tr("What the separation found but did not keep as a track (almost silent or a leak), and why")
 
     def _retranslate(self) -> None:
         count = len(self.cards)

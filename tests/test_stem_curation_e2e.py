@@ -1,0 +1,146 @@
+"""Curación de las 6 pistas de SW de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y
+el mezclador en su proceso con la salida nula (conftest.py), sobre una obra de banda sintética cuyo piano suena 18 dB
+bajo la mezcla. La curación la escriben las funciones reales de curate-stems (sin GPU ni modelos).
+
+Con clics reales: recuperar el piano descartado desde Descartadas y, en otra obra, subir la Sensibilidad para que
+vuelva solo y bajarla para que se vaya, con el mezclador cambiando las pistas en vivo."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from curated_work import read_decisions, write_curation
+from mix_work import make_mix_work, write_tone
+from PySide6.QtCore import QSettings
+from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
+from test_mix_ui_e2e import click
+
+from zapada.app import main_window
+from zapada.app.i18n import install_language
+from zapada.app.settings import AppSettings
+from zapada.app.work import work_loader
+from zapada.separation import recuration
+from zapada.separation.stems import read_manifest
+from zapada.works.work import WorkPaths
+
+WORK_ID = "banda-sw-curada"
+SECONDS = 20.0
+QUIET_PIANO_DB = -18.0
+# Lejos de los tonos de las otras pistas: si compartiera bandas con Otros, desde Alta sería una filtración suya.
+PIANO_FREQUENCY = 3000.0
+RECURATION_TIMEOUT_MS = 15000
+
+
+@pytest.fixture(scope="module", autouse=True)
+def process_pool():
+    yield
+    work_loader.shutdown_process_pool()
+
+
+@pytest.fixture(autouse=True)
+def english():
+    install_language("en")
+    yield
+    install_language("en")
+
+
+@pytest.fixture
+def sw_curated_work(tmp_path, monkeypatch) -> Path:
+    """Obra de banda con la curación del Mega y la de SW, medida de verdad sobre los tonos: el piano queda vacío en
+    la sensibilidad Normal (-15 dB) y vuelve desde Alta (-22 dB)."""
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True)
+    write_curation(paths, SECONDS)
+    write_tone(paths.audio_file, 440.0, SECONDS)
+    piano = paths.stems_dir / "piano.wav"
+    write_tone(piano, PIANO_FREQUENCY, SECONDS)
+    _scale(piano, 10 ** (QUIET_PIANO_DB / 20))
+    manifest = read_manifest(paths.stems_manifest_file)
+    mix_part, features = recuration.measure_mix_stems(paths.audio_file, paths.stems_dir, manifest)
+    recuration.write_features(recuration.stem_features_file(paths.stems_dir), features)
+    recuration.write_stem_curation(paths.stems_dir, manifest, mix_part, features, None)
+    return paths.root
+
+
+def _scale(path: Path, factor: float) -> None:
+    import soundfile
+    signal, rate = soundfile.read(str(path), dtype="float32")
+    soundfile.write(str(path), signal * factor, rate, subtype="FLOAT")
+
+
+@pytest.fixture
+def window(qtbot, tmp_path):
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1600, 1000)
+    window.show()
+    yield window
+    window.work_view.mix.popover.hide()
+    window.work_view.shutdown()
+
+
+def panel(window):
+    return window.work_view.mix.panel
+
+
+def rows(window):
+    return panel(window).rows
+
+
+def saved_sensitivity(root: Path) -> str:
+    return json.loads(WorkPaths(root).curation_file.read_text(encoding="utf-8"))["sensitivity"]
+
+
+def choose_sensitivity(qtbot, window, level: str) -> None:
+    """Elige la sensibilidad con clics reales: el control es un botón con el nivel actual y un menú con los demás."""
+    control = panel(window).curation_section.sensitivity_control
+    click(control.dropdown)
+    menu = control.dropdown_menu
+    qtbot.waitUntil(menu.isVisible, timeout=3000)
+    click(menu, menu.actionGeometry(control._menu_actions[level]).center())
+
+
+def test_a_discarded_sw_track_is_recovered_from_the_tracks_panel(qtbot, window, sw_curated_work):
+    root = sw_curated_work
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    section = panel(window).curation_section
+    assert "piano" not in rows(window) and {"vocals", "drums", "bass", "guitar", "other"} <= set(rows(window))
+    click(section.discarded_toggle)
+    row = section.discarded_rows["mix/piano"]
+    assert row.name_label.text() == "Piano" and row.recover_button.toolTip() == "Bring it back as a track of the mixer"
+    click(row.recover_button)
+    qtbot.waitUntil(lambda: "piano" in rows(window), timeout=5000)
+    assert rows(window)["piano"].isVisible() and "mix/piano" not in section.discarded_rows
+    assert [(item["key"], item["action"]) for item in read_decisions(root)] == [("mix/piano", "recover")]
+    assert "piano" in window.work_view.controller.mix_track_ids()
+
+    # Al volver a abrir, el piano sigue en el mezclador.
+    window.show_library()
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    assert "piano" in rows(window)
+
+
+def test_the_sensitivity_sorts_the_tracks_again_without_separating(qtbot, window, sw_curated_work):
+    root = sw_curated_work
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    section = panel(window).curation_section
+    control = section.sensitivity_control
+    assert section.sensitivity_caption.isVisible() and control.dropdown.isVisible()
+    assert control.current() == "normal" and control.dropdown.text().startswith("Normal")
+    assert "piano" not in rows(window)
+
+    choose_sensitivity(qtbot, window, "high")
+    qtbot.waitUntil(lambda: "piano" in rows(window), timeout=RECURATION_TIMEOUT_MS)
+    qtbot.waitUntil(control.isEnabled, timeout=RECURATION_TIMEOUT_MS)
+    assert saved_sensitivity(root) == "high" and control.dropdown.text().startswith("High")
+    assert "mix/piano" not in section.discarded_rows and read_decisions(root) == []
+
+    choose_sensitivity(qtbot, window, "normal")
+    qtbot.waitUntil(lambda: "piano" not in rows(window), timeout=RECURATION_TIMEOUT_MS)
+    qtbot.waitUntil(control.isEnabled, timeout=RECURATION_TIMEOUT_MS)
+    assert saved_sensitivity(root) == "normal" and "mix/piano" in section.discarded_rows

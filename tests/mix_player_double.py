@@ -31,6 +31,7 @@ from zapada.audio.mix_state import (
 from zapada.audio.track_tree import active_preset
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
+from zapada.separation.recuration import recurate_work
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
 
@@ -71,7 +72,7 @@ class FakeMixPlayer(QObject):
         self.paths = paths
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         self.names = () if manifest is None else tuple(stem.name for stem in manifest.stems)
-        self.curation = read_curated_tracks(paths.curation_file) if "other" in self.names else None
+        self.curation = read_curated_tracks(paths.curation_file) if self.names else None
         try:
             self.state = load_mix_state(paths)
         except CodedError:
@@ -112,6 +113,17 @@ class FakeMixPlayer(QObject):
         self.calls.append(("record_curation", key, action, choice, instrument))
         self.curation_changed.emit()
         self.mix_state_changed.emit(self.mix_state())
+
+    def set_sensitivity(self, sensitivity: str) -> None:
+        """Como el reproductor, pero en el mismo hilo: cura de nuevo y avisa."""
+        recurate_work(self.paths.stems_dir, sensitivity)
+        self.curation = read_curated_tracks(self.paths.curation_file)
+        self.calls.append(("set_sensitivity", sensitivity))
+        self.curation_changed.emit()
+        self.mix_state_changed.emit(self.mix_state())
+
+    def is_recurating(self) -> bool:
+        return False
 
     def track_names(self) -> tuple[str, ...]:
         return self.names

@@ -7,10 +7,12 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.ui import theme
-from zapada.app.ui.data_names import unit_name
+from zapada.app.ui.data_names import discarded_name, unit_name
 from zapada.app.ui.instrument_icons import instrument_icon
-from zapada.audio.track_tree import TRACK_INSTRUMENTS, CatalogInstrument, TrackNode, find_node
+from zapada.audio.track_tree import PERCUSSION, TRACK_INSTRUMENTS, CatalogInstrument, TrackNode, find_node
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog
+from zapada.separation.curated_tracks import DiscardedHead, FoldedHead
+from zapada.separation.stem_curation import stem_of_key
 
 TRACK_LABELS = {
     "vocals": QT_TRANSLATE_NOOP("Tracks", "Vocals"),
@@ -27,6 +29,7 @@ TRACK_LABELS = {
     "guitar": QT_TRANSLATE_NOOP("Tracks", "Guitar"),
     "piano": QT_TRANSLATE_NOOP("Tracks", "Piano"),
     "other": QT_TRANSLATE_NOOP("Tracks", "Other"),
+    "percussion": QT_TRANSLATE_NOOP("Tracks", "Percussion"),
 }
 FAMILY_LABELS = {
     "keyboard": QT_TRANSLATE_NOOP("Tracks", "Keyboards"),
@@ -60,10 +63,17 @@ def source_color(name: str, is_second: bool) -> QColor:
     return theme.COMPARE_SECOND_COLOR if is_second else theme.RIGHT_HAND
 
 
-def track_icon(track: str) -> QIcon:
-    """Ícono de una pista en su color, con la ficha del catálogo que la representa."""
+def track_icon(track: str, color_track: str | None = None) -> QIcon:
+    """Ícono de una pista en su color (el de `color_track` si se da), con la ficha del catálogo que la representa."""
     instrument_id, family = TRACK_INSTRUMENTS.get(track, ("staff", "generic"))
-    return instrument_icon(instrument_id, family, track_color(track))
+    return instrument_icon(instrument_id, family, track_color(color_track or track))
+
+
+def discarded_label(head: DiscardedHead | FoldedHead) -> str:
+    """El nombre de algo en Descartadas: una pista de la mezcla ("mix/vocals") con el nombre de su fila, una cabeza
+    de Otros con el de la curación."""
+    stem = stem_of_key(head.key)
+    return track_label(stem) if stem is not None else discarded_name(head)
 
 
 @cache
@@ -79,6 +89,8 @@ def node_label(node: TrackNode) -> str:
     if node.line:
         section = unit_name(node.section_unit) if node.section_unit is not None else track_label(node.parent)
         return f"{section} {node.line}"
+    if node.is_percussion:
+        return track_label(PERCUSSION)
     return unit_name(node.unit) if node.unit is not None else track_label(node.id)
 
 
@@ -96,6 +108,8 @@ def node_icon(node: TrackNode) -> QIcon:
     if unit is not None:
         family = unit.family if unit.family in FAMILY_LABELS else "generic"
         return instrument_icon(unit.instrument or family, family, node_color(node))
+    if node.is_percussion:
+        return track_icon(PERCUSSION, node.id)
     return track_icon(node.parent if node.line else node.id)
 
 

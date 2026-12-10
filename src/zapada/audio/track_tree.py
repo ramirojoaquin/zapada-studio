@@ -2,7 +2,8 @@
 
 `build_track_tree` es el único lugar que arma las pistas de una obra a partir de `stems.json`: Batería con sus
 piezas, Voces con principal y coros, el resto de las pistas de la mezcla y, dentro de Otros, las unidades curadas de
-`curation.json` (instrumentos aislados de `other`, con sus familias). Lo demás son reglas puras que usan el panel
+`curation.json` (instrumentos aislados de `other`, con sus familias). Las pistas de la mezcla que la curación mandó a
+Descartadas no son filas (siguen sonando en la mezcla) y la percusión orquestal es una pista sola, sin piezas. Lo demás son reglas puras que usan el panel
 Pistas y el de Yo toco.
 """
 from __future__ import annotations
@@ -26,8 +27,10 @@ CHILDREN_OF = STEM_CHILDREN
 TRACK_INSTRUMENTS = {
     "vocals": ("soprano", "voice"), "lead_vocals": ("soprano", "voice"), "backing_vocals": ("choir", "voice"),
     "drums": ("drum-kit", "percussion"), "bass": ("bass-4-string", "fretted"), "guitar": ("guitar", "fretted"),
-    "piano": ("piano", "keyboard"), "other": ("staff", "generic"),
+    "piano": ("piano", "keyboard"), "other": ("staff", "generic"), "percussion": ("timpani", "percussion"),
 }
+# The drums track when the curation took it for orchestral percussion: same id in the mixer, other name and icon.
+PERCUSSION = "percussion"
 # Instrumentos del catálogo que son "la pista misma": elegirlos no avisa que suenan dentro de otra.
 NATIVE_INSTRUMENTS = {
     "guitar": frozenset({"guitar", "guitar-7-string", "guitar-12-string"}),
@@ -56,6 +59,7 @@ class TrackNode:
     unit: CuratedUnit | None = None
     line: int = 0
     section_unit: CuratedUnit | None = None
+    is_percussion: bool = False
 
     def __post_init__(self) -> None:
         if self.parent is not None and not self.ancestors:
@@ -117,17 +121,20 @@ def _bare_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str],
     if manifest is None:
         return ()
     present = {stem.name for stem in manifest.stems}
+    is_percussion = curated is not None and curated.is_percussion
     tree = []
     for name in TOP_LEVEL_ORDER:
-        if name not in present:
+        if name not in present or (curated is not None and not curated.is_stem_kept(name)):
             continue
         if name == OTHER and curated is not None:
             children = tuple(_unit_node(unit, (OTHER,), parts_with_notes) for unit in curated.units)
+        elif name == "drums" and is_percussion:
+            children = ()
         else:
             children = tuple(TrackNode(child, child in parts_with_notes, parent=name)
                              for child in CHILDREN_OF.get(name, ()) if child in present)
         has_notes = name in parts_with_notes or any(child.has_notes for child in children)
-        tree.append(TrackNode(name, has_notes, children))
+        tree.append(TrackNode(name, has_notes, children, is_percussion=name == "drums" and is_percussion))
     return tuple(tree)
 
 
