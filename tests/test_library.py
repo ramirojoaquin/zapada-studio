@@ -3,18 +3,17 @@ import json
 from pathlib import Path
 
 import pytest
+from work_factory import create_work
 
 from zapada.works import library
 
 
 def crear_obra(base: Path, nombre: str, titulo: str, con_notas: bool = False) -> Path:
-    root = base / nombre
-    transcripcion = root / "Transcripcion"
-    (transcripcion / "midi").mkdir(parents=True)
-    (transcripcion / "obra.json").write_text(json.dumps({"version": 1, "title": titulo, "duration": 61.0}))
+    paths = create_work(base / nombre, title=titulo, duration=61.0)
+    paths.midi_dir.mkdir(parents=True)
     if con_notas:
-        (transcripcion / "midi" / "audio.notes.json").write_text("{}")
-    return root
+        paths.notes_file("audio").write_text("{}")
+    return paths.root
 
 
 def test_find_works_junta_proyectos_y_rapidas(tmp_path):

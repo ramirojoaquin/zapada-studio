@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from work_factory import create_work
 
 from zapada import progress
 from zapada.errors import ErrorInfo
@@ -292,11 +293,9 @@ def test_plans_group_their_steps_and_have_no_verify_step():
 
 
 def test_redoing_fetch_keeps_what_the_user_chose(tmp_path):
-    paths = fetch.WorkPaths(tmp_path)
-    paths.transcription_dir.mkdir(parents=True)
     chosen = {"title": "My title", "artist": "Edited artist", "created": "2020-01-01T00:00:00+00:00",
               "mode": {"value": "band"}, "mix": {"version": 1, "tracks": {}}, "lyrics_language": "es"}
-    paths.work_file.write_text(json.dumps({"version": 1, "id": "old", "duration": 10.0, **chosen}), encoding="utf-8")
+    paths = create_work(tmp_path, id="old", **chosen)
     identity = {"id": "new", "title": "Site title", "source_url": "https://example.com/v", "uploader": "Site",
                 "artist": "Site artist"}
     summary = {"duration": 61.5, "fps": 30.0, "width": 640, "height": 360}

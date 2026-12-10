@@ -2,6 +2,7 @@
 import json
 
 import pytest
+from work_factory import create_work
 
 from zapada.audio.mix_state import (
     DEFAULT_GUIDE_PERCENT,
@@ -306,9 +307,7 @@ def test_saving_the_mix_while_another_process_updates_obra_json_loses_nothing(tm
     import multiprocessing
 
     from zapada.works.work import read_work_document, update_work_document
-    paths = WorkPaths(tmp_path)
-    paths.transcription_dir.mkdir(parents=True)
-    paths.work_file.write_text(json.dumps({"title": "Obra"}), encoding="utf-8")
+    paths = create_work(tmp_path)
     worker = multiprocessing.get_context("spawn").Process(target=save_mixes, args=(str(tmp_path), 40))
     worker.start()
     for index in range(40):

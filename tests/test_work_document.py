@@ -3,6 +3,7 @@ import json
 import multiprocessing
 
 import pytest
+from work_factory import create_work
 
 from zapada.errors import CodedError
 from zapada.works.work import (
@@ -16,8 +17,8 @@ from zapada.works.work import (
 
 
 def make_work(root, document) -> WorkPaths:
-    paths = WorkPaths(root)
-    paths.transcription_dir.mkdir(parents=True)
+    """A work whose obra.json is exactly `document` (text for the broken ones)."""
+    paths = create_work(root)
     paths.work_file.write_text(document if isinstance(document, str) else json.dumps(document), encoding="utf-8")
     return paths
 

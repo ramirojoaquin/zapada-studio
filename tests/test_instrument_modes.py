@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from work_factory import create_work
 
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter, parse_line
@@ -34,12 +35,7 @@ PIANO_ONLY_SHARES = {"piano": 0.8, "vocals": 0.05, "bass": 0.03, "drums": 0.02, 
 
 
 def make_work(root: Path, mode: ModeChoice | None = None) -> WorkPaths:
-    paths = WorkPaths(root)
-    paths.transcription_dir.mkdir(parents=True)
-    document = {"version": 1, "title": "Obra", "kind": "audio"}
-    if mode is not None:
-        document["mode"] = mode.to_payload()
-    paths.work_file.write_text(json.dumps(document), encoding="utf-8")
+    paths = create_work(root, title="Obra", **({"mode": mode.to_payload()} if mode is not None else {}))
     paths.audio_file.write_bytes(b"wav")
     return paths
 
