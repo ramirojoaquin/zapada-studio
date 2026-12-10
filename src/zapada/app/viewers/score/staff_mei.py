@@ -18,7 +18,7 @@ from xml.sax.saxutils import quoteattr
 import verovio
 
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
-from zapada.app.viewers.score.score_engraving import RESOURCE_PATH, EngravingError, convert_svg
+from zapada.app.viewers.score.score_engraving import EngravingError, convert_svg, new_toolkit
 from zapada.score.harmony import Key, SpelledNote
 
 logger = logging.getLogger(__name__)
@@ -149,10 +149,7 @@ _ROOT_SVG_VIEW_BOX = re.compile(rb'(<svg\b[^>]*?\bviewBox=")([^"]*)(")')
 def _staff_toolkit() -> verovio.toolkit:
     global _toolkit
     if _toolkit is None:
-        verovio.enableLog(verovio.LOG_OFF)
-        verovio.setDefaultResourcePath(RESOURCE_PATH)
-        _toolkit = verovio.toolkit()
-        _toolkit.setOptions({
+        _toolkit = new_toolkit({
             "svgViewBox": True, "svgRemoveXlink": True, "footer": "none", "header": "none", "breaks": "none",
             "adjustPageHeight": True, "adjustPageWidth": True, "scale": STAFF_SCALE,
             "pageMarginLeft": PAGE_MARGIN_LEFT, "pageMarginRight": PAGE_MARGIN, "pageMarginTop": PAGE_MARGIN,

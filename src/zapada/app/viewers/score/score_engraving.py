@@ -166,12 +166,20 @@ def tint_notes(page: PageLayout, colors_by_note: dict[str, str]) -> bytes:
     return "".join(parts).encode("utf-8")
 
 
-def _load_toolkit(musicxml: Path, options: dict) -> tuple[verovio.toolkit, int]:
-    """Toolkit de Verovio con la partitura cargada y su cantidad de páginas."""
+def new_toolkit(options: dict) -> verovio.toolkit:
+    """A Verovio toolkit with those options. The log switch and the path of its fonts are set on every call: Verovio
+    keeps them per thread, and the score engraves in a background thread while the fixed staff engraves in the
+    interface one."""
     verovio.enableLog(verovio.LOG_OFF)
     verovio.setDefaultResourcePath(RESOURCE_PATH)
     toolkit = verovio.toolkit()
     toolkit.setOptions(options)
+    return toolkit
+
+
+def _load_toolkit(musicxml: Path, options: dict) -> tuple[verovio.toolkit, int]:
+    """A Verovio toolkit with the score loaded and its page count."""
+    toolkit = new_toolkit(options)
     if not toolkit.loadFile(str(musicxml)):
         raise EngravingError("score-render-failed", name=Path(musicxml).name)
     page_count = toolkit.getPageCount()

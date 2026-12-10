@@ -9,7 +9,6 @@ en el color de su mano apagado y, con el pedal pisado, aparece "Ped." debajo.
 from __future__ import annotations
 
 import logging
-import time
 from dataclasses import dataclass
 
 from PySide6.QtCore import QByteArray, QPointF, QRectF, Qt
@@ -137,7 +136,6 @@ class StaticStaff(QWidget):
         self._drawing: StaffDrawing | None = None
         self._renderer: QSvgRenderer | None = None
         self._padding = -1
-        self.last_render_seconds = 0.0
         self._space_width: float | None = None
         self._name_font = theme.tabular_font(14, QFont.Weight.DemiBold)
         self._role_font = theme.tabular_font(12, QFont.Weight.Normal)
@@ -189,18 +187,21 @@ class StaticStaff(QWidget):
                             self._chord.is_pedal_down)
 
     def _pick_padding(self) -> int:
-        """Los espacios antes del acorde para que quede a unos CHORD_GAP px de la armadura con el pentagrama a todo el
-        alto (las líneas no se estiran para llenar el ancho); menos si así no entra en el ancho libre."""
+        """The spaces before the chord so it sits about CHORD_GAP px from the key signature with the staff at full
+        height (the lines do not stretch to fill the width); fewer if that does not fit in the free width."""
         box_width = max(1.0, self.width() - LABEL_COLUMN_WIDTH)
         box_height = max(1.0, float(self.height()))
-        # Con BASE_PADDING espacios se mide la distancia real entre la armadura y el acorde; de ahí en adelante cada
-        # espacio suma lo mismo (lo medido una sola vez), así que la cuenta sale con 1 o 2 grabados por acorde nuevo.
+        # With BASE_PADDING spaces the real distance between the key signature and the chord is measured; from there
+        # each space adds the same width (measured once), so both the wanted padding and the widest one that fits come
+        # from that sum and the check below usually engraves once more per new chord.
         base = self._render(BASE_PADDING)
         if self._space_width is None:
             self._space_width = max(1.0, self._render(BASE_PADDING + 1).width - base.width)
         scale = min(box_height / base.height, box_width / base.width)
         base_gap = (min(x for x, _y in base.heads.values()) - base.signature_right) if base.heads else BARE_CHORD_GAP
-        padding = max(0, min(MAX_STAFF_PADDING, BASE_PADDING + round((CHORD_GAP / scale - base_gap) / self._space_width)))
+        wanted = BASE_PADDING + round((CHORD_GAP / scale - base_gap) / self._space_width)
+        fitting = BASE_PADDING + int((box_width * base.height / box_height - base.width) // self._space_width)
+        padding = max(0, min(MAX_STAFF_PADDING, wanted, fitting))
         while padding > 0:
             drawing = self._render(padding)
             if drawing.width / drawing.height * box_height <= box_width:
@@ -209,8 +210,7 @@ class StaticStaff(QWidget):
         return padding
 
     def _engrave(self) -> None:
-        """Graba el SVG con los espacios que pide el tamaño actual (de la caché si ya se grabó)."""
-        started = time.perf_counter()
+        """Engraves the SVG with the spaces the current size asks for (from the cache if it was engraved)."""
         try:
             padding = self._pick_padding()
             if padding == self._padding and self._drawing is not None:
@@ -223,7 +223,6 @@ class StaticStaff(QWidget):
             self.update()
             return
         self._padding = padding
-        self.last_render_seconds = time.perf_counter() - started
         self._renderer = QSvgRenderer(QByteArray(self._drawing.svg))
         self.update()
 
