@@ -2048,42 +2048,37 @@
         <translation>Concertina</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
-        <source>Orchestral percussion</source>
-        <translation>Percusión orquestal</translation>
-    </message>
-    <message>
-        <location filename="../ui/data_names.py" line="195"/>
+        <location filename="../ui/data_names.py" line="194"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>Batería o percusión (dudoso)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="196"/>
+        <location filename="../ui/data_names.py" line="195"/>
         <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
         <translation>¿La pista de batería es una batería o percusión orquestal (timbales, bombo, platillos)? Una batería se separa en sus piezas; la percusión queda entera.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="227"/>
         <source>Separated piano</source>
         <translation>Piano separado</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="228"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="229"/>
         <source>Score (notation)</source>
         <translation>Partitura (notación)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="230"/>
         <source>Score (OMR)</source>
         <translation>Partitura (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>MIDI file</source>
         <translation>Archivo MIDI</translation>
     </message>
