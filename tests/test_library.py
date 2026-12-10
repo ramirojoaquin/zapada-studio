@@ -85,3 +85,28 @@ def test_miniatura_va_a_analysis_y_se_escribe_en_un_parcial(tmp_path):
     assert comando[comando.index("-ss") + 1] == "12.35"
     assert comando[-1] == str(destino.with_name("thumb.partial.jpg"))
     assert library.thumbnail_seconds(100.0) == pytest.approx(20.0)
+
+
+@pytest.mark.parametrize("content", ["[]", "3", json.dumps({"version": 1, "title": "x", "duration": "abc"})])
+def test_find_works_skips_or_tolerates_an_odd_work_and_lists_the_others(tmp_path, content):
+    projects = tmp_path / "projects"
+    crear_obra(projects, "Good", "Good work")
+    odd = crear_obra(projects, "Odd", "Odd work")
+    (odd / "Transcripcion" / "obra.json").write_text(content)
+    titles = {work.title for work in library.find_works(projects, tmp_path / "quick")}
+    assert "Good work" in titles
+    assert titles <= {"Good work", "x"}
+
+
+def test_a_non_numeric_duration_reads_as_zero(tmp_path):
+    root = crear_obra(tmp_path / "projects", "Odd", "x")
+    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"version": 1, "title": "x", "duration": "abc"}))
+    [work] = library.find_works(tmp_path / "projects", tmp_path / "quick")
+    assert work.duration == 0.0
+
+
+def test_a_user_folder_named_partitura_is_never_owned_by_the_work(tmp_path):
+    root = crear_obra(tmp_path / "projects", "Song", "Song")
+    (root / "Partitura").mkdir()
+    (root / "Partitura" / "mine.pdf").write_bytes(b"%PDF")
+    assert library.owned_paths(root) == [root.resolve() / "Transcripcion"]

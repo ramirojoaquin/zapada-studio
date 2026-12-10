@@ -122,3 +122,11 @@ def test_url_comes_from_environment(monkeypatch):
     monkeypatch.setenv(lrclib.URL_VARIABLE, "http://127.0.0.1:9/")
     assert lrclib.lrclib_url() == "http://127.0.0.1:9"
     assert ProvidedLyrics(SOURCE_LRC, (ProvidedLine("a", 1.0),)).to_payload()["lines"][0] == {"text": "a", "start": 1.0}
+
+
+def test_provided_lyrics_of_another_version_are_not_read(tmp_path):
+    target = tmp_path / "provided.json"
+    target.write_text(json.dumps({"version": 9, "source": "pasted", "lines": [{"text": "la"}]}), encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        read_provided(target)
+    assert caught.value.info.code == "lyrics-provided-missing"
