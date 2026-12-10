@@ -1,20 +1,20 @@
-"""Líneas de digitación de los visores de vientos y fuelle (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23, VIS-24), sin
-interfaz: qué se toca en cada nota de una parte leída en un instrumento de la ficha.
+"""Fingering lines of the wind and bellows viewers (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23, VIS-24), without interface:
+what is played on each note of a part read on an instrument of the catalog.
 
-Cada visor lee la parte en una ficha de su familia:
+Each viewer reads the part on an instrument of its family:
 
-- Llaves (`woodwind`): saxos, flautas, quena, clarinetes, oboe, corno inglés y fagot, con la tabla de digitación de la
-  ficha (data/fingerings). Una nota que la tabla no cubre (oboe y corno inglés desde Do#6 escrito, fagot desde Mib4,
-  el altísimo) o que la tabla marca en duda se muestra como tal: nunca se inventa una digitación.
-- Pistones (`valves`) y Vara (`slide`): los metales, por serie de armónicos (`instruments.brass`).
-- Armónica (`harmonica`): agujero, soplar (`4`) o aspirar (`-4`) y bendas, en la tonalidad sugerida o elegida.
-- Bandoneón (`bandoneon`): botón, mano y sentido del fuelle por camino de menor costo (`instruments.bandoneon`).
-- Acordeón de botones (`button-accordion`): fila y botón del sistema C o B por camino de menor distancia de mano
+- Keys (`woodwind`): saxophones, flutes, quena, clarinets, oboe, English horn and bassoon, with the fingering table of
+  the instrument (data/fingerings). A note the table does not cover (oboe and English horn from written C#6, bassoon
+  from Eb4, the altissimo) or that the table marks as doubtful is shown as such: a fingering is never made up.
+- Valves (`valves`) and Slide (`slide`): the brass, by harmonic series (`instruments.brass`).
+- Harmonica (`harmonica`): hole, blow (`4`) or draw (`-4`) and bends, in the suggested or chosen key.
+- Bandoneon (`bandoneon`): button, hand and bellows direction by lowest cost path (`instruments.bandoneon`).
+- Button accordion (`button-accordion`): row and button of the C or B system by shortest hand distance path
   (`instruments.button_accordion`).
 
-Los vientos tocan una nota a la vez: de una parte con acordes queda la más aguda de cada ataque (la melodía), cortada
-donde empieza la siguiente. El bandoneón toca acordes con las 2 manos y lee todas las notas. Antes de digitar, cada
-nota se corre la transposición de la app (TRK-13) y, si no entra en el instrumento, de octava (VIS-06).
+Winds play one note at a time: from a part with chords the highest of each attack remains (the melody), cut where the
+next one starts. The bandoneon plays chords with both hands and reads every note. Before fingering, each note is
+shifted by the app transposition (TRK-13) and, if it does not fit the instrument, by octaves (VIS-06).
 """
 from __future__ import annotations
 
@@ -43,9 +43,9 @@ BANDONEON_VIEWER = "bandoneon"
 BUTTON_ACCORDION_VIEWER = "button-accordion"
 FINGERING_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER, SLIDE_VIEWER, HARMONICA_VIEWER, BANDONEON_VIEWER,
                      BUTTON_ACCORDION_VIEWER)
-# Visores que tocan acordes y encienden todos los botones que suenan, con su tablatura de botones y sus anillos.
+# Viewers that play chords and light every sounding button, with their button tablature and their rings.
 BUTTON_VIEWERS = (BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER)
-# Ficha con la que lee cada visor una parte que no es de su familia (VIS-15: la trompeta en Sib por omisión).
+# Instrument each viewer reads a part with when it is not of its family (VIS-15: the B flat trumpet by default).
 DEFAULT_INSTRUMENT = {VALVES_VIEWER: "trumpet-bb", SLIDE_VIEWER: "trombone-tenor",
                       HARMONICA_VIEWER: "diatonic-harmonica", BANDONEON_VIEWER: "bandoneon",
                       BUTTON_ACCORDION_VIEWER: "button-accordion"}
@@ -53,7 +53,7 @@ SAXOPHONES = HEAD_INSTRUMENTS["saxophone"]
 BANDONEON_LAYOUT = "bandoneon_142"
 BUTTON_ACCORDION_INSTRUMENT = "button-accordion"
 ONSET_TOLERANCE_SECONDS = 0.03
-# Opciones que se guardan por obra en view.json (`stage.viewer_options`).
+# Options saved per work in view.json (`stage.viewer_options`).
 OPTION_INSTRUMENT = "instrument"
 OPTION_PITCH = "pitch"
 OPTION_KEY = "key"
@@ -68,8 +68,8 @@ PITCH_MODES = (PITCH_WRITTEN, PITCH_CONCERT)
 
 @dataclass(frozen=True)
 class WoodwindStep:
-    """Una nota en una madera: la altura que suena (con la transposición de la app), la que se toca ya dentro del
-    rango, la escrita, las octavas corridas y la digitación de la tabla (None si la tabla no la cubre)."""
+    """A note on a woodwind: the sounding pitch (with the app transposition), the one played already inside the
+    range, the written one, the shifted octaves and the fingering of the table (None if the table does not cover it)."""
 
     sounding: int
     shown: int
@@ -85,8 +85,8 @@ class WoodwindStep:
 
 @dataclass(frozen=True)
 class BrassStep:
-    """Una nota en un metal: alturas como en `WoodwindStep`, los pistones o la posición sugeridos y las otras
-    combinaciones que dan la misma nota."""
+    """A note on a brass: pitches as in `WoodwindStep`, the suggested valves or position and the other combinations
+    that give the same note."""
 
     sounding: int
     shown: int
@@ -102,7 +102,7 @@ class BrassStep:
 
 @dataclass(frozen=True)
 class HarmonicaStep:
-    """Una nota en la armónica: el agujero sugerido (None si ningún agujero la da en esa tonalidad) y los otros."""
+    """A note on the harmonica: the suggested hole (None if no hole gives it in that key) and the others."""
 
     sounding: int
     shown: int
@@ -117,7 +117,7 @@ class HarmonicaStep:
 
 @dataclass(frozen=True)
 class BandoneonNote:
-    """Una nota del bandoneón: la altura que suena, la que se toca (dentro del rango) y el botón elegido."""
+    """A note of the bandoneon: the sounding pitch, the one played (inside the range) and the chosen button."""
 
     sounding: int
     shown: int
@@ -127,7 +127,7 @@ class BandoneonNote:
 
 @dataclass(frozen=True)
 class BandoneonStep:
-    """Un ataque del bandoneón (una nota o un acorde de las 2 manos) y el sentido del fuelle."""
+    """An attack of the bandoneon (a note or a chord of both hands) and the bellows direction."""
 
     notes: tuple[BandoneonNote, ...]
     direction: str
@@ -139,8 +139,8 @@ class BandoneonStep:
 
 @dataclass(frozen=True)
 class ButtonAccordionNote:
-    """Una nota del acordeón de botones: la altura que suena, la que se toca (dentro del rango), el botón elegido y
-    los otros botones que la dan (vacío con 3 filas)."""
+    """A note of the button accordion: the sounding pitch, the one played (inside the range), the chosen button and
+    the other buttons that give it (empty with 3 rows)."""
 
     sounding: int
     shown: int
@@ -151,7 +151,7 @@ class ButtonAccordionNote:
 
 @dataclass(frozen=True)
 class ButtonAccordionStep:
-    """Un ataque del acordeón de botones (una nota o un acorde)."""
+    """An attack of the button accordion (a note or a chord)."""
 
     notes: tuple[ButtonAccordionNote, ...]
 
@@ -162,10 +162,10 @@ class ButtonAccordionStep:
 
 @dataclass(frozen=True)
 class FingeringLine:
-    """Los pasos de una parte en un instrumento, ordenados por inicio. `octave_shift` es la corrida más común de las
-    notas que no entraban (0 si ninguna); `uncovered`, cuántas notas quedaron sin digitación (fuera de la tabla, sin
-    agujero en esa tonalidad o sin botón). En el bandoneón `note_starts` y `note_ends` son de cada nota, para
-    encender todos los botones que suenan a la vez."""
+    """The steps of a part on an instrument, sorted by start. `octave_shift` is the most common shift of the notes
+    that did not fit (0 if none); `uncovered`, how many notes were left without fingering (outside the table, without
+    a hole in that key or without a button). On the bandoneon `note_starts` and `note_ends` are per note, to light
+    every button sounding at once."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -180,20 +180,20 @@ class FingeringLine:
         return len(self.steps)
 
     def sounding_index(self, seconds: float) -> int:
-        """El paso que suena en `seconds` (el último que empezó, si se pisan), o -1."""
+        """The step sounding at `seconds` (the last one started, if they overlap), or -1."""
         position = int(np.searchsorted(self.starts, seconds, side="right")) - 1
         if position >= 0 and seconds < self.ends[position]:
             return position
         return -1
 
     def next_index(self, seconds: float) -> int:
-        """El primer paso que empieza después de `seconds`, o -1."""
+        """The first step starting after `seconds`, or -1."""
         position = int(np.searchsorted(self.starts, seconds, side="right"))
         return position if position < len(self.steps) else -1
 
     def sounding_notes(self, seconds: float) -> tuple[tuple[int, int], ...]:
-        """Bandoneón: (paso, nota del paso) de las notas que suenan en `seconds`, aunque vengan de ataques
-        anteriores (un bajo que se sostiene mientras se mueve la melodía)."""
+        """Bandoneon: (step, note of the step) of the notes sounding at `seconds`, even if they come from earlier
+        attacks (a bass held while the melody moves)."""
         if not len(self.note_starts):
             return ()
         sounding = np.flatnonzero((self.note_starts <= seconds) & (seconds < self.note_ends))
@@ -219,7 +219,8 @@ def is_bandoneon(instrument: Instrument) -> bool:
 
 @cache
 def viewer_instruments(viewer: str) -> tuple[Instrument, ...]:
-    """Las fichas con las que puede leer cada visor (las de su familia: agregar una ficha la suma sin código)."""
+    """The instruments each viewer can read with (those of its family: adding an instrument sheet adds it without
+    code)."""
     catalog = load_catalog()
     if viewer == WOODWIND_VIEWER:
         return tuple(instrument for instrument in catalog.by_family("woodwind") if instrument.fingering_table)
@@ -237,7 +238,7 @@ def viewer_instruments(viewer: str) -> tuple[Instrument, ...]:
 
 
 def fingering_viewer_for(instrument: Instrument) -> str | None:
-    """El visor de digitación nativo de una ficha (None si ninguno la lee)."""
+    """The native fingering viewer of an instrument (None if none reads it)."""
     for viewer in FINGERING_VIEWERS:
         if any(candidate.id == instrument.id for candidate in viewer_instruments(viewer)):
             return viewer
@@ -246,15 +247,17 @@ def fingering_viewer_for(instrument: Instrument) -> str | None:
 
 @dataclass(frozen=True)
 class ResolvedInstrument:
-    """La ficha con la que el visor lee la parte y si es una sugerencia de la app (el tipo de saxo, VIS-14)."""
+    """The instrument the viewer reads the part with and whether it is a suggestion of the app (the saxophone type,
+    VIS-14)."""
 
     instrument: Instrument
     is_suggested: bool = False
 
 
 def resolve_instrument(viewer: str, part_instrument: str, chosen: str, sounding: np.ndarray) -> ResolvedInstrument:
-    """La elegida en la barra si es de este visor; si no, la de la parte si es de este visor y no es un saxo; si no,
-    en Llaves el saxo que mejor cubre el registro de la parte (sugerencia, editable) y en los demás la de omisión."""
+    """The one chosen in the bar if it belongs to this viewer; otherwise that of the part if it belongs to this
+    viewer and is not a saxophone; otherwise, on Keys the saxophone that best covers the register of the part
+    (suggestion, editable) and on the others the default one."""
     candidates = {instrument.id: instrument for instrument in viewer_instruments(viewer)}
     if chosen in candidates:
         return ResolvedInstrument(candidates[chosen])
@@ -273,8 +276,8 @@ def resolve_instrument(viewer: str, part_instrument: str, chosen: str, sounding:
 
 def melody_notes(starts: np.ndarray, ends: np.ndarray,
                  pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Una nota por ataque, la más aguda (los ataques a menos de 30 ms del anterior van juntos), cortada donde
-    empieza la siguiente: lo que toca un instrumento de una sola voz."""
+    """One note per attack, the highest (attacks less than 30 ms after the previous go together), cut where the next
+    one starts: what a single voice instrument plays."""
     starts = np.asarray(starts, dtype=np.float64)
     ends = np.asarray(ends, dtype=np.float64)
     pitches = np.asarray(pitches, dtype=np.int32)
@@ -300,13 +303,13 @@ def most_common_shift(octaves: list[int]) -> int:
 
 
 def _fit(sounding: int, low: int, high: int) -> tuple[int, int, bool]:
-    """(altura que se toca, octavas corridas, si entra en alguna octava)."""
+    """(pitch played, shifted octaves, whether it fits in some octave)."""
     fit = fit_to_range(sounding, low, high)
     return fit.midi, fit.octaves, fit.adjustment is not RangeAdjustment.NO_FIT
 
 
 def build_woodwind_line(starts, ends, pitches, instrument: Instrument, transpose: int = 0) -> FingeringLine:
-    """La melodía de la parte en una madera con la digitación principal de su tabla."""
+    """The melody of the part on a woodwind with the main fingering of its table."""
     line_starts, line_ends, line_pitches = melody_notes(starts, ends, pitches)
     steps, octaves = [], []
     fingerings_by_midi: dict[int, tuple[WoodwindFingering, ...]] = {}
@@ -325,7 +328,7 @@ def build_woodwind_line(starts, ends, pitches, instrument: Instrument, transpose
 
 @lru_cache(maxsize=512)
 def brass_fingerings(instrument: Instrument, sounding_midi: int) -> tuple[BrassFingering, ...]:
-    """Pistones o posiciones de vara que dan la nota en ese metal, la sugerida primero."""
+    """Valves or slide positions that give the note on that brass, the suggested one first."""
     if instrument.valves is not None:
         return brass.piston_fingerings(sounding_midi, instrument.harmonic_base, instrument.valves,
                                        instrument.trigger_base)
@@ -333,8 +336,8 @@ def brass_fingerings(instrument: Instrument, sounding_midi: int) -> tuple[BrassF
 
 
 def build_brass_line(starts, ends, pitches, instrument: Instrument, transpose: int = 0) -> FingeringLine:
-    """La melodía de la parte en un metal: pistones (trompeta, corno, tuba...) o posición de vara (trombones). Las
-    alternativas no repiten pistones ni posición de la sugerida."""
+    """The melody of the part on a brass: valves (trumpet, horn, tuba...) or slide position (trombones). The
+    alternatives do not repeat the valves or position of the suggested one."""
     line_starts, line_ends, line_pitches = melody_notes(starts, ends, pitches)
     steps, octaves = [], []
     for pitch in line_pitches:
@@ -357,20 +360,20 @@ def build_brass_line(starts, ends, pitches, instrument: Instrument, transpose: i
 
 
 def harmonica_range(instrument: Instrument, key_name: str) -> tuple[int, int]:
-    """El rango de la ficha (escrito para la armónica en Do) corrido a la tonalidad."""
+    """The range of the instrument (written for the harmonica in C) shifted to the key."""
     offset = harmonica.key_offset(key_name)
     return instrument.range_low + offset, instrument.range_high + offset
 
 
 def suggest_key(instrument: Instrument, sounding: np.ndarray) -> str:
-    """La tonalidad de armónica que toca más notas de la melodía sin bendas (Do sin notas)."""
+    """The harmonica key that plays the most melody notes without bends (C without notes)."""
     if not len(sounding):
         return harmonica.KEY_NAMES[0]
     return harmonica.suggest_harmonica_key([int(midi) for midi in sounding], instrument.layout)[0]
 
 
 def _choose_hole(options: tuple[HarmonicaOption, ...], previous_hole: int | None) -> HarmonicaOption:
-    """Sin benda ni corredera antes que con; entre esas, el agujero más cerca del anterior (y el más grave)."""
+    """Without bend or slide before with; among those, the hole closest to the previous one (and the lowest)."""
 
     def cost(option: HarmonicaOption) -> tuple:
         distance = abs(option.hole - previous_hole) if previous_hole is not None else 0
@@ -381,7 +384,7 @@ def _choose_hole(options: tuple[HarmonicaOption, ...], previous_hole: int | None
 
 def build_harmonica_line(starts, ends, pitches, instrument: Instrument, key_name: str,
                          transpose: int = 0) -> FingeringLine:
-    """La melodía en una armónica de esa tonalidad: agujero, soplar o aspirar y benda (solo la diatónica)."""
+    """The melody on a harmonica in that key: hole, blow or draw and bend (diatonic only)."""
     line_starts, line_ends, line_pitches = melody_notes(starts, ends, pitches)
     low, high = harmonica_range(instrument, key_name)
     steps, octaves = [], []
@@ -406,12 +409,12 @@ def build_harmonica_line(starts, ends, pitches, instrument: Instrument, key_name
 
 @lru_cache(maxsize=1)
 def bandoneon_pitches() -> frozenset[int]:
-    """Las alturas que da algún botón del bandoneón de 142 voces, abriendo o cerrando."""
+    """The pitches some button of the 142 voice bandoneon gives, opening or closing."""
     return frozenset(midi for button in bandoneon.load_layout() for midi in (button.open_midi, button.close_midi))
 
 
 def _onset_groups(starts: np.ndarray) -> list[np.ndarray]:
-    """Posiciones de las notas agrupadas por ataque (a menos de 30 ms del anterior), en orden de inicio."""
+    """Positions of the notes grouped by attack (less than 30 ms after the previous), in start order."""
     order = np.argsort(starts, kind="stable")
     if not len(order):
         return []
@@ -421,9 +424,9 @@ def _onset_groups(starts: np.ndarray) -> list[np.ndarray]:
 
 
 def _chord_events(starts, ends, pitches, instrument: Instrument, transpose: int, is_playable):
-    """Los ataques de la parte con todas sus notas (acordes incluidos) ya dentro del rango de la ficha y de lo que
-    el instrumento toca (`is_playable(altura)`): ((inicio, fin, [(posición, suena, se toca, octavas)]), ...), las
-    octavas corridas y cuántas notas quedaron sin botón."""
+    """The attacks of the part with all their notes (chords included) already inside the range of the instrument and
+    of what it plays (`is_playable(pitch)`): ((start, end, [(position, sounding, played, octaves)]), ...), the
+    shifted octaves and how many notes were left without a button."""
     starts = np.asarray(starts, dtype=np.float64)
     ends = np.asarray(ends, dtype=np.float64)
     pitches = np.asarray(pitches, dtype=np.int32)
@@ -450,7 +453,7 @@ def _chord_events(starts, ends, pitches, instrument: Instrument, transpose: int,
 
 
 def _chord_line(starts, ends, events, steps, octaves, uncovered) -> FingeringLine:
-    """La línea de un instrumento de acordes: un paso por ataque y los inicios y fines de cada nota."""
+    """The line of a chord instrument: one step per attack and the starts and ends of each note."""
     starts = np.asarray(starts, dtype=np.float64)
     ends = np.asarray(ends, dtype=np.float64)
     note_starts, note_ends, note_steps = [], [], []
@@ -466,8 +469,8 @@ def _chord_line(starts, ends, events, steps, octaves, uncovered) -> FingeringLin
 
 
 def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpose: int = 0) -> FingeringLine:
-    """Todas las notas de la parte (con acordes) en el bandoneón: botón, mano y sentido de cada una con el camino de
-    menor costo, y el sentido del fuelle de cada ataque (el de la mayoría de sus notas)."""
+    """All the notes of the part (with chords) on the bandoneon: button, hand and direction of each with the lowest
+    cost path, and the bellows direction of each attack (that of most of its notes)."""
     existing = bandoneon_pitches()
     events, octaves, uncovered = _chord_events(starts, ends, pitches, instrument, transpose, existing.__contains__)
     choices = iter(bandoneon.assign_bandoneon([shown for _, _, notes in events for _, _, shown, _ in notes]))
@@ -482,8 +485,8 @@ def build_bandoneon_line(starts, ends, pitches, instrument: Instrument, transpos
 
 def build_button_accordion_line(starts, ends, pitches, instrument: Instrument, system: str, row_count: int,
                                 transpose: int = 0) -> FingeringLine:
-    """Todas las notas de la parte (con acordes) en el acordeón de botones del sistema y las filas dados: botón de
-    cada nota con el camino de menor distancia de mano."""
+    """All the notes of the part (with chords) on the button accordion of the given system and rows: the button of
+    each note with the shortest hand distance path."""
     pitch_range = range(button_accordion.LOWEST_MIDI, button_accordion.HIGHEST_MIDI + 1)
     events, octaves, uncovered = _chord_events(starts, ends, pitches, instrument, transpose, pitch_range.__contains__)
     choices = iter(button_accordion.assign_buttons(
@@ -499,6 +502,6 @@ def build_button_accordion_line(starts, ends, pitches, instrument: Instrument, s
 
 
 def sounding_melody(starts, ends, pitches, transpose: int = 0) -> np.ndarray:
-    """Las alturas que suenan de la melodía de la parte (para sugerir el saxo o la tonalidad de la armónica)."""
+    """The sounding pitches of the melody of the part (to suggest the saxophone or the harmonica key)."""
     return melody_notes(starts, ends, pitches)[2] + transpose
 

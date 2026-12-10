@@ -1,10 +1,10 @@
-"""Dibujo con QPainter del panel de los visores de digitación (llaves, pistones, vara, armónica y bandoneón): a la
-izquierda la nota grande con su altura real o escrita y lo que hay que tocar, a la derecha el diagrama del
-instrumento con lo que se aprieta encendido.
+"""QPainter drawing of the panel of the fingering viewers (keys, valves, slide, harmonica and bandoneon): on the left
+the big note with its concert or written pitch and what must be played, on the right the diagram of the instrument with
+what is pressed lit.
 
-El panel cambia solo cuando cambia la nota, así que la escena lo pinta en una imagen (una vez por nota y tamaño) y
-la sube a la GPU; lo que se mueve en cada cuadro (el carril de notas) va como rectángulos de la escena. Lo mismo se
-dibuja fuera de pantalla, así que la exportación de video sale de este código.
+The panel only changes when the note changes, so the scene paints it into an image (once per note and size) and
+uploads it to the GPU; what moves on each frame (the notes lane) goes as rectangles of the scene. The same is drawn
+offscreen, so the video export comes from this code.
 """
 from __future__ import annotations
 
@@ -45,18 +45,19 @@ PANEL_PADDING = 16
 INFO_MIN_WIDTH = 180
 INFO_MAX_WIDTH = 300
 INFO_WIDTH_FRACTION = 0.3
-# Colores del sentido del fuelle: no son los de las manos (ámbar y celeste), que en el bandoneón ya dicen los tableros.
+# Colors of the bellows direction: not those of the hands (amber and light blue), which on the bandoneon already tell
+# the keyboards.
 OPENING_COLOR = theme.SUCCESS
 CLOSING_COLOR = theme.VIOLET
 DOUBT_COLOR = theme.ACCENT
 UNCOVERED_COLOR = theme.DANGER
 BEND_MARK = "'"
-# Convención provisoria de la corredera de la cromática (la de signos de armónica sigue abierta, decisión 8).
+# Provisional convention for the chromatic slide button (the one for harmonica signs is still open, decision 8).
 SLIDE_MARK = "<"
-# Tamaño en las coordenadas de las tablas y la disposición del bandoneón.
+# Size in the coordinates of the tables and of the bandoneon layout.
 WOODWIND_KEY_RADIUS = 7.0
 WOODWIND_BODY_HALF_WIDTH = 16.0
-WOODWIND_KEY_GAP = 0.42  # radio máximo como fracción de la distancia entre las 2 llaves más cercanas
+WOODWIND_KEY_GAP = 0.42  # maximum radius as a fraction of the distance between the 2 closest keys
 BANDONEON_BUTTON_RADIUS = 11.0
 
 
@@ -65,8 +66,8 @@ def direction_color(direction: str) -> QColor:
 
 
 def valves_text(fingering: BrassFingering) -> str:
-    """Pistones como se escriben en una tabla: "0" al aire, "1-3", y "T" delante con el gatillo del corno ("T" solo
-    es el gatillo al aire)."""
+    """Valves as a table writes them: "0" open, "1-3", and "T" in front with the horn trigger ("T" alone is the open
+    trigger)."""
     valves = "-".join(str(valve) for valve in fingering.valves)
     if fingering.trigger:
         return f"T {valves}".strip()
@@ -74,15 +75,15 @@ def valves_text(fingering: BrassFingering) -> str:
 
 
 def harmonica_text(option: HarmonicaOption) -> str:
-    """Soplar `4`, aspirar `-4`; cada semitono de benda suma un apóstrofo y la corredera de la cromática un `<`."""
+    """Blow `4`, draw `-4`; each semitone of bend adds an apostrophe and the chromatic slide a `<`."""
     return harmonica_symbol(option.hole, option.blow) + BEND_MARK * option.bend_semitones + (
         SLIDE_MARK if option.slide else "")
 
 
 @dataclass(frozen=True)
 class PanelContext:
-    """Lo que el panel necesita además del paso: el visor, la ficha, Escrita o Altura real, la tonalidad de la
-    armónica y el color de la parte (RGBA, para que el contexto sirva de clave de la imagen)."""
+    """What the panel needs besides the step: the viewer, the instrument, Written or Concert pitch, the harmonica key
+    and the part color (RGBA, so the context works as the image key)."""
 
     viewer: str
     instrument: Instrument
@@ -99,7 +100,7 @@ class PanelContext:
 
 @dataclass(frozen=True)
 class InfoLines:
-    """El texto de la columna izquierda: título, nota grande, otra altura, digitación y avisos (de arriba abajo)."""
+    """The text of the left column: title, big note, other pitch, fingering and warnings (from top to bottom)."""
 
     caption: str
     note: str
@@ -118,7 +119,7 @@ def info_width(width: float) -> float:
 
 
 def panel_rects(rect: QRectF) -> tuple[QRectF, QRectF] | None:
-    """(columna de la nota, diagrama) dentro del panel; None si el panel es demasiado chico para dibujarlos."""
+    """(note column, diagram) inside the panel; None if the panel is too small to draw them."""
     inner = rect.adjusted(PANEL_PADDING, PANEL_PADDING, -PANEL_PADDING, -PANEL_PADDING)
     if inner.width() < 40 or inner.height() < 30:
         return None
@@ -129,7 +130,7 @@ def panel_rects(rect: QRectF) -> tuple[QRectF, QRectF] | None:
 
 
 def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step, is_next: bool) -> None:
-    """El panel completo para un paso (None sin nota): fondo, columna de la nota y diagrama."""
+    """The whole panel for a step (None without a note): background, note column and diagram."""
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.fillRect(rect, theme.BACKGROUND)
@@ -147,8 +148,8 @@ def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step, is
 
 
 def _pitch_lines(context: PanelContext, sounding: int, written: int) -> tuple[str, str]:
-    """(nota grande, otra altura): la escrita grande y la real chica, o al revés con Altura real. En un instrumento
-    que no transpone hay una sola altura."""
+    """(big note, other pitch): the written one big and the concert one small, or the other way around with Concert
+    pitch. On a non transposing instrument there is a single pitch."""
     if context.instrument.transposition == 0:
         return format_note(sounding), ""
     if context.pitch_mode == PITCH_CONCERT:
@@ -247,7 +248,7 @@ def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
 
 
 def _accordion_fingering_text(step: ButtonAccordionStep) -> str:
-    """Fila y botón de cada nota (hasta 3) y, con 5 filas, el botón que la repite."""
+    """Row and button of each note (up to 3) and, with 5 rows, the button that repeats it."""
     texts = []
     for note in sorted(step.notes, key=lambda item: -item.shown)[:3]:
         text = translate("FingeringViewers", "Row {row}, button {number}").format(row=note.button.row,
@@ -292,10 +293,10 @@ def _harmonica_fingering_text(option: HarmonicaOption) -> str:
 
 
 def _paint_info(painter: QPainter, rect: QRectF, lines: InfoLines, is_next: bool) -> None:
-    """Columna de la nota: el título, la nota grande, la otra altura, la digitación y los avisos."""
+    """Note column: the title, the big note, the other pitch, the fingering and the warnings."""
     note_size = min(72.0, max(22.0, rect.height() * 0.34))
     if lines.note:
-        # Un acorde del bandoneón puede no entrar: la nota se achica hasta el ancho de la columna.
+        # A bandoneon chord may not fit: the note shrinks to the width of the column.
         width = QFontMetricsF(_font(note_size, QFont.Weight.DemiBold, True)).horizontalAdvance(lines.note)
         note_size = max(16.0, min(note_size, note_size * rect.width() / max(width, 1.0)))
     y = rect.top()
@@ -337,7 +338,7 @@ def _draw_wrapped(painter: QPainter, rect: QRectF, top: float, text: str, font: 
 
 
 def _fit_transform(source: QRectF, target: QRectF) -> tuple[float, float, float]:
-    """(escala, dx, dy) que ponen `source` centrado dentro de `target` sin deformarlo."""
+    """(scale, dx, dy) that center `source` inside `target` without distorting it."""
     scale = min(target.width() / max(source.width(), 1e-6), target.height() / max(source.height(), 1e-6))
     dx = target.left() + (target.width() - source.width() * scale) / 2 - source.left() * scale
     dy = target.top() + (target.height() - source.height() * scale) / 2 - source.top() * scale
@@ -364,12 +365,12 @@ def _centered_text(painter: QPainter, center: QPointF, text: str, font: QFont, c
                              center.y() + (metrics.ascent() - metrics.descent()) / 2), text)
 
 
-# Maderas: la tabla de digitación de la ficha, con el cuerpo acostado (la boquilla a la izquierda).
+# Woodwinds: the fingering table of the instrument, with the body lying down (the mouthpiece on the left).
 
 @cache
 def woodwind_key_radii(table_id: str) -> dict[str, float]:
-    """Radio de cada llave en coordenadas de la tabla: el de omisión o, si tiene una vecina cerca (las palmas del
-    saxo), menos de la mitad de la distancia a la más cercana, para que no se pisen."""
+    """Radius of each key in table coordinates: the default one or, if it has a close neighbor (the saxophone palm
+    keys), less than half the distance to the closest one, so they do not overlap."""
     keys = load_fingering_table(table_id).keys
     radii = {}
     for key in keys:
@@ -380,8 +381,8 @@ def woodwind_key_radii(table_id: str) -> dict[str, float]:
 
 
 def woodwind_geometry(rect: QRectF, table_id: str) -> tuple[QRectF, dict[str, tuple[QPointF, float]]]:
-    """(cuerpo, centro y radio de cada llave) del diagrama de una tabla dentro de `rect`. El largo del instrumento
-    (y de la tabla) va a lo ancho y el cuerpo por la columna de los agujeros principales (la mediana de las x)."""
+    """(body, center and radius of each key) of the diagram of a table inside `rect`. The length of the instrument
+    (and of the table) goes across and the body along the column of the main holes (the median of the x)."""
     keys = load_fingering_table(table_id).keys
     along = [key.y for key in keys]
     across = [key.x for key in keys]
@@ -410,7 +411,7 @@ def paint_woodwind(painter: QPainter, rect: QRectF, context: PanelContext, step:
     color = context.note_color
     for key_id, (center, radius) in places.items():
         if key_id in pressed and fingering.is_doubtful:
-            # En duda: rayada, no llena, para que no se confunda con una digitación revisada.
+            # In doubt: hatched, not filled, so it is not mistaken for a reviewed fingering.
             _circle(painter, center, radius, theme.SURFACE, DOUBT_COLOR, 2.0)
             painter.setBrush(QBrush(DOUBT_COLOR, Qt.BrushStyle.BDiagPattern))
             painter.drawEllipse(center, radius, radius)
@@ -433,7 +434,7 @@ def paint_woodwind(painter: QPainter, rect: QRectF, context: PanelContext, step:
 
 
 def _paint_diagram_notice(painter: QPainter, rect: QRectF, text: str) -> None:
-    """Una marca grande sobre el diagrama cuando la nota no tiene digitación: se ve que falta, no que es al aire."""
+    """A big mark over the diagram when the note has no fingering: it shows it is missing, not that it is open."""
     font = _font(min(rect.height() * 0.5, 96), QFont.Weight.Bold, True)
     color = QColor(UNCOVERED_COLOR)
     color.setAlpha(180)
@@ -444,7 +445,8 @@ def _paint_diagram_notice(painter: QPainter, rect: QRectF, text: str) -> None:
 
 @dataclass(frozen=True)
 class ValveGeometry:
-    """Centro de cada pistón en reposo (apretado baja `press_offset`), su radio y el gatillo del corno doble."""
+    """Center of each valve at rest (pressed it goes down `press_offset`), its radius and the trigger of the double
+    horn."""
 
     centers: dict[int, QPointF]
     radius: float
@@ -484,7 +486,7 @@ def paint_valves(painter: QPainter, rect: QRectF, context: PanelContext, step: B
                        theme.ON_ACCENT if is_on else theme.TEXT_MUTED)
     for valve, center in geometry.centers.items():
         is_down = valve in pressed
-        # El pistón apretado baja: su tapa se dibuja más abajo y llena.
+        # The pressed valve goes down: its cap is drawn lower and filled.
         bottom = QPointF(center.x(), center.y() + geometry.press_offset)
         cap = bottom if is_down else center
         _circle(painter, bottom, radius, theme.SURFACE_PRESSED, None)
@@ -495,11 +497,11 @@ def paint_valves(painter: QPainter, rect: QRectF, context: PanelContext, step: B
         _paint_diagram_notice(painter, rect, "?")
 
 
-# Vara del trombón: 7 posiciones de la primera (cerca de la boquilla) a la séptima.
+# Trombone slide: 7 positions from the first (close to the mouthpiece) to the seventh.
 
 @dataclass(frozen=True)
 class SlideGeometry:
-    """Los tubos fijos (de `left` a la primera posición), la x de cada posición sobre el riel y sus marcas debajo."""
+    """The fixed tubes (from `left` to the first position), the x of each position on the rail and its marks below."""
 
     left: float
     rail_y: float
@@ -531,7 +533,7 @@ def paint_slide(painter: QPainter, rect: QRectF, context: PanelContext, step: Br
     alternates = {option.slide_position for option in step.alternates} if step is not None else set()
     color = context.note_color
     rail_y, gap = geometry.rail_y, geometry.tube_gap
-    # Los tubos fijos y la vara exterior estirada hasta la posición elegida (cerrada sin nota).
+    # The fixed tubes and the outer slide stretched to the chosen position (closed without a note).
     painter.setPen(QPen(theme.BORDER_STRONG, 4.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
     for offset in (-gap / 2, gap / 2):
         painter.drawLine(QPointF(geometry.left, rail_y + offset), QPointF(geometry.positions[1], rail_y + offset))
@@ -560,11 +562,11 @@ def paint_slide(painter: QPainter, rect: QRectF, context: PanelContext, step: Br
         _paint_diagram_notice(painter, rect, "?")
 
 
-# Armónica: los agujeros en fila, con soplar arriba y aspirar abajo.
+# Harmonica: the holes in a row, with blow on top and draw below.
 
 @dataclass(frozen=True)
 class HarmonicaGeometry:
-    """El peine, el lado de cada agujero y su rectángulo, y el botón de la corredera de la cromática."""
+    """The comb, the side of each hole and its rectangle, and the slide button of the chromatic."""
 
     comb: QRectF
     cell: float
@@ -607,7 +609,7 @@ def paint_harmonica(painter: QPainter, rect: QRectF, context: PanelContext, step
         painter.drawRoundedRect(cell_rect, 4, 4)
         _centered_text(painter, cell_rect.center(), str(hole), number_font,
                        theme.ON_ACCENT if is_chosen else theme.TEXT_MUTED)
-        # Soplar arriba y aspirar abajo: la nota de cada sentido en la tonalidad de la armónica.
+        # Blow on top and draw below: the note of each direction in the harmonica key.
         blow_color = color if is_chosen and option.blow else theme.TEXT_FAINT
         draw_color = color if is_chosen and not option.blow else theme.TEXT_FAINT
         _centered_text(painter, QPointF(cell_rect.center().x(), comb.top() - 14), format_note(blow_midi + offset)[:-1],
@@ -638,11 +640,12 @@ def paint_harmonica(painter: QPainter, rect: QRectF, context: PanelContext, step
         _paint_diagram_notice(painter, rect, "?")
 
 
-# Bandoneón: los 2 tableros (izquierda y derecha) y el fuelle en el medio.
+# Bandoneon: the 2 keyboards (left and right) and the bellows in the middle.
 
 @dataclass(frozen=True)
 class BandoneonGeometry:
-    """Cada tablero (su rótulo y su fondo), el centro y el radio de cada botón por (mano, número) y el fuelle."""
+    """Each keyboard (its label and its background), the center and radius of each button by (hand, number) and the
+    bellows."""
 
     boards: dict[str, QRectF]
     backgrounds: dict[str, QRectF]
@@ -702,12 +705,12 @@ def paint_bandoneon(painter: QPainter, rect: QRectF, context: PanelContext, step
             _centered_text(painter, center, format_note(midi), _font(radius * 0.62, QFont.Weight.Bold),
                            theme.ON_ACCENT)
         elif place in same and direction is not None:
-            # Alternativa del mismo sentido: tenue, con línea sólida.
+            # Alternative in the same direction: faint, with a solid line.
             faint = QColor(direction_color(direction))
             faint.setAlpha(70)
             _circle(painter, center, radius, faint, direction_color(direction), 1.5)
         elif place in other and direction is not None:
-            # Alternativa del otro sentido: punteada, con "↔".
+            # Alternative in the other direction: dotted, with "↔".
             _circle(painter, center, radius, None, direction_color(other_direction), 1.5, Qt.PenStyle.DotLine)
             _centered_text(painter, center, "↔", label_font, direction_color(other_direction))
         else:
@@ -716,7 +719,7 @@ def paint_bandoneon(painter: QPainter, rect: QRectF, context: PanelContext, step
 
 
 def _paint_bellows(painter: QPainter, rect: QRectF, direction: str | None) -> None:
-    """El fuelle en zigzag, más abierto al abrir, con flechas hacia afuera (abriendo) o hacia adentro (cerrando)."""
+    """The zigzag bellows, wider when opening, with arrows outward (opening) or inward (closing)."""
     color = direction_color(direction) if direction is not None else theme.TEXT_FAINT
     folds = 6
     is_open = direction == DIRECTION_OPEN
@@ -744,7 +747,7 @@ def _paint_bellows(painter: QPainter, rect: QRectF, direction: str | None) -> No
                    _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold), color)
 
 
-# Acordeón de botones: la mano derecha con la altura de izquierda a derecha y la fila 1 arriba.
+# Button accordion: the right hand with pitch from left to right and row 1 on top.
 
 ACCORDION_BUTTON_FRACTION = 0.44
 ACCORDION_MARGIN = 0.9
@@ -753,7 +756,7 @@ NATURAL_PITCH_CLASSES = frozenset((0, 2, 4, 5, 7, 9, 11))
 
 @dataclass(frozen=True)
 class AccordionGeometry:
-    """El centro y el radio de cada botón por (fila, número) y el fondo del teclado."""
+    """The center and radius of each button by (row, number) and the keyboard background."""
 
     background: QRectF
     buttons: dict[tuple[int, int], tuple[QPointF, float]]
@@ -818,8 +821,8 @@ def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContex
 
 
 def button_places(context: PanelContext, panel_rect: QRectF) -> dict[tuple, tuple[QPointF, float]]:
-    """El centro y el radio de cada botón en el panel de `panel_rect` (la clave de un botón es (mano, número) en el
-    bandoneón y (fila, número) en el acordeón); vacío si el panel es demasiado chico para dibujar el diagrama."""
+    """The center and radius of each button in the panel of `panel_rect` (the key of a button is (hand, number) on
+    the bandoneon and (row, number) on the accordion); empty if the panel is too small to draw the diagram."""
     rects = panel_rects(panel_rect)
     if rects is None or rects[1].width() <= 20:
         return {}
