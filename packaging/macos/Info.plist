@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Zapada Studio</string>
+  <key>CFBundleDisplayName</key><string>Zapada Studio</string>
+  <key>CFBundleIdentifier</key><string>io.github.ramirojoaquin.ZapadaStudio</string>
+  <key>CFBundleExecutable</key><string>Zapada Studio</string>
+  <key>CFBundleIconFile</key><string>zapada.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleVersion</key><string>@VERSION@</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Zapada Studio listens to your instrument for the tuner and for "I play" takes.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Zapada Studio records your takes with the camera when you ask for it.</string>
+</dict>
+</plist>

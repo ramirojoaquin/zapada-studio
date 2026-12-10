@@ -7,6 +7,8 @@
  *   python/   python-build-standalone with the base packages in its site-packages
  *   app/      the source code (src, engines, assets, pyproject.toml)
  *
+ * Windows links with /DELAYLOAD:python312.dll delayimp.lib so the DLL is found in python\ after SetDllDirectoryW.
+ *
  * `launcher --cli <command> [arguments]` runs `python -m zapada <command> ...` instead of the app (self-test, the
  * one-line installers). Any other arguments go to `zapada app`.
  */
@@ -104,6 +106,8 @@ int main(int argc, char **argv) {
     _wputenv_s(L"ZAPADA_BUNDLE_DIR", root);
     join(home, root, L"python");
     join(executable, home, L"pythonw.exe");
+    /* python312.dll is delay-loaded (/DELAYLOAD) from the python folder, which is not next to the launcher. */
+    SetDllDirectoryW(home);
 #else
     char resolved[PATH_SIZE];
     if (realpath(root, resolved) != NULL) strcpy(root, resolved);

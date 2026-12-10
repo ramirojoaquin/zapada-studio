@@ -127,6 +127,11 @@ def test_an_appimage_adds_itself_to_the_menu_once_and_again_when_moved(tmp_path,
     assert "Exec=/home/ana/.local/bin/Zapada-Studio.AppImage\n" in entry.read_text(encoding="utf-8")
 
 
+def test_an_appimage_without_fuse_keeps_running_extracted_from_the_menu():
+    environ = {"APPIMAGE": "/home/ana/.local/bin/Zapada-Studio.AppImage", "APPIMAGE_EXTRACT_AND_RUN": "1"}
+    assert installers.desktop_command(environ) == "env APPIMAGE_EXTRACT_AND_RUN=1 /home/ana/.local/bin/Zapada-Studio.AppImage"
+
+
 def test_las_fuentes_a_traducir_excluyen_las_de_su_propia_tr_y_suman_las_visualizaciones(tmp_path):
     for name in ("main_window.py", "keyboard.py", "falling_roll.py", "jobs.py"):
         (tmp_path / name).write_text("", encoding="utf-8")

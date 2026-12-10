@@ -217,13 +217,19 @@ def desktop_entry_path() -> Path:
 
 
 APPIMAGE_VARIABLE = "APPIMAGE"
+EXTRACT_AND_RUN_VARIABLE = "APPIMAGE_EXTRACT_AND_RUN"
 
 
 def desktop_command(environ: Mapping[str, str] | None = None) -> str:
     """The Exec line of the menu entry: the AppImage file itself (its runtime exports APPIMAGE), or this Python with
-    `-m zapada app` from a checkout."""
-    appimage = (os.environ if environ is None else environ).get(APPIMAGE_VARIABLE)
-    parts = (appimage,) if appimage else (*engines.CLI_PROGRAM, "app")
+    `-m zapada app` from a checkout. An AppImage that runs without FUSE (APPIMAGE_EXTRACT_AND_RUN=1, set by the
+    one-line installer when the system has no fusermount) keeps running that way from the menu."""
+    environ = os.environ if environ is None else environ
+    appimage = environ.get(APPIMAGE_VARIABLE)
+    if appimage and environ.get(EXTRACT_AND_RUN_VARIABLE) == "1":
+        parts: tuple[str, ...] = ("env", f"{EXTRACT_AND_RUN_VARIABLE}=1", appimage)
+    else:
+        parts = (appimage,) if appimage else (*engines.CLI_PROGRAM, "app")
     return " ".join(f'"{part}"' if " " in part else part for part in parts)
 
 

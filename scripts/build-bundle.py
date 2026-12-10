@@ -151,7 +151,8 @@ def build(output: Path, platform: str, sources: Path, native: Path, manifests: P
         install_base(python, site_packages, export_requirements(Path(folder)), python_platform)
     say("App code, native part, soundfont and engine manifests")
     copy_app(output / "app")
-    (site_packages / PTH_NAME).write_text("../../../../app/src\n" if platform != "win32" else "../../app/src\n",
+    # Relative to site-packages: python/lib/python3.12/site-packages, or python/Lib/site-packages on Windows.
+    (site_packages / PTH_NAME).write_text("../../../../app/src\n" if platform != "win32" else "../../../app/src\n",
                                           encoding="utf-8")
     copy_native(native, output)
     copy_shared(sources, manifests, output, platform)

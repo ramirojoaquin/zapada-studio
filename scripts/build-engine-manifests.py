@@ -3,6 +3,7 @@ the exact wheels the first start downloads, taken from uv.lock.
 
 Usage: uv run python scripts/build-engine-manifests.py <output-folder> [--platform linux|win32|darwin ...]
            [--built-wheels <folder> --built-wheels-url <url>] [--allow-missing]
+       uv run python scripts/build-engine-manifests.py - --list-sources linux|win32|darwin
 
 For each variant it runs `uv export --format pylock.toml` with `--extra engines` and the variant's PyTorch extra,
 keeps the packages whose marker matches the system, leaves out the ones the app already brings (the same export
@@ -195,6 +196,20 @@ def build_manifest(platform: str, variant: str, wheels: list[Wheel], lock_sha256
             "wheels": [wheel.to_payload() for wheel in wheels]}
 
 
+def source_requirements(platform: str) -> list[str]:
+    """The packages of any variant that have no wheel for the system, as pip requirement lines with their sdist URL
+    and sha256 from the lock (what CI builds with `pip wheel --require-hashes`)."""
+    base_names = {package["name"] for package in platform_packages(export_lock([]), platform)}
+    lines: set[str] = set()
+    for variant in PLATFORM_VARIANTS[platform]:
+        for package in platform_packages(export_lock(["engines", *([] if variant == "mps" else [variant])]), platform):
+            if package["name"] in base_names or pick_wheel(package, platform) is not None or "sdist" not in package:
+                continue
+            sdist = package["sdist"]
+            lines.add(f"{package['name']} @ {sdist['url']} --hash=sha256:{sdist['hashes']['sha256']}")
+    return sorted(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("output", type=Path)
@@ -202,7 +217,12 @@ def main() -> int:
     parser.add_argument("--built-wheels", type=Path)
     parser.add_argument("--built-wheels-url", default="")
     parser.add_argument("--allow-missing", action="store_true")
+    parser.add_argument("--list-sources", metavar="PLATFORM", choices=sorted(PLATFORM_VARIANTS),
+                        help="print the packages without a wheel for PLATFORM as hashed requirements, and exit")
     arguments = parser.parse_args()
+    if arguments.list_sources:
+        print("\n".join(source_requirements(arguments.list_sources)))
+        return 0
     arguments.output.mkdir(parents=True, exist_ok=True)
     lock_sha256 = sha256_of(REPOSITORY / "uv.lock")
     base_lock = export_lock([])
