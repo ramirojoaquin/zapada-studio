@@ -36,10 +36,6 @@ def format_beats(value: float) -> str:
     return f"{value:.{BEATS_PRECISION}f}".rstrip("0").rstrip(".") or "0"
 
 
-def _bool_text(value: bool) -> str:
-    return "true" if value else "false"
-
-
 def _add_track(structure: ElementTree.Element, index: int, name: str, content_type: str) -> str:
     """Una pista con su canal, que sale por el canal maestro; devuelve el id de la pista."""
     track_id = f"track-{index}"

@@ -164,7 +164,8 @@ def write_midi_file(path: Path, notes: list[dict], pedal: list[dict], tempo_map:
 
 
 def read_midi_file(path: Path) -> tuple[list[dict], list[dict]]:
-    """Lee notas y pedal de un .mid escrito segun el contrato (tempo fijo 120 BPM)."""
+    """Notes and pedal of a .mid written by write_midi_file (fixed 120 BPM tempo). Public API: the inverse of
+    write_midi_file, which proves the MIDI contract round trips."""
     midi = mido.MidiFile(str(path))
     if midi.ticks_per_beat != TICKS_PER_BEAT:
         raise CodedError("midi-ppq-unexpected", path=str(path), found=midi.ticks_per_beat, expected=TICKS_PER_BEAT)
