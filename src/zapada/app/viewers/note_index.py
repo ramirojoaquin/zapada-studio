@@ -13,6 +13,8 @@ HAND_RIGHT = 1
 HAND_LEFT = 2
 HAND_CODES = {"R": HAND_RIGHT, "L": HAND_LEFT}
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+# How far a black key reaches along a white one in every keyboard the viewers draw.
+BLACK_KEY_SHARE = 0.62
 
 
 def pitch_name(pitch: int) -> str:

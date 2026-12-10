@@ -19,17 +19,18 @@ from collections import OrderedDict
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QLocale, QObject, QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QImage, QMouseEvent, QPainter, QWheelEvent
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
+from PySide6.QtCore import QLocale, QObject, QRectF, Signal
+from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo
-from zapada.app.ui.gpu import LAYER_FORMAT, QuadBatch, RhiCanvas
+from zapada.app.ui.gpu import LAYER_FORMAT, QuadBatch
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
+from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.app.viewers.winds.approach_rings import ApproachRings, RingTargets
@@ -82,9 +83,6 @@ from zapada.instruments.notes import format_note
 from zapada.works.view_state import NOTES_OPTION
 
 DEFAULT_WINDOW_SECONDS = 6.0
-MIN_WINDOW_SECONDS = 2.0
-MAX_WINDOW_SECONDS = 20.0
-ZOOM_FACTOR = 0.85
 # Sin nota sonando, el panel muestra (tenue) la que viene si empieza dentro de este tiempo: para preparar los dedos.
 NEXT_PREVIEW_SECONDS = 1.5
 PANEL_CACHE_SIZE = 48
@@ -231,7 +229,7 @@ class FingeringPanel:
         batch.add_image(self.key, rect.left(), rect.top(), round(rect.width()), round(rect.height()))
 
 
-class FingeringScene(RollLaneScene):
+class FingeringScene(ScrollingScene, RollLaneScene):
     """Un visor de digitación: el panel del instrumento (`FingeringPanel`) y su carril de tiempo (`time_lane`, con la
     interfaz de `TimeLane`), que van aparte para poder cambiar el carril sin tocar el panel. Con una sección partida
     en líneas, un panel por línea a la izquierda (la más aguda arriba) y un renglón del carril por línea a la
@@ -240,11 +238,10 @@ class FingeringScene(RollLaneScene):
 
     def _init_fingering(self, viewer: str, clock: PlaybackClock) -> None:
         self.viewer = viewer
-        self.clock = clock
+        self._init_scrolling(clock, DEFAULT_WINDOW_SECONDS)
         self.line = FingeringLine()
         self.context: PanelContext | None = None
         self.rows: tuple[FingeringRow, ...] = ()
-        self.window_seconds = DEFAULT_WINDOW_SECONDS
         self.has_buttons = viewer in BUTTON_VIEWERS
         self.time_lane = TimeLane(viewer) if self.has_buttons else ChipLane(viewer)
         self.roll_lane = RollLane(viewer)
@@ -295,14 +292,6 @@ class FingeringScene(RollLaneScene):
             self.time_lane.set_notes(build_chip_lane_notes(self.viewer, self.shown_rows()))
         self.roll_lane.set_notes(build_fingering_roll_notes(self.viewer, self.shown_rows()))
 
-    def set_window_seconds(self, seconds: float) -> None:
-        self.window_seconds = max(MIN_WINDOW_SECONDS, min(MAX_WINDOW_SECONDS, seconds))
-        self.update()
-
-    def zoom(self, steps: float) -> None:
-        """Más pasos, menos segundos en el carril (más cerca)."""
-        self.set_window_seconds(self.window_seconds * (ZOOM_FACTOR ** steps))
-
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
 
@@ -349,14 +338,14 @@ class FingeringScene(RollLaneScene):
     def panel_state(self, seconds: float) -> tuple[object, bool]:
         return panel_state(self.viewer, self.line, seconds)
 
-    def time_at_point(self, x: float, y: float) -> float:
-        """El tiempo de un punto del carril: por x, o por y con la cascada."""
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """The time of a point of the lane: by x, or by y in the falling roll; None outside the lane (the panels)."""
+        lane = self.lane_rect()
+        if not lane.contains(x, y):
+            return None
         if self.notes_mode:
-            return self.roll_lane.time_at_point(x, y, self.lane_rect(), self.clock.now(), self.window_seconds)
-        return self.time_lane.time_at_x(x, self.lane_rect(), self.clock.now(), self.window_seconds)
-
-    def is_on_lane(self, x: float, y: float) -> bool:
-        return self.lane_rect().contains(x, y)
+            return self.roll_lane.time_at_point(x, y, lane, self.clock.now(), self.window_seconds)
+        return self.time_lane.time_at_x(x, lane, self.clock.now(), self.window_seconds)
 
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         ratio = self.devicePixelRatioF()
@@ -378,29 +367,14 @@ class FingeringScene(RollLaneScene):
         return self._places
 
 
-class FingeringCanvas(FingeringScene, RhiCanvas):
-    """Un visor de digitación en su widget QRhi: clic en el carril para buscar, rueda para el zoom del carril."""
-
-    seek_requested = Signal(float)
+class FingeringCanvas(FingeringScene, ScrollingCanvas):
+    """A fingering viewer in its QRhi widget: click on the lane to seek, wheel to zoom the lane."""
 
     def __init__(self, viewer: str, clock: PlaybackClock, parent: QWidget | None = None) -> None:
-        RhiCanvas.__init__(self, parent)
+        ScrollingCanvas.__init__(self, parent)
         self._init_fingering(viewer, clock)
         self.setMinimumHeight(220 if viewer in BUTTON_VIEWERS else 140)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         on_language_change(self, self.update)
-
-    def sizeHint(self) -> QSize:
-        return QSize(880, 260)
-
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        if self.is_on_lane(event.position().x(), event.position().y()):
-            self.seek_requested.emit(max(0.0, self.time_at_point(event.position().x(), event.position().y())))
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        steps = event.angleDelta().y() / 120
-        if steps:
-            self.zoom(steps)
 
 
 class OffscreenFingering(FingeringScene, OffscreenSurface):

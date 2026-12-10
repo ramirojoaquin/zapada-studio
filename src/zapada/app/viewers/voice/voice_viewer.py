@@ -30,18 +30,19 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QColor, QFont, QMouseEvent
+from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
-from zapada.app.viewers.note_index import pitch_name
+from zapada.app.viewers.note_index import BLACK_KEY_SHARE, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.voice_pitch import TOLERANCE_CENTS
 from zapada.errors import CodedError
+from zapada.instruments.keyboard_geometry import is_black_key
 from zapada.instruments.model import Instrument
 from zapada.lyrics.timeline import LyricLine, TimedSyllable
 
@@ -51,7 +52,6 @@ GRID_MARGIN_SEMITONES = 2
 EMPTY_GRID = (48, 72)  # sin notas ni rango, de C3 a C5
 DEFAULT_VOICE_WINDOW_SECONDS = 8.0
 LABEL_COLUMN_WIDTH = 52
-BLACK_KEY_SHARE = 0.62
 RANGE_STRIP_WIDTH = 3.0
 LYRICS_STRIP_HEIGHT = 24
 BAR_FILL = 0.7
@@ -60,7 +60,6 @@ CURVE_THICKNESS = 2.0
 # Una sílaba se pone sobre la barra que suena cuando empieza (con este margen antes del inicio de la nota).
 SYLLABLE_ONSET_TOLERANCE = 0.15
 SYLLABLE_GAP = 3.0
-BLACK_KEYS = frozenset({1, 3, 6, 8, 10})
 OUT_OF_RANGE_SHADE = theme.OUT_OF_RANGE_SHADE
 KEY_SEPARATOR = theme.KEY_SEPARATOR
 # Anchos del rollo y del karaoke cuando se ven juntos (el karaoke al costado, a la derecha).
@@ -227,7 +226,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
     def seek_time_at(self, x: float, y: float) -> float | None:
         """El tiempo al que lleva un clic: el del pianoroll en Scroll o Falling; en la grilla, por x."""
         if not self.notes_mode:
-            return self.time_at_x(x) if x >= self.label_column_width else None
+            return super().seek_time_at(x, y)
         rect = self.roll_rect()
         if not rect.contains(x, y):
             return None
@@ -341,7 +340,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         row = self.row_height()
         for pitch in range(notes.grid_low, notes.grid_high + 1):
             y = self.pitch_y(pitch) - row / 2
-            is_black = pitch % OCTAVE in BLACK_KEYS
+            is_black = is_black_key(pitch)
             batch.add_rect(plot.left(), y, plot.width(), row, theme.ROLL_BLACK_ROW if is_black else theme.ROLL_WHITE_ROW)
             if pitch % OCTAVE == 0:
                 batch.add_rect(plot.left(), y + row - 0.5, plot.width(), 1.0, theme.ROLL_OCTAVE_LINE)
@@ -369,7 +368,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
                 self._labels.entry(pitch_name(pitch), color, ratio)
         for pitch in pitches:
             top = self.pitch_y(pitch) - row / 2
-            is_black = pitch % OCTAVE in BLACK_KEYS
+            is_black = is_black_key(pitch)
             is_lit = pitch in sounding
             batch.add_rect(0.0, top, key_width, row, self.note_color if is_lit and not is_black else theme.KEY_WHITE)
             if is_black:
@@ -526,11 +525,6 @@ class VoiceWidget(VoiceScene, ScrollingCanvas):
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         ScrollingCanvas.__init__(self, parent)
         self._init_voice(clock)
-
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        seconds = self.seek_time_at(event.position().x(), event.position().y())
-        if seconds is not None:
-            self.seek_requested.emit(max(0.0, seconds))
 
 
 class OffscreenVoice(VoiceScene, OffscreenSurface):

@@ -17,9 +17,9 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
-from zapada.app.viewers.note_index import VisibleNotes
-from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION, build_roll_notes, velocity_alpha, window_bounds
-from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
+from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, VisibleNotes
+from zapada.app.viewers.time_window import falling_lookahead, window_bounds
+from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
 from zapada.works.view_state import ROLL_MODES
 
 SCROLL, FALLING = ROLL_MODES
@@ -34,9 +34,46 @@ ALPHA_FUTURE, ALPHA_PAST = 0.8, 0.4
 NOTE_RADIUS = 3.0
 NOTE_GAP = 1.5
 MIN_NOTE_LENGTH = 3.0
-BLACK_KEY_DEPTH = 0.62
 LABEL_PIXEL_SIZE = 9
 MIN_LABEL_ROW = 6.0
+UNKNOWN_VELOCITY_ALPHA = 215
+MIN_ALPHA = 70
+MAX_ALPHA = 255
+
+
+def velocity_alpha(velocities: np.ndarray) -> np.ndarray:
+    """The opacity (0 to 1) of each note from its MIDI velocity (1 to 127); an unknown one (0) gets a fixed opacity."""
+    velocity = velocities.astype(np.float64)
+    return np.where(velocity <= 0, UNKNOWN_VELOCITY_ALPHA,
+                    (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * np.minimum(velocity, 127) / 127).astype(np.int64)) / 255.0
+
+
+def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_color: QColor, plot: QRectF,
+                     window_start: float, seconds_to_x: float, row_height: float,
+                     transpose: int = 0, top_pitch: int = HIGHEST_PITCH,
+                     pitch_count: int = KEY_COUNT) -> tuple[np.ndarray, np.ndarray]:
+    """Rectangles and premultiplied colors of the visible notes of a layer (without Python loops).
+
+    The color is that of the hand when known (right amber, left sky blue) and the layer's otherwise; the opacity comes
+    from the MIDI velocity (1 to 127), and an unknown one (0, a video source) gets a fixed opacity. `transpose` raises
+    the rows by that many semitones; the ones that leave the 88 keys fall outside the area and are clipped.
+    `top_pitch` and `pitch_count` bound the pitch axis (the 88 keys by default): the roll of an instrument viewer
+    shows only the range of the part."""
+    x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
+    width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
+    top = plot.top() + (top_pitch - visible.pitches.astype(np.float64) - transpose) * plot.height() / pitch_count + 0.5
+    height = np.full(len(x0), max(1.0, row_height - 1.0))
+    rects = np.stack([x0, top, width, height], axis=1)
+    alpha = velocity_alpha(visible.velocities)
+    bases = np.array([[color.redF(), color.greenF(), color.blueF()] for color in
+                      (layer_color, theme.RIGHT_HAND, theme.LEFT_HAND)])
+    choice = np.zeros(len(x0), dtype=np.int64)
+    if hands is not None:
+        choice = np.where(hands == HAND_RIGHT, 1, np.where(hands == HAND_LEFT, 2, 0))
+    colors = np.empty((len(x0), 4), dtype=np.float32)
+    colors[:, :3] = bases[choice] * alpha[:, None]
+    colors[:, 3] = alpha
+    return rects, colors
 
 
 @dataclass(frozen=True)
@@ -145,7 +182,7 @@ class RollLane:
 
     def lookahead(self, window_seconds: float) -> float:
         """Segundos que caen en Falling: lo que en Scroll queda a la derecha del cabezal."""
-        return window_seconds * (1.0 - PLAYHEAD_FRACTION)
+        return falling_lookahead(window_seconds)
 
     def time_at_x(self, x: float, rect: QRectF, now: float, window_seconds: float) -> float:
         plot = self.plot_rect(rect)
@@ -253,7 +290,7 @@ class RollLane:
         rows = len(pitches)
         is_black = np.array([is_black_key(int(pitch)) for pitch in pitches])
         left, width = rect.left(), KEYBOARD_GUTTER
-        keys = np.stack([np.full(rows, left), tops, np.where(is_black, width * BLACK_KEY_DEPTH, width),
+        keys = np.stack([np.full(rows, left), tops, np.where(is_black, width * BLACK_KEY_SHARE, width),
                          np.full(rows, row_height)], axis=1)
         base = np.stack([np.full(rows, left), tops, np.full(rows, width), np.full(rows, row_height)], axis=1)
         gutter = QRectF(left, plot.top(), width, plot.height())
@@ -318,12 +355,12 @@ class RollLane:
         self._add_snapped(batch, gaps, premultiplied(theme.KEY_WHITE_SHADE), strip, ratio)
         count = int(is_black.sum())
         black_rects = np.stack([xs[is_black], np.full(count, top), widths[is_black],
-                                np.full(count, height * BLACK_KEY_DEPTH)], axis=1)
+                                np.full(count, height * BLACK_KEY_SHARE)], axis=1)
         self._add_snapped(batch, black_rects, premultiplied(theme.KEY_BLACK), strip, ratio)
         for pitch, line in self._sounding(now):
             if self._low <= pitch <= self._high:
                 column = int(pitch) - self._low
-                key_height = height * BLACK_KEY_DEPTH if is_black[column] else height
+                key_height = height * BLACK_KEY_SHARE if is_black[column] else height
                 self._add_snapped(batch, np.array([[xs[column], top, widths[column], key_height]]),
                                   premultiplied(self._tone(int(line))), strip, ratio)
         for column in np.flatnonzero(pitches % 12 == 0):

@@ -16,7 +16,7 @@ from zapada.app.viewers.drums.drum_viewer import (
     hit_scale,
     is_ghost,
 )
-from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 WIDTH, HEIGHT = 1000, 400

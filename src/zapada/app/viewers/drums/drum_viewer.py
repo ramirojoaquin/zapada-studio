@@ -24,15 +24,15 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from PySide6.QtCore import QCoreApplication, QRectF
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter
+from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit
-from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.viewers.roll_lane import FALLING
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
+from zapada.app.viewers.time_window import falling_lookahead
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.percussion import LANES, piece_for_gm_note
@@ -257,8 +257,8 @@ class DrumScene(ScrollingScene):
         return self.notes_mode == FALLING
 
     def lookahead(self) -> float:
-        """Segundos de golpes que se ven caer: lo que en Scroll queda a la derecha del cabezal."""
-        return self.window_seconds * (1.0 - PLAYHEAD_FRACTION)
+        """Seconds of hits seen falling: what in Scroll lies right of the playhead."""
+        return falling_lookahead(self.window_seconds)
 
     def falling_kit_height(self) -> float:
         """El alto del kit de abajo en Falling (0 si está oculto)."""
@@ -279,11 +279,11 @@ class DrumScene(ScrollingScene):
         width = self.width() / len(shown)
         return QRectF(shown.index(lane) * width, 0.0, width, self.hit_line_y())
 
-    def time_at_point(self, x: float, y: float) -> float | None:
-        """El tiempo al que lleva un clic: por x en Scroll; en Falling, por y sobre la línea de llegada (más arriba,
-        más adelante). None si el clic no cae donde se busca."""
+    def seek_time_at(self, x: float, y: float) -> float | None:
+        """The time a click seeks to: by x in Scroll; in Falling, by y above the hit line (higher, later). None where
+        a click does not seek."""
         if not self.is_falling():
-            return self.time_at_x(x) if x >= self.label_column_width else None
+            return super().seek_time_at(x, y)
         line_y = self.hit_line_y()
         if y > line_y:
             return None
@@ -618,11 +618,6 @@ class DrumWidget(DrumScene, ScrollingCanvas):
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         ScrollingCanvas.__init__(self, parent)
         self._init_drums(clock)
-
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        seconds = self.time_at_point(event.position().x(), event.position().y())
-        if seconds is not None:
-            self.seek_requested.emit(max(0.0, seconds))
 
 
 class OffscreenDrums(DrumScene, OffscreenSurface):

@@ -10,9 +10,9 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
 from zapada.app.viewers.note_index import HandNoteIndex
-from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.score.staff_frame import OffscreenStaff
 from zapada.app.viewers.song_viewers import build_part_voice_notes, staff_pitch_offset
+from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_catalog import find_instrument
 from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, render_frame
 from zapada.app.viewers.voice.voice_viewer import (

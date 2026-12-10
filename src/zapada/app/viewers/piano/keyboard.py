@@ -30,7 +30,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change
-from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
+from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
     FINGER_COLOR,
@@ -303,7 +303,6 @@ def pedal_badge_font() -> QFont:
 
 
 KEY_TOP_NORMAL = 22  # franja de arriba: la línea del pedal de la partitura y la etiqueta "Ped." en vivo
-BLACK_KEY_HEIGHT = 0.62
 RELEASE_SECONDS = 0.22
 HANDLE_RADIUS = 10
 HANDLE_HIT_DISTANCE = 12
@@ -383,7 +382,7 @@ class KeyboardScene(VisualScene):
 
     def _black_bottom(self) -> float:
         top = self._key_top()
-        return top + (self.height() - top) * BLACK_KEY_HEIGHT
+        return top + (self.height() - top) * BLACK_KEY_SHARE
 
     def _key_path(self, rect: KeyRect, is_black: bool, inset: float = 0.5) -> QPainterPath:
         """Tecla con las esquinas de abajo redondeadas; arriba queda recta (sube hasta el borde del teclado)."""

@@ -7,23 +7,20 @@ traste y una línea de duración; se dibuja en su widget QRhi y fuera de pantall
 from __future__ import annotations
 
 import numpy as np
-from PySide6.QtCore import QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QWheelEvent
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from PySide6.QtCore import QRectF, QSize
+from PySide6.QtGui import QColor, QFont
+from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
+from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
 from zapada.app.viewers.note_index import NOTE_NAMES
-from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
+from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.tablature import TabNotes
 
 DEFAULT_TAB_WINDOW_SECONDS = 6.0
-MIN_TAB_WINDOW_SECONDS = 2.0
-MAX_TAB_WINDOW_SECONDS = 20.0
-TAB_ZOOM_FACTOR = 0.85
 LABEL_COLUMN_WIDTH = 34
 LANE_MARGIN = 22
 NOTE_HEIGHT = 18
@@ -35,15 +32,16 @@ def string_label(midi: int) -> str:
     return NOTE_NAMES[midi % 12]
 
 
-class TablatureScene(RollLaneScene):
+class TablatureScene(ScrollingScene, RollLaneScene):
     """Carriles de las cuerdas (la más aguda arriba, como se lee una tablatura) y las notas que pasan por el cabezal.
     No es un widget: usa width(), height(), devicePixelRatioF() y update() de su superficie."""
 
+    label_column_width = LABEL_COLUMN_WIDTH
+
     def _init_tablature(self, clock: PlaybackClock) -> None:
-        self.clock = clock
+        self._init_scrolling(clock, DEFAULT_TAB_WINDOW_SECONDS)
         self.tab_notes = TabNotes()
         self.tuning: tuple[int, ...] = ()
-        self.window_seconds = DEFAULT_TAB_WINDOW_SECONDS
         self.note_color = QColor(theme.ACCENT)
         self.roll_lane = RollLane("tablature")
         self.notes_mode = ""
@@ -74,7 +72,7 @@ class TablatureScene(RollLaneScene):
     def seek_time_at(self, x: float, y: float) -> float | None:
         """El tiempo al que lleva un clic: el del pianoroll en Scroll o Falling; en la tablatura, por x."""
         if not self.notes_mode:
-            return self.time_at_x(x) if x >= LABEL_COLUMN_WIDTH else None
+            return super().seek_time_at(x, y)
         return self.roll_lane.time_at_point(x, y, self.roll_rect(), self.clock.now(), self.window_seconds)
 
     def set_note_color(self, color: QColor) -> None:
@@ -82,19 +80,8 @@ class TablatureScene(RollLaneScene):
         self._refresh_roll()
         self.update()
 
-    def set_window_seconds(self, seconds: float) -> None:
-        self.window_seconds = max(MIN_TAB_WINDOW_SECONDS, min(MAX_TAB_WINDOW_SECONDS, seconds))
-        self.update()
-
-    def zoom(self, steps: int) -> None:
-        """Más pasos, menos segundos en la ventana (más cerca)."""
-        self.set_window_seconds(self.window_seconds * (TAB_ZOOM_FACTOR ** steps))
-
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
-
-    def plot_rect(self) -> QRectF:
-        return QRectF(LABEL_COLUMN_WIDTH, 0.0, max(1.0, self.width() - LABEL_COLUMN_WIDTH), max(1.0, self.height()))
 
     def lane_y(self, string: int) -> float:
         """Altura del carril de una cuerda (índice de la ficha, 0 la más grave, que va abajo)."""
@@ -104,11 +91,6 @@ class TablatureScene(RollLaneScene):
             return (top + bottom) / 2
         return bottom - string * (bottom - top) / (count - 1)
 
-    def time_at_x(self, x: float) -> float:
-        plot = self.plot_rect()
-        start, end = window_bounds(self.clock.now(), self.window_seconds)
-        return start + (x - plot.left()) / plot.width() * (end - start)
-
     def paint_scene(self, batch: QuadBatch, renderer) -> None:
         ratio = self.devicePixelRatioF()
         if self.notes_mode:
@@ -117,7 +99,7 @@ class TablatureScene(RollLaneScene):
         width, height = float(self.width()), float(self.height())
         plot = self.plot_rect()
         now = self.clock.now()
-        start, end = window_bounds(now, self.window_seconds)
+        start, end = self.visible_window()
         seconds_to_x = plot.width() / (end - start)
         for string in range(len(self.tuning)):
             y = self.lane_y(string)
@@ -165,29 +147,15 @@ class TablatureScene(RollLaneScene):
             self._frets.add_text(batch, label, left + NOTE_PADDING, y + 4.5, theme.ON_ACCENT, ratio)
 
 
-class TablatureWidget(TablatureScene, RhiCanvas):
-    """La tablatura en su widget QRhi: clic o arrastre para buscar, rueda para el zoom del tiempo."""
-
-    seek_requested = Signal(float)
+class TablatureWidget(TablatureScene, ScrollingCanvas):
+    """The tablature in its QRhi widget: click to seek, wheel to zoom the time."""
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
-        RhiCanvas.__init__(self, parent)
+        ScrollingCanvas.__init__(self, parent)
         self._init_tablature(clock)
-        self.setMinimumHeight(120)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def sizeHint(self) -> QSize:
         return QSize(880, 220)
-
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        seconds = self.seek_time_at(event.position().x(), event.position().y())
-        if seconds is not None:
-            self.seek_requested.emit(max(0.0, seconds))
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        steps = event.angleDelta().y() / 120
-        if steps:
-            self.zoom(steps)
 
 
 class OffscreenTablature(TablatureScene, OffscreenSurface):

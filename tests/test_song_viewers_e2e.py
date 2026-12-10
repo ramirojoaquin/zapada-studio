@@ -34,7 +34,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES
-from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_engine import OffscreenImages, QuadPainter
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.work.work_view import WorkView

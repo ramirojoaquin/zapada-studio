@@ -40,7 +40,6 @@ from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, Seg
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
-from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
 from zapada.app.viewers.score.notes_view import NotesView
 from zapada.app.viewers.score.score_bar import ScoreBar
 from zapada.app.viewers.score.score_engraving import (
@@ -54,6 +53,7 @@ from zapada.app.viewers.score.score_engraving import (
     tint_notes,
 )
 from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
+from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError, ErrorInfo
 from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO

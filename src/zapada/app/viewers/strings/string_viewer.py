@@ -18,22 +18,17 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QCoreApplication, QRectF, QSize, Signal
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QWheelEvent
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from PySide6.QtCore import QCoreApplication, QRectF, QSize
+from PySide6.QtGui import QColor, QFont
+from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
+from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
 from zapada.app.viewers.note_index import NOTE_NAMES
-from zapada.app.viewers.piano.piano_roll import window_bounds
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
 from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
-from zapada.app.viewers.strings.tablature import (
-    DEFAULT_TAB_WINDOW_SECONDS,
-    MAX_TAB_WINDOW_SECONDS,
-    MIN_TAB_WINDOW_SECONDS,
-    TAB_ZOOM_FACTOR,
-)
+from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
+from zapada.app.viewers.strings.tablature import DEFAULT_TAB_WINDOW_SECONDS
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES, POSITIONS
@@ -226,12 +221,12 @@ class LaneBoxes:
             atlas.add_text(batch, text, x, baseline, ink, ratio)
 
 
-class StringViewerScene(RollLaneScene):
+class StringViewerScene(ScrollingScene, RollLaneScene):
     """Escena de un visor de cuerdas. No es un widget: usa width(), height(), devicePixelRatioF() y update() de su
     superficie."""
 
     def _init_strings(self, clock: PlaybackClock, kind: str) -> None:
-        self.clock = clock
+        self._init_scrolling(clock, DEFAULT_TAB_WINDOW_SECONDS)
         self.kind = kind
         self.scene = StringScene()
         self.status = ""
@@ -241,7 +236,6 @@ class StringViewerScene(RollLaneScene):
         self._is_chord_simplified = False
         self.lane = STRUM_LANE if kind == UKULELE_KIND else NOTE_LANE if kind == BOWED_KIND else TABLATURE_LANE
         self.is_compact = False
-        self.window_seconds = DEFAULT_TAB_WINDOW_SECONDS
         self.color = QColor(theme.ACCENT)
         self.roll_lane = RollLane(f"strings.{kind}")
         self.notes_mode = ""
@@ -299,13 +293,6 @@ class StringViewerScene(RollLaneScene):
         self.color = QColor(color)
         self._refresh_roll()
         self.update()
-
-    def set_window_seconds(self, seconds: float) -> None:
-        self.window_seconds = max(MIN_TAB_WINDOW_SECONDS, min(MAX_TAB_WINDOW_SECONDS, seconds))
-        self.update()
-
-    def zoom(self, steps: int) -> None:
-        self.set_window_seconds(self.window_seconds * (TAB_ZOOM_FACTOR ** steps))
 
     def clear_color(self) -> QColor:
         return QColor(theme.SURFACE)
@@ -382,10 +369,6 @@ class StringViewerScene(RollLaneScene):
         if has_open and highest < self.scene.neck_frets:
             return 0, highest + 1
         return min(max(0, self.scene.neck_frets - count), highest - count + 2), count
-
-    def time_at_x(self, x: float) -> float:
-        start, end = window_bounds(self.clock.now(), self.window_seconds)
-        return start + x / max(1.0, self.width()) * (end - start)
 
     def roll_rect(self) -> QRectF | None:
         """Dónde está el rollo (arriba en Falling, en el lugar del carril en Scroll), o None si no hay rollo."""
@@ -941,7 +924,7 @@ class StringViewerScene(RollLaneScene):
             self._title.add_text(batch, arrows,
                                  MARGIN + 70, lane.top() - 8, theme.TEXT_FAINT, ratio)
         batch.add_rect(lane.left(), lane.top(), lane.width(), lane.height(), theme.ROLL_BLACK_ROW)
-        start, end = window_bounds(now, self.window_seconds)
+        start, end = self.visible_window()
         seconds_to_x = lane.width() / (end - start)
         playhead = lane.left() + (now - start) * seconds_to_x
         # Lo ya tocado queda en una franja apagada; lo que suena se dibuja encima con su color.
@@ -1076,29 +1059,16 @@ class StringViewerScene(RollLaneScene):
         atlas.add_text(batch, text, x - width / 2, baseline, color, ratio)
 
 
-class StringViewerWidget(StringViewerScene, RhiCanvas):
-    """Un visor de cuerdas en su widget QRhi: clic en el carril para buscar, rueda para el zoom del tiempo."""
-
-    seek_requested = Signal(float)
+class StringViewerWidget(StringViewerScene, ScrollingCanvas):
+    """A strings viewer in its QRhi widget: click on the lane to seek, wheel to zoom the time."""
 
     def __init__(self, clock: PlaybackClock, kind: str, parent: QWidget | None = None) -> None:
-        RhiCanvas.__init__(self, parent)
+        ScrollingCanvas.__init__(self, parent)
         self._init_strings(clock, kind)
         self.setMinimumHeight(140)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def sizeHint(self) -> QSize:
         return QSize(1100, 420)
-
-    def mousePressEvent(self, event: QMouseEvent) -> None:
-        seconds = self.seek_time_at(event.position().x(), event.position().y())
-        if seconds is not None:
-            self.seek_requested.emit(max(0.0, seconds))
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        steps = event.angleDelta().y() / 120
-        if steps:
-            self.zoom(steps)
 
 
 class OffscreenStringViewer(StringViewerScene, OffscreenSurface):

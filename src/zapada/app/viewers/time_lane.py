@@ -22,7 +22,7 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, premultiplied
-from zapada.app.viewers.piano.piano_roll import window_bounds
+from zapada.app.viewers.time_window import window_bounds
 
 ROW_HEIGHT = 20.0
 LANE_PADDING = 4.0

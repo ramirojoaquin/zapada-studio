@@ -15,7 +15,7 @@ from PySide6.QtTest import QTest
 from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
-from zapada.app.viewers.piano.piano_roll import PLAYHEAD_FRACTION
+from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
 from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.transcription.notes_io import write_notes_file
