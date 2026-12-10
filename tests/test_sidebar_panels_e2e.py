@@ -3,12 +3,13 @@ de la práctica, el metrónomo y el modo de espera a la vista sin desplazar, un 
 vacías ocultas, la sección ARMONÍA y las exportaciones juntas, y los bloqueos con su arreglo."""
 from __future__ import annotations
 
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QPoint, QTimer
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 from test_practice_e2e import right_click
 from test_stage_e2e import click, make_band_work, open_work, process_pool, window  # noqa: F401
 
 from zapada.app.mixer.play_along import ToggleSwitch
+from zapada.app.settings import SettingsDialog
 from zapada.app.work.annotations_panel import AnnotationDialog, AnnotationsPanel
 from zapada.app.work.lyrics_source import LyricsSourceSection
 from zapada.app.work.panels import SwitchRow
@@ -95,8 +96,24 @@ def test_sin_salida_midi_el_boton_abre_los_ajustes(qtbot, window, tmp_path):
     view.midi.configure("", "")
     view.wait_session.state_changed.emit()
     assert lights.output_button.isVisible()
+    seen_settings: list[SettingsDialog] = []
+    click_finished: list[bool] = []
+
+    # El clic abre SettingsDialog con exec(), que bloquea hasta cerrarse: un temporizador busca el diálogo modal, lo
+    # registra y lo cierra. Si todavía no está abierto, reintenta hasta que el clic termine.
+    def close_settings_when_open() -> None:
+        dialog = QApplication.activeModalWidget()
+        if isinstance(dialog, SettingsDialog):
+            seen_settings.append(dialog)
+            dialog.reject()
+        elif not click_finished:
+            QTimer.singleShot(20, close_settings_when_open)
+
+    QTimer.singleShot(0, close_settings_when_open)
     with qtbot.waitSignal(view.settings_requested):
         click(lights.output_button)
+    click_finished.append(True)
+    assert len(seen_settings) == 1
 
 
 def test_el_interruptor_de_luces_prende_las_luces_y_el_clic_derecho_las_apaga(qtbot, window, tmp_path):
