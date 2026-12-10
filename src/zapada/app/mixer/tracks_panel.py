@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.mixer.curation_widgets import CurationSection
 from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
+from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
 from zapada.app.ui.data_names import candidate_name, unit_name
@@ -344,10 +345,11 @@ class TracksPanel(QWidget):
         self.presets.setProperty("size", "large")
         self.presets.add_option(MixPreset.ALL, lambda: translate("TracksPanel", "All"),
                                 lambda: translate("TracksPanel", "Everything sounds: the original recording, with Play along off"))
+        self._is_play_along_possible = True
         self.presets.add_option(MixPreset.WITHOUT_MY_PART, lambda: translate("TracksPanel", "Without my part"),
-                                lambda: translate("TracksPanel", "Turns Play along on: your part goes quiet so you can play it"))
+                                lambda: self._part_preset_tooltip(MixPreset.WITHOUT_MY_PART))
         self.presets.add_option(MixPreset.ONLY_MY_PART, lambda: translate("TracksPanel", "Only my part"),
-                                lambda: translate("TracksPanel", "Only your part sounds, to learn it"))
+                                lambda: self._part_preset_tooltip(MixPreset.ONLY_MY_PART))
         self.presets.selected.connect(lambda key: self.preset_requested.emit(MixPreset(key)))
         enable_reset_on_right_click(self.presets, lambda: self.presets.choose(MixPreset.ALL),
                                     lambda: translate("TracksPanel", "All"))
@@ -396,6 +398,21 @@ class TracksPanel(QWidget):
         self._footer_position += 1
 
     # Tree and state
+
+    def set_play_along_possible(self, is_possible: bool) -> None:
+        """Without Yo toco (a single kept track) the shortcuts that need your part are off, with the reason."""
+        self._is_play_along_possible = is_possible
+        for preset in (MixPreset.WITHOUT_MY_PART, MixPreset.ONLY_MY_PART):
+            button = self.presets.button(preset)
+            button.setEnabled(is_possible)
+            button.setToolTip(self._part_preset_tooltip(preset))
+
+    def _part_preset_tooltip(self, preset: MixPreset) -> str:
+        if not self._is_play_along_possible:
+            return play_along_unavailable_text()
+        if preset == MixPreset.WITHOUT_MY_PART:
+            return translate("TracksPanel", "Turns Play along on: your part goes quiet so you can play it")
+        return translate("TracksPanel", "Only your part sounds, to learn it")
 
     def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = (),
                  curation: CuratedTracks | None = None) -> None:

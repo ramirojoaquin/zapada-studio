@@ -22,8 +22,9 @@ from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.work import work_loader
+from zapada.audio.mix_state import MixPreset
 from zapada.separation import recuration
-from zapada.separation.stems import read_manifest
+from zapada.separation.stems import STEMS_FROM_MIX, read_manifest
 from zapada.works.work import WorkPaths
 
 WORK_ID = "banda-sw-curada"
@@ -176,3 +177,48 @@ def test_the_doubtful_drums_question_is_answered_with_a_click(qtbot, window, dou
         ("mix/drums", "answer", "Batería")]
     drums = rows(window)["drums"]
     assert drums.name_label.text() == "Drums" and drums.expand_button is not None
+
+
+@pytest.fixture
+def lone_piano_work(tmp_path, monkeypatch) -> Path:
+    """Obra separada de la que solo quedó el piano: las otras 5 pistas suenan 45 dB bajo la mezcla (Descartadas)."""
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    tones = {name: 200.0 + 450.0 * index for index, name in enumerate(STEMS_FROM_MIX)}
+    paths = make_mix_work(tmp_path / "piano", seconds=SECONDS, tones=tones, work_id="piano-sola", with_video=True)
+    write_tone(paths.audio_file, 440.0, SECONDS)
+    for name in STEMS_FROM_MIX:
+        if name != "piano":
+            _scale(paths.stems_dir / f"{name}.wav", 10 ** (-45.0 / 20))
+    manifest = read_manifest(paths.stems_manifest_file)
+    mix_part, features = recuration.measure_mix_stems(paths.audio_file, paths.stems_dir, manifest)
+    recuration.write_features(recuration.stem_features_file(paths.stems_dir), features)
+    recuration.write_stem_curation(paths.stems_dir, manifest, mix_part, features, None)
+    return paths.root
+
+
+def test_play_along_waits_for_a_second_kept_track_and_turns_on_when_one_is_recovered(qtbot, window, lone_piano_work):
+    open_band_work(qtbot, window, lone_piano_work)
+    view = window.work_view
+    control = view.mix.control
+    assert list(rows(window)) == ["piano"]
+    assert control.isVisible() and not control.switch.isEnabled() and not control.part_button.isEnabled()
+    assert control.switch.toolTip().startswith("Play along needs at least 2 tracks")
+    assert view.sidebar._buttons["tracks"].isVisible()
+    open_tracks_panel(window)
+    presets = panel(window).presets
+    assert presets.button(MixPreset.ALL).isEnabled() and not presets.button(MixPreset.WITHOUT_MY_PART).isEnabled()
+    assert presets.button(MixPreset.ONLY_MY_PART).toolTip().startswith("Play along needs at least 2 tracks")
+    with qtbot.waitSignal(view.mix.message_posted) as message:
+        window.actions_by_id["toggle_play_along"].trigger()
+    assert message.args[0].startswith("Play along needs at least 2 tracks")
+    assert not view.controller.mix_state().is_your_part_enabled
+
+    section = panel(window).curation_section
+    click(section.discarded_toggle)
+    click(section.discarded_rows["mix/bass"].recover_button)
+    qtbot.waitUntil(lambda: "bass" in rows(window), timeout=5000)
+    assert control.switch.isEnabled() and control.part_button.isEnabled()
+    assert presets.button(MixPreset.WITHOUT_MY_PART).isEnabled()
+    assert control.switch.toolTip().startswith("Play along: your part goes quiet")
+    click(control.part_button)
+    assert view.mix.popover.isVisible()

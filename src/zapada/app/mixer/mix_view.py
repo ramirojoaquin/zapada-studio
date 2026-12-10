@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.mixer.click_strip import ClickStrip
-from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover
+from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover, play_along_unavailable_text
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.shortcuts import TRACKS, translated
 from zapada.app.ui import theme
@@ -32,6 +32,7 @@ from zapada.audio.track_tree import (
     TrackNode,
     active_preset,
     build_track_tree,
+    can_play_along,
     find_node,
     has_mixer,
     track_ids,
@@ -193,6 +194,7 @@ class MixSection(QObject):
         self._parts_with_notes: frozenset[str] = frozenset()
         self._has_score = False
         self._is_available = False
+        self._is_play_along_possible = True
         self.panel = TracksPanel()
         self.click_strip = ClickStrip()
         self._extra_click_strips: list[ClickStrip] = []
@@ -287,10 +289,15 @@ class MixSection(QObject):
         notes = tuple(part for part in TOP_LEVEL_ORDER
                       if part in parts_with_notes or not parts_with_notes.isdisjoint(CHILDREN_OF.get(part, ())))
         self.chips.set_work(notes, has_score)
-        self._set_available(has_mixer(self.tree))
+        self._set_available(has_mixer(self.tree, self.player.curated_tracks()))
         self.paths = paths
         if not self.is_available():
             return
+        self._is_play_along_possible = can_play_along(self.tree)
+        self.control.set_possible(self._is_play_along_possible)
+        self.panel.set_play_along_possible(self._is_play_along_possible)
+        if not self._is_play_along_possible and self.player.mix_state().is_your_part_enabled:
+            self.player.set_play_along(False)
         state = self.player.mix_state()
         self.panel.set_tree(self.tree, tuple(state.expanded), self.player.curated_tracks())
         self.panel.curation_section.set_sensitivity_busy(self.player.is_recurating())
@@ -381,8 +388,17 @@ class MixSection(QObject):
         self.explain_unavailable()
         return True
 
-    def request_preset(self, preset: MixPreset) -> None:
+    def _is_play_along_blocked(self) -> bool:
+        """The Yo toco actions in a work with a mixer but a single kept track say why they do nothing."""
         if self._is_blocked():
+            return True
+        if self._is_play_along_possible:
+            return False
+        self.message_posted.emit(play_along_unavailable_text())
+        return True
+
+    def request_preset(self, preset: MixPreset) -> None:
+        if self._is_blocked() or (preset != MixPreset.ALL and self._is_play_along_blocked()):
             return
         state = self.player.mix_state()
         if preset != MixPreset.ALL and state.your_part.track is None:
@@ -393,7 +409,7 @@ class MixSection(QObject):
         self.player.apply_preset(preset)
 
     def set_enabled(self, is_enabled: bool) -> None:
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         state = self.player.mix_state()
         if is_enabled and state.your_part.track is None:
@@ -404,19 +420,19 @@ class MixSection(QObject):
 
     def toggle_enabled(self) -> None:
         """Y shortcut: turns Yo toco on or off; without a chosen part it opens the panel to choose it."""
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         self.set_enabled(not self.player.mix_state().is_your_part_enabled)
 
     def choose_part(self, choice: PartChoice) -> None:
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         if choice.track is None:
             self.player.set_play_along(False)
         self.player.set_my_part(choice.track, choice.instrument)
 
     def show_panel(self) -> None:
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         anchor = self.control.part_button
         if not anchor.isVisible():

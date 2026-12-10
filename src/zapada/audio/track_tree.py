@@ -149,9 +149,21 @@ def walk(tree: tuple[TrackNode, ...]) -> Iterator[TrackNode]:
         yield from node.nodes()
 
 
-def has_mixer(tree: tuple[TrackNode, ...]) -> bool:
-    """Hay mezclador y Yo toco solo con más de una pista: en una obra Piano solo no hay nada que apagar."""
-    return len(tree) > 1
+# Yo toco needs something left to play over: at least this many tracks the curation kept (in any mode).
+MIN_PLAY_ALONG_TRACKS = 2
+
+
+def has_mixer(tree: tuple[TrackNode, ...], curated: CuratedTracks | None = None) -> bool:
+    """There is a mixer (the Tracks panel) with more than one track, or in a separated work whose curation left one
+    or none: the panel is where its discarded tracks are recovered and the sensitivity changes. A work without
+    separated tracks has a single track, the whole recording."""
+    return len(tree) > 1 or (curated is not None and curated.stems is not None)
+
+
+def can_play_along(tree: tuple[TrackNode, ...]) -> bool:
+    """Yo toco only with at least MIN_PLAY_ALONG_TRACKS kept tracks: with a single one (a piano solo where everything
+    else went to Discarded) muting your part leaves nothing to play over."""
+    return len(tree) >= MIN_PLAY_ALONG_TRACKS
 
 
 def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
