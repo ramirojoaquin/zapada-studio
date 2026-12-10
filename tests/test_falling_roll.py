@@ -13,9 +13,9 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.note_sources import load_measure_times
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, VisualPalette
-from zapada.app.work.work_loader import load_measure_times
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.keyboard_geometry import ManualAlignment

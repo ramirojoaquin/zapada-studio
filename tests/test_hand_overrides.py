@@ -3,7 +3,7 @@ from pathlib import Path
 
 import mido
 
-from zapada.app.work.work_loader import read_note_source
+from zapada.app.viewers.note_sources import read_note_source
 from zapada.transcription.hand_overrides import HandOverride, HandOverrideSet
 from zapada.transcription.notes_io import (
     convert_notes_file_to_midi,

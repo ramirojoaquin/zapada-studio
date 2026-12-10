@@ -13,7 +13,7 @@ from zapada.app.ui.controls import IconButton, PanelCloseButton
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, bind_tooltip
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard, PanelRect, default_rect, denormalize_rect
-from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, VisualPalette
+from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import VideoRect
 
@@ -23,20 +23,6 @@ TRANSPORT_OVERLAY_MARGIN = 16
 CORNER_BUTTON_MARGIN = 14
 CORNER_BUTTON_SIZE = 36
 CORNER_FADE_MS = 160
-
-
-def visual_palette() -> VisualPalette:
-    """Paleta de las visualizaciones con los tokens mismos del tema (no copias): un cambio de tema la alcanza."""
-    return VisualPalette(
-        right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, neutral=theme.TEXT_MUTED, compare=theme.VIOLET,
-        correct=theme.SUCCESS, wrong=theme.DANGER, background=theme.BACKGROUND, lane_black=theme.LANE_BLACK,
-        guide=theme.KEY_GUIDE, measure_line=theme.KEY_MEASURE_LINE, text_muted=theme.TEXT_MUTED,
-        white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE, black_key=theme.KEY_BLACK,
-        black_key_top=theme.KEY_BLACK_TOP, key_edge=theme.KEY_EDGE, fallboard=theme.KEY_FALLBOARD,
-        fallboard_edge=theme.KEY_FALLBOARD_EDGE, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
-        handle=theme.PLAYHEAD, handle_outline=theme.HANDLE_OUTLINE, handle_grip=theme.HANDLE_GRIP,
-        pedal_off=theme.GRID_SOFT,
-    )
 
 
 def overlay_keyboard_band(video: VideoRect) -> tuple[float, float]:

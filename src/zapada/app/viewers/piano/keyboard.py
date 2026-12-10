@@ -110,6 +110,20 @@ class VisualPalette:
         return self.neutral
 
 
+def visual_palette() -> VisualPalette:
+    """Paleta de las visualizaciones con los tokens mismos del tema (no copias): un cambio de tema la alcanza."""
+    return VisualPalette(
+        right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, neutral=theme.TEXT_MUTED, compare=theme.VIOLET,
+        correct=theme.SUCCESS, wrong=theme.DANGER, background=theme.BACKGROUND, lane_black=theme.LANE_BLACK,
+        guide=theme.KEY_GUIDE, measure_line=theme.KEY_MEASURE_LINE, text_muted=theme.TEXT_MUTED,
+        white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE, black_key=theme.KEY_BLACK,
+        black_key_top=theme.KEY_BLACK_TOP, key_edge=theme.KEY_EDGE, fallboard=theme.KEY_FALLBOARD,
+        fallboard_edge=theme.KEY_FALLBOARD_EDGE, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
+        handle=theme.PLAYHEAD, handle_outline=theme.HANDLE_OUTLINE, handle_grip=theme.HANDLE_GRIP,
+        pedal_off=theme.GRID_SOFT,
+    )
+
+
 def velocity_strength(velocity: int) -> float:
     """Fuerza visual 0,45 a 1 según la velocidad MIDI; desconocida (0) es casi plena."""
     if velocity <= 0:

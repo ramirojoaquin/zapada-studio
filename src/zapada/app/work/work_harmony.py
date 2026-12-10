@@ -18,8 +18,8 @@ from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, LYRICS_STAGE, STRUCTU
 from zapada.app.tasks.step_labels import task_heading
 from zapada.app.tasks.task_session import TaskRequest
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.note_sources import load_measure_times
 from zapada.app.viewers.voice.lyrics_timeline import read_lyric_lines
-from zapada.app.work.work_loader import load_measure_times
 from zapada.chords.document import ChordsDocument, chord_symbols_by_duration, document_key, read_chords_file
 from zapada.errors import CodedError
 from zapada.score.harmony import find_key

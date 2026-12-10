@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.app.viewers.note_sources import NoteSourceData, read_note_source
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     KARAOKE_VIEWER,
@@ -38,8 +39,8 @@ from zapada.app.viewers.viewer_catalog import (
 )
 from zapada.app.viewers.viewer_engine import QuadFrame, SideBySideFrame, StackedFrame, ViewerFrame
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
-from zapada.app.work.work_loader import NoteSourceData, read_note_source
 from zapada.errors import CodedError
+from zapada.runtime.processes import exit_with_parent
 from zapada.works.parts import Part, available_parts
 from zapada.works.view_state import STRING_VIEWERS, VIEWERS, resolve_voice_mode, song_viewer_option, viewer_notes_mode
 from zapada.works.work import WorkPaths
@@ -127,9 +128,8 @@ class WorkNotes:
 def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """El visor de piano: el teclado y el rollo (Scroll) o la cascada (Falling) en el orden y la proporción del modo."""
     from zapada.app.viewers.piano.falling_roll import OffscreenFallingRoll
-    from zapada.app.viewers.piano.keyboard import OffscreenKeyboard
+    from zapada.app.viewers.piano.keyboard import OffscreenKeyboard, visual_palette
     from zapada.app.viewers.piano.piano_roll import OffscreenPianoRoll
-    from zapada.app.work.video_frame import visual_palette
 
     plan = notes.plan
     if is_main_part(part):
@@ -402,9 +402,7 @@ def start_offscreen_application():
 def run_frame_worker(plan, buffer, tasks, results) -> None:
     """Proceso de dibujo: arma el escenario una vez y dibuja los cuadros que llegan por `tasks` (índice y lugar del
     búfer); avisa cada uno por `results`. Un error se avisa con su traza y termina el proceso."""
-    from zapada.app.work.work_loader import _exit_with_parent
-
-    _exit_with_parent(os.getppid())
+    exit_with_parent(os.getppid())
     application = start_offscreen_application()
     if plan.language:
         from zapada.app.i18n import install_language

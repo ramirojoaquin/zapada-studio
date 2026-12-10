@@ -15,7 +15,7 @@ from zapada.app.viewers.note_choice_options import NoteChoiceOptions
 from zapada.app.viewers.notes_modes import NotesModeOptions, NotesModes
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard
-from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard
+from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget
 from zapada.app.viewers.score.score_view import ScoreView
 from zapada.app.viewers.song_viewer_options import (
@@ -41,7 +41,7 @@ from zapada.app.viewers.voice.voice_panel import VoicePanel
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
 from zapada.app.work.stage_bars import RollToolbar, SelectionBar, TablatureOptions, ViewerBar
-from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band, visual_palette
+from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import VideoRect, fit_video_rect
 from zapada.works.view_state import (
