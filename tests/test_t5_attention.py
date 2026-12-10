@@ -1,7 +1,7 @@
-"""Atención de T5 vendorizada de YourMT3 (engines/yourmt3/vendor_yourmt3/model/t5_attention.py): copia de la de
-transformers 4.45 con caché en tuplas, para correr con transformers 4.57 sin cambiar la salida. La salida con pesos y
-entradas fijos queda guardada en tests/fixtures/t5_attention_reference.json; para regenerarla tras un cambio querido:
-`python tests/test_t5_attention.py` (escribe ese archivo). Necesita torch y transformers (extra `yourmt3`)."""
+"""Vendored T5 attention of YourMT3 (engines/yourmt3/vendor_yourmt3/model/t5_attention.py): a copy of the one in
+transformers 4.45 with tuple caching, to run with transformers 4.57 without changing the output. The output with fixed
+weights and inputs is stored in tests/fixtures/t5_attention_reference.json; to regenerate it after an intended change:
+`python tests/test_t5_attention.py` (writes that file). Needs torch and transformers (extra `yourmt3`)."""
 from __future__ import annotations
 
 import importlib.util
@@ -32,7 +32,7 @@ def small_config(is_decoder: bool):
 
 
 def compute_outputs() -> dict[str, list]:
-    """Atención propia del codificador, del decodificador paso a paso con caché, y cruzada, con semilla fija."""
+    """Encoder self-attention, step-by-step decoder with cache, and cross-attention, with a fixed seed."""
     module = load_module()
     torch.manual_seed(1234)
     encoder_layer = module.T5LayerSelfAttention(small_config(False), has_relative_attention_bias=True).eval()
@@ -59,7 +59,7 @@ def compute_outputs() -> dict[str, list]:
     }
 
 
-def test_la_atencion_da_la_salida_guardada():
+def test_the_attention_gives_the_saved_output():
     expected = json.loads(REFERENCE_FILE.read_text(encoding="utf-8"))
     actual = compute_outputs()
     assert actual.keys() == expected.keys()
@@ -68,7 +68,7 @@ def test_la_atencion_da_la_salida_guardada():
         assert torch.allclose(torch.tensor(actual[name]), torch.tensor(values), atol=1e-6, rtol=0), name
 
 
-def test_decodificar_paso_a_paso_con_cache_da_lo_mismo_que_de_una_vez():
+def test_decoding_step_by_step_with_cache_gives_the_same_as_all_at_once():
     outputs = compute_outputs()
     assert torch.allclose(torch.tensor(outputs["decoder_stepwise"]), torch.tensor(outputs["decoder_full"]), atol=1e-5)
 

@@ -1,4 +1,4 @@
-"""Avance de Audiveris leído de su log (hojas y pasos por hoja)."""
+"""Audiveris progress read from its log (sheets and steps per sheet)."""
 import sys
 from pathlib import Path
 

@@ -114,7 +114,7 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | `ZAPADA_ENGINE_PYTHON` | Opcional: Python de otro entorno con que correr los motores, en vez del de la app |
    | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `<datos>/models/separation`) |
    | `ZAPADA_LIBRUBBERBAND`, `ZAPADA_LIBSFIZZ` | Ruta de la biblioteca nativa si no está en el sistema |
-   | `MUSESCORE_BIN` | Ejecutable de MuseScore 4 para armar el PDF de la partitura (por omisión, la AppImage en `<datos>/bin/MuseScore4.AppImage`) |
+   | `ZAPADA_MUSESCORE_BIN` | Ejecutable de MuseScore 4 para armar el PDF de la partitura (por omisión, la AppImage en `<datos>/bin/MuseScore4.AppImage`) |
    | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
 
    **Dónde guarda Zapada Studio cada cosa** (valores por defecto que da `platformdirs`; se cambian desde los ajustes,

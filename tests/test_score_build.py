@@ -1,4 +1,4 @@
-"""Pruebas que necesitan el entorno del motor (music21): se omiten si no está instalado."""
+"""Tests that need the engine environment (music21): skipped if it is not installed."""
 import json
 import sys
 from pathlib import Path
@@ -8,9 +8,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 music21 = pytest.importorskip("music21")
 
-from omr_tools.build_score import build_score, chords_for_hand, detect_key, spell_pitch
+from omr_tools.build_score import chords_for_hand, detect_key, spell_pitch
+from omr_tools.full_score import PartInput, build_full_score
 from omr_tools.grid import QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts, quantize_notes
 
+from zapada.instruments.catalog import load_catalog
+from zapada.score.score_parts import build_score_part
 from zapada.transcription.hands import split_hands
 
 FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
@@ -24,7 +27,10 @@ def load_fixture_score():
     beats = fit_beats_to_notes(notes, beats_doc["beats"])
     quantized = quantize_notes(notes, beats)
     measures = measure_lengths(measure_starts(beats, beats_doc["downbeats"]), 32)
-    return build_score(quantized, measures, beats, "Fixture"), quantized
+    piano = load_catalog().get("piano")
+    part = PartInput(build_score_part("piano", "track-piano", piano.name, piano), quantized)
+    score, _ = build_full_score([part], measures, beats, "Fixture", detect_key(quantized))
+    return score, quantized
 
 
 def test_key_of_the_fixture_is_g_minor():

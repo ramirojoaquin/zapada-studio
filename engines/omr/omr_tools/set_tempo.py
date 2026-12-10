@@ -1,6 +1,6 @@
-"""Cambia el tempo de una obra de partitura ya importada: reescribe el MIDI y notes.json desde su MusicXML (sin volver a
-leer la imagen) y deja el tempo en el informe score/<fuente>.report.json. El audio lo vuelve a renderizar
-zapada.score.set_tempo, que llama a este comando."""
+"""Changes the tempo of an already imported score work: rewrites the MIDI and notes.json from its MusicXML (without
+reading the image again) and leaves the tempo in the report score/<source>.report.json. The audio is rendered again
+by zapada.score.set_tempo, which calls this command."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ from zapada.works.work import WorkPaths
 
 
 def set_tempo(work_root: Path, bpm: float, reporter: ProgressReporter) -> str:
-    """Devuelve la fuente de notas de la obra (omr o notation), cuyos archivos quedaron al nuevo tempo."""
+    """Returns the notes source of the work (omr or notation), whose files were left at the new tempo."""
     if not MIN_TEMPO_BPM <= bpm <= MAX_TEMPO_BPM:
         raise CodedError("tempo-out-of-range", minimum=MIN_TEMPO_BPM, maximum=MAX_TEMPO_BPM)
     paths = WorkPaths(work_root)
@@ -33,13 +33,13 @@ def set_tempo(work_root: Path, bpm: float, reporter: ProgressReporter) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="set-tempo", description="Cambia el tempo de una obra de partitura")
-    parser.add_argument("work", type=Path, help="Carpeta de la obra")
-    parser.add_argument("bpm", type=float, help="Negras por minuto")
+    parser = argparse.ArgumentParser(prog="set-tempo", description="Changes the tempo of a score work")
+    parser.add_argument("work", type=Path, help="Work folder")
+    parser.add_argument("bpm", type=float, help="Quarter notes per minute")
     arguments = parser.parse_args()
     reporter = ProgressReporter()
     source = set_tempo(arguments.work.resolve(), arguments.bpm, reporter)
-    print(f"Tempo de {source}: {arguments.bpm:g} negras por minuto", file=sys.stderr)
+    print(f"Tempo of {source}: {arguments.bpm:g} quarter notes per minute", file=sys.stderr)
     return 0
 
 

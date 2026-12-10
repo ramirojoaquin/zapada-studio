@@ -1,9 +1,9 @@
-"""Costo de la hoja de acordes (COMP-14) con una obra sintética del tamaño de una canción larga.
+"""Cost of the chord sheet (COMP-14) with a synthetic work the size of a long song.
 
-Mide, sin ventana en pantalla (offscreen), cuánto tardan armar la hoja, repartir las filas, pintar un cuadro, seguir la
-reproducción, escribir el texto, el ChordPro y el PDF, y cuánta RAM suma. Uso:
+Measures, without an on-screen window (offscreen), how long it takes to build the sheet, split the rows, paint a frame,
+follow playback, write the text, the ChordPro and the PDF, and how much RAM it adds. Usage:
 
-    QT_QPA_PLATFORM=offscreen uv run python scripts/measure_chord_sheet.py [duración en segundos] [versos]
+    QT_QPA_PLATFORM=offscreen uv run python scripts/measure-chord-sheet.py [duration in seconds] [verses]
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def make_source(duration: float, verse_count: int) -> SheetSource:
     for index in range(verse_count):
         start = index * verse_seconds
         step = verse_seconds * 0.9 / SYLLABLES_PER_VERSE
-        syllables = tuple(TimedSyllable(f"sí{number}", start + number * step, start + (number + 1) * step,
+        syllables = tuple(TimedSyllable(f"la{number}", start + number * step, start + (number + 1) * step,
                                         number % 2 == 0, False) for number in range(SYLLABLES_PER_VERSE))
         lyric_lines.append(LyricLine(syllables[0].start, syllables[-1].end, syllables))
     symbols = [("C", 0, ""), ("Am", 9, "m"), ("F", 5, ""), ("G", 7, "")]
@@ -50,7 +50,7 @@ def make_source(duration: float, verse_count: int) -> SheetSource:
 
 
 def time_it(action: Callable[[], object]) -> tuple[float, float]:
-    """Mediana y p95 en milisegundos de `REPEATS` corridas."""
+    """Median and p95 in milliseconds of `REPEATS` runs."""
     durations = []
     for _ in range(REPEATS):
         started = time.perf_counter()
@@ -77,23 +77,23 @@ def main() -> None:
     dialog.position_provider = lambda: 100.0
     cpu_started = time.process_time()
     results = {
-        "armar la hoja (set_source)": time_it(lambda: dialog.set_source(source)),
-        "repartir las filas": time_it(dialog.canvas.refresh),
-        "pintar un cuadro": time_it(lambda: dialog.canvas.grab()),
-        "seguir la reproducción (sin cambio de verso)": time_it(dialog.follow_playback),
-        "texto plano": time_it(dialog.text_of_sheet),
+        "build the sheet (set_source)": time_it(lambda: dialog.set_source(source)),
+        "split the rows": time_it(dialog.canvas.refresh),
+        "paint a frame": time_it(lambda: dialog.canvas.grab()),
+        "follow playback (no verse change)": time_it(dialog.follow_playback),
+        "plain text": time_it(dialog.text_of_sheet),
         "ChordPro": time_it(dialog.chordpro_of_sheet),
     }
     with tempfile.TemporaryDirectory() as folder:
-        pdf_path = Path(folder) / "hoja.pdf"
-        results["exportar PDF"] = time_it(lambda: dialog.export_pdf(pdf_path))
+        pdf_path = Path(folder) / "sheet.pdf"
+        results["export PDF"] = time_it(lambda: dialog.export_pdf(pdf_path))
         pdf_kilobytes = pdf_path.stat().st_size / 1024.0
     rows = len(dialog.canvas.sheet_layout.rows)
-    print(f"obra: {duration:.0f} s, {verse_count} versos, {rows} filas, PDF de {pdf_kilobytes:.0f} KB")
+    print(f"work: {duration:.0f} s, {verse_count} verses, {rows} rows, PDF of {pdf_kilobytes:.0f} KB")
     for name, (median, p95) in results.items():
-        print(f"{name}: mediana {median:.2f} ms, p95 {p95:.2f} ms")
-    print(f"CPU total de la medición: {time.process_time() - cpu_started:.2f} s")
-    print(f"RAM máxima: {peak_megabytes():.0f} MB (antes de abrir la hoja: {base_megabytes:.0f} MB)")
+        print(f"{name}: median {median:.2f} ms, p95 {p95:.2f} ms")
+    print(f"Total CPU of the measurement: {time.process_time() - cpu_started:.2f} s")
+    print(f"Peak RAM: {peak_megabytes():.0f} MB (before opening the sheet: {base_megabytes:.0f} MB)")
     dialog.close()
 
 

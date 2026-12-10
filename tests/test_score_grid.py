@@ -1,4 +1,4 @@
-"""Pruebas de cuantización y cuadrícula (lógica pura)."""
+"""Tests of quantization and the grid (pure logic)."""
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -37,7 +37,7 @@ def test_quantize_snaps_rubato_onsets_to_sixteenths():
 
 
 def test_quantize_follows_a_tempo_map_not_a_fixed_tempo():
-    slowing = [0.0, 0.5, 1.1, 1.8, 2.6]  # pulsos cada vez más lentos
+    slowing = [0.0, 0.5, 1.1, 1.8, 2.6]  # increasingly slower beats
     notes = [make_note(beat, beat + 0.3) for beat in slowing[:4]]
     assert [note.start for note in quantize_notes(notes, slowing)] == [0, 1, 2, 3]
 
@@ -93,7 +93,7 @@ def test_notatable_length_keeps_start_and_end_on_one_grid():
 
 def test_is_writable_cuts_at_beats_and_needs_one_grid_per_piece():
     from omr_tools.grid import is_writable
-    assert is_writable(Fraction(3, 4), Fraction(4, 3))  # semicorchea y después un tercio del pulso siguiente
+    assert is_writable(Fraction(3, 4), Fraction(4, 3))  # a sixteenth and then a third of the next beat
     assert not is_writable(Fraction(5, 4), Fraction(5, 3))  # mezcla cuartos y tercios en el mismo pulso
     assert is_writable(Fraction(0), Fraction(2))
     assert not is_writable(Fraction(1), Fraction(1))

@@ -22,10 +22,10 @@ reglas del proyecto están en [AGENTS.md](AGENTS.md).
 ```bash
 QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa, en paralelo (8 workers)
 QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # en serie, para depurar una prueba
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media" -n auto  # sin GPU, mpv ni modelos (lo que corre el flujo de GitHub Actions, a pedido)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"  # sin GPU ni modelos (lo que corre GitHub Actions en cada push y pull request)
 ```
 
-La suite usa pytest-xdist (`-n 8` está en `pyproject.toml`; `-n N` o `-n auto` lo cambian). Cada
+La suite usa pytest-xdist (`-n auto --maxprocesses=8` está en `pyproject.toml`; `-n N` lo cambia). Cada
 prueba trabaja en su `tmp_path` y no usa puertos fijos, así que corren en cualquier orden y a la vez. Las que cargan
 modelos en la GPU llevan la marca `gpu` y toman un candado de archivo (`ZAPADA_GPU_LOCK`, o
 uno en la carpeta base de pytest), así 2 nunca llenan la placa juntas. Una prueba nueva no escribe fuera de `tmp_path`

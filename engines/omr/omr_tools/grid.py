@@ -1,4 +1,4 @@
-"""Cuadrícula de pulsos y cuantización rítmica. Lógica pura, sin dependencias externas."""
+"""Beat grid and rhythmic quantization. Pure logic, no external dependencies."""
 from __future__ import annotations
 
 import itertools
@@ -10,16 +10,16 @@ from statistics import median
 
 from zapada.errors import CodedError
 
-MIN_DURATION = Fraction(1, 4)  # una semicorchea, en negras
+MIN_DURATION = Fraction(1, 4)  # a sixteenth note, in quarter notes
 DUPLE_DIVISIONS = 4
 TRIPLET_DIVISIONS = 3
-TRIPLET_ADVANTAGE = 0.6  # el tresillo gana si su error es menor a esta fracción del binario
+TRIPLET_ADVANTAGE = 0.6  # the triplet wins if its error is below this fraction of the binary one
 
 
 @dataclass(frozen=True)
 class QuantizedNote:
     pitch: int
-    start: Fraction  # en negras desde el primer pulso
+    start: Fraction  # in quarter notes from the first beat
     end: Fraction
     velocity: int | None
     hand: str | None
@@ -27,7 +27,7 @@ class QuantizedNote:
 
 
 def extend_beats(beats: list[float], count_before: int = 0, count_after: int = 0) -> list[float]:
-    """Agrega pulsos extrapolados con el intervalo de cada borde (para notas fuera del seguimiento)."""
+    """Adds extrapolated beats with the interval of each edge (for notes outside the tracking)."""
     if len(beats) < 2:
         raise CodedError("beats-too-few")
     head_step = beats[1] - beats[0]
@@ -38,7 +38,7 @@ def extend_beats(beats: list[float], count_before: int = 0, count_after: int = 0
 
 
 def beat_position(time: float, beats: list[float]) -> float:
-    """Posición fraccionaria en pulsos (0 = primer pulso), interpolando linealmente y extrapolando en los bordes."""
+    """Fractional position in beats (0 = first beat), interpolating linearly and extrapolating at the edges."""
     if len(beats) < 2:
         raise CodedError("beats-too-few")
     if time <= beats[0]:
@@ -54,7 +54,7 @@ def _grid_error(fractions: list[float], divisions: int) -> float:
 
 
 def choose_beat_divisions(fractions: list[float]) -> int:
-    """Elige 4 (semicorcheas) o 3 (tresillo) para un pulso según dónde caen sus ataques."""
+    """Picks 4 (sixteenths) or 3 (triplet) for a beat according to where its onsets fall."""
     if len(fractions) < 2:
         return DUPLE_DIVISIONS
     duple_error = _grid_error(fractions, DUPLE_DIVISIONS)
@@ -69,7 +69,7 @@ def quantize_position(position: float, divisions: int) -> Fraction:
 
 
 def quantize_notes(notes: list[dict], beats: list[float]) -> list[QuantizedNote]:
-    """Lleva cada nota a la cuadrícula: el binario o ternario se decide por pulso a partir de los ataques."""
+    """Snaps each note to the grid: binary or ternary is decided per beat from the onsets."""
     onset_positions = [beat_position(note["start"], beats) for note in notes]
     fractions_by_beat: dict[int, list[float]] = {}
     for position in onset_positions:
@@ -91,7 +91,7 @@ def quantize_notes(notes: list[dict], beats: list[float]) -> list[QuantizedNote]
 
 
 def measure_starts(beats: list[float], downbeats: list[float]) -> list[int]:
-    """Índice de pulso donde empieza cada compás, a partir de los tiempos de tiempo fuerte."""
+    """Beat index where each measure starts, from the downbeat times."""
     starts = []
     for downbeat in downbeats:
         index = min(range(len(beats)), key=lambda candidate: abs(beats[candidate] - downbeat))
@@ -103,18 +103,18 @@ def measure_starts(beats: list[float], downbeats: list[float]) -> list[int]:
 
 
 def measure_lengths(starts: list[int], total_beats: int) -> list[tuple[int, int]]:
-    """Pares (inicio, largo en pulsos). Un anacrusa va primero si el primer tiempo fuerte no es el pulso 0."""
+    """Pairs (start, length in beats). A pickup comes first if the first downbeat is not beat 0."""
     boundaries = ([0] if starts[0] > 0 else []) + starts + [max(total_beats, starts[-1] + 1)]
     lengths = [(boundaries[i], boundaries[i + 1] - boundaries[i]) for i in range(len(boundaries) - 1)]
     typical = median(length for _, length in lengths[1:] or lengths)
-    # El último compás se recorta a lo que hay: nunca más largo que el típico
+    # The last measure is trimmed to what exists: never longer than the typical one
     last_start, last_length = lengths[-1]
     lengths[-1] = (last_start, min(last_length, int(typical)) or 1)
     return lengths
 
 
 def estimate_fixed_beats(notes: list[dict]) -> tuple[list[float], list[float]]:
-    """Respaldo sin audio: pulso fijo cuyo tempo (40 a 180 ppm) alinea mejor los ataques; compases de 4 pulsos."""
+    """Fallback without audio: a fixed beat whose tempo (40 to 180 bpm) best aligns the onsets; measures of 4 beats."""
     if not notes:
         raise CodedError("no-notes-for-tempo")
     onsets = sorted(note["start"] for note in notes)
@@ -133,7 +133,7 @@ def estimate_fixed_beats(notes: list[dict]) -> tuple[list[float], list[float]]:
 
 
 def fit_beats_to_notes(notes: list[dict], beats: list[float]) -> list[float]:
-    """Extiende la cuadrícula para que cubra las notas que caen más de media semicorchea fuera de los pulsos."""
+    """Extends the grid to cover the notes that fall more than half a sixteenth outside the beats."""
     tolerance = 1 / (2 * DUPLE_DIVISIONS)
     first = min(beat_position(note["start"], beats) for note in notes)
     last = max(beat_position(note["end"], beats) for note in notes)
@@ -146,14 +146,14 @@ NOTATABLE_DENOMINATORS = (1, 2, 3, 4, 6, 8)
 
 
 def _grid_of(value: Fraction) -> int | None:
-    """3 si cae en tercios, 4 si cae en cuartos, None si es un pulso entero (sirve a las dos)."""
+    """3 if it falls on thirds, 4 if on quarters, None if it is a whole beat (fits both)."""
     if value.denominator == 1:
         return None
     return TRIPLET_DIVISIONS if value.denominator % 3 == 0 else DUPLE_DIVISIONS
 
 
 def is_writable(start: Fraction, end: Fraction) -> bool:
-    """Un tramo se escribe si, cortado en los pulsos que cruza, cada trozo queda en una sola cuadrícula."""
+    """A span is writable if, cut at the beats it crosses, each piece stays on a single grid."""
     if end <= start:
         return False
     cuts = [start] + [Fraction(beat) for beat in range(math.floor(start) + 1, math.ceil(end))] + [end]
@@ -165,7 +165,7 @@ def is_writable(start: Fraction, end: Fraction) -> bool:
 
 
 def notatable_length(start: Fraction, end: Fraction, next_start: Fraction | None = None) -> Fraction:
-    """Duración escribible: el final cae en la misma cuadrícula (cuartos o tercios) que el inicio, o en un pulso entero."""
+    """Writable duration: the end falls on the same grid (quarters or thirds) as the start, or on a whole beat."""
     candidates = [Fraction(round(end * 4), 4)]
     if is_writable(start, end):
         candidates.append(end)

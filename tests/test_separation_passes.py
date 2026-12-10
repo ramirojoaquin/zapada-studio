@@ -1,4 +1,4 @@
-"""Pasadas explícitas del modelo karaoke (SEP-03): el separador recibe overlap 4 y el resto de modelos su default."""
+"""Explicit passes of the karaoke model (SEP-03): the separator receives overlap 4 and the other models their default."""
 import importlib.util
 import sys
 import types

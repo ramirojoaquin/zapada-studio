@@ -1,14 +1,14 @@
-"""Mide los acordes del audio (Chordino portado) contra los acordes de las notas (transcripción de la app) sobre las tomas
-de acompañamiento ("comp") de GuitarSet (Xi et al., ISMIR 2018, CC BY 4.0, https://zenodo.org/records/3371780).
+"""Measures the chords of the audio (ported Chordino) against the chords of the notes (app transcription) over the
+accompaniment ("comp") takes of GuitarSet (Xi et al., ISMIR 2018, CC BY 4.0, https://zenodo.org/records/3371780).
 
-GuitarSet es un dataset de evaluación: no se distribuye con la app. Hace falta `annotation.zip` y `audio_mono-mic.zip`
-descomprimidos (JAMS y WAV). Los acordes verdaderos son la primera anotación `chord` del JAMS (la instruida, en Harte) y
-los compases salen de las posiciones de pulso (`beat_position`), como los daría la partitura de la obra.
+GuitarSet is an evaluation dataset: it is not distributed with the app. `annotation.zip` and `audio_mono-mic.zip` are
+needed, unzipped (JAMS and WAV). The true chords are the first `chord` annotation of the JAMS (the instructed one, in
+Harte) and the measures come from the beat positions (`beat_position`), as the score of the piece would give them.
 
-Uso: python scripts/evaluate_chords_guitarset.py <carpeta-guitarset> <carpeta-de-trabajo> [--limit N] [--step K]
-Cada toma deja su resultado en <carpeta-de-trabajo>/results.jsonl, así que se puede cortar y seguir. La transcripción
-usa la GPU y corre bajo `flock` (la ruta de ZAPADA_GPU_LOCK). Métrica: mir_eval, con raíz, triadas y mirex,
-ponderadas por duración. Escribe en la carpeta de trabajo (nunca dentro del repositorio).
+Usage: uv run python scripts/evaluate-chords-guitarset.py <guitarset-folder> <work-folder> [--limit N] [--step K]
+Each take leaves its result in <work-folder>/results.jsonl, so it can be interrupted and resumed. The transcription
+uses the GPU and runs under `flock` (the path of ZAPADA_GPU_LOCK). Metric: mir_eval, with root, triads and mirex,
+weighted by duration. Writes in the work folder (never inside the repository).
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ METRICS = {"root": mir_eval.chord.root, "triads": mir_eval.chord.triads, "mirex"
 
 
 def read_annotation(path: Path) -> tuple[np.ndarray, list[str], list[float]]:
-    """Intervalos y etiquetas Harte de los acordes instruidos, y los inicios de compás (posición de pulso 1)."""
+    """Intervals and Harte labels of the instructed chords, and the measure starts (beat position 1)."""
     annotations = json.loads(path.read_text(encoding="utf-8"))["annotations"]
     chords = next(item for item in annotations if item["namespace"] == "chord")["data"]
     beats = next(item for item in annotations if item["namespace"] == "beat_position")["data"]
@@ -48,7 +48,7 @@ def read_annotation(path: Path) -> tuple[np.ndarray, list[str], list[float]]:
 
 
 def to_harte(symbol: str, is_triad_only: bool = True) -> str:
-    """Un símbolo de la app como etiqueta Harte reducida a tríada mayor o menor ("N" si no hay acorde)."""
+    """An app symbol as a Harte label reduced to a major or minor triad ("N" if there is no chord)."""
     parts = parse_chord_symbol(symbol)
     if parts is None:
         return "N"
@@ -78,7 +78,7 @@ def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarr
     result = subprocess.run(["flock", GPU_LOCK, sys.executable, "-m", "zapada", "transcribe-audio", str(paths.root)],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        print(f"  transcribe-audio falló: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
+        print(f"  transcribe-audio failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
         return None
     notes = json.loads(paths.notes_file("audio").read_text(encoding="utf-8"))["notes"]
     return (np.array([note["start"] for note in notes]), np.array([note["end"] for note in notes]),
@@ -111,25 +111,25 @@ def evaluate_take(name: str, audio_path: Path, annotation_path: Path, work_folde
 def summarize(rows: list[dict]) -> None:
     complete = [row for row in rows if "notes" in row]
     total = sum(row["duration"] for row in complete)
-    print(f"tomas: {len(complete)} de {len(rows)} ({total / 60:.1f} min de audio)")
-    print("fuente".ljust(8) + "".join(metric.rjust(10) for metric in METRICS) + "  (ponderado por duración | media por toma)")
+    print(f"takes: {len(complete)} of {len(rows)} ({total / 60:.1f} min of audio)")
+    print("source".ljust(8) + "".join(metric.rjust(10) for metric in METRICS) + "  (weighted by duration | mean per take)")
     for source in ("audio", "notes"):
         weighted = [sum(row[source][metric] * row["duration"] for row in complete) / total for metric in METRICS]
         mean = [float(np.mean([row[source][metric] for row in complete])) for metric in METRICS]
         print(source.ljust(8) + "".join(f"{value:10.1%}" for value in weighted)
               + "   |   " + " ".join(f"{value:.1%}" for value in mean))
     wins = sum(row["audio"]["triads"] > row["notes"]["triads"] for row in complete)
-    print(f"el audio gana en triadas en {wins} de {len(complete)} tomas")
-    print(f"audio: {sum(row['audio_seconds'] for row in complete) / total * 60:.2f} s de cómputo por minuto de audio; "
-          f"notas: {sum(row['notes_seconds'] for row in complete) / total * 60:.1f} s por minuto (con carga del modelo)")
+    print(f"the audio wins on triads in {wins} of {len(complete)} takes")
+    print(f"audio: {sum(row['audio_seconds'] for row in complete) / total * 60:.2f} s of compute per minute of audio; "
+          f"notas: {sum(row['notes_seconds'] for row in complete) / total * 60:.1f} s per minute (with model loading)")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("guitarset", type=Path, help="carpeta con ann/ (JAMS) y mic/ (WAV)")
+    parser.add_argument("guitarset", type=Path, help="folder with ann/ (JAMS) and mic/ (WAV)")
     parser.add_argument("work_folder", type=Path)
-    parser.add_argument("--step", type=int, default=1, help="una toma de cada K (ordenadas por nombre)")
-    parser.add_argument("--limit", type=int, default=0, help="máximo de tomas (0: todas)")
+    parser.add_argument("--step", type=int, default=1, help="one take out of every K (sorted by name)")
+    parser.add_argument("--limit", type=int, default=0, help="maximum takes (0: all)")
     options = parser.parse_args()
     work_folder = options.work_folder.expanduser().resolve()
     work_folder.mkdir(parents=True, exist_ok=True)

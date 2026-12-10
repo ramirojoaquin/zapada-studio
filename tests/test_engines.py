@@ -1,4 +1,4 @@
-"""La tabla de motores y lo que hacían los run.sh: intérpretes, entornos, validaciones, códigos de salida y señales."""
+"""The engine table and what the run.sh scripts used to do: interpreters, environments, validations, exit codes and signals."""
 from __future__ import annotations
 
 import os
@@ -14,7 +14,7 @@ from zapada.runtime import engines
 from zapada.transcription.notes_io import write_notes_file
 
 
-def test_la_tabla_trae_los_siete_motores_y_todos_corren_con_el_python_de_la_app():
+def test_the_table_has_the_seven_engines_and_all_run_with_the_app_python():
     assert set(engines.ENGINES) == {"transkun", "yourmt3", "pitch", "omr", "separation", "tagging", "lyrics"}
     for engine in engines.ENGINES.values():
         assert engine.interpreter({}) == Path(sys.executable)
@@ -22,7 +22,7 @@ def test_la_tabla_trae_los_siete_motores_y_todos_corren_con_el_python_de_la_app(
         assert engine.required_modules
 
 
-def test_un_motor_esta_disponible_si_estan_sus_modulos_o_si_existe_el_otro_python(tmp_path):
+def test_an_engine_is_available_if_its_modules_exist_or_the_other_python_exists(tmp_path):
     present = engines.Engine(tmp_path, ("json", "os"))
     missing = engines.Engine(tmp_path, ("json", "modulo_que_no_existe"))
     assert present.is_available({}) and not missing.is_available({})
@@ -32,21 +32,21 @@ def test_un_motor_esta_disponible_si_estan_sus_modulos_o_si_existe_el_otro_pytho
     assert missing.is_available(other)
 
 
-def test_la_variable_del_motor_reemplaza_el_python_de_la_app():
+def test_the_engine_variable_replaces_the_app_python():
     assert engines.ENGINES["lyrics"].interpreter({engines.ENGINE_INTERPRETER_VARIABLE: "/otro/python"}) == Path("/otro/python")
 
 
-def test_el_cli_se_lanza_con_el_mismo_python_de_la_app():
+def test_the_cli_is_launched_with_the_same_app_python():
     assert engines.cli_command("analyze", "obra") == [sys.executable, "-m", "zapada", "analyze", "obra"]
 
 
-def test_prepend_path_pone_las_carpetas_primero_y_conserva_lo_que_habia():
+def test_prepend_path_puts_the_folders_first_and_keeps_what_was_there():
     joined = engines.prepend_path(Path("a"), Path("b"), environ={"PYTHONPATH": "c"})
     assert joined.split(os.pathsep) == ["a", "b", "c"]
     assert engines.prepend_path(Path("a"), environ={}) == "a"
 
 
-def test_el_entorno_de_los_modelos_pone_zapada_en_el_pythonpath_sin_pisar_las_cachas():
+def test_the_models_environment_puts_zapada_on_the_pythonpath_without_overriding_the_caches():
     environment = engines.model_environment({"HF_HOME": "/mi/cache"})
     assert environment["PYTHONPATH"].split(os.pathsep)[0] == str(engines.SOURCE_DIR)
     assert environment["PYTHONWARNINGS"] == "ignore"
@@ -54,7 +54,7 @@ def test_el_entorno_de_los_modelos_pone_zapada_en_el_pythonpath_sin_pisar_las_ca
     assert environment["TORCH_HOME"].endswith("torch")
 
 
-def test_el_entorno_del_omr_lleva_todo_adentro_del_motor(tmp_path, monkeypatch):
+def test_the_omr_environment_carries_everything_inside_the_engine(tmp_path, monkeypatch):
     monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, ())})
     environment = engines.omr_environment({})
     state = tmp_path / "state"
@@ -67,7 +67,7 @@ def test_el_entorno_del_omr_lleva_todo_adentro_del_motor(tmp_path, monkeypatch):
     assert environment["PYTHONPATH"].split(os.pathsep)[:2] == [str(tmp_path), str(engines.SOURCE_DIR)]
 
 
-def test_el_omr_usa_el_tessdata_instalado_y_si_no_el_del_sistema(tmp_path, monkeypatch):
+def test_the_omr_uses_the_installed_tessdata_and_otherwise_the_system_one(tmp_path, monkeypatch):
     monkeypatch.setattr(engines, "ENGINES", {**engines.ENGINES, "omr": engines.Engine(tmp_path, ())})
     monkeypatch.setattr(engines, "SYSTEM_TESSDATA", tmp_path / "sistema")
     assert "TESSDATA_PREFIX" not in engines.omr_environment({})
@@ -79,7 +79,7 @@ def test_el_omr_usa_el_tessdata_instalado_y_si_no_el_del_sistema(tmp_path, monke
     assert engines.omr_environment({"TESSDATA_PREFIX": "/mio"})["TESSDATA_PREFIX"] == "/mio"
 
 
-def test_una_invocacion_de_motor_usa_su_interprete_su_script_y_sus_argumentos():
+def test_an_engine_invocation_uses_its_interpreter_its_script_and_its_arguments():
     invocation = engines.script_invocation("transkun", "transcribe_audio.py", ["a", "b"])
     assert invocation.command == [str(engines.ENGINES["transkun"].interpreter()),
                                   str(engines.ENGINES["transkun"].directory / "transcribe_audio.py"), "a", "b"]
@@ -90,26 +90,26 @@ def python_invocation(code: str) -> engines.Invocation:
     return engines.Invocation([sys.executable, "-c", code], dict(os.environ))
 
 
-def test_el_codigo_de_salida_del_motor_se_propaga():
+def test_the_engine_exit_code_is_propagated():
     assert engines.run_invocation(python_invocation("import sys; sys.exit(3)")) == 3
     assert engines.run_invocation(python_invocation("pass")) == 0
 
 
-def test_un_motor_que_no_existe_sale_con_127(capsys, tmp_path):
+def test_a_missing_engine_exits_with_127(capsys, tmp_path):
     invocation = engines.Invocation([str(tmp_path / "no-existe")], dict(os.environ))
     assert engines.run_invocation(invocation) == engines.EXIT_NOT_FOUND
     assert "No se encontró" in capsys.readouterr().err
 
 
-def test_un_motor_que_no_se_puede_ejecutar_sale_con_126(capsys, tmp_path):
+def test_an_engine_that_cannot_run_exits_with_126(capsys, tmp_path):
     archive = tmp_path / "datos"
     archive.write_text("no es un programa", encoding="utf-8")
     assert engines.run_invocation(engines.Invocation([str(archive)], dict(os.environ))) == engines.EXIT_NOT_EXECUTABLE
     assert "No se pudo ejecutar" in capsys.readouterr().err
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="las señales entre procesos son de POSIX")
-def test_la_cancelacion_se_reenvia_al_motor_y_se_espera_a_que_termine():
+@pytest.mark.skipif(sys.platform == "win32", reason="signals between processes are POSIX")
+def test_cancellation_is_forwarded_to_the_engine_and_its_end_is_awaited():
     child = ("import signal, sys, time\n"
              "signal.signal(signal.SIGTERM, lambda *_: sys.exit(41))\n"
              "print('listo', flush=True)\ntime.sleep(30)\n")
@@ -119,19 +119,19 @@ def test_la_cancelacion_se_reenvia_al_motor_y_se_espera_a_que_termine():
     assert time.monotonic() - started < 20
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="las señales entre procesos son de POSIX")
-def test_un_motor_muerto_por_una_senal_sale_con_128_mas_la_senal():
+@pytest.mark.skipif(sys.platform == "win32", reason="signals between processes are POSIX")
+def test_an_engine_killed_by_a_signal_exits_with_128_plus_the_signal():
     assert engines.run_invocation(python_invocation("import os, signal; os.kill(os.getpid(), signal.SIGKILL)")) == 128 + 9
 
 
-def test_la_carpeta_de_la_obra_exige_exactamente_un_argumento(capsys, tmp_path):
+def test_the_work_folder_requires_exactly_one_argument(capsys, tmp_path):
     assert engines.work_argument([], "uso") is None
     assert engines.work_argument(["a", "b"], "uso") is None
     assert "Uso: uso" in capsys.readouterr().err
     assert engines.work_argument([str(tmp_path)], "uso") == tmp_path.resolve()
 
 
-def test_transcribe_audio_valida_los_argumentos_y_pide_el_paso_previo(capsys, tmp_path):
+def test_transcribe_audio_validates_the_arguments_and_requires_the_previous_step(capsys, tmp_path):
     assert engines.run_transkun([]) == engines.EXIT_FAILURE
     assert engines.run_transkun([str(tmp_path), "video"]) == engines.EXIT_FAILURE
     assert "Fuente desconocida: video" in capsys.readouterr().err
@@ -142,7 +142,7 @@ def test_transcribe_audio_valida_los_argumentos_y_pide_el_paso_previo(capsys, tm
     assert engines.run_transkun_piano_stem([]) == engines.EXIT_FAILURE
 
 
-def test_transcribe_audio_deja_las_notas_y_el_midi_o_el_codigo_del_motor(tmp_path, monkeypatch, capsys):
+def test_transcribe_audio_leaves_the_notes_and_the_midi_or_the_engine_code(tmp_path, monkeypatch, capsys):
     audio = tmp_path / "Transcripcion" / "audio.wav"
     audio.parent.mkdir(parents=True)
     audio.write_bytes(b"")
@@ -165,13 +165,13 @@ def test_transcribe_audio_deja_las_notas_y_el_midi_o_el_codigo_del_motor(tmp_pat
     assert "@@zapada-progress" in capsys.readouterr().out
 
 
-def test_write_midi_informa_el_fallo_con_su_codigo(tmp_path, capsys):
+def test_write_midi_reports_the_failure_with_its_code(tmp_path, capsys):
     assert engines.write_midi(tmp_path / "falta.notes.json", tmp_path / "x.mid") == engines.EXIT_FAILURE
     output = capsys.readouterr()
     assert engines.WRITE_MIDI_FAILED in output.out and "Error" in output.err
 
 
-def test_la_separacion_pide_los_pasos_previos(capsys, tmp_path):
+def test_separation_requires_the_previous_steps(capsys, tmp_path):
     assert engines.run_separation("separate-stems", []) == engines.EXIT_FAILURE
     assert engines.run_separation("separate-stems", [str(tmp_path)]) == engines.EXIT_FAILURE
     assert "corré primero zapada-studio fetch" in capsys.readouterr().err
@@ -179,7 +179,7 @@ def test_la_separacion_pide_los_pasos_previos(capsys, tmp_path):
     assert "corré primero zapada-studio separate-stems" in capsys.readouterr().err
 
 
-def test_la_separacion_corre_la_etapa_con_el_script_del_motor(tmp_path, monkeypatch):
+def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch):
     stems = tmp_path / "Transcripcion" / "stems"
     stems.mkdir(parents=True)
     (stems / "stems.json").write_text("{}", encoding="utf-8")
@@ -197,7 +197,7 @@ def test_letra_e_importar_partitura_validan_sus_argumentos(capsys, tmp_path):
     assert engines.run_score([]) == engines.EXIT_FAILURE
 
 
-def test_la_letra_acepta_el_indicador_para_pisar_lo_corregido_y_lo_pasa_al_motor(monkeypatch, tmp_path):
+def test_lyrics_accept_the_flag_to_override_the_corrected_text_and_pass_it_to_the_engine(monkeypatch, tmp_path):
     vocals = tmp_path / "Transcripcion" / "stems" / "lead_vocals.flac"
     vocals.parent.mkdir(parents=True)
     vocals.write_bytes(b"")

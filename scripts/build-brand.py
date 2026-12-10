@@ -1,9 +1,9 @@
-"""Genera el ícono de la app, los logos de Zapada Studio (todo el texto en curvas) y tokens.css desde tokens.json.
+"""Generates the app icon, the Zapada Studio logos (all text as outlines) and tokens.css from tokens.json.
 
-Uso: .venv/bin/python scripts/build-brand.py
+Usage: uv run python scripts/build-brand.py
 
-Necesita fontTools (ya está en el entorno), Inkscape, rsvg-convert y la fuente Inter Display del sistema
-(paquete fonts-inter). Caveat Brush viene en assets/brand/source/fonts/. Ver assets/brand/README.md.
+Needs fontTools (already in the environment), Inkscape, rsvg-convert and the Inter Display font on the system
+(package fonts-inter). Caveat Brush ships in assets/brand/source/fonts/. See assets/brand/README.md.
 """
 import json
 import os
@@ -25,7 +25,7 @@ CAVEAT = CAVEAT_DIRECTORY / "CaveatBrush-Regular.ttf"
 
 AMBER, SKY, BACKGROUND = "#fa9b1d", "#56b4e9", "#14100d"
 TEXT_ON_DARK, TEXT_ON_LIGHT = "#eee8e4", "#1b1715"
-# Grilla de 128: las 2 notas naranjas son las rayas del "=" de Caveat Brush; las celestes, píldoras en escalera.
+# 128 grid: the 2 orange notes are the bars of the "=" of Caveat Brush; the light blue ones, pills in a staircase.
 TOP_NOTE, BOTTOM_NOTE = (26, 26, 76, 17), (26, 85, 76, 17)
 BLUE_NOTES = [(72, 47, 30, 10), (49, 59, 30, 10), (26, 71, 30, 10)]
 MARK_VIEWBOX = (22, 22, 84, 84)
@@ -59,7 +59,7 @@ def vertical_center(contour):
 
 
 def path_into_rect(contours, rect):
-    """Lleva contornos en unidades de fuente (y hacia arriba) al rectángulo destino en coordenadas SVG."""
+    """Maps outlines in font units (y up) to the destination rectangle in SVG coordinates."""
     bounds = [contour_bounds(contour) for contour in contours]
     x_min, y_min = min(b[0] for b in bounds), min(b[1] for b in bounds)
     x_max, y_max = max(b[2] for b in bounds), max(b[3] for b in bounds)
@@ -100,7 +100,7 @@ def write_icons(shapes):
 
 
 def write_lockup(name, shapes, font, fontconfig_file, with_circle, text_color):
-    """Ícono y nombre: "Zapada" en Caveat Brush (lo improvisado) y "Studio" en Inter Display (lo ordenado)."""
+    """Icon and name: "Zapada" in Caveat Brush (the improvised) and "Studio" in Inter Display (the orderly)."""
     cap_height = font["OS/2"].sCapHeight / font["head"].unitsPerEm * 45
     baseline, mark_size = 60, 56
     mark_top = baseline - cap_height / 2 - mark_size / 2
@@ -132,7 +132,7 @@ def write_pngs():
 
 
 def flatten_tokens(group, path=(), inherited_type=None):
-    """Recorre el árbol de tokens y devuelve {ruta: (tipo, valor)} sin las claves $ de metadatos."""
+    """Walks the token tree and returns {path: (type, value)} without the $ metadata keys."""
     tokens = {}
     token_type = group.get("$type", inherited_type)
     for key, child in group.items():
@@ -160,7 +160,7 @@ def css_variable(path):
 
 
 def render_tokens_css(tokens_tree):
-    """tokens.css: los tokens de base en :root, el tema oscuro por defecto y el claro con data-theme="light"."""
+    """tokens.css: the base tokens in :root, the dark theme by default and the light one with data-theme="light"."""
     tokens = flatten_tokens(tokens_tree)
 
     def resolve(value):
@@ -193,7 +193,7 @@ def main():
     shapes = build_mark_shapes(font)
     write_icons(shapes)
     with tempfile.TemporaryDirectory() as directory:
-        # Inkscape encuentra Caveat Brush sin instalarla: fontconfig del sistema más la carpeta del repo.
+        # Inkscape finds Caveat Brush without installing it: the system fontconfig plus the repo folder.
         fontconfig_file = Path(directory) / "fonts.conf"
         fontconfig_file.write_text('<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>'
                                    '<include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
@@ -203,7 +203,7 @@ def main():
         write_lockup("zapada-studio-light.svg", shapes, font, fontconfig_file, with_circle=True,
                      text_color=TEXT_ON_LIGHT)
     write_pngs()
-    print("Generados: assets/zapada.svg, assets/brand/*.svg, assets/brand/png/ y assets/brand/tokens/tokens.css")
+    print("Generated: assets/zapada.svg, assets/brand/*.svg, assets/brand/png/ y assets/brand/tokens/tokens.css")
 
 
 if __name__ == "__main__":
