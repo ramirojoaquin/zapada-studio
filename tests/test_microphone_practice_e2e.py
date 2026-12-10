@@ -3,6 +3,8 @@
 with the expected note and keeps waiting with a wrong one. No real microphone or player."""
 from __future__ import annotations
 
+import threading
+
 import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
@@ -207,3 +209,24 @@ def test_the_acoustic_piano_detects_the_expected_note_by_blocks(qtbot, mic_scene
     mic_scene.backend.active_stream.push(np.concatenate([silence(), chord, silence()]))
     qtbot.waitUntil(lambda: not mic_scene.session.is_waiting, timeout=5000)
     assert mic_scene.session.stats().hand(HAND_RIGHT).hits == 1
+
+
+def test_the_calibrated_latency_is_read_only_in_the_ui_thread_and_moves_the_reading_back(qtbot, backend):
+    reading_threads = []
+
+    def latency_seconds() -> float:
+        reading_threads.append(threading.current_thread())
+        return 0.5
+
+    clock = PlaybackClock()
+    late = MicrophoneService(AudioInput(backend), clock, latency_seconds)
+    pitches = []
+    late.pitch_received.connect(pitches.append)
+    assert late.acquire("test")
+    try:
+        backend.active_stream.push(np.concatenate([sine(64.0), silence()]))
+        qtbot.waitUntil(lambda: len(pitches) >= 3, timeout=5000)
+    finally:
+        late.release("test")
+    assert reading_threads and set(reading_threads) == {threading.main_thread()}
+    assert all(pitch.time < clock.now() - 0.4 for pitch in pitches)

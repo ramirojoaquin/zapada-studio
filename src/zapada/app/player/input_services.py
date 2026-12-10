@@ -220,13 +220,14 @@ class MicrophoneService(QObject):
             if pending is None:
                 return
             block, sample_rate, arrival = pending
-            analyzer.latency_seconds = self._latency_seconds()
             reading = analyzer.push(block, sample_rate, arrival, self._candidates)
             if reading is not None:
                 self._reading_from_thread.emit(reading)
 
     def _on_reading(self, reading: SungPitch) -> None:
-        """Turns the time of the reading (monotonic clock) into the work's position with the current speed."""
+        """Turns the time of the reading (monotonic clock) into the work's position with the current speed, minus the
+        calibrated latency: it runs in the UI thread, the only one that reads the settings."""
         state = self.clock.state()
-        position = self.clock.now() - (time.monotonic() - reading.time) * state.speed
+        sung_at = reading.time - self._latency_seconds()
+        position = self.clock.now() - (time.monotonic() - sung_at) * state.speed
         self.pitch_received.emit(SungPitch(position, reading.midi, reading.level_db, reading.present))
