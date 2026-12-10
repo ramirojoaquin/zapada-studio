@@ -1,6 +1,6 @@
 # Fichas de instrumentos
 
-Cada instrumento de Zapada Studio es una ficha de datos. Los visores (otra fase) leen estas fichas; los algoritmos de digitación
+Cada instrumento de Zapada Studio es una ficha de datos. Los visores (`src/zapada/app/viewers/`) leen estas fichas; los algoritmos de digitación
 (`src/zapada/instruments/`) son puros y no conocen la interfaz. Agregar un instrumento a una familia existente es agregar
 una ficha en el archivo de su familia, sin código.
 
@@ -19,11 +19,11 @@ una ficha en el archivo de su familia, sin código.
 
 | Campo | Tipo | Significado |
 | --- | --- | --- |
-| `id` | texto | Identificador único en inglés, kebab-case (lista de F4) (`guitar`, `alto-sax`). |
+| `id` | texto | Identificador único en inglés, kebab-case (`guitar`, `alto-sax`). |
 | `name` | texto | Nombre visible en español. La interfaz lo traduce con `tr()`. |
 | `family` | texto | Una de las 9 familias. Debe coincidir con el archivo. |
 | `description` | texto | Dato corto de configuración (sale del catálogo). |
-| `icon` | texto | Ruta `assets/instruments/<id>.svg`. Solo la ruta: el ícono lo hace la fase de íconos. |
+| `icon` | texto | Ruta `assets/instruments/<id>.svg`. Un SVG por instrumento. |
 | `range_low`, `range_high` | nota | Rango en altura real (sonido), como `E2` o `Bb5`. Ausente si no tiene altura. |
 | `transposition` | entero | Sonido real menos escrito, en semitonos (`-2` para trompeta en Sib, `-12` para guitarra). Valores: 0, 12, 24, -2, -7, -9, -12, -14, -21. |
 | `[[instrument.tuning]]` | tabla | Afinación: `name` y `strings` (notas sonoras, en el orden de la ficha). La primera es la estándar. |
@@ -34,7 +34,7 @@ una ficha en el archivo de su familia, sin código.
 | `trigger_base` | nota | Solo en el corno doble: segundo armónico de la otra tonalidad, que suena con el gatillo (pulgar). |
 | `holes`, `harmonica_kind` | entero, texto | Agujeros y `diatonic` o `chromatic`. |
 | `layout` | texto | Disposición que usa el instrumento (`bandoneon_142`). Obligatoria en las armónicas. |
-| `pitched` | (ausente) | Un instrumento sin `range_low` es sin altura (batería, congas). |
+| `pitched` | booleano | Informativo, el código no lo lee: la altura sale de `range_low` (un instrumento sin `range_low` es sin altura: batería, congas). |
 | `fingering_table` | texto | Solo maderas: tabla de `data/fingerings/<id>.toml` (`saxophone`, `flute`). |
 | `musician_review` | booleano | `true` mientras una digitación o un dato de técnica no lo revisó un músico. |
 | `[[instrument.source]]` | tabla | Fuentes: `name`, `license`, `url` y `covers` (los campos que cubre). |

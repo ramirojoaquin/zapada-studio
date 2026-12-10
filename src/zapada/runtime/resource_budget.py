@@ -3,7 +3,7 @@
 Cada paso del pipeline pide una VRAM, una RAM y unos núcleos (de las mediciones de docs/app.md, "Recursos por paso",
 con margen). La cola arranca un paso solo si lo que pide entra en lo que la máquina tiene libre en ese momento:
 VRAM libre según torch si el proceso ya lo tiene o según nvidia-smi y rocm-smi (la app no carga torch), RAM disponible según psutil y núcleos físicos. Lo que ya usan
-otros procesos (el escritorio, otras sesiones) no está disponible: se lee de la máquina, no se supone. Sin Qt ni
+otros procesos (el escritorio, otros programas) no está disponible: se lee de la máquina, no se supone. Sin Qt ni
 torch, para que lo importen la app y las pruebas.
 
 Un paso recién arrancado todavía no cargó su modelo, así que la lectura de memoria libre no lo refleja: durante
@@ -193,7 +193,7 @@ def read_available_ram_mb() -> int:
 
 def read_gpu_memory_by_pid() -> dict[int, int]:
     """VRAM en MB que usa cada proceso con la GPU (nvidia-smi); vacío si no responde. Es lo que le toca a un paso, sin lo
-    que ocupan el escritorio y las otras sesiones."""
+    que ocupan el escritorio y los otros programas."""
     try:
         result = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
                                 capture_output=True, text=True, check=True, timeout=10)

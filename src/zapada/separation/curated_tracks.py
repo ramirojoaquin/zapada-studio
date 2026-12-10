@@ -167,7 +167,7 @@ def _lead_instruments(head: str, levels: dict[str, float]) -> tuple[str, ...]:
     """Las fichas de una cabeza de familia de vientos que quedó como pista sola (sin hijas que pasaran la curación):
     las de su cabeza específica más fuerte. Los Vientos de una obra de funk son un saxo solo (la cabeza saxophone a
     -15 dB, descartada por poco) y sin ficha iban al rollo polifónico, que sumaba armónicos y notas fantasma. Una
-    sección con hijas (los Vientos de BAND: trompeta y saxo) es una familia con hijas y sigue en el rollo. Sin
+    sección con hijas (los Vientos de una obra de banda: trompeta y saxo) es una familia con hijas y sigue en el rollo. Sin
     cabezas específicas medidas, ninguna: ver docs/app.md, "Vientos y violín de una obra de funk"."""
     entry = TAXONOMY.get(head)
     if entry is None or not entry.is_family or (head != WIND_GROUP and not _is_under(head, WIND_GROUP)):
@@ -235,7 +235,7 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
 
 def _recovered_track(discarded: dict) -> dict:
     """Una descartada que vuelve como unidad: su nombre y familia de la taxonomía; si es ambigua, dudosa con su
-    pregunta (la viola de Tango pregunta "¿viola o violín?")."""
+    pregunta (la viola de la obra de tango pregunta "¿viola o violín?")."""
     head = str(discarded["head"])
     entry = TAXONOMY.get(head)
     ambiguity = AMBIGUOUS.get(head)

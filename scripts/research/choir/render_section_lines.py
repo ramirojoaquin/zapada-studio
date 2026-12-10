@@ -1,4 +1,4 @@
-"""Ronda 11 D (investigación): reparte una sección en líneas y las hace escuchar.
+"""Investigación: reparte una sección en líneas y las hace escuchar.
 
     PYTHONPATH=src .venv/bin/python scripts/research/choir/render_section_lines.py <notas.json> <audio> \
         <basic_pitch.npz> <instrumento> <salida> [--window inicio fin]

@@ -95,7 +95,7 @@ def fake_site(monkeypatch):
         calls["listing"].append(url)
         entries = tuple(media_listing.parse_listing((FIXTURES / "playlist-soundcloud.json").read_text(
             encoding="utf-8")).entries)
-        return Listing("Soulhack", entries + entries[:1], True)
+        return Listing("Álbum de ejemplo", entries + entries[:1], True)
 
     def download(url):
         calls["thumbnails"].append(url)
@@ -191,7 +191,7 @@ def test_search_choose_and_create_starts_one_import_per_chosen_result(qtbot, win
 
 
 def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(qtbot, window, fake_site, tmp_path):
-    source = "https://soundcloud.com/forss/sets/soulhack"
+    source = "https://soundcloud.com/artista-ejemplo/sets/album-ejemplo"
 
     def steps(dialog):
         dialog.source_edit.setText(source)
@@ -234,7 +234,7 @@ def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(
 
 def test_cancel_all_empties_the_queue_and_cancels_the_running_import(qtbot, window, fake_site):
     def steps(dialog):
-        dialog.source_edit.setText("https://soundcloud.com/forss/sets/soulhack")
+        dialog.source_edit.setText("https://soundcloud.com/artista-ejemplo/sets/album-ejemplo")
         click(dialog.search_panel.list_button)
         qtbot.waitUntil(lambda: dialog.search_panel.results.count() == 5, timeout=5000)
         click(dialog.search_panel.select_all_button)
@@ -289,7 +289,7 @@ def test_the_cover_and_artist_from_an_audio_source_without_video_show_on_the_lib
     info_file = fetch.info_file_for(paths)
     info_file.write_text((FIXTURES / "info-soundcloud.json").read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setattr(fetch, "download_thumbnail_bytes", lambda url: PNG)
-    identity = fetch.identity_from_metadata("https://soundcloud.com/forss/flickermood", json.loads(
+    identity = fetch.identity_from_metadata("https://soundcloud.com/artista-ejemplo/obra-ejemplo", json.loads(
         info_file.read_text(encoding="utf-8")), None)
     paths.transcription_dir.mkdir(parents=True)
     paths.work_file.write_text(json.dumps(fetch.build_work_document(
@@ -301,8 +301,8 @@ def test_the_cover_and_artist_from_an_audio_source_without_video_show_on_the_lib
     model = window.library_view.model
     qtbot.waitUntil(lambda: root in model.thumbnails, timeout=10000)
     entry = next(entry for entry in window.library_view.entries if entry.root == root)
-    assert (entry.title, entry.artist) == ("Flickermood", "Forss")
+    assert (entry.title, entry.artist) == ("Obra de ejemplo", "Artista de ejemplo")
     assert not model.thumbnails[root].isNull()
     assert entry.video is None
     detail = window.library_view.grid.itemDelegate()._detail(entry, False, None)
-    assert detail.startswith("Forss  ·  ")
+    assert detail.startswith("Artista de ejemplo  ·  ")

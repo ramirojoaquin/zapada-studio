@@ -200,7 +200,7 @@ class Stage(QWidget):
         for viewer, options in self.notes_options.items():
             self.panes[viewer].bar.add_options(options)
         self.notes_modes = NotesModes(self.notes_options, notes_canvases, self)
-        # Sensibilidad y Motor de la parte (ronda 6), después de las opciones propias de cada visor; el karaoke no
+        # Sensibilidad y Motor de la parte, después de las opciones propias de cada visor; el karaoke no
         # muestra notas.
         self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}
         for viewer, options in self.note_choice_options.items():

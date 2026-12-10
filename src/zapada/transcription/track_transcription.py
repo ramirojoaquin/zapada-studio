@@ -12,7 +12,7 @@ por pista"), con su origen: la pista de stems.json, las piezas de la batería o 
   los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
   Antes pasa el umbral de presencia (zapada.transcription.note_presence, TRN-07): las notas donde la pista no suena, las que son
   eco de otra pista (los coros de la voz principal, una unidad curada de su pista madre Otros) y las que son ruido o
-  artefactos de la separación no se escriben. Desde la ronda 6 el umbral puntúa en vez de descartar: todo lo que dio
+  artefactos de la separación no se escriben. Desde la sensibilidad y el motor por pista el umbral puntúa en vez de descartar: todo lo que dio
   el motor se guarda con su puntaje en `track-<pista>.<motor>.candidates.json` (zapada.transcription.note_choices) y las notas
   activas son las que se ven con la sensibilidad de la pista (0, el corte medido, si no se tocó). Con `--engine` se
   transcribe con otro motor que admita la ficha; los candidatos de cada motor quedan guardados.

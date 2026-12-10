@@ -1,4 +1,4 @@
-"""Sensibilidad y motor por pista (ronda 6): el puntaje del umbral de presencia, el corte por sensibilidad (el de por
+"""Sensibilidad y motor por pista: el puntaje del umbral de presencia, el corte por sensibilidad (el de por
 defecto es exactamente el de TRN-07), los candidatos por motor, la reescritura de las notas activas y las obras
 viejas sin candidatos."""
 import io
@@ -58,7 +58,7 @@ from zapada.transcription.track_transcription import transcribe_track
 from zapada.works.pipeline import Resource
 from zapada.works.work import WorkPaths
 
-# --- El corte de TRN-07, tal como era antes de la ronda 6 (la referencia) --------------------------------------------
+# --- El corte de TRN-07, tal como era antes de la sensibilidad y el motor por pista (la referencia) --------------------------------------------
 
 def legacy_is_bleed(note_: dict, spectrum: NoteSpectrum, source, below_db: float) -> bool:
     source_power = band_power_of(note_, source)

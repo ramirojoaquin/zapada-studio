@@ -1,4 +1,4 @@
-"""Ronda 11 D (investigación): cuántas voces simultáneas tiene una sección (coros, trompetas...) y en qué tramos.
+"""Investigación: cuántas voces simultáneas tiene una sección (coros, trompetas...) y en qué tramos.
 
 Corre en el entorno de engines/pitch:
     PYTHONPATH=src:engines/pitch engines/pitch/.venv/bin/python scripts/research/choir/measure_section_voices.py \

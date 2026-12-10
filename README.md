@@ -30,6 +30,11 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 - **Letra.** Versos, palabras y sílabas de la voz principal con WhisperX.
 - **Partituras.** Lectura óptica de PDF e imágenes con Audiveris y una partitura borrador desde las notas transcriptas
   (music21 y MuseScore).
+- **Acordes y estructura.** Acordes leídos del audio (Chordino) y secciones de la canción (intro, estrofa,
+  estribillo), editables.
+- **Práctica.** Metrónomo con cuenta previa, tomas grabadas encima de la obra, afinador y registro de práctica.
+- **Exportar.** Video MP4 con los visores, audio de la mezcla, MIDI, DAWproject y paquete `.zapada` para llevar la
+  obra a otra máquina.
 - **Teclado MIDI.** Modo de espera: la obra avanza cuando tocás la nota que sigue.
 - **Interfaz en español y en inglés**, con el cambio de idioma al instante.
 
@@ -39,8 +44,8 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 
 - **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. No hay versión para Windows ni macOS, pero el código ya no depende de Linux: un solo comando (`zapada-studio`), candados con `filelock`, `psutil` en vez de /proc y `os.nice`, y las bibliotecas nativas se buscan por plataforma (o con `ZAPADA_LIBRUBBERBAND` y `ZAPADA_LIBSFIZZ`). Diferencias conocidas en Windows: no existe el tope `RLIMIT_RTTIME` del audio en vivo, cancelar un trabajo termina el proceso del CLI sin reenviar la señal, `install-desktop` no aplica y `install-piano-sound` baja el piano pero deja la compilación de sfizz como paso manual (lo imprime).
 - **GPU (opcional).** Separar instrumentos, sacar la letra y transcribir aprovechan una GPU NVIDIA (CUDA), AMD
-  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una NVIDIA RTX 3070 de
-  8 GB (AMD e Intel, sin probar en hardware real todavía). Sin GPU todo funciona en CPU, más lento: la transcripción de
+  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una GPU NVIDIA de 8 GB de
+  memoria (AMD e Intel, sin probar en hardware real todavía). Sin GPU todo funciona en CPU, más lento: la transcripción de
   piano y el seguimiento de pulsos, unas 2 veces más rápido que el tiempo real con 8 hilos. Ver la tabla "Tu equipo".
 - **Espacio en disco.** El entorno completo pesa unos 8,8 GB con CUDA y unos 3,8 GB solo con CPU; los pesos de los modelos
   de separación, unos 2,6 GB más.
@@ -108,6 +113,8 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    | --- | --- |
    | `ZAPADA_ENGINE_PYTHON` | Opcional: Python de otro entorno con que correr los motores, en vez del de la app |
    | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `<datos>/models/separation`) |
+   | `ZAPADA_LIBRUBBERBAND`, `ZAPADA_LIBSFIZZ` | Ruta de la biblioteca nativa si no está en el sistema |
+   | `MUSESCORE_BIN` | Ejecutable de MuseScore 4 para armar el PDF de la partitura (por omisión, la AppImage en `<datos>/bin/MuseScore4.AppImage`) |
    | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
 
    **Dónde guarda Zapada Studio cada cosa** (valores por defecto que da `platformdirs`; se cambian desde los ajustes,
@@ -141,7 +148,7 @@ formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
 ## Pruebas
 
 ```bash
-PYTHONPATH=src QT_QPA_PLATFORM=offscreen uv run pytest -q           # en paralelo; `-n 0` la corre en serie
+QT_QPA_PLATFORM=offscreen uv run pytest -q           # en paralelo (8 workers); `-n 0` la corre en serie
 ```
 
 Las pruebas corren sin ventana y sin GPU. Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md); la estructura del código
@@ -173,7 +180,7 @@ alineación con licencia libre (el croata sale por versos). Los pesos no vienen 
 
 ## Contacto y soporte
 
-Para reportar un problema, en la app abrí la paleta de comandos (`Ctrl+K`) y elegí "Report a problem..." (o el botón del
+Para reportar un problema, en la app abrí la paleta de comandos (`Ctrl+K`) y elegí "Reportar un problema..." ("Report a problem..." con la interfaz en inglés) (o el botón del
 diálogo de atajos, `F1`). También podés abrir un
 [issue en GitHub](https://github.com/ramirojoaquin/zapada-studio/issues) o escribir a contacto@zapada.com.ar. Es un
 proyecto personal: no hay obligación de dar soporte.

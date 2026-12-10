@@ -26,8 +26,8 @@ ALL_STEMS = ("vocals", *STEMS_FROM_VOCALS, "drums", *STEMS_FROM_DRUMS, "bass", "
 # Pistas madre y sus hijas: el mezclador suena la madre mientras ninguna hija cambia, y las hijas cuando alguna sí.
 STEM_CHILDREN = {"vocals": STEMS_FROM_VOCALS, "drums": STEMS_FROM_DRUMS}
 PIANO_STEM = "piano"
-# Nivel RMS (dBFS) por debajo del cual la pista de piano se considera vacía y no se transcribe. Medido en una canción de prueba
-# (banda con piano, docs/app.md): el piano separado queda en -28 dBFS y la pista más baja con música continua en -43
+# Nivel RMS (dBFS) por debajo del cual la pista de piano se considera vacía y no se transcribe. Medido en una canción
+# de banda con piano (docs/app.md): el piano separado queda en -28 dBFS y la pista más baja con música continua en -43
 # (coros de fondo); solo los platillos sueltos (ride, crash) bajan de -57 por tocar apenas unos golpes. -50 queda
 # entre ambos: no descarta un piano tímido y sí lo que es solo residuo de la separación.
 PIANO_STEM_SILENT_DBFS = -50.0
