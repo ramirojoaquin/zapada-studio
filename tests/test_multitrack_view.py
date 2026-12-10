@@ -9,13 +9,9 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.mixer.multitrack_canvas import (
-    CHORD_CELL,
-    CHORD_CELL_CURRENT,
-    CHORD_CELL_ODD,
     DEFAULT_LANE_HEIGHT,
     RULER_BARS_HEIGHT,
     RULER_CHORDS_HEIGHT,
-    RULER_MEASURE_LINE,
     STRIP_LANE_HEIGHT,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent, lane_action_text, lane_state_text
@@ -276,7 +272,7 @@ def test_the_ruler_draws_one_line_per_bar_and_one_cell_per_chord(view):
         is_color = np.all(np.isclose(colors, premultiplied(color), atol=1e-4), axis=1)
         return int(np.sum(is_color & (rects[:, 1] >= top) & (rects[:, 1] < bottom)))
 
-    assert count(RULER_MEASURE_LINE, 0.0, RULER_BARS_HEIGHT) == 30
+    assert count(theme.DOWNBEAT_COLOR, 0.0, RULER_BARS_HEIGHT) == 30
     cells = sum(count(color, RULER_BARS_HEIGHT, RULER_BARS_HEIGHT + RULER_CHORDS_HEIGHT)
-                for color in (CHORD_CELL, CHORD_CELL_ODD, CHORD_CELL_CURRENT))
+                for color in (theme.CHORD_CELL, theme.CHORD_CELL_ODD, theme.CHORD_CELL_CURRENT))
     assert cells == 30

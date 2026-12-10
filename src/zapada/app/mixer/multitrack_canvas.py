@@ -61,15 +61,8 @@ MIN_LABEL_SPACING = 22.0
 TIME_LABEL_SPACING = 60.0
 TIME_LABEL_STEPS = (1, 2, 5, 10, 15, 30, 60, 120)
 
-RULER_MEASURE_LINE = theme.DOWNBEAT_COLOR
-RULER_LOOP_FILL = theme.LOOP_FILL
-LANE_LOOP_FILL = theme.LANE_LOOP_FILL
-LOOP_EDGE = theme.LOOP_EDGE
-HANDLE_TEXT = theme.ON_ACCENT
 # Anotaciones en la regla: una marca del alto de la fila de compases con las primeras palabras de su texto si entran;
 # un tramo suma un relleno translúcido. Un punto se agarra en ANNOTATION_POINT_WIDTH y se dibuja más fino.
-ANNOTATION_COLOR = theme.ANNOTATION
-ANNOTATION_FILL = theme.ANNOTATION_FILL
 ANNOTATION_POINT_WIDTH = 7.0
 ANNOTATION_MARK_WIDTH = 3.0
 ANNOTATION_LABEL_INSET = 6.0
@@ -79,11 +72,6 @@ CHORDS_ROW_KEY = "@chords"
 SECTIONS_ROW_KEY = "@structure"
 HARMONY_ROW_KEYS = (CHORDS_ROW_KEY, SECTIONS_ROW_KEY)
 HARMONY_BUTTON_LEFT = 6.0
-CHORD_CELL = theme.CHORD_CELL
-CHORD_CELL_ODD = theme.CHORD_CELL_ODD
-CHORD_CELL_CURRENT = theme.CHORD_CELL_CURRENT
-# Las secciones que suenan igual (misma letra de grupo) comparten color; se reparten estos por orden de aparición.
-SECTION_COLORS = theme.SECTION_COLORS
 
 
 @dataclass
@@ -264,7 +252,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         overlay = QuadBatch()
         lanes_area = QRectF(0.0, self.ruler_height(), width,
                             min(height - self.ruler_height(), self.lanes_height() - self.scroll_y))
-        self._add_loop(overlay, lanes_area, LANE_LOOP_FILL)
+        self._add_loop(overlay, lanes_area, theme.LANE_LOOP_FILL)
         self._add_playhead(overlay, lanes_area, now)
         ruler = QuadBatch()
         self._add_ruler(ruler, width, now)
@@ -328,7 +316,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             is_current = chord.start <= now < chord.end
             if has_cells:
                 left, right = max(rect.x(), x0), min(rect.right(), x1)
-                fill = CHORD_CELL_CURRENT if is_current else (CHORD_CELL_ODD if position % 2 else CHORD_CELL)
+                fill = theme.CHORD_CELL_CURRENT if is_current else (theme.CHORD_CELL_ODD if position % 2 else theme.CHORD_CELL)
                 if right - left > 2:
                     cells.append((left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0))
                     cell_colors.append(premultiplied(fill))
@@ -353,9 +341,9 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         left, right = max(rect.x(), x0), min(rect.right(), x1)
         batch.add_rect(left, rect.y(), right - left, rect.height(), fill)
         if x0 >= rect.x():
-            batch.add_rect(x0, rect.y(), 1.0, rect.height(), LOOP_EDGE)
+            batch.add_rect(x0, rect.y(), 1.0, rect.height(), theme.LOOP_EDGE)
         if x1 <= rect.right():
-            batch.add_rect(x1 - 1.0, rect.y(), 1.0, rect.height(), LOOP_EDGE)
+            batch.add_rect(x1 - 1.0, rect.y(), 1.0, rect.height(), theme.LOOP_EDGE)
 
     def _annotation_span(self, annotation: Annotation) -> tuple[float, float]:
         left = self.x_of(annotation.start)
@@ -398,11 +386,11 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         baseline = self._centered_baseline(self._small, rect.y() + height / 2 + 0.5)
         for annotation, left, right, label in self._annotation_marks():
             if annotation.is_range:
-                batch.add_rect(left, rect.y(), right - left, height, ANNOTATION_FILL)
-                batch.add_rect(left, rect.y(), ANNOTATION_MARK_WIDTH, height, ANNOTATION_COLOR)
+                batch.add_rect(left, rect.y(), right - left, height, theme.ANNOTATION_FILL)
+                batch.add_rect(left, rect.y(), ANNOTATION_MARK_WIDTH, height, theme.ANNOTATION)
             else:
                 batch.add_rect((left + right - ANNOTATION_MARK_WIDTH) / 2, rect.y(), ANNOTATION_MARK_WIDTH, height,
-                               ANNOTATION_COLOR)
+                               theme.ANNOTATION)
             if label:
                 x = (left if annotation.is_range else right - 4.0) + ANNOTATION_LABEL_INSET
                 batch.add_rect(x - 3.0, rect.y() + 3.0, self._text_width(self._small, label) + 6.0, height - 6.0,
@@ -449,7 +437,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         else:
             self._add_time_marks(batch, bars)
         batch.add_rect(0.0, bars_height - 1.0, width, 1.0, theme.BORDER)
-        self._add_loop(batch, bars, RULER_LOOP_FILL)
+        self._add_loop(batch, bars, theme.LOOP_FILL)
         self._add_annotations(batch, bars)
         if not self.is_strip:
             self._add_loop_handles(batch, bars)
@@ -495,7 +483,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             if x1 < rect.x() or x0 > rect.right():
                 continue
             left, right = max(rect.x(), x0), min(rect.right(), x1)
-            color = SECTION_COLORS[groups.index(section.group) % len(SECTION_COLORS)]
+            # Sections that sound alike (same group letter) share a color, handed out in order of appearance.
+            color = theme.SECTION_COLORS[groups.index(section.group) % len(theme.SECTION_COLORS)]
             batch.add_rect(left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0, color)
             label = section_text(section)
             if right - left > self._text_width(self._small_bold, label) + 8.0:
@@ -521,7 +510,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
                       * self.width()) + 0.5
         lines = np.column_stack([xs, np.full(len(xs), rect.y() + inset), np.ones(len(xs)),
                                  np.full(len(xs), rect.height() - inset)])
-        batch.add_shapes(lines, premultiplied(RULER_MEASURE_LINE))
+        batch.add_shapes(lines, premultiplied(theme.DOWNBEAT_COLOR))
         covered = [(left, right + self._text_width(self._small, label) + ANNOTATION_LABEL_INSET + 6.0 if label else right)
                    for _annotation, left, right, label in self._annotation_marks()]
         for position, x in zip(visible.tolist(), xs.tolist(), strict=False):
@@ -554,7 +543,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
                 continue
             left = x if is_start else x - HANDLE_SIZE
             batch.add_rect(left, rect.y() + 3.0, HANDLE_SIZE, HANDLE_SIZE, theme.ACCENT, radius=3.0)
-            self._text(self._small_bold, label, left + 4.0, baseline, HANDLE_TEXT)
+            self._text(self._small_bold, label, left + 4.0, baseline, theme.ON_ACCENT)
 
     def _shown_loop(self) -> tuple[float, float] | None:
         drag = self._loop_drag

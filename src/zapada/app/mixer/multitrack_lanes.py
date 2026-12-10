@@ -36,19 +36,7 @@ DRUM_FULL_VELOCITY = 110
 STATE_TEXT_LEFT = 14.0
 BUTTON_HEIGHT = 22.0
 BUTTON_PADDING = 10.0
-LANE_BACKGROUND = theme.LANE_BACKGROUND
-LANE_BACKGROUND_ODD = theme.LANE_BACKGROUND_ODD
-LANE_SELECTED = theme.LANE_SELECTED
-MINE_BACKGROUND = theme.LANE_MINE
-OPEN_FILL = theme.LANE_OPEN_FILL
-MEASURE_LINE = theme.LANE_MEASURE_LINE
-DRUM_ROW_LINE = theme.GRID_FAINT
-DRUM_LABEL_BACKGROUND = theme.DRUM_LABEL_BACKGROUND
-BADGE_FILL = theme.BADGE_FILL
 PITCH_CURVE_ALPHA = 0.75
-RIGHT_HAND_SOUNDING = theme.RIGHT_HAND_SOUNDING
-LEFT_HAND_SOUNDING = theme.LEFT_HAND_SOUNDING
-NOTE_GLOW = theme.NOTE_GLOW
 STRUM_FILL_ALPHA = 0.16
 STRUM_EDGE_ALPHA = 0.85
 DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare",
@@ -149,13 +137,13 @@ class LanePaintingMixin:
         is_mine = lane.track == self.mine_track and not self.is_strip
         is_open = self.is_strip and lane.track == self.open_track
         if is_open:
-            background = OPEN_FILL
+            background = theme.LANE_OPEN_FILL
         elif is_mine:
-            background = MINE_BACKGROUND
+            background = theme.LANE_MINE
         elif lane.track == self.selected_track and not self.is_strip:
-            background = LANE_SELECTED
+            background = theme.LANE_SELECTED
         else:
-            background = LANE_BACKGROUND_ODD if position % 2 else LANE_BACKGROUND
+            background = theme.LANE_BACKGROUND_ODD if position % 2 else theme.LANE_BACKGROUND
         batch.add_rect(rect.x(), rect.y(), rect.width(), rect.height(), background)
         self._add_measure_lines(batch, rect)
         if lane.track not in self.audible_tracks:
@@ -185,7 +173,7 @@ class LanePaintingMixin:
             return
         xs = np.round((visible - self.time_view.start) / self.time_view.shown_seconds() * rect.width())
         rects = np.column_stack([xs, np.full(len(xs), rect.y()), np.ones(len(xs)), np.full(len(xs), rect.height())])
-        batch.add_shapes(rects, premultiplied(MEASURE_LINE))
+        batch.add_shapes(rects, premultiplied(theme.LANE_MEASURE_LINE))
 
     def _add_waveform(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, alpha: float, opacity: float) -> None:
         if lane.peaks is None or not len(lane.peaks.peaks):
@@ -280,7 +268,7 @@ class LanePaintingMixin:
         _positions, visible = self._visible_notes(lane)
         sounding = (visible.starts <= now) & (visible.ends > now)
         played = visible.ends <= now
-        colors = self._pick_colors([(sounding, theme.mix_colors(NOTE_GLOW, lane.color, 0.7)),
+        colors = self._pick_colors([(sounding, theme.mix_colors(theme.NOTE_GLOW, lane.color, 0.7)),
                                     (played, tinted(lane.color, 0.55))], lane.color, len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
@@ -325,7 +313,7 @@ class LanePaintingMixin:
         sounding = (visible.starts <= now) & (visible.ends > now)
         hands = visible.hands
         is_left = np.zeros(len(visible.starts), dtype=bool) if hands is None else hands == HAND_LEFT
-        colors = self._pick_colors([(sounding & is_left, LEFT_HAND_SOUNDING), (sounding, RIGHT_HAND_SOUNDING),
+        colors = self._pick_colors([(sounding & is_left, theme.LEFT_HAND_SOUNDING), (sounding, theme.RIGHT_HAND_SOUNDING),
                                     (is_left, theme.LEFT_HAND)], theme.RIGHT_HAND, len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
@@ -333,7 +321,7 @@ class LanePaintingMixin:
                            opacity: float) -> None:
         _positions, visible = self._visible_notes(lane)
         sounding = (visible.starts <= now) & (visible.ends > now)
-        colors = self._pick_colors([(sounding, theme.mix_colors(NOTE_GLOW, lane.color, 0.7))], lane.color,
+        colors = self._pick_colors([(sounding, theme.mix_colors(theme.NOTE_GLOW, lane.color, 0.7))], lane.color,
                                    len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
@@ -357,7 +345,7 @@ class LanePaintingMixin:
         batch.add_shapes(blocks, with_opacity(tinted(lane.color, STRUM_FILL_ALPHA), opacity), radius=2.0)
         sounding = (starts <= now) & (ends > now)
         edges = np.column_stack([x0, y0, np.full(len(x0), 2.0), y1 - y0])
-        colors = self._pick_colors([(sounding, theme.mix_colors(NOTE_GLOW, lane.color, 0.7))],
+        colors = self._pick_colors([(sounding, theme.mix_colors(theme.NOTE_GLOW, lane.color, 0.7))],
                                    tinted(lane.color, STRUM_EDGE_ALPHA), len(x0), opacity)
         batch.add_shapes(edges, colors)
 
@@ -371,7 +359,7 @@ class LanePaintingMixin:
         row_height = (rect.height() - pad * 2) / rows
         separators = np.array([[rect.x(), rect.y() + pad + row * row_height, rect.width(), 1.0]
                                for row in range(1, rows)])
-        batch.add_shapes(separators, premultiplied(DRUM_ROW_LINE))
+        batch.add_shapes(separators, premultiplied(theme.GRID_FAINT))
         hits = lane.drum_hits
         start, end = self._visible_window(margin=0.1)
         first = int(np.searchsorted(hits.starts, start, side="left"))
@@ -388,7 +376,7 @@ class LanePaintingMixin:
                               dtype=np.float32)
         colors = row_colors[rows_of_hits] if len(rows_of_hits) else np.zeros((0, 4), dtype=np.float32)
         is_lit = (now - times >= 0) & (now - times < STRIKE_SECONDS)
-        colors[is_lit] = with_opacity(NOTE_GLOW, opacity)
+        colors[is_lit] = with_opacity(theme.NOTE_GLOW, opacity)
         if len(dots):
             batch.add_shapes(dots, colors, radius=radii)
         if row_height < 7:
@@ -398,7 +386,7 @@ class LanePaintingMixin:
             middle = rect.y() + pad + row * row_height + row_height / 2
             label = lane_label(name)
             batch.add_rect(rect.x(), middle - label_height / 2, self._text_width(self._small, label) + 12.0,
-                           label_height, DRUM_LABEL_BACKGROUND)
+                           label_height, theme.DRUM_LABEL_BACKGROUND)
             self._text(self._small, label, rect.x() + 5.0, self._centered_baseline(self._small, middle + 0.5),
                        theme.TEXT_FAINT)
 
@@ -432,7 +420,7 @@ class LanePaintingMixin:
         label = mine_badge_text(self.mine_guide_percent)
         width = self._text_width(self._small_bold, label) + 12.0
         left = rect.right() - width - 8.0
-        batch.add_rect(left, rect.y() + 5.0, width, 16.0, BADGE_FILL, radius=8.0)
+        batch.add_rect(left, rect.y() + 5.0, width, 16.0, theme.BADGE_FILL, radius=8.0)
         self._text(self._small_bold, label, left + 6.0, self._centered_baseline(self._small_bold, rect.y() + 13.5),
                    theme.ACCENT)
 
