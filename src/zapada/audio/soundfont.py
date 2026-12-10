@@ -14,7 +14,7 @@ import soundfile
 
 from zapada.audio.instrument_sounds import PIANO_SAMPLED_SOUND, sounds_dir
 from zapada.errors import CodedError, tail_lines
-from zapada.runtime import locations
+from zapada.runtime import bundle, locations
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 SFIZZ_PROGRAM = "sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"
@@ -53,7 +53,9 @@ def find_sfizz_render() -> str | None:
 
 
 def find_soundfont_file(environ: dict[str, str] | None = None) -> Path | None:
-    candidates = (sounds_dir(environ) / GENERALUSER_SOUNDFONT, *SOUNDFONT_CANDIDATES)
+    """GeneralUser GS if it was installed, then the soundfont an installed app brings, then the system ones."""
+    candidates = (sounds_dir(environ) / GENERALUSER_SOUNDFONT, *bundle.soundfont_candidates(environ),
+                  *SOUNDFONT_CANDIDATES)
     return next((candidate for candidate in candidates if candidate.is_file()), None)
 
 
