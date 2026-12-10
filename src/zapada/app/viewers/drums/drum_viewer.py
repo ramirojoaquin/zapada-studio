@@ -1,21 +1,21 @@
-"""Visor de batería (VIS-16): los golpes de una parte sin altura (las notas GM que escribe `transcribe-track` para la
-batería, docs/formats.md) en carriles por pieza o en el pentagrama de percusión.
+"""Drums viewer (VIS-16): the hits of an unpitched part (the GM notes `transcribe-track` writes for the drums,
+docs/formats.md) in lanes per piece or on the percussion staff.
 
-- **Carriles**, de arriba abajo: crash, ride, hi-hat, toms, caja y bombo (`DRUM_LANES`). La intensidad del golpe es
-  el tamaño y la opacidad; un golpe suave (ghost note, velocidad menor a `GHOST_VELOCITY`) va hueco; los toms llevan
-  su número (1 es el más agudo de los que tiene la parte) y el hi-hat abierto, un círculo arriba.
-- **Pentagrama**: 5 líneas con cada pieza en su `staff_position` (`percussion_pieces.toml`), cabeza en cruz para
-  los platillos y redonda para el resto, y el mismo círculo del hi-hat abierto.
-- **Regla "1 y 2 y"** arriba: los tiempos y sus corcheas entre los compases (`count_marks`), de los compases marcados
-  a mano o del mapa de tempo de la obra, con 4 tiempos por compás.
-- **Kit** (`drum_kit.py`): el dibujo de la batería a la izquierda de los carriles o del pentagrama, con cada pieza
-  encendida cuando suena; se puede ocultar (opción `kit`).
-- **Mostrar piezas**: los carriles ocultos no se dibujan en ninguno de los dos modos.
-- **Falling** (opción Notas, VIS-28): cada pieza es una columna y sus golpes caen hacia el kit, que queda abajo, en
-  vez de pasar de derecha a izquierda; el modo Scroll es lo de arriba.
+- **Lanes**, from top to bottom: crash, ride, hi-hat, toms, snare and kick (`DRUM_LANES`). The strength of the hit is
+  the size and the opacity; a soft hit (ghost note, velocity below `GHOST_VELOCITY`) is hollow; the toms carry their
+  number (1 is the highest the part has) and the open hi-hat, a circle on top.
+- **Staff**: 5 lines with each piece at its `staff_position` (`percussion_pieces.toml`), a cross head for the cymbals
+  and a round one for the rest, and the same circle for the open hi-hat.
+- **"1 and 2 and" ruler** on top: the beats and their eighths between the measures (`count_marks`), from the measures
+  marked by hand or from the tempo map of the work, with 4 beats per measure.
+- **Kit** (`drum_kit.py`): the drawing of the drums left of the lanes or the staff, with each piece lit when it sounds;
+  it can be hidden (option `kit`).
+- **Show pieces**: hidden lanes are not drawn in either mode.
+- **Falling** (Notes option, VIS-28): each piece is a column and its hits fall toward the kit, which sits at the bottom,
+  instead of passing from right to left; the Scroll mode is the one above.
 
-Es una escena de la GPU como la tablatura (PERF-06): un batch por cuadro, en su widget QRhi y fuera de pantalla con
-el motor de visores (F10).
+It is a GPU scene like the tablature (PERF-06): one batch per frame, in its QRhi widget and offscreen with the viewer
+engine (F10).
 """
 from __future__ import annotations
 
@@ -38,8 +38,8 @@ from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.percussion import LANES, piece_for_gm_note
 
-# De arriba abajo, como se leen en una partitura de batería (los platillos arriba, el bombo abajo).
-# Drawn from top to bottom: the cymbals over the drums, the reverse of the kit order.
+# Drawn from top to bottom, as a drum score reads (the cymbals on top, the kick at the bottom): the reverse of the kit
+# order.
 DRUM_LANES = tuple(reversed(LANES))
 CYMBAL_LANES = frozenset({"crash", "ride", "hihat"})
 DRUM_LAYOUT_LANES = "lanes"
@@ -48,14 +48,14 @@ HIHAT_OPEN_PIECE = "hihat_open"
 GHOST_VELOCITY = 45
 MIN_HIT_SCALE = 0.45
 MIN_HIT_ALPHA = 0.35
-# Un golpe se ve encendido este tiempo después de sonar.
+# A hit shows lit for this long after it sounds.
 STRIKE_SECONDS = 0.12
 BEATS_PER_MEASURE = 4
-# Las corcheas ("y") se escriben solo si entran con esta separación en píxeles.
+# The eighths ("and") are written only if they fit with this spacing in pixels.
 MIN_EIGHTH_SPACING = 18.0
 DEFAULT_DRUM_WINDOW_SECONDS = 4.0
 LABEL_COLUMN_WIDTH = 84
-# El kit va a la izquierda de los rótulos con la proporción de su dibujo, sin pasar de esta fracción del ancho.
+# The kit goes left of the labels with the proportion of its drawing, without going over this fraction of the width.
 KIT_MIN_WIDTH = 120.0
 KIT_MAX_SHARE = 0.4
 KIT_IMAGE_KEY = "drums.kit"
@@ -63,7 +63,7 @@ RULER_HEIGHT = 22
 LANE_MARGIN = 6
 HIT_FILL = 0.66
 GHOST_RING = 2.0
-STAFF_STEPS = 16  # del paso -3 al 12: las piezas van de -2 (pedal del hi-hat) a 11 (crash)
+STAFF_STEPS = 16  # from step -3 to 12: the pieces go from -2 (hi-hat pedal) to 11 (crash)
 STAFF_LOWEST_STEP = -3
 MAX_STAFF_STEP = 12.0
 STAFF_HEAD_STEPS = 1.7
@@ -72,8 +72,8 @@ STAFF_LINE_THICKNESS = 1.0
 BEAT_LINE = theme.GRID_SOFT
 MEASURE_LINE = theme.GRID_STRONG
 LANE_STRIPE = theme.GRID_FAINT
-# Falling: el kit abajo con esta parte del alto (entre un mínimo y un máximo), la franja de rótulos sobre él y los
-# golpes con este ancho máximo.
+# Falling: the kit at the bottom with this share of the height (between a minimum and a maximum), the label band over it
+# and the hits with this maximum width.
 FALLING_KIT_SHARE = 0.38
 FALLING_KIT_MIN_HEIGHT = 110.0
 FALLING_KIT_MAX_HEIGHT = 220.0
@@ -95,14 +95,14 @@ def lane_label(lane: str) -> str:
 
 
 def and_label() -> str:
-    """La corchea entre dos tiempos al contar "1 y 2 y"."""
+    """The eighth between two beats when counting "1 and 2 and"."""
     return translate("DrumViewer", "&", "the off-beat eighth when counting 1 & 2 &")
 
 
 @dataclass(frozen=True)
 class DrumHits:
-    """Los golpes de una parte, ordenados por inicio. `lanes` es el índice en `DRUM_LANES`; `tom_numbers`, el número
-    del tom (1 el más agudo de la parte, 0 si no es tom). `unknown` cuenta las notas que no son de ninguna pieza."""
+    """The hits of a part, sorted by start. `lanes` is the index into `DRUM_LANES`; `tom_numbers`, the number of the
+    tom (1 the highest of the part, 0 if it is not a tom). `unknown` counts the notes that belong to no piece."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     velocities: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
@@ -117,7 +117,8 @@ class DrumHits:
 
 
 def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndarray) -> DrumHits:
-    """Pone cada nota GM en su pieza. Los toms se numeran por altura de su nota GM entre los que tiene la parte."""
+    """Puts each GM note in its piece. The toms are numbered by the pitch of their GM note among the ones the part
+    has."""
     starts = np.asarray(starts, dtype=np.float64)
     pitches = np.asarray(pitches, dtype=np.int32)
     velocities = np.asarray(velocities, dtype=np.int32)
@@ -157,17 +158,18 @@ def is_ghost(velocities: np.ndarray) -> np.ndarray:
 
 @dataclass(frozen=True)
 class CountMark:
-    """Una marca de la regla: su tiempo, su rótulo ("1".."4" o la corchea) y si es el primer tiempo del compás."""
+    """A mark of the ruler: its time, its label ("1".."4" or the eighth) and whether it is the first beat of the
+    measure."""
 
     time: float
-    beat: int  # 1 a BEATS_PER_MEASURE; 0 es la corchea entre tiempos
+    beat: int  # 1 to BEATS_PER_MEASURE; 0 is the eighth between beats
     is_downbeat: bool
 
 
 def count_marks(measure_times: np.ndarray, start: float, end: float,
                 beats_per_measure: int = BEATS_PER_MEASURE) -> list[CountMark]:
-    """Tiempos y corcheas entre `start` y `end`: cada compás se reparte en tiempos iguales y cada tiempo en 2
-    corcheas. Después del último compás sigue con el largo del último; antes del primero no hay regla."""
+    """Beats and eighths between `start` and `end`: each measure is split into equal beats and each beat into 2
+    eighths. After the last measure it goes on with the length of the last one; before the first there is no ruler."""
     times = np.asarray(measure_times, dtype=np.float64)
     if len(times) < 2:
         return []
@@ -194,7 +196,7 @@ def count_marks(measure_times: np.ndarray, start: float, end: float,
 
 
 class DrumScene(ScrollingScene):
-    """Carriles o pentagrama de batería con los golpes que pasan por el cabezal. No es un widget."""
+    """Drum lanes or staff with the hits passing the playhead. Not a widget."""
 
     min_window_seconds = 1.5
     max_window_seconds = 16.0
@@ -243,7 +245,7 @@ class DrumScene(ScrollingScene):
         self.update()
 
     def set_notes_mode(self, mode: str) -> None:
-        """Cómo pasan o caen los golpes: "" y Scroll son los carriles o el pentagrama; Falling, columnas hacia el kit."""
+        """How the hits pass or fall: "" and Scroll are the lanes or the staff; Falling, columns toward the kit."""
         self.notes_mode = mode
         self.update()
 
@@ -255,18 +257,18 @@ class DrumScene(ScrollingScene):
         return falling_lookahead(self.window_seconds)
 
     def falling_kit_height(self) -> float:
-        """El alto del kit de abajo en Falling (0 si está oculto)."""
+        """The height of the kit at the bottom in Falling (0 if hidden)."""
         if not self.is_kit_visible:
             return 0.0
         return min(self.height() * 0.5, max(FALLING_KIT_MIN_HEIGHT, min(FALLING_KIT_MAX_HEIGHT,
                                                                          self.height() * FALLING_KIT_SHARE)))
 
     def hit_line_y(self) -> float:
-        """Donde los golpes llegan al kit en Falling: sobre la franja de rótulos."""
+        """Where the hits reach the kit in Falling: over the label band."""
         return max(1.0, self.height() - self.falling_kit_height() - FALLING_LABEL_STRIP)
 
     def column_rect(self, lane: str) -> QRectF | None:
-        """La columna de una pieza en Falling (None si está oculta)."""
+        """The column of a piece in Falling (None if hidden)."""
         shown = self.shown_lanes()
         if lane not in shown:
             return None
@@ -284,8 +286,8 @@ class DrumScene(ScrollingScene):
         return self.clock.now() + (line_y - y) / line_y * self.lookahead()
 
     def kit_width(self) -> float:
-        """El ancho del dibujo de la batería a la izquierda (0 si está oculto): la proporción de su dibujo según el
-        alto, entre un mínimo y una fracción del ancho."""
+        """The width of the drum drawing on the left (0 if hidden): the proportion of its drawing from the height,
+        between a minimum and a fraction of the width."""
         if not self.is_kit_visible:
             return 0.0
         return max(1.0, min(max(KIT_MIN_WIDTH, self.height() * KIT_WIDTH / KIT_HEIGHT),
@@ -293,7 +295,7 @@ class DrumScene(ScrollingScene):
 
     @property
     def label_column_width(self) -> float:
-        """Del borde izquierdo al primer carril: el kit y la columna de rótulos."""
+        """From the left edge to the first lane: the kit and the label column."""
         return self.kit_width() + LABEL_COLUMN_WIDTH
 
     def clear_color(self) -> QColor:
@@ -303,7 +305,7 @@ class DrumScene(ScrollingScene):
         return tuple(lane for lane in DRUM_LANES if lane not in self.hidden_lanes)
 
     def lane_rect(self, lane: str) -> QRectF | None:
-        """El carril de una pieza en el modo carriles (None si está oculta)."""
+        """The lane of a piece in lanes mode (None if hidden)."""
         shown = self.shown_lanes()
         if lane not in shown:
             return None
@@ -312,8 +314,8 @@ class DrumScene(ScrollingScene):
         return QRectF(0.0, top + shown.index(lane) * height, float(self.width()), height)
 
     def staff_geometry(self) -> tuple[float, float]:
-        """La altura de la línea inferior del pentagrama y la distancia entre un paso y el siguiente: el pentagrama
-        con todas sus piezas, centrado en el alto y con pasos de hasta `MAX_STAFF_STEP` píxeles."""
+        """The height of the bottom line of the staff and the distance between a step and the next: the staff with
+        all its pieces, centered in the height and with steps of up to `MAX_STAFF_STEP` pixels."""
         top = RULER_HEIGHT + LANE_MARGIN
         available = max(1.0, self.height() - top - LANE_MARGIN)
         step = min(MAX_STAFF_STEP, available / STAFF_STEPS)
@@ -343,7 +345,7 @@ class DrumScene(ScrollingScene):
         self._add_hits(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
-        # El kit y la columna de rótulos van encima: los golpes que ya pasaron se esconden debajo.
+        # The kit and the label column go on top: the hits already passed hide under them.
         batch.add_rect(0.0, 0.0, plot.left(), height, theme.SURFACE)
         self._add_kit(batch, renderer, now, ratio)
         if self.layout_name == DRUM_LAYOUT_STAFF:
@@ -356,9 +358,8 @@ class DrumScene(ScrollingScene):
 
     def _add_kit(self, batch: QuadBatch, renderer: ImageSink, now: float, ratio: float,
                  area: QRectF | None = None) -> None:
-        """El dibujo de la batería con las piezas encendidas en `now`, a la izquierda o, con `area`, en ese lugar. Se
-        pinta en una imagen que solo se rehace cuando cambia algo (el encendido cuantizado, las piezas ocultas, el
-        color o el tamaño)."""
+        """The drum drawing with the pieces lit at `now`, on the left or, with `area`, in that place. Painted into an
+        image only redone when something changes (the quantized light, the hidden pieces, the color or the size)."""
         if not self.is_kit_visible:
             return
         width = self.kit_width() if area is None else area.width()
@@ -381,7 +382,7 @@ class DrumScene(ScrollingScene):
         batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
 
     def _paint_falling(self, batch: QuadBatch, renderer: ImageSink, ratio: float) -> None:
-        """Columnas por pieza con los golpes cayendo hacia el kit de abajo (VIS-28)."""
+        """Columns per piece with the hits falling toward the kit at the bottom (VIS-28)."""
         width, height = float(self.width()), float(self.height())
         now = self.clock.now()
         line_y = self.hit_line_y()
@@ -411,7 +412,7 @@ class DrumScene(ScrollingScene):
             atlas.register(renderer)
 
     def _add_falling_beats(self, batch: QuadBatch, now: float, line_y: float) -> None:
-        """Los tiempos del compás como líneas que caen con los golpes."""
+        """The beats of the measure as lines falling with the hits."""
         lookahead = self.lookahead()
         for mark in count_marks(self.measure_times, now, now + lookahead):
             if mark.beat:
@@ -459,8 +460,8 @@ class DrumScene(ScrollingScene):
                 self._add_ring(batch, x + size / 2 + marker / 2 + 2.0, center_y, marker, color, max(1.5, marker / 4))
 
     def _prepare_texts(self, ratio: float) -> None:
-        """Pasa al atlas todos los textos que puede usar el cuadro antes de dibujar: si el atlas crece a mitad del
-        cuadro, los textos ya puestos quedarían con coordenadas viejas."""
+        """Adds to the atlas all the texts the frame may use before drawing: if the atlas grew mid frame, the texts
+        already placed would keep stale coordinates."""
         for lane in DRUM_LANES:
             self._labels.entry(lane_label(lane), theme.TEXT_MUTED, ratio)
         self._labels.entry(translate("DrumViewer", "Drums"), theme.TEXT_MUTED, ratio)
@@ -493,7 +494,7 @@ class DrumScene(ScrollingScene):
 
     def _add_staff_labels(self, batch: QuadBatch, ratio: float) -> None:
         bottom_line, step = self.staff_geometry()
-        # Clave de percusión: 2 barras gruesas sobre las 3 líneas del medio.
+        # Percussion clef: 2 thick bars over the 3 middle lines.
         clef_top, clef_bottom = bottom_line - 6 * step, bottom_line - 2 * step
         for offset in (0.0, 7.0):
             batch.add_rect(self.plot_rect().left() - 26.0 + offset, clef_top, 4.0, clef_bottom - clef_top, theme.TEXT_MUTED)
@@ -579,7 +580,7 @@ class DrumScene(ScrollingScene):
                 batch.add_rect(x - 1.0, center_y - size / 2 - 3.0, 2.0, size + 6.0, theme.PLAYHEAD)
 
     def _add_ledger_lines(self, batch: QuadBatch, x: float, position: int) -> None:
-        """Las líneas adicionales de una pieza fuera del pentagrama (de 0 a 8 están las 5 líneas)."""
+        """The ledger lines of a piece outside the staff (the 5 lines are from 0 to 8)."""
         step = self.staff_geometry()[1]
         width = LEDGER_STEPS * step
         ledgers = range(10, position + 1, 2) if position > 8 else range(-2, position - 1, -2)
@@ -589,7 +590,7 @@ class DrumScene(ScrollingScene):
 
     @staticmethod
     def _add_ring(batch: QuadBatch, x: float, y: float, size: float, color: QColor, thickness: float) -> None:
-        """Un círculo hueco: el anillo del color y el centro del fondo."""
+        """A hollow circle: the ring in the color and the center in the background."""
         inner = max(1.0, size - 2 * max(GHOST_RING, thickness))
         batch.add_shapes(np.array([[x - size / 2, y - size / 2, size, size]]), premultiplied(color), radius=size / 2)
         batch.add_shapes(np.array([[x - inner / 2, y - inner / 2, inner, inner]]), premultiplied(theme.BACKGROUND),
@@ -597,7 +598,7 @@ class DrumScene(ScrollingScene):
 
     @staticmethod
     def _add_cross(batch: QuadBatch, x: float, y: float, size: float, color: QColor) -> None:
-        """La cabeza en cruz de un platillo: cuadraditos sobre las 2 diagonales (un batch no gira rectángulos)."""
+        """The cross head of a cymbal: small squares over the 2 diagonals (a batch does not rotate rectangles)."""
         dots = 7
         dot = max(2.0, size / 5)
         offsets = np.linspace(-size / 2 + dot / 2, size / 2 - dot / 2, dots)
@@ -607,7 +608,7 @@ class DrumScene(ScrollingScene):
 
 
 class DrumWidget(DrumScene, ScrollingCanvas):
-    """La batería en su widget QRhi."""
+    """The drums in their QRhi widget."""
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         ScrollingCanvas.__init__(self, parent)
@@ -615,7 +616,7 @@ class DrumWidget(DrumScene, ScrollingCanvas):
 
 
 class OffscreenDrums(DrumScene, OffscreenSurface):
-    """La batería fuera de pantalla (motor de visores)."""
+    """The drums offscreen (viewer engine)."""
 
     def __init__(self) -> None:
         self._init_offscreen()

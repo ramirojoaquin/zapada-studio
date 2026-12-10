@@ -1,8 +1,8 @@
-"""Las notas, la letra y las opciones de los visores de batería, voz y karaoke y la altura escrita o real del
-pentagrama (VIS-16, VIS-17, VIS-18, LYR-06, LYR-07). La vista de obra le pasa en cada cambio de capas qué parte y qué
-notas muestra cada visor; esta clase arma lo que dibuja cada uno, lo guarda en caché, dice el aviso de cada barra y
-guarda sus opciones (las de los visores, por obra en view.json `stage.viewer_options` como las de los demás visores de
-familia; las del karaoke, en los ajustes de la app)."""
+"""The notes, the lyrics and the options of the drums, voice and karaoke viewers and the written or concert pitch of
+the staff (VIS-16, VIS-17, VIS-18, LYR-06, LYR-07). The work view passes it on each layer change which part and which
+notes each viewer shows; this class builds what each one draws, caches it, tells the notice of each bar and saves
+their options (those of the viewers, per work in view.json `stage.viewer_options` like the other family viewers;
+those of the karaoke, in the app settings)."""
 from __future__ import annotations
 
 import logging
@@ -51,7 +51,7 @@ VOICE_FAMILY = "voice"
 
 
 def file_stamp(path: Path) -> int | None:
-    """La fecha de un archivo en nanosegundos, None si no existe."""
+    """The date of a file in nanoseconds, None if it does not exist."""
     try:
         return path.stat().st_mtime_ns
     except FileNotFoundError:
@@ -59,8 +59,8 @@ def file_stamp(path: Path) -> int | None:
 
 
 def staff_pitch_offset(part: Part | None, pitch: str) -> int:
-    """Cuánto se corre el pentagrama para mostrar la altura escrita: lo contrario de la transposición de la ficha
-    (sonido real menos escrito). Con altura real, o con un instrumento que suena como se escribe, nada."""
+    """How much the staff shifts to show the written pitch: the opposite of the instrument transposition (concert
+    minus written). With concert pitch, or with an instrument that sounds as written, nothing."""
     if part is None or is_main_part(part) or pitch == STAFF_PITCH_CONCERT:
         return 0
     instrument = find_instrument(part.instrument)
@@ -68,16 +68,16 @@ def staff_pitch_offset(part: Part | None, pitch: str) -> int:
 
 
 def voice_instrument(part: Part | None) -> Instrument | None:
-    """La ficha de la parte si es una voz (da el rango del visor de voz); leída en otra cosa (un bajo, el piano), None:
-    la grilla sale de las notas y no se corre de octava."""
+    """The instrument of the part if it is a voice (it gives the range of the voice viewer); read as something else
+    (a bass, the piano), None: the grid comes from the notes and is not shifted by octaves."""
     instrument = None if part is None else find_instrument(part.instrument)
     return instrument if instrument is not None and instrument.family == VOICE_FAMILY else None
 
 
 def build_part_voice_notes(index: HandNoteIndex | None, instrument: Instrument | None, transpose: int,
                            line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> VoiceNotes:
-    """Las barras del visor de voz con las notas de la parte (TRK-13: transpuestas); sin notas, vacías. Con una
-    sección partida (`line_indexes`, la más aguda primero), las notas de sus líneas, cada una con su número."""
+    """The bars of the voice viewer with the notes of the part (TRK-13: transposed); without notes, empty. With a
+    split section (`line_indexes`, the highest first), the notes of its lines, each with its number."""
     loaded = [(line, notes) for line, notes in enumerate(line_indexes, 1) if notes is not None and len(notes.starts)]
     if loaded:
         return build_voice_notes(np.concatenate([notes.starts for _, notes in loaded]),
@@ -90,12 +90,12 @@ def build_part_voice_notes(index: HandNoteIndex | None, instrument: Instrument |
 
 
 def build_part_drum_hits(index: HandNoteIndex | None) -> DrumHits:
-    """Los golpes del visor de batería con las notas GM de la parte; sin notas, ninguno."""
+    """The hits of the drums viewer from the GM notes of the part; without notes, none."""
     return DrumHits() if index is None else build_drum_hits(index.starts, index.pitches, index.velocities)
 
 
 class SongViewers(QObject):
-    """Datos y opciones de los visores de batería, voz y karaoke y la altura del pentagrama."""
+    """Data and options of the drums, voice and karaoke viewers and the staff pitch."""
 
     options_changed = Signal()
     staff_offset_changed = Signal()
@@ -143,11 +143,11 @@ class SongViewers(QObject):
         return song_viewer_option(self._options, viewer, name)
 
     def options(self) -> ViewerOptions:
-        """Las opciones elegidas (sin las de omisión) para view.json `stage.viewer_options`."""
+        """The chosen options (without the default ones) for view.json `stage.viewer_options`."""
         return {viewer: dict(values) for viewer, values in self._options.items()}
 
     def set_options(self, options: ViewerOptions) -> None:
-        """Las opciones guardadas de la obra (las de estos visores, de todas las de view.json), sin avisar."""
+        """The saved options of the work (those of these viewers, among all of view.json), without notifying."""
         self._options = {viewer: {name: value for name, value in values.items() if name != NOTES_OPTION}
                          for viewer, values in options.items() if viewer in SONG_VIEWER_OPTIONS}
         self._options = {viewer: values for viewer, values in self._options.items() if values}
@@ -167,7 +167,7 @@ class SongViewers(QObject):
         self._refresh_staff_options()
 
     def _change_option(self, viewer: str, name: str, value) -> None:
-        """Guarda una opción (sin las de omisión, como en view.json) y avisa."""
+        """Saves an option (without the default ones, as in view.json) and notifies."""
         values = {**self._options.get(viewer, {}), name: list(value) if isinstance(value, tuple) else value}
         self._options[viewer] = song_viewer_options(viewer, values)
         if not self._options[viewer]:
@@ -185,7 +185,8 @@ class SongViewers(QObject):
         self._change_option(DRUM_VIEWER, "hidden_lanes", tuple(lanes))
 
     def voice_mode(self) -> str:
-        """El modo del visor de voz que se ve: el elegido o, sin elegir, Ambos con letra y Rollo sin ella."""
+        """The mode of the voice viewer shown: the chosen one or, without a choice, Both with lyrics and Roll without
+        them."""
         return resolve_voice_mode(self.option(VOICE_VIEWER, "mode"), bool(self.lines))
 
     def _apply_voice_mode(self) -> None:
@@ -194,7 +195,7 @@ class SongViewers(QObject):
         self.stage.voice_options.set_mode(mode)
 
     def choose_voice_mode(self, mode: str) -> None:
-        """Elige el modo del visor de voz desde la paleta (igual que el selector de su barra)."""
+        """Chooses the mode of the voice viewer from the palette (like the selector of its bar)."""
         self._on_voice_mode(mode)
 
     def _on_voice_mode(self, mode: str) -> None:
@@ -214,7 +215,7 @@ class SongViewers(QObject):
         self._change_option(VOICE_VIEWER, "original_curve", is_visible)
 
     def attach_microphone(self, microphone: MicrophoneService, clock: PlaybackClock) -> None:
-        """El micrófono de la práctica y el reloj de la obra: Mi voz dibuja sus lecturas mientras suena."""
+        """The practice microphone and the work clock: My voice draws its readings while it plays."""
         self.microphone = microphone
         self.clock = clock
         microphone.pitch_received.connect(self._on_sung_pitch)
@@ -227,7 +228,7 @@ class SongViewers(QObject):
             self.stage.voice_options.set_notes_mode(mode)
 
     def toggle_my_voice(self) -> None:
-        """Mi voz desde la paleta: en Scroll o Falling hace lo mismo que tocar el chip."""
+        """My voice from the palette: in Scroll or Falling it does the same as touching the chip."""
         options = self.stage.voice_options
         if options.is_my_voice_blocked:
             self._on_my_voice_bars_requested()
@@ -235,13 +236,13 @@ class SongViewers(QObject):
             options.my_voice_button.toggle()
 
     def _on_my_voice_bars_requested(self) -> None:
-        """Mi voz tocado en Scroll o Falling: el visor vuelve a Barras y Mi voz se prende."""
+        """My voice touched in Scroll or Falling: the viewer goes back to Bars and My voice turns on."""
         self.stage.notes_modes.choose(VOICE_VIEWER, NOTES_OWN)
         self.stage.voice_options.my_voice_button.setChecked(True)
 
     def _on_my_voice(self, is_visible: bool) -> None:
-        """Mi voz: abre el micrófono (uno solo, compartido con el modo espera) o lo suelta; si no se puede abrir, se
-        apaga y avisa."""
+        """My voice: opens the microphone (a single one, shared with the wait mode) or releases it; if it cannot be
+        opened, it turns off and says so."""
         voice = self.stage.voice
         if self.microphone is None:
             return
@@ -267,7 +268,7 @@ class SongViewers(QObject):
 
     # Pentagrama.
     def set_staff_part(self, part: Part | None) -> bool:
-        """La parte del pentagrama; True si con ella cambia el corrimiento de altura escrita."""
+        """The staff part; True if with it the written pitch shift changes."""
         before = self.staff_offset()
         self.staff_part = part
         self._refresh_staff_options()
@@ -299,7 +300,7 @@ class SongViewers(QObject):
 
     # Notas y letra.
     def load_lyrics(self, paths: WorkPaths | None) -> None:
-        """Lee la letra de la obra si cambió desde la última vez (o la olvida si la obra no tiene)."""
+        """Reads the lyrics of the work if they changed since the last time (or forgets them if the work has none)."""
         path = None if paths is None else paths.lyrics_file
         key = None if path is None else (path, file_stamp(path))
         if key == self._lyrics_key:
@@ -318,8 +319,8 @@ class SongViewers(QObject):
 
     def apply(self, paths: WorkPaths | None, parts: dict[str, Part | None], indexes: dict[str, HandNoteIndex | None],
               transpose: int, line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> None:
-        """Lo que muestra cada visor en el escenario: la parte de su lugar con sus notas (TRK-13: transpuestas) y, en
-        la voz, las líneas de la sección si la parte está partida."""
+        """What each viewer on the stage shows: the part of its slot with its notes (TRK-13: transposed) and, in the
+        voice, the lines of the section if the part is split."""
         shown = self.stage.shown_viewers()
         if KARAOKE_VIEWER in shown or VOICE_VIEWER in shown:
             self.load_lyrics(paths)
@@ -329,7 +330,7 @@ class SongViewers(QObject):
             self._apply_voice(paths, parts.get(VOICE_VIEWER), indexes.get(VOICE_VIEWER), transpose, line_indexes)
 
     def _apply_drums(self, part: Part | None, index: HandNoteIndex | None) -> None:
-        """Los golpes de la parte; la regla la pone la vista de obra con los compases (`DrumScene.set_measure_times`)."""
+        """The hits of the part; the work view sets the ruler with the measures (`DrumScene.set_measure_times`)."""
         # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
         key = (index,)
         if key != self._drum_key:
@@ -338,8 +339,7 @@ class SongViewers(QObject):
         self.stage.drums.set_note_color(part_notes_color(part))
 
     def _pitch_curve(self, paths: WorkPaths | None, part: Part | None) -> PitchCurve | None:
-        """La curva de la voz original de la parte (solo las pistas transcriptas la tienen), leída una vez por fecha
-        del archivo."""
+        """The original voice curve of the part (only transcribed tracks have it), read once per file date."""
         if paths is None or part is None or is_main_part(part) or not part.has_notes:
             return None
         path = paths.notes_file(part.notes_source)
@@ -359,7 +359,8 @@ class SongViewers(QObject):
 
     def _apply_voice(self, paths: WorkPaths | None, part: Part | None, index: HandNoteIndex | None,
                      transpose: int, line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> None:
-        """La voz de la parte con el rango de su ficha si es una voz (`voice_instrument`) y su curva original."""
+        """The voice of the part with the range of its instrument if it is a voice (`voice_instrument`) and its
+        original curve."""
         instrument = voice_instrument(part)
         curve = self._pitch_curve(paths, part)
         # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
@@ -372,7 +373,7 @@ class SongViewers(QObject):
 
     # Barras.
     def notice(self, viewer: str) -> str:
-        """El aviso de la barra de uno de estos visores (vacío si no hay)."""
+        """The notice of the bar of one of these viewers (empty if there is none)."""
         is_missing_lyrics = not self.lines and (viewer == KARAOKE_VIEWER
                                                 or (viewer == VOICE_VIEWER and self.voice_mode() != VOICE_ROLL))
         if viewer == VOICE_VIEWER and self.voice_notes.octave_shift:
@@ -383,7 +384,7 @@ class SongViewers(QObject):
         return ""
 
     def repaint(self, is_shown) -> None:
-        """Repinta los visores que están en el escenario (`is_shown(viewer)`)."""
+        """Repaints the viewers on the stage (`is_shown(viewer)`)."""
         for viewer, canvas in self.stage.song_canvases.items():
             if is_shown(viewer):
                 canvas.update()
