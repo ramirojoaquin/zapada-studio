@@ -68,12 +68,24 @@ def open_band_work(qtbot, window, root: Path) -> None:
     qtbot.waitUntil(lambda: window.work_view.controller.clock.duration > SECONDS - 1, timeout=15000)
 
 
+def choose_listening(qtbot, transport, mode: ListeningMode) -> None:
+    """Elige qué se escucha con clics reales: en una barra angosta las opciones son un solo botón con menú."""
+    listening = transport.listening
+    if listening.dropdown.isVisible():
+        click(listening.dropdown)
+        menu = listening.dropdown_menu
+        qtbot.waitUntil(menu.isVisible, timeout=3000)
+        click(menu, menu.actionGeometry(listening._menu_actions[mode.value]).center())
+    else:
+        click(listening.button(mode.value))
+
+
 def test_midi_renders_the_bass_part_and_its_solo_plays_only_its_render(qtbot, window, band_with_bass_notes):
     open_band_work(qtbot, window, band_with_bass_notes)
     view = window.work_view
     controller = view.controller
     assert controller.part_render_tracks() == ()
-    click(view.transport.listening.button(ListeningMode.TRANSCRIPTION.value))
+    choose_listening(qtbot, view.transport, ListeningMode.TRANSCRIPTION)
     qtbot.waitUntil(lambda: controller.part_render_tracks() == ("bass",), timeout=RENDER_TIMEOUT_MS)
     qtbot.waitUntil(lambda: controller.listening_mode == ListeningMode.TRANSCRIPTION, timeout=RENDER_TIMEOUT_MS)
     renders = part_audio.current_renders(band_with_bass_notes)
@@ -98,7 +110,7 @@ def test_midi_renders_the_bass_part_and_its_solo_plays_only_its_render(qtbot, wi
     assert controller._mixer_gains()[part_term("bass")] == 0.0
     click(controls(window, "guitar").solo_button)
     assert controller._mixer_gains()[part_term("bass")] == 1.0
-    click(view.transport.listening.button(ListeningMode.ORIGINAL.value))
+    choose_listening(qtbot, view.transport, ListeningMode.ORIGINAL)
     assert not controller.is_part_midi_wanted() and controller._mixer_gains()[part_term("bass")] == 0.0
     assert controller._mixer_gains()["bass"] == 1.0
     assert view.mix.panel.source_label.text() == "Playing the original recording"

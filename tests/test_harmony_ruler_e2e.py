@@ -80,8 +80,11 @@ def test_right_clicking_the_ruler_offers_to_add_an_annotation(qtbot, window, ban
 
 def test_the_sheet_names_the_key_in_spanish(qtbot, window, band_work):
     install_language("es")
-    dialog = open_sheet(qtbot, window, band_work)
-    assert "Do mayor" in dialog.title_label.text() or "Do mayor" in dialog.text_of_sheet()
+    try:
+        dialog = open_sheet(qtbot, window, band_work)
+        assert "Do mayor" in dialog.title_label.text() or "Do mayor" in dialog.text_of_sheet()
+    finally:
+        install_language("en")
 
 
 def test_the_status_of_a_job_in_an_empty_row_says_queued_then_the_progress():

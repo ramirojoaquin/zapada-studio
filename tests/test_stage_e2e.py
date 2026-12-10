@@ -196,7 +196,7 @@ def test_el_menu_visor_del_encabezado_cambia_el_visor_de_arriba(qtbot, window, t
     assert view.stage.shown_viewers() == ("roll",)
     assert view.stage.panes["roll"].isVisible() and not view.stage.panes["piano"].isVisible()
     assert bar(window, "roll").viewer_button.text() == "Roll"
-    assert view.generic_roll.layers and view.generic_roll.layers[0].name == "piano-stem"
+    assert view.generic_roll.layers and view.generic_roll.layers[0].name == "Separated piano"
     assert window.actions_by_id["toggle_keyboard"].isChecked() is False
 
 
