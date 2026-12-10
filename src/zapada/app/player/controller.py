@@ -428,8 +428,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.clock.set_speed(settings.speed)
         self._apply_mpv_audio()
         if self._is_mix_loaded:
-            self.track_mixer.send("audio", self.independent_speed_percent / 100, self.pitch_shift_semitones,
-                                  self.is_coupled)
+            self.track_mixer.send("audio", *self._mixer_audio())
             self._invalidate_stale_proxy()
         self.speed_changed.emit(self.speed_percent)
 

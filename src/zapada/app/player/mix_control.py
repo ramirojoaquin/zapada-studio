@@ -89,8 +89,12 @@ class MixControlMixin:
         """Manda al mezclador las pistas de la obra abierta con la mezcla y la velocidad de ahora."""
         self._sent_part_renders = dict(self._part_renders)
         self.track_mixer.send("load", self._mixer_sources(manifest), manifest.sample_rate, self._mixer_gains(),
-                              (self.independent_speed_percent / 100, self.pitch_shift_semitones, self.is_coupled),
+                              self._mixer_audio(),
                               self._mixer_meter_gains(), self._mixer_pans(), self._mixer_eqs())
+
+    def _mixer_audio(self) -> tuple[float, float, bool]:
+        """Speed as a fraction, pitch shift in semitones (fine tuning included) and whether they are coupled."""
+        return self.independent_speed_percent / 100, self.pitch_shift_semitones, self.is_coupled
 
     def _mixer_sources(self, manifest: StemsManifest) -> dict[str, str]:
         """Los archivos del mezclador: las pistas separadas y curadas y el audio MIDI de cada parte."""

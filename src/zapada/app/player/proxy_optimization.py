@@ -21,11 +21,8 @@ class ProxyOptimizationMixin:
         self._job_queue = queue
         queue.job_finished.connect(self._on_job_finished)
 
-    def _proxy_audio(self) -> tuple[float, int, bool]:
-        return self.independent_speed_percent / 100, self.pitch_shift_semitones, self.is_coupled
-
     def current_proxy_key(self) -> str:
-        speed, pitch, is_coupled = self._proxy_audio()
+        speed, pitch, is_coupled = self._mixer_audio()
         return proxy_key(self._mixer_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._mixer_pans(),
                          self._mixer_eqs())
 
@@ -52,7 +49,7 @@ class ProxyOptimizationMixin:
         if self._optimize_job is not None and self._optimize_key == key:
             return True
         self._cancel_optimize_job()
-        speed, pitch, is_coupled = self._proxy_audio()
+        speed, pitch, is_coupled = self._mixer_audio()
         arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, self._source_gains(),
                               self._source_pans(), self._source_eqs())
         label = QCoreApplication.translate("Player", "Optimize the mix")
@@ -73,7 +70,7 @@ class ProxyOptimizationMixin:
             self.optimize_stopped.emit()
 
     def _activate_proxy(self, key: str, path: Path) -> None:
-        speed, pitch, is_coupled = self._proxy_audio()
+        speed, pitch, is_coupled = self._mixer_audio()
         self._active_proxy = (key, path)
         self.track_mixer.send("proxy", str(path), pitch_scale(pitch) if is_coupled else speed)
         for other in (*mix_proxies(self._mix_paths.root, self._work_id), *legacy_mix_proxies(self._work_id)):

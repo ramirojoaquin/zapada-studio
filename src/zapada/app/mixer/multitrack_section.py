@@ -18,6 +18,7 @@ from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
 from zapada.app.player.controller import PlayerController
+from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.app.ui.live_text import translate
@@ -212,16 +213,14 @@ class MultitrackSection(QObject):
     def _connect_signals(self) -> None:
         view = self.view
         player = self.mix.player
-        view.mute_toggled.connect(player.set_track_muted)
-        view.solo_toggled.connect(player.set_track_solo)
-        view.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-        view.mine_toggled.connect(self.set_mine)
-        view.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
         dock = self.dock
-        dock.mute_toggled.connect(player.set_track_muted)
-        dock.solo_toggled.connect(player.set_track_solo)
-        dock.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-        dock.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        # The lane headers and the docked mixer show volume and pan in percent; the player takes fractions.
+        for source in (view, dock):
+            source.mute_toggled.connect(player.set_track_muted)
+            source.solo_toggled.connect(player.set_track_solo)
+            source.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
+            source.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        view.mine_toggled.connect(self.set_mine)
         dock.eq_changed.connect(player.set_track_eq)
         dock.eq_reset_requested.connect(player.reset_track_eq)
         dock.mine_toggled.connect(self.set_mine)
@@ -501,7 +500,7 @@ class MultitrackSection(QObject):
         window = ORIGINAL_LEVELS_INTERVAL_MS / 1000.0
         levels = {track: level_at(peaks, seconds, window) for track, (_stamp, peaks) in self._peaks.items()}
         power = sum(level * level for level in levels.values()) ** 0.5
-        master = min(1.0, power * (player.volume_percent / 100.0) ** 3)
+        master = min(1.0, power * (player.volume_percent / 100.0) ** VOLUME_CURVE_EXPONENT)
         self._on_stereo_levels_changed({track: (level, level) for track, level in levels.items()})
         self._on_levels_changed(levels)
         self.dock.set_master_levels((master, master))
