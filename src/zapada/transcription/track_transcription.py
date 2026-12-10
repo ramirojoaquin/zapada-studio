@@ -1,23 +1,24 @@
-"""Etapa transcribe-track (TRN-06): las notas de una pista separada, a pedido, según la ficha de su instrumento.
+"""Stage transcribe-track (TRN-06): the notes of one separated track, on request, by its instrument.
 
-`zapada-studio transcribe-track <obra> --track <pista> --instrument <id-de-ficha>` escribe
-`Transcripcion/midi/track-<pista>.notes.json`, el mismo contenido en `track-<pista>.mid` y su entrada en `Transcripcion/midi/tracks.json` (docs/formats.md, "Notas
-por pista"), con su origen: la pista de stems.json, las piezas de la batería o la unidad curada de Otros
-(`--track other/saxophone`, su archivo de curation.json). Según la ficha:
+`zapada-studio transcribe-track <work> --track <track> --instrument <instrument-id>` writes
+`Transcripcion/midi/track-<track>.notes.json`, the same content in `track-<track>.mid` and its entry in
+`Transcripcion/midi/tracks.json` (docs/formats.md, "Notas por pista"), with its origin: the stems.json track, the drum
+pieces or the curated unit of Other (`--track other/saxophone`, its curation.json file). By instrument:
 
-- Batería (`drum-kit`): golpes por pieza sobre las 6 pistas de DrumSep, en este proceso (zapada.transcription.drum_hits).
-- Con altura: el motor de la familia de la ficha (`track_notes.transcription_engine`: SwiftF0 más su segmentación,
-  Basic Pitch, Transkun o YourMT3), cada uno en su propio entorno (engines/pitch, engines/transkun o engines/yourmt3,
-  un subproceso cuyos eventos de progreso se reenvían); acá se descartan las notas fuera del rango de la ficha, se deja una sola voz en
-  los monofónicos y la amplitud pasa a intensidad MIDI. Las voces suman la curva de altura continua (TRN-05).
-  Antes pasa el umbral de presencia (zapada.transcription.note_presence, TRN-07): las notas donde la pista no suena, las que son
-  eco de otra pista (los coros de la voz principal, una unidad curada de su pista madre Otros) y las que son ruido o
-  artefactos de la separación no se escriben. Desde la sensibilidad y el motor por pista el umbral puntúa en vez de descartar: todo lo que dio
-  el motor se guarda con su puntaje en `track-<pista>.<motor>.candidates.json` (zapada.transcription.note_choices) y las notas
-  activas son las que se ven con la sensibilidad de la pista (0, el corte medido, si no se tocó). Con `--engine` se
-  transcribe con otro motor que admita la ficha; los candidatos de cada motor quedan guardados.
+- Drum kit (`drum-kit`): hits per piece over the 6 DrumSep tracks, in this process (zapada.transcription.drum_hits).
+- With pitch: the engine of the instrument family (`track_notes.transcription_engine`: SwiftF0 with its segmentation,
+  Basic Pitch, Transkun or YourMT3), each in its own subprocess (engines/pitch, engines/transkun or engines/yourmt3)
+  whose progress events are forwarded; here the notes outside the instrument range are dropped, monophonic
+  instruments keep a single voice and the amplitude becomes MIDI velocity. Voices add the continuous pitch curve
+  (TRN-05). Every note the engine gave is scored by the presence check (zapada.transcription.note_presence, TRN-07)
+  instead of being discarded: notes where the track is silent, echoes of another track (backing vocals of the lead,
+  a curated unit of its parent Other) and separation noise score low. All of them are kept with their score in
+  `track-<track>.<engine>.candidates.json` (zapada.transcription.note_choices), so the person can move the
+  sensitivity without transcribing again; the active notes are those seen with the track's sensitivity (0, the
+  measured cut, if untouched). `--engine` transcribes with another engine that supports the instrument; the
+  candidates of each engine stay saved.
 
-No es parte del pipeline: la encola la app desde la fila de la pista o el menú Parte (zapada.works.parts).
+Not part of the pipeline: the app queues it from the track row or the Part menu (zapada.works.parts).
 """
 from __future__ import annotations
 
@@ -316,12 +317,9 @@ def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
 def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
                      note_engine: NoteEngine = run_note_engine, engine: str | None = None,
                      instrument_choice: str = CHOICE_USER) -> dict:
-    """Transcribe la pista con el motor pedido (o el recomendado), guarda sus candidatos, deja activas las notas que
-    se ven con la sensibilidad de la pista, escribe su entrada en tracks.json y la devuelve. Una cabeza curada de
-    cuerdas frotadas que va con YourMT3 se mide antes con el chequeo de sección de SwiftF0 (--section-check): YourMT3 no separa las voces de una
-    sección (docs/app.md, "YourMT3 en las cuerdas frotadas"), así que si lo es se queda con Basic Pitch.
-    `instrument_choice` es `user` si la persona eligió la ficha o `suggested` si es la sugerencia automática; queda
-    en la entrada para que el menú Parte sepa si una sugerencia nueva la reemplaza."""
+    """Transcribes the track with the requested engine (or the recommended one), writes its tracks.json entry and
+    returns it. `instrument_choice` is `user` if the person chose the instrument or `suggested` if it is the automatic
+    suggestion; it stays in the entry so the Part menu knows whether a new suggestion replaces it."""
     started = time.monotonic()
     reporter.plan(build_plan(instrument_id == DRUM_KIT))
     with reporter.step("check-track"):
@@ -331,37 +329,64 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         requested, engine = engine, choose_engine(instrument, engine)
         previous = previous_entry(paths, track, instrument)
     entry = {"source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
-             "instrument": instrument.id, "instrument_choice": instrument_choice, "mode": mode, "stems": list(stem_files), "origin": origin}
+             "instrument": instrument.id, "instrument_choice": instrument_choice, "mode": mode,
+             "stems": list(stem_files), "origin": origin}
     if mode == DRUM_HITS:
-        notes = transcribe_drums(stem_files, track, reporter)
-        with reporter.step("write-notes"):
-            write_track_notes(track_notes_file(paths, track), track_source(track), notes, None)
-            write_track_midi(track_midi_file(paths, track), notes, mode)
-            entry |= {"engine": engine, "engine_version": DRUM_ENGINE_VERSION, "notes": len(notes),
-                      "dropped_out_of_range": 0, "seconds": round(time.monotonic() - started, 1),
-                      "created": datetime.now().replace(microsecond=0).isoformat()}
-            record_track(paths, track, entry)
-        return entry
-    has_curve = instrument.family == "voice" and mode == MONOPHONIC
+        return transcribe_drum_track(paths, track, stem_files, engine, entry, started, reporter)
+    return transcribe_pitched_track(paths, track, instrument, mode, stem_files, requested, engine, previous, entry,
+                                    started, reporter, note_engine)
+
+
+def transcribe_drum_track(paths: WorkPaths, track: str, stem_files: dict[str, Path], engine: str, entry: dict,
+                          started: float, reporter: ProgressReporter) -> dict:
+    """The drum kit: hits per piece over the DrumSep tracks, written as they come (no candidates nor sensitivity)."""
+    notes = transcribe_drums(stem_files, track, reporter)
+    with reporter.step("write-notes"):
+        write_track_notes(track_notes_file(paths, track), track_source(track), notes, None)
+        write_track_midi(track_midi_file(paths, track), notes, DRUM_HITS)
+        entry |= {"engine": engine, "engine_version": DRUM_ENGINE_VERSION, "notes": len(notes),
+                  "dropped_out_of_range": 0, "seconds": round(time.monotonic() - started, 1),
+                  "created": datetime.now().replace(microsecond=0).isoformat()}
+        record_track(paths, track, entry)
+    return entry
+
+
+def measure_section(instrument: Instrument, track: str, audio: Path, requested: str | None, engine: str,
+                    polyphony: object, has_curve: bool, note_engine: NoteEngine,
+                    reporter: ProgressReporter) -> tuple[dict, str, object]:
+    """Runs the note engine and returns its output, the engine that wrote it and the measured polyphony. A curated
+    head of bowed strings meant for YourMT3 is first measured with the SwiftF0 section check (--section-check):
+    YourMT3 does not separate the voices of a section (docs/app.md, "YourMT3 en las cuerdas frotadas"), so a section
+    keeps the SwiftF0 reading. Engines without their own events folder measure it in the same run."""
     is_candidate_section = can_be_section(instrument, track)
     checks_section = is_candidate_section and engine not in EVENTS_ENGINE_DIRS and requested != SWIFT_F0
-    polyphony = previous.get("polyphony")
-    raw = None
     with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
         if is_candidate_section and engine == YOURMT3 and requested is None:
-            check = note_engine(EngineRequest(SWIFT_F0, stem_files[track], Path(scratch) / "section.json",
-                                              instrument.range_low, instrument.range_high, False, True), reporter)
+            check = note_engine(EngineRequest(SWIFT_F0, audio, Path(scratch) / "section.json", instrument.range_low,
+                                              instrument.range_high, False, True), reporter)
             polyphony = check["polyphony"]
             if is_section(polyphony):
-                raw, engine = check, str(check["engine"])
-        if raw is None:
-            raw = note_engine(EngineRequest(engine, stem_files[track], Path(scratch) / "events.json",
-                                            instrument.range_low, instrument.range_high, has_curve, checks_section),
-                              reporter)
-            if checks_section:
-                polyphony, engine = raw.get("polyphony"), str(raw["engine"])
+                return check, str(check["engine"]), polyphony
+        raw = note_engine(EngineRequest(engine, audio, Path(scratch) / "events.json", instrument.range_low,
+                                        instrument.range_high, has_curve, checks_section), reporter)
+    if checks_section:
+        polyphony, engine = raw.get("polyphony"), str(raw["engine"])
+    return raw, engine, polyphony
+
+
+def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrument, mode: str,
+                             stem_files: dict[str, Path], requested: str | None, engine: str, previous: dict,
+                             entry: dict, started: float, reporter: ProgressReporter,
+                             note_engine: NoteEngine) -> dict:
+    """A track with pitch: the engine's notes inside the instrument range, scored by the presence check and kept as
+    candidates; the active notes are those seen with the track's sensitivity. A section instrument is then split into
+    its lines."""
+    has_curve = instrument.family == "voice" and mode == MONOPHONIC
+    raw, engine, polyphony = measure_section(instrument, track, stem_files[track], requested, engine,
+                                             previous.get("polyphony"), has_curve, note_engine, reporter)
     mode = section_mode(mode, polyphony, engine)
-    # Sin motor pedido, el que eligió la medida es el recomendado de la pista; con uno pedido sigue el de antes.
+    # Without a requested engine, the one the measurement chose is the track's recommended engine; with a requested
+    # one, the previous recommendation stays.
     recommended = engine if requested is None else previous.get("recommended_engine") or transcription_engine(instrument)
     notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
     with reporter.step("check-presence"):
