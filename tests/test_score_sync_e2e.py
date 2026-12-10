@@ -8,7 +8,8 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.viewers.score.score_view import ScoreSources, ScoreView
+from zapada.app.viewers.score.score_loading import ScoreSources
+from zapada.app.viewers.score.score_view import ScoreView
 from zapada.app.work.undo_order import UndoOrder
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_sync import ORIGIN_AUTO, ORIGIN_MANUAL, drag_seconds, read_sync_file

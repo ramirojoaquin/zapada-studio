@@ -6,24 +6,20 @@ tiles: QtSvg walks the whole document on each paint and the continuous strip of 
 """
 from __future__ import annotations
 
-import json
 import logging
 import math
 from bisect import bisect_right
 from collections import OrderedDict
 from dataclasses import dataclass, replace
-from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QWheelEvent
+from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
-    QGraphicsItem,
     QGraphicsRectItem,
     QGraphicsScene,
-    QGraphicsView,
     QLabel,
     QMenu,
     QPushButton,
@@ -46,15 +42,22 @@ from zapada.app.viewers.score.score_engraving import (
     LAYOUT_PAGES,
     LAYOUT_STRIP,
     LAYOUTS,
-    EngravedScore,
     PageLayout,
-    engrave,
     tint_notes,
 )
-from zapada.app.viewers.sounding_notes import DEFAULT_MINIMUM_FIGURE_SECONDS, minimum_figure_seconds
+from zapada.app.viewers.score.score_graphics import AnchorHandle, OverlaySvgItem, ScoreGraphicsView, SvgTileItem
+from zapada.app.viewers.score.score_loading import (
+    LoadedScore,
+    PartRow,
+    ScoreSources,
+    build_timing,
+    load_score,
+    read_minimum_figure,
+    read_part_rows,
+)
 from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.errors import CodedError, ErrorInfo
+from zapada.errors import ErrorInfo
 from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.score.score_sync import (
     ScoreSyncError,
@@ -63,34 +66,19 @@ from zapada.score.score_sync import (
     arm_from_downbeats,
     arm_from_grid,
     drag_seconds,
-    read_sync_file,
-    sync_clock,
     write_sync_file,
 )
-from zapada.score.score_timing import (
-    QuarterClock,
-    ScoreTiming,
-    ScoreTimingError,
-    grid_clock,
-    interpolate_anchor,
-    midi_clock,
-    read_tempo_grid,
-    strip_repeat_suffix,
-)
-from zapada.transcription.notes_io import read_notes_file
+from zapada.score.score_timing import ScoreTimingError, interpolate_anchor, read_tempo_grid, strip_repeat_suffix
 from zapada.works.markers import read_downbeats
 
 logger = logging.getLogger(__name__)
 
-TILE_PIXELS = 768
-MAX_CACHED_TILES = 48
 MAX_LOADED_SCORES = 6
 READABLE_STAFF_SPACE_PIXELS = 12.0  # size of the score with the zoom at 1
 ZOOM_STEP = 1.2
 MIN_ZOOM = 0.5
 MAX_ZOOM = 3.0
 PAGE_MARGIN = 14
-CLICK_TOLERANCE_PIXELS = 4
 CURSOR_WIDTH = 3.0
 MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # pages of the viewer stack
 # Bar in the Notes view: 16 px on the sides, 12 top and bottom (the bottom 12 separate the bar from the body), the 32 px
@@ -99,270 +87,6 @@ NOTES_BAR_MARGIN = 16
 NOTES_BAR_TOP = 12
 NOTES_CLOSE_SIZE = 32
 BAR_SEPARATOR_HEIGHT = 20
-DEFAULT_TEMPO_QUARTERS_PER_SECOND = 2.0  # 120 quarters per minute when there is neither tempo.json nor MIDI
-
-
-@dataclass(frozen=True)
-class ScoreSources:
-    """The files of a work the score and its time come from."""
-
-    musicxml: Path
-    tempo: Path | None = None
-    midi: Path | None = None
-    notes: Path | None = None  # notes.json of an imported score: its notes carry the Verovio id (`score_id`)
-    parts: Path | None = None  # <source>.parts.json: the parts of the full score
-    sync: Path | None = None  # <source>.sync.json: the anchors (measure, second) that synchronize the score with the audio
-    markers: Path | None = None  # markers.json: its downbeats build the anchors when there is no tempo map
-
-
-@dataclass(frozen=True)
-class LoadedScore:
-    """The engraved score and its time. `base_clock` and `notes` keep what is needed to redo the time when the
-    anchors change, without engraving again."""
-
-    engraved: EngravedScore
-    timing: ScoreTiming
-    base_clock: QuarterClock
-    notes: list[dict] | None = None
-    anchors: tuple[SyncAnchor, ...] = ()
-
-
-def measure_quarters(timemap) -> list[float]:
-    return [float(entry["qstamp"]) for entry in timemap if "measureOn" in entry]
-
-
-def build_timing(timemap, base_clock: QuarterClock, notes: list[dict] | None,
-                 anchors: tuple[SyncAnchor, ...]) -> ScoreTiming:
-    """With 2 or more valid anchors the time comes from them, that of the notes too (those of notes.json no longer
-    apply: they belong to the previous tempo); without them, the usual tempo."""
-    clock = sync_clock(anchors, measure_quarters(timemap))
-    if clock is not None:
-        return ScoreTiming(timemap, clock)
-    return ScoreTiming(timemap, base_clock, notes)
-
-
-def read_anchors(sources: ScoreSources, measure_count: int) -> tuple[SyncAnchor, ...]:
-    """The saved anchors; empty if there is no file, it cannot be read or it belongs to a score with other measures
-    (it is logged: the file is replaced on the next edit)."""
-    if sources.sync is None or not sources.sync.is_file():
-        return ()
-    try:
-        saved = read_sync_file(sources.sync)
-    except ScoreSyncError as error:
-        logger.warning("No se pudo leer la sincronía de %s: %s", sources.sync, error)
-        return ()
-    if saved.measure_count != measure_count:
-        logger.warning("La sincronía de %s es de una partitura de %d compases y esta tiene %d: se ignora",
-                       sources.sync, saved.measure_count, measure_count)
-        return ()
-    return saved.anchors
-
-
-def build_clock(timemap, sources: ScoreSources) -> QuarterClock:
-    end_quarter = max(float(timemap[-1]["qstamp"]), 1.0) if timemap else 1.0
-    if sources.tempo is not None and sources.tempo.is_file():
-        return grid_clock(measure_quarters(timemap), end_quarter, read_tempo_grid(sources.tempo))
-    if sources.midi is not None and sources.midi.is_file():
-        return midi_clock(sources.midi, end_quarter)
-    return QuarterClock([0.0, end_quarter], [0.0, end_quarter / DEFAULT_TEMPO_QUARTERS_PER_SECOND])
-
-
-def read_minimum_figure(sources: ScoreSources | None) -> float:
-    """The minimum figure of the fixed staff (a sixteenth) at the tempo of the score map; without a map, or with one
-    that cannot be read (it is logged), at 120 quarters per minute."""
-    if sources is None or sources.tempo is None or not sources.tempo.is_file():
-        return DEFAULT_MINIMUM_FIGURE_SECONDS
-    try:
-        return minimum_figure_seconds(read_tempo_grid(sources.tempo).beats)
-    except ScoreTimingError as error:
-        logger.warning("No se pudo leer el tempo de %s para el pentagrama fijo: %s", sources.tempo, error)
-        return DEFAULT_MINIMUM_FIGURE_SECONDS
-
-
-def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
-    """The notes of notes.json with `score_id`; None if there is no file, it predates that field or its ids are not
-    the ones Verovio gives this score (another Verovio version): the staff then uses the time map."""
-    if path is None or not path.is_file():
-        return None
-    notes = [note for note in read_notes_file(path)[0] if note.get("score_id")]
-    known = {note_id for entry in timemap for note_id in entry.get("on", ())}
-    if not notes or any(note["score_id"] not in known for note in notes):
-        logger.warning("Las notas de %s no coinciden con la partitura grabada: la pauta sigue el mapa de tiempos", path)
-        return None
-    return notes
-
-
-def read_part_rows(path: Path | None) -> list[dict]:
-    """The rows of parts.json (one per instrument); empty if there is no file or it cannot be read (it is logged)."""
-    if path is None or not path.is_file():
-        return []
-    try:
-        return list(json.loads(path.read_text(encoding="utf-8")).get("parts", []))
-    except (OSError, ValueError, AttributeError) as error:
-        logger.warning("No se pudo leer %s: %s", path, error)
-        return []
-
-
-def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str, part_indices=None) -> LoadedScore | ErrorInfo:
-    """Runs in a background thread: an error with a code comes back as a value to show it translated."""
-    try:
-        engraved = engrave(sources.musicxml, layout, transpose, ink, part_indices)
-        notes = read_score_notes(sources.notes, engraved.timemap)
-        base_clock = build_clock(engraved.timemap, sources)
-        anchors = read_anchors(sources, len(measure_quarters(engraved.timemap)))
-        return LoadedScore(engraved, build_timing(engraved.timemap, base_clock, notes, anchors), base_clock, notes, anchors)
-    except CodedError as error:
-        logger.error("No se pudo preparar la partitura %s: %s", sources.musicxml, error)
-        return error.info
-
-
-class SvgTileItem(QGraphicsItem):
-    """An SVG page painted by on screen tiles of TILE_PIXELS, kept while the scale does not change."""
-
-    def __init__(self, renderer: QSvgRenderer, width: float, height: float) -> None:
-        super().__init__()
-        self.renderer = renderer
-        self.size = (width, height)
-        self._scale = 0.0
-        self._tiles: OrderedDict[tuple[int, int], QPixmap] = OrderedDict()
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemUsesExtendedStyleOption)
-
-    def boundingRect(self) -> QRectF:
-        return QRectF(0.0, 0.0, *self.size)
-
-    def paint(self, painter: QPainter, option, _widget=None) -> None:
-        scale = painter.deviceTransform().m11()
-        if not math.isclose(scale, self._scale, rel_tol=1e-6):
-            self._scale = scale
-            self._tiles.clear()
-        exposed = option.exposedRect.intersected(self.boundingRect())
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
-        tile_units = TILE_PIXELS / scale
-        for column in range(int(exposed.left() // tile_units), int(exposed.right() // tile_units) + 1):
-            for row in range(int(exposed.top() // tile_units), int(exposed.bottom() // tile_units) + 1):
-                pixmap = self._tile(column, row)
-                painter.drawPixmap(QRectF(column * tile_units, row * tile_units, tile_units, tile_units), pixmap,
-                                   QRectF(pixmap.rect()))
-
-    def _tile(self, column: int, row: int) -> QPixmap:
-        key = (column, row)
-        pixmap = self._tiles.get(key)
-        if pixmap is not None:
-            self._tiles.move_to_end(key)
-            return pixmap
-        pixmap = QPixmap(TILE_PIXELS, TILE_PIXELS)
-        pixmap.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.translate(-column * TILE_PIXELS, -row * TILE_PIXELS)
-        painter.scale(self._scale, self._scale)
-        self.renderer.render(painter, self.boundingRect())
-        painter.end()
-        self._tiles[key] = pixmap
-        if len(self._tiles) > MAX_CACHED_TILES:
-            self._tiles.popitem(last=False)
-        return pixmap
-
-
-class OverlaySvgItem(QGraphicsItem):
-    """An SVG with few elements drawn as a vector over the page; it only paints what is visible."""
-
-    def __init__(self, renderer: QSvgRenderer, width: float, height: float) -> None:
-        super().__init__()
-        self.renderer = renderer
-        self.size = (width, height)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemUsesExtendedStyleOption)
-
-    def boundingRect(self) -> QRectF:
-        return QRectF(0.0, 0.0, *self.size)
-
-    def paint(self, painter: QPainter, option, _widget=None) -> None:
-        painter.setClipRect(option.exposedRect)
-        self.renderer.render(painter, self.boundingRect())
-
-
-class AnchorHandle(QGraphicsRectItem):
-    """The handle of a sync anchor: a vertical bar at the start of its measure dragged from side to side."""
-
-    def __init__(self, measure: int, rect: QRectF, is_manual: bool) -> None:
-        super().__init__(rect)
-        self.measure = measure
-        color = theme.ACCENT if is_manual else theme.with_alpha(theme.ACCENT, 140)
-        self.setBrush(QBrush(color))
-        self.setPen(QPen(Qt.PenStyle.NoPen))
-        self.setZValue(2.5)
-        self.setCursor(Qt.CursorShape.SizeHorCursor)
-        self.setToolTip(translate("ScoreView", "Drag to move this measure's start. Right-click to remove it."))
-
-
-class ScoreGraphicsView(QGraphicsView):
-    """View dragged with the mouse; a click without a drag is reported in scene coordinates. The anchor handles are
-    dragged with the left button (`handle_dropped` with what moved) and removed with the right one."""
-
-    clicked = Signal(QPointF)
-    zoom_requested = Signal(int)
-    handle_dropped = Signal(int, float)  # measure, horizontal offset in scene units
-    handle_removed = Signal(int)
-
-    def __init__(self, scene: QGraphicsScene, parent: QWidget | None = None) -> None:
-        super().__init__(scene, parent)
-        self.setFrameShape(QFrame.Shape.NoFrame)
-        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
-        self.setBackgroundBrush(QBrush(theme.BACKGROUND))
-        self.setRenderHint(QPainter.RenderHint.Antialiasing, False)
-        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
-        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
-        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.MinimalViewportUpdate)
-        self._press: QPoint | None = None
-        self._dragged: AnchorHandle | None = None
-        self._drag_origin = 0.0
-
-    def _handle_at(self, position: QPoint) -> AnchorHandle | None:
-        return next((item for item in self.items(position) if isinstance(item, AnchorHandle)), None)
-
-    def mousePressEvent(self, event) -> None:
-        handle = self._handle_at(event.position().toPoint())
-        if handle is not None and event.button() in (Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton):
-            self._press = None
-            if event.button() == Qt.MouseButton.RightButton:
-                self.handle_removed.emit(handle.measure)
-            else:
-                self._dragged = handle
-                self._drag_origin = self.mapToScene(event.position().toPoint()).x()
-            event.accept()
-            return
-        self._press = event.position().toPoint() if event.button() == Qt.MouseButton.LeftButton else None
-        super().mousePressEvent(event)
-
-    def mouseMoveEvent(self, event) -> None:
-        if self._dragged is not None:
-            self._dragged.setX(self.mapToScene(event.position().toPoint()).x() - self._drag_origin)
-            event.accept()
-            return
-        super().mouseMoveEvent(event)
-
-    def mouseReleaseEvent(self, event) -> None:
-        if self._dragged is not None and event.button() == Qt.MouseButton.LeftButton:
-            handle, self._dragged = self._dragged, None
-            delta = self.mapToScene(event.position().toPoint()).x() - self._drag_origin
-            handle.setX(0.0)
-            self.handle_dropped.emit(handle.measure, delta)
-            event.accept()
-            return
-        super().mouseReleaseEvent(event)
-        if self._press is not None and event.button() == Qt.MouseButton.LeftButton:
-            moved = (event.position().toPoint() - self._press).manhattanLength()
-            if moved <= CLICK_TOLERANCE_PIXELS:
-                self.clicked.emit(self.mapToScene(event.position().toPoint()))
-        self._press = None
-
-    def wheelEvent(self, event: QWheelEvent) -> None:
-        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            self.zoom_requested.emit(1 if event.angleDelta().y() > 0 else -1)
-            event.accept()
-            return
-        super().wheelEvent(event)
 
 
 @dataclass
@@ -405,7 +129,7 @@ class ScoreView(QWidget):
         # Each layout, transposition and part selection keeps its engraved SVG; only the latest few stay in memory.
         self._loaded: OrderedDict[tuple, LoadedScore] = OrderedDict()
         self._requested_key: tuple | None = None
-        self.part_rows: list[dict] = []
+        self.part_rows: list[PartRow] = []
         self.part_index: int | None = None  # chosen row of parts.json; None is the whole score
         self._current: LoadedScore | None = None
         self._geometry: dict[int, _PageGeometry] = {}
@@ -624,7 +348,7 @@ class ScoreView(QWidget):
         self.part_selector.clear()
         self.part_selector.addItem(self.tr("All instruments"))
         for row in self.part_rows:
-            self.part_selector.addItem(str(row.get("name") or row.get("track")))
+            self.part_selector.addItem(row.name)
         self.part_selector.setToolTip(self.tr("Choose which instrument's part to show"))
         self.part_selector.setVisible(len(self.part_rows) > 1 and self.layout_name != LAYOUT_NOTES)
 
@@ -644,7 +368,7 @@ class ScoreView(QWidget):
     def _selected_indices(self) -> tuple[int, ...] | None:
         if self.part_index is None:
             return None
-        return tuple(self.part_rows[self.part_index].get("parts", ()))
+        return self.part_rows[self.part_index].parts
 
     def _cache_key(self) -> tuple:
         return (self.layout_name, self.transpose, self.part_index)
@@ -768,7 +492,7 @@ class ScoreView(QWidget):
         if part_indices is None:
             return None
         for position, row in enumerate(self.part_rows):
-            if tuple(row.get("parts", ())) == tuple(part_indices):
+            if row.parts == tuple(part_indices):
                 return position
         return None
 

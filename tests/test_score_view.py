@@ -1,4 +1,5 @@
 """ScoreView: grabado de la partitura de prueba, cursor y notas que suenan, clic para saltar, vistas y zoom."""
+import json
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,9 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.i18n import install_language
 from zapada.app.ui import theme
-from zapada.app.viewers.score.score_view import OverlaySvgItem, ScoreSources, ScoreView
+from zapada.app.viewers.score.score_graphics import OverlaySvgItem
+from zapada.app.viewers.score.score_loading import PartRow, ScoreSources, read_part_rows
+from zapada.app.viewers.score.score_view import ScoreView
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 
@@ -166,3 +169,12 @@ def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, 
     assert selector.currentIndex() == 0 and score_view.part_index is None
     score_view.task.cancel()
     score_view.close()
+
+
+def test_part_rows_read_the_name_and_the_part_indexes(tmp_path):
+    path = tmp_path / "piano.parts.json"
+    path.write_text(json.dumps({"version": 1, "parts": [{"track": "lead_vocals", "name": "Tenor", "parts": [1]},
+                                                        {"track": "piano", "parts": [2, 3]}]}), encoding="utf-8")
+    assert read_part_rows(path) == [PartRow("Tenor", (1,)), PartRow("piano", (2, 3))]
+    path.write_text(json.dumps({"parts": [{"name": "Bad", "parts": ["x"]}]}), encoding="utf-8")
+    assert read_part_rows(path) == []
