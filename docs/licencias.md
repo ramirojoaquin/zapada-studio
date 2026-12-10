@@ -219,7 +219,7 @@ código, pasa a su tabla de arriba y a `credits.py`.
 | Apollo (JusperLee) | CC-BY-SA-4.0 | CC-BY-SA-4.0, entrenado con MUSDB18 (solo uso académico) | LICENSE, ficha `JusperLee/Apollo`, https://sigsep.github.io/datasets/musdb.html | No apto |
 | DeepFilterNet, resemble-enhance | MIT (y Apache-2.0 en DeepFilterNet) | modelos de voz; datos sin confirmar | PyPI; ficha `ResembleAI/resemble-enhance` | No se usan: son de voz, no de música |
 | noisereduce | MIT | sin pesos | API de GitHub y PyPI `noisereduce` 3.0.3 | Apto para COMP-21 |
-| LRCLIB | servidor MIT | sin licencia de datos ni términos publicados; pide un User-Agent que identifique al cliente y peticiones de a una | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Solo a pedido del usuario (COMP-16), crédito "sin confirmar" |
+| LRCLIB | servidor MIT (`LICENSE` de github.com/tranxuanthang/lrclib) | datos sin licencia declarada ni términos publicados (https://lrclib.net/terms no tiene texto); la documentación pide identificar al cliente con User-Agent (nombre, versión y enlace) y respetar Retry-After; Zapada Studio lo cumple. Que las peticiones vayan de a una es regla propia de la app, no de LRCLIB. Registrar una app (Lrclib-App-Id) es opcional y solo sube el límite | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Solo a pedido del usuario (COMP-16); crédito verificado, con la nota de que las letras son de sus autores |
 | DAWproject (Bitwig) | MIT | no aplica | API de GitHub de bitwig/dawproject | Apto para COMP-20 |
 | Project.xsd y MetaData.xsd de DAWproject (Bitwig) | MIT | no aplica | `tests/fixtures/dawproject/`, solo para validar la exportación en las pruebas | COMP-20 |
 | lxml | BSD-3-Clause | no aplica | PyPI (solo desarrollo: valida el DAWproject contra el esquema en las pruebas) | COMP-20 |
@@ -229,4 +229,4 @@ código, pasa a su tabla de arriba y a `credits.py`.
 
 | Servicio | Licencia | Fuente consultada |
 | --- | --- | --- |
-| LRCLIB (`https://lrclib.net`), búsqueda de letras | sin confirmar: no se verificó una licencia para los datos, y las letras son de sus autores | solo se consulta cuando el usuario aprieta "Buscar la letra en LRCLIB" (título y artista, nada más); no se copia ni se redistribuye ninguna letra: queda en la carpeta de la obra del usuario |
+| LRCLIB (`https://lrclib.net`), búsqueda de letras | servidor MIT (`LICENSE` de github.com/tranxuanthang/lrclib); los datos (letras) no tienen licencia declarada y son de sus autores (https://lrclib.net/docs, https://lrclib.net/terms sin texto) | solo se consulta cuando el usuario aprieta "Buscar la letra en LRCLIB" (título y artista, nada más); va con User-Agent `Zapada Studio/<versión>` y respeta Retry-After (requisitos de https://lrclib.net/docs, que la app cumple); las peticiones de a una son regla propia de la app; no se copia ni se redistribuye ninguna letra: queda en la carpeta de la obra del usuario |

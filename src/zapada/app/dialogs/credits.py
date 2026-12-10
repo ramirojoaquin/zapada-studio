@@ -242,8 +242,9 @@ CREDITS: tuple[Credit, ...] = (
            "GPL-3.0-or-later", SECTION_INSTRUMENT_DATA,
            note=QT_TRANSLATE_NOOP("Credits", "Written for Zapada Studio, to be reviewed by a musician")),
     # Servicios que se consultan solo a pedido
-    Credit("LRCLIB", "https://lrclib.net", NO_LICENSE, SECTION_SERVICES, is_verified=False,
-           note=QT_TRANSLATE_NOOP("Credits", "Lyrics search, only when you press Search lyrics on LRCLIB")),
+    Credit("LRCLIB", "https://lrclib.net", "MIT", SECTION_SERVICES,
+           note=QT_TRANSLATE_NOOP("Credits", "Server code. Lyrics search only when you press Search lyrics on LRCLIB; "
+                                             "the lyrics have no declared license and stay their authors'")),
 )
 
 

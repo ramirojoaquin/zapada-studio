@@ -1276,8 +1276,8 @@
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="246"/>
-        <source>Lyrics search, only when you press Search lyrics on LRCLIB</source>
-        <translation>Búsqueda de letras, solo cuando apretás Buscar la letra en LRCLIB</translation>
+        <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
+        <translation>Código del servidor. Búsqueda de letras solo cuando apretás Buscar la letra en LRCLIB; las letras no tienen licencia declarada y siguen siendo de sus autores</translation>
     </message>
 </context>
 <context>
