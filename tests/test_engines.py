@@ -207,3 +207,56 @@ def test_la_letra_acepta_el_indicador_para_pisar_lo_corregido_y_lo_pasa_al_motor
     assert engines.run_lyrics([str(tmp_path), "--replace-edited"]) == 0
     assert seen == [[str(tmp_path.resolve()), "--provided", "--replace-edited"], [str(tmp_path.resolve()), "--replace-edited"]]
     assert engines.run_lyrics([str(tmp_path), "--replace-edited", "--replace-edited", "--provided", "x"]) == engines.EXIT_FAILURE
+
+
+GRANDCHILD_ENGINE = (
+    "import pathlib, subprocess, sys, tempfile, time\n"
+    "from zapada.errors import run_cli\n"
+    "def main():\n"
+    "    marker = pathlib.Path(sys.argv[1])\n"
+    "    with tempfile.TemporaryDirectory(dir=marker.parent) as scratch:\n"
+    "        helper = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+    "        marker.write_text(f'{helper.pid} {scratch}')\n"
+    "        helper.wait()\n"
+    "    return 0\n"
+    "raise SystemExit(run_cli(main))\n")
+
+
+def is_process_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="process groups and signals are POSIX")
+def test_cancelling_an_engine_ends_its_children_and_runs_its_cleanup(tmp_path):
+    marker = tmp_path / "marker.txt"
+    environment = dict(os.environ, PYTHONPATH=str(engines.SOURCE_DIR))
+    invocation = engines.Invocation([sys.executable, "-c", GRANDCHILD_ENGINE, str(marker)], environment)
+
+    def cancel_when_running() -> None:
+        deadline = time.monotonic() + 20
+        while not marker.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=cancel_when_running, daemon=True).start()
+    assert engines.run_invocation(invocation) == engines.SIGNAL_EXIT_OFFSET + signal.SIGTERM
+    helper_pid, scratch = marker.read_text(encoding="utf-8").split(maxsplit=1)
+    deadline = time.monotonic() + 10
+    while is_process_alive(int(helper_pid)) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not is_process_alive(int(helper_pid))
+    assert not Path(scratch).exists()
+
+
+def test_on_windows_cancelling_walks_the_process_tree_with_taskkill(monkeypatch):
+    calls: list[list[str]] = []
+    process = type("Process", (), {"pid": 4242, "poll": lambda self: None})()
+    monkeypatch.setattr(engines.sys, "platform", "win32")
+    monkeypatch.setattr(engines.subprocess, "run", lambda command, **_options: calls.append(command))
+    engines.terminate_process_tree(process)
+    engines.terminate_process_tree(process, force=True)
+    assert calls == [["taskkill", "/PID", "4242", "/T"], ["taskkill", "/PID", "4242", "/T", "/F"]]
