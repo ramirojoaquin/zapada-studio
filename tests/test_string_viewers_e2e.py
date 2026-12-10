@@ -3,7 +3,7 @@ la parte en el menú Parte, el visor en el menú Visor (el nativo primero), ver 
 cambiar sus opciones desde la barra (con clic derecho para volver a la de omisión); las opciones vuelven al reabrir
 la obra.
 
-Usa la ventana y la obra de banda de test_stage_e2e (reproductor de la mezcla simulado: nada abre un dispositivo de
+Usa la ventana y la obra sintética de banda de test_stage_e2e (reproductor de la mezcla simulado: nada abre un dispositivo de
 sonido)."""
 from __future__ import annotations
 

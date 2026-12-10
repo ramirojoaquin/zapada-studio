@@ -2,7 +2,7 @@
 anillos de aproximación, el acordeón de botones con su sistema (C o B) y sus filas (3 o 5), el clic en el carril que
 busca, la rueda que acerca y el clic derecho que devuelve cada opción a su valor.
 
-Usa la ventana, la obra de banda y los clics de test_stage_e2e (reproductor doble, sin audio ni modelos)."""
+Usa la ventana, la obra sintética de banda y los clics de test_stage_e2e (reproductor doble, sin audio ni modelos)."""
 from __future__ import annotations
 
 from pathlib import Path
