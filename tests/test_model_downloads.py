@@ -235,3 +235,53 @@ def test_the_engine_model_names_are_manifest_files():
     for file_name, model_id in separate.MODEL_IDS.items():
         assert models[model_id].weights.name == file_name
     assert separate.MEGA_MODEL_ID in models
+
+
+def test_a_local_disk_error_is_not_retried_as_if_it_were_the_network(monkeypatch):
+    calls = []
+
+    def fail_on_disk() -> None:
+        calls.append(1)
+        raise OSError(28, "No space left on device")
+
+    with pytest.raises(OSError):
+        model_downloads._retrying(fail_on_disk, "descarga")
+    assert len(calls) == 1
+
+
+def test_network_errors_are_retried_and_a_permanent_http_code_is_not(monkeypatch):
+    calls = []
+
+    def fail_with(error: Exception):
+        def action() -> None:
+            calls.append(1)
+            raise error
+        return action
+
+    with pytest.raises(model_downloads._SourceFailure):
+        model_downloads._retrying(fail_with(ConnectionResetError("reset")), "descarga")
+    assert len(calls) == model_downloads.ATTEMPTS
+    calls.clear()
+    not_found = model_downloads.urllib.error.HTTPError("http://x/y", 404, "not found", {}, None)
+    with pytest.raises(model_downloads._SourceFailure):
+        model_downloads._retrying(fail_with(not_found), "descarga")
+    assert len(calls) == 1
+
+
+def test_progress_restarts_when_the_server_ignores_the_range_header(tmp_path, monkeypatch):
+    import io
+
+    class WholeFileResponse(io.BytesIO):
+        status = 200
+
+        def __enter__(self):
+            return self
+
+    partial = tmp_path / "weights.ckpt.part"
+    partial.write_bytes(CONTENT[:CHUNK])
+    monkeypatch.setattr(model_downloads, "_open", lambda url, byte_range=None: WholeFileResponse(CONTENT))
+    reported: list[int] = []
+    model_downloads._download_sequential("http://x/y", partial, SIZE, True, lambda done, total: reported.append(done))
+    assert partial.read_bytes() == CONTENT
+    assert max(reported) == SIZE
+    assert reported[-1] == SIZE
