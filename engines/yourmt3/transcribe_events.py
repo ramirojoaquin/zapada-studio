@@ -1,14 +1,15 @@
-"""Notas de una pista de cuerdas frotadas con YourMT3, para la etapa transcribe-track (TRN-06).
+"""Notes of a bowed-string track with YourMT3, for the transcribe-track stage (TRN-06).
 
-Corre dentro del entorno aislado de engines/yourmt3: baja los pesos en el primer uso (zapada.runtime.model_downloads, con su
-sha256 fijado en separation_models.json), carga el modelo una sola vez, en la GPU si hay o en CPU con
-ZAPADA_DEVICE=cpu, y escribe los eventos crudos que espera zapada.transcription.track_transcription (los mismos que engines/pitch y
-engines/transkun: `pitch`, `start`, `end` y `amplitude`; ver note_events.py). El rango de la ficha lo aplica la etapa
-en el entorno raíz.
+It runs inside the isolated environment of engines/yourmt3: it downloads the weights on first use
+(zapada.runtime.model_downloads, with its sha256 pinned in separation_models.json), loads the model once, on the GPU
+if there is one or on the CPU with ZAPADA_DEVICE=cpu, and writes the raw events that
+zapada.transcription.track_transcription expects (the same ones as engines/pitch and engines/transkun: `pitch`,
+`start`, `end` and `amplitude`; see note_events.py). The range of the instrument sheet is applied by the stage in the
+root environment.
 
-El avance sale por el protocolo de zapada.progress: el plan lo anuncia quien lanza el motor; acá se informan los
-pasos load-model (con los bytes de la descarga si hace falta), read-audio, transcribe (segmentos del modelo) y
-find-notes.
+Progress goes out through the zapada.progress protocol: the plan is announced by whoever launches the engine; here the
+steps load-model (with the download bytes if needed), read-audio, transcribe (model segments) and find-notes are
+reported.
 """
 from __future__ import annotations
 
@@ -26,10 +27,11 @@ from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
 from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
 from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
+from zapada.transcription.notes_io import write_text_atomically
 
 
 def download_weights(reporter: ProgressReporter) -> Path:
-    """El archivo de pesos verificado; la primera vez lo baja del origen y cuenta sus bytes en el paso load-model."""
+    """The verified weights file; the first time it downloads it from the origin and counts its bytes in the load-model step."""
     model = load_models()[MODEL_ID]
     paths = ensure_model_files(list(model.files), models_directory(),
                                lambda done, total: reporter.update("load-model", done, total or None, "bytes"))
@@ -53,20 +55,17 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
     infer_seconds = time.perf_counter() - started
     with reporter.step("find-notes"):
         events = find_events(notes)
-        payload = {"engine": ENGINE, "engine_version": ENGINE_VERSION,
-                   "events": events}
-        temporary = output_path.with_name(output_path.name + ".tmp")
-        temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(output_path)
-    # La medición de cada corrida queda en el log del trabajo.
+        payload = {"engine": ENGINE, "engine_version": ENGINE_VERSION, "events": events}
+        write_text_atomically(output_path, json.dumps(payload, ensure_ascii=False))
+    # The measurement of each run stays in the job log.
     peak_gpu_mb = peak_memory_mb(torch, device)
     seconds = segments.shape[0] * segments.shape[2] / model.audio_cfg["sample_rate"]
-    print(f"YourMT3 en {device}: modelo {load_seconds:.1f} s, inferencia {infer_seconds:.1f} s para {seconds:.1f} s de "
-          f"audio, {len(events)} notas, pico GPU {peak_gpu_mb:.0f} MB", file=sys.stderr)
+    print(f"YourMT3 on {device}: model {load_seconds:.1f} s, inference {infer_seconds:.1f} s for {seconds:.1f} s of "
+          f"audio, {len(events)} notes, GPU peak {peak_gpu_mb:.0f} MB", file=sys.stderr)
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="transcribe_events", description="Notas de una pista con YourMT3")
+    parser = argparse.ArgumentParser(prog="transcribe_events", description="Notes of a track with YourMT3")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
     options = parser.parse_args(arguments)
