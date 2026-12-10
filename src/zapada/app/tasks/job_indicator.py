@@ -12,6 +12,7 @@ from PySide6.QtGui import QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app.tasks.error_messages import error_message
+from zapada.app.tasks.job_widgets import set_property
 from zapada.app.tasks.jobs import Job, last_log_line
 from zapada.app.tasks.step_labels import active_job_name
 from zapada.app.ui import theme
@@ -38,11 +39,7 @@ class ProgressChip(QToolButton):
         self.bar_percent: int | None = None
 
     def set_tone(self, tone: str) -> None:
-        if self.property("tone") == tone:
-            return
-        self.setProperty("tone", tone)
-        self.style().unpolish(self)
-        self.style().polish(self)
+        set_property(self, "tone", tone)
 
     def set_bar_percent(self, percent: int | None) -> None:
         if percent == self.bar_percent:
