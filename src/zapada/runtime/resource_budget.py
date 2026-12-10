@@ -12,6 +12,7 @@ RAMP_SECONDS se le reserva lo que pide. Pasado ese tiempo ya está en la lectura
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -23,6 +24,8 @@ import psutil
 
 from zapada.runtime import device
 from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks
+
+logger = logging.getLogger(__name__)
 
 AUTOMATIC = "automatic"
 MANUAL = "manual"
@@ -244,7 +247,8 @@ def read_machine() -> Machine:
                    device.physical_core_count())
 
 
-def step_cost(stage: str, is_gpu_resource: bool, is_on_cpu: bool, pass_size: int = MEGA_BASE_PASS_SIZE) -> StepCost:
+def step_cost(stage: str, is_gpu_resource: bool, is_on_cpu: bool, pass_size: int = MEGA_BASE_PASS_SIZE,
+              observed: Mapping[str, ObservedPeak] | None = None) -> StepCost:
     """Lo que pide un paso. `is_gpu_resource`: es de IA (el recurso GPU de la cola); `is_on_cpu`: va a correr en CPU
     (sin GPU o con "solo CPU"), donde pide hilos y RAM en lugar de VRAM."""
     if not is_gpu_resource:
@@ -252,8 +256,7 @@ def step_cost(stage: str, is_gpu_resource: bool, is_on_cpu: bool, pass_size: int
     if not is_on_cpu:
         if stage not in GPU_STEP_COSTS:
             return StepCost(vram_mb=NEEDED_VRAM_FALLBACK_MB, ram_mb=DEFAULT_CPU_AI_RAM_MB)
-        cost = gpu_step_cost(stage)
-        return StepCost(cost.vram_mb + (mega_extra_vram_mb(pass_size) if stage == MEGA_STAGE else 0), cost.ram_mb)
+        return _gpu_cost_with_mega_extra(stage, pass_size, observed)
     return StepCost(ram_mb=CPU_AI_STEP_RAM_MB.get(stage, DEFAULT_CPU_AI_RAM_MB), cores=device.cpu_thread_count())
 
 
@@ -281,20 +284,40 @@ def mega_extra_vram_mb(pass_size: int) -> int:
     return max(0, pass_size - MEGA_BASE_PASS_SIZE) * MEGA_SLOT_VRAM_MB
 
 
-def vram_needed_mb(stage: str, pass_size: int = MEGA_BASE_PASS_SIZE) -> int:
+def _gpu_cost_with_mega_extra(stage: str, pass_size: int, observed: Mapping[str, ObservedPeak] | None) -> StepCost:
+    cost = gpu_step_cost(stage, observed)
+    if stage != MEGA_STAGE:
+        return cost
+    return StepCost(cost.vram_mb + mega_extra_vram_mb(pass_size), cost.ram_mb)
+
+
+def vram_needed_mb(stage: str, pass_size: int = MEGA_BASE_PASS_SIZE,
+                   observed: Mapping[str, ObservedPeak] | None = None) -> int:
     """VRAM que pide un paso de IA en la GPU, la misma cifra con la que la cola decide arrancarlo y con la que el
     motor se niega a empezar sin memoria. El Mega suma sus ranuras de más (`pass_size`)."""
-    extra = mega_extra_vram_mb(pass_size) if stage == MEGA_STAGE else 0
-    return gpu_step_cost(stage).vram_mb + extra
+    return _gpu_cost_with_mega_extra(stage, pass_size, observed).vram_mb
+
+
+def _fixed_mega_pass_size() -> int | None:
+    """The pass size forced by ZAPADA_MEGA_PASS_SIZE, or None when unset or not a whole number (a typo must not
+    take the queue down: it is logged and ignored)."""
+    value = os.environ.get(MEGA_PASS_SIZE_ENV)
+    if not value:
+        return None
+    try:
+        return max(1, int(value))
+    except ValueError:
+        logger.warning("%s=%r is not a whole number: ignored", MEGA_PASS_SIZE_ENV, value)
+        return None
 
 
 def pick_mega_pass_size(available_vram_mb: int | None) -> int:
     """Cabezas por pasada del Mega: las 8 base más las ranuras que caben en `available_vram_mb`, la VRAM que de
     verdad le queda a este paso (libre según la lectura menos lo que ya reservaron los pasos recién arrancados).
     Sin lectura de VRAM (CPU) valen las 8. ZAPADA_MEGA_PASS_SIZE lo fija a mano (el modo manual lo usa)."""
-    fixed = os.environ.get(MEGA_PASS_SIZE_ENV)
-    if fixed:
-        return max(1, int(fixed))
+    fixed = _fixed_mega_pass_size()
+    if fixed is not None:
+        return fixed
     if available_vram_mb is None:
         return MEGA_BASE_PASS_SIZE
     spare = available_vram_mb - vram_needed_mb(MEGA_STAGE) - VRAM_MARGIN_MB
