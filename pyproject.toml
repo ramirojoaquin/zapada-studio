@@ -151,13 +151,13 @@ dev = [
 [tool.pytest.ini_options]
 markers = [
     "needs_media: necesita GPU, mpv, modelos o herramientas instaladas aparte (se omite en CI)",
-    "gpu: carga modelos en la GPU: toma el candado de la placa y, con xdist, corre en un solo worker",
+    "gpu: carga modelos en la GPU: toma el candado de la placa mientras corre (con xdist, nunca 2 a la vez)",
 ]
 # La suite corre en paralelo con pytest-xdist: 8 workers, medidos en la máquina de desarrollo (24 hilos, 31 GB, con otras
 # sesiones usando CPU): con 12 la carga hace vencer esperas de Qt y la RAM libre baja de 3 GB. `-n 0` la corre en
-# serie (para depurar) y `-n auto` usa un worker por núcleo (CI). `--dist loadgroup` deja en un solo worker las
-# pruebas del mismo `xdist_group`, como las de `gpu`.
-addopts = "-n 8 --dist loadgroup"
+# serie (para depurar) y `-n auto` usa un worker por núcleo (CI). Se usa el reparto `load` y no `loadgroup`: si un worker
+# muere (un segfault de Qt), `load` lo reemplaza y la corrida termina; `loadgroup` queda colgado.
+addopts = "-n 8"
 # Un cuelgue vuelca la pila de todos los hilos a los 15 minutos (también dentro de cada worker).
 faulthandler_timeout = 900
 # pytest borra el tmp_path de cada prueba que pasa: las pruebas del mezclador generan obras de ~100 MB cada una.

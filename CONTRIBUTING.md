@@ -25,9 +25,9 @@ QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # en serie, 
 QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media" -n auto  # sin GPU, mpv ni modelos (lo que corre en CI)
 ```
 
-La suite usa pytest-xdist (`-n 8 --dist loadgroup` está en `pyproject.toml`; `-n N` o `-n auto` lo cambian). Cada
+La suite usa pytest-xdist (`-n 8` está en `pyproject.toml`; `-n N` o `-n auto` lo cambian). Cada
 prueba trabaja en su `tmp_path` y no usa puertos fijos, así que corren en cualquier orden y a la vez. Las que cargan
-modelos en la GPU llevan la marca `gpu`: caen en un solo worker y toman un candado de archivo (`ZAPADA_GPU_LOCK`, o
+modelos en la GPU llevan la marca `gpu` y toman un candado de archivo (`ZAPADA_GPU_LOCK`, o
 uno en la carpeta base de pytest), así 2 nunca llenan la placa juntas. Una prueba nueva no escribe fuera de `tmp_path`
 ni abre puertos fijos (los servidores de prueba piden el puerto 0).
 

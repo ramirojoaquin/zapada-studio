@@ -585,7 +585,6 @@ def plucked_string(frequency: float, seconds: float) -> np.ndarray:
 
 
 @pytest.mark.gpu
-@pytest.mark.xdist_group("gpu")
 @pytest.mark.skipif(not engines.ENGINES["transkun"].is_available(),
                     reason="engines/transkun no está instalado")
 def test_the_real_transkun_engine_finds_a_plucked_string(tmp_path, monkeypatch):

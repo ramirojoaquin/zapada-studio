@@ -89,8 +89,6 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             item.add_marker(pytest.mark.needs_media)
         if module_name in GPU_MODULES:
             item.add_marker(pytest.mark.gpu)
-            # Con `--dist loadgroup` todas caen en el mismo worker y los demás no esperan el candado sin hacer nada.
-            item.add_marker(pytest.mark.xdist_group("gpu"))
 
 
 @pytest.fixture(scope="session")
