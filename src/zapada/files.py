@@ -14,6 +14,7 @@ import secrets
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from filelock import FileLock
 
@@ -35,11 +36,13 @@ def is_lock_file(name: str) -> bool:
 def atomic_destination(path: Path) -> Iterator[Path]:
     """A temporary path next to `path` for a writer that needs a file name (a zip, an external tool). When the block
     ends normally the temporary replaces `path`; when it raises, the temporary is removed and the error propagates.
-    The folder of `path` is created if missing."""
+    The folder of `path` is created if missing, and a replaced file keeps its permissions."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{secrets.token_hex(4)}{PARTIAL_MARKER}{path.suffix}")
     try:
         yield temporary
+        if path.exists():
+            os.chmod(temporary, path.stat().st_mode & 0o777)
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -53,9 +56,10 @@ def write_text_atomically(path: Path, text: str) -> None:
         os.fsync(stream.fileno())
 
 
-def write_json_atomically(path: Path, payload: object, indent: int | None = 2) -> None:
-    """Writes `payload` as JSON (non-ASCII text kept as is) with a final newline."""
-    write_text_atomically(path, json.dumps(payload, indent=indent, ensure_ascii=False) + "\n")
+def write_json_atomically(path: Path, payload: object, indent: int | None = 2, *, default: Any = None) -> None:
+    """Writes `payload` as JSON (non-ASCII text kept as is) with a final newline; `default` converts the values JSON
+    cannot encode, as in `json.dumps`."""
+    write_text_atomically(path, json.dumps(payload, indent=indent, ensure_ascii=False, default=default) + "\n")
 
 
 def file_lock(path: Path) -> FileLock:

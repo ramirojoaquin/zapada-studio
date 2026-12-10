@@ -20,7 +20,7 @@ import numpy as np
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.latency_calibration import MILLISECONDS
 from zapada.errors import CodedError
-from zapada.runtime.atomic_files import write_json_atomically
+from zapada.files import write_json_atomically
 from zapada.works.work import WorkPaths
 
 FORMAT_VERSION = 1

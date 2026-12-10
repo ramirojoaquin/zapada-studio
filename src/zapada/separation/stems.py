@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from zapada.errors import CodedError
-from zapada.runtime.atomic_files import write_json_atomically
+from zapada.files import write_json_atomically
 
 MANIFEST_VERSION = 1
 STEM_FORMAT = "flac"

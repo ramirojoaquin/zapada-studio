@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.runtime.atomic_files import write_json_atomically
+from zapada.files import write_json_atomically
 from zapada.separation.stems import SILENCE_DBFS
 
 HOP_SECONDS = 0.1

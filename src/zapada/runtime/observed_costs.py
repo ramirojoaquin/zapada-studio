@@ -14,8 +14,8 @@ from pathlib import Path
 
 from filelock import FileLock
 
+from zapada.files import write_json_atomically
 from zapada.runtime import locations
-from zapada.runtime.atomic_files import write_json_atomically
 
 logger = logging.getLogger(__name__)
 

@@ -1,10 +1,12 @@
 """Atomic writes and inter-process locks shared by every writer of a work folder (zapada.files)."""
 import json
+import os
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from zapada.files import atomic_destination, is_lock_file, is_partial_file, write_json_atomically
+from zapada.files import atomic_destination, is_lock_file, is_partial_file, write_json_atomically, write_text_atomically
 
 
 def test_write_json_atomically_leaves_only_the_target(tmp_path):
@@ -50,3 +52,19 @@ def test_partial_files_are_recognized_by_name(name, is_partial):
 def test_lock_files_are_hidden_and_recognized():
     assert is_lock_file(".obra.json.lock") and not is_lock_file("obra.json")
     assert not is_lock_file(Path("stems.lock").name)
+
+
+def test_a_replaced_file_keeps_its_permissions(tmp_path):
+    target = tmp_path / "shared.txt"
+    target.write_text("old")
+    target.chmod(0o664)
+    write_text_atomically(target, "new")
+    assert target.read_text() == "new"
+    if os.name == "posix":
+        assert target.stat().st_mode & 0o777 == 0o664
+
+
+def test_json_values_without_an_encoding_go_through_default(tmp_path):
+    target = tmp_path / "curation.json"
+    write_json_atomically(target, {"gain": Decimal("0.5")}, default=float)
+    assert json.loads(target.read_text(encoding="utf-8")) == {"gain": 0.5}

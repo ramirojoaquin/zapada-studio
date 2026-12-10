@@ -14,7 +14,7 @@ from pathlib import Path
 
 from zapada.audio.mix_state import CuratedMix
 from zapada.errors import CodedError
-from zapada.runtime.atomic_files import write_json_atomically
+from zapada.files import write_json_atomically
 from zapada.separation.curation import (
     AMBIGUOUS,
     CURATION_VERSION,

@@ -29,8 +29,8 @@ from pathlib import Path
 from filelock import FileLock
 
 from zapada.errors import CodedError
+from zapada.files import write_json_atomically
 from zapada.runtime import locations
-from zapada.runtime.atomic_files import write_json_atomically
 
 MANIFEST_PATH = Path(__file__).with_name("separation_models.json")
 LOCK_NAME = ".download.lock"

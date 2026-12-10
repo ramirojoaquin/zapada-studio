@@ -17,7 +17,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from zapada.runtime.atomic_files import write_text_atomically
+from zapada.files import write_text_atomically
 
 logger = logging.getLogger(__name__)
 
