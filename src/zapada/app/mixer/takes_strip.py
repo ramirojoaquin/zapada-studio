@@ -1,5 +1,6 @@
-"""La tira "Tomas" del mezclador (COMP-04): el botón de grabar y un carril por toma grabada, con su nombre editable, M, S,
-volumen y borrar (con confirmación). Solo muestra y pide; quien la usa (WorkView con TakesSession y el reproductor) hace."""
+"""The "Takes" strip of the mixer (COMP-04): the record button and one lane per recorded take, with its editable name,
+M, S, volume and delete (with confirmation). It only shows and asks; whoever uses it (WorkView with TakesSession and
+the player) acts."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -65,7 +66,7 @@ class TakeRow(QFrame):
                                     lambda: translate("TracksPanel", "off"))
 
     def apply(self, state: MixState) -> None:
-        """Pone M, S y volumen al día con el mezclador sin emitir pedidos."""
+        """Brings M, S and volume up to date with the mixer without emitting requests."""
         settings = track_settings(state, self.take.term)
         for button, is_checked in ((self.mute_button, settings.is_muted), (self.solo_button, settings.is_soloed)):
             button.blockSignals(True)
@@ -91,7 +92,7 @@ class TakeRow(QFrame):
 
 
 class TakesStrip(QFrame):
-    """El botón de grabar y la lista de tomas. Sin tomas ni grabación queda solo el botón."""
+    """The record button and the list of takes. Without takes or a recording only the button stays."""
 
     record_requested = Signal()
     mute_requested = Signal(str, bool)
@@ -157,7 +158,8 @@ class TakesStrip(QFrame):
         bind_call(self, self._retranslate)
 
     def set_cameras(self, devices: list[CameraDevice], selected_id: str) -> None:
-        """La lista de cámaras para elegir (sin ninguna conectada, la fila se oculta); `selected_id` vacío es sin cámara."""
+        """The list of cameras to choose from (with none connected, the row is hidden); an empty `selected_id` is no
+        camera."""
         self.camera_combo.blockSignals(True)
         self.camera_combo.clear()
         self.camera_combo.addItem(translate("TakesStrip", "No camera"), "")
@@ -173,7 +175,8 @@ class TakesStrip(QFrame):
             self.camera_selected.emit("")
 
     def set_record_block(self, reason: str) -> None:
-        """Por qué no se puede grabar ("" si se puede): el botón queda tenue, con el motivo en su tooltip y en una línea."""
+        """Why recording is not possible ("" if it is): the button stays faint, with the reason in its tooltip and on a
+        line."""
         self.record_button.set_block_reason(reason)
         self.reason_label.setText(reason)
         self.reason_label.setVisible(bool(reason) and not self._is_recording)
@@ -186,7 +189,7 @@ class TakesStrip(QFrame):
         self._retranslate()
 
     def set_takes(self, takes: list[Take]) -> None:
-        """Arma una fila por toma; las que siguen igual se conservan (un deslizador a medio arrastrar no se rompe)."""
+        """Builds one row per take; those that stay the same are kept (a slider mid-drag does not break)."""
         self._take_count = len(takes)
         self._retranslate()
         if [(row.take.id, row.take.name) for row in self.rows.values()] != [(take.id, take.name) for take in takes]:

@@ -1,19 +1,16 @@
-"""El piano en vivo dentro de la app: arranca una vez por ejecución el proceso del piano (zapada.audio.live_piano_host),
-que carga el SFZ sin bloquear la interfaz, y le pasa el reloj, las notas, la transposición, el loop, el volumen y
-cuándo abrir o cerrar la salida de audio. Hasta que está listo (o si falla) la app sigue con el WAV renderizado."""
+"""The live piano inside the app: it starts the piano process (zapada.audio.live_piano_host) once per run, which
+loads the SFZ without blocking the interface, and passes it the clock, the notes, the transposition, the loop, the
+volume and when to open or close the audio output. Until it is ready (or if it fails) the app keeps the rendered
+WAV."""
 from __future__ import annotations
 
 import logging
-import multiprocessing
-import os
-import threading
 from collections.abc import Callable
 from enum import Enum
-from multiprocessing.connection import Connection
 
 from PySide6.QtCore import QObject, Signal
 
-from zapada.app.player.process_replies import read_replies
+from zapada.app.player.host_process import HostLink, HostProcess, start_host_process
 from zapada.audio.live_piano import BLOCK_FRAMES, PianoEvents
 from zapada.audio.live_piano_host import run_piano_process
 from zapada.audio.playback_clock import ClockState, PlaybackClock
@@ -21,29 +18,9 @@ from zapada.errors import ErrorInfo
 
 logger = logging.getLogger(__name__)
 
-SHUTDOWN_WAIT_SECONDS = 2.0
-
-# Lo que devuelve un arranque: el extremo de la app del Pipe y cómo esperar (o forzar) el final del proceso.
-HostLink = tuple[Connection, Callable[[float], None]]
-
 
 def start_piano_process() -> HostLink:
-    """Proceso creado con spawn (un fork de un proceso con hilos de Qt no es seguro), con su propio GIL."""
-    context = multiprocessing.get_context("spawn")
-    app_end, piano_end = context.Pipe()
-    process = context.Process(target=run_piano_process, args=(piano_end, os.getpid()), name="piano-en-vivo",
-                              daemon=True)
-    process.start()
-    piano_end.close()
-
-    def finish(timeout: float) -> None:
-        process.join(timeout)
-        if process.is_alive():
-            logger.warning("El proceso del piano en vivo no terminó en %.0f s: se lo termina", timeout)
-            process.terminate()
-            process.join(timeout)
-
-    return app_end, finish
+    return start_host_process(run_piano_process, "live-piano")
 
 
 class LivePianoState(Enum):
@@ -55,8 +32,8 @@ class LivePianoState(Enum):
 
 
 class LivePiano(QObject):
-    """Estado del piano en vivo para la interfaz. `host_starter` se reemplaza en las pruebas (un hilo con un
-    sintetizador y una salida falsos)."""
+    """State of the live piano for the interface. Tests replace `host_starter` (a thread with a fake synthesizer and
+    output)."""
 
     ready = Signal()
     failed = Signal(object)
@@ -68,18 +45,12 @@ class LivePiano(QObject):
         self.clock = clock
         self.state = LivePianoState.IDLE
         self.error: ErrorInfo | None = None
-        self.load_seconds = 0.0
-        self.load_resident_bytes = 0.0
-        self.output_latency = 0.0
-        self.output_scheduling = ""
         self.events: PianoEvents | None = None
         self.transpose = 0
         self.loop: tuple[float, float] | None = None
         self.gain = 0.0
         self.is_active = False
-        self._host_starter = host_starter
-        self._connection: Connection | None = None
-        self._finish: Callable[[float], None] | None = None
+        self._host = HostProcess("live-piano", host_starter, self._replied.emit)
         self._is_output_open = False
         self._replied.connect(self._on_reply)
 
@@ -90,13 +61,11 @@ class LivePiano(QObject):
         return self.state == LivePianoState.LOADING
 
     def start_loading(self) -> None:
-        """Una sola vez por ejecución. Las órdenes que se manden mientras carga esperan en el Pipe."""
+        """Once per run. Commands sent while it loads wait in the Pipe."""
         if self.state != LivePianoState.IDLE:
             return
         self.state = LivePianoState.LOADING
-        self._connection, self._finish = self._host_starter()
-        threading.Thread(target=read_replies, args=(self._connection, self._replied.emit), name="respuestas-del-piano",
-                         daemon=True).start()
+        self._host.start()
         self.clock.listener = self._send_clock
         self._send_clock(self.clock.state(), self.clock.duration)
         self._send(("events", self.events))
@@ -113,37 +82,32 @@ class LivePiano(QObject):
             self.is_active = False
             self._fail(arguments[0])
         elif name == "opened":
-            self.output_latency, self.output_scheduling = arguments
-            logger.info("Salida del piano en vivo abierta: bloque de %d cuadros, latencia %.1f ms, %s", BLOCK_FRAMES,
-                        self.output_latency * 1000, self.output_scheduling)
+            latency, scheduling = arguments
+            logger.info("Live piano output open: block of %d frames, latency %.1f ms, %s", BLOCK_FRAMES,
+                        latency * 1000, scheduling)
         elif name == "closed":
-            logger.info("Salida del piano en vivo cerrada: %d bloques, %d vacíos de buffer", *arguments)
+            logger.info("Live piano output closed: %d blocks, %d buffer underflows", *arguments)
         elif name == "ended" and self.state in (LivePianoState.LOADING, LivePianoState.READY):
             self._fail(ErrorInfo("live-piano-process-ended"))
 
     def _on_loaded(self, seconds: float, resident_bytes: float) -> None:
         if self.state != LivePianoState.LOADING:
             return
-        self.load_seconds, self.load_resident_bytes = seconds, resident_bytes
-        logger.info("Piano en vivo listo en %.1f s (memoria máxima +%.0f MB)", seconds, resident_bytes / 1e6)
+        logger.info("Live piano ready in %.1f s (peak memory +%.0f MB)", seconds, resident_bytes / 1e6)
         self.state = LivePianoState.READY
         self.ready.emit()
         if self.is_active:
             self._open_output()
 
     def _fail(self, info: ErrorInfo) -> None:
-        logger.error("Piano en vivo no disponible: %s", info)
+        logger.error("Live piano not available: %s", info)
         self.state = LivePianoState.FAILED
         self.error = info
         self.failed.emit(info)
 
     def _send(self, command: tuple) -> None:
-        if self._connection is None or self.state not in (LivePianoState.LOADING, LivePianoState.READY):
-            return
-        try:
-            self._connection.send(command)
-        except (BrokenPipeError, OSError) as error:
-            logger.error("No se pudo hablar con el proceso del piano en vivo (%s): %s", command[0], error)
+        if self.state in (LivePianoState.LOADING, LivePianoState.READY):
+            self._host.send(command)
 
     def _send_clock(self, state: ClockState, duration: float) -> None:
         self._send(("clock", state, duration))
@@ -167,7 +131,7 @@ class LivePiano(QObject):
         self._send(("gain", gain))
 
     def set_active(self, is_active: bool) -> None:
-        """Abre la salida de audio mientras el piano tiene que sonar y la cierra cuando no."""
+        """Opens the audio output while the piano has to sound and closes it when not."""
         if is_active == self.is_active:
             return
         self.is_active = is_active
@@ -192,15 +156,5 @@ class LivePiano(QObject):
             self.clock.listener = None
         self._close_output()
         self.state = LivePianoState.CLOSED
-        if self._connection is not None:
-            # Aunque haya fallado (sin salida de audio), el proceso sigue vivo hasta esta orden.
-            try:
-                self._connection.send(("shutdown",))
-            except (BrokenPipeError, OSError) as error:
-                logger.info("El proceso del piano en vivo ya había terminado: %s", error)
-        if self._finish is not None:
-            self._finish(SHUTDOWN_WAIT_SECONDS)
-            self._finish = None
-        if self._connection is not None:
-            self._connection.close()
-            self._connection = None
+        # Even after a failure (no audio output) the process stays alive until this command.
+        self._host.shutdown()

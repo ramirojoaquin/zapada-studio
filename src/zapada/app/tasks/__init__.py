@@ -1,1 +1,1 @@
-"""Trabajos en segundo plano: la cola, su panel, los pasos, el progreso y los errores de los procesos."""
+"""Background jobs: the queue, its panel, the steps, the progress and the process errors."""

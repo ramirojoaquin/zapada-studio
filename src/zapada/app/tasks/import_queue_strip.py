@@ -1,9 +1,9 @@
-"""Franja del panel de trabajos con la cola de importación (COMP-22): la obra que se está importando y las que esperan
-su turno, cada una con su equis para cancelar, y un "Cancelar todo" que vacía la cola. La que corre muestra su barra y su
-porcentaje. Solo se ve cuando hay algo."""
+"""Strip of the jobs panel with the import queue (COMP-22): the work being imported and those waiting their turn, each
+with its X to cancel, and a "Cancel all" that empties the queue. The running one shows its bar and percentage. It
+only shows when there is something."""
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from zapada.app.library.import_batch import ImportBatch
@@ -11,12 +11,8 @@ from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.progress_track import ProgressTrack
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.live_text import translate
 from zapada.works.media_listing import title_from_url
-
-
-def translate(context: str, text: str) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto")."""
-    return QCoreApplication.translate(context, text)
 
 
 def request_label(request: NewWorkRequest) -> str:
@@ -24,8 +20,8 @@ def request_label(request: NewWorkRequest) -> str:
 
 
 class ImportQueueStrip(QWidget):
-    """Una fila por obra: la que corre (con "Cancelar") y las que esperan. Se reconstruye entera en cada cambio: la cola
-    de importación tiene pocas filas."""
+    """One row per work: the running one (with "Cancel") and those waiting. It is rebuilt whole on each change: the
+    import queue has few rows."""
 
     def __init__(self, batch: ImportBatch, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -66,7 +62,7 @@ class ImportQueueStrip(QWidget):
         self._update_progress()
 
     def _watch_session(self, session: ImportSession | None) -> None:
-        """Sigue el avance de la importación en curso para mover su barra."""
+        """Follows the progress of the current import to move its bar."""
         if session is self._session:
             return
         if self._session is not None:

@@ -1,1 +1,1 @@
-"""Biblioteca e importación: pantalla de inicio, carpeta de la biblioteca, sesión de importación y decisión del modo."""
+"""Library and import: home screen, library folder, import session and mode decision."""

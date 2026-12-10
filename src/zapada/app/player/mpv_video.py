@@ -1,5 +1,5 @@
-"""libmpv embebido: las opciones y la creación del reproductor y el widget QRhi (OpenGL) donde mpv dibuja el video con
-su API de render."""
+"""Embedded libmpv: the player options and creation, and the QRhi (OpenGL) widget where mpv draws the video with its
+render API."""
 from __future__ import annotations
 
 import ctypes
@@ -21,12 +21,12 @@ FORWARD_CACHE_BYTES = "512MiB"
 
 
 def is_headless() -> bool:
-    """Con la plataforma offscreen no hay contexto GL: mpv corre sin video (vo=null)."""
+    """With the offscreen platform there is no GL context: mpv runs without video (vo=null)."""
     return QGuiApplication.platformName() in ("offscreen", "minimal")
 
 
 def build_mpv_options(headless: bool) -> dict:
-    """Opciones de mpv: sin config ni scripts del usuario (uosc), la app dibuja sus controles."""
+    """mpv options: no user config or scripts (uosc), the app draws its own controls."""
     options = {
         "config": False,
         "load_scripts": False,
@@ -47,19 +47,17 @@ def build_mpv_options(headless: bool) -> dict:
         "demuxer_max_bytes": FORWARD_CACHE_BYTES,
         "demuxer_max_back_bytes": BACK_CACHE_BYTES,
         "audio_pitch_correction": True,
-        # La app arranca en el modo independiente: el estiramiento Rubber Band R3 ya está en la cadena (cambiarlo
-        # con la obra sonando da un chasquido; ver `apply_audio_settings`).
+        # The app starts in independent mode: the Rubber Band R3 stretching is already in the chain (changing it while
+        # the work sounds gives a click; see `apply_audio_settings`).
         "af": STRETCH_FILTER,
-        # El remuestreo de alta calidad sirve al modo acoplado (la velocidad arrastra la altura).
+        # The high quality resampling serves the coupled mode (the speed drags the pitch).
         "audio_swresample_o": HIGH_QUALITY_RESAMPLER,
-        # Con la API de render sin bloquear, mpv no debe adelantar los cuadros esperando el vsync.
+        # With the non-blocking render API, mpv must not advance frames waiting for vsync.
         "video_timing_offset": 0,
-        # Sin decodificación por hardware no hacen falta sus puentes con OpenGL; probarlos al crear el contexto
-        # de render costaba unos 180 ms de interfaz congelada al abrir.
+        # Without hardware decoding its OpenGL bridges are not needed; probing them when creating the render context
+        # cost about 180 ms of frozen interface on open.
         "gpu_hwdec_interop": "no",
         "vo": "null" if headless else "libmpv",
-        "log_handler": log_mpv_message,
-        "loglevel": "warn",
     }
     if headless:
         options["ao"] = "null"
@@ -67,29 +65,35 @@ def build_mpv_options(headless: bool) -> dict:
 
 
 def raise_mpv_error(error_code: int, _function, *arguments) -> None:
-    """Chequeo de errores de las funciones de libmpv, con las mismas excepciones que python-mpv pero sin su ciclo:
-    `ErrorCode.raise_for_ec` guarda la excepción en una variable local antes de lanzarla, y la excepción, su
-    traceback y ese cuadro quedan en un ciclo que retiene a toda la pila que llamó (cuadros terminados con sus
-    variables locales, `self` incluido) hasta que pase el recolector. python-mpv falla así varias veces al crear
-    cada `MPV` (sus atributos de Python pasan primero por una propiedad de mpv que no existe) y cada vez que se lee
-    una propiedad no disponible: la vista de obra que creó el reproductor quedaba viva después de borrarla."""
+    """Error check of the libmpv functions, with the same exceptions as python-mpv but without its cycle:
+    `ErrorCode.raise_for_ec` keeps the exception in a local variable before raising it, and the exception, its
+    traceback and that frame stay in a cycle that holds the whole calling stack (finished frames with their local
+    variables, `self` included) until the collector runs. python-mpv fails that way several times when creating each
+    `MPV` (its Python attributes first go through an mpv property that does not exist) and each time an unavailable
+    property is read: the work view that created the player stayed alive after it was deleted."""
     if error_code < 0:
         raise mpv.ErrorCode.exception_for_ec(error_code, *arguments)
 
 
 def install_cycle_free_mpv_errors() -> None:
-    """Reemplaza el chequeo de errores de python-mpv por `raise_mpv_error` en las funciones de libmpv que lo usan
-    (idempotente). python-mpv 1.0.8, la última versión, sigue con el ciclo."""
+    """Replaces python-mpv's error check with `raise_mpv_error` in the libmpv functions that use it (idempotent).
+    python-mpv 1.0.8, the latest version, still has the cycle."""
     for function in vars(mpv.backend).values():
         if getattr(function, "errcheck", None) is mpv.ec_errcheck:
             function.errcheck = raise_mpv_error
 
 
-def create_mpv(headless: bool) -> mpv.MPV:
-    """Crea el mpv de la app; libmpv exige el locale numérico C o termina el proceso."""
+def create_mpv_with(options: dict) -> mpv.MPV:
+    """An mpv with `options`, its warnings in the app log and the conditions libmpv needs: the C numeric locale (or
+    it ends the process) and python-mpv's error check without its reference cycle."""
     locale.setlocale(locale.LC_NUMERIC, "C")
     install_cycle_free_mpv_errors()
-    return mpv.MPV(**build_mpv_options(headless))
+    return mpv.MPV(**options, log_handler=log_mpv_message, loglevel="warn")
+
+
+def create_mpv(headless: bool) -> mpv.MPV:
+    """The player of the app."""
+    return create_mpv_with(build_mpv_options(headless))
 
 
 def log_mpv_message(level: str, prefix: str, text: str) -> None:
@@ -102,8 +106,8 @@ GL_FRAMEBUFFER_BINDING = 0x8CA6
 
 
 def resolve_gl_symbol(_context: object, name: bytes) -> int:
-    """La dirección de una función de OpenGL en el contexto actual, para mpv. Es una función suelta y no un método:
-    el puntero que la envuelve vive en el widget, y un método cerraría un ciclo widget, puntero, método, widget."""
+    """The address of an OpenGL function in the current context, for mpv. It is a plain function and not a method: the
+    pointer that wraps it lives in the widget, and a method would close a widget, pointer, method, widget cycle."""
     gl_context = QOpenGLContext.currentContext()
     if gl_context is None:
         return 0
@@ -112,11 +116,12 @@ def resolve_gl_symbol(_context: object, name: bytes) -> int:
 
 
 class MpvVideoWidget(RhiCanvas):
-    """Superficie de video: un widget QRhi (OpenGL) donde mpv dibuja con su API de render, y encima, en la misma
-    pasada, las escenas superpuestas (el teclado sobre el video). Sirve en Wayland, X11 y Windows (WGL).
+    """Video surface: a QRhi (OpenGL) widget where mpv draws with its render API and, on top, in the same pass, the
+    overlaid scenes (the keyboard over the video). It works on Wayland, X11 and Windows (WGL).
 
-    mpv dibuja sin bloquear (block_for_target_time desactivado): así la interfaz no queda atada a los cuadros por
-    segundo del video y el resto de las visualizaciones se mueve a la frecuencia de la pantalla."""
+    mpv draws without blocking (block_for_target_time off): that way the interface is not tied to the video's frames
+    per second and the other visualizations move at the screen rate.
+    """
 
     frame_requested = Signal()
     clicked = Signal()
@@ -132,7 +137,7 @@ class MpvVideoWidget(RhiCanvas):
         self._proc_address_function = mpv.MpvGlGetProcAddressFn(resolve_gl_symbol)
         self._get_integer = None
         self.frame_requested.connect(self.update)
-        # 16:9 chico: con la franja de la multipista, el visor dividido y el panel de trabajos la ventana no crece.
+        # Small 16:9: with the multitrack strip, the split viewer and the jobs panel the window does not grow.
         self.setMinimumSize(96, 54)
         self.setMouseTracking(True)
         self._click_timer = QTimer(self)
@@ -141,7 +146,7 @@ class MpvVideoWidget(RhiCanvas):
         self._click_timer.timeout.connect(self.clicked)
 
     def is_ready_for_playback(self) -> bool:
-        """mpv solo puede abrir el vo libmpv cuando ya existe el contexto de render."""
+        """mpv can only open the libmpv vo once the render context exists."""
         return self.is_headless or self._render_context is not None
 
     def clear_color(self) -> QColor:
@@ -158,7 +163,7 @@ class MpvVideoWidget(RhiCanvas):
         address = resolve_gl_symbol(None, b"glGetIntegerv")
         self._get_integer = GL_GET_INTEGER(address) if address else None
         if self._get_integer is None:
-            logger.error("OpenGL sin glGetIntegerv: el video no se puede dibujar")
+            logger.error("OpenGL without glGetIntegerv: the video cannot be drawn")
         self.render_ready.emit()
 
     def paint_scene(self, batch: QuadBatch, renderer: QuadRenderer) -> None:
@@ -177,7 +182,7 @@ class MpvVideoWidget(RhiCanvas):
         self.render_batch(command_buffer, batch, before_draw=self._render_video)
 
     def _render_video(self, command_buffer) -> None:
-        """mpv dibuja en el framebuffer de la pasada abierta (el de este widget), fuera del control de QRhi."""
+        """mpv draws into the framebuffer of the open pass (this widget's), outside QRhi's control."""
         if self._render_context is None or self._get_integer is None:
             return
         size = self.renderTarget().pixelSize()
@@ -192,7 +197,7 @@ class MpvVideoWidget(RhiCanvas):
         command_buffer.endExternal()
 
     def mousePressEvent(self, event) -> None:
-        """Un clic pausa; se espera el intervalo de doble clic para no pausar al pasar a pantalla completa."""
+        """A click pauses; it waits the double-click interval so it does not pause when going full screen."""
         if event.button() == Qt.MouseButton.LeftButton:
             self._click_timer.start()
 
@@ -206,7 +211,7 @@ class MpvVideoWidget(RhiCanvas):
         super().releaseResources()
 
     def release_render_context(self) -> None:
-        """Libera el contexto de render con el contexto GL activo; va antes de terminar mpv."""
+        """Frees the render context with the GL context current; it comes before terminating mpv."""
         if self._render_context is None:
             return
         rhi = self.rhi()

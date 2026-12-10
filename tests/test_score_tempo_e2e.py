@@ -1,4 +1,4 @@
-"""Tempo, informe de calidad y aviso de lectura óptica de las obras de partitura, con clics reales en la ventana."""
+"""Tempo, quality report and optical reading notice of the score works, with real clicks on the window."""
 import json
 import subprocess
 from pathlib import Path
@@ -46,7 +46,7 @@ def read_work_report(root: Path) -> dict:
 
 
 def run_engine_set_tempo(root: Path, bpm: str) -> None:
-    """Lo que hace el trabajo `set-tempo` en el motor (reescribe el MIDI y el informe); el audio no se renderiza."""
+    """What the `set-tempo` job does in the engine (rewrites the MIDI and the report); the audio is not rendered."""
     invocation = engines.omr_invocation("set_tempo", [str(root), bpm])
     subprocess.run(invocation.command, env=invocation.environment, check=True, capture_output=True,
                    stdin=subprocess.DEVNULL, timeout=90)
@@ -64,7 +64,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def answer_tempo_dialog(value: str | None, button: QDialogButtonBox.StandardButton) -> None:
-    """Con el diálogo modal abierto, escribe el valor en su campo y pulsa el botón con un clic real."""
+    """With the modal dialog open, types the value in its field and presses the button with a real click."""
     def act() -> None:
         dialog = QApplication.activeModalWidget()
         assert isinstance(dialog, QInputDialog)
@@ -78,7 +78,7 @@ def answer_tempo_dialog(value: str | None, button: QDialogButtonBox.StandardButt
 
 
 def open_work_panel(qtbot, window) -> None:
-    """Abre la página Trabajo de la barra lateral con un clic en su botón."""
+    """Opens the Work page of the sidebar with a click on its button."""
     QTest.mouseClick(window.work_view.sidebar._buttons["work"], Qt.MouseButton.LeftButton)
     qtbot.waitUntil(window.work_view.actions_panel.isVisible)
 
@@ -96,14 +96,14 @@ def expand_import_row(qtbot, window):
     return row
 
 
-def test_el_control_de_tempo_aparece_en_una_obra_de_partitura(qtbot, window, tmp_path):
+def test_the_tempo_control_shows_in_a_score_work(qtbot, window, tmp_path):
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": None}))
     open_work_panel(qtbot, window)
     assert window.work_view.actions_panel.tempo_button.isVisible()
 
 
 @needs_engine
-def test_aceptar_el_tempo_encola_el_cambio_y_el_motor_lo_deja_manual(qtbot, window, tmp_path):
+def test_accepting_the_tempo_queues_the_change_and_the_engine_makes_it_manual(qtbot, window, tmp_path):
     root = make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": {"notes_cut": 1}})
     window.open_work(root)
     open_work_panel(qtbot, window)
@@ -120,7 +120,7 @@ def test_aceptar_el_tempo_encola_el_cambio_y_el_motor_lo_deja_manual(qtbot, wind
     assert report["tempo"] == {"bpm": 90.0, "source": "manual"} and report["repair"] == {"notes_cut": 1}
 
 
-def test_cancelar_el_tempo_no_encola_nada_ni_cambia_el_informe(qtbot, window, tmp_path):
+def test_cancelling_the_tempo_queues_nothing_and_keeps_the_report(qtbot, window, tmp_path):
     root = make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": None})
     window.open_work(root)
     open_work_panel(qtbot, window)
@@ -130,7 +130,7 @@ def test_cancelar_el_tempo_no_encola_nada_ni_cambia_el_informe(qtbot, window, tm
     assert read_work_report(root)["tempo"] == DEFAULT_TEMPO
 
 
-def test_aceptar_el_mismo_tempo_no_encola_nada(qtbot, window, tmp_path):
+def test_accepting_the_same_tempo_queues_nothing(qtbot, window, tmp_path):
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": None}))
     open_work_panel(qtbot, window)
     answer_tempo_dialog(None, QDialogButtonBox.StandardButton.Ok)
@@ -138,7 +138,7 @@ def test_aceptar_el_mismo_tempo_no_encola_nada(qtbot, window, tmp_path):
     assert window.tasks.sessions == []
 
 
-def test_el_detalle_del_paso_avisa_si_se_cortaron_notas(qtbot, window, tmp_path):
+def test_the_step_detail_warns_if_notes_were_cut(qtbot, window, tmp_path):
     repair = {"measures_repaired": 3, "tuplets_inferred": 2, "notes_cut": 4}
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": repair}))
     label = expand_import_row(qtbot, window).quality_label
@@ -147,20 +147,20 @@ def test_el_detalle_del_paso_avisa_si_se_cortaron_notas(qtbot, window, tmp_path)
     assert "check the score" in label.text()
 
 
-def test_el_detalle_no_trae_aviso_si_no_se_cortaron_notas(qtbot, window, tmp_path):
+def test_the_detail_has_no_warning_if_no_notes_were_cut(qtbot, window, tmp_path):
     repair = {"measures_repaired": 3, "tuplets_inferred": 2, "notes_cut": 0}
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": repair}))
     label = expand_import_row(qtbot, window).quality_label
     assert label.isVisible() and "check the score" not in label.text()
 
 
-def test_el_detalle_oculta_el_informe_en_una_partitura_digital(qtbot, window, tmp_path):
+def test_the_detail_hides_the_report_for_a_digital_score(qtbot, window, tmp_path):
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": None}))
     assert not expand_import_row(qtbot, window).quality_label.isVisible()
 
 
 @pytest.mark.parametrize("is_url, has_hint", [(False, True), (True, False)])
-def test_el_dialogo_de_obra_nueva_avisa_de_la_lectura_optica_solo_con_un_archivo(qtbot, is_url, has_hint):
+def test_the_new_work_dialog_warns_about_optical_reading_only_with_a_file(qtbot, is_url, has_hint):
     dialog = NewWorkDialog("https://example.com/v" if is_url else "/tmp/a.png", is_url=is_url)
     qtbot.addWidget(dialog)
     dialog.show()

@@ -1,5 +1,5 @@
-"""Barra de progreso de toda la obra: marcadores, loops guardados, loop A-B, compases y cabezal.
-Clic o arrastre para buscar; al pasar el mouse muestra el tiempo bajo el puntero."""
+"""Progress bar of the whole work: markers, saved loops, A-B loop, bars and playhead. Click or drag to seek; on hover it
+shows the time under the pointer."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
@@ -67,8 +67,8 @@ class TimelineWidget(QWidget):
         return round(x * self.devicePixelRatioF())
 
     def refresh_playhead(self) -> None:
-        """Repinta solo si el cabezal se movió al menos un píxel físico: repintar un widget común obliga a subir
-        de nuevo toda la ventana a la GPU, y a 60 cuadros por segundo eso se nota."""
+        """Repaints only if the playhead moved at least one physical pixel: repainting a plain widget forces the whole
+        window up to the GPU again, and at 60 frames per second that shows."""
         if self._playhead_pixel() != self._painted_playhead:
             self.update()
 

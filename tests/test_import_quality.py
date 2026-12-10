@@ -1,21 +1,22 @@
-"""Informe de calidad de la lectura óptica: textos y lectura desde score/<fuente>.report.json."""
+"""Quality report of the optical reading: texts and reading from score/<source>.report.json."""
 from zapada.app.library.import_quality import ImportQuality, read_quality
 from zapada.score.score_report import write_report
 from zapada.works.work import WorkPaths
 
 
-def test_hay_aviso_solo_si_se_cortaron_notas():
+def test_there_is_a_warning_only_if_notes_were_cut_and_it_counts_them():
     assert ImportQuality(3, 2, 0).warning() == ""
-    assert "5" in ImportQuality(5, 0, 1).warning()
+    warning = ImportQuality(0, 0, 7).warning()
+    assert "7" in warning and "0" not in warning
     assert not ImportQuality().has_repairs and ImportQuality(0, 1, 0).has_repairs
 
 
-def test_el_detalle_muestra_los_tres_numeros():
+def test_the_detail_shows_the_three_numbers():
     detail = ImportQuality(3, 4, 2).detail()
     assert all(number in detail for number in ("3", "4", "2"))
 
 
-def test_read_quality_lee_el_informe_de_la_obra(tmp_path):
+def test_read_quality_reads_the_work_report(tmp_path):
     paths = WorkPaths(tmp_path)
     paths.score_dir.mkdir(parents=True)
     assert read_quality(paths) is None

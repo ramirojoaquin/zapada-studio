@@ -1,8 +1,9 @@
-"""Cola de importación (COMP-22): varias obras (una lista de reproducción, varios resultados de una búsqueda) se
-importan en serie, cada una entera (bajar, procesar y esperar la decisión del modo) antes de empezar la siguiente.
-Nunca se agrupan pasos por modelo entre obras (PERF-01): la cola de trabajos solo ve la importación en curso.
+"""Import queue (COMP-22): several works (a playlist, several search results) are imported in series, each one whole
+(download, process and wait for the mode decision) before the next one starts. Steps are never grouped by model
+across works (PERF-01): the job queue only sees the current import.
 
-Lo que espera vive solo en la memoria de la app: al cerrarla se pierde (lo ya importado queda en la biblioteca)."""
+What waits lives only in the app's memory: closing it loses it (what was already imported stays in the library).
+"""
 from __future__ import annotations
 
 import logging
@@ -18,9 +19,9 @@ logger = logging.getLogger(__name__)
 
 
 class ImportBatch(QObject):
-    """`changed` se emite cuando cambia lo que espera o la importación en curso (el panel de trabajos lo muestra).
-    `start_import` es un método de quien crea la cola: arranca una importación y devuelve su sesión (None si no pudo).
-    Se guarda con referencia débil para no formar un ciclo con la ventana, que se libera en el acto al cerrarse."""
+    """`changed` is emitted when what waits or the current import changes (the jobs panel shows it). `start_import` is a
+    method of whoever creates the queue: it starts an import and returns its session (None if it could not). It is
+    kept as a weak reference so it does not form a cycle with the window, which is freed at once on close."""
 
     changed = Signal()
 
@@ -38,31 +39,31 @@ class ImportBatch(QObject):
         return self.current is not None or bool(self.waiting)
 
     def add(self, requests: list[NewWorkRequest]) -> None:
-        """Suma obras al final de la cola; si no hay una importación en curso, arranca la primera."""
+        """Adds works at the end of the queue; if no import is running, starts the first one."""
         self.waiting.extend(requests)
         self.changed.emit()
         self._advance()
 
     def cancel_waiting(self, index: int) -> None:
-        """Saca una obra que todavía no empezó."""
+        """Removes a work that has not started yet."""
         if 0 <= index < len(self.waiting):
             del self.waiting[index]
             self.changed.emit()
 
     def cancel_current(self) -> None:
-        """Cancela la importación en curso; sigue la próxima de la cola."""
+        """Cancels the current import; the next one in the queue goes on."""
         if self.current is None:
             return
         self.current.cancel()
 
     def cancel_all(self) -> None:
-        """Vacía la cola y cancela la importación en curso."""
+        """Empties the queue and cancels the current import."""
         self.waiting.clear()
         self.cancel_current()
         self.changed.emit()
 
     def _advance(self) -> None:
-        """Arranca la próxima obra si la anterior ya terminó por completo (o falló o se canceló)."""
+        """Starts the next work if the previous one finished completely (or failed or was cancelled)."""
         if self.current is not None and self.current.is_active:
             return
         self._forget_current()
@@ -71,7 +72,7 @@ class ImportBatch(QObject):
             start_import = self._start_import()
             session = start_import(request) if start_import is not None else None
             if session is None:
-                logger.error("No se pudo empezar la importación de %s: sigue la próxima", request.source)
+                logger.error("Could not start the import of %s: going on with the next one", request.source)
                 continue
             self.current, self.current_request = session, request
             session.changed.connect(self._on_session_changed)
@@ -83,6 +84,6 @@ class ImportBatch(QObject):
         self.current, self.current_request = None, None
 
     def _on_session_changed(self) -> None:
-        """Se mira recién cuando vuelve el control al ciclo de eventos: la ventana encola el pipeline en el mismo
-        aviso que cierra el fetch, y la sesión no está terminada hasta que lo hizo."""
+        """It is checked only once control returns to the event loop: the window queues the pipeline in the same
+        notification that closes the fetch, and the session is not finished until it did."""
         QTimer.singleShot(0, self._advance)

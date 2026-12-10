@@ -1,5 +1,5 @@
-"""Piano en vivo: el planificador (con un sintetizador y un reloj falsos), la biblioteca sfizz real (si está instalada)
-y las ganancias de cada modo de escucha."""
+"""Live piano: the scheduler (with a fake synthesizer and clock), the real sfizz library (if installed) and the gains of
+each listening mode."""
 from __future__ import annotations
 
 import numpy as np
@@ -18,7 +18,7 @@ from zapada.audio.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROL
 
 
 class FakeSynth:
-    """Anota cada mensaje con su muestra absoluta (bloque x tamaño + desplazamiento) y llena el bloque con `level`."""
+    """Records each message with its absolute sample (block x size + offset) and fills the block with `level`."""
 
     def __init__(self, level: float = 0.0) -> None:
         self.messages: list[tuple[str, int, int, int]] = []
@@ -44,7 +44,7 @@ class FakeSynth:
 
 
 class FakeClock:
-    """Reloj que avanza con el tiempo monotónico desde el instante 0, como el de la app tras play."""
+    """Clock that advances with the monotonic time from instant 0, like the app's after play."""
 
     def __init__(self, speed: float = 1.0, position: float = 0.0, duration: float = 0.0) -> None:
         self.duration = duration
@@ -82,7 +82,7 @@ def render_blocks(engine, first_block: int, count: int) -> np.ndarray:
 
 
 @pytest.mark.parametrize("speed", [1.0, 0.5, 1.5])
-def test_cada_nota_suena_en_su_muestra_a_la_velocidad_del_reloj(speed):
+def test_each_note_sounds_at_its_sample_at_the_clock_speed(speed):
     engine, synth, clock = make_engine([(0.5, 0.9, 60), (1.25, 1.5, 64)], speed)
     render_offline(engine, clock, 1.6 / speed + 0.1)
     onsets = [(message[1], message[2]) for message in synth.of_kind("on")]
@@ -94,7 +94,7 @@ def test_cada_nota_suena_en_su_muestra_a_la_velocidad_del_reloj(speed):
         assert abs(sample - song_time / speed * SAMPLE_RATE) <= 1
 
 
-def test_un_cambio_de_velocidad_a_mitad_de_camino_no_repite_ni_saltea_notas():
+def test_a_speed_change_midway_neither_repeats_nor_skips_notes():
     engine, synth, clock = make_engine([(time, time + 0.1, 60 + index) for index, time in
                                         enumerate(np.arange(0.1, 3.0, 0.2))])
     render_blocks(engine, 0, 200)
@@ -106,7 +106,7 @@ def test_un_cambio_de_velocidad_a_mitad_de_camino_no_repite_ni_saltea_notas():
     assert not [message for message in synth.of_kind("cc") if message[2] == ALL_SOUND_OFF_CONTROLLER and message[1] > 0]
 
 
-def test_un_salto_corta_el_sonido_y_sigue_desde_la_nueva_posicion():
+def test_a_seek_cuts_the_sound_and_goes_on_from_the_new_position():
     engine, synth, clock = make_engine([(0.2, 0.3, 60), (2.0, 2.1, 72)])
     render_blocks(engine, 0, 60)
     synth.messages.clear()
@@ -118,7 +118,7 @@ def test_un_salto_corta_el_sonido_y_sigue_desde_la_nueva_posicion():
     assert abs(synth.of_kind("on")[0][1] - (60 * BLOCK_FRAMES + 0.05 * SAMPLE_RATE)) <= 1
 
 
-def test_al_dar_play_la_nota_del_ancla_suena_aunque_el_bloque_se_oiga_una_latencia_despues():
+def test_on_play_the_anchor_note_sounds_even_though_the_block_is_heard_one_latency_later():
     synth, clock = FakeSynth(), FakeClock(position=1.0)
     engine = LivePianoEngine(synth, clock)
     engine.post_events(make_events([(1.0, 1.2, 60), (1.01, 1.2, 64)]))
@@ -126,7 +126,7 @@ def test_al_dar_play_la_nota_del_ancla_suena_aunque_el_bloque_se_oiga_una_latenc
     assert [(message[1], message[2]) for message in synth.of_kind("on")] == [(0, 60), (0, 64)]
 
 
-def test_volver_atras_vuelve_a_tocar_lo_ya_sonado():
+def test_going_back_plays_again_what_already_sounded():
     engine, synth, clock = make_engine([(0.2, 0.3, 60)])
     render_blocks(engine, 0, 60)
     stamp = 60 * BLOCK_FRAMES / SAMPLE_RATE
@@ -135,7 +135,7 @@ def test_volver_atras_vuelve_a_tocar_lo_ya_sonado():
     assert [message[2] for message in synth.of_kind("on")] == [60, 60]
 
 
-def test_el_loop_vuelve_a_a_dentro_del_bloque_sin_perder_la_primera_nota():
+def test_the_loop_goes_back_to_a_inside_the_block_without_losing_the_first_note():
     engine, synth, clock = make_engine([(0.5, 0.6, 60), (1.45, 1.6, 62)])
     engine.post_loop((0.5, 1.5))
     render_offline(engine, clock, 3.2)
@@ -148,13 +148,13 @@ def test_el_loop_vuelve_a_a_dentro_del_bloque_sin_perder_la_primera_nota():
     assert any(abs(cut - 1.5 * SAMPLE_RATE) <= 1 for cut in cuts)
 
 
-def test_wrap_into_loop_lleva_la_posicion_adentro_del_loop():
+def test_wrap_into_loop_brings_the_position_inside_the_loop():
     assert wrap_into_loop(2.7, (1.0, 2.0)) == pytest.approx(1.7)
     assert wrap_into_loop(0.5, (1.0, 2.0)) == 0.5
     assert wrap_into_loop(3.0, None) == 3.0
 
 
-def test_la_pausa_suelta_las_notas_y_el_pedal():
+def test_pause_releases_the_notes_and_the_pedal():
     engine, synth, clock = make_engine([(0.1, 5.0, 60)], pedal=[(0.0, 5.0)])
     render_blocks(engine, 0, 40)
     assert ("cc", 0, SUSTAIN_CONTROLLER, 127) in synth.messages
@@ -165,7 +165,7 @@ def test_la_pausa_suelta_las_notas_y_el_pedal():
     assert synth.messages == [("off", 40 * BLOCK_FRAMES, 60, 0), ("cc", 40 * BLOCK_FRAMES, SUSTAIN_CONTROLLER, 0)]
 
 
-def test_el_pedal_baja_y_sube_en_su_muestra():
+def test_the_pedal_goes_down_and_up_at_its_sample():
     engine, synth, clock = make_engine([(0.1, 0.2, 60)], pedal=[(0.5, 1.0)])
     render_offline(engine, clock, 1.2)
     pedal = [(message[1], message[3]) for message in synth.of_kind("cc") if message[2] == SUSTAIN_CONTROLLER]
@@ -174,7 +174,7 @@ def test_el_pedal_baja_y_sube_en_su_muestra():
     assert abs(pedal[1][0] - 1.0 * SAMPLE_RATE) <= 1 and pedal[1][1] == 0
 
 
-def test_transponer_suelta_la_nota_enviada_y_corre_las_siguientes():
+def test_transposing_releases_the_sent_note_and_shifts_the_next_ones():
     engine, synth, _clock = make_engine([(0.1, 1.0, 60), (0.5, 0.6, 67)])
     render_blocks(engine, 0, 20)
     engine.post_transpose(2)
@@ -183,7 +183,7 @@ def test_transponer_suelta_la_nota_enviada_y_corre_las_siguientes():
     assert [message[2] for message in synth.of_kind("on")] == [60, 69]
 
 
-def test_la_ganancia_entra_en_rampa_y_nunca_pasa_de_uno():
+def test_the_gain_ramps_in_and_never_goes_above_one():
     engine, _, _ = make_engine([(0.1, 0.2, 60)], level=0.5)
     engine.post_gain(0.0)
     silent = render_blocks(engine, 0, 1)
@@ -194,14 +194,14 @@ def test_la_ganancia_entra_en_rampa_y_nunca_pasa_de_uno():
     assert ramp.max() == 1.0
 
 
-def test_sin_eventos_no_toca_nada():
+def test_without_events_it_plays_nothing():
     synth, clock = FakeSynth(), FakeClock()
     engine = LivePianoEngine(synth, clock)
     render_offline(engine, clock, 0.5)
     assert synth.of_kind("on") == []
 
 
-# Sintetizador real: libsfizz y el piano abierto instalados por zapada-studio install-piano-sound.
+# Real synthesizer: libsfizz and the open piano installed by zapada-studio install-piano-sound.
 
 def real_synth():
     from zapada.audio.live_piano_host import load_sfizz_synth
@@ -221,7 +221,7 @@ def sfizz_synth():
 
 
 def detect_onsets(audio: np.ndarray, window: int = 240) -> list[float]:
-    """Ataques: ventanas de 5 ms cuya energía salta a más de 8 veces la de la anterior y por encima del ruido."""
+    """Attacks: 5 ms windows whose energy jumps to more than 8 times the previous one and above the noise."""
     mono = audio.mean(axis=1)
     count = len(mono) // window
     energy = (mono[:count * window].reshape(count, window) ** 2).mean(axis=1)
@@ -241,7 +241,7 @@ def dominant_frequency(audio: np.ndarray) -> float:
 
 
 @pytest.mark.parametrize("speed", [1.0, 0.5])
-def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, speed):
+def test_sfizz_plays_the_notes_on_time_and_without_changing_the_pitch(sfizz_synth, speed):
     clock = FakeClock(speed)
     engine = LivePianoEngine(sfizz_synth, clock)
     engine.post_events(make_events([(0.5, 0.7, 69, 90), (1.5, 1.7, 69, 90), (2.5, 2.7, 69, 90)]))
@@ -256,7 +256,7 @@ def test_sfizz_toca_las_notas_a_tiempo_y_sin_cambiar_la_altura(sfizz_synth, spee
     assert abs(frequency - 440.0) < 440.0 * 0.02
 
 
-def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
+def test_a_missing_library_gives_an_error_with_a_code(tmp_path):
     from zapada.audio.sfizz_library import load_library
     from zapada.errors import CodedError
 
@@ -265,9 +265,9 @@ def test_una_biblioteca_que_no_existe_da_un_error_con_codigo(tmp_path):
     assert raised.value.info.code == "live-piano-library-unloadable"
 
 
-# Ganancias de cada modo.
+# Gains of each mode.
 
-def test_las_ganancias_de_cada_modo_de_escucha():
+def test_the_gains_of_each_listening_mode():
     from zapada.app.player.listening import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
 
     assert listening_gains(ListeningMode.ORIGINAL, 0.5, True) == (1.0, 0.0)

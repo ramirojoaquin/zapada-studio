@@ -1,6 +1,6 @@
-"""Afinación fina (COMP-03) en la barra de transporte: un chip con los cents y el La de referencia que abre un panel con
-2 steppers. Los visores se mueven solo de a semitonos; esto afina el audio (los cents) o lo lleva a otro La (415 a 466
-Hz, por ejemplo 432 o el barroco 415). Clic derecho en cada stepper lo devuelve a su valor; en el chip, los 2."""
+"""Fine tuning (COMP-03) in the transport bar: a chip with the cents and the reference A that opens a panel with 2
+steppers. The viewers only move by semitones; this tunes the audio (the cents) or takes it to another A (415 to 466
+Hz, for example 432 or the baroque 415). Right click on each stepper brings it back to its value; on the chip, both."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, Qt, Signal
@@ -25,7 +25,7 @@ def format_cents(cents: int) -> str:
 
 
 class TuningPopup(QFrame):
-    """Panel flotante con los 2 steppers; se cierra al hacer clic afuera."""
+    """Floating panel with the 2 steppers; it closes on a click outside."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
@@ -55,7 +55,7 @@ class TuningPopup(QFrame):
 
 
 class TuningControl(QFrame):
-    """Chip de la afinación del transporte. Emite `tuning_requested(cents, reference_hz)` con el valor nuevo."""
+    """Tuning chip of the transport. It emits `tuning_requested(cents, reference_hz)` with the new value."""
 
     tuning_requested = Signal(int, int)
 
@@ -90,7 +90,7 @@ class TuningControl(QFrame):
         self.popup.show()
 
     def set_tuning(self, cents: int, reference_hz: int) -> None:
-        """Muestra el estado del controlador (no emite)."""
+        """Shows the controller state (it emits nothing)."""
         self.fine_cents = cents
         self.reference_hz = reference_hz
         is_default = cents == DEFAULT_FINE_CENTS and reference_hz == DEFAULT_REFERENCE_HZ
@@ -106,7 +106,7 @@ class TuningControl(QFrame):
         return self.fine_cents == DEFAULT_FINE_CENTS and self.reference_hz == DEFAULT_REFERENCE_HZ
 
     def _show_chip_text(self) -> None:
-        """+12¢ 432; en los niveles más compactos solo los cents (+12¢) o, si están en 0, el La (432)."""
+        """+12¢ 432; at the most compact levels only the cents (+12¢) or, if they are 0, the A (432)."""
         if self.is_default():
             self.chip.setText("")
         elif self._is_short and self.fine_cents != DEFAULT_FINE_CENTS:
@@ -117,13 +117,14 @@ class TuningControl(QFrame):
             self.chip.setText(f"{format_cents(self.fine_cents)}¢ {self.reference_hz}")
 
     def set_short_text(self, is_short: bool) -> None:
-        """Niveles más compactos: solo el texto corto, sin el ícono (el color de acento ya dice que hay afinación)."""
+        """Most compact levels: only the short text, without the icon (the accent color already says there is a tuning).
+        """
         self._is_short = is_short
         self._show_chip_text()
 
     def set_text_visible(self, is_visible: bool) -> None:
-        """En los niveles compactos de la barra, el chip queda solo con el icono, salvo con una afinación que no es la
-        de omisión: ahí conserva su texto (+12¢ 432) para que se vea siempre."""
+        """At the compact levels of the bar, the chip keeps only its icon, except with a tuning that is not the default:
+        then it keeps its text (+12¢ 432) so it is always visible."""
         is_visible = is_visible or not self.is_default()
         if is_visible and self._is_short:
             style = Qt.ToolButtonStyle.ToolButtonTextOnly

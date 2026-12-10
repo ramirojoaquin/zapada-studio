@@ -1,10 +1,7 @@
-"""Pantalla de inicio: grilla de obras con miniatura, búsqueda, arrastrar una URL o un video, y el diálogo para
-crear una obra nueva."""
+"""Home screen: grid of works with thumbnail, search, dropping a URL or a video, and the dialog to create a new work."""
 from __future__ import annotations
 
 import logging
-import shutil
-import weakref
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -12,7 +9,6 @@ from PySide6.QtCore import (
     QCoreApplication,
     QModelIndex,
     QPoint,
-    QProcess,
     QRect,
     QRectF,
     QSize,
@@ -20,17 +16,7 @@ from PySide6.QtCore import (
     QUrl,
     Signal,
 )
-from PySide6.QtGui import (
-    QAction,
-    QDesktopServices,
-    QFont,
-    QImage,
-    QKeySequence,
-    QMouseEvent,
-    QPainter,
-    QPainterPath,
-    QPixmap,
-)
+from PySide6.QtGui import QAction, QDesktopServices, QFont, QKeySequence, QMouseEvent, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -56,19 +42,19 @@ from PySide6.QtWidgets import (
 
 from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
 from zapada.app.library.import_session import NewWorkRequest
-from zapada.app.library.score_thumbnail import make_score_thumbnail
+from zapada.app.library.mode_decision_dialog import mode_name
+from zapada.app.library.thumbnails import ThumbnailMaker
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
-from zapada.app.ui.workers import KeyedTasks, LatestTask
+from zapada.app.ui.workers import LatestTask
 from zapada.runtime import locations
 from zapada.works import library
 from zapada.works.media import MediaKind, guess_media_kind, has_media_suffix
 from zapada.works.media_listing import ListedEntry
 from zapada.works.modes import MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO
-from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -90,32 +76,24 @@ def format_duration(seconds: float) -> str:
 
 
 def entry_matches(entry: library.WorkEntry, query: str) -> bool:
-    """Búsqueda por palabras: cada una tiene que aparecer en el título, el artista o las fuentes."""
+    """Search by words: each one has to appear in the title, the artist or the sources."""
     haystack = f"{entry.title} {entry.artist} {' '.join(entry.sources)}".lower()
     return all(word in haystack for word in query.lower().split())
 
 
-def read_thumbnail(path: Path) -> QImage:
-    """Decodifica una miniatura en un hilo de trabajo; el QPixmap se arma después en el hilo de la interfaz."""
-    image = QImage(str(path))
-    if image.isNull():
-        raise ValueError(f"No se pudo leer la miniatura {path}")
-    return image
-
-
 def menu_button_rect(item_rect: QRect) -> QRect:
-    """El botón de tres puntos de una tarjeta: esquina superior derecha de la miniatura. Lo usan el delegado para
-    pintarlo y la grilla para saber si un clic cae sobre él."""
+    """The three dots button of a card: top right corner of the thumbnail. The delegate uses it to paint it and the grid
+    to know if a click falls on it."""
     card = item_rect.adjusted(theme.SPACE_2, theme.SPACE_2, -theme.SPACE_2, -theme.SPACE_2)
     return QRect(card.right() - MENU_BUTTON_MARGIN - MENU_BUTTON_SIZE + 1, card.top() + MENU_BUTTON_MARGIN,
                  MENU_BUTTON_SIZE, MENU_BUTTON_SIZE)
 
 
 class LibraryModel(QAbstractListModel):
-    """Las obras visibles, antecedidas por las que se están importando (`pending`, todavía sin obra.json).
+    """The visible works, preceded by those being imported (`pending`, still without obra.json).
 
-    `activity` guarda, por obra con trabajos en marcha, el avance cuantizado al ancho de la tarjeta (None si no
-    se sabe), así una tarjeta se repinta solo cuando su barra cambia de píxel.
+    `activity` keeps, per work with running jobs, the progress quantized to the card width (None if unknown), so a
+    card repaints only when its bar changes by a pixel.
     """
 
     def __init__(self, parent=None) -> None:
@@ -174,7 +152,7 @@ class LibraryModel(QAbstractListModel):
         self._emit_changed(changed)
 
     def activity_fraction(self, root: Path) -> tuple[bool, float | None]:
-        """(hay trabajos en marcha, avance o None si no se sabe)."""
+        """(there are running jobs, progress or None if unknown)."""
         if root not in self.activity:
             return False, None
         step = self.activity[root]
@@ -193,7 +171,7 @@ class LibraryModel(QAbstractListModel):
                 self.dataChanged.emit(self.index(row), self.index(row))
 
     def scaled_thumbnail(self, root: Path, size: QSize) -> QPixmap | None:
-        """La miniatura escalada para cubrir `size`; se escala una vez por tamaño y no en cada repintado."""
+        """The thumbnail scaled to cover `size`; it is scaled once per size and not on every repaint."""
         pixmap = self.thumbnails.get(root)
         if pixmap is None or pixmap.isNull():
             return None
@@ -207,8 +185,8 @@ class LibraryModel(QAbstractListModel):
 
 
 class WorkCardDelegate(QStyledItemDelegate):
-    """Tarjeta: miniatura con la duración encima, título y una línea con el tipo y las fuentes. Con trabajos en
-    marcha, una barra fina al pie de la miniatura; una obra que se está importando muestra "Importing"."""
+    """Card: thumbnail with the length on top, title and a line with the kind and the sources. With running jobs, a thin
+    bar at the bottom of the thumbnail; a work being imported shows "Importing"."""
 
     def __init__(self, model: LibraryModel, parent=None) -> None:
         super().__init__(parent)
@@ -288,7 +266,7 @@ class WorkCardDelegate(QStyledItemDelegate):
 
     @staticmethod
     def _paint_menu_button(painter: QPainter, rect: QRect) -> None:
-        """Círculo oscuro translúcido con los tres puntos, legible sobre cualquier miniatura."""
+        """Translucent dark circle with the three dots, readable over any thumbnail."""
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(theme.SCRIM)
         painter.drawEllipse(QRectF(rect))
@@ -296,8 +274,8 @@ class WorkCardDelegate(QStyledItemDelegate):
 
     @staticmethod
     def _paint_activity(painter: QPainter, thumb: QRectF, fraction: float | None) -> None:
-        """Pista al pie de la miniatura; sin total conocido queda entera y tenue (no se anima: la grilla
-        entera se repintaría en cada cuadro)."""
+        """Track at the bottom of the thumbnail; without a known total it stays whole and faint (it is not animated: the
+        whole grid would repaint every frame)."""
         track = QRectF(thumb.left(), thumb.bottom() - ACTIVITY_BAR_HEIGHT, thumb.width(), ACTIVITY_BAR_HEIGHT)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(theme.SCRIM_SOFT)
@@ -311,7 +289,7 @@ class WorkCardDelegate(QStyledItemDelegate):
 
 
 class WorkGrid(QListView):
-    """La grilla de tarjetas: un clic sobre el botón de tres puntos de una tarjeta pide su menú."""
+    """The grid of cards: a click on the three dots button of a card asks for its menu."""
 
     menu_button_clicked = Signal(QModelIndex)
 
@@ -330,7 +308,7 @@ class WorkGrid(QListView):
         super().mousePressEvent(event)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
-        """Un doble clic sobre el botón no abre la obra: cuenta como un clic más sobre el botón."""
+        """A double click on the button does not open the work: it counts as one more click on the button."""
         if self._button_index(event.position().toPoint()).isValid():
             self.mousePressEvent(event)
             return
@@ -340,90 +318,6 @@ class WorkGrid(QListView):
         is_over_button = self._button_index(event.position().toPoint()).isValid()
         self.viewport().setCursor(Qt.CursorShape.PointingHandCursor if is_over_button else Qt.CursorShape.ArrowCursor)
         super().mouseMoveEvent(event)
-
-
-class ThumbnailMaker:
-    """Genera miniaturas en segundo plano y las cachea en analysis/thumb.jpg: con ffmpeg de a una para las de video, y
-    en hilos de trabajo la primera página de las partituras. Las que ya existen se decodifican en hilos de trabajo."""
-
-    def __init__(self, model: LibraryModel, parent) -> None:
-        self.model = model
-        # La biblioteca guarda a este objeto: él la mira por una referencia débil para no cerrar un ciclo.
-        self._parent = weakref.ref(parent)
-        self.ffmpeg = shutil.which("ffmpeg")
-        self.pending: list[library.WorkEntry] = []
-        self.process: QProcess | None = None
-        self.current: library.WorkEntry | None = None
-        self.readers = KeyedTasks("leer una miniatura", parent)
-        self.readers.finished.connect(self._on_thumbnail_read)
-        self.readers.failed.connect(self._on_thumbnail_failed)
-        self.score_makers = KeyedTasks("dibujar la miniatura de una partitura", parent)
-        self.score_makers.finished.connect(self._on_score_thumbnail_made)
-        self.score_makers.failed.connect(self._on_thumbnail_failed)
-
-    def request(self, entries: list[library.WorkEntry]) -> None:
-        self.pending = []
-        for entry in entries:
-            target = library.thumbnail_file(entry.paths)
-            if target.is_file():
-                self.readers.submit(entry.root, read_thumbnail, target)
-            elif entry.kind == MediaKind.SCORE:
-                self.score_makers.submit(entry.root, make_score_thumbnail, entry.paths, entry.original, target)
-            elif entry.video is not None and self.ffmpeg:
-                self.pending.append(entry)
-        self._start_next()
-
-    def _on_score_thumbnail_made(self, root: Path, _result: object) -> None:
-        self.readers.submit(root, read_thumbnail, library.thumbnail_file(WorkPaths(root)))
-
-    def _on_thumbnail_read(self, root: Path, image: QImage) -> None:
-        self.model.set_thumbnail(root, QPixmap.fromImage(image))
-
-    def _on_thumbnail_failed(self, root: Path, message: str) -> None:
-        logger.error("Sin miniatura para %s: %s", root, message)
-
-    def stop(self) -> None:
-        """Corta el ffmpeg en curso sin tocar la caché (el parcial se descarta en la próxima corrida)."""
-        self.pending = []
-        self.readers.cancel_all()
-        self.score_makers.cancel_all()
-        if self.process is not None:
-            self.process.finished.disconnect(self._on_finished)
-            self.process.errorOccurred.disconnect(self._on_error)
-            self.process.kill()
-            self.process.waitForFinished(1000)
-            self.process = None
-
-    def _on_error(self, error: QProcess.ProcessError) -> None:
-        logger.error("ffmpeg de miniatura falló: %s", error)
-
-    def _start_next(self) -> None:
-        if self.process is not None or not self.pending:
-            return
-        self.current = self.pending.pop(0)
-        target = library.thumbnail_file(self.current.paths)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        command = library.build_thumbnail_command(self.ffmpeg, self.current.video, target,
-                                                  library.thumbnail_seconds(self.current.duration))
-        self.process = QProcess(self._parent())
-        self.process.finished.connect(self._on_finished)
-        self.process.errorOccurred.connect(self._on_error)
-        self.process.start(command[0], command[1:])
-
-    def _on_finished(self, exit_code: int, _status) -> None:
-        entry, process = self.current, self.process
-        self.process, self.current = None, None
-        target = library.thumbnail_file(entry.paths)
-        partial = library.partial_thumbnail(target)
-        if exit_code == 0 and partial.is_file():
-            partial.replace(target)
-            self.readers.submit(entry.root, read_thumbnail, target)
-        else:
-            message = bytes(process.readAllStandardError()).decode(errors="replace").strip()
-            logger.error("No se pudo generar la miniatura de %s: %s", entry.root, message)
-            partial.unlink(missing_ok=True)
-        process.deleteLater()
-        self._start_next()
 
 
 class LibraryView(QWidget):
@@ -542,15 +436,15 @@ class LibraryView(QWidget):
         self.empty_local_button.clicked.connect(self.open_local_requested)
         package_button.clicked.connect(self.import_package_requested)
         self.search_edit.textChanged.connect(lambda _text: self._apply_filter())
-        self.grid.activated.connect(self._open_index)  # un doble clic y Enter emiten activated: una sola apertura
+        self.grid.activated.connect(self._open_index)  # a double click and Enter emit activated: a single open
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
         self.grid.menu_button_clicked.connect(self._show_card_menu_below_button)
         on_language_change(self, self._retranslate)
 
     def _retranslate(self) -> None:
-        """Los textos de las tarjetas se pintan con el delegado: basta con repintar; el contador y el aviso de
-        biblioteca vacía se rearman con el filtro."""
+        """The card texts are painted by the delegate: repainting is enough; the counter and the empty library notice
+        are rebuilt with the filter."""
         self.grid.viewport().update()
         if self.has_scanned:
             self._apply_filter()
@@ -558,8 +452,8 @@ class LibraryView(QWidget):
             self.count_label.setText(self.tr("Loading works..."))
 
     def set_activity(self, activity: dict[Path, float | None], importing: dict[Path, str]) -> None:
-        """activity: avance por obra con trabajos en marcha; importing: obras que se están bajando, con su
-        título, que todavía no están en la biblioteca."""
+        """activity: progress per work with running jobs; importing: works being downloaded, with their title, that are
+        not in the library yet."""
         pending = [library.WorkEntry(root, title, library.is_quick_work(root), 0.0, "")
                    for root, title in importing.items()]
         self.model.set_pending(pending)
@@ -570,7 +464,7 @@ class LibraryView(QWidget):
             self._apply_filter()
 
     def refresh(self) -> None:
-        """Busca las obras en un hilo de trabajo; la grilla anterior queda visible hasta que llega el resultado."""
+        """Looks for the works in a worker thread; the previous grid stays visible until the result arrives."""
         if not self.entries:
             self.count_label.setText(self.tr("Loading works..."))
         self.scan_task.start(library.find_works)
@@ -629,8 +523,8 @@ class LibraryView(QWidget):
         menu.exec(position)
 
     def build_card_menu(self, index: QModelIndex) -> QMenu:
-        """El menú de una tarjeta (clic derecho o botón de tres puntos). Lo que no aplica queda deshabilitado con
-        un tooltip que dice por qué."""
+        """The menu of a card (right click or three dots button). What does not apply stays disabled with a tooltip that
+        says why."""
         entry: library.WorkEntry = index.data(ENTRY_ROLE)
         is_pending = self.model.is_pending(entry)
         is_busy = self.model.activity_fraction(entry.root)[0]
@@ -704,7 +598,7 @@ class LibraryView(QWidget):
             event.acceptProposedAction()
 
     def dropEvent(self, event) -> None:
-        """Un archivo local de video, audio, MIDI o partitura abre el diálogo de archivo; un enlace, el de URL."""
+        """A local video, audio, MIDI or score file opens the file dialog; a link, the URL one."""
         mime = event.mimeData()
         urls = mime.urls() if mime.hasUrls() else []
         if urls and urls[0].isLocalFile():
@@ -720,7 +614,7 @@ class LibraryView(QWidget):
 
 
 def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
-    """Pide confirmación para mandar la obra a la papelera del sistema; devuelve True si se aprobó."""
+    """Asks for confirmation to send the work to the system trash; returns True if approved."""
     box = QMessageBox(QMessageBox.Icon.Warning, QCoreApplication.translate("LibraryView", "Delete work"),
                       QCoreApplication.translate("LibraryView", "Move \"{title}\" to the trash?").format(title=title),
                       QMessageBox.StandardButton.NoButton, parent)
@@ -738,8 +632,8 @@ def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
 
 
 class NewWorkDialog(QDialog):
-    """Pide la fuente (URL o archivo), un nombre opcional, dónde guardar la obra (rápida o proyecto), qué procesar (con
-    o sin video, con o sin la letra) y qué hay en la grabación."""
+    """Asks for the source (URL or file), an optional name, where to save the work (quick or project), what to process
+    (with or without video, with or without the lyrics) and what is in the recording."""
 
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -770,9 +664,7 @@ class NewWorkDialog(QDialog):
                                     lambda: self.tr("checked"))
         self.mode_radios = {
             MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
-            MODE_PIANO_SOLO: QRadioButton(self.tr("Piano solo")),
-            MODE_BAND: QRadioButton(self.tr("Band")),
-            MODE_ORCHESTRA: QRadioButton(self.tr("Orchestra (experimental)")),
+            **{mode: QRadioButton(mode_name(mode)) for mode in (MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA)},
         }
         self.mode_radios[MODE_DETECT].setChecked(True)
         self.mode_radios[MODE_BAND].setToolTip(self.tr(
@@ -830,7 +722,7 @@ class NewWorkDialog(QDialog):
         return box
 
     def _update_options(self) -> None:
-        """Lo que no aplica a la fuente o al modo queda deshabilitado, con un tooltip que dice por qué."""
+        """What does not apply to the source or the mode stays disabled, with a tooltip that says why."""
         self._update_ok_button()
         has_video = self.source_kind() == MediaKind.VIDEO or bool(self.checked_entries())
         no_video_reason = "" if has_video else self.tr("This source has no video, so there is nothing to choose.")
@@ -850,7 +742,7 @@ class NewWorkDialog(QDialog):
         self.lyrics_check.setToolTip(self._with_reset_hint(lyrics_reason, self.tr("checked")))
 
     def _update_ok_button(self) -> None:
-        """En el cuadro de la URL, Aceptar pide una dirección o resultados marcados: un texto suelto solo se busca."""
+        """In the URL dialog, Accept needs an address or checked results: a plain text is only searched."""
         if not self.is_url:
             return
         is_ready = looks_like_url(self.source_edit.text()) or bool(self.checked_entries())
@@ -873,8 +765,8 @@ class NewWorkDialog(QDialog):
         return self.search_panel.checked_entries() if self.search_panel is not None else []
 
     def requests(self) -> list[NewWorkRequest]:
-        """Una obra por cada resultado o canción marcada; sin marcas, la de la URL o el archivo escritos. Con una sola
-        marcada, el nombre escrito vale para ella."""
+        """One work per checked result or song; without checks, the one of the typed URL or file. With only one checked,
+        the typed name applies to it."""
         entries = self.checked_entries()
         if not entries:
             return [self.request()]
@@ -886,8 +778,8 @@ class NewWorkDialog(QDialog):
                 for entry in entries]
 
     def request(self) -> NewWorkRequest:
-        """Una fuente con video que se importa como solo audio pasa a ser de tipo audio; la elección del video solo
-        cuenta si la fuente lo tiene."""
+        """A source with video imported as audio only becomes of audio kind; the video choice only counts if the source
+        has it."""
         kind = self.source_kind()
         is_video_wanted = not (kind == MediaKind.VIDEO and self.audio_only_radio.isChecked())
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
@@ -897,7 +789,7 @@ class NewWorkDialog(QDialog):
 
 
 class EditWorkDialog(QDialog):
-    """Cambia el título de una obra."""
+    """Changes the title of a work."""
 
     def __init__(self, title: str, artist: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -934,7 +826,7 @@ class EditWorkDialog(QDialog):
 
 
 def confirm_work_recreation(title: str, parent: QWidget | None = None) -> bool:
-    """Pide confirmación para volver a importar la obra desde su fuente y correr todo el pipeline."""
+    """Asks for confirmation to import the work again from its source and run the whole pipeline."""
     box = QMessageBox(QMessageBox.Icon.Question, QCoreApplication.translate("LibraryView", "Recreate work"),
                       QCoreApplication.translate("LibraryView", "Recreate \"{title}\" from its source?").format(
                           title=title), QMessageBox.StandardButton.NoButton, parent)

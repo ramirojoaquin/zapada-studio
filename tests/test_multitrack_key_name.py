@@ -1,4 +1,4 @@
-"""La tonalidad del carril Acordes se nombra en el idioma vigente y se rehace al cambiarlo."""
+"""The key of the Chords lane is named in the current language and rebuilt when it changes."""
 import pytest
 
 from zapada.app.i18n import install_language
@@ -14,7 +14,7 @@ def restore_language(qapp):
     install_language("en")
 
 
-def test_la_tonalidad_del_carril_acordes_sigue_al_idioma(qtbot):
+def test_the_key_of_the_chords_lane_follows_the_language(qtbot):
     view = MultitrackView(PlaybackClock(60.0))
     qtbot.addWidget(view)
     view.set_chords([ChordSpan(0.0, 2.0, "Am")], find_key("A major"))
@@ -25,7 +25,7 @@ def test_la_tonalidad_del_carril_acordes_sigue_al_idioma(qtbot):
     assert view.corner_chords.detail_label.text() == "A major"
 
 
-def test_sin_tonalidad_la_etiqueta_queda_vacia(qtbot):
+def test_without_a_key_the_label_stays_empty(qtbot):
     view = MultitrackView(PlaybackClock(60.0))
     qtbot.addWidget(view)
     view.set_chords([ChordSpan(0.0, 2.0, "Am")], find_key("A major"))

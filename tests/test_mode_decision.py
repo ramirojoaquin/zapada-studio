@@ -1,5 +1,5 @@
-"""Decisión segura o dudosa de la detección de modo y la espera de la importación (IMP-04), sin procesos: la cola no
-arranca nada y su reloj es una lista que el test adelanta."""
+"""Confident or doubtful decision of the mode detection and the import wait (IMP-04), without processes: the queue
+starts nothing and its clock is a list the test advances."""
 from __future__ import annotations
 
 import json
@@ -127,7 +127,7 @@ def test_a_safe_detection_counts_down_and_continues_with_the_detected_mode(sessi
     assert not session.needs_user_decision
     assert session.is_active and session.has_follow_up
     clock.now += 4.5
-    qtbot.wait(300)
+    session.tick_countdown()
     assert session.mode_question == ModeQuestion.COUNTDOWN and session.seconds_until_continue == 6
     assert stages(session) == ["detect-mode", "analyze"]
     clock.now += 6
@@ -141,7 +141,7 @@ def test_asking_to_change_the_mode_stops_the_countdown(session, clock, qtbot):
     session.request_mode_change()
     assert session.mode_question == ModeQuestion.CHOOSING and session.needs_user_decision
     clock.now += 3600
-    qtbot.wait(400)
+    session.tick_countdown()
     assert session.mode_question == ModeQuestion.CHOOSING
     assert stages(session) == ["detect-mode", "analyze"]
     session.choose_mode(MODE_PIANO_SOLO)

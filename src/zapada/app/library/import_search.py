@@ -1,10 +1,11 @@
-"""Buscador y lista de canciones del cuadro de obra nueva (COMP-22 y COMP-23).
+"""Search box and song list of the new work dialog (COMP-22 and COMP-23).
 
-Un solo campo: lo que se escribe es una URL (se usa tal cual o se lista, si es de una lista de reproducción o un álbum)
-o un texto (se busca en YouTube con yt-dlp, `ytsearch`, sin cuenta ni clave). Los resultados se muestran con miniatura,
-título, canal y duración y se marcan los que se quieren importar, con un clic en cualquier parte de la fila. Solo viaja
-el texto buscado o la URL de la lista (OTR-11); el usuario responde por los derechos de lo que baja (decisión 25), y el
-aviso se ve junto al buscador."""
+A single field: what is typed is a URL (used as is or listed, if it is a playlist or an album) or a text (searched on
+YouTube with yt-dlp, `ytsearch`, without an account or key). The results show with thumbnail, title, channel and
+length and the ones to import are checked, with a click anywhere on the row. Only the searched text or the list URL
+travels (OTR-11); the user answers for the rights of what they download (decision 25), and the notice shows next to
+the search box.
+"""
 from __future__ import annotations
 
 import logging
@@ -34,18 +35,18 @@ logger = logging.getLogger(__name__)
 
 THUMBNAIL_SIZE = QSize(96, 54)
 ENTRY_ROLE = Qt.ItemDataRole.UserRole
-# Ancho de la zona del casillero a la izquierda de cada fila: ahí el clic lo resuelve el propio casillero.
+# Width of the checkbox area on the left of each row: there the checkbox itself handles the click.
 CHECK_ZONE_WIDTH = 28
 URL_PATTERN = re.compile(r"^(?:[a-z][a-z0-9+.-]*://|www\.)", re.IGNORECASE)
 
 
 def looks_like_url(text: str) -> bool:
-    """Si lo escrito es una dirección y no un texto para buscar."""
+    """Whether what was typed is an address and not a text to search."""
     return bool(URL_PATTERN.match(text.strip()))
 
 
 class ResultList(QListWidget):
-    """La lista de resultados: un clic en cualquier parte de una fila habilitada la marca o la desmarca."""
+    """The result list: a click anywhere on an enabled row checks or unchecks it."""
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         item = self.itemAt(event.position().toPoint())
@@ -58,8 +59,8 @@ class ResultList(QListWidget):
 
 
 class ImportSearchPanel(QWidget):
-    """`selection_changed` se emite al marcar o desmarcar un resultado, o al cambiar los resultados. Las funciones que
-    tocan la red se buscan en `media_listing` en cada uso, así las pruebas ponen las suyas sin red."""
+    """`selection_changed` is emitted when a result is checked or unchecked, or when the results change. The functions
+    that touch the network are looked up in `media_listing` on each use, so the tests put their own without network."""
 
     selection_changed = Signal()
 
@@ -128,12 +129,12 @@ class ImportSearchPanel(QWidget):
         self.results.itemChanged.connect(self._on_item_changed)
 
     def _search_on_enter(self) -> None:
-        """Enter busca si se escribió un texto; con una URL no hace nada acá (el cuadro la usa tal cual)."""
+        """Enter searches if a text was typed; with a URL it does nothing here (the dialog uses it as is)."""
         if not looks_like_url(self.search_edit.text()):
             self.start_search()
 
     def _update_buttons(self) -> None:
-        """Buscar es para un texto y Mostrar la lista, para una URL; el que no aplica dice por qué."""
+        """Search is for a text and Show the list, for a URL; the one that does not apply says why."""
         text = self.search_edit.text().strip()
         is_url = looks_like_url(text)
         self.search_button.setEnabled(bool(text) and not is_url and not self._is_busy)
@@ -175,7 +176,7 @@ class ImportSearchPanel(QWidget):
         self.status_label.setVisible(bool(message))
 
     def _show_failure(self, message: str) -> None:
-        logger.warning("La búsqueda o la lista falló: %s", message)
+        logger.warning("The search or the listing failed: %s", message)
         self._end()
         self._show_status(self.tr("Could not get the results: {error}").format(error=message))
 
@@ -217,7 +218,7 @@ class ImportSearchPanel(QWidget):
 
     @staticmethod
     def _log_thumbnail_failure(index: object, message: str) -> None:
-        logger.warning("Sin miniatura para el resultado %s: %s", index, message)
+        logger.warning("No thumbnail for result %s: %s", index, message)
 
     def _set_all_checked(self, is_checked: bool) -> None:
         state = Qt.CheckState.Checked if is_checked else Qt.CheckState.Unchecked
@@ -236,6 +237,6 @@ class ImportSearchPanel(QWidget):
             count=len(self.checked_entries()), total=self.results.count()))
 
     def checked_entries(self) -> list[ListedEntry]:
-        """Los resultados marcados, en el orden de la lista."""
+        """The checked results, in list order."""
         return [self.results.item(row).data(ENTRY_ROLE) for row in range(self.results.count())
                 if self.results.item(row).checkState() == Qt.CheckState.Checked]

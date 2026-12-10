@@ -13,7 +13,7 @@ STARTUP_LIMIT_SECONDS = 60
 POLL_SECONDS = 0.2
 # El piano en vivo empieza a cargar recién después de mostrar la ventana; cualquiera de sus 2 avisos dice que la app
 # llegó al bucle de eventos.
-READY_MARKERS = ("Piano en vivo listo", "Piano en vivo no disponible")
+READY_MARKERS = ("Live piano ready", "Live piano not available")
 ERROR_MARKERS = ("Traceback", " ERROR ", " CRITICAL ")
 
 

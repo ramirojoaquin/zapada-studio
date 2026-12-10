@@ -1,5 +1,5 @@
-"""Regresión del cierre colgado: un trabajo que falla al arrancar (herramienta inexistente) no deja la cola activa,
-así que cerrar la ventana no abre la pregunta modal "hay trabajos en curso" y la prueba no se cuelga."""
+"""Regression of the hung close: a job that fails to start (missing tool) does not leave the queue active, so closing
+the window does not open the modal "jobs running" question and the test does not hang."""
 from __future__ import annotations
 
 from PySide6.QtCore import QSettings

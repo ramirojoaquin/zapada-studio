@@ -1,6 +1,6 @@
-"""La vista multipista dentro de la vista de obra: arma los carriles de la obra abierta, lee en segundo plano su onda,
-sus notas, la letra y los acordes, sigue la cola de trabajos para el estado de cada carril y es el mezclador: M, S,
-volumen y Yo toco de cada cabecera van al mismo estado de la mezcla que el panel Pistas y Yo toco de la barra."""
+"""The multitrack view inside the work view: it builds the lanes of the open work, reads its waveform, notes, lyrics and
+chords in the background, follows the job queue for the state of each lane and is the mixer: M, S, volume and Yo toco
+of each header go to the same mix state as the Tracks panel and the Yo toco of the bar."""
 from __future__ import annotations
 
 import logging
@@ -18,6 +18,7 @@ from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
 from zapada.app.player.controller import PlayerController
+from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.app.ui.live_text import translate
@@ -60,7 +61,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class LaneNotesData:
-    """Lo que se lee de las notas de un carril en segundo plano."""
+    """What is read from a lane's notes in the background."""
 
     notes: HandNoteIndex | None = None
     drum_hits: DrumHits | None = None
@@ -71,7 +72,7 @@ class LaneNotesData:
 
 @dataclass(frozen=True)
 class WorkChords:
-    """La fila global de acordes, su tonalidad y los acordes propios de cada carril de guitarra."""
+    """The global chord row, its key and the chords of each guitar lane."""
 
     chords: list[ChordSpan]
     key: Key | None
@@ -79,8 +80,8 @@ class WorkChords:
 
 
 def audio_stamp(audio_file: Path | None) -> tuple | None:
-    """La identidad de la pista en disco (ruta, tamaño y fecha): si se rehace la separación cambia y la onda en
-    memoria se vuelve a calcular, como la caché del disco."""
+    """The identity of the track on disk (path, size and date): if the separation is redone it changes and the waveform
+    in memory is computed again, like the disk cache."""
     if audio_file is None:
         return None
     try:
@@ -91,7 +92,7 @@ def audio_stamp(audio_file: Path | None) -> tuple | None:
 
 
 def lyrics_track(lanes: Sequence[Lane]) -> str:
-    """El carril que lleva la letra: la voz principal, si no las voces, si no el primer carril de voz."""
+    """The lane that carries the lyrics: the lead vocals, otherwise the vocals, otherwise the first voice lane."""
     voices = [lane.track for lane in lanes if lane.drawing == DRAWING_VOICE]
     for track in (LEAD_VOCALS_STEM, "vocals"):
         if track in voices:
@@ -100,17 +101,18 @@ def lyrics_track(lanes: Sequence[Lane]) -> str:
 
 
 def _read_layer(paths: WorkPaths, lane: Lane, layer: str, read, *arguments):
-    """Lee una capa del carril (curva, letra); si su archivo está roto, el carril solo pierde esa capa y se registra."""
+    """Reads a layer of the lane (curve, lyrics); if its file is broken, the lane only loses that layer and it is
+    logged."""
     try:
         return read(*arguments)
     except (CodedError, OSError) as error:
-        logger.error("Obra %s: no se pudo leer %s del carril %s: %s", paths.root, layer, lane.track, error)
+        logger.error("Work %s: could not read %s of lane %s: %s", paths.root, layer, lane.track, error)
         return None
 
 
 def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneNotesData]:
-    """Corre en segundo plano: las notas de cada carril que las tiene (con los golpes de la batería, la curva y la
-    letra de la voz y los rasgueos de la guitarra). Un carril con su archivo roto queda sin notas y se registra."""
+    """Runs in the background: the notes of each lane that has them (with the drum hits, the voice curve and lyrics and
+    the guitar strums). A lane with a broken file stays without notes and it is logged."""
     loaded: dict[str, LaneNotesData] = {}
     lyrics_lane = lyrics_track(lanes)
     for lane in lanes:
@@ -121,17 +123,17 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
                 source = read_note_source(lane.notes_source, notes_path,
                                           paths.score_dir / f"{lane.notes_source}.tempo.json")
             except (CodedError, OSError, ValueError, KeyError, TypeError) as error:
-                logger.error("Obra %s: no se pudieron leer las notas del carril %s: %s", paths.root, lane.track, error)
+                logger.error("Work %s: could not read the notes of lane %s: %s", paths.root, lane.track, error)
             else:
                 data.notes = HandNoteIndex.from_arrays(source.arrays)
                 if lane.drawing == DRAWING_DRUMS:
                     data.drum_hits = build_part_drum_hits(data.notes)
                 elif lane.drawing == DRAWING_VOICE:
-                    data.pitch_curve = _read_layer(paths, lane, "la curva de afinación", read_pitch_curve, notes_path)
+                    data.pitch_curve = _read_layer(paths, lane, "the pitch curve", read_pitch_curve, notes_path)
                 elif lane.drawing == DRAWING_GUITAR:
                     data.strums = find_strums(data.notes.starts, data.notes.ends, data.notes.pitches)
         if lane.track == lyrics_lane:
-            lines = _read_layer(paths, lane, "la letra", read_lyric_lines, paths.lyrics_file)
+            lines = _read_layer(paths, lane, "the lyrics", read_lyric_lines, paths.lyrics_file)
             data.syllables = build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
         loaded[lane.track] = data
     return loaded
@@ -139,8 +141,8 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
 
 def read_lanes_chords(notes: dict[str, HandNoteIndex], harmonic_tracks: Sequence[str], guitar_tracks: Sequence[str],
                       measure_times: np.ndarray, duration: float) -> WorkChords:
-    """Corre en segundo plano: la fila global con las notas de los carriles armónicos y los acordes de cada
-    guitarra, leídos con la misma tonalidad."""
+    """Runs in the background: the global row with the notes of the harmonic lanes and the chords of each guitar, read
+    with the same key."""
     note_sets = [(notes[track].starts, notes[track].ends, notes[track].pitches)
                  for track in harmonic_tracks if track in notes]
     chords, key = read_work_chords(note_sets, measure_times, duration)
@@ -154,7 +156,7 @@ ORIGINAL_LEVELS_INTERVAL_MS = 33
 
 
 def harmony_status_text(stage: str, job: Job) -> str:
-    """Lo que dice una fila vacía de la regla mientras corre el trabajo de `stage`: en cola o con su avance."""
+    """What an empty ruler row says while the job of `stage` runs: queued or with its progress."""
     is_chords = stage == CHORDS_STAGE
     if job.status != JobStatus.RUNNING:
         return translate("Multitrack", "Chords queued") if is_chords else translate("Multitrack", "Sections queued")
@@ -165,7 +167,7 @@ def harmony_status_text(stage: str, job: Job) -> str:
 
 
 class MultitrackSection(QObject):
-    """Los carriles de la obra abierta y su mezcla. `open_requested` pide abrir una parte en su visor."""
+    """The lanes of the open work and their mix. `open_requested` asks to open a part in its viewer."""
 
     open_requested = Signal(str)
     transcribe_requested = Signal(str)
@@ -198,12 +200,12 @@ class MultitrackSection(QObject):
         self.peaks_tasks.failed.connect(self._on_peaks_failed)
         self.notes_task = LatestTask("leer las notas de los carriles", self)
         self.notes_task.finished.connect(self._on_notes_loaded)
-        self.notes_task.failed.connect(lambda error: logger.error("Notas de los carriles: %s", error))
+        self.notes_task.failed.connect(lambda error: logger.error("Lane notes: %s", error))
         self.chords_task = LatestTask("leer los acordes de la obra", self)
         self.chords_task.finished.connect(self._on_chords_loaded)
-        self.chords_task.failed.connect(lambda error: logger.error("Acordes de la obra: %s", error))
-        # Con el audio original sonando no hay mezclador de pistas que mida: los vúmetros siguen a los picos ya
-        # calculados de cada pista en el cabezal (sin inventar señal) y el maestro a su suma de potencias.
+        self.chords_task.failed.connect(lambda error: logger.error("Work chords: %s", error))
+        # With the original audio sounding there is no track mixer to measure: the meters follow the peaks already
+        # computed for each track at the playhead (without inventing signal) and the master their power sum.
         self._original_levels_timer = QTimer(self)
         self._original_levels_timer.setInterval(ORIGINAL_LEVELS_INTERVAL_MS)
         self._original_levels_timer.timeout.connect(self._update_original_levels)
@@ -212,16 +214,14 @@ class MultitrackSection(QObject):
     def _connect_signals(self) -> None:
         view = self.view
         player = self.mix.player
-        view.mute_toggled.connect(player.set_track_muted)
-        view.solo_toggled.connect(player.set_track_solo)
-        view.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-        view.mine_toggled.connect(self.set_mine)
-        view.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
         dock = self.dock
-        dock.mute_toggled.connect(player.set_track_muted)
-        dock.solo_toggled.connect(player.set_track_solo)
-        dock.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-        dock.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        # The lane headers and the docked mixer show volume and pan in percent; the player takes fractions.
+        for source in (view, dock):
+            source.mute_toggled.connect(player.set_track_muted)
+            source.solo_toggled.connect(player.set_track_solo)
+            source.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
+            source.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+        view.mine_toggled.connect(self.set_mine)
         dock.eq_changed.connect(player.set_track_eq)
         dock.eq_reset_requested.connect(player.reset_track_eq)
         dock.mine_toggled.connect(self.set_mine)
@@ -244,7 +244,7 @@ class MultitrackSection(QObject):
     # Obra ------------------------------------------------------------------------------------------------------
 
     def is_multitrack(self) -> bool:
-        """La obra abre en la multipista: más de 1 instrumento y el mezclador para sus cabeceras."""
+        """The work opens in the multitrack: more than 1 instrument and the mixer for its headers."""
         return is_multitrack(self.lanes) and self.mix.is_available()
 
     def open_work(self, paths: WorkPaths) -> None:
@@ -254,14 +254,14 @@ class MultitrackSection(QObject):
         self.refresh_work()
 
     def refresh_work(self) -> None:
-        """Rearma los carriles con las partes de la obra (al abrirla o tras un trabajo terminado): la onda en caché se
-        conserva y las notas se vuelven a leer."""
+        """Rebuilds the lanes with the parts of the work (when it opens or after a finished job): the cached waveform is
+        kept and the notes are read again."""
         if self.paths is None:
             return
         try:
             self.lanes = build_lanes(self.paths.root, self.stage_slots.parts)
         except CodedError as error:
-            logger.error("Obra %s: no se pudieron armar los carriles: %s", self.paths.root, error)
+            logger.error("Work %s: could not build the lanes: %s", self.paths.root, error)
             self.lanes = []
         self.contents = {lane.track: self._build_content(lane) for lane in self.lanes}
         self.view.set_lanes(list(self.contents.values()))
@@ -309,7 +309,7 @@ class MultitrackSection(QObject):
     # Tiempo ----------------------------------------------------------------------------------------------------
 
     def set_measures(self, measure_times: Sequence[float], measure_numbers: Sequence[int] | None = None) -> None:
-        """Los compases de la regla (los marcados a mano o el mapa de tempo); cambian también los acordes."""
+        """The bars of the ruler (the hand-marked ones or the tempo map); the chords change too."""
         self._measure_times = np.asarray(measure_times, dtype=np.float64)
         self._measure_numbers = (np.arange(1, len(self._measure_times) + 1, dtype=np.int32)
                                  if measure_numbers is None else np.asarray(measure_numbers, dtype=np.int32))
@@ -329,7 +329,7 @@ class MultitrackSection(QObject):
     def set_annotations(self, annotations: Sequence[Annotation]) -> None:
         self.view.set_annotations(annotations)
 
-    # Datos en segundo plano ------------------------------------------------------------------------------------
+    # Background data -------------------------------------------------------------------------------------------
 
     def _on_peaks_loaded(self, key: tuple, peaks: TrackPeaks) -> None:
         track, stamp = key
@@ -340,12 +340,13 @@ class MultitrackSection(QObject):
             self._refresh_lane_views()
 
     def _refresh_lane_views(self) -> None:
-        """Las cabeceras de los carriles y las tiras del mezclador se redibujan juntas."""
+        """The lane headers and the mixer strips are redrawn together."""
         self.view.refresh_lanes()
         self.dock.refresh_lanes()
 
     def _on_peaks_failed(self, key: tuple, error: str) -> None:
-        logger.error("Obra %s: no se pudo leer la onda de %s: %s", self.paths.root if self.paths else "", key[0], error)
+        root = self.paths.root if self.paths else ""
+        logger.error("Work %s: could not read the waveform of %s: %s", root, key[0], error)
 
     def _on_notes_loaded(self, loaded: dict[str, LaneNotesData]) -> None:
         self._notes = {}
@@ -364,8 +365,8 @@ class MultitrackSection(QObject):
         self._start_chords()
 
     def _start_chords(self) -> None:
-        """La fila global sale de los carriles armónicos (piano, guitarra, bajo y demás con altura, sin voces ni
-        batería); sin sus notas todavía, espera."""
+        """The global row comes from the harmonic lanes (piano, guitar, bass and others with pitch, no vocals or drums);
+        without their notes yet, it waits."""
         if self._audio_chords is not None:
             self._show_global_chords()
         if self.paths is None or not self._notes:
@@ -384,7 +385,7 @@ class MultitrackSection(QObject):
         self._refresh_lane_views()
 
     def set_audio_chords(self, document: ChordsDocument | None) -> None:
-        """Los acordes del audio para la fila global; None vuelve a los de las notas de los carriles."""
+        """The chords of the audio for the global row; None goes back to those of the lane notes."""
         self._audio_chords = document
         if document is None and self._work_chords is None:
             self.view.set_chords([], None)
@@ -395,7 +396,7 @@ class MultitrackSection(QObject):
         self._show_global_chords()
 
     def _show_global_chords(self) -> None:
-        """La fila global: los acordes del audio si se eligieron, y si no los de las notas, con el estilo elegido."""
+        """The global row: the audio chords if chosen, otherwise those of the notes, in the chosen style."""
         if self._audio_chords is not None:
             moments = chord_moments(self._measure_times, self.controller.clock.duration)
             spans, key = chord_spans_on_moments(self._audio_chords.chords, moments), document_key(self._audio_chords)
@@ -408,10 +409,11 @@ class MultitrackSection(QObject):
     def set_sections(self, sections: Sequence[Section]) -> None:
         self.view.set_sections(sections)
 
-    # Estado de la transcripción --------------------------------------------------------------------------------
+    # Transcription state ---------------------------------------------------------------------------------------
 
     def refresh_transcriptions(self) -> None:
-        """El estado de cada carril sin notas sigue a la cola: en cola, transcribiendo con su avance, falló o falta."""
+        """The state of each lane without notes follows the queue: queued, transcribing with its progress, failed or
+        missing."""
         if self.paths is None:
             return
         self._refresh_harmony_progress()
@@ -428,7 +430,7 @@ class MultitrackSection(QObject):
             self._refresh_lane_views()
 
     def _refresh_harmony_progress(self) -> None:
-        """Las filas vacías de acordes y de secciones siguen a su trabajo en la cola: en cola o con su avance."""
+        """The empty chord and section rows follow their job in the queue: queued or with its progress."""
         status = {}
         for key, stage in ((CHORDS_ROW_KEY, CHORDS_STAGE), (SECTIONS_ROW_KEY, STRUCTURE_STAGE)):
             job = self.queue.active_job(self.paths.root, stage)
@@ -439,7 +441,8 @@ class MultitrackSection(QObject):
     # Mezcla ----------------------------------------------------------------------------------------------------
 
     def set_mine(self, track: str, is_mine: bool) -> None:
-        """El switch Yo toco de una cabecera: elige esa parte y prende Yo toco, o lo apaga (el de la barra lo sigue)."""
+        """The Yo toco switch of a header: chooses that part and turns Yo toco on, or turns it off (the bar's follows
+        it)."""
         node = find_node(self.mix.tree, track)
         if not is_mine:
             self.mix.set_enabled(False)
@@ -472,7 +475,7 @@ class MultitrackSection(QObject):
                                state.your_part.guide_percent if state.your_part.mode == PartMode.GUIDE else None)
 
     def _on_levels_changed(self, levels: dict) -> None:
-        """El vúmetro de cada cabecera: una madre muestra el mayor entre el suyo y el de sus hijas, como el panel."""
+        """The meter of each header: a parent shows the higher of its own and its children's, like the panel."""
         if not self.view.isVisible():
             return
         shown = {}
@@ -482,7 +485,7 @@ class MultitrackSection(QObject):
         self.view.set_levels(shown)
 
     def _sync_original_levels(self) -> None:
-        """El temporizador corre solo mientras suena el original; al parar vuelven los vúmetros a cero."""
+        """The timer runs only while the original sounds; on stop the meters go back to zero."""
         player = self.mix.player
         is_original_sounding = self.controller.clock.is_playing and not player.is_mix_sounding
         if is_original_sounding and not self._original_levels_timer.isActive():
@@ -501,7 +504,7 @@ class MultitrackSection(QObject):
         window = ORIGINAL_LEVELS_INTERVAL_MS / 1000.0
         levels = {track: level_at(peaks, seconds, window) for track, (_stamp, peaks) in self._peaks.items()}
         power = sum(level * level for level in levels.values()) ** 0.5
-        master = min(1.0, power * (player.volume_percent / 100.0) ** 3)
+        master = min(1.0, power * (player.volume_percent / 100.0) ** VOLUME_CURVE_EXPONENT)
         self._on_stereo_levels_changed({track: (level, level) for track, level in levels.items()})
         self._on_levels_changed(levels)
         self.dock.set_master_levels((master, master))
@@ -511,8 +514,8 @@ class MultitrackSection(QObject):
         self.dock.reset_levels()
 
     def _on_stereo_levels_changed(self, levels: dict) -> None:
-        """Los vúmetros estéreo de las cabeceras y de las tiras del mezclador; una madre muestra el mayor de cada canal
-        entre el suyo y el de sus hijas."""
+        """The stereo meters of the headers and of the mixer strips; a parent shows the higher of its own and its
+        children's per channel."""
         if not self.view.isVisible() and not self.dock.isVisible():
             return
         shown = {}

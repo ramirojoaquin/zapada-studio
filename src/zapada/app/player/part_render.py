@@ -1,5 +1,6 @@
-"""El audio MIDI de cada parte (zapada.audio.part_audio) en segundo plano: corre `zapada-studio render-parts <obra>` como
-subproceso y avisa con los renders al día; si ya estaban todos en la caché, avisa enseguida sin lanzar nada."""
+"""The MIDI audio of each part (zapada.audio.part_audio) in the background: it runs `zapada-studio render-parts <work>`
+as a subprocess and reports the up-to-date renders; if all of them were already in the cache, it reports at once
+without launching anything."""
 from __future__ import annotations
 
 import logging
@@ -18,9 +19,9 @@ RENDER_PARTS_COMMAND = "render-parts"
 
 
 class PartRenderer(QObject):
-    """Un render de todas las partes a la vez. `rendered` lleva pista a render (dict[str, Path]); `progress`, partes
-    hechas y total; `failed`, el error estructurado. Un pedido que llega mientras corre se repite al terminar (las notas
-    cambiaron mientras tanto)."""
+    """One render of all the parts at once. `rendered` carries track to render (dict[str, Path]); `progress`, parts done
+    and total; `failed`, the structured error. A request that arrives while it runs is repeated when it ends (the
+    notes changed meanwhile)."""
 
     rendered = Signal(object)
     progress = Signal(int, int)
@@ -37,8 +38,8 @@ class PartRenderer(QObject):
         return self._process is not None
 
     def render(self, root: Path) -> None:
-        """Emite rendered enseguida si cada parte con notas ya tiene su render al día; si no, renderiza en segundo
-        plano las que faltan."""
+        """Emits rendered at once if every part with notes already has its render up to date; otherwise renders the
+        missing ones in the background."""
         if self._process is not None:
             self._is_repeat_wanted = self._is_repeat_wanted or self._root == root
             return
@@ -46,7 +47,7 @@ class PartRenderer(QObject):
             parts = part_audio.list_note_parts(root)
             renders = part_audio.current_renders(root)
         except CodedError as error:
-            logger.error("No se pudieron leer las partes de %s: %s", root, error)
+            logger.error("Could not read the parts of %s: %s", root, error)
             self.failed.emit(error.info)
             return
         if len(renders) == len(parts):
@@ -58,11 +59,11 @@ class PartRenderer(QObject):
         process.finished.connect(self._on_finished)
         process.errorOccurred.connect(self._on_error)
         self._process = process
-        logger.info("Renderizando el MIDI de %d partes de %s", len(parts) - len(renders), root)
+        logger.info("Rendering the MIDI of %d parts of %s", len(parts) - len(renders), root)
         process.start(RUN_COMMAND[0], [*RUN_COMMAND[1:], RENDER_PARTS_COMMAND, str(root)])
 
     def cancel(self) -> None:
-        """La obra se cerró: el subproceso termina y no se avisa nada (los renders a medias son temporales)."""
+        """The work was closed: the subprocess ends and nothing is reported (half-made renders are temporary)."""
         process, self._process = self._process, None
         self._root, self._is_repeat_wanted = None, False
         if process is not None:
@@ -118,5 +119,5 @@ class PartRenderer(QObject):
         if renders:
             self.rendered.emit(renders)
         if not is_ok:
-            logger.error("render-parts falló en %s: %s", root, self._error)
+            logger.error("render-parts failed in %s: %s", root, self._error)
             self.failed.emit(self._error)

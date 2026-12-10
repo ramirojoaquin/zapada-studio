@@ -1,6 +1,6 @@
-"""Mezclador conectado al reproductor, con mpv headless (ao=null) y el mezclador en un hilo con la salida nula:
-"Todo" suena por mpv, cualquier otra mezcla por el motor propio con un solo R3, sincronía tras saltos, proxy de
-Optimizar e invalidación, y estado guardado por obra."""
+"""Mixer connected to the player, with headless mpv (ao=null) and the mixer in a thread with the null output: "All"
+sounds through mpv, any other mix through the own engine with a single R3, sync after seeks, Optimize proxy and
+invalidation, and state saved per work."""
 import io
 import json
 import logging
@@ -9,10 +9,12 @@ import os
 import statistics
 import threading
 import time
+from datetime import datetime
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
-from mix_work import make_mix_work
+from mix_work import RATE, make_mix_work
 from PySide6.QtCore import QObject, Signal
 
 from zapada.app.player.controller import PlayerController
@@ -24,6 +26,7 @@ from zapada.audio.mix_host import MixHost, serve_mix
 from zapada.audio.mix_proxy import render_proxy
 from zapada.audio.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.audio.rubberband import open_stretcher_count
+from zapada.audio.takes import CapturedTake, delete_take, save_take, take_term
 from zapada.errors import NO_ERROR
 from zapada.progress import ProgressReporter
 from zapada.works import work
@@ -33,9 +36,11 @@ logger = logging.getLogger(__name__)
 WORK_ID = "obra-prueba"
 SEEK_COUNT = 20
 
+# How long a check that something does NOT change waits before looking.
+STEADY_MILLISECONDS = 300
 
 def start_thread_host():
-    """El mezclador en un hilo del proceso de la prueba (la salida es la nula de conftest.py)."""
+    """The mixer in a thread of the test process (the output is the null one of conftest.py)."""
     app_end, mixer_end = multiprocessing.Pipe()
     thread = threading.Thread(target=serve_mix, args=(mixer_end, os.getppid(), MixHost()), daemon=True)
     thread.start()
@@ -43,7 +48,7 @@ def start_thread_host():
 
 
 class FakeQueue(QObject):
-    """Cola de trabajos que anota lo encolado; la prueba renderiza el proxy y avisa el final."""
+    """Job queue that records what was queued; the test renders the proxy and reports the end."""
 
     job_finished = Signal(object)
 
@@ -83,7 +88,8 @@ def has_stretch_filter(controller: PlayerController) -> bool:
 
 
 def has_video_shown_frame_after(controller: PlayerController, seek_at: float) -> bool:
-    """mpv informó su posición después del salto y de la última corrección de sincronía (que es otro salto suyo)."""
+    """mpv reported its position after the seek and after the last sync correction (which is another seek of its own).
+    """
     last_jump = max(seek_at, controller._last_sync_correction)
     return controller._mpv_time is not None and controller._mpv_time[1] > last_jump
 
@@ -97,7 +103,7 @@ def wait_for_levels(qtbot, controller: PlayerController) -> dict:
 def test_all_tracks_as_recorded_plays_the_original_through_mpv(mix_player, qtbot):
     controller = mix_player.controller
     controller.resume()
-    qtbot.waitUntil(lambda: controller.is_original_active() and has_stretch_filter(controller), timeout=5000)
+    qtbot.wait(STEADY_MILLISECONDS)
     assert controller.is_original_active()
     assert not controller.is_mix_sounding
     assert controller.player.mute is False
@@ -118,11 +124,11 @@ def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player
     assert open_stretcher_count() == 1
     controller.set_speed_percent(80)
     controller.set_transpose(2)
-    qtbot.waitUntil(lambda: open_stretcher_count() == 1 and not has_stretch_filter(controller), timeout=5000)
+    qtbot.wait(STEADY_MILLISECONDS)
     assert open_stretcher_count() == 1 and not has_stretch_filter(controller)
     controller.set_coupled(True)
-    qtbot.waitUntil(lambda: open_stretcher_count() == 0 and not has_stretch_filter(controller), timeout=5000)
-    assert open_stretcher_count() == 0 and not has_stretch_filter(controller)
+    qtbot.waitUntil(lambda: open_stretcher_count() == 0, timeout=5000)
+    assert not has_stretch_filter(controller)
     controller.set_coupled(False)
     controller.apply_preset(MixPreset.ALL)
     qtbot.waitUntil(lambda: controller.player.mute is False, timeout=2000)
@@ -174,15 +180,15 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
     """Drift between the video (mpv) and the mix measured 20 times, after each seek (see docs/app.md)."""
     controller = mix_player.controller
     controller.set_track_muted("vocals", True)
-    controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=5000):
-        pass
+        controller.resume()
     drifts = []
     for index in range(SEEK_COUNT):
         seek_at = time.monotonic()
         controller.seek(0.5 + (index * 2.7) % 6.0)
-        # El desfase se mide cuando mpv ya mostró el cuadro del salto (o el de la corrección que lo siguió): antes su
-        # posición es la de antes del salto y lo que se mediría es cuánto tarda una máquina cargada, no la sincronía.
+        # The drift is measured once mpv has shown the frame of the seek (or of the correction that followed it): before
+        # that its position is the one before the seek and what would be measured is how long a loaded machine takes,
+        # not the sync.
         qtbot.waitUntil(lambda: has_video_shown_frame_after(controller, seek_at), timeout=10000)
         reports = []
 
@@ -204,14 +210,13 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
 def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
     controller = mix_player.controller
     controller.set_track_gain("guitar", 0.2)
-    controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=5000):
-        pass
+        controller.resume()
     controller.pause()
-    qtbot.wait(200)
+    qtbot.waitUntil(lambda: not controller.clock.is_playing, timeout=3000)
     paused_at = controller.clock.now()
     controller.seek(paused_at + 1.0)
-    qtbot.wait(200)
+    qtbot.waitUntil(lambda: abs(controller.player.time_pos - (paused_at + 1.0)) < 0.05, timeout=3000)
     controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000) as report:
         pass
@@ -227,8 +232,9 @@ def test_the_loop_reaches_the_mix(mix_player, qtbot):
     controller.resume()
     positions = []
     controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels, _master: positions.append(seconds))
-    qtbot.wait(2500)
-    assert positions and all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
+    # 2 passes of the 1 s loop at about 30 reports a second.
+    qtbot.waitUntil(lambda: len(positions) >= 60, timeout=10000)
+    assert all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
 
 
 def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_player, qtbot):
@@ -300,6 +306,18 @@ def test_the_mix_state_is_saved_with_the_work_and_restored(mix_player, qtbot):
     assert document["title"] == "Prueba" and document["mix"]["tracks"]["guitar"]["muted"] is True
 
 
+def test_deleting_the_take_that_was_your_part_releases_your_part(mix_player, qtbot):
+    controller, paths = mix_player.controller, mix_player.paths
+    capture = CapturedTake(np.full(RATE, 0.2, dtype=np.float32), RATE, 0.5)
+    take = save_take(paths, "Take 1", capture, 0.0, RATE, datetime(2026, 12, 10, 12, 0))
+    controller.reload_takes()
+    controller.set_my_part(take_term(take.id))
+    assert controller.mix_state().your_part.track == take_term(take.id)
+    delete_take(paths, take.id)
+    controller.reload_takes()
+    assert controller.mix_state().your_part.track is None
+
+
 def test_a_failing_mixer_returns_to_the_original_and_says_why(mix_player, qtbot):
     from zapada.errors import ErrorInfo
 
@@ -325,8 +343,8 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
 
 
 class KillableHosts:
-    """Arranca el mezclador en un hilo como `start_thread_host` y deja matarlo: el hilo termina y cierra su extremo del
-    Pipe, como cuando muere el proceso."""
+    """Starts the mixer in a thread like `start_thread_host` and lets it be killed: the thread ends and closes its end
+    of the Pipe, as when the process dies."""
 
     def __init__(self) -> None:
         self.app_ends = []
@@ -372,7 +390,7 @@ def test_pause_and_play_repeated_keep_the_mixer_working(mix_player, qtbot):
         with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):
             pass
         controller.pause()
-        qtbot.wait(100)
+        qtbot.waitUntil(lambda: not controller.clock.is_playing, timeout=3000)
     controller.set_track_solo("guitar", True)
     controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000):

@@ -1,6 +1,6 @@
-"""El clic y la cuenta previa desde el controlador del reproductor: ajustes, grilla de pulsos y la espera de la
-cuenta antes de soltar el video. El sonido lo hace el proceso del mezclador (zapada.audio.click), así que el clic
-necesita la mezcla de pistas cargada: sin pistas separadas no hay clic."""
+"""The click and the count-in from the player controller: settings, beat grid and the wait for the count before
+releasing the video. The sound comes from the mixer process (zapada.audio.click), so the click needs the track mix
+loaded: without separated tracks there is no click."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -13,7 +13,13 @@ PERCENT = 100.0
 
 
 class ClickControlMixin:
-    """El clic de PlayerController."""
+    """The click of PlayerController. The host provides `track_mixer` and the mix state (`_is_mix_loaded`)."""
+
+    def _init_click(self) -> None:
+        self._click_settings = ClickSettings()
+        self._click_grid: ClickGrid | None = None
+        self._is_counting_in = False
+        self._is_mix_started_by_count_in = False
 
     def click_settings(self) -> ClickSettings:
         return self._click_settings
@@ -22,11 +28,11 @@ class ClickControlMixin:
         return self._click_grid is not None and len(self._click_grid) > 0
 
     def can_click(self) -> bool:
-        """El clic suena si hay pistas separadas cargadas y de dónde sacar el pulso."""
+        """The click sounds if there are separated tracks loaded and somewhere to take the beat from."""
         return self._is_mix_loaded and self.has_recording and self.has_click_grid()
 
     def is_click_wanted(self) -> bool:
-        """El clic o la cuenta previa están pedidos y se pueden tocar: el mezclador pasa a ser el reloj."""
+        """The click or the count-in are asked for and can play: the mixer becomes the clock."""
         settings = self._click_settings
         return (settings.is_enabled or settings.count_in_bars > 0) and self.can_click()
 
@@ -40,7 +46,7 @@ class ClickControlMixin:
         self.click_changed.emit()
 
     def set_click_settings(self, settings: ClickSettings) -> None:
-        """Aplica los ajustes completos (al abrir una obra); los de a uno pasan por los métodos `set_click_*`."""
+        """Applies the whole settings (when a work opens); single ones go through the `set_click_*` methods."""
         self._click_settings = settings
         self._send_click_settings()
         self._update_mix_engine()
@@ -82,7 +88,7 @@ class ClickControlMixin:
         self._send_click_settings()
 
     def _begin_count_in(self) -> bool:
-        """Con la cuenta previa pedida, el video espera pausado y el mezclador cuenta y sigue solo."""
+        """With the count-in asked for, the video waits paused and the mixer counts and goes on by itself."""
         bars = self._click_settings.count_in_bars
         if not (self.is_mix_sounding and bars > 0 and self.can_click()) or self._is_counting_in:
             return False
@@ -100,13 +106,13 @@ class ClickControlMixin:
         self.click_changed.emit()
 
     def _forget_count_in(self) -> None:
-        """La mezcla dejó de sonar o falló: la cuenta ya no va a terminar sola."""
+        """The mix stopped sounding or failed: the count will no longer end by itself."""
         if self._is_counting_in:
             self._is_counting_in = False
             self.click_changed.emit()
 
     def _on_counted_in(self) -> None:
-        """Terminó la cuenta: el mezclador ya suena y el video arranca con él (sin reiniciar la mezcla)."""
+        """The count ended: the mixer already sounds and the video starts with it (without restarting the mix)."""
         if not self._is_counting_in:
             return
         self._is_counting_in = False

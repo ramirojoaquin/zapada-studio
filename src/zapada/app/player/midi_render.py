@@ -1,4 +1,5 @@
-"""Renderiza el .mid de una fuente a WAV con el piano abierto (sfizz) o, sin él, FluidSynth y un soundfont General MIDI."""
+"""Renders a source's .mid to WAV with the open piano (sfizz) or, without it, FluidSynth and a General MIDI soundfont.
+"""
 from __future__ import annotations
 
 import logging
@@ -16,19 +17,19 @@ logger = logging.getLogger(__name__)
 
 
 class RenderError(RuntimeError):
-    """No se pudo renderizar el MIDI; el mensaje se muestra al usuario."""
+    """The MIDI could not be rendered; the message is shown to the user."""
 
 
 def cached_wav_path(paths: WorkPaths, source: str) -> Path:
-    """Dónde queda el WAV renderizado de una fuente. Las notas de una partitura importada ya se renderizan a audio.wav
-    al importarla (y al cambiar el tempo), así que usan ese archivo en vez de un duplicado en midi/."""
+    """Where a source's rendered WAV goes. The notes of an imported score are already rendered to audio.wav when it is
+    imported (and when the tempo changes), so they use that file instead of a copy in midi/."""
     if source in SCORE_NOTE_SOURCES and (paths.score_dir / f"{source}.musicxml").is_file():
         return paths.audio_file
     return paths.midi_dir / f"{source}.wav"
 
 
 def is_cache_current(paths: WorkPaths, source: str) -> bool:
-    """El WAV sirve si existe y es más nuevo que el .mid y que el .notes.json."""
+    """The WAV is usable if it exists and is newer than the .mid and the .notes.json."""
     wav = cached_wav_path(paths, source)
     if not wav.is_file():
         return False
@@ -38,7 +39,7 @@ def is_cache_current(paths: WorkPaths, source: str) -> bool:
 
 
 class MidiRenderer(QObject):
-    """Corre el renderizador (sfizz o fluidsynth) como subproceso y avisa cuando el WAV quedó en la caché."""
+    """Runs the renderer (sfizz or fluidsynth) as a subprocess and reports when the WAV is in the cache."""
 
     rendered = Signal(str, str)
     failed = Signal(str)
@@ -55,7 +56,7 @@ class MidiRenderer(QObject):
         return self._process is not None
 
     def render(self, paths: WorkPaths, source: str) -> None:
-        """Si la caché está al día emite rendered enseguida; si no, renderiza en segundo plano."""
+        """If the cache is up to date it emits rendered at once; otherwise it renders in the background."""
         if self._process is not None:
             return
         final = cached_wav_path(paths, source)
@@ -88,7 +89,7 @@ class MidiRenderer(QObject):
         process.finished.connect(self._on_finished)
         process.errorOccurred.connect(self._on_error)
         self._process = process
-        logger.info("Renderizando %s con %s", midi, command[0])
+        logger.info("Rendering %s with %s", midi, command[0])
         process.start(command[0], command[1:])
 
     def _on_error(self, error: QProcess.ProcessError) -> None:

@@ -1,10 +1,10 @@
-"""Panel Pistas de la barra lateral: el mezclador de la obra separada.
+"""Tracks panel of the sidebar: the mixer of the separated work.
 
-Arriba los atajos Todo, Sin mi parte y Solo mi parte, y qué suena (el original o la mezcla de pistas). Una fila por
-pista con color, ícono, nombre, M, S, volumen con su vúmetro y el botón de notas; Batería y Voces se abren en sus
-piezas y Otros en las unidades curadas (una familia curada, como Vientos, se muestra en sus instrumentos o como una
-sola pista). Debajo de las filas, las preguntas de las dudosas y las descartadas (curation_widgets). Abajo, Optimizar.
-El panel solo muestra y pide: quien lo usa (MixSection) habla con el reproductor.
+At the top the All, Without my part and Only my part shortcuts, and what sounds (the original or the track mix). One
+row per track with color, icon, name, M, S, volume with its meter and the notes button; Drums and Vocals open into
+their pieces and Other into the curated units (a curated family, like Winds, shows as its instruments or as a single
+track). Below the rows, the questions of the doubtful units and the discarded ones (curation_widgets). At the bottom,
+Optimize. The panel only shows and asks: whoever uses it (MixSection) talks to the player.
 """
 from __future__ import annotations
 
@@ -53,9 +53,9 @@ QWIDGETSIZE_MAX = 16777215
 
 @dataclass(frozen=True)
 class CurationCommand:
-    """Una decisión sobre la curación de Otros que el usuario puede tomar ahora: la cabeza, la acción de
-    user_decisions, el candidato de una respuesta y su texto en el menú de la fila (vacío si no está en ninguna fila)
-    y en la paleta de comandos, donde dice además de qué pista se trata."""
+    """A decision about the Other curation the user can take now: the head, the action of user_decisions, the candidate
+    of an answer and its text in the row menu (empty if it is in no row) and in the command palette, where it also
+    says which track it is about."""
 
     key: str
     action: str
@@ -65,7 +65,7 @@ class CurationCommand:
 
 
 class TrackMeter(QWidget):
-    """Vúmetro fino bajo el volumen: el nivel de la pista (0 a 1) en su color."""
+    """Thin meter under the volume: the track level (0 to 1) in its color."""
 
     def __init__(self, color: QColor, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -92,8 +92,8 @@ class TrackMeter(QWidget):
 
 
 class TrackVolume(QWidget):
-    """Volumen de la pista (0 a 100 %) con el vúmetro debajo; clic derecho vuelve al valor por omisión (100 %, o el que
-    pida quien lo usa)."""
+    """Track volume (0 to 100 %) with the meter below; right click goes back to the default value (100 %, or the one its
+    user asks for)."""
 
     volume_changed = Signal(int)
 
@@ -116,7 +116,7 @@ class TrackVolume(QWidget):
         enable_reset_on_right_click(self.slider, lambda: self.slider.setValue(default_percent), f"{default_percent} %")
 
     def set_compact(self, is_compact: bool) -> None:
-        """Compacto (la franja de carriles): solo el deslizador, sin vúmetro y bajo, para entrar en una fila fina."""
+        """Compact (the lane strip): only the slider, without meter and low, to fit in a thin row."""
         self.meter.setVisible(not is_compact)
         self.slider.setFixedHeight(COMPACT_SLIDER_HEIGHT if is_compact else QWIDGETSIZE_MAX)
 
@@ -149,7 +149,7 @@ def make_toggle_letter(letter: Text, object_name: str, tooltip: Text) -> QToolBu
 
 
 class TrackRow(QFrame):
-    """Fila de una pista. Emite lo que pide el usuario; `apply` la pone al día con el estado del mezclador."""
+    """Row of a track. It emits what the user asks for; `apply` brings it up to date with the mixer state."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
@@ -161,8 +161,8 @@ class TrackRow(QFrame):
 
     def __init__(self, node: TrackNode, has_options: bool = False, reserves_options: bool = False,
                  parent: QWidget | None = None) -> None:
-        """`reserves_options`: la fila deja el lugar del menú de opciones aunque no lo tenga, para que M, S y volumen
-        queden en columna con las filas que sí lo tienen."""
+        """`reserves_options`: the row keeps the room of the options menu even without one, so M, S and volume line up
+        with the rows that have it."""
         super().__init__(parent)
         self.node = node
         self.setObjectName("TrackRow")
@@ -185,8 +185,8 @@ class TrackRow(QFrame):
             self.icon_label.setFixedSize(CHILD_DOT_SIZE, CHILD_DOT_SIZE)
             self.icon_label.setStyleSheet(f"background: {color.name()}; border-radius: {CHILD_DOT_SIZE // 2}px;")
         self.icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        # Nombre y detalle saltan de línea en vez de recortarse (los de hoy entran en 2): M, S, volumen y notas entran
-        # siempre en el ancho de la barra y el texto se lee entero. El tooltip de los dos repite el texto completo.
+        # Name and detail wrap instead of being clipped (today's fit in 2 lines): M, S, volume and notes always fit in
+        # the bar width and the text reads whole. The tooltip of both repeats the whole text.
         self.name_label = QLabel()
         self.name_label.setObjectName("TrackName")
         self.name_label.setWordWrap(True)
@@ -202,8 +202,8 @@ class TrackRow(QFrame):
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         self.volume = TrackVolume(color)
         self.notes_button = TrackNotesButton(node.has_notes)
-        # Opciones de la curación (confirmar, sacar, devolver un pliegue): solo en las unidades curadas y en las pistas
-        # SW con algo plegado de Otros.
+        # Curation options (confirm, remove, return a fold): only on the curated units and on the SW tracks with
+        # something folded from Other.
         self.options_button: IconButton | None = None
         if has_options:
             self.options_button = IconButton("ph.dots-three-vertical", lambda: translate("TracksPanel", "What was found in Other"),
@@ -213,13 +213,13 @@ class TrackRow(QFrame):
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
-        # "Yo toco" va en su línea bajo el nombre: al lado no entraba con nombres largos ni en castellano ("Toco yo")
-        # y la fila pedía más ancho que la barra, que la cortaba a la derecha.
+        # "Yo toco" goes on its own line under the name: beside it, it did not fit with long names or in Spanish ("Toco
+        # yo") and the row asked for more width than the bar, which clipped it on the right.
         texts.addWidget(self.name_label)
         texts.addWidget(self.mine_badge, 0, Qt.AlignmentFlag.AlignLeft)
         texts.addWidget(self.detail_label)
         layout = QHBoxLayout(self)
-        # Cada nivel de hijas entra un poco más (las de una familia curada quedan corridas bajo su flecha).
+        # Each level of children is indented a bit more (those of a curated family sit under its arrow).
         indent = theme.SPACE_1 if node.parent is None else theme.SPACE_5 + (node.depth() - 1) * theme.SPACE_3
         layout.setContentsMargins(indent, 3, theme.SPACE_1, 3)
         layout.setSpacing(theme.SPACE_1)
@@ -238,7 +238,8 @@ class TrackRow(QFrame):
             layout.addWidget(self.options_button)
         elif reserves_options:
             layout.addSpacing(CARET_SIZE + theme.SPACE_1)
-        # El alto lo da el ancho (nombre o detalle en 2 líneas); lo que sobra en el panel va al final de la lista.
+        # The width gives the height (name or detail on 2 lines); what is left over in the panel goes to the end of the
+        # list.
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
@@ -263,7 +264,7 @@ class TrackRow(QFrame):
         self._refresh_detail()
 
     def _refresh_detail(self) -> None:
-        """El detalle y, en el tooltip del nombre y del detalle, el texto entero de la fila."""
+        """The detail and, in the tooltip of the name and of the detail, the whole text of the row."""
         detail = self._detail() if callable(self._detail) else self._detail
         self.detail_label.setText(detail)
         self.detail_label.setVisible(bool(detail))
@@ -311,18 +312,19 @@ class TrackRow(QFrame):
 
 
 class TracksPanel(QWidget):
-    """Lo que el usuario pide se emite; el estado vuelve por `apply_state`, que es la única fuente de verdad."""
+    """What the user asks for is emitted; the state comes back through `apply_state`, the only source of truth."""
 
     preset_requested = Signal(object)
     mute_requested = Signal(str, bool)
     solo_requested = Signal(str, bool)
     volume_requested = Signal(str, int)
     notes_requested = Signal(str)
-    # El botón de notas de una pista sin notas (TRN-06): transcribirla, reintentar o, si ya corre, decir dónde seguirla.
+    # The notes button of a track without notes (TRN-06): transcribe it, retry or, if it already runs, say where to
+    # follow it.
     transcribe_requested = Signal(str)
     expanded_changed = Signal(tuple)
     optimize_requested = Signal()
-    # Una decisión sobre la curación de Otros: cabeza, acción de user_decisions y el candidato de una respuesta.
+    # A decision about the Other curation: head, action of user_decisions and the candidate of an answer.
     curation_requested = Signal(str, str, object)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -332,7 +334,8 @@ class TracksPanel(QWidget):
         self.curation: CuratedTracks | None = None
         self.options_menu: QMenu | None = None
         self.transcriptions: dict[str, TrackTranscription] = {}
-        # Las pistas con carril en la multipista: M, S y volumen están en su cabecera y la fila no los repite.
+        # The tracks with a lane in the multitrack: M, S and volume are in their header and the row does not repeat
+        # them.
         self.lane_tracks: frozenset[str] = frozenset()
         self._state = MixState()
         self.presets = SegmentedControl()
@@ -380,21 +383,21 @@ class TracksPanel(QWidget):
         self.optimize_button.clicked.connect(self._on_optimize_clicked)
         self._is_original_active = True
         self._is_part_midi_active = False
-        # Familias curadas que el usuario plegó en la sesión: solo esconden filas, no se guardan en la obra.
+        # Curated families the user folded in the session: they only hide rows and are not saved in the work.
         self._folded_families: set[str] = set()
         bind_call(self, self._retranslate)
 
     def add_footer(self, widget: QWidget) -> None:
-        """Una tira fija bajo la lista de pistas, antes de Optimizar (la del clic)."""
+        """A fixed strip under the track list, before Optimize (the click's)."""
         self.layout().insertWidget(self._footer_position, widget)
         self._footer_position += 1
 
-    # Árbol y estado
+    # Tree and state
 
     def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = (),
                  curation: CuratedTracks | None = None) -> None:
-        """Las filas de la obra. `expanded` son las pistas de primer nivel abiertas; una familia curada (Vientos) viene
-        abierta salvo que el usuario la haya plegado en la sesión. `curation` trae las preguntas, las descartadas y los pliegues."""
+        """The rows of the work. `expanded` are the open top level tracks; a curated family (Winds) comes open unless
+        the user folded it in the session. `curation` carries the questions, the discarded units and the folds."""
         for row in self.rows.values():
             self.rows_layout.removeWidget(row)
             row.deleteLater()
@@ -426,7 +429,7 @@ class TracksPanel(QWidget):
         self.apply_state(self._state)
 
     def set_lane_tracks(self, tracks: frozenset[str]) -> None:
-        """Las pistas que la multipista mezcla en su carril: sus filas quedan sin M, S ni volumen."""
+        """The tracks the multitrack mixes in their lane: their rows have no M, S or volume."""
         self.lane_tracks = frozenset(tracks)
         for track, row in self.rows.items():
             is_in_lane = track in self.lane_tracks
@@ -435,8 +438,8 @@ class TracksPanel(QWidget):
         self._retranslate()
 
     def set_transcriptions(self, states: dict[str, TrackTranscription]) -> None:
-        """El estado del botón de notas de cada pista (StageSlots.transcriptions); las que no figuran (las piezas de la
-        batería) quedan como las armó el árbol."""
+        """The notes button state of each track (StageSlots.transcriptions); those not listed (the drum pieces) stay as
+        the tree built them."""
         self.transcriptions = states
         for track, state in states.items():
             if track in self.rows:
@@ -460,8 +463,8 @@ class TracksPanel(QWidget):
             self.presets.set_current(preset)
 
     def set_levels(self, levels: dict) -> None:
-        """Niveles de 0 a 1 por pista (30 veces por segundo). Una madre muestra el mayor entre el suyo y el de sus
-        hijas: cuando suenan las hijas, el archivo de la madre calla y su nivel llega en 0."""
+        """Levels from 0 to 1 per track (30 times a second). A parent shows the higher of its own and its children's:
+        when the children sound, the parent's file is silent and its level arrives as 0."""
         for node in self.tree:
             self._show_level(node, levels)
 
@@ -475,14 +478,14 @@ class TracksPanel(QWidget):
         self._retranslate()
 
     def set_part_midi_active(self, is_active: bool) -> None:
-        """Se escucha el MIDI de las partes (MIDI o Ambos con renders): el rótulo de la fuente lo dice."""
+        """The MIDI of the parts is heard (MIDI or Both with renders): the source label says so."""
         self._is_part_midi_active = is_active
         self._retranslate()
 
-    # Curación de Otros: confirmar, sacar y devolver pliegues desde el menú de la fila
+    # Other curation: confirm, remove and return folds from the row menu
 
     def show_options(self, track: str) -> None:
-        """Menú de la fila de una unidad curada o de una pista SW con algo plegado de Otros."""
+        """Menu of the row of a curated unit or of an SW track with something folded from Other."""
         row = self.rows[track]
         menu = QMenu(self)
         menu.setObjectName("TrackOptionsMenu")
@@ -495,8 +498,8 @@ class TracksPanel(QWidget):
         menu.popup(button.mapToGlobal(QPoint(0, button.height())))
 
     def row_commands(self, track: str) -> list[CurationCommand]:
-        """Lo que se puede decidir desde el menú de una fila: confirmar o sacar una unidad, y devolver a Otros (o
-        volver a plegar) lo que una pista SW tiene plegado."""
+        """What can be decided from a row menu: confirm or remove a unit, and return to Other (or fold again) what an SW
+        track has folded."""
         node = self.rows[track].node
         commands = []
         if node.unit is not None:
@@ -520,8 +523,8 @@ class TracksPanel(QWidget):
         return commands
 
     def curation_commands(self) -> list[CurationCommand]:
-        """Todas las decisiones de la curación que se pueden tomar ahora (para la paleta de comandos): las de cada
-        fila, contestar cada pregunta con cada candidato y recuperar cada descartada que guardó audio."""
+        """All the curation decisions that can be taken now (for the command palette): those of each row, answering each
+        question with each candidate and recovering each discarded unit that kept audio."""
         if self.curation is None:
             return []
         commands = [command for node in walk(self.tree) if self.rows[node.id].options_button is not None
@@ -541,7 +544,7 @@ class TracksPanel(QWidget):
     # Optimizar
 
     def set_optimize_state(self, state: str) -> None:
-        """idle (mezcla en vivo), running (renderizando), ready (suena el archivo) o invalidated (cambió algo)."""
+        """idle (live mix), running (rendering), ready (the file sounds) or invalidated (something changed)."""
         self._optimize_state = state
         self.optimize_button.setEnabled(state != "running")
         self.optimize_notice.setVisible(state == "invalidated")
@@ -582,7 +585,8 @@ class TracksPanel(QWidget):
         return ""
 
     def _unit_detail(self, node: TrackNode) -> Text:
-        """MEGA-11: lo encontrado lleva el aviso hasta que el usuario lo confirma; una dudosa remite a su pregunta."""
+        """MEGA-11: what was found carries the notice until the user confirms it; a doubtful one points to its question.
+        """
         unit = node.unit
         if unit.is_doubtful:
             return lambda: translate("TracksPanel", "Doubtful: see below")
@@ -631,6 +635,7 @@ class TracksPanel(QWidget):
         self.expanded_changed.emit(self.expanded())
 
     def _refresh_children_visibility(self) -> None:
-        """Una hija se ve si todas sus madres están abiertas (una familia curada, mientras esté desplegada: plegarla solo esconde las filas, el sonido no cambia)."""
+        """A child is visible if all its parents are open (a curated family, while expanded: folding it only hides the
+        rows, the sound does not change)."""
         for node in walk(self.tree):
             self.rows[node.id].setVisible(all(self.rows[ancestor].is_expanded() for ancestor in node.ancestors))
