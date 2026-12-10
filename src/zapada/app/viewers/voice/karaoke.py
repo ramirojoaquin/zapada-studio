@@ -20,7 +20,7 @@ import numpy as np
 from PySide6.QtGui import QColor, QFont, QFontMetricsF
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
-from zapada.app.ui.gpu import ATLAS_PADDING, QuadBatch, RhiCanvas, TextAtlas
+from zapada.app.ui.gpu import ATLAS_PADDING, ImageSink, QuadBatch, RhiCanvas, TextAtlas
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.audio.playback_clock import PlaybackClock
@@ -120,7 +120,7 @@ class KaraokeScene:
             cursor += self._atlas.entry(syllable.text, QColor(self.style.unsung_color), ratio).logical_width
         return lefts, cursor
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         for piece in self.visible_pieces(ratio):
             self._add_piece(batch, piece, ratio)

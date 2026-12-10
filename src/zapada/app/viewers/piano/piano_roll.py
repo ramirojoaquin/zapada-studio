@@ -19,7 +19,16 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, clip_rects, new_layer, premultiplied, snap_rects
+from zapada.app.ui.gpu import (
+    ImageSink,
+    QuadBatch,
+    RhiCanvas,
+    TextAtlas,
+    clip_rects,
+    new_layer,
+    premultiplied,
+    snap_rects,
+)
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -214,7 +223,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
 
-    def _static_layers(self, renderer) -> None:
+    def _static_layers(self, renderer: ImageSink) -> None:
         """Fondo con las filas: se pinta con QPainter solo cuando cambia el tamaño."""
         key = (self.width(), self.height(), self.devicePixelRatioF(), theme.revision())
         if self._layers_key != key:
@@ -237,7 +246,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
                 y = self._row_top(pitch, plot) + row_height
                 painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
 
-    def _keyboard_image(self, renderer, plot: QRectF, row_height: float, now: float) -> None:
+    def _keyboard_image(self, renderer: ImageSink, plot: QRectF, row_height: float, now: float) -> None:
         """Teclado de la izquierda: chico, se repinta con QPainter (mismo orden que antes: cada fila tapa el
         rótulo de la de abajo) solo cuando cambia qué suena."""
         sounding = tuple(frozenset(pitch + self.transpose_semitones for pitch in layer.index.sounding_pitches(now))
@@ -280,7 +289,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
         colors = np.asarray(colors, dtype=np.float32)
         batch.add_shapes(clipped, colors if colors.ndim == 1 else colors[keep])
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         now = self.clock.now()
         if self.notes_mode:
             self.roll_lane.paint(batch, renderer, self.roll_rect(), now, self.window_seconds, self.devicePixelRatioF())
@@ -306,7 +315,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
                           QRectF(0, 0, width, height))
         self._finger_labels.register(renderer)
 
-    def _add_spectrogram(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float) -> None:
+    def _add_spectrogram(self, batch: QuadBatch, renderer: ImageSink, plot: QRectF, start: float, end: float) -> None:
         """Solo quedan en la GPU las teselas que se dibujan en este cuadro; las demás se liberan."""
         drawn: set[str] = set()
         if self.is_spectrogram_visible and self.spectrogram is not None:
@@ -376,7 +385,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
             self._finger_labels.add_text(batch, str(finger), x + (width - DIGIT_WIDTH) / 2,
                                          y + (note_height + FINGER_FONT_PIXELS * 0.7) / 2, FINGER_COLOR, ratio)
 
-    def _add_header(self, batch: QuadBatch, renderer, plot: QRectF, start: float, end: float,
+    def _add_header(self, batch: QuadBatch, renderer: ImageSink, plot: QRectF, start: float, end: float,
                     seconds_to_x: float) -> None:
         ratio = self.devicePixelRatioF()
         batch.add_rect(0.0, 0.0, float(self.width()), HEADER_HEIGHT, theme.SURFACE)

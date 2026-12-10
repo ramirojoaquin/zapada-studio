@@ -16,7 +16,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, clip_rects, premultiplied, snap_rects
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, clip_rects, premultiplied, snap_rects
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
     HAND_LEFT,
@@ -206,7 +206,7 @@ class RollLane:
         plot = self.plot_rect(rect)
         return now + (plot.bottom() - y) / plot.height() * self.lookahead(window_seconds)
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, now: float, window_seconds: float,
               ratio: float) -> None:
         batch.add_rect(rect.left(), rect.top(), rect.width(), rect.height(), theme.SURFACE)
         if self.mode == FALLING:

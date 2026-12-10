@@ -28,7 +28,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
@@ -478,7 +478,7 @@ class KeyboardScene(VisualScene):
         painter.end()
         return image
 
-    def _static_layers(self, renderer) -> None:
+    def _static_layers(self, renderer: ImageSink) -> None:
         key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), self._style,
                theme.revision())
         if self._layers_key != key:
@@ -551,7 +551,7 @@ class KeyboardScene(VisualScene):
     def clear_color(self) -> QColor:
         return QColor(self._palette.background) if self._style == "normal" else QColor(0, 0, 0, 0)
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         width, height = float(self.width()), float(self.height())
         self._static_layers(renderer)
         if self._style == "normal":
@@ -583,7 +583,7 @@ class KeyboardScene(VisualScene):
         if self._is_editing:
             self._add_handles(batch, renderer)
 
-    def _add_live_pedal_label(self, batch: QuadBatch, renderer) -> None:
+    def _add_live_pedal_label(self, batch: QuadBatch, renderer: ImageSink) -> None:
         """Etiqueta "Ped." con el relleno de acento, arriba a la derecha en la franja sobre las teclas."""
         metrics = QFontMetricsF(pedal_badge_font())
         text_width = metrics.horizontalAdvance(PEDAL_BADGE_TEXT)
@@ -596,7 +596,7 @@ class KeyboardScene(VisualScene):
                                    QColor(theme.ON_ACCENT), self.devicePixelRatioF())
         self._pedal_label.register(renderer)
 
-    def _add_fingers(self, batch: QuadBatch, renderer, geometry: KeyGeometry, now: float) -> None:
+    def _add_fingers(self, batch: QuadBatch, renderer: ImageSink, geometry: KeyGeometry, now: float) -> None:
         """El dedo sugerido en el borde de abajo de cada tecla que suena."""
         index = self._index
         if not self.is_fingering_visible or index is None or len(index) == 0:
@@ -666,7 +666,7 @@ class KeyboardScene(VisualScene):
             "right": geometry.edge_position(alignment.right_pitch, "right"),
         }
 
-    def _add_handles(self, batch: QuadBatch, renderer) -> None:
+    def _add_handles(self, batch: QuadBatch, renderer: ImageSink) -> None:
         """Tiradores de alineación: una imagen que se repinta solo cuando se mueven."""
         key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), theme.revision())
         if self._handles_key != key:

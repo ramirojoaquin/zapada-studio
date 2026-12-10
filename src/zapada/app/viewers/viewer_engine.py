@@ -13,7 +13,7 @@ un visor y `render_stage_frame` la del escenario (1 o 2 visores apilados con la 
 """
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import Protocol
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -34,6 +34,7 @@ from zapada.app.ui.gpu import (
     UV,
     QuadBatch,
 )
+from zapada.app.viewers.roll_lane import RollLane
 from zapada.audio.playback_clock import PlaybackClock
 
 FRAME_FORMAT = QImage.Format.Format_ARGB32_Premultiplied
@@ -191,7 +192,7 @@ class RollLaneScene:
     propio del visor (grilla, tablatura, notas o pianoroll de 88 teclas con sus capas) y Scroll o Falling, el rollo de
     los demás visores. La escena crea `roll_lane` y `notes_mode` y usa update() de la superficie que la dibuja."""
 
-    roll_lane: Any
+    roll_lane: RollLane
     notes_mode: str
 
     def set_notes_mode(self, mode: str) -> None:

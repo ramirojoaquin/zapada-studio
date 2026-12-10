@@ -28,7 +28,7 @@ from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit, velocity_share
 from zapada.app.viewers.roll_lane import FALLING
@@ -324,7 +324,7 @@ class DrumScene(ScrollingScene):
         bottom_line, step = self.staff_geometry()
         return bottom_line - position * step
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         if self.is_falling():
             self._paint_falling(batch, renderer, ratio)
@@ -354,7 +354,7 @@ class DrumScene(ScrollingScene):
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
 
-    def _add_kit(self, batch: QuadBatch, renderer, now: float, ratio: float,
+    def _add_kit(self, batch: QuadBatch, renderer: ImageSink, now: float, ratio: float,
                  area: QRectF | None = None) -> None:
         """El dibujo de la batería con las piezas encendidas en `now`, a la izquierda o, con `area`, en ese lugar. Se
         pinta en una imagen que solo se rehace cuando cambia algo (el encendido cuantizado, las piezas ocultas, el
@@ -380,7 +380,7 @@ class DrumScene(ScrollingScene):
         batch.add_image(KIT_IMAGE_KEY, 0.0, 0.0, width, height)
         batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
 
-    def _paint_falling(self, batch: QuadBatch, renderer, ratio: float) -> None:
+    def _paint_falling(self, batch: QuadBatch, renderer: ImageSink, ratio: float) -> None:
         """Columnas por pieza con los golpes cayendo hacia el kit de abajo (VIS-28)."""
         width, height = float(self.width()), float(self.height())
         now = self.clock.now()

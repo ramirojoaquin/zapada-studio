@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, relabel_combo
-from zapada.app.ui.gpu import LAYER_FORMAT, QuadBatch
+from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
@@ -220,7 +220,7 @@ class FingeringPanel:
         self.version += 1
         return image
 
-    def paint(self, batch: QuadBatch, renderer, rect: QRectF, viewer: str, line: FingeringLine,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, viewer: str, line: FingeringLine,
               context: PanelContext, ratio: float, seconds: float) -> None:
         if rect.width() < 1 or rect.height() < 1:
             return
@@ -347,7 +347,7 @@ class FingeringScene(ScrollingScene, RollLaneScene):
             return self.roll_lane.time_at_point(x, y, lane, self.clock.now(), self.window_seconds)
         return self.time_lane.time_at_x(x, lane, self.clock.now(), self.window_seconds)
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         layout = self.layout()

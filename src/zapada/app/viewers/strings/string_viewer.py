@@ -23,7 +23,7 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_index import overlapping_positions, pitch_class_name, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
@@ -424,7 +424,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
                 (translate("StringViewer", "Choose the {instrument} part or transcribe it from the Part menu.").format(
                     instrument=instrument), "caption"))
 
-    def _paint_empty(self, batch: QuadBatch, renderer) -> None:
+    def _paint_empty(self, batch: QuadBatch, renderer: ImageSink) -> None:
         """El estado vacío, centrado: dice qué falta y qué hacer, en vez de un lienzo vacío o un error por cuadro."""
         ratio = self.devicePixelRatioF()
         top = self.height() / 2 - 20
@@ -436,7 +436,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
         for atlas in self._atlases():
             atlas.register(renderer)
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         if self.status or not self.scene.tuning:
             self._paint_empty(batch, renderer)
             return
@@ -451,7 +451,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
                              self.window_seconds, self.devicePixelRatioF())
         batch.extend(instrument)
 
-    def _paint_instrument(self, batch: QuadBatch, renderer) -> None:
+    def _paint_instrument(self, batch: QuadBatch, renderer: ImageSink) -> None:
         self._check_scene()
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
@@ -911,7 +911,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene):
 
     # Carril de abajo.
 
-    def _paint_roll_lane(self, batch: QuadBatch, renderer, lane: QRectF, now: float, ratio: float) -> None:
+    def _paint_roll_lane(self, batch: QuadBatch, renderer: ImageSink, lane: QRectF, now: float, ratio: float) -> None:
         """El rollo en Scroll, en el lugar del carril, con el mismo título."""
         self._title.add_text(batch, translate("StringViewer", "Notes"), MARGIN, lane.top() - 8, theme.TEXT_MUTED, ratio)
         self.roll_lane.paint(batch, renderer, lane, now, self.window_seconds, ratio)

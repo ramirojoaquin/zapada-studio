@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QImage, QMouseEvent,
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import bind_tooltip, translate
 from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
@@ -273,7 +273,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
     def clear_color(self) -> QColor:
         return QColor(self._palette.background)
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         width, height = float(self.width()), float(self.height())
         background = self._background_image()
         renderer.set_image("falling.background", background, self._background_key)
@@ -309,7 +309,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
             self._bin_columns_key = key
         return self._bin_columns
 
-    def _add_spectrogram(self, batch: QuadBatch, renderer, now: float) -> None:
+    def _add_spectrogram(self, batch: QuadBatch, renderer: ImageSink, now: float) -> None:
         """Bajo las notas y las líneas: cada tesela se sube a la GPU sin girar y el shader la lee transpuesta, con
         un rectángulo por bin en la columna de su altura. Las teselas que ya no se ven se liberan."""
         drawn: set[str] = set()

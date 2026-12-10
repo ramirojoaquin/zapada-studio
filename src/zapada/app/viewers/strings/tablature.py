@@ -12,7 +12,7 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.viewers.note_index import pitch_class_name
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -87,7 +87,7 @@ class TablatureScene(ScrollingScene, RollLaneScene):
             return (top + bottom) / 2
         return bottom - string * (bottom - top) / (count - 1)
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         if self.notes_mode:
             self.roll_lane.paint(batch, renderer, self.roll_rect(), self.clock.now(), self.window_seconds, ratio)

@@ -21,7 +21,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, QuadRenderer, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.viewers.time_window import window_bounds
 
 ROW_HEIGHT = 20.0
@@ -86,7 +86,7 @@ class TimeLane:
         left = rect.left() + GUTTER_WIDTH
         return start + (x - left) / max(1.0, rect.right() - left) * (end - start)
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, now: float, window_seconds: float,
               ratio: float) -> None:
         batch.add_rect(rect.left(), rect.top(), rect.width(), rect.height(), theme.SURFACE)
         batch.add_rect(rect.left(), rect.top(), rect.width(), SEPARATOR_HEIGHT, theme.BORDER)
@@ -180,7 +180,7 @@ class ChipLane:
         start, end = window_bounds(now, window_seconds)
         return start + (x - rect.left()) / max(1.0, rect.width()) * (end - start)
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, rect: QRectF, now: float, window_seconds: float,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, rect: QRectF, now: float, window_seconds: float,
               ratio: float) -> None:
         notes = self.notes
         row_count = max(1, len(notes.rows))

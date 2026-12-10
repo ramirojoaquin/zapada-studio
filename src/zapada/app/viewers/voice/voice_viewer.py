@@ -34,7 +34,7 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -295,7 +295,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         grid = self.grid_rect()
         return grid.bottom() - (pitch - self.voice_notes.grid_low + 0.5) * self.row_height()
 
-    def _paint_roll(self, batch: QuadBatch, renderer, ratio: float) -> None:
+    def _paint_roll(self, batch: QuadBatch, renderer: ImageSink, ratio: float) -> None:
         """El pianoroll en lugar de la grilla; en Scroll la letra sigue abajo, a la hora de cada sílaba."""
         now = self.clock.now()
         rect = self.roll_rect()
@@ -307,7 +307,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
             self._add_lyrics(batch, strip, now, start, end, plot.width() / (end - start), ratio, is_on_bars=False)
         self._lyrics.register(renderer)
 
-    def paint_scene(self, batch: QuadBatch, renderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         if self.notes_mode:
             self._paint_roll(batch, renderer, ratio)

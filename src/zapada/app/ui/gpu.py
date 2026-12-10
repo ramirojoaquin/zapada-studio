@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 import numpy as np
 from PySide6.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer
@@ -361,7 +362,7 @@ class TextAtlas:
         rows = batch.add_images(self.key, rect, np.zeros((1, 4)), opacity)
         self._placed.append(_PlacedText(rows, text, color.rgba(), shown_pixels))
 
-    def register(self, renderer: QuadRenderer) -> None:
+    def register(self, renderer: ImageSink) -> None:
         """Ends the frame (once, after its last text): writes the texture coordinates of the texts added in it and
         hands the image to the renderer."""
         if self._placed:
@@ -404,6 +405,14 @@ def _load_shader(name: str) -> QShader:
     if not shader.isValid():
         raise RuntimeError(f"Shader inválido o ausente: {path}")
     return shader
+
+
+class ImageSink(Protocol):
+    """Where a scene hands the images its batch uses: the GPU renderer on screen or plain QImages offscreen."""
+
+    def set_image(self, key: str, image: QImage, version: object) -> None: ...
+
+    def discard_image(self, key: str) -> None: ...
 
 
 class QuadRenderer:
@@ -580,7 +589,7 @@ class RhiCanvas(QRhiWidget):
     def clear_color(self) -> QColor:
         return QColor(0, 0, 0, 0)
 
-    def paint_scene(self, batch: QuadBatch, renderer: QuadRenderer) -> None:
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         raise NotImplementedError
 
     def describe_state(self) -> str:

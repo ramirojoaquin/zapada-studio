@@ -18,7 +18,7 @@ import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
-from zapada.app.ui.gpu import LAYER_FORMAT, QuadBatch, QuadRenderer
+from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 
 RING_LEAD_SECONDS = 1.5
 RING_START_SCALE = 3.2
@@ -82,7 +82,7 @@ class ApproachRings:
         self._key = key
         self._images: dict[int, QImage] = {}
 
-    def paint(self, batch: QuadBatch, renderer: QuadRenderer, targets: RingTargets,
+    def paint(self, batch: QuadBatch, renderer: ImageSink, targets: RingTargets,
               places: dict[tuple, tuple[QPointF, float]], now: float) -> int:
         """Suma los anillos y devuelve cuántos dibujó."""
         count = 0
