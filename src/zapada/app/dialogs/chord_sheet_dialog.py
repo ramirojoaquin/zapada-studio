@@ -22,6 +22,7 @@ from zapada.app.dialogs.chord_sheet_paint import (
     paint_rows,
     row_at_line,
 )
+from zapada.app.dialogs.export_common import safe_file_stem
 from zapada.app.mixer.section_names import section_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, SegmentedControl, Stepper
@@ -380,7 +381,7 @@ class ChordSheetDialog(QDialog):
                           ".cho", self.export_chordpro)
 
     def _export_with(self, caption: str, name_filter: str, suffix: str, write: Callable[[Path], None]) -> None:
-        name, _filter = QFileDialog.getSaveFileName(self, caption, (self.source.title or "chords") + suffix,
+        name, _filter = QFileDialog.getSaveFileName(self, caption, safe_file_stem(self.source.title, "chords") + suffix,
                                                     name_filter)
         if not name:
             return

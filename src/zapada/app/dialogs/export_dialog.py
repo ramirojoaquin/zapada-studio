@@ -7,7 +7,6 @@ Los visores salen del catálogo (`view_state.VIEWERS`), sin lista fija, y todos 
 karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video` (zapada.works.video_export)."""
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -15,7 +14,6 @@ from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
@@ -28,6 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.dialogs.export_common import ValidatedDialog, is_home_folder, safe_file_stem, selected_loop
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
@@ -51,12 +50,11 @@ MINIMUM_WIDTH = 680
 VIDEOS_DIR = Path.home() / "videos"
 NO_VIEWER = ""
 RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
-UNSAFE_NAME = re.compile(r"[/\\\x00-\x1f]+")
 
 
 def default_output(title: str, folder: Path = VIDEOS_DIR) -> Path:
     """`~/videos/<título>.mp4`, con un número si ya existe (nunca la raíz de la carpeta personal)."""
-    name = UNSAFE_NAME.sub(" ", title).strip(" .") or "zapada"
+    name = safe_file_stem(title)
     candidate = folder / f"{name}.mp4"
     number = 2
     while candidate.exists():
@@ -169,7 +167,7 @@ class ViewerRow(QWidget):
             set_item_enabled(self.part_combo, index, not reason, viewer_reason_text(reason) if reason else "")
 
 
-class ExportDialog(QDialog):
+class ExportDialog(ValidatedDialog):
     """Exportar video: arma el pedido y lo valida; la vista de obra lo encola como trabajo."""
 
     def __init__(self, context: ExportContext, parent: QWidget | None = None) -> None:
@@ -373,21 +371,15 @@ class ExportDialog(QDialog):
         output = self.output_path()
         if output is None:
             return translate("ExportDialog", "Choose where to save the video")
-        if output.parent == Path.home():
+        if is_home_folder(output.parent):
             return translate("ExportDialog", "Choose a folder inside your home folder (for example videos), "
                                              "not the home folder itself")
         return ""
 
-    def validate(self) -> None:
-        problem = self.problem()
-        self.error_label.setText(problem)
-        self.error_label.setVisible(bool(problem))
-        self.export_button.setEnabled(not problem)
-
     def request(self) -> ExportRequest:
         """El pedido del trabajo export-video con lo elegido y la mezcla, la velocidad y la transposición actuales."""
         context = self.context
-        loop = context.loop if self.range.current() == RANGE_LOOP and context.loop is not None else None
+        start_seconds, end_seconds = selected_loop(context.loop, self.range.current() == RANGE_LOOP)
         sources = list(context.sources)
         return ExportRequest(
             work_root=context.work_root, output=self.output_path(), orientation=self.orientation.current(),
@@ -398,15 +390,11 @@ class ExportDialog(QDialog):
             has_background_video=self.video_check.isChecked() and context.has_video,
             take_video_corner=self.take_video_corner.current()
             if self.take_video_check.isChecked() and context.has_take_video else "",
-            start_seconds=loop[0] if loop else None, end_seconds=loop[1] if loop else None,
+            start_seconds=start_seconds, end_seconds=end_seconds,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones, is_coupled=context.is_coupled,
             gains=context.gains, pans=context.pans or None, equalizers=context.equalizers or None,
             is_original_audio=context.gains is None, language=context.language,
             karaoke_style=context.karaoke_style)
-
-    def accept(self) -> None:
-        if not self.problem():
-            super().accept()
 
 
 def video_job_label(title: str) -> str:
