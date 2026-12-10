@@ -1,4 +1,4 @@
-"""Idioma de la interfaz: inglés en el código, español desde i18n/zapada_es.qm (zapada-studio update-translations)."""
+"""Interface language: English in the code, Spanish from i18n/zapada_es.qm (zapada-studio update-translations)."""
 from __future__ import annotations
 
 import logging
@@ -56,22 +56,31 @@ def _settle_windows() -> None:
 
 
 def _swap_translators(language: str) -> bool:
+    """The new catalog is loaded before the old translators are removed: when it fails to load nothing changes, so
+    the interface and the locale (numbers, dates) stay in the same language."""
     application = QCoreApplication.instance()
+    is_default = language == DEFAULT_LANGUAGE
+    if not is_default and language not in LANGUAGES:
+        return False
+    new_translators: list[QTranslator] = []
+    if not is_default:
+        own = QTranslator(application)
+        if not own.load(str(translation_file(language))):
+            logger.error("Could not load the translation %s", translation_file(language))
+            own.deleteLater()
+            return False
+        new_translators.append(own)
+        qt_base = QTranslator(application)
+        if qt_base.load(QLocale(language), "qtbase", "_", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
+            new_translators.append(qt_base)
+        else:
+            qt_base.deleteLater()
     for translator in _installed:
         application.removeTranslator(translator)
+        translator.deleteLater()
     _installed.clear()
-    if language == DEFAULT_LANGUAGE or language not in LANGUAGES:
-        QLocale.setDefault(QLocale(QLocale.Language.English))
-        return language == DEFAULT_LANGUAGE
-    own = QTranslator(application)
-    if not own.load(str(translation_file(language))):
-        logger.error("No se pudo cargar la traducción %s", translation_file(language))
-        return False
-    application.installTranslator(own)
-    _installed.append(own)
-    qt_base = QTranslator(application)
-    if qt_base.load(QLocale(language), "qtbase", "_", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
-        application.installTranslator(qt_base)
-        _installed.append(qt_base)
-    QLocale.setDefault(QLocale(language))
+    for translator in new_translators:
+        application.installTranslator(translator)
+        _installed.append(translator)
+    QLocale.setDefault(QLocale(QLocale.Language.English if is_default else language))
     return True
