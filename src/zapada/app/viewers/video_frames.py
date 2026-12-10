@@ -122,7 +122,7 @@ class WorkNotes:
             if not notes_path.is_file():
                 self._sources[name] = None
             else:
-                data = read_note_source(name, notes_path, self.paths.score_dir / f"{name}.tempo.json")
+                data = read_note_source(name, notes_path, self.paths.tempo_file(name))
                 self._sources[name] = (data, HandNoteIndex.from_arrays(data.arrays))
         return self._sources[name]
 

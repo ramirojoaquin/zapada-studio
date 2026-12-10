@@ -13,15 +13,17 @@ import signal
 import subprocess
 import sys
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from zapada.errors import SIGNAL_EXIT_OFFSET
+from zapada.files import partial_path
 from zapada.progress import ProgressReporter
 from zapada.runtime import locations
 from zapada.transcription import notes_io
+from zapada.works.work import WorkPaths
 
 # El CLI (`zapada-studio`) se lanza con el mismo Python que la app: no depende de que el script esté en el PATH.
 CLI_PROGRAM = (sys.executable, "-m", "zapada")
@@ -36,9 +38,10 @@ EXIT_NOT_EXECUTABLE = 126
 EXIT_NOT_FOUND = 127
 TERMINATION_GRACE_SECONDS = 10.0
 
-TRANSKUN_SOURCES = {
-    "audio": ("Transcripcion/audio.wav", "fetch"),
-    "piano-stem": ("Transcripcion/stems/piano.flac", "separate-stems"),
+# The audio each Transkun source transcribes, and the step that writes it.
+TRANSKUN_SOURCES: dict[str, tuple[Callable[[WorkPaths], Path], str]] = {
+    "audio": (lambda paths: paths.audio_file, "fetch"),
+    "piano-stem": (lambda paths: paths.stem_file("piano"), "separate-stems"),
 }
 SEPARATION_SCRIPT = "separate.py"
 SEPARATION_STAGES = ("separate-stems", "separate-vocals", "separate-drums", "separate-others")
@@ -243,20 +246,23 @@ def run_transkun(arguments: Sequence[str]) -> int:
     if source not in TRANSKUN_SOURCES:
         print(f"Fuente desconocida: {source}", file=sys.stderr)
         return EXIT_FAILURE
-    audio_name, first_step = TRANSKUN_SOURCES[source]
-    audio = work_root / audio_name
+    audio_of, first_step = TRANSKUN_SOURCES[source]
+    paths = WorkPaths(work_root)
+    audio = audio_of(paths)
     if not require_file(audio, first_step):
         return EXIT_FAILURE
-    midi_dir = work_root / "Transcripcion" / "midi"
-    midi_dir.mkdir(parents=True, exist_ok=True)
-    notes_file, midi_file = midi_dir / f"{source}.notes.json", midi_dir / f"{source}.mid"
-    temporary_notes = midi_dir / f"{source}.notes.json.tmp"
-    code = run_invocation(script_invocation("transkun", "transcribe_audio.py",
-                                            [str(audio), str(temporary_notes), "--source", source]))
-    if code != 0:
-        return code
-    os.replace(temporary_notes, notes_file)
-    return write_midi(notes_file, midi_file)
+    notes_file = paths.notes_file(source)
+    notes_file.parent.mkdir(parents=True, exist_ok=True)
+    temporary_notes = partial_path(notes_file)
+    try:
+        code = run_invocation(script_invocation("transkun", "transcribe_audio.py",
+                                                [str(audio), str(temporary_notes), "--source", source]))
+        if code != 0:
+            return code
+        os.replace(temporary_notes, notes_file)
+    finally:
+        temporary_notes.unlink(missing_ok=True)
+    return write_midi(notes_file, paths.midi_file(source))
 
 
 def run_transkun_piano_stem(arguments: Sequence[str]) -> int:
@@ -287,17 +293,16 @@ def run_separation(stage: str, arguments: Sequence[str]) -> int:
     work_root = work_argument(arguments, f"{stage} <carpeta-obra>")
     if work_root is None:
         return EXIT_FAILURE
+    paths = WorkPaths(work_root)
     if stage == "separate-stems":
-        audio = work_root / "Transcripcion" / "audio.wav"
-        if not require_file(audio, "fetch"):
+        if not require_file(paths.audio_file, "fetch"):
             return EXIT_FAILURE
         return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
-                                                ["mix", str(audio), str(work_root / "Transcripcion" / "stems")]))
-    stems_dir = work_root / "Transcripcion" / "stems"
-    if not require_file(stems_dir / "stems.json", "separate-stems"):
+                                                ["mix", str(paths.audio_file), str(paths.stems_dir)]))
+    if not require_file(paths.stems_manifest_file, "separate-stems"):
         return EXIT_FAILURE
     return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
-                                            [stage.removeprefix("separate-"), str(stems_dir)]))
+                                            [stage.removeprefix("separate-"), str(paths.stems_dir)]))
 
 
 def clap_invocation(audio: Path, output: Path) -> Invocation:
@@ -332,7 +337,7 @@ def run_lyrics(arguments: Sequence[str]) -> int:
     if parse_lyrics_arguments(arguments) is None:
         return EXIT_FAILURE
     work_root = Path(arguments[0]).resolve()
-    if not require_file(work_root / "Transcripcion" / "stems" / "lead_vocals.flac", "separate-vocals"):
+    if not require_file(WorkPaths(work_root).stem_file("lead_vocals"), "separate-vocals"):
         return EXIT_FAILURE
     environment = model_environment()
     environment["HF_HUB_OFFLINE"] = "1"

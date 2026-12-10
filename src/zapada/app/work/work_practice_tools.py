@@ -164,7 +164,7 @@ class WorkPracticeToolsMixin(WorkViewHost):
         if inputs == self._click_inputs:
             return
         self._click_inputs = inputs
-        tempo_paths = [self.paths.score_dir / f"{name}.tempo.json" for name in library.NOTE_SOURCES]
+        tempo_paths = [self.paths.tempo_file(name) for name in library.NOTE_SOURCES]
         try:
             grid = build_click_grid(bpm, downbeats, tempo_paths, self.controller.clock.duration)
         except CodedError as error:
