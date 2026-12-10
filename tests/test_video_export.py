@@ -242,7 +242,10 @@ def test_bateria_voz_karaoke_y_pentagrama_se_exportan_con_sus_opciones_guardadas
     concert = replace(voice_plan, viewer_options={**voice_plan.viewer_options, "staff": {"pitch": "concert"}})
     assert voice_stage.render(30) != StageFrames(concert).render(30)
     for frames in (stage, voice_stage):
-        pixels = image_bytes(frames.render(30)).reshape(480, 640, 4)
+        # La imagen se guarda en una variable: `image_bytes` es una vista de su memoria, que si el QImage se libera
+        # (un temporal) queda apuntando a memoria ajena y la comprobación de píxeles lee basura según el montón.
+        image = frames.render(30)
+        pixels = image_bytes(image).reshape(480, 640, 4)
         for top, bottom in ((0, 240), (300, 480)):
             region = pixels[top:bottom]
             assert not (region == region[0, 0]).all(axis=2).all()

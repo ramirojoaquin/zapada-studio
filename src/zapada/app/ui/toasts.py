@@ -72,6 +72,7 @@ class Toast(QFrame):
         self._timer.setInterval(int(TOAST_SECONDS.get(kind, 4.0) * 1000))
         self._timer.timeout.connect(self.dismiss)
         self._is_closing = False
+        self._is_kept_open = False
 
     def appear(self) -> None:
         self._fade.setStartValue(0.0)
@@ -79,12 +80,17 @@ class Toast(QFrame):
         self._fade.start()
         self._timer.start()
 
+    def keep_open(self) -> None:
+        """El aviso no se cierra solo (un proceso en curso): lo cierra quien lo creó con `dismiss`."""
+        self._timer.stop()
+        self._is_kept_open = True
+
     def enterEvent(self, event) -> None:
         self._timer.stop()
         super().enterEvent(event)
 
     def leaveEvent(self, event) -> None:
-        if not self._is_closing:
+        if not self._is_closing and not self._is_kept_open:
             self._timer.start()
         super().leaveEvent(event)
 

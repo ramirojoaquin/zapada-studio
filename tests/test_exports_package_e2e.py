@@ -134,7 +134,7 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
     assert not imported.exists()
     monkeypatch.setattr(QFileDialog, "getOpenFileName", staticmethod(lambda *args, **kwargs: (str(package), "")))
     click(window.library_view.package_button)
-    qtbot.waitUntil(lambda: imported.is_dir() and any(imported.iterdir()), timeout=15000)
+    qtbot.waitUntil(lambda: not window.package_import_task.is_running, timeout=15000)
     [work_root] = list(imported.iterdir())
     qtbot.waitUntil(lambda: any(entry.root.resolve() == work_root.resolve() for entry in window.library_view.entries),
                     timeout=10000)

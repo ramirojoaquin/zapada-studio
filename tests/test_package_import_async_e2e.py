@@ -1,0 +1,107 @@
+"""Importar un paquete de obra no congela la ventana: se descomprime en un hilo de fondo mientras un aviso fijo
+dice que está en curso, y al terminar la obra aparece en la biblioteca."""
+from __future__ import annotations
+
+import threading
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QSettings, QTimer
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox
+from sample_work import make_sample_work
+from test_mix_ui_e2e import click
+
+from zapada.app import main_window
+from zapada.app.i18n import install_language
+from zapada.app.settings import AppSettings
+from zapada.errors import CodedError
+from zapada.works.package import PackageError, export_package, import_package
+
+
+@pytest.fixture(autouse=True)
+def english():
+    install_language("en")
+    yield
+    install_language("en")
+
+
+@pytest.fixture
+def window(qtbot, tmp_path):
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1400, 900)
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    window.show_library()
+    yield window
+    window.work_view.shutdown()
+
+
+def choose_package(monkeypatch, package: Path) -> None:
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", staticmethod(lambda *args, **kwargs: (str(package), "")))
+
+
+def test_the_window_stays_responsive_while_a_slow_package_imports(qtbot, window, tmp_path, monkeypatch):
+    library = tmp_path / "library"
+    monkeypatch.setenv("ZAPADA_PROJECTS_DIR", str(library))
+    original = make_sample_work(tmp_path / "source" / "Obra lenta")
+    package = tmp_path / "lenta.zapada"
+    export_package(original.root, package)
+    gate = threading.Event()
+    worker_threads: list[threading.Thread] = []
+
+    def slow_import(source: Path):
+        worker_threads.append(threading.current_thread())
+        assert gate.wait(timeout=20)
+        return import_package(source)
+
+    monkeypatch.setattr(main_window, "import_package", slow_import)
+    choose_package(monkeypatch, package)
+    ticks = []
+    timer = QTimer(window)
+    timer.timeout.connect(lambda: ticks.append(1))
+    timer.start(10)
+
+    click(window.library_view.package_button)
+
+    qtbot.waitUntil(lambda: bool(worker_threads), timeout=5000)
+    assert worker_threads[0] is not threading.main_thread()
+    assert window.package_import_task.is_running
+    toasts = window.toasts.toasts()
+    assert len(toasts) == 1
+    assert any("Importing the package" in label.text() for label in toasts[0].findChildren(QLabel))
+    before = len(ticks)
+    qtbot.wait(300)
+    assert len(ticks) > before + 5
+    assert not any(entry.root.parent == library for entry in window.library_view.entries)
+
+    gate.set()
+    qtbot.waitUntil(lambda: not window.package_import_task.is_running, timeout=15000)
+    timer.stop()
+    qtbot.waitUntil(lambda: any(entry.root.resolve() == (library / "Obra de prueba").resolve()
+                                for entry in window.library_view.entries), timeout=10000)
+    qtbot.waitUntil(lambda: not any("Importing the package" in label.text() for toast in window.toasts.toasts()
+                                    for label in toast.findChildren(QLabel)), timeout=3000)
+    assert (library / "Obra de prueba").is_dir()
+
+
+def test_a_broken_package_reports_its_coded_error_without_blocking(qtbot, window, tmp_path, monkeypatch):
+    broken = tmp_path / "roto.zapada"
+    broken.write_bytes(b"no es un zip")
+    choose_package(monkeypatch, broken)
+    shown: list[str] = []
+
+    def record_warning(_parent, _title, text, *args, **kwargs):
+        shown.append(text)
+        return QMessageBox.StandardButton.Ok
+
+    monkeypatch.setattr(QMessageBox, "warning", staticmethod(record_warning))
+    click(window.library_view.package_button)
+    qtbot.waitUntil(lambda: bool(shown), timeout=10000)
+    assert "not a valid Zapada package" in shown[0]
+    assert not window.package_import_task.is_running
+    assert not window.toasts.toasts()
+    assert isinstance(PackageError("package-unreadable", "x", path="y"), CodedError)
+    assert QApplication.activeModalWidget() is None
