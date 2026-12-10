@@ -2,8 +2,9 @@
 
 La grilla está en segundos de la obra (no de la salida), así que un cambio de tempo de la obra o de la velocidad de
 reproducción no la desplaza: el clic de cada bloque se ubica por la posición y la velocidad que informa el pipeline.
-Corre en el proceso del mezclador (zapada.audio.mix_host), dentro del callback de audio: solo numpy, sin reservar
-memoria de más ni bloquear."""
+Corre en el proceso del mezclador (zapada.audio.mix_host), dentro del callback de audio: solo numpy, sin bloquear, y
+sin reservar memoria por bloque (el búfer de trabajo crece solo si llega un bloque más largo que todos los
+anteriores)."""
 from __future__ import annotations
 
 import itertools
@@ -156,7 +157,10 @@ class ClickTrack:
         self._loop: tuple[float, float] | None = None
         self._accent = synthesize_click(sample_rate, ACCENT_HZ)
         self._beat = synthesize_click(sample_rate, BEAT_HZ)
-        self._tail = np.zeros(0, dtype=np.float32)
+        # What the strokes started in a block leave for the next ones: `_tail_frames` frames of `_tail` still sound.
+        self._tail = np.zeros(max(len(self._accent), len(self._beat)), dtype=np.float32)
+        self._tail_frames = 0
+        self._work = np.zeros(0, dtype=np.float32)
         self._count_in: tuple[int, int, int] | None = None  # (pulsos, cuadros por pulso, pulsos por compás)
         self._count_in_frame = 0
 
@@ -168,7 +172,7 @@ class ClickTrack:
 
     def reset(self) -> None:
         """Corta lo que sonaba (un salto o la pausa)."""
-        self._tail = np.zeros(0, dtype=np.float32)
+        self._tail_frames = 0
 
     def is_counting_in(self) -> bool:
         return self._count_in is not None
@@ -222,14 +226,25 @@ class ClickTrack:
         self._mix(out, self._clicks_in_block(out.shape[1] - start, position, speed, start))
 
     def _mix(self, out: np.ndarray, clicks: list[tuple[int, bool]]) -> None:
+        if not clicks and not self._tail_frames:
+            return
         frames = out.shape[1]
-        buffer = np.zeros(frames + len(self._accent), dtype=np.float32)
-        buffer[:len(self._tail)] += self._tail
+        length = frames + len(self._tail)
+        if len(self._work) < length:
+            self._work = np.zeros(length, dtype=np.float32)
+        work = self._work[:length]
+        work.fill(0.0)
+        work[:self._tail_frames] += self._tail[:self._tail_frames]
+        end = self._tail_frames
         for offset, is_accent in clicks:
             wave = self._accent if is_accent else self._beat
-            buffer[offset:offset + len(wave)] += wave
-        out += buffer[:frames] * self.gain
-        self._tail = buffer[frames:].copy()
+            work[offset:offset + len(wave)] += wave
+            end = max(end, offset + len(wave))
+        block = work[:frames]
+        block *= self.gain
+        out += block
+        self._tail_frames = max(0, end - frames)
+        self._tail[:self._tail_frames] = work[frames:frames + self._tail_frames]
 
     def _clicks_in_block(self, frames: int, position: float, speed: float, start: int) -> list[tuple[int, bool]]:
         span = frames * speed / self.sample_rate
