@@ -1,0 +1,116 @@
+"""What sounds in an export of a work: the mixed tracks with their gains, pans and equalizers (or the original audio
+alone) and the stretch to render, with the speed and pitch of the player. Shared by the video export and the audio
+export; neither loads Qt."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from zapada.audio.equalizer import EqChain
+from zapada.audio.mix_pipeline import mix_speed
+from zapada.audio.mix_proxy import mix_source_paths
+from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_eqs, source_gains, source_pans
+from zapada.audio.takes import read_takes, take_sources
+from zapada.errors import CodedError
+from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
+from zapada.works.work import WorkPaths
+
+
+@dataclass(frozen=True)
+class AudioRequest:
+    """What the person asks of the sound: with None, the range is the whole work and the mix is the saved one."""
+
+    start_seconds: float | None = None
+    end_seconds: float | None = None
+    speed: float = 1.0
+    pitch_semitones: int = 0
+    # Fine tuning (cents and reference A) in semitones: it only moves the audio.
+    fine_semitones: float = 0.0
+    is_coupled: bool = False
+    gains: dict[str, float] | None = None
+    pans: dict[str, float] | None = None
+    equalizers: dict[str, EqChain] | None = None
+    is_original_audio: bool = False
+
+
+@dataclass(frozen=True)
+class AudioPlan:
+    """The mix of an export: the files and their gains (or the original audio alone) and the stretch to render."""
+
+    source_paths: dict[str, str]
+    gains: dict[str, float]
+    pans: dict[str, float]
+    sample_rate: int
+    total_frames: int
+    start_frame: int
+    end_frame: int
+    speed: float
+    pitch_semitones: int
+    is_coupled: bool
+    output_frames: int
+    fine_semitones: float = 0.0
+    equalizers: dict[str, EqChain] = field(default_factory=dict)
+
+
+def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float],
+                                                                     dict[str, EqChain]] | None:
+    """The gains, pans and equalizers of the mixer state saved in obra.json (as the player builds them); None if the
+    original sounds."""
+    curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
+    curated_mix = curated.mix() if curated is not None else NO_CURATION
+    state = load_mix_state(paths)
+    take_terms = tuple(take_sources(paths, read_takes(paths)))
+    names = (*stem_names, *take_terms)
+    present = {*names, *curated_mix.parents}
+    state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
+    if state.your_part.track not in (None, *present):
+        state.your_part.track = None
+    if not take_terms and is_original_mix(state, stem_names, curated_mix):
+        return None
+    return (source_gains(state, names, curated_mix), source_pans(state, names, curated_mix),
+            source_eqs(state, names, curated_mix))
+
+
+def plan_audio(request: AudioRequest, paths: WorkPaths) -> AudioPlan:
+    """Where the sound comes from: the tracks with their gains (the mix) or the original audio through the same
+    pipeline."""
+    # soundfile loads libsndfile: only the processes that plan an export need it.
+    import soundfile
+
+    manifest = read_manifest_or_none(paths.stems_manifest_file)
+    stem_names = () if manifest is None else tuple(
+        stem.name for stem in manifest.stems if (paths.stems_dir / stem.file).is_file())
+    if request.is_original_audio or not stem_names:
+        mix = None
+    elif request.gains is not None:
+        mix = (request.gains, request.pans or {}, request.equalizers or {})
+    else:
+        mix = saved_mix(paths, stem_names)
+    if mix is not None:
+        gains, pans, eqs = mix
+        curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
+        source_paths = mix_source_paths(paths, manifest, curated)
+        sample_rate = manifest.sample_rate
+        # The takes do not make the export longer: the duration is that of the work's tracks.
+        total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)
+        source_paths.update({term: str(path) for term, path in take_sources(paths, read_takes(paths)).items()})
+    else:
+        if not paths.audio_file.is_file():
+            raise CodedError("export-no-audio")
+        info = soundfile.info(str(paths.audio_file))
+        source_paths, gains, pans, eqs = {"original": str(paths.audio_file)}, {"original": 1.0}, {}, {}
+        sample_rate, total_frames = info.samplerate, info.frames
+    if total_frames <= 0:
+        raise CodedError("export-no-audio")
+    duration = total_frames / sample_rate
+    start = 0.0 if request.start_seconds is None else request.start_seconds
+    end = duration if request.end_seconds is None else min(request.end_seconds, duration)
+    if start < 0 or end - start <= 0:
+        raise CodedError("export-range-invalid", start=round(start, 2), end=round(end, 2))
+    speed = mix_speed(request.speed, request.pitch_semitones + request.fine_semitones, request.is_coupled)
+    start_frame, end_frame = round(start * sample_rate), round(end * sample_rate)
+    return AudioPlan(source_paths, {name: float(gains.get(name, 0.0)) for name in source_paths},
+                     {name: float(pans.get(name, 0.0)) for name in source_paths}, sample_rate,
+                     total_frames, start_frame, end_frame, request.speed, request.pitch_semitones, request.is_coupled,
+                     round((end_frame - start_frame) / speed), request.fine_semitones,
+                     {name: eqs[name] for name in source_paths if eqs.get(name)})

@@ -18,16 +18,8 @@ from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
 from video_work import make_video_work
 
-from zapada.app.ui import theme
-from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
-from zapada.app.viewers.viewer_engine import SplitFrame
-from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
-from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
-from zapada.errors import CodedError
-from zapada.progress import PREFIX
-from zapada.runtime import engines
-from zapada.works import video_export
-from zapada.works.video_export import (
+from zapada.app.export import video_export
+from zapada.app.export.video_export import (
     ExportRequest,
     FramePlan,
     build_arguments,
@@ -39,6 +31,14 @@ from zapada.works.video_export import (
     video_band_height,
     video_command,
 )
+from zapada.app.ui import theme
+from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
+from zapada.app.viewers.viewer_engine import SplitFrame
+from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
+from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
+from zapada.errors import CodedError
+from zapada.progress import PREFIX
+from zapada.runtime import engines
 from zapada.works.view_state import VIEWERS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -320,7 +320,7 @@ def test_cancelar_el_trabajo_no_deja_nada_a_medio_escribir(tmp_path):
 
 
 def test_el_cli_falla_con_un_error_del_protocolo_si_el_visor_no_se_puede_exportar(work, tmp_path):
-    result = subprocess.run([sys.executable, "-m", "zapada.works.video_export", str(work.root), "--output",
+    result = subprocess.run([sys.executable, "-m", "zapada.app.export.video_export", str(work.root), "--output",
                              str(tmp_path / "x.mp4"), "--viewer", "banjo"], capture_output=True, text=True,
                             env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, check=False)
     assert result.returncode == 1

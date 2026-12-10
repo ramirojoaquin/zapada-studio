@@ -111,7 +111,7 @@ COMMANDS: dict[str, Command] = {
                                         "zapada.transcription.tracks_transcription"),
     "export-video": module_command("export-video <carpeta-obra> --output <archivo.mp4> ...",
                                    "Video MP4 de los visores con la mezcla actual (docs/formats.md)",
-                                   "zapada.works.video_export"),
+                                   "zapada.app.export.video_export"),
     "export-audio": module_command(
         "export-audio <carpeta-obra> --output-dir <carpeta> --name <nombre> [--format wav|flac|mp3] [--mix] "
         "[--track <pista> ...]", "Audio de la mezcla actual y de pistas separadas en WAV 24 bits, FLAC o MP3 "

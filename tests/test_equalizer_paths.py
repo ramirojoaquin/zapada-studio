@@ -11,12 +11,13 @@ import pytest
 import soundfile
 from mix_work import RATE, make_mix_work
 
+from zapada.app.export.video_export import render_audio
 from zapada.audio.equalizer import EqSettings, chain_response_db, non_flat
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.mix_proxy import RENDER_STEP, render_proxy
 from zapada.audio.track_mix import open_sources
 from zapada.progress import ProgressReporter
-from zapada.works.video_export import ExportRequest, plan_audio, render_audio
+from zapada.works.audio_plan import AudioRequest, plan_audio
 
 SECONDS = 2.0
 SOURCE_LEVEL = 0.2
@@ -58,9 +59,7 @@ def proxy_render(paths, eqs) -> np.ndarray:
 
 
 def export_render(paths, eqs) -> np.ndarray:
-    request = ExportRequest(work_root=paths.root, output=paths.root / "salida.mp4", gains={"bass": 1.0},
-                            equalizers=eqs)
-    plan = plan_audio(request, paths)
+    plan = plan_audio(AudioRequest(gains={"bass": 1.0}, equalizers=eqs), paths)
     assert plan.equalizers == eqs
     output = paths.root / "audio.wav"
     progress = multiprocessing.Value("d", 0.0)

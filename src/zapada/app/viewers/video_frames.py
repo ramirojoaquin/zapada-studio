@@ -10,7 +10,7 @@ el suyo en `VIEWER_BUILDERS`. Punto de extensión de F9: cada visor de familia n
 las notas de la obra (`WorkNotes`) y la parte y devuelve un `ViewerFrame`; un visor del catálogo sin constructor es un
 error al importar este módulo, así que ninguno queda sin exportar.
 
-`run_frame_worker` es el cuerpo de cada proceso de dibujo de `zapada.works.video_export`: arma el escenario una vez y
+`run_frame_worker` es el cuerpo de cada proceso de dibujo de `zapada.app.export.video_export`: arma el escenario una vez y
 dibuja los cuadros que le piden en el búfer compartido.
 """
 from __future__ import annotations

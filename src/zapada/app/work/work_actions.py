@@ -10,6 +10,8 @@ from PySide6.QtWidgets import QInputDialog, QMessageBox, QWidget
 from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExportDialog, audio_job_label
 from zapada.app.dialogs.clean_audio_dialog import CleanAudioDialog, clean_job_label
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
+from zapada.app.export.video_export import background_video_path
+from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.player.listening import ListeningMode
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobStatus
@@ -28,8 +30,6 @@ from zapada.works.audio_export import build_arguments as audio_export_arguments
 from zapada.works.clean_audio import build_arguments as clean_audio_arguments
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import CLEAN_AUDIO_STAGE, EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, read_work_document
-from zapada.works.video_export import background_video_path
-from zapada.works.video_export import build_arguments as export_arguments
 
 logger = logging.getLogger(__name__)
 

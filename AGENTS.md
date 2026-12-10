@@ -54,8 +54,9 @@ src/zapada/
   runtime/              motores e instaladores, procesador (GPU o CPU), ubicaciones, descarga de modelos, recursos,
                         procesos hijos que terminan con la app
   works/                carpeta de obra, biblioteca, importación (fetch y sus descargas y conversiones), modos,
-                        pasos del pipeline, partes, multipista sin interfaz, exportación de video, audio, MIDI y DAWproject,
-                        paquete .zapada, anotaciones, marcadores, ajustes de vista (view.json) y práctica
+                        pasos del pipeline, partes, multipista sin interfaz, el audio de las exportaciones, exportación
+                        de audio, MIDI y DAWproject, paquete .zapada, anotaciones, marcadores, ajustes de vista
+                        (view.json) y práctica
   transcription/        notes.json y MIDI, notas por pista, motores de altura y de batería, manos, líneas de sección
   score/                partitura: partes, confiabilidad, informe de importación, tempo, armonía, sincronía con el audio
   chords/               acordes del audio (Chordino portado a NumPy), documento y hoja de acordes
@@ -77,6 +78,7 @@ src/zapada/
     mixer/              mezclador, panel Pistas, Yo toco y vista multipista
     library/            biblioteca (con la miniatura de las partituras) e importación
     tasks/              cola de trabajos, panel de trabajos, pasos y errores de los procesos
+    export/             exportación de video (orquesta los visores fuera de pantalla)
     dialogs/            Acerca de, créditos, atajos, exportar video y audio, limpiar audio, hoja de acordes, afinador, calibración,
                         paleta de comandos, Reportar un problema
 engines/                scripts de cada motor de IA y de partituras (corren como subproceso)

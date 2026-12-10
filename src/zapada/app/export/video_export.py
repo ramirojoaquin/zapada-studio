@@ -10,7 +10,7 @@ El trabajo corre en 3 frentes a la vez:
   un pipe (sin PNG en disco), que codifica la imagen sola;
 - al final ffmpeg une imagen y audio sin recodificar la imagen.
 
-Uso (lo encola la app como trabajo de CPU): python -m zapada.works.video_export <carpeta-obra> --output <archivo.mp4> ...
+Uso (lo encola la app como trabajo de CPU): python -m zapada.app.export.video_export <carpeta-obra> --output <archivo.mp4> ...
 """
 from __future__ import annotations
 
@@ -31,17 +31,18 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
+from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
-from zapada.audio.mix_proxy import eq_arguments, mix_source_paths, parse_eq, parse_gain, write_mix_range
-from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_eqs, source_gains, source_pans
-from zapada.audio.takes import read_takes, take_sources, take_videos
+from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_state import load_mix_state
+from zapada.audio.takes import read_takes, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.separation.curated_tracks import read_curated_tracks
-from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
 from zapada.works import library
+from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.parts import Part, available_parts
 from zapada.works.pipeline import EXPORT_VIDEO_STAGE
 from zapada.works.view_state import (
@@ -179,24 +180,11 @@ class ExportRequest:
     language: str = ""
     karaoke_style: dict[str, str | int] | None = None
 
-
-@dataclass(frozen=True)
-class AudioPlan:
-    """La mezcla del video: los archivos y sus ganancias (o el audio original solo) y el tramo a renderizar."""
-
-    source_paths: dict[str, str]
-    gains: dict[str, float]
-    pans: dict[str, float]
-    sample_rate: int
-    total_frames: int
-    start_frame: int
-    end_frame: int
-    speed: float
-    pitch_semitones: int
-    is_coupled: bool
-    output_frames: int
-    fine_semitones: float = 0.0
-    equalizers: dict[str, EqChain] = field(default_factory=dict)
+    def audio_request(self) -> AudioRequest:
+        """What this export asks of the sound."""
+        return AudioRequest(self.start_seconds, self.end_seconds, self.speed, self.pitch_semitones,
+                            self.fine_semitones, self.is_coupled, self.gains, self.pans, self.equalizers,
+                            self.is_original_audio)
 
 
 @dataclass(frozen=True)
@@ -227,8 +215,6 @@ class ExportPlan:
 def parse_karaoke_value(text: str) -> tuple[str, str | int]:
     """Un valor del aspecto del karaoke, `nombre=valor` (`current_size=32`, `fill_color=#ffd166`): los tamaños y las
     líneas son enteros; los colores, texto."""
-    from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
-
     name, separator, value = text.partition("=")
     if not separator or name not in (*LIMITS, *COLOR_FIELDS):
         raise argparse.ArgumentTypeError(f"valor del karaoke inválido: {text!r} (se espera nombre=valor)")
@@ -389,8 +375,6 @@ def has_video_stream(path: Path) -> bool:
 def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tuple[str, str]],
                   play_along_track: str | None) -> tuple[ExportSlot, ...]:
     """Los visores del video con su parte resuelta (vacío es la parte del usuario), validados contra la obra."""
-    from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
-
     wanted = view_slots if request.viewers is None else request.viewers
     tracks = {part.track: part for part in parts}
     slots: list[ExportSlot] = []
@@ -405,68 +389,6 @@ def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tu
             raise CodedError("export-viewer-unsuitable", viewer=viewer, part=track)
         slots.append(ExportSlot(viewer, track))
     return tuple(slots)
-
-
-def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float],
-                                                                     dict[str, EqChain]] | None:
-    """Las ganancias, los panoramas y los ecualizadores del estado del mezclador guardado en obra.json (como los arma el reproductor);
-    None si suena el original."""
-    curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
-    curated_mix = curated.mix() if curated is not None else NO_CURATION
-    state = load_mix_state(paths)
-    take_terms = tuple(take_sources(paths, read_takes(paths)))
-    names = (*stem_names, *take_terms)
-    present = {*names, *curated_mix.parents}
-    state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
-    if state.your_part.track not in (None, *present):
-        state.your_part.track = None
-    if not take_terms and is_original_mix(state, stem_names, curated_mix):
-        return None
-    return (source_gains(state, names, curated_mix), source_pans(state, names, curated_mix),
-            source_eqs(state, names, curated_mix))
-
-
-def plan_audio(request: ExportRequest, paths: WorkPaths) -> AudioPlan:
-    """De dónde sale el sonido: las pistas con sus ganancias (la mezcla) o el audio original por el mismo pipeline."""
-    import soundfile
-
-    manifest = read_manifest_or_none(paths.stems_manifest_file)
-    stem_names = () if manifest is None else tuple(
-        stem.name for stem in manifest.stems if (paths.stems_dir / stem.file).is_file())
-    if request.is_original_audio or not stem_names:
-        mix = None
-    elif request.gains is not None:
-        mix = (request.gains, request.pans or {}, request.equalizers or {})
-    else:
-        mix = saved_mix(paths, stem_names)
-    if mix is not None:
-        gains, pans, eqs = mix
-        curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
-        source_paths = mix_source_paths(paths, manifest, curated)
-        sample_rate = manifest.sample_rate
-        # Las tomas no alargan el video: la duración es la de las pistas de la obra.
-        total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)
-        source_paths.update({term: str(path) for term, path in take_sources(paths, read_takes(paths)).items()})
-    else:
-        if not paths.audio_file.is_file():
-            raise CodedError("export-no-audio")
-        info = soundfile.info(str(paths.audio_file))
-        source_paths, gains, pans, eqs = {"original": str(paths.audio_file)}, {"original": 1.0}, {}, {}
-        sample_rate, total_frames = info.samplerate, info.frames
-    if total_frames <= 0:
-        raise CodedError("export-no-audio")
-    duration = total_frames / sample_rate
-    start = 0.0 if request.start_seconds is None else request.start_seconds
-    end = duration if request.end_seconds is None else min(request.end_seconds, duration)
-    if start < 0 or end - start <= 0:
-        raise CodedError("export-range-invalid", start=round(start, 2), end=round(end, 2))
-    speed = mix_speed(request.speed, request.pitch_semitones + request.fine_semitones, request.is_coupled)
-    start_frame, end_frame = round(start * sample_rate), round(end * sample_rate)
-    return AudioPlan(source_paths, {name: float(gains.get(name, 0.0)) for name in source_paths},
-                     {name: float(pans.get(name, 0.0)) for name in source_paths}, sample_rate,
-                     total_frames, start_frame, end_frame, request.speed, request.pitch_semitones, request.is_coupled,
-                     round((end_frame - start_frame) / speed), request.fine_semitones,
-                     {name: eqs[name] for name in source_paths if eqs.get(name)})
 
 
 def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan) -> tuple[TakeVideoPlan, ...]:
@@ -488,7 +410,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
         raise CodedError("work-file-missing", path=str(paths.work_file))
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
     view = read_view_file(paths.transcription_dir / VIEW_FILE_NAME)
-    audio = plan_audio(request, paths)
+    audio = plan_audio(request.audio_request(), paths)
     speed = mix_speed(audio.speed, audio.pitch_semitones + audio.fine_semitones, audio.is_coupled)
     start_seconds = audio.start_frame / audio.sample_rate
     duration = (audio.end_frame - audio.start_frame) / audio.sample_rate / speed
@@ -630,6 +552,7 @@ def mux_command(plan: ExportPlan, video: Path, audio: Path, output: Path) -> lis
 
 def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value, errors: multiprocessing.Queue) -> None:
     """Proceso del audio: la mezcla del tramo, del largo exacto del video, a un WAV flotante."""
+    # soundfile loads libsndfile: only the audio process needs it.
     import soundfile
 
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -664,6 +587,7 @@ class FramePipe:
     búfer compartido y avisa; un lugar se reusa recién cuando su cuadro salió hacia ffmpeg."""
 
     def __init__(self, plan: FramePlan, worker_count: int) -> None:
+        # The drawing workers import Qt and every viewer; this process only spawns them and stays without Qt widgets.
         from zapada.app.viewers.video_frames import run_frame_worker
 
         context = multiprocessing.get_context("spawn")

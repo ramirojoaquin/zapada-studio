@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QApplication, QComboBox, QWidget
 from video_work import make_video_work
 
 from zapada.app import main_window
+from zapada.app.export.video_export import build_arguments
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
@@ -29,7 +30,6 @@ from zapada.app.ui import theme
 from zapada.app.work import work_actions, work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
-from zapada.works.video_export import build_arguments
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 LEFT = Qt.MouseButton.LeftButton
