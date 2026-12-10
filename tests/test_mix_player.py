@@ -97,7 +97,7 @@ def wait_for_levels(qtbot, controller: PlayerController) -> dict:
 def test_all_tracks_as_recorded_plays_the_original_through_mpv(mix_player, qtbot):
     controller = mix_player.controller
     controller.resume()
-    qtbot.wait(300)
+    qtbot.waitUntil(lambda: controller.is_original_active() and has_stretch_filter(controller), timeout=5000)
     assert controller.is_original_active()
     assert not controller.is_mix_sounding
     assert controller.player.mute is False
@@ -118,10 +118,10 @@ def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player
     assert open_stretcher_count() == 1
     controller.set_speed_percent(80)
     controller.set_transpose(2)
-    qtbot.wait(200)
+    qtbot.waitUntil(lambda: open_stretcher_count() == 1 and not has_stretch_filter(controller), timeout=5000)
     assert open_stretcher_count() == 1 and not has_stretch_filter(controller)
     controller.set_coupled(True)
-    qtbot.wait(200)
+    qtbot.waitUntil(lambda: open_stretcher_count() == 0 and not has_stretch_filter(controller), timeout=5000)
     assert open_stretcher_count() == 0 and not has_stretch_filter(controller)
     controller.set_coupled(False)
     controller.apply_preset(MixPreset.ALL)
@@ -171,11 +171,12 @@ def test_undo_and_redo_bring_back_the_mix_through_the_player(mix_player, qtbot):
 
 
 def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
-    """Desfase entre el video (mpv) y la mezcla medido 20 veces, después de cada salto (ver docs/app.md)."""
+    """Drift between the video (mpv) and the mix measured 20 times, after each seek (see docs/app.md)."""
     controller = mix_player.controller
     controller.set_track_muted("vocals", True)
     controller.resume()
-    qtbot.wait(500)
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=5000):
+        pass
     drifts = []
     for index in range(SEEK_COUNT):
         seek_at = time.monotonic()
@@ -204,7 +205,8 @@ def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
     controller = mix_player.controller
     controller.set_track_gain("guitar", 0.2)
     controller.resume()
-    qtbot.wait(400)
+    with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=5000):
+        pass
     controller.pause()
     qtbot.wait(200)
     paused_at = controller.clock.now()
