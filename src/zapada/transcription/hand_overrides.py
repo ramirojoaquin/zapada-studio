@@ -1,7 +1,7 @@
-"""Correcciones manuales de la mano de cada nota, sin E/S ni Qt.
+"""Manual corrections of each note's hand, without I/O or Qt.
 
-Una corrección se identifica por la altura y el inicio redondeado de la nota, no por su posición en la lista: así
-sobrevive a reabrir la obra, a repartir las manos de nuevo y a transcribir otra vez mientras la nota siga ahí."""
+A correction is identified by the note's pitch and rounded onset, not by its position in the list: so it survives
+reopening the work, redistributing the hands again and transcribing again as long as the note is still there."""
 from __future__ import annotations
 
 from bisect import bisect_left
@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 HANDS = ("L", "R")
 START_DECIMALS = 3
-# Una transcripción nueva mueve los inicios unos milisegundos: dentro de esta distancia es la misma nota.
+# A new transcription moves the onsets by a few milliseconds: within this distance it is the same note.
 MATCH_TOLERANCE_SECONDS = 0.05
 
 
@@ -21,7 +21,7 @@ class HandOverride:
 
 
 class HandOverrideSet:
-    """Las correcciones de una fuente. `apply` pone la mano corregida en cada nota que todavía coincide."""
+    """The corrections of a source. `apply` puts the corrected hand on each note that still matches."""
 
     def __init__(self, overrides: list[HandOverride] | None = None) -> None:
         self._by_pitch: dict[int, list[HandOverride]] = {}
@@ -40,7 +40,7 @@ class HandOverrideSet:
         return None if entry is None else entry.hand
 
     def set_hand(self, pitch: int, start: float, hand: str | None) -> None:
-        """Fija la mano de la nota; `None` quita la corrección."""
+        """Sets the note's hand; `None` removes the correction."""
         if hand is not None and hand not in HANDS:
             raise ValueError(f"Mano desconocida: {hand!r}")
         pitch = int(pitch)
@@ -60,8 +60,8 @@ class HandOverrideSet:
         return best if abs(best.start - start) <= MATCH_TOLERANCE_SECONDS else None
 
     def apply(self, notes: list[dict]) -> list[dict]:
-        """Copia de las notas con la mano corregida. Cada corrección vale para una sola nota: la más cercana
-        de su altura. Las que ya no tienen nota quedan guardadas, por si una transcripción vuelve a traerla."""
+        """Copy of the notes with the corrected hand. Each correction applies to a single note: the nearest one of its
+        pitch. Those that no longer have a note stay saved, in case a transcription brings it back."""
         if not self._by_pitch:
             return notes
         starts_by_pitch: dict[int, list[tuple[float, int]]] = {}
