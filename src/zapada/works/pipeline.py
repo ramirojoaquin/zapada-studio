@@ -13,7 +13,8 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from zapada.errors import CodedError
 from zapada.files import write_json_atomically
@@ -741,9 +742,14 @@ def backup_outputs(paths: WorkPaths, stage: str, now: datetime | None = None) ->
 
 
 def local_source(document: dict) -> Path | None:
-    """The local source file of a work (a file:// source_url), or None if it came from a web URL."""
+    """The local source file of a work (a file:// source_url, as Path.as_uri writes it on this system), or None if it
+    came from a web URL. url2pathname turns `/C:/Users/...` into `C:\\Users\\...` on Windows, where the URL path alone
+    is a path without a drive; a host other than localhost is a network share (`//host/share/...`)."""
     parsed = urlparse(str(document.get("source_url", "")))
-    return Path(unquote(parsed.path)) if parsed.scheme == "file" else None
+    if parsed.scheme != "file":
+        return None
+    host = parsed.netloc if parsed.netloc not in ("", "localhost") else ""
+    return Path(url2pathname(f"//{host}{parsed.path}" if host else parsed.path))
 
 
 @dataclass(frozen=True)

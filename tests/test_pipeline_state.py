@@ -1,7 +1,11 @@
 """State of each pipeline step read from disk, what is left to run and the copy before redoing."""
 import json
+import nturl2path
 import os
 from datetime import datetime
+from pathlib import PureWindowsPath
+
+import pytest
 
 from zapada.works import pipeline
 from zapada.works.pipeline import StageStatus
@@ -175,3 +179,20 @@ def test_an_invalid_language_in_work_json_does_not_break_the_state(tmp_path, cap
     write_file(paths.work_file, json.dumps({**document, "lyrics_language": 3}), 1000)
     assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
     assert "Invalid lyrics language" in caplog.text
+
+
+def test_the_local_source_of_a_work_is_its_file_on_this_system(tmp_path):
+    source = tmp_path / "my songs" / "a%b ñ.mp3"
+    assert pipeline.local_source({"source_url": source.as_uri()}) == source
+    assert pipeline.local_source({"source_url": "https://example.com/watch?v=1"}) is None
+
+
+@pytest.mark.parametrize(("uri", "expected"), [
+    ("file:///C:/Users/ana/my%20song.mp3", "C:\\Users\\ana\\my song.mp3"),
+    ("file://server/share/song.mp3", "\\\\server\\share\\song.mp3"),
+])
+def test_a_windows_file_uri_keeps_its_drive_or_share(monkeypatch, uri, expected):
+    monkeypatch.setattr(pipeline, "url2pathname", nturl2path.url2pathname)
+    monkeypatch.setattr(pipeline, "Path", PureWindowsPath)
+    path = pipeline.local_source({"source_url": uri})
+    assert path == PureWindowsPath(expected) and path.is_absolute()
