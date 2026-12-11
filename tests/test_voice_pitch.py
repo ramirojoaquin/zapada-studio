@@ -1,6 +1,7 @@
-"""Evaluación con el micrófono (COMP-05): melodías generadas afinadas y desafinadas (senoidales y una voz sintética con
-vibrato) pasan por el analizador y se comparan con las notas de la parte: aciertos, desvío en cents y compensación de la
-latencia. Ninguna prueba abre un micrófono real."""
+"""Evaluation with the microphone (COMP-05): generated in-tune and out-of-tune melodies (sine waves and a synthetic
+voice with
+vibrato) go through the analyzer and are compared with the notes of the part: hits, deviation in cents and latency
+compensation. No test opens a real microphone."""
 import math
 from dataclasses import dataclass
 
@@ -22,7 +23,7 @@ from zapada.audio.voice_pitch import (
 )
 
 SAMPLE_RATE = 48_000
-# La melodía: do, mi, sol, mi (MIDI), cada nota 0,8 s con un silencio de 0,2 s entre una y otra.
+# The melody: C, E, G, E (MIDI), each note 0.8 s with a 0.2 s silence between one and the next.
 PITCHES = np.array([60, 64, 67, 64])
 STARTS = np.array([0.5, 1.5, 2.5, 3.5])
 ENDS = STARTS + 0.8
@@ -32,8 +33,9 @@ HIT_SHARE = 0.5
 
 
 def sing(offsets_cents, is_voice=False, delay_seconds=0.0) -> np.ndarray:
-    """La toma como llega al micrófono: cada nota con su desvío (cents) y, si `is_voice`, con armónicos, vibrato de 5,5
-    Hz de 30 cents y algo de ruido; `delay_seconds` la atrasa como la latencia del dispositivo."""
+    """The take as it reaches the microphone: each note with its deviation (cents) and, if `is_voice`, with harmonics, a
+    5.5
+    Hz vibrato of 30 cents and some noise; `delay_seconds` delays it like the device latency."""
     total = int((TAKE_SECONDS + delay_seconds) * SAMPLE_RATE)
     signal = np.zeros(total, dtype=np.float64)
     generator = np.random.default_rng(7)
@@ -55,7 +57,7 @@ def sing(offsets_cents, is_voice=False, delay_seconds=0.0) -> np.ndarray:
 
 
 def analyze(signal: np.ndarray, latency_seconds: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
-    """Pasa la toma por el analizador en bloques del micrófono y devuelve los tiempos y las alturas de las lecturas."""
+    """Passes the take through the analyzer in microphone blocks and returns the times and pitches of the readings."""
     analyzer = PitchAnalyzer(latency_seconds=latency_seconds)
     readings = []
     for first in range(0, len(signal), BLOCK_FRAMES):

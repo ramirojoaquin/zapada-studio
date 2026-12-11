@@ -1,6 +1,6 @@
-"""Arranque real de la app por su punto de entrada (`python -m zapada app`), sin ventana: todos los paquetes se
-importan, la ventana principal se arma, el bucle de eventos corre y el piano en vivo termina de cargar (o avisa que no
-está), sin ningún error en el camino."""
+"""Real startup of the app through its entry point (`python -m zapada app`), without a window: all the packages are
+imported, the main window is built, the event loop runs and the live piano finishes loading (or reports that it is
+not there), with no error along the way."""
 import os
 import subprocess
 import sys
@@ -11,8 +11,8 @@ from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 
 STARTUP_LIMIT_SECONDS = 60
 POLL_SECONDS = 0.2
-# El piano en vivo empieza a cargar recién después de mostrar la ventana; cualquiera de sus 2 avisos dice que la app
-# llegó al bucle de eventos.
+# The live piano starts loading only after the window is shown; either of its 2 notices says the app
+# reached the event loop.
 READY_MARKERS = ("Live piano ready", "Live piano not available")
 ERROR_MARKERS = ("Traceback", " ERROR ", " CRITICAL ")
 
@@ -21,7 +21,7 @@ def test_the_app_starts_through_its_entry_point_without_errors(tmp_path: Path):
     environment = {
         **os.environ,
         "QT_QPA_PLATFORM": "offscreen",
-        # QSettings (preferencias de la app) y las ubicaciones de Zapada Studio, en carpetas de la prueba.
+        # QSettings (app preferences) and the Zapada Studio locations, in the test's folders.
         "XDG_CONFIG_HOME": str(tmp_path / "xdg-config"),
         "ZAPADA_CONFIG_DIR": str(tmp_path / "config"),
         "ZAPADA_CACHE_DIR": str(tmp_path / "cache"),
@@ -47,7 +47,7 @@ def test_the_app_starts_through_its_entry_point_without_errors(tmp_path: Path):
     output = log_path.read_text(encoding="utf-8", errors="replace")
     assert is_running, f"la app terminó sola al arrancar:\n{output}"
     assert any(marker in output for marker in READY_MARKERS), f"la app no llegó a mostrar la ventana:\n{output}"
-    # Sin el piano instalado, su aviso sale como error y es esperable: no cuenta.
+    # Without the piano installed, its notice comes out as an error and that is expected: it does not count.
     errors = [line for line in output.splitlines()
               if any(marker in line for marker in ERROR_MARKERS) and not any(ready in line for ready in READY_MARKERS)]
     assert not errors, output

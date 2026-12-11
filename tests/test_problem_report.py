@@ -1,5 +1,5 @@
-"""Reportar un problema (sin Qt): desafío ALTCHA v2 contra los vectores de altcha-lib, diagnóstico anónimo, errores del
-receptor y URLs de issue y de correo."""
+"""Report a problem (without Qt): ALTCHA v2 challenge against the altcha-lib vectors, anonymous diagnostic, receiver
+errors and issue and mail URLs."""
 from __future__ import annotations
 
 import base64

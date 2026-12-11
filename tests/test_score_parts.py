@@ -1,5 +1,5 @@
-"""Partes de la partitura completa: orden de partitura, clave y transposición por familia, y de qué archivos depende
-el paso `score`."""
+"""Parts of the full score: score order, clef and transposition per family, and which files the `score` step
+depends on."""
 import json
 import os
 

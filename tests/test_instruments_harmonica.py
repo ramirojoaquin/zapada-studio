@@ -1,5 +1,5 @@
-"""Armónicas: mapa de la diatónica Richter (soplar, aspirar, bendas, overblows y overdraws), transposición a las 12
-tonalidades y mapa completo de la cromática de 16 agujeros con corredera."""
+"""Harmonicas: map of the Richter diatonic (blow, draw, bends, overblows and overdraws), transposition to the 12
+keys and full map of the 16-hole chromatic with slide."""
 import pytest
 
 from zapada.instruments.catalog import load_catalog
@@ -20,7 +20,7 @@ SOLO_12 = "harmonica_solo_c12"
 
 RICHTER_BLOW = ("C4", "E4", "G4", "C5", "E5", "G5", "C6", "E6", "G6", "C7")
 RICHTER_DRAW = ("D4", "G4", "B4", "D5", "F5", "A5", "B5", "D6", "F6", "A6")
-# (agujero, nota, semitonos que baja)
+# (hole, note, semitones it drops)
 DRAW_BENDS = (
     (1, "Db4", 1), (2, "F#4", 1), (2, "F4", 2), (3, "Bb4", 1), (3, "A4", 2), (3, "Ab4", 3), (4, "Db5", 1),
     (6, "Ab5", 1),

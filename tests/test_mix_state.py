@@ -1,4 +1,4 @@
-"""Estado del mezclador en obra.json: valores por omisión, ida y vuelta, y errores explícitos."""
+"""Mixer state in obra.json: defaults, round trip and explicit errors."""
 import json
 
 import pytest
@@ -188,7 +188,7 @@ def test_instrument_that_is_not_text_is_an_error():
 
 
 
-# Deshacer del mezclador (TRK-04)
+# Mixer undo (TRK-04)
 
 
 class FakeClock:

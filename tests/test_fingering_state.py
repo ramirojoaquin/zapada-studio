@@ -1,5 +1,6 @@
-"""Dedos (COMP-10) sin ventana: el índice de notas los calcula una vez y los recalcula si cambia la mano; el valor se
-guarda en view.json por obra y la barra del visor arranca apagada."""
+"""Fingers (COMP-10) without a window: the note index computes them once and recomputes them if the hand changes; the
+value is
+saved in view.json per work and the viewer bar starts turned off."""
 from __future__ import annotations
 
 import json

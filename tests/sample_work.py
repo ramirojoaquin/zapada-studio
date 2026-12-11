@@ -1,4 +1,4 @@
-"""Una obra de prueba con pistas separadas, notas, marcadores y anotaciones, para las pruebas de exportación."""
+"""A test work with separated tracks, notes, markers and annotations, for the export tests."""
 import json
 from pathlib import Path
 
@@ -28,7 +28,7 @@ def write_notes(path: Path, notes: list[tuple[int, float, float]]) -> None:
 
 
 def make_sample_work(root: Path) -> WorkPaths:
-    """Obra con 2 pistas separadas (bass, drums) transcriptas, 2 marcadores, 1 loop y 2 anotaciones."""
+    """Work with 2 separated tracks (bass, drums) transcribed, 2 markers, 1 loop and 2 annotations."""
     paths = WorkPaths(root)
     paths.transcription_dir.mkdir(parents=True)
     paths.work_file.write_text(json.dumps({

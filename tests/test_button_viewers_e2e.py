@@ -1,8 +1,8 @@
-"""Visores de botones con clics reales sobre la ventana entera (VIS-23, VIS-27): la tablatura del bandoneón, los
-anillos de aproximación, el acordeón de botones con su sistema (C o B) y sus filas (3 o 5), el clic en el carril que
-busca, la rueda que acerca y el clic derecho que devuelve cada opción a su valor.
+"""Button viewers with real clicks on the whole window (VIS-23, VIS-27): the bandoneon tablature, the approach
+rings, the button accordion with its system (C or B) and its rows (3 or 5), the click on the lane that
+seeks, the wheel that zooms and the right click that returns each option to its value.
 
-Usa la ventana, la obra sintética de banda y los clics de test_stage_e2e (reproductor doble, sin audio ni modelos)."""
+It uses the window, the synthetic band work and the clicks of test_stage_e2e (double player, no audio or models)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -12,7 +12,7 @@ from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_fingering_viewers_e2e import SAX_NOTES, make_sax_work, right_click
-from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
+from test_stage_e2e import (  # noqa: F401 (the fixtures are used by name)
     bar,
     click,
     click_in_popup,

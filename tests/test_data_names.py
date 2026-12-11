@@ -1,5 +1,5 @@
-"""Los nombres que vienen de los datos (catálogo, cabezas de la curación, afinaciones, dudas) tienen todos su nombre en
-inglés y su traducción terminada al español, que es el nombre guardado en los datos."""
+"""The names that come from the data (catalog, curation heads, tunings, doubts) all have their English name and their
+finished Spanish translation, which is the name saved in the data."""
 from __future__ import annotations
 
 import pytest
@@ -46,7 +46,7 @@ def test_each_curation_head_has_an_english_name_and_its_translation_is_the_store
 
 
 def test_the_bass_voice_and_the_bass_head_are_not_confused():
-    """Las dos se llaman "Bajo" en español: se buscan por id, no por nombre."""
+    """Both are called "Bajo" in Spanish: they are looked up by id, not by name."""
     install_language("es")
     assert data_names.instrument_name("bass", "Bajo") == "Bajo" and data_names.head_name("bass") == "Bajo"
     install_language("en")

@@ -108,7 +108,7 @@ def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
 def render_png_from_fixture(target: Path) -> Path:
     """Image of the test score, exported by MuseScore (300 dpi, the resolution Audiveris expects)."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    # El entorno del motor mantiene lo que escriben Qt y MuseScore fuera de ~
+    # The engine environment keeps what Qt and MuseScore write outside ~
     subprocess.run([str(MUSESCORE), "-r", "300", "-o", str(target), str(FIXTURE)], env=engines.omr_environment(),
                    check=True, capture_output=True, timeout=180)
     return next(target.parent.glob(f"{target.stem}*.png"))

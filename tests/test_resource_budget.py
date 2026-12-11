@@ -1,4 +1,4 @@
-"""Presupuesto de recursos: qué entra a la vez según la VRAM, la RAM y los núcleos libres (simulados)."""
+"""Resource budget: what enters at the same time according to the VRAM, the RAM and the free cores (simulated)."""
 import json
 import sys
 from collections.abc import Callable

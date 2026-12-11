@@ -1,6 +1,6 @@
-"""Cola de importación, búsqueda de YouTube y listas (COMP-22, COMP-23 y COMP-24) con clics reales sobre el cuadro de
-obra nueva y el panel de trabajos. Los buscadores y listadores son falsos con salidas de yt-dlp grabadas (sin red) y la
-cola no arranca procesos."""
+"""Import queue, YouTube search and playlists (COMP-22, COMP-23 and COMP-24) with real clicks on the new work dialog
+and the jobs panel. The searchers and listers are fakes with recorded yt-dlp outputs (no network) and the
+queue starts no processes."""
 from __future__ import annotations
 
 import functools
@@ -83,7 +83,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 @pytest.fixture
 def fake_site(monkeypatch):
-    """La búsqueda, la lista y las miniaturas salen de las grabaciones; guarda lo que se pidió."""
+    """The search, the list and the thumbnails come from the recordings; it saves what was asked."""
     calls: dict[str, list] = {"search": [], "listing": [], "thumbnails": []}
 
     def search(query, limit=10, run=None):
@@ -118,7 +118,7 @@ def click_radio(radio) -> None:
 
 
 def check_result(dialog: NewWorkDialog, row: int) -> None:
-    """Marca un resultado con un clic sobre su casilla."""
+    """Ticks a result with a click on its check box."""
     results = dialog.search_panel.results
     rect = results.visualItemRect(results.item(row))
     QTest.mouseClick(results.viewport(), LEFT, Qt.KeyboardModifier.NoModifier,
@@ -126,7 +126,7 @@ def check_result(dialog: NewWorkDialog, row: int) -> None:
 
 
 def drive_dialog(window, qtbot, steps) -> None:
-    """Abre el cuadro de obra nueva desde la acción, corre `steps(dialog)` con clics reales y acepta."""
+    """Opens the new work dialog from the action, runs `steps(dialog)` with real clicks and accepts."""
     def drive() -> None:
         dialog = QApplication.activeModalWidget()
         try:
@@ -142,8 +142,8 @@ def drive_dialog(window, qtbot, steps) -> None:
 
 
 def finish_session(window, session) -> None:
-    """La importación termina entera: el fetch deja la obra y cada paso encolado termina bien, también los que se
-    encolan al terminar otro (lo que sigue a la curación de las pistas)."""
+    """The import finishes completely: the fetch leaves the work and each queued step ends well, also those that are
+    queued when another one finishes (what follows the track curation)."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": session.title, "kind": "audio"}), encoding="utf-8")

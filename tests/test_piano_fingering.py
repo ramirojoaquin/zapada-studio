@@ -1,4 +1,4 @@
-"""Digitación del piano (COMP-10): escalas y arpegios de digitación conocida, acordes y manos."""
+"""Piano fingering (COMP-10): scales and arpeggios of known fingering, chords and hands."""
 from __future__ import annotations
 
 from itertools import pairwise
@@ -17,11 +17,11 @@ def finger_notes(pitches: list[int], hand: int, step: float = 0.5) -> list[int]:
 def test_c_major_two_octaves_right_hand() -> None:
     scale = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84]
     fingers = finger_notes(scale, HAND_RIGHT)
-    assert fingers[:6] == [1, 2, 3, 1, 2, 3]  # el pulgar pasa por debajo del 3 en el Fa
+    assert fingers[:6] == [1, 2, 3, 1, 2, 3]  # the thumb passes under the 3 at the F
     assert fingers[7] != 4 and all(1 <= finger <= 5 for finger in fingers)
     for previous, current, step in zip(fingers, fingers[1:], np.diff(scale), strict=False):
         assert previous != current or step == 0
-        assert current > previous or current == 1  # sube de dedo o cruza con el pulgar
+        assert current > previous or current == 1  # goes up a finger or crosses with the thumb
 
 
 def test_c_major_one_octave_right_hand() -> None:
@@ -45,13 +45,13 @@ def test_c_major_arpeggio_right_hand() -> None:
 
 def test_c_major_arpeggio_left_hand() -> None:
     fingers = finger_notes([36, 43, 48, 52, 55], HAND_LEFT)
-    assert fingers[-1] == 1  # el pulgar queda arriba
+    assert fingers[-1] == 1  # the thumb stays on top
     assert all(previous != current for previous, current in pairwise(fingers))
 
 
 def test_a_black_note_avoids_the_thumb() -> None:
     fingers = finger_notes([61, 63, 66], HAND_RIGHT)
-    assert fingers[0] != 1  # el pulgar no cae en la negra
+    assert fingers[0] != 1  # the thumb does not land on the black key
 
 
 def test_a_chord_uses_distinct_fingers_in_order() -> None:

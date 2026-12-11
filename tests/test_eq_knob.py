@@ -1,4 +1,4 @@
-"""La perilla del ecualizador (EqKnob): rangos, pasos, apagado del pasa altos y reposición al valor plano."""
+"""The equalizer knob (EqKnob): ranges, steps, high-pass off and reset to the flat value."""
 from __future__ import annotations
 
 import pytest

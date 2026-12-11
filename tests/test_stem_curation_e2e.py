@@ -1,10 +1,10 @@
-"""Curación de las 6 pistas de SW de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y
-el mezclador en su proceso con la salida nula (conftest.py), sobre una obra de banda sintética cuyo piano suena 35 dB
-bajo la mezcla. La curación la escriben las funciones reales de curate-stems (sin GPU ni modelos).
+"""Curation of the 6 SW tracks end to end: the main window with the real player (mpv with ao=null) and
+the mixer in its process with the null output (conftest.py), over a synthetic band work whose piano sounds 35 dB
+below the mix. The curation is written by the real curate-stems functions (no GPU or models).
 
-Con clics reales: recuperar el piano descartado desde Descartadas; subir la Sensibilidad para que vuelva solo y
-bajarla para que se vaya, con el mezclador cambiando las pistas en vivo; y contestar si la batería dudosa es una
-batería o percusión orquestal."""
+With real clicks: recover the discarded piano from Discarded; raise the Sensitivity so that it comes back by itself and
+lower it so that it goes away, with the mixer changing the tracks live; and answer whether the doubtful drums are a
+drum kit or orchestral percussion."""
 from __future__ import annotations
 
 import json
@@ -30,7 +30,7 @@ from zapada.works.work import WorkPaths
 WORK_ID = "banda-sw-curada"
 SECONDS = 20.0
 QUIET_PIANO_DB = -35.0
-# Lejos de los tonos de las otras pistas: si compartiera bandas con Otros, desde Alta sería una filtración suya.
+# Far from the tones of the other tracks: if it shared bands with Others, from High on it would be a leak of its own.
 PIANO_FREQUENCY = 3000.0
 RECURATION_TIMEOUT_MS = 15000
 
@@ -49,8 +49,8 @@ def english():
 
 
 def make_sw_curated_work(tmp_path: Path, drums: dict | None = None) -> Path:
-    """Obra de banda con la curación del Mega y la de SW, medida de verdad sobre los tonos: el piano queda vacío en
-    la sensibilidad Normal (piso de -30 dB) y vuelve desde Alta (-40 dB). `drums` es lo que oyó el clasificador."""
+    """Band work with the Mega curation and the SW one, truly measured on the tones: the piano stays empty at
+    Normal sensitivity (floor of -30 dB) and comes back from High (-40 dB). `drums` is what the classifier heard."""
     paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True)
     write_curation(paths, SECONDS)
     write_tone(paths.audio_file, 440.0, SECONDS)
@@ -108,7 +108,8 @@ def saved_sensitivity(root: Path) -> str:
 
 
 def choose_sensitivity(qtbot, window, level: str) -> None:
-    """Elige la sensibilidad con clics reales: el control es un botón con el nivel actual y un menú con los demás."""
+    """Chooses the sensitivity with real clicks: the control is a button with the current level and a menu with the
+    others."""
     control = panel(window).curation_section.sensitivity_control
     click(control.dropdown)
     menu = control.dropdown_menu
@@ -131,7 +132,7 @@ def test_a_discarded_sw_track_is_recovered_from_the_tracks_panel(qtbot, window, 
     assert [(item["key"], item["action"]) for item in read_decisions(root)] == [("mix/piano", "recover")]
     assert "piano" in window.work_view.controller.mix_track_ids()
 
-    # Al volver a abrir, el piano sigue en el mezclador.
+    # On reopening, the piano is still in the mixer.
     window.show_library()
     open_band_work(qtbot, window, root)
     open_tracks_panel(window)
@@ -169,7 +170,8 @@ def test_the_doubtful_drums_question_is_answered_with_a_click(qtbot, window, dou
     assert card.isVisible() and next(iter(section.cards)) == "mix/drums"
     assert set(card.buttons) == {"Batería", "Percusión"}
     assert (card.buttons["Batería"].text(), card.buttons["Percusión"].text()) == ("Drum kit", "Percussion")
-    # Mientras nadie contesta vale lo que más se parece (aquí, por poco, percusión): una sola fila, sin piezas.
+    # While nobody answers, the closest match applies (here, by a small margin, percussion): a single row, without
+    # pieces.
     assert rows(window)["drums"].name_label.text() == "Percussion" and rows(window)["drums"].expand_button is None
     click(card.buttons["Batería"])
     qtbot.waitUntil(lambda: "mix/drums" not in section.cards, timeout=5000)
@@ -181,7 +183,7 @@ def test_the_doubtful_drums_question_is_answered_with_a_click(qtbot, window, dou
 
 @pytest.fixture
 def lone_piano_work(tmp_path, monkeypatch) -> Path:
-    """Obra separada de la que solo quedó el piano: las otras 5 pistas suenan 45 dB bajo la mezcla (Descartadas)."""
+    """Separated work of which only the piano remained: the other 5 tracks sound 45 dB below the mix (Discarded)."""
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     tones = {name: 200.0 + 450.0 * index for index, name in enumerate(STEMS_FROM_MIX)}
     paths = make_mix_work(tmp_path / "piano", seconds=SECONDS, tones=tones, work_id="piano-sola", with_video=True)

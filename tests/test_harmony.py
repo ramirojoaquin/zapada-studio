@@ -1,4 +1,4 @@
-"""Pruebas de la armonía: ortografía, tonalidades y lectura de acordes."""
+"""Tests of the harmony: spelling, keys and chord reading."""
 import pytest
 
 from zapada.score.harmony import ALL_KEYS, Key, estimate_key, find_key, read_chord, spell_pitch
@@ -235,7 +235,7 @@ def roles_by_name(reading):
 
 
 def test_roles_of_a7_with_pedal_held_notes():
-    # Balada 1 en 0:54.7: La2, Sol3, La3 y Do#4 sostenidos con el pedal más el Mi4 tocado.
+    # Balada 1 at 0:54.7: A2, G3, A3 and C#4 sustained with the pedal plus the E4 played.
     reading = read_chord([45, 55, 57, 61, 64])
     assert reading.symbol == "A7"
     assert roles_by_name(reading) == [("A2", "R"), ("G3", "7"), ("A3", "R"), ("C#4", "3"), ("E4", "5")]

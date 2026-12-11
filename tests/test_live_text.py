@@ -1,4 +1,5 @@
-"""Los textos atados al idioma: se rehacen al cambiar el idioma y el registro no deja objetos Qt hijos."""
+"""Texts bound to the language: they are redone when the language changes and the registry leaves no child Qt
+objects."""
 import gc
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject
@@ -11,7 +12,7 @@ from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change,
 
 
 class TextRow(QFrame):
-    """Como una fila del menú Parte: varios textos vivos que mencionan a sus widgets."""
+    """Like a row of the Part menu: several live texts that mention their widgets."""
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -32,8 +33,8 @@ def delete_now(widget: QObject) -> None:
 
 
 def test_the_registration_leaves_no_child_objects(qtbot):
-    # Un QObject hijo por texto (con su función que menciona al dueño) terminaba en un segfault al borrar la pieza:
-    # el último decref del envoltorio del dueño caía adentro del propio borrado de Qt.
+    # A child QObject per text (with its function that mentions the owner) ended in a segfault when deleting the piece:
+    # the last decref of the owner's wrapper landed inside Qt's own deletion.
     label = QLabel()
     qtbot.addWidget(label)
     bind_text(label, lambda: translate("Viewers", "Part"))
@@ -76,7 +77,7 @@ def test_a_deleted_owner_is_not_rebuilt_nor_breaks_when_the_language_changes(qtb
 
 
 def test_deleting_rows_with_live_texts_leaves_no_registrations(qtbot):
-    # Rehacer filas en cada actualización (menú Parte) no puede dejar registros ni envoltorios a medio liberar.
+    # Redoing rows on every update (Part menu) must not leave registries or half-released wrappers.
     delete_now(QLabel())
     before = len(live_text._applies_by_owner)
     for _ in range(50):
@@ -105,8 +106,8 @@ def test_the_failure_of_one_text_does_not_cut_the_others(qtbot, caplog):
 
 
 def test_an_owner_whose_wrapper_is_freed_is_not_confused_with_the_next(qtbot):
-    # Ninguna función menciona al dueño: su envoltorio de Python se libera aunque el objeto C++ siga vivo bajo su
-    # padre, y el envoltorio siguiente puede heredar el mismo id(). La clave es la dirección C++.
+    # No function mentions the owner: its Python wrapper is released even if the C++ object stays alive under its
+    # parent, and the next wrapper can inherit the same id(). The key is the C++ address.
     parent = QWidget()
     qtbot.addWidget(parent)
     calls = []

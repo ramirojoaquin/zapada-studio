@@ -1,4 +1,5 @@
-"""La etapa lyrics en el pipeline: su lugar en el orden, cuándo no aplica y con qué motivo, y su estado en disco."""
+"""The lyrics stage in the pipeline: its place in the order, when it does not apply and for what reason, and its state
+on disk."""
 import json
 
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest

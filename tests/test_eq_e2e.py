@@ -1,5 +1,5 @@
-"""Ecualizador por pista en el mezclador (COMP-18), con clics reales: cada perilla cambia el estado de la mezcla, vuelve
-a plano con doble clic y clic derecho, y todas a la vez con clic derecho en el botón EQ."""
+"""Per-track equalizer in the mixer (COMP-18), with real clicks: each knob changes the mix state, goes back
+to flat with a double click and right click, and all at once with a right click on the EQ button."""
 from __future__ import annotations
 
 import pytest

@@ -1,7 +1,8 @@
-"""Entrada de audio y afinación con clics reales sobre la ventana entera y un micrófono falso
-(tests/fake_audio_input.py): elegir el dispositivo en Settings, ver la nota en el afinador, mover los cents y el La del
-transporte, el clic derecho que los reinicia y la calibración de la latencia. Ninguna prueba abre un micrófono ni un
-parlante reales."""
+"""Audio input and tuning with real clicks on the whole window and a fake microphone
+(tests/fake_audio_input.py): choosing the device in Settings, seeing the note in the tuner, moving the cents and the A
+of the
+transport, the right click that resets them and the latency calibration. No test opens a real microphone or
+speaker."""
 from __future__ import annotations
 
 import functools
@@ -163,7 +164,7 @@ def test_the_transport_cents_and_a_move_with_clicks_and_reset_with_right_click(
     for _ in range(8):
         click(control.popup.reference_stepper.minus_button)
     assert (controller.fine_cents, controller.reference_hz) == (12, 432)
-    assert control.chip.text().startswith("+12¢")  # en los niveles más compactos solo los cents
+    assert control.chip.text().startswith("+12¢")  # at the most compact levels only the cents
     assert window.settings.work_fine_cents(root) == 12
     assert window.settings.work_reference_hz(root) == 432
     assert controller.transpose_semitones == 0

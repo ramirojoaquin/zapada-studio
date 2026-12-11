@@ -1,5 +1,5 @@
-"""Las líneas de una sección en el resto de la obra: menú Parte, carriles, árbol del mezclador y fuentes de la
-mezcla."""
+"""The lines of a section in the rest of the work: Part menu, lanes, mixer tree and mix
+sources."""
 from __future__ import annotations
 
 import numpy as np
@@ -22,7 +22,7 @@ STEMS = ("vocals", "lead_vocals", "backing_vocals", "bass")
 
 
 def make_choir(tmp_path) -> WorkPaths:
-    """Una obra separada con coros a 2 voces ya transcriptos y partidos en líneas."""
+    """A separated work with 2-voice choirs already transcribed and split into lines."""
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
     paths.stems_dir.mkdir(parents=True)

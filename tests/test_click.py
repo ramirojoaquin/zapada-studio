@@ -1,4 +1,4 @@
-"""Clic y cuenta previa: la grilla de pulsos con cambio de tempo, la velocidad de reproducción y el loop."""
+"""Click and count-in: the beat grid with tempo change, the playback speed and the loop."""
 import json
 
 import numpy as np
@@ -19,14 +19,14 @@ BLOCK = 480
 
 
 def grid_with_tempo_change() -> ClickGrid:
-    """2 compases de 4 pulsos cada 0,5 s y 2 compases a 0,25 s por pulso."""
+    """2 measures of 4 beats every 0.5 s and 2 measures at 0.25 s per beat."""
     firsts = np.arange(8) * 0.5
     after = 4.0 + np.arange(8) * 0.25
     return ClickGrid(np.concatenate([firsts, after]), np.arange(16) % 4 == 0)
 
 
 def hits_of(track, position, speed, blocks):
-    """Instantes de salida (segundos) en que empieza cada golpe, hallados donde la señal pasa de 0 a distinto de 0."""
+    """Output instants (seconds) at which each hit starts, found where the signal goes from 0 to nonzero."""
     onsets = []
     previous = 0.0
     for index in range(blocks):

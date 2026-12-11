@@ -1,5 +1,5 @@
-"""Las unidades curadas en el motor de la mezcla: ganancias negativas (restar una unidad de Otros), vúmetro con la
-ganancia con que se oye, cambio del juego de pistas sin cortar la salida y render del proxy con las unidades."""
+"""The curated units in the mix engine: negative gains (subtracting a unit from Others), meter with the
+gain it is heard with, change of the track set without cutting the output and proxy render with the units."""
 from __future__ import annotations
 
 import io
@@ -75,7 +75,7 @@ def test_changing_the_sources_keeps_the_output_open_and_the_position(band):
 
 
 def test_the_proxy_renders_the_curated_units(band):
-    """Con Saxo en S el proxy suena solo el archivo de la unidad: el render lee las unidades como la mezcla en vivo."""
+    """With Sax on S the proxy sounds only the unit's file: the render reads the units like the live mix."""
     output = band.root / "proxy.flac"
     reporter = ProgressReporter(io.StringIO())
     reporter.start("render-mix")

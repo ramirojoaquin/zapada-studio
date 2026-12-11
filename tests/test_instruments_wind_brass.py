@@ -1,4 +1,4 @@
-"""Metales (pistones y vara), maderas (transposición y sugerencia de saxo) y armónica (agujero, sentido, tonalidad)."""
+"""Brass (valves and slide), woodwinds (transposition and sax suggestion) and harmonica (hole, direction, key)."""
 import pytest
 
 from zapada.instruments.brass import piston_fingerings, slide_fingerings
@@ -7,12 +7,12 @@ from zapada.instruments.notes import parse_note
 from zapada.instruments.woodwind import TIMBRE_WEIGHT, suggest_saxophones, written_from_sounding
 
 CATALOG = load_catalog()
-TRUMPET_BASE = parse_note("Bb3")  # segundo armónico del tubo abierto de la trompeta en Sib
+TRUMPET_BASE = parse_note("Bb3")  # second harmonic of the open tube of the Bb trumpet
 TROMBONE_BASE = parse_note("Bb2")
 
 
 def test_b_flat_trumpet_open_plays_the_second_harmonic_as_written_c():
-    # Do escrito abierto = Sib sonoro: el segundo armónico, sin pistones.
+    # Open written C = sounding Bb: the second harmonic, without valves.
     best = piston_fingerings(parse_note("Bb3"), TRUMPET_BASE, 3)[0]
     assert best.valves == () and best.partial == 2 and best.error_semitones == 0
 
@@ -71,13 +71,13 @@ def test_the_timbre_score_adds_its_weight_to_the_register():
 
 
 def test_euphonium_fourth_valve_gives_the_low_pedal_f1():
-    # Bb2 es el segundo armónico; el primero (Bb1) bajado 5 semitonos por el cuarto pistón da F1.
+    # Bb2 is the second harmonic; the first (Bb1) lowered 5 semitones by the fourth valve gives F1.
     best = piston_fingerings(parse_note("F1"), parse_note("Bb2"), 4)[0]
     assert best.valves == (4,) and best.partial == 1 and not best.trigger
 
 
 def test_tuba_fourth_valve_gives_the_low_pedal_g0():
-    # C2 es el segundo armónico; el primero (C1) bajado 5 semitonos por el cuarto pistón da G0.
+    # C2 is the second harmonic; the first (C1) lowered 5 semitones by the fourth valve gives G0.
     best = piston_fingerings(parse_note("G0"), parse_note("C2"), 4)[0]
     assert best.valves == (4,) and best.partial == 1
 
@@ -95,7 +95,7 @@ def test_double_horn_without_trigger_does_not_offer_the_b_flat_series():
 
 
 def test_the_trumpet_presses_1_2_and_leaves_the_3_only_as_an_alternate():
-    """La escrita La4 en la trompeta en Sib (suena Sol4): 1-2 primero, el 3 solo como alterna."""
+    """Written A4 on the Bb trumpet (sounds G4): 1-2 first, the 3 only as an alternate."""
     options = piston_fingerings(parse_note("G4"), parse_note("Bb3"), 3)
     assert options[0].valves == (1, 2) and options[0].partial == 4
     assert (3,) in [option.valves for option in options[1:]]

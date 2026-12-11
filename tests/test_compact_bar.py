@@ -1,5 +1,7 @@
-"""CompactBar: el refresco de su mínimo y su nivel termina siempre, aunque la fila pida un ancho distinto del que midió
-al probar niveles (antes se volvía a pedir en cada reacomodo, sin fin, y la ventana quedaba al 100 % de un núcleo)."""
+"""CompactBar: the refresh of its minimum and its level always ends, even if the row asks for a width different from the
+one it measured
+when testing levels (before it was asked again on every re-layout, endlessly, and the window stayed at 100 % of a
+core)."""
 from __future__ import annotations
 
 from PySide6.QtCore import QCoreApplication, QSize
@@ -12,7 +14,8 @@ SETTLED_WIDTH = 80
 
 
 class WidthDependsOnFitting(QLabel):
-    """Pide un ancho al medir los niveles y otro ya asentado (como un control que crece al terminar de compactar)."""
+    """It asks for one width when measuring the levels and another once settled (like a control that grows when it
+    finishes compacting)."""
 
     def __init__(self, bar: CompactBar) -> None:
         super().__init__("texto")

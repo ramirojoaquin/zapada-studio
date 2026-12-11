@@ -1,4 +1,4 @@
-"""Audio de cada línea por máscara armónica (zapada.transcription.line_audio)."""
+"""Audio of each line by harmonic mask (zapada.transcription.line_audio)."""
 import numpy as np
 
 from zapada.transcription.line_audio import CLEAN_CONFLICT_SHARE, is_clean_line, separate_lines

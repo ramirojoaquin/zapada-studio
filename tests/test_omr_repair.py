@@ -132,7 +132,7 @@ def repaired_measures(tmp_path, measures: list[str]) -> list[ET.Element]:
 
 def test_voices_are_fixed_per_staff_so_musescore_does_not_carry_them_across_measures(tmp_path):
     # Root cause of the MuseScore rejection: Audiveris uses voice 1 on both staves and more than 4 voices on one.
-    # MuseScore asigna voces a pentagramas una vez para toda la parte y corre las notas de compases posteriores.
+    # MuseScore assigns voices to staves once for the whole part and shifts the notes of later measures.
     crowded = (make_note(48) + "<backup><duration>48</duration></backup>"
                + "".join(f"<forward><duration>{12 * lane}</duration></forward>" + make_note(12, voice=str(lane + 2))
                          + f"<backup><duration>{12 * lane + 12}</duration></backup>" for lane in range(4))
@@ -255,7 +255,8 @@ def test_implicit_triplets_in_common_time_fill_the_measure(tmp_path):
 
 
 def test_implicit_triplets_scale_divisions_when_a_third_of_a_note_is_not_whole(tmp_path):
-    # divisions=4: la corchea dura 2 y un tercio no cae en un entero; el reparador multiplica las divisiones por 3
+    # divisions=4: the eighth lasts 2 and a third does not fall on an integer; the repairer multiplies the divisions by
+    # 3
     report, root = repair_to_notes(tmp_path, [eighth(2) * 12], divisions=4)
     notes = voice_notes(root)
     assert len(notes) == 12 and report.tuplets_inferred == 4
@@ -264,7 +265,7 @@ def test_implicit_triplets_scale_divisions_when_a_third_of_a_note_is_not_whole(t
 
 
 def test_sixteenths_in_groups_of_six_become_a_sextuplet_reading(tmp_path):
-    # 4/4 (48 divisiones): 12 semicorcheas de 3 ocupan 36, el resto son 2 negras; como seisillos ocupan 24 y con las 2
+    # 4/4 (48 divisions): 12 sixteenths of 3 take 36, the rest are 2 quarters; as sextuplets they take 24 and with the 2
     # negras llenan 48
     quarter = ("<note><pitch><step>E</step><octave>4</octave></pitch><duration>12</duration>"
                "<voice>1</voice><type>quarter</type><staff>1</staff></note>")

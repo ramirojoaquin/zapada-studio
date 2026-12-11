@@ -1,6 +1,6 @@
-"""El dibujo de la batería junto a los carriles (VIS-16): qué piezas se encienden en un tiempo dado con su caída y su
-velocidad, los toms de la obra, las piezas ocultas apagadas, el repintado solo cuando algo cambia y el mismo cuadro
-fuera de pantalla."""
+"""The drawing of the drum kit next to the lanes (VIS-16): which pieces light up at a given time with their decay and
+velocity, the work's toms, the hidden pieces turned off, repainting only when something changes and the same frame
+off screen."""
 import numpy as np
 import pytest
 from PySide6.QtGui import QColor, QImage
@@ -51,7 +51,7 @@ def scene_with(rows, hidden=(), is_kit_visible=True) -> OffscreenDrums:
 
 
 def piece_pixel(scene: OffscreenDrums, piece: str) -> tuple[int, int]:
-    """Un píxel de la cabeza de una pieza en el cuadro (a medio radio del centro, donde no está el número del tom)."""
+    """A pixel of a piece's head in the frame (at half the radius from the center, where the tom number is not)."""
     width, height = scene.kit_width(), float(scene.height())
     scale = min(width / KIT_WIDTH, height / KIT_HEIGHT)
     shape = next(shape for shape in kit_shapes(3) if shape.piece == piece)
@@ -60,8 +60,8 @@ def piece_pixel(scene: OffscreenDrums, piece: str) -> tuple[int, int]:
 
 
 def is_orange(color: QColor) -> bool:
-    """El naranja del golpe: el tono de COLOR y bien saturado (los parches grises y el bronce apagado de los platillos
-    en reposo, en los 2 temas, quedan afuera)."""
+    """The orange of the hit: the COLOR hue and well saturated (the gray heads and the dull bronze of the cymbals
+    at rest, in both themes, are left out)."""
     return abs(color.hue() - COLOR.hue()) < 15 and color.saturation() > 150
 
 

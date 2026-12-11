@@ -1,5 +1,5 @@
-"""Lo que depende del sistema operativo, con la plataforma simulada: bibliotecas nativas, carpeta de proxies, tiempo
-real del audio y candados de archivo. Cada prueba corre en cualquier sistema (monkeypatch de sys.platform)."""
+"""What depends on the operating system, with the platform simulated: native libraries, proxies folder, audio
+realtime and file locks. Each test runs on any system (monkeypatch of sys.platform)."""
 from __future__ import annotations
 
 import builtins
@@ -83,7 +83,7 @@ def test_the_realtime_cap_is_only_applied_where_resource_exists(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_RTTIME es de Linux")
 def test_the_realtime_cap_is_set_on_linux():
-    """En un proceso aparte: bajar el límite duro no se puede deshacer."""
+    """In a separate process: lowering the hard limit cannot be undone."""
     code = ("import resource; from zapada.audio import audio_output; "
             "print(audio_output.limit_realtime_cpu(500000), resource.getrlimit(resource.RLIMIT_RTTIME))")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
@@ -110,7 +110,7 @@ def test_the_file_locks_exclude_each_other_between_threads_and_processes(tmp_pat
 
 @pytest.mark.skipif(sys.platform == "win32", reason="flock(1) es de POSIX")
 def test_the_gpu_lock_coexists_with_the_external_flock(tmp_path):
-    """La cola y las corridas manuales (`flock archivo orden`) tienen que excluirse entre sí."""
+    """The queue and the manual runs (`flock file command`) have to exclude each other."""
     path = tmp_path / "gpu.lock"
     holder = subprocess.Popen(["flock", str(path), "sleep", "2"])
     try:
@@ -141,7 +141,7 @@ def test_several_sessions_record_costs_at_once_without_losing_any(tmp_path):
 
 
 def test_a_download_writes_in_chunks_without_pwrite(tmp_path, monkeypatch):
-    """os.pwrite no existe en Windows: la descarga paralela tiene que andar sin él."""
+    """os.pwrite does not exist on Windows: the parallel download has to work without it."""
     import hashlib
     import http.server
     import socketserver

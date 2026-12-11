@@ -1,4 +1,4 @@
-"""Grabado de la partitura con Verovio: páginas, tira continua, posición de las notas y transposición."""
+"""Score engraving with Verovio: pages, continuous strip, position of the notes and transposition."""
 from pathlib import Path
 
 import pytest

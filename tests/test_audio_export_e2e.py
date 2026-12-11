@@ -1,6 +1,7 @@
-"""Exportar audio con clics reales sobre la ventana entera (COMP-19): el botón del panel Obra, Ctrl+Shift+E y la paleta
-abren el diálogo; se eligen la mezcla y/o pistas, el formato, el rango, la carpeta y el nombre; cancelar no encola nada;
-al aceptar corre el trabajo export-audio de verdad y escribe los archivos. Clic derecho vuelve a lo de omisión."""
+"""Export audio with real clicks on the whole window (COMP-19): the Work panel button, Ctrl+Shift+E and the palette
+open the dialog; the mix and/or tracks, the format, the range, the folder and the name are chosen; cancelling queues
+nothing;
+on accept the export-audio job really runs and writes the files. Right click goes back to the default."""
 from __future__ import annotations
 
 import pytest
@@ -23,20 +24,20 @@ CONTROL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftM
 
 @pytest.fixture(autouse=True)
 def confirm_quit_with_jobs(monkeypatch):
-    """Si un trabajo sigue en curso al cerrar la ventana (por ejemplo, tras una aserción fallida), cerrar pregunta con
-    un cuadro modal y la prueba no terminaría nunca: responde que sí, como lo haría la persona, y la cola cancela el
-    trabajo."""
+    """If a job is still running when the window closes (for example, after a failed assertion), closing asks with
+    a modal box and the test would never finish: it answers yes, as the person would, and the queue cancels the
+    job."""
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **keywords: QMessageBox.StandardButton.Yes)
 
 
 def tick(check) -> None:
-    """Clic en el cuadro de marca (un QCheckBox solo responde sobre su cuadro y su texto, no sobre el resto de la
-    fila)."""
+    """Click on the check box (a QCheckBox only responds over its box and its text, not over the rest of the
+    row)."""
     click(check, QPoint(6, check.height() // 2))
 
 
 def write_original_audio(root) -> None:
-    """La mezcla de hoy es el original: la obra necesita su audio original (Transcripcion/audio.wav)."""
+    """Today's mix is the original: the work needs its original audio (Transcripcion/audio.wav)."""
     write_tone(WorkPaths(root).audio_file, 330.0, 20.0)
 
 

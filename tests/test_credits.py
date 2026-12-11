@@ -1,5 +1,5 @@
-"""Créditos de Acerca de (OSS-10): cada motor, dependencia y modelo de engines/ y cada fuente externa de las fichas
-de instrumentos tiene que figurar en zapada.app.dialogs.credits."""
+"""About credits (OSS-10): each engine, dependency and model of engines/ and each external source of the instrument
+profiles has to appear in zapada.app.dialogs.credits."""
 from __future__ import annotations
 
 import ast
@@ -18,9 +18,9 @@ from zapada.runtime.model_downloads import load_models
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 NON_ENGINE_EXTRAS = {"cuda", "cpu", "rocm", "xpu", "engines"}
-# Herramientas de desarrollo de los motores: no se distribuyen con la app.
+# Development tools of the engines: they are not distributed with the app.
 DEVELOPMENT_PACKAGES = {"pytest"}
-# Constantes de engines/ que nombran un modelo o sus pesos (MIX_MODEL, MODEL_NAME, MEGA_CHECKPOINT_NAME, CHECKPOINT).
+# Constants of engines/ that name a model or its weights (MIX_MODEL, MODEL_NAME, MEGA_CHECKPOINT_NAME, CHECKPOINT).
 MODEL_CONSTANT = re.compile(r"(MODEL|CHECKPOINT)(_NAME)?$")
 
 
@@ -33,13 +33,13 @@ def credited_identifiers() -> set[str]:
 
 
 def engine_python_files() -> list[Path]:
-    """El código de los motores que está en el repo (sin entornos, programas instalados ni estado de corrida)."""
+    """The engine code that is in the repo (without environments, installed programs or run state)."""
     ignored = {".venv", "vendor", "state", "__pycache__"}
     return [path for path in ENGINES_DIRECTORY.rglob("*.py") if not ignored & set(path.parts)]
 
 
 def local_module_names() -> set[str]:
-    """Módulos propios de los motores (archivos y paquetes dentro de engines/) y el paquete zapada."""
+    """Own modules of the engines (files and packages inside engines/) and the zapada package."""
     names = {"zapada"}
     for path in engine_python_files():
         names.add(path.stem)
@@ -63,8 +63,8 @@ def imported_third_party_modules() -> set[str]:
 
 
 def declared_engine_dependencies() -> set[str]:
-    """Las dependencias de los extras de motores del pyproject raíz (todos menos los que eligen el PyTorch, cuda y cpu,
-    y `engines`, que solo junta a los demás)."""
+    """The dependencies of the engine extras of the root pyproject (all except those that choose PyTorch, cuda and cpu,
+    and `engines`, which only gathers the others)."""
     with PYPROJECT.open("rb") as handle:
         extras = tomllib.load(handle)["project"]["optional-dependencies"]
     dependencies = set()
@@ -77,8 +77,8 @@ def declared_engine_dependencies() -> set[str]:
 
 
 def model_names_in_engines() -> set[str]:
-    """Valores de las constantes de modelo de engines/ (un str, o el nombre de archivo de un Path("...")) y los pesos
-    del manifiesto de separación (zapada/runtime/separation_models.json)."""
+    """Values of the model constants of engines/ (a str, or the file name of a Path("...")) and the weights
+    of the separation manifest (zapada/runtime/separation_models.json)."""
     names = {model.weights.name for model in load_models().values()}
     for path in engine_python_files():
         for node in ast.parse(path.read_text(encoding="utf-8")).body:

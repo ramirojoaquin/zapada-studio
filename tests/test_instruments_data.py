@@ -1,5 +1,5 @@
-"""Las 75 fichas cargan y cumplen el formato: rango, transposición, fuente y licencia; y el validador rechaza lo
-roto."""
+"""The 75 profiles load and meet the format: range, transposition, source and license; and the validator rejects what
+is broken."""
 import shutil
 from pathlib import Path
 
@@ -137,9 +137,9 @@ def test_the_double_horn_has_its_trigger_in_the_profile():
 ])
 def test_the_low_strings_allow_a_tone_down_without_changing_the_standard_tuning(
         instrument_id, lowest, standard_lowest, drawing):
-    """Una guitarra en Drop D o un bajo con el Re grave tocan un tono abajo de su cuerda más grave estándar: el rango
-    lo admite (la transcripción no descarta esas notas), la primera afinación (la que muestran los visores) sigue
-    siendo la estándar y el carril de la guitarra se sigue dibujando como guitarra."""
+    """A guitar in Drop D or a bass with the low D plays a tone below its standard lowest string: the range
+    allows it (the transcription does not discard those notes), the first tuning (the one the viewers show) is still
+    the standard one and the guitar lane is still drawn as a guitar."""
     instrument = CATALOG.get(instrument_id)
     assert instrument.range_low == parse_note(lowest)
     assert instrument.tunings[0].name == "Estándar" and min(instrument.strings) == parse_note(standard_lowest)

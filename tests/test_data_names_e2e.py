@@ -1,6 +1,8 @@
-"""Los nombres que vienen de los datos siguen el idioma de la interfaz de punta a punta: sobre una obra de banda con
-curación (tests/curated_work.py), el menú Parte, las pistas curadas, la pregunta de la dudosa y las descartadas se
-rotulan en inglés y pasan a español al cambiar el idioma, sin reabrir la obra y sin tocar curation.json."""
+"""The names that come from the data follow the interface language end to end: on a band work with
+curation (tests/curated_work.py), the Part menu, the curated tracks, the question of the doubtful one and the discarded
+ones are
+labeled in English and switch to Spanish when the language changes, without reopening the work and without touching
+curation.json."""
 from __future__ import annotations
 
 import pytest

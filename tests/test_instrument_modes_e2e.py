@@ -1,6 +1,6 @@
-"""Modos de obra en la interfaz: el selector de los dos diálogos de importación, lo que se encola según el modo y la
-acción "Separar instrumentos" del panel de la obra. El pipeline va simulado: la cola no arranca procesos y cada
-trabajo se da por terminado a mano."""
+"""Work modes in the interface: the selector of the two import dialogs, what is queued according to the mode and the
+"Separate instruments" action of the work panel. The pipeline is simulated: the queue starts no processes and each
+job is finished by hand."""
 from __future__ import annotations
 
 import json
@@ -60,14 +60,15 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def click_radio(radio) -> None:
-    """Clic sobre el indicador del botón de radio: el centro de un botón ancho cae fuera de su zona activa."""
+    """Click on the radio button indicator: the center of a wide button falls outside its active zone."""
     QTest.mouseClick(radio, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                      QPoint(10, radio.height() // 2))
 
 
 def drive_dialog(mode: str, source: str = "") -> None:
-    """Con el diálogo modal abierto: escribe la fuente si falta, elige el modo con un clic real y acepta con otro.
-    Si algo falla cierra el diálogo, para que exec() vuelva y el test no se cuelgue."""
+    """With the modal dialog open: types the source if missing, chooses the mode with a real click and accepts with
+    another.
+    If something fails it closes the dialog, so that exec() returns and the test does not hang."""
     dialog = QApplication.activeModalWidget()
     try:
         assert isinstance(dialog, NewWorkDialog)
@@ -86,7 +87,7 @@ def drive_dialog(mode: str, source: str = "") -> None:
 
 
 def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
-    """Abre el diálogo de la importación por URL o de un archivo local, elige el modo y devuelve la sesión."""
+    """Opens the import dialog by URL or from a local file, chooses the mode and returns the session."""
     if is_url:
         QTimer.singleShot(50, lambda: drive_dialog(mode, SOURCE_URL))
         window.start_new_from_url()
@@ -98,7 +99,7 @@ def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
 
 
 def finish_fetch(window, session) -> None:
-    """Simula que el fetch terminó: deja obra.json y da por hecho el trabajo."""
+    """Simulates that the fetch finished: leaves obra.json and takes the job as done."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": "Obra", "kind": "audio"}), encoding="utf-8")
@@ -111,7 +112,7 @@ def queued_stages(window, session) -> list[str]:
 
 
 def follow_the_detected_mode(window, session) -> None:
-    """La detección segura cuenta hacia atrás: "Seguir ya" en la franja del diálogo, con un clic real."""
+    """The safe detection counts down: "Continue now" in the dialog strip, with a real click."""
     assert session.mode_question == ModeQuestion.COUNTDOWN
     button = window.tasks.dialogs[session].mode_panel.follow_now_button
     assert button.isVisible()

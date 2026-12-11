@@ -1,7 +1,7 @@
-"""Paleta para daltónicos de punta a punta (COMP-28): la ventana principal con una obra de banda abierta y el diálogo
-de Ajustes con clics y teclas reales. Elegir la paleta cambia en vivo, sin reiniciar, el color de los carriles de la
-multipista, de las filas del panel Pistas y de los visores; Cancelar la devuelve, Guardar la recuerda, el clic derecho
-vuelve a Estándar y la acción de la paleta de comandos la alterna."""
+"""Color-blind palette end to end (COMP-28): the main window with a band work open and the Settings dialog
+with real clicks and keys. Choosing the palette changes live, without restarting, the color of the multitrack
+lanes, of the Tracks panel rows and of the viewers; Cancel reverts it, Save remembers it, right click
+goes back to Standard and the command palette action toggles it."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -40,7 +40,7 @@ def band_work(window, qtbot, tmp_path, monkeypatch) -> Path:
 
 
 def bass_bar_color(window) -> str:
-    """El color de la barra de la cabecera del carril del bajo, tal como está pintado (hoja de estilos)."""
+    """The color of the bass lane header bar, as it is painted (style sheet)."""
     return lane(window, "bass").color_bar.styleSheet().split("background: ")[1].split(";")[0]
 
 
@@ -52,8 +52,9 @@ def open_settings(qtbot, window) -> SettingsDialog:
 
 
 def choose_palette(qtbot, dialog: SettingsDialog, name: str) -> None:
-    """Abre la lista del combo con un clic, baja o sube con las flechas hasta la opción y la elige con Enter (un clic
-    recién abierta la lista Qt lo ignora durante el intervalo de doble clic)."""
+    """Opens the combo list with a click, goes down or up with the arrows to the option and chooses it with Enter (a
+    click
+    right after the list opens is ignored by Qt during the double-click interval)."""
     combo = dialog.palette_combo
     click(combo)
     popup = combo.view()
@@ -94,7 +95,7 @@ def test_save_remembers_the_palette_and_right_click_goes_back_to_standard(qtbot,
     save = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save)
     click(save)
     assert dialog.result() == SettingsDialog.DialogCode.Accepted
-    dialog.save()  # lo que hace MainWindow.show_settings al volver de exec()
+    dialog.save()  # what MainWindow.show_settings does when returning from exec()
     assert window.settings.color_palette == color_palettes.COLORBLIND
     reopened = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     assert reopened.color_palette == color_palettes.COLORBLIND

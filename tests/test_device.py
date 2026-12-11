@@ -1,4 +1,4 @@
-"""Procesador de los motores: preferencia, hilos de CPU y elección entre GPU y CPU."""
+"""Processor of the engines: preference, CPU threads and choice between GPU and CPU."""
 import io
 import json
 import os

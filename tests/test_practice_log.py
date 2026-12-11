@@ -1,4 +1,4 @@
-"""Historial de práctica: tiempo total y semanal, racha de días, resumen por loop y el archivo practice.json."""
+"""Practice history: total and weekly time, day streak, per-loop summary and the practice.json file."""
 import json
 from datetime import date, timedelta
 

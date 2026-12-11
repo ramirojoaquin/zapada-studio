@@ -1,9 +1,10 @@
-"""Exportar video con clics reales sobre la ventana entera (VID-01, VID-04): el botón del panel Obra y Ctrl+E abren el
-diálogo; se eligen orientación, cuadros por segundo, el segundo visor con su parte, el video de fondo y el destino; el
-trabajo export-video corre de verdad (libx264) y se ve en el panel de trabajos hasta Hecho. El pentagrama sale
-apagado con su motivo, y el diálogo no deja exportar 2 visores iguales ni a la raíz de la carpeta personal.
+"""Export video with real clicks on the whole window (VID-01, VID-04): the Work panel button and Ctrl+E open the
+dialog; orientation, frames per second, the second viewer with its part, the background video and the destination are
+chosen; the
+export-video job really runs (libx264) and shows in the jobs panel until Done. The staff comes out
+turned off with its reason, and the dialog does not let you export 2 equal viewers or to the root of the home folder.
 
-El reproductor de la mezcla es un doble (tests/mix_player_double.py): nada abre un dispositivo de sonido."""
+The mix player is a double (tests/mix_player_double.py): nothing opens a sound device."""
 from __future__ import annotations
 
 import functools
@@ -53,7 +54,7 @@ def english(monkeypatch):
 def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(main_window, "WorkView",
                         functools.partial(WorkView, mix_player_factory=lambda parent: FakeMixPlayer(parent)))
-    # El trabajo corre de verdad, con libx264 y 2 procesos de dibujo: la prueba no toma la GPU compartida.
+    # The job really runs, with libx264 and 2 drawing processes: the test does not take the shared GPU.
     monkeypatch.setattr(work_export, "export_arguments",
                         lambda request: build_arguments(replace(request, encoder="libx264", workers=2)))
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
@@ -82,9 +83,11 @@ def click(widget: QWidget, position: QPoint | None = None) -> None:
 
 
 def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
-    """Abre la lista del combo con un clic, baja o sube con las flechas hasta la opción y la elige con Enter (un clic
-    recién abierta la lista Qt lo ignora durante el intervalo de doble clic, y esperar cierra la lista en offscreen;
-    las flechas saltan las opciones apagadas, como el pentagrama)."""
+    """Opens the combo list with a click, goes down or up with the arrows to the option and chooses it with Enter (a
+    click
+    right after the list opens is ignored by Qt during the double-click interval, and waiting closes the list in
+    offscreen;
+    the arrows skip the disabled options, like the staff)."""
     click(combo)
     popup = combo.view()
     assert popup.isVisible()
@@ -123,13 +126,13 @@ def probe(path: Path) -> dict:
 def test_exporting_a_video_from_the_work_panel_until_done_in_the_jobs_panel(qtbot, window, tmp_path):
     work = make_video_work(tmp_path / "obra", 3.0, with_video=True, stage=STAGE)
     open_work(qtbot, window, work.root)
-    # Abrir una obra con otra anticipación de la cascada no pisa los visores guardados en view.json.
+    # Opening a work with another falling-view lookahead does not overwrite the viewers saved in view.json.
     assert window.work_view.stage.slots == (StageSlot("piano"), StageSlot("tablature", "bass"))
     assert read_view_file(work.transcription_dir / VIEW_FILE_NAME).stage_slots == window.work_view.stage.slots
     dialog = open_dialog_from_work_panel(qtbot, window)
     assert dialog.top_viewer.viewer() == "piano" and dialog.top_viewer.track() == "piano"
     assert dialog.bottom_viewer.viewer() == "tablature" and dialog.bottom_viewer.track() == "bass"
-    # Todos los visores del catálogo se pueden exportar, el pentagrama y los de F9c incluidos.
+    # All the viewers of the catalog can be exported, the staff and those of F9c included.
     combo = dialog.top_viewer.viewer_combo
     for viewer in ("staff", "drum-kit", "voice", "karaoke"):
         item = combo.model().item(combo.findData(viewer))
@@ -156,7 +159,7 @@ def test_exporting_a_video_from_the_work_panel_until_done_in_the_jobs_panel(qtbo
     assert [arguments[index + 1] for index, item in enumerate(arguments) if item == "--viewer"] == [
         "piano:piano", "roll:bass"]
     assert "--background-video" in arguments and "--original-audio" in arguments
-    # El karaoke sale con el aspecto de los ajustes de la app (aquí, el de fábrica).
+    # The karaoke comes out with the look of the app settings (here, the factory one).
     assert "current_size=28" in arguments and "fill_color=#ffd166" in arguments
     window.jobs_dock.show()
     row = window.jobs_panel.pipeline_view.rows["export-video"]
@@ -201,7 +204,7 @@ def test_ctrl_e_opens_the_dialog_that_validates_viewers_and_destination_and_rese
 
 
 def test_dialog_capture_in_dark_theme_and_in_spanish(qtbot, dark_theme, window, tmp_path):
-    """Con ZAPADA_PNG_DIR guarda la captura del diálogo con el tema de la app (oscuro), en castellano."""
+    """With ZAPADA_PNG_DIR it saves the dialog capture with the app theme (dark), in Spanish."""
     work = make_video_work(tmp_path / "obra", 3.0, with_video=True, stage=STAGE)
     open_work(qtbot, window, work.root)
     install_language("es")

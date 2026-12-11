@@ -1,4 +1,4 @@
-"""La marca dentro de la app: los archivos existen, el ícono trae todos los tamaños y el logo se dibuja a 1x y a 2x."""
+"""The brand inside the app: the files exist, the icon carries all the sizes and the logo is drawn at 1x and at 2x."""
 from __future__ import annotations
 
 import pytest

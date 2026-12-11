@@ -1,5 +1,5 @@
-"""Costos observados: el mayor pico real de cada paso se guarda en la caché y la cola admite con el mayor entre la
-tabla y lo observado; el reintento por falta de memoria de la GPU se reconoce por código, no por texto."""
+"""Observed costs: the largest real peak of each step is saved in the cache and the queue admits with the larger of the
+table and the observed one; the retry for GPU out-of-memory is recognized by code, not by text."""
 import json
 from pathlib import Path
 

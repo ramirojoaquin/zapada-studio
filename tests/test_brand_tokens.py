@@ -1,4 +1,4 @@
-"""Los design tokens de la marca (assets/brand/tokens) siguen a la app y cumplen el contraste que promete el manual."""
+"""The brand's design tokens (assets/brand/tokens) follow the app and meet the contrast the manual promises."""
 import importlib.util
 import json
 from pathlib import Path

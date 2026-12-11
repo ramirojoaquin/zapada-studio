@@ -1,4 +1,4 @@
-"""MIDI sin hardware: un backend falso reemplaza a rtmidi."""
+"""MIDI without hardware: a fake backend replaces rtmidi."""
 import time
 
 from zapada.audio.midi_io import (

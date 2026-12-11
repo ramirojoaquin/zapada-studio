@@ -1,5 +1,5 @@
-"""Coherencia de la interfaz (paquete E): atajos y paleta con nombres parejos, chips que explican por qué están
-bloqueados (Dedos, Mi voz) y el indicador "Ped." del teclado en pantalla. Clics reales sobre la vista de obra."""
+"""Interface coherence (package E): shortcuts and palette with matching names, chips that explain why they are
+locked (Fingers, My voice) and the "Ped." indicator of the on-screen keyboard. Real clicks on the work view."""
 from __future__ import annotations
 
 import pytest
@@ -111,8 +111,8 @@ def test_ped_turns_off_when_the_port_is_lost_or_wait_mode_ends(view):
 
     view.midi.pedal_changed.emit(PedalEvent(127))
     assert all(keyboards_lit())
-    view.midi.status_changed.emit()  # sin puerto de entrada abierto
+    view.midi.status_changed.emit()  # without an open input port
     assert not any(keyboards_lit())
     view.midi.pedal_changed.emit(PedalEvent(127))
-    view.wait_session.state_changed.emit()  # el modo de espera no está prendido
+    view.wait_session.state_changed.emit()  # the standby mode is not on
     assert not any(keyboards_lit())

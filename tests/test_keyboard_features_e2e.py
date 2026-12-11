@@ -1,5 +1,5 @@
-"""Iluminar teclas (COMP-09) y Dedos (COMP-10) con clics reales: el botón, el clic derecho al valor por omisión, la
-acción de la paleta, lo que se guarda por obra y lo que sale por el puerto MIDI falso. Capturas de las tres vistas."""
+"""Light up keys (COMP-09) and Fingers (COMP-10) with real clicks: the button, the right click to the default value, the
+palette action, what is saved per work and what goes out through the fake MIDI port. Captures of the three views."""
 from __future__ import annotations
 
 import os

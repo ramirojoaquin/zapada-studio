@@ -1,5 +1,5 @@
-"""Sincronía de la partitura (COMP-15): interpolación entre anclas, armado desde pulsos con rubato, toques, arrastre,
-historia y archivo."""
+"""Score sync (COMP-15): interpolation between anchors, building from beats with rubato, taps, dragging,
+history and file."""
 import math
 
 import numpy as np
@@ -29,7 +29,8 @@ MEASURE_QUARTERS = [float(index * QUARTERS_PER_MEASURE) for index in range(MEASU
 
 
 def rubato_seconds(quarters: np.ndarray) -> np.ndarray:
-    """Segundos de cada negra con un tempo que va y viene entre 60 y 140 por minuto (rubato fuerte y periódico)."""
+    """Seconds of each quarter note with a tempo that goes back and forth between 60 and 140 per minute (strong,
+    periodic rubato)."""
     fine = np.linspace(0.0, MEASURES * QUARTERS_PER_MEASURE, MEASURES * QUARTERS_PER_MEASURE * 50 + 1)
     beats_per_minute = 100.0 + 40.0 * np.sin(2 * math.pi * fine / 90.0)
     step = 60.0 / beats_per_minute
@@ -38,7 +39,7 @@ def rubato_seconds(quarters: np.ndarray) -> np.ndarray:
 
 
 def worst_error_in_measures(clock: QuarterClock) -> float:
-    """El peor error de posición del cursor, en compases, sobre 2000 instantes de la pieza."""
+    """The worst cursor position error, in measures, over 2000 instants of the piece."""
     starts = rubato_seconds(np.array(MEASURE_QUARTERS))
     worst = 0.0
     for seconds in np.linspace(starts[0], starts[-1], 2000):
@@ -211,8 +212,8 @@ def test_the_downbeats_are_read_from_markers_json(tmp_path):
 
 
 def test_building_with_constant_tempo_leaves_the_cursor_almost_exact_from_both_sources():
-    """Con tempo constante (100 por minuto, empezando a los 3 s) el armado no debe agregar error propio: la cifra de
-    2,85 compases que se midió en el rubato es la de NO armar (una recta sola), no la del armado."""
+    """With constant tempo (100 per minute, starting at 3 s) the building must not add error of its own: the figure of
+    2.85 measures that was measured on the rubato is that of NOT building (a single line), not that of the building."""
     def seconds_of(quarters):
         return 3.0 + np.asarray(quarters, dtype=float) * 0.6
 

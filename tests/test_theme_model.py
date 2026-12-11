@@ -1,5 +1,5 @@
-"""Modelo de temas: la tabla de tokens oscuro y claro, el cambio en vivo en el mismo objeto, seguir al sistema y el
-contraste de textos y gráficos en los dos temas."""
+"""Theme model: the dark and light token table, the live change on the same object, following the system and the
+contrast of texts and graphics in both themes."""
 from __future__ import annotations
 
 import json
@@ -136,8 +136,8 @@ def test_the_light_theme_comes_from_the_brand_tokens(qapp):
 
 @pytest.mark.parametrize("name", [theme.DARK, theme.LIGHT])
 def test_text_and_graphics_contrast(qapp, name):
-    """Texto de cuerpo 4,5:1 sobre el fondo y las superficies; texto secundario sobre lo elevado, glifos y gráficos
-    3:1 (WCAG 1.4.3 y 1.4.11)."""
+    """Body text 4.5:1 on the background and the surfaces; secondary text on the raised surface, glyphs and graphics
+    3:1 (WCAG 1.4.3 and 1.4.11)."""
     theme.apply_theme(name, qapp)
     grounds = (theme.BACKGROUND, theme.SURFACE, theme.SURFACE_RAISED)
     failures = []

@@ -1,5 +1,5 @@
-"""La marca en la ventana real: ícono de la aplicación, logo en el encabezado de la biblioteca (y título de la obra al
-abrir una), y el logo del Acerca de abierto con un clic real."""
+"""The brand in the real window: application icon, logo in the library header (and work title when
+opening one), and the About logo opened with a real click."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer

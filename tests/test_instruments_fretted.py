@@ -1,4 +1,4 @@
-"""Cuerdas con trastes (VIS-11): pasajes conocidos y propiedades del camino de menor costo."""
+"""Fretted strings (VIS-11): known passages and properties of the lowest-cost path."""
 import pytest
 
 from zapada.instruments.catalog import load_catalog
@@ -21,25 +21,25 @@ def _fingered_positions(groups, tuning=STANDARD, max_fret=19, capo=0):
 
 
 def test_open_c_chord_comes_out_in_the_book_shape():
-    # C3 E3 G3 C4 E4 = x32010: la, re, sol, si, mi (cuerdas 1 a 5 contando desde E2 = 0)
+    # C3 E3 G3 C4 E4 = x32010: A, D, G, B, E (strings 1 to 5 counting from E2 = 0)
     voicing = _fingered_positions([[parse_note(n) for n in ("C3", "E3", "G3", "C4", "E4")]])[0]
     assert sorted(voicing) == sorted([(1, 3), (2, 2), (3, 0), (4, 1), (5, 0)])
 
 
 def test_the_loose_strings_come_out_open_even_if_another_string_has_a_fret():
-    # Cada cuerda de la afinación suena sola: al aire en lugar de pisada en la cuerda de abajo (re3 = la en el 5).
+    # Each string of the tuning sounds alone: open instead of fretted on the string below (D3 = A at the 5th).
     placed = [event[0] for event in _fingered_positions([[midi] for midi in STANDARD])]
     assert placed == [(string, 0) for string in range(6)]
 
 
 def test_the_open_e_minor_chord_uses_the_6_open_strings_except_the_fretted_ones():
-    # E2 B2 E3 G3 B3 E4 = 022000: solo la y re se pisan (traste 2); mi, sol, si y mi agudo, al aire.
+    # E2 B2 E3 G3 B3 E4 = 022000: only A and D are fretted (fret 2); E, G, B and high E, open.
     voicing = _fingered_positions([[parse_note(n) for n in ("E2", "B2", "E3", "G3", "B3", "E4")]])[0]
     assert sorted(voicing) == sorted([(0, 0), (1, 2), (2, 2), (3, 0), (4, 0), (5, 0)])
 
 
 def test_in_a_passage_the_open_string_note_wins_over_the_fretted_one_on_the_high_fret():
-    # Sol3 entre notas de la 1.ª posición: al aire (cuerda 3), no en el traste 5 de re ni en el 10 de la.
+    # G3 among notes of the 1st position: open (string 3), not on fret 5 of D nor on fret 10 of A.
     passage = [parse_note(n) for n in ("E3", "G3", "A3", "G3")]
     placed = [event[0] for event in _fingered_positions([[midi] for midi in passage])]
     assert placed[1] == (3, 0) and placed[3] == (3, 0)
@@ -75,7 +75,7 @@ def test_each_note_brings_alternatives_different_from_the_suggested_one():
 
 
 def test_capo_acts_as_the_open_string():
-    # Con cejilla en el traste 2, la nota de cejilla en la cuerda de mi grave es el traste 2 al aire.
+    # With a capo on fret 2, the capo note on the low E string is fret 2 open.
     positions = candidate_positions(parse_note("F#2"), STANDARD, 19, capo=2)
     assert any(position.open and position.fret == 2 for position in positions)
 
@@ -90,13 +90,13 @@ def test_without_events_there_is_no_assignment():
 
 
 def test_the_chosen_zone_takes_the_fingering_to_that_part_of_the_fretboard():
-    """Posición del visor de guitarra: la misma melodía en la 5.ª posición en vez de en la 1.ª."""
+    """Position of the guitar viewer: the same melody in the 5th position instead of the 1st."""
     melody = [[parse_note(name)] for name in ("A3", "B3", "C4", "D4")]
     low = _fingered_positions(melody)
     high = [[(note.position.string, note.position.fret) for note in event]
             for event in assign_frets(melody, STANDARD, 19, zone=(5, 8))]
     assert max(fret for event in low for _, fret in event) <= 3
-    # Las cuerdas al aire valen en cualquier zona; lo pisado queda entre los trastes 5 y 8.
+    # Open strings count in any zone; what is fretted stays between frets 5 and 8.
     assert all(5 <= fret <= 8 for event in high for _, fret in event if fret)
     assert sum(1 for event in high for _, fret in event if fret) >= 3
 
@@ -105,16 +105,17 @@ def test_one_finger_per_fret_from_the_hand_position():
     events = [[StringPosition(0, 8, False)], [StringPosition(1, 7, False)], [StringPosition(1, 5, False)],
               [StringPosition(2, 0, True)], [StringPosition(1, 10, False)]]
     positions = hand_positions(events)
-    # El do en el 8 deja la mano en la 5.ª (dedo 4), la sigue el 7 y el 5; al aire no la mueve; el 10 la sube al 7.
+    # The C on the 8th leaves the hand on the 5th (finger 4), the 7 and the 5 follow it; an open string does not move
+    # it; the 10 raises it to the 7th.
     assert positions == [5, 5, 5, 5, 7]
     fingers = [finger_for(event[0], position) for event, position in zip(events, positions, strict=True)]
     assert fingers == [4, 3, 1, 0, 4]
 
 
 @pytest.mark.parametrize(("shape", "fingers"), [
-    ([(1, 0), (2, 2), (3, 2), (4, 1), (5, 0)], [0, 2, 3, 1, 0]),  # la menor abierto
+    ([(1, 0), (2, 2), (3, 2), (4, 1), (5, 0)], [0, 2, 3, 1, 0]),  # open A minor
     ([(2, 0), (3, 2), (4, 3), (5, 2)], [0, 1, 3, 2]),  # re mayor
-    ([(0, 1), (1, 3), (2, 3), (3, 2), (4, 1), (5, 1)], [1, 3, 4, 2, 1, 1]),  # fa con cejilla
+    ([(0, 1), (1, 3), (2, 3), (3, 2), (4, 1), (5, 1)], [1, 3, 4, 2, 1, 1]),  # F with capo
 ])
 def test_the_fingers_of_the_book_chords(shape, fingers):
     places = [StringPosition(string, fret, fret == 0) for string, fret in shape]

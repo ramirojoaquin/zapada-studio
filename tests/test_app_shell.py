@@ -1,4 +1,4 @@
-"""Interfaz nueva: ajustes, paleta de comandos, idioma, barra lateral, escenario y transporte."""
+"""New interface: settings, command palette, language, sidebar, stage and transport."""
 import pytest
 from gpu_raster import video_stand_in
 from PySide6.QtCore import QCoreApplication, QSettings

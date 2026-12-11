@@ -1,6 +1,6 @@
-"""Clic, cuenta previa, tolerancia por loop y puntaje con clics reales sobre la ventana entera (COMP-01, COMP-06 y
-COMP-07). El reproductor de la mezcla es un doble (tests/mix_player_double.py) y el teclado MIDI no se abre: nada toca
-un dispositivo de sonido."""
+"""Click, count-in, per-loop tolerance and score with real clicks on the whole window (COMP-01, COMP-06 and
+COMP-07). The mix player is a double (tests/mix_player_double.py) and the MIDI keyboard is not opened: nothing touches
+a sound device."""
 from __future__ import annotations
 
 import json
@@ -12,13 +12,13 @@ from test_stage_e2e import click, make_band_work, open_work, process_pool, windo
 
 
 def right_click(widget) -> None:
-    """Clic derecho como lo entrega Qt: un evento de menú contextual por el ratón, que el control convierte en
-    reinicio."""
+    """Right click as Qt delivers it: a context menu event from the mouse, which the control converts into a
+    reset."""
     QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def set_loop(view, start: float, end: float) -> None:
-    """Pone el loop A-B en el controlador sin mpv (en las pruebas no hay archivo cargado)."""
+    """Sets the A-B loop on the controller without mpv (in the tests no file is loaded)."""
     view.controller.loop_start, view.controller.loop_end = start, end
     view.controller.loop_changed.emit(start, end)
 

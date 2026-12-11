@@ -28,7 +28,7 @@ def header(language="es", source="detected", confidence=0.9, duration=12.34):
 
 
 def chars_for(text, start, step):
-    """Letras con tiempo propio, una por una, a partir de `start` cada `step` segundos."""
+    """Letters with their own time, one by one, starting at `start` every `step` seconds."""
     return [{"char": char, "start": round(start + index * step, 3), "end": round(start + (index + 1) * step, 3)}
             for index, char in enumerate(text)]
 
@@ -120,7 +120,7 @@ def test_without_alignment_each_whisper_segment_becomes_verses_with_its_time():
     assert document["alignment"] == ALIGNMENT_VERSE and document["align_model"] is None
     assert [[word["text"] for word in verse["words"]] for verse in document["verses"]] == [
         ["Dobar", "dan."], ["Kako", "si"], ["Hvala"]]
-    # 9 de las 15 letras del segmento son del primer verso: el tiempo del segmento se reparte por letras
+    # 9 of the 15 letters of the segment belong to the first verse: the segment time is split by letters
     assert [(verse["start"], verse["end"]) for verse in document["verses"]] == [
         (10.0, 12.4), (12.4, 14.0), (20.0, 21.0)]
 

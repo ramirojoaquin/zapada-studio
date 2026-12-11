@@ -1,4 +1,4 @@
-"""Lógica de la biblioteca: búsqueda de obras, nombres y conversión de obra rápida a proyecto."""
+"""Library logic: work search, names and conversion of a quick work to a project."""
 import json
 from pathlib import Path
 

@@ -1,7 +1,8 @@
-"""Tema claro de punta a punta: Ajustes con clics y teclas reales sobre la ventana con una obra de banda abierta.
-Elegir Claro y Guardar cambia en vivo, sin reiniciar, la paleta de la ventana, el fondo, los chips, el transporte, el
-logo del encabezado y los visores; volver a Oscuro los devuelve. La acción de la paleta de comandos pasa por los
-tres."""
+"""Light theme end to end: Settings with real clicks and keys on the window with a band work open.
+Choosing Light and Save changes live, without restarting, the window palette, the background, the chips, the transport,
+the
+header logo and the viewers; going back to Dark restores them. The command palette action goes through all
+three."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -45,7 +46,7 @@ def band_work(window, qtbot, tmp_path, monkeypatch) -> Path:
 
 
 def choose_theme(qtbot, dialog: SettingsDialog, name: str) -> None:
-    """Abre la lista del combo con un clic y elige la opción con las flechas y Enter (como choose_palette)."""
+    """Opens the combo list with a click and chooses the option with the arrows and Enter (like choose_palette)."""
     combo = dialog.theme_combo
     click(combo)
     popup = combo.view()
@@ -63,11 +64,11 @@ def choose_theme(qtbot, dialog: SettingsDialog, name: str) -> None:
 def save_settings(dialog: SettingsDialog) -> None:
     click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save))
     assert dialog.result() == SettingsDialog.DialogCode.Accepted
-    dialog.save()  # lo que hace MainWindow.show_settings al volver de exec()
+    dialog.save()  # what MainWindow.show_settings does when returning from exec()
 
 
 def mean_lightness(widget: QWidget) -> float:
-    """La luminosidad media (0 a 255) del widget tal como se pinta."""
+    """The mean lightness (0 to 255) of the widget as it is painted."""
     QApplication.processEvents()
     image = widget.grab().toImage().convertToFormat(QImage.Format.Format_RGB888)
     raw = np.frombuffer(image.constBits(), dtype=np.uint8, count=image.bytesPerLine() * image.height())
@@ -124,7 +125,7 @@ def test_cancel_restores_the_previous_theme(qtbot, window, band_work):
 
 
 def test_the_own_viewers_repaint_without_restarting(qapp):
-    """Un visor ya dibujado (con su batería en caché) toma los colores nuevos en el cuadro siguiente."""
+    """A viewer already drawn (with its drum kit cached) takes the new colors on the next frame."""
     scene = OffscreenDrums()
     scene.set_note_color(theme.ACCENT)
     scene.place_offscreen(640, 240, 1.0, 1.0)

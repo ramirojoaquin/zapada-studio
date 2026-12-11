@@ -1,10 +1,10 @@
-"""Barrido de visores con clics reales: cada parte de la obra con cada visor del menú Visor, dibujando el cuadro de
-todos los visores a la vista en distintos momentos, sin errores en el log ni visores en estado de error."""
+"""Viewer sweep with real clicks: each part of the work with each viewer of the Viewer menu, drawing the frame of
+all the visible viewers at different moments, with no errors in the log and no viewers in an error state."""
 from __future__ import annotations
 
 import logging
 
-from test_stage_e2e import click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window  # noqa: F401 (fixtures de la ventana)
+from test_stage_e2e import click_in_popup, english, open_part_menu, open_work_in_part, process_pool, window  # noqa: F401 (window fixtures)
 from test_string_viewers_e2e import choose_viewer, make_strings_work
 
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas
@@ -20,7 +20,7 @@ def pick_part(qtbot, window, track: str) -> None:
 
 
 def paint_shown_canvases(window, moments: tuple[float, ...]) -> list[str]:
-    """Dibuja el cuadro de cada visor a la vista en cada momento; devuelve los que quedaron en error."""
+    """Draws the frame of each visible viewer at each moment; returns those that ended up in error."""
     failed: list[str] = []
     for canvas in window.work_view.stage.findChildren(RhiCanvas):
         if not canvas.isVisible():
@@ -66,7 +66,7 @@ def test_every_viewer_on_each_part_draws_without_errors(qtbot, window, tmp_path,
 
 
 def guitar_viewer_over_part(qtbot, window, track: str):
-    """Elige la parte y después el visor de guitarra, con clics; devuelve su lienzo."""
+    """Chooses the part and then the guitar viewer, with clicks; returns its canvas."""
     pick_part(qtbot, window, track)
     view = window.work_view
     choose_viewer(qtbot, window, "guitar", view.stage.shown_viewers()[0])

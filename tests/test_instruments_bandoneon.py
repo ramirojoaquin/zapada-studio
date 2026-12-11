@@ -1,12 +1,12 @@
-"""Bandoneón de 142 voces (VIS-23): disposición completa y regresión contra la frase del prototipo."""
+"""142-voice bandoneon (VIS-23): complete layout and regression against the prototype phrase."""
 import pytest
 
 from zapada.instruments.bandoneon import assign_bandoneon, load_layout
 from zapada.instruments.notes import parse_note
 
-# Frase de tango de ejemplo del prototipo (viewers_more.py, BANDONEON_PHRASE), en altura real.
+# Sample tango phrase of the prototype (viewers_more.py, BANDONEON_PHRASE), at real pitch.
 PROTOTYPE_PHRASE = ["E5", "D5", "C5", "A4", "G#4", "A4", "B4", "C5", "D5", "E5", "F5", "E5", "E3", "D#2", "E2"]
-# Sugerido por el prototipo: (mano, botón, sentido) en cada nota de la frase.
+# Suggested by the prototype: (hand, button, direction) for each note of the phrase.
 PROTOTYPE_PATH = [
     ("right", 36, "open"), ("right", 27, "open"), ("right", 31, "open"), ("right", 25, "open"), ("right", 15, "open"),
     ("right", 25, "open"), ("right", 21, "open"), ("right", 31, "open"), ("right", 27, "open"), ("right", 36, "open"),

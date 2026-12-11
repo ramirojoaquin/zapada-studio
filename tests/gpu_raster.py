@@ -1,5 +1,5 @@
-"""Rasterizador de prueba: ejecuta en numpy la misma cuenta que shaders/quad.* para revisar sin GPU, píxel a
-píxel, lo que una escena manda a dibujar."""
+"""Test rasterizer: runs in numpy the same computation as shaders/quad.* to check, without a GPU and pixel by
+pixel, what a scene sends to draw."""
 from __future__ import annotations
 
 import numpy as np
@@ -27,7 +27,7 @@ def _gradient(rows: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 def rasterize(batch: QuadBatch, images: dict[str, QImage], width: float, height: float, ratio: float,
               background=(0.0, 0.0, 0.0, 0.0)) -> QImage:
-    """Imagen (píxeles físicos) que dibujaría la GPU con este batch, mezclando premultiplicado como el pipeline."""
+    """Image (physical pixels) that the GPU would draw with this batch, blending premultiplied like the pipeline."""
     pixel_width, pixel_height = round(width * ratio), round(height * ratio)
     target = np.zeros((pixel_height, pixel_width, 4), dtype=np.float32)
     target[:] = background
@@ -82,7 +82,7 @@ def rasterize(batch: QuadBatch, images: dict[str, QImage], width: float, height:
 
 
 def render_scene(scene, background=(0.0, 0.0, 0.0, 0.0)) -> QImage:
-    """Pinta una escena (widget visual o superficie suelta) como lo haría su widget QRhi."""
+    """Paints a scene (visual widget or loose surface) as its QRhi widget would."""
     batch = QuadBatch()
     renderer = OffscreenImages()
     scene.paint_scene(batch, renderer)
@@ -90,8 +90,8 @@ def render_scene(scene, background=(0.0, 0.0, 0.0, 0.0)) -> QImage:
 
 
 def video_stand_in():
-    """Hace de MpvVideoWidget en las pruebas del escenario: un widget común con la lista de escenas que dibuja
-    encima, sin crear mpv."""
+    """Stands in for MpvVideoWidget in the stage tests: a plain widget with the list of scenes it draws
+    on top, without creating mpv."""
     video = QWidget()
     video.overlays = []
     return video

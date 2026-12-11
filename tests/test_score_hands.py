@@ -1,4 +1,4 @@
-"""El borrador de partitura respeta las manos corregidas a mano en la app (`<fuente>.hands.json`)."""
+"""The score draft respects the hands corrected by hand in the app (`<source>.hands.json`)."""
 import json
 import os
 import sys

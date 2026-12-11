@@ -1,4 +1,4 @@
-"""Mapa de tiempos de la partitura al audio: relojes por cuadrícula y por MIDI, notas activas, inicios y errores."""
+"""Map of times from the score to the audio: clocks by grid and by MIDI, active notes, starts and errors."""
 import json
 
 import mido
@@ -114,7 +114,7 @@ def test_interpolate_anchor_advances_linearly_between_notes_of_the_same_system()
     assert interpolate_anchor(times, anchors, -1.0) == (100.0, 0)
     assert interpolate_anchor(times, anchors, 1.0) == (150.0, 0)
     assert interpolate_anchor(times, anchors, 2.0) == (200.0, 0)
-    assert interpolate_anchor(times, anchors, 3.0) == (200.0, 0)  # el siguiente punto es de otro sistema
+    assert interpolate_anchor(times, anchors, 3.0) == (200.0, 0)  # the next point belongs to another system
     assert interpolate_anchor(times, anchors, 9.0) == (400.0, 1)
 
 

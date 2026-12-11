@@ -1,5 +1,5 @@
-"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones, créditos, accesos (encabezado,
-paleta, ayuda) y cambio de idioma en vivo."""
+""""About Zapada Studio" dialog: authorship, version, license, warranty, donations, credits, entry points (header,
+palette, help) and live language change."""
 from __future__ import annotations
 
 import pytest
@@ -34,7 +34,7 @@ def make_window(qtbot, tmp_path) -> MainWindow:
 
 
 def run_and_capture_about(trigger) -> AboutDialog:
-    """Dispara lo que abre el diálogo (modal) y devuelve la instancia abierta, cerrándola desde un temporizador."""
+    """Triggers what opens the dialog (modal) and returns the open instance, closing it from a timer."""
     found: list[AboutDialog] = []
 
     def capture_and_close() -> None:

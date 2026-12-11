@@ -1,4 +1,4 @@
-"""El candado de la GPU de la suite: una prueba marcada `gpu` lo tiene tomado mientras corre y las demás no."""
+"""The suite's GPU lock: a test marked `gpu` holds it while it runs and the others do not."""
 import pytest
 from filelock import FileLock, Timeout
 

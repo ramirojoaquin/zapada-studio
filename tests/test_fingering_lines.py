@@ -1,6 +1,6 @@
-"""Líneas de digitación de los visores de vientos y fuelle (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23, VIS-24): la
-melodía de una parte, la transposición de la app, la octava corrida (VIS-06), la digitación de la ficha y lo que la
-tabla no cubre o deja en duda, sin inventar nada."""
+"""Fingering lines of the wind and bellows viewers (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23, VIS-24): the
+melody of a part, the app transposition, the shifted octave (VIS-06), the profile fingering and what the
+table does not cover or leaves in doubt, without inventing anything."""
 import numpy as np
 import pytest
 
@@ -46,7 +46,7 @@ def test_the_melody_is_the_highest_note_of_each_attack():
 
 
 def test_the_alto_sax_fingers_the_written_note_from_its_table():
-    """Suena Do#4 en el saxo alto: se lee Sib4 escrito (Do#4 + 9) con el índice izquierdo y el Sib bis."""
+    """C#4 sounds on the alto sax: it reads as written Bb4 (C#4 + 9) with the left index and the Bb bis."""
     line = build_woodwind_line(*notes("C#4", "C5"), CATALOG.get("alto-sax"))
     first, second = line.steps
     assert (first.sounding, first.written) == (parse_note("C#4"), parse_note("Bb4"))
@@ -67,7 +67,7 @@ def test_what_does_not_fit_is_shifted_by_octave():
 
 
 def test_the_oboe_from_c_sharp_6_has_no_fingering():
-    """La tabla del oboe llega a Do6: Re6 está en el rango del oboe pero sin digitación, y no se inventa."""
+    """The oboe table reaches C6: D6 is in the oboe range but has no fingering, and none is invented."""
     line = build_woodwind_line(*notes("C6", "D6"), CATALOG.get("oboe"))
     assert line.steps[0].is_covered
     assert line.steps[1].octaves == 0 and line.steps[1].fingering is None
@@ -80,7 +80,7 @@ def test_the_bassoon_from_e_flat_4_has_no_fingering():
 
 
 def test_the_clarinet_altissimo_has_no_fingering():
-    """El clarinete en Sib llega en la ficha a Sib6 real (Do7 escrito) y la tabla a Do6 escrito."""
+    """The Bb clarinet reaches real Bb6 in the profile (written C7) and the table reaches written C6."""
     line = build_woodwind_line(*notes("A5", "Bb6"), CATALOG.get("clarinet-bb"))
     assert line.steps[0].is_covered and line.steps[1].written == parse_note("C7") and not line.steps[1].is_covered
 
@@ -91,7 +91,7 @@ def test_a_doubtful_fingering_arrives_with_its_reason():
 
 
 def test_the_b_flat_trumpet_shows_the_valves_of_each_note():
-    """Escritas Do4, Re4, Mi4 y La4 en la trompeta en Sib: al aire, 1-3, 1-2 y 1-2."""
+    """Written C4, D4, E4 and A4 on the Bb trumpet: open, 1-3, 1-2 and 1-2."""
     line = build_brass_line(*notes("Bb3", "C4", "D4", "G4"), CATALOG.get("trumpet-bb"))
     assert [step.written for step in line.steps] == [parse_note(name) for name in ("C4", "D4", "E4", "A4")]
     assert [step.fingering.valves for step in line.steps] == [(), (1, 3), (1, 2), (1, 2)]
@@ -113,7 +113,7 @@ def test_the_double_horn_uses_the_trigger_and_the_tuba_the_fourth_valve():
 
 
 def test_the_harmonica_gives_hole_and_direction_with_bends():
-    """En la diatónica en Do: Do4 es 1 soplado, Re4 -1, Do#4 es -1 con benda de 1 semitono."""
+    """On the diatonic in C: C4 is 1 blown, D4 is -1, C#4 is -1 with a 1-semitone bend."""
     line = build_harmonica_line(*notes("C4", "D4", "C#4"), CATALOG.get("diatonic-harmonica"), "C")
     blow, draw, bend = (step.option for step in line.steps)
     assert (blow.symbol, draw.symbol, bend.symbol) == ("1", "-1", "-1")
@@ -125,7 +125,7 @@ def test_the_harmonica_suggests_the_key_and_shifts_the_range():
     starts, ends, pitches = notes("G3", "B3", "D4", "G4")
     assert suggest_key(instrument, pitches) == "G"
     line = build_harmonica_line(starts, ends, pitches, instrument, "G")
-    # Re4 es -2 o 3 soplado: queda -2, el agujero más cerca del anterior.
+    # D4 is -2 or 3 blown: -2 is kept, the hole closest to the previous one.
     assert [step.option.symbol for step in line.steps] == ["1", "2", "-2", "4"]
     assert all(step.octaves == 0 for step in line.steps)
 
@@ -136,7 +136,7 @@ def test_the_chromatic_uses_the_slide():
 
 
 def test_a_note_without_a_hole_has_no_fingering():
-    """Fa#5 no existe en la diatónica en Do sin overblow (avanzado, apagado)."""
+    """F#5 does not exist on the diatonic in C without overblow (advanced, off)."""
     line = build_harmonica_line(*notes("F#5"), CATALOG.get("diatonic-harmonica"), "C")
     assert line.steps[0].option is None and line.uncovered == 1
 
@@ -147,15 +147,15 @@ def test_the_bandoneon_assigns_button_and_direction_with_chords():
     pitches = np.array([parse_note("C3"), parse_note("C4"), parse_note("E4")])
     line = build_bandoneon_line(starts, ends, pitches, CATALOG.get("bandoneon"))
     assert len(line) == 2 and [len(step.notes) for step in line.steps] == [2, 1]
-    # El Do3 solo está en la mano izquierda (la derecha empieza en La3).
+    # C3 is only in the left hand (the right starts at A3).
     assert line.steps[0].notes[0].choice.chosen.hand == "left"
     assert all(step.direction in (DIRECTION_OPEN, DIRECTION_CLOSE) for step in line.steps)
-    # A los 1.5 s suena el Do3 sostenido del primer ataque y el Mi4 del segundo.
+    # At 1.5 s the sustained C3 of the first attack sounds and the E4 of the second.
     assert sorted(line.sounding_notes(1.5)) == [(0, 0), (1, 0)]
 
 
 def test_each_woodwind_and_brass_in_the_catalog_has_its_viewer():
-    """VIS-24: las maderas, metales, armónicas y el bandoneón del catálogo abren un visor de digitación."""
+    """VIS-24: the woodwinds, brass, harmonicas and the bandoneon of the catalog open a fingering viewer."""
     expected = {"woodwind": WOODWIND_VIEWER, "harmonica": HARMONICA_VIEWER}
     for instrument in CATALOG.instruments:
         viewer = fingering_viewer_for(instrument)
@@ -189,8 +189,8 @@ def test_each_profile_reads_its_whole_range_without_error(viewer):
 
 
 def test_the_sax_is_suggested_by_register_and_can_be_changed():
-    """VIS-14: una parte de saxo (o de otro instrumento) se lee en el saxo que mejor cubre su registro; lo elegido
-    en la barra manda; una madera que no es saxo se lee en su ficha."""
+    """VIS-14: a sax part (or of another instrument) is read on the sax that best covers its register; what is chosen
+    in the bar rules; a woodwind that is not a sax is read in its own profile."""
     low_melody = np.array([parse_note(name) for name in ("A2", "C3", "E3", "G3", "C4")])
     resolved = resolve_instrument(WOODWIND_VIEWER, "alto-sax", "", low_melody)
     assert resolved.instrument.id in ("tenor-sax", "baritone-sax") and resolved.is_suggested
@@ -206,8 +206,8 @@ def test_the_sax_is_suggested_by_register_and_can_be_changed():
 
 
 def test_the_button_accordion_picks_a_button_per_note_and_reads_the_chords():
-    """VIS-27: cada nota del acorde tiene su botón; con 3 filas no hay alternativas y con 5 la nota repetida las
-    trae."""
+    """VIS-27: each note of the chord has its button; with 3 rows there are no alternatives and with 5 the repeated note
+    brings them."""
     instrument = CATALOG.get("button-accordion")
     starts = np.array([0.0, 0.0, 1.0])
     ends = np.array([0.8, 0.8, 1.8])

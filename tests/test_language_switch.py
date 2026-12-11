@@ -1,4 +1,4 @@
-"""Cambio de idioma en vivo: la interfaz se retraduce sin reiniciar y conserva la obra abierta."""
+"""Live language change: the interface is retranslated without restarting and keeps the open work."""
 from __future__ import annotations
 
 import runpy

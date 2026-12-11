@@ -1,5 +1,5 @@
-"""Controles del mezclador: la escala en dB de faders y vúmetros, la ley del panorama que muestran y
-el comportamiento del vúmetro (caída, retención del pico y luz de saturación)."""
+"""Mixer controls: the dB scale of faders and meters, the pan law they show and
+the meter behavior (fall, peak hold and saturation light)."""
 from __future__ import annotations
 
 import math

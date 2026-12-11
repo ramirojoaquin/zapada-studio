@@ -1,4 +1,4 @@
-"""Cuerdas frotadas (posición y dedo), batería (carriles y notación), regla de rango y despachador por familia."""
+"""Bowed strings (position and finger), drums (lanes and notation), range rule and per-family dispatcher."""
 from itertools import pairwise, product
 
 import pytest

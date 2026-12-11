@@ -1,5 +1,5 @@
-"""Tablas de digitación de maderas: consistencia de cada tabla (sin huecos, llaves del diagrama, principales distintas
-por registro, octava del saxo y duodécima del clarinete), búsqueda por altura real y rechazo de tablas rotas."""
+"""Woodwind fingering tables: consistency of each table (no gaps, diagram keys, main fingerings distinct
+per register, sax octave and clarinet twelfth), lookup by real pitch and rejection of broken tables."""
 import shutil
 from pathlib import Path
 

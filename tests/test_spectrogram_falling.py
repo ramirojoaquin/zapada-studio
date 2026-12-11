@@ -1,4 +1,4 @@
-"""Espectrograma en la vista de notas que caen: bins a columnas de teclas y tiempo a altura."""
+"""Spectrogram in the falling notes view: bins to key columns and time to height."""
 import numpy as np
 import pytest
 
@@ -13,7 +13,7 @@ from zapada.app.viewers.piano.spectrogram import (
 from zapada.instruments.keyboard_geometry import KeyGeometry, ManualAlignment, VideoRect
 
 INFO = SpectrogramInfo(duration=120.0, pixels_per_second=40.0, tile_seconds=60.0, tiles=("a.png", "b.png"))
-# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+# Keyboard of a 1920 px video: center of A0 at 3.4 px and a step of 37.35 px per white key.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 
 

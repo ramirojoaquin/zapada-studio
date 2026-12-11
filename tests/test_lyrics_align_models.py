@@ -1,4 +1,4 @@
-"""Tabla de modelos de alineación de la letra (OSS-07): solo licencias libres, revisión fija y descarga verificada."""
+"""Table of lyrics alignment models (OSS-07): only free licenses, pinned revision and verified download."""
 import hashlib
 import io
 import re
@@ -10,7 +10,7 @@ from zapada.errors import CodedError
 from zapada.lyrics import align_models
 from zapada.lyrics.align_models import ALIGN_MODELS, ALLOWED_LICENSES, AlignModel, align_model_for
 
-# Modelos que WhisperX usa por omisión y que no se pueden usar: no comerciales, sin licencia o con condiciones propias.
+# Models that WhisperX uses by default and that cannot be used: non-commercial, unlicensed or with their own conditions.
 REJECTED_REPOSITORIES = {
     "VOXPOPULI_ASR_BASE_10K_ES", "VOXPOPULI_ASR_BASE_10K_FR", "VOXPOPULI_ASR_BASE_10K_DE", "VOXPOPULI_ASR_BASE_10K_IT",
     "imvladikon/wav2vec2-xls-r-300m-hebrew", "theainerd/Wav2Vec2-large-xlsr-hindi",
@@ -59,7 +59,7 @@ class FakeResponse(io.BytesIO):
 
 
 def serve(monkeypatch, files: dict[str, bytes]) -> list[str]:
-    """urlopen falso: sirve `files` por nombre desde la revisión fija y da 404 para el resto."""
+    """Fake urlopen: serves `files` by name from the pinned revision and gives 404 for the rest."""
     requested = []
 
     def fake_urlopen(url, timeout):

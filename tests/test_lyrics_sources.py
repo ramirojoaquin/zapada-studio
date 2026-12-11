@@ -1,5 +1,5 @@
-"""Fuentes de la letra (COMP-16): lectura de .lrc, texto pegado, archivo provided.json y respuestas grabadas de
-LRCLIB."""
+"""Lyrics sources (COMP-16): reading of .lrc, pasted text, provided.json file and recorded LRCLIB
+responses."""
 import io
 import json
 import urllib.error

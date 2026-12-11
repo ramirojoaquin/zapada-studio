@@ -1,5 +1,5 @@
-"""El panel Pistas queda abierto por omisión (obra nueva y primera vez); lo que la persona cierra o cambia a mano se
-respeta al reabrir. Clics reales en el riel de la barra lateral, con la ventana y la obra sintética de banda de
+"""The Tracks panel stays open by default (new work and first time); what the person closes or changes by hand is
+respected on reopening. Real clicks on the sidebar rail, with the window and the synthetic band work of
 test_stage_e2e."""
 from __future__ import annotations
 

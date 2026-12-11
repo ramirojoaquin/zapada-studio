@@ -1,4 +1,4 @@
-"""Geometría de teclas: modo completo y alineación manual."""
+"""Key geometry: full mode and manual alignment."""
 import itertools
 
 import pytest
@@ -13,7 +13,7 @@ from zapada.instruments.keyboard_geometry import (
     is_black_key,
 )
 
-# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+# Keyboard of a 1920 px video: center of A0 at 3.4 px and a step of 37.35 px per white key.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 FULL_VIDEO = VideoRect(0, 0, 1920, 1080)
 
@@ -48,7 +48,7 @@ def test_manual_uses_center_and_step_of_the_references():
     la1 = geometry.key(33)
     assert la1.center == pytest.approx(3.4 + 7 * 37.35)
     assert la1.width == pytest.approx(37.35)
-    assert geometry.key(21).x == 0  # recortada: el centro está en 3,4 px, la mitad izquierda queda fuera
+    assert geometry.key(21).x == 0  # cropped: the center is at 3.4 px, the left half is outside
     assert geometry.key(21).width == pytest.approx(3.4 + 37.35 / 2)
 
 
@@ -67,7 +67,7 @@ def test_manual_crops_keys_outside_the_visible_area():
     assert not geometry.is_visible(108)
     assert geometry.key(108).width == 0
     assert geometry.key(100).right <= 900
-    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry.keys())  # noqa: SIM118 (KeyGeometry no es un dict)
+    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry.keys())  # noqa: SIM118 (KeyGeometry is not a dict)
 
 
 def test_uncropped_edge_for_the_pullers():
@@ -85,7 +85,7 @@ def test_default_manual_alignment_covers_a0_to_c8():
 
 
 def test_manual_alignment_with_chosen_keys():
-    # Do4 (60) con borde izquierdo en 0,4 y Do5 (72) con borde derecho en 0,6: 8 blancas ocupan 0,2
+    # C4 (60) with left edge at 0.4 and C5 (72) with right edge at 0.6: 8 white keys occupy 0.2
     alignment = ManualAlignment(0.4, 0.6, left_pitch=60, right_pitch=72)
     geometry = KeyGeometry.manual(1000, alignment, VideoRect(0, 0, 1000, 562))
     assert geometry.key(60).x == pytest.approx(400)

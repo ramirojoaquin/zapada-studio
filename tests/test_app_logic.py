@@ -1,4 +1,4 @@
-"""Lógica sin ventana de la app: reloj, índice de notas, práctica, trabajos, MIDI y atajos."""
+"""Window-less logic of the app: clock, note index, practice, jobs, MIDI and shortcuts."""
 import re
 from pathlib import Path
 

@@ -1,6 +1,6 @@
-"""Acordeón de botones y tablatura de botones (VIS-23, VIS-27): la elección de botón de los sistemas C y B, la
-numeración de la tablatura, el tamaño de los anillos según el tiempo, el carril de tiempo y los cuadros fuera de
-pantalla del bandoneón y del acordeón (sin ventana: QT_QPA_PLATFORM=offscreen)."""
+"""Button accordion and button tablature (VIS-23, VIS-27): the button choice of the C and B systems, the
+tablature numbering, the ring size by time, the time lane and the off-screen frames of the bandoneon and
+the accordion (no window: QT_QPA_PLATFORM=offscreen)."""
 import itertools
 from types import SimpleNamespace
 
@@ -62,8 +62,8 @@ def test_with_3_rows_each_note_has_one_button_and_with_5_some_have_two(system):
 
 
 def test_the_rows_of_the_c_and_b_systems_place_each_note_where_their_layout_says():
-    """Do4 (60) en la fila 2 de los 2 sistemas; Do#4 sube a la fila 3 en el C y baja a la 1 en el B (el orden de las
-    filas es el inverso)."""
+    """C4 (60) on row 2 of both systems; C#4 goes up to row 3 on the C and down to row 1 on the B (the order of the
+    rows is the inverse)."""
     rows = {system: {midi: {button.row for button in button_accordion.buttons_for(system, 3, midi)}
                      for midi in (60, 61, 62)} for system in ("C", "B")}
     assert rows["C"] == {60: {2}, 61: {3}, 62: {1}}

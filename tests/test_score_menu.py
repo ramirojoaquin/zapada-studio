@@ -1,4 +1,4 @@
-"""Menú Partitura de la barra de la obra (clics reales), ScoreActions y TaskSession."""
+"""Score menu of the work bar (real clicks), ScoreActions and TaskSession."""
 import json
 from pathlib import Path
 

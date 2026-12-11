@@ -1,4 +1,4 @@
-"""Clic derecho en un control con valor: vuelve a su valor por omisión y avisa como un cambio del usuario."""
+"""Right click on a control with a value: it goes back to its default value and notifies like a user change."""
 import pytest
 from PySide6.QtCore import QObject, QPoint, QSettings, Signal
 from PySide6.QtGui import QContextMenuEvent

@@ -1,8 +1,9 @@
-"""Las líneas de una sección con clics reales sobre la ventana entera: Pistones apila una fila por línea con la
-sección y lee 1 sola al elegir la línea en el menú Parte, el visor de voz pinta cada línea con su tono, y en el panel
-Pistas cada línea tiene M, S y volumen bajo su sección y se puede elegir en Yo toco.
+"""The lines of a section with real clicks on the whole window: Valves stacks one row per line with the
+section and reads only 1 when the line is chosen in the Part menu, the voice viewer paints each line with its tone, and
+in the
+Tracks panel each line has M, S and volume under its section and can be chosen in Yo toco.
 
-Usa la ventana y los clics de test_stage_e2e y test_mix_ui_e2e (reproductor doble, sin audio ni modelos)."""
+It uses the window and the clicks of test_stage_e2e and test_mix_ui_e2e (double player, no audio or models)."""
 from __future__ import annotations
 
 import functools
@@ -33,7 +34,7 @@ from zapada.transcription.track_notes import record_track, track_notes_file, wri
 from zapada.works.view_state import StageSlot
 from zapada.works.work import WorkPaths
 
-# Las fixtures de test_stage_e2e (la ventana y el inglés automático), que pytest encuentra por nombre en el módulo.
+# The fixtures of test_stage_e2e (the window and the automatic English), which pytest finds by name in the module.
 english = test_stage_e2e.english
 process_pool = test_stage_e2e.process_pool
 window = test_stage_e2e.window
@@ -43,7 +44,7 @@ LINES = {"other~1": SECTION, "other~2": SECTION}
 
 
 def make_trumpets_work(root: Path) -> Path:
-    """La obra sintética de banda con `other` transcripta como trompeta a 2 voces y ya partida en sus 2 líneas."""
+    """The synthetic band work with `other` transcribed as a 2-voice trumpet and already split into its 2 lines."""
     make_band_work(root)
     paths = WorkPaths(root)
     audio = tone(72, 4.0) + tone(64, 4.0)
@@ -71,7 +72,7 @@ def test_valves_stacks_the_section_lines_and_reads_a_single_one_from_the_part_me
     choose_viewer(qtbot, window, "piano", "valves")
     assert stage.slots == (StageSlot("valves", SECTION),)
     canvas = view.fingering.canvases["valves"]
-    # Las filas aparecen antes que sus líneas de digitación (se calculan aparte): se espera a las dos cosas.
+    # The rows appear before their fingering lines (those are computed separately): both things are awaited.
     qtbot.waitUntil(lambda: len(canvas.rows) == 2 and all(len(row.line) == 8 for row in canvas.rows), timeout=15000)
     first, second = canvas.rows
     assert first.name.endswith(" 1") and second.name.endswith(" 2")

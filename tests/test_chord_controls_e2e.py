@@ -1,5 +1,6 @@
-"""Los controles de acordes de la vista Notes con clics reales: leer los acordes del audio, fuente, estilo y
-simplificado, con el clic derecho que vuelve a la omisión, lo guardado en view.json y lo que se restaura al reabrir."""
+"""The chord controls of the Notes view with real clicks: reading the chords from the audio, source, style and
+simplified, with the right click that goes back to the default, what is saved in view.json and what is restored on
+reopening."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,7 +15,7 @@ from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_fi
 from zapada.works.work import WorkPaths
 
 LEFT = Qt.MouseButton.LeftButton
-# Do mayor en bloques de 5 s: C, Am, F, G.
+# C major in 5 s blocks: C, Am, F, G.
 PROGRESSION = [("C", 0, ""), ("Am", 9, "m"), ("F", 5, ""), ("G", 7, "")]
 
 

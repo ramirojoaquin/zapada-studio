@@ -1,4 +1,4 @@
-"""Estado de cada paso del pipeline leído del disco, lo que falta correr y la copia antes de rehacer."""
+"""State of each pipeline step read from disk, what is left to run and the copy before redoing."""
 import json
 import os
 from datetime import datetime
@@ -135,7 +135,7 @@ def test_without_audio_there_is_no_milestone_and_everything_waits_for_fetch(tmp_
 
 
 def work_with_lyrics(root, language: str, origin: str) -> WorkPaths:
-    """Obra con la voz principal y una letra hecha en `idioma` (fijado o detectado), más nueva que la voz."""
+    """Work with the main voice and a lyric made in `idioma` (set or detected), newer than the voice."""
     paths = imported_work(root)
     write_file(paths.stem_file("lead_vocals"), "voz", 1500)
     write_file(paths.lyrics_file, json.dumps({"language": language, "language_source": origin,
@@ -152,7 +152,7 @@ def test_changing_the_lyrics_language_outdates_the_lyrics(tmp_path):
     assert state.status == StageStatus.OUTDATED
     assert state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
     assert state.newer_input == paths.work_file
-    # El mismo idioma que se detectó no obliga a rehacer; el resto de obra.json queda igual.
+    # The same language that was detected does not force redoing; the rest of obra.json stays the same.
     pipeline.record_lyrics_language(paths, "es")
     assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
     assert json.loads(paths.work_file.read_text())["title"] == "Obra"

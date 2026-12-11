@@ -1,6 +1,6 @@
-"""Reportar un problema, con clics reales y un servidor HTTP local que simula el receptor: completar y enviar, error de
-límite con sus dos salidas, validación de campos, "Ver qué se envía" y las entradas de la paleta y de los atajos. Nunca
-se abre un navegador ni se sale a la red."""
+"""Report a problem, with real clicks and a local HTTP server that simulates the receiver: complete and send, limit
+error with its two exits, field validation, "See what is sent" and the palette and shortcut entries. A browser is
+never opened and nothing goes out to the network."""
 from __future__ import annotations
 
 import json
@@ -27,7 +27,7 @@ DESCRIPTION = "Al abrir una obra la ventana se cierra sola"
 
 
 class OpenedUrls:
-    """Reemplaza a QDesktopServices: anota las URL en vez de abrir un navegador o un cliente de correo."""
+    """Replaces QDesktopServices: records the URLs instead of opening a browser or a mail client."""
 
     urls: list[str] = []
 

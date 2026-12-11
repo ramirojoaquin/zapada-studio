@@ -1,5 +1,5 @@
-"""Atajos nuevos del paquete E con teclas reales sobre la ventana con una obra abierta: Ctrl+R graba una toma (micrófono
-falso), Ctrl+Shift+K recorre la cuenta previa y Ctrl+Shift+M abre la anotación en la posición actual."""
+"""New shortcuts of package E with real keys on the window with a work open: Ctrl+R records a take (fake microphone),
+Ctrl+Shift+K cycles the count-in and Ctrl+Shift+M opens the annotation at the current position."""
 from __future__ import annotations
 
 import pytest
@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog
 
-# Las pruebas reutilizan la ventana, el micrófono y la cámara falsos de las tomas.
+# The tests reuse the fake window, microphone and camera of the takes.
 from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, process_pool, window  # noqa: F401
 from video_work import make_video_work
 

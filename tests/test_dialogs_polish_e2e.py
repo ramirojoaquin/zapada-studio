@@ -1,5 +1,6 @@
-"""Pulido de cuadros, mezclador acoplado, Ajustes, biblioteca e importación (paquete D de la auditoría de interfaz),
-con clics reales: nada cortado, nada crudo, el EQ legible y con estado, el metrónomo en el dock y la cola con avance."""
+"""Polish of dialogs, docked mixer, Settings, library and import (package D of the interface audit),
+with real clicks: nothing clipped, nothing raw, the EQ legible and with state, the metronome in the dock and the queue
+with progress."""
 from __future__ import annotations
 
 import pytest

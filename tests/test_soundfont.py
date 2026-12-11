@@ -1,4 +1,4 @@
-"""Elección del renderizador de MIDI (piano abierto o soundfont del sistema), sus comandos y la normalización."""
+"""Choice of the MIDI renderer (open piano or system soundfont), its commands and normalization."""
 from pathlib import Path
 
 import mido

@@ -1,6 +1,6 @@
-"""Calibrar la latencia de entrada a mano con clics reales sobre la ventana entera (COMP-06): un clic regular falso,
-toques con el botón, la barra espaciadora y el micrófono falso, el valor que queda en Ajustes, el clic derecho que lo
-reinicia y la paleta de comandos. Ninguna prueba abre un parlante ni un micrófono reales."""
+"""Calibrate the input latency by hand with real clicks on the whole window (COMP-06): a fake regular click,
+taps with the button, the space bar and the fake microphone, the value that remains in Settings, the right click that
+resets it and the command palette. No test opens a real speaker or microphone."""
 from __future__ import annotations
 
 import numpy as np
@@ -22,7 +22,7 @@ JITTER_MS = [31.0, -22.0, 3.0, -2.0, 1.0, 0.0, -3.0, 2.0, -1.0, 0.0, 70.0, 2.0, 
 
 
 class TapRig:
-    """El reloj y el parlante falsos de la calibración: el clic sale de una vez y el reloj lo mueve la prueba."""
+    """The fake clock and speaker of the calibration: the click goes out at once and the clock is moved by the test."""
 
     def __init__(self) -> None:
         self.now = 0.0
@@ -48,7 +48,7 @@ def rig(monkeypatch) -> TapRig:
 
 
 def run_in_modal(action) -> None:
-    """Corre `action` con el diálogo modal que esté abierto, apenas el bucle de eventos lo muestre."""
+    """Runs `action` with the modal dialog that is open, as soon as the event loop shows it."""
     QTimer.singleShot(50, action)
 
 

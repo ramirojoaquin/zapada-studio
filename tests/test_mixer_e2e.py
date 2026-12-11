@@ -1,7 +1,7 @@
-"""Mezclador de punta a punta con clics reales: abrir por botón, paleta y atajo, divisor,
-maximizar y restaurar, cada control de la tira (M, S, fader, panorama, Abrir, Yo toco) sincronizado en los 2 sentidos
-con el carril, el maestro con el volumen del transporte, lo guardado en view.json y los vúmetros con el reproductor
-real (mpv con ao=null)."""
+"""Mixer end to end with real clicks: open by button, palette and shortcut, divider,
+maximize and restore, each strip control (M, S, fader, pan, Open, Yo toco) synchronized in both directions
+with the lane, the master with the transport volume, what is saved in view.json and the meters with the real player
+(mpv with ao=null)."""
 from __future__ import annotations
 
 import json
@@ -314,7 +314,7 @@ def test_the_strip_fader_reaches_the_quiet_zone_below_minus_40_db(qtbot, window,
 
 
 def test_the_master_levels_signal_is_connected_to_a_bound_method_of_the_dock(qtbot, window, band_work):
-    """Un método enlazado deja que Qt desconecte al destruirse el dock; una lambda sin receptor sobrevive y falla."""
+    """A bound method lets Qt disconnect when the dock is destroyed; a lambda without a receiver survives and fails."""
     open_band_work(qtbot, window, band_work)
     player = window.work_view.multitrack.mix.player
     player.master_levels_changed.emit((0.5, 0.5))

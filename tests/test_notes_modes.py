@@ -1,5 +1,5 @@
-"""La elección de Notas por visor (VIS-28): el control, su ciclo, lo que se guarda en view.json y a quién pertenece
-un widget."""
+"""The Notes choice per viewer (VIS-28): the control, its cycle, what is saved in view.json and to whom a widget
+belongs."""
 from __future__ import annotations
 
 import pytest

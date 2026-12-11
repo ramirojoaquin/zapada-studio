@@ -1,5 +1,5 @@
-"""Importar un paquete de obra no congela la ventana: se descomprime en un hilo de fondo mientras un aviso fijo
-dice que está en curso, y al terminar la obra aparece en la biblioteca."""
+"""Importing a work package does not freeze the window: it is unzipped on a background thread while a fixed notice
+says it is in progress, and when it finishes the work appears in the library."""
 from __future__ import annotations
 
 import threading

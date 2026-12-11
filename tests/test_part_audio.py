@@ -1,6 +1,7 @@
-"""Sonido de cada instrumento y audio MIDI de las partes: la tabla única de sonidos, un SFZ instalado que se usa sin
-tocar más que la tabla, el MIDI con su programa General MIDI, el nivel del render y la caché que se invalida cuando
-cambian las notas (Sensibilidad y Motor) o el sonido."""
+"""Sound of each instrument and MIDI audio of the parts: the single sounds table, an installed SFZ that is used by
+touching nothing but the table, the MIDI with its General MIDI program, the render level and the cache that is
+invalidated when
+the notes (Sensitivity and Engine) or the sound change."""
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -53,7 +54,7 @@ def write_notes(paths: WorkPaths, track: str, pitches: list[int]) -> Path:
 
 
 def make_band(root: Path) -> WorkPaths:
-    """Una obra con bajo y batería separados, cada uno con sus notas."""
+    """A work with separated bass and drums, each with its notes."""
     paths = WorkPaths(root)
     for name in ("bass", "drums"):
         write_tone(paths.stems_dir / f"{name}.flac", SECONDS)

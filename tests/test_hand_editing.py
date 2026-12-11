@@ -1,5 +1,5 @@
-"""Corrección manual de manos: selección con el mouse en el rollo y en la cascada, atajos, menú, deshacer,
-guardado, barra de estadísticas y exportación. Los clics son eventos reales de QTest."""
+"""Manual hand correction: selection with the mouse in the roll and in the falling view, shortcuts, menu, undo,
+saving, statistics bar and export. The clicks are real QTest events."""
 from __future__ import annotations
 
 import json
@@ -176,7 +176,7 @@ def test_shortcuts_bar_statistics_and_persistence(qtbot, view, tmp_path):
     assert view.statistics_bar.primary.left.label.text() == "Left 2"
     callbacks["redo_hands"]()
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
-    # Ctrl+Z de la obra (Edit > Undo) deshace la última corrección de mano si fue lo último que se hizo.
+    # The work's Ctrl+Z (Edit > Undo) undoes the last hand correction if it was the last thing done.
     callbacks["undo"]()
     assert hands(view) == [HAND_LEFT, HAND_LEFT, HAND_RIGHT]
     callbacks["redo"]()

@@ -1,4 +1,4 @@
-"""Transposición visual: notas, teclas encendidas, espectrograma y rango siguen al audio sin tocar lo guardado."""
+"""Visual transposition: notes, lit keys, spectrogram and range follow the audio without touching what is saved."""
 from __future__ import annotations
 
 import json
@@ -162,7 +162,7 @@ def test_the_spectrogram_bins_in_the_falling_view_shift_whole_semitones(semitone
     base_left, base_right = bin_columns(INFO, centers, geometry.width)
     left, right = bin_columns(INFO, centers, geometry.width, semitones)
     shift = 3 * semitones
-    # El bin i transpuesto ocupa donde estaba el bin i + 3 n sin transponer (sin contar los de las puntas).
+    # The transposed bin i occupies where bin i + 3 n was without transposing (not counting those at the ends).
     index = np.arange(3, len(left) - 3)
     index = index[(index + shift >= 3) & (index + shift < len(left) - 3)]
     assert len(index) > 100
@@ -248,7 +248,7 @@ def test_with_transposition_the_selection_follows_the_note_and_the_override_is_s
     x, y, width, height = rects[list(positions).index(0)]
     QTest.mouseClick(roll, BUTTON, NO_MODIFIER, QPoint(int(x + width / 2), int(y + height / 2)))
     assert list(view.hand_editor.selected_positions()) == [0]
-    # Donde estaba la nota sin transponer ya no hay nada que elegir.
+    # Where the note was before transposing there is nothing left to choose.
     assert roll.note_at(QPointF(x + width / 2, y + 2 * roll.plot_rect().height() / 88 + height / 2)) is None
     view.callbacks()["hand_right"]()
     midi = root / "Transcripcion" / "midi" / "audio.mid"
