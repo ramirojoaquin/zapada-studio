@@ -14,8 +14,8 @@ from zapada.runtime.translation_languages import TRANSLATION_TARGETS
 
 # Remove a language from here once its catalog is translated: the strict xfail turns its test red until then.
 PENDING_TRANSLATION = frozenset({
-    "pt_BR", "pt_PT", "fr", "de", "it", "nl", "pl", "ru", "uk", "tr", "cs", "sv", "da", "nb", "fi", "el", "hu", "ro",
-    "ca", "ja", "zh_CN", "zh_TW", "ko", "vi", "id", "th", "hi", "ar", "he", "fa",
+    "pt_PT", "fr", "de", "it", "nl", "pl", "ru", "uk", "tr", "cs", "sv", "da", "nb", "fi", "el", "hu", "ro", "ca",
+    "ja", "zh_CN", "zh_TW", "ko", "vi", "id", "th", "hi", "ar", "he", "fa",
 })
 LANGUAGES = [pytest.param(code, marks=pytest.mark.xfail(reason="pending translation", strict=True))
              if code in PENDING_TRANSLATION else code for code in TRANSLATION_TARGETS]
