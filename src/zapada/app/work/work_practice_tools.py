@@ -13,8 +13,10 @@ from zapada.app.player.input_services import MicrophoneService, MidiService
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
 from zapada.app.player.practice_tools import click_block, click_block_text
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.record_chip import record_block_text
+from zapada.app.viewers.song_viewers import file_stamp
 from zapada.app.work.click_panel import ClickPanel
 from zapada.app.work.panels import PracticePanel
 from zapada.app.work.practice_journal import PracticeJournal
@@ -30,6 +32,7 @@ from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
 from zapada.errors import CodedError
 from zapada.works import library
 from zapada.works.markers import SavedLoop
+from zapada.works.stages import BEATS_STAGE, SCORE_STAGE, STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
 
 if TYPE_CHECKING:
@@ -67,7 +70,7 @@ class WorkPracticeToolsMixin(WorkViewHost):
         self.takes = None if audio_input is None else TakesSession(
             self.controller, audio_input, lambda: self.settings.input_latency_ms, camera_backend,
             lambda: self.settings.take_camera_id, self)
-        # What the click grid was last built from (tempo asked for, marked bars, duration).
+        # What the click grid was last built from (tempo asked for, marked bars, duration, beats and sections files).
         self._click_inputs: tuple | None = None
 
     def _connect_practice_signals(self) -> None:
@@ -81,6 +84,7 @@ class WorkPracticeToolsMixin(WorkViewHost):
         self.controller.click_changed.connect(self._save_click_settings)
         self.click_panel.bpm_edited.connect(self._refresh_click_grid)
         self.click_panel.separate_requested.connect(self.separate_instruments)
+        self.click_panel.beats_requested.connect(self.detect_beats)
         self.practice_journal.error_occurred.connect(lambda info: self.message_posted.emit(error_text(info)))
         self.wait_panel.lights_panel.output_settings_requested.connect(self.settings_requested)
         self._connect_takes()
@@ -94,11 +98,14 @@ class WorkPracticeToolsMixin(WorkViewHost):
         tools.click_volume_requested.connect(controller.set_click_volume)
         tools.record_requested.connect(self.request_take_recording)
         tools.separate_requested.connect(self.separate_instruments)
+        tools.beats_requested.connect(self.detect_beats)
         self.transport.tuner_requested.connect(self.tuner_requested)
         tools.set_record_available(self.takes is not None)
         for signal in (controller.click_changed, controller.speed_changed, controller.transpose_changed,
                        controller.tuning_changed, controller.coupling_changed, self.mix.availability_changed):
             signal.connect(self.refresh_practice_tools)
+        # The separated tracks finished loading: what the click needs from them changed.
+        controller.track_mixer.loaded.connect(self.refresh_practice_tools)
         if self.takes is not None:
             self.takes.recording_changed.connect(self.refresh_practice_tools)
         self.refresh_practice_tools()
@@ -153,6 +160,12 @@ class WorkPracticeToolsMixin(WorkViewHost):
         self.wait_session.default_tolerance_ms = settings.tolerance_ms or DEFAULT_TOLERANCE_MS
         self.wait_session.apply_tolerance()
 
+    def refresh_click_grid_after_job(self, job: Job) -> None:
+        """The beats or the sections changed on disk: the click follows them without reopening the work."""
+        if job.stage in (BEATS_STAGE, SCORE_STAGE, STRUCTURE_STAGE) and job.status == JobStatus.DONE:
+            self._refresh_click_grid()
+            self.refresh_practice_tools()
+
     def _refresh_click_grid(self) -> None:
         """Builds the click grid again if what defines it changed: the tempo asked for, the marked bars or the tempo
         map."""
@@ -160,13 +173,15 @@ class WorkPracticeToolsMixin(WorkViewHost):
             return
         downbeats = sorted(beat.time for beat in self.markers.data.downbeats)
         bpm = self.controller.click_settings().bpm
-        inputs = (bpm, tuple(downbeats), self.controller.clock.duration)
+        inputs = (bpm, tuple(downbeats), self.controller.clock.duration, file_stamp(self.paths.beats_file),
+                  file_stamp(self.paths.structure_file))
         if inputs == self._click_inputs:
             return
         self._click_inputs = inputs
         tempo_paths = [self.paths.tempo_file(name) for name in library.NOTE_SOURCES]
         try:
-            grid = build_click_grid(bpm, downbeats, tempo_paths, self.controller.clock.duration)
+            grid = build_click_grid(bpm, downbeats, tempo_paths, self.controller.clock.duration, self.paths.beats_file,
+                                    self.paths.structure_file)
         except CodedError as error:
             logger.warning("Could not build the click grid of %s: %s", self.paths.root, error)
             self.message_posted.emit(error_text(error.info))

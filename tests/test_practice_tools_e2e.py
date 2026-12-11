@@ -3,6 +3,7 @@
 The player is the real one (mpv with ao=null) and the microphone, the fake one of tests/fake_audio_input.py."""
 from __future__ import annotations
 
+import numpy as np
 import pytest
 from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtTest import QTest
@@ -12,7 +13,10 @@ from test_takes_e2e import SECONDS, backend, camera, english, play_into_micropho
 from video_work import make_video_work
 
 from zapada.app.player.practice_tools import ClickBlock, ClickPopup, click_block, format_record_time
+from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.audio.takes import read_takes
+from zapada.score.beat_map import write_beats_file
+from zapada.works.stages import BEATS_STAGE
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
@@ -245,3 +249,62 @@ def test_the_takes_strip_uses_the_same_record_chip_and_explains_when_it_is_block
     assert "separated tracks" in strip.record_button.toolTip()
     strip.set_record_block("")
     assert not strip.reason_label.isVisible() and strip.record_button.property("blocked") is False
+
+
+def write_work_beats(paths, period: float = 0.4) -> list[float]:
+    beats = [0.5 + period * index for index in range(int(SECONDS / period) - 1)]
+    write_beats_file(paths.beats_file, beats, beats[::4])
+    return beats
+
+
+def open_work_without_tempo(qtbot, window, root):
+    window.resize(*WINDOW_SIZE)
+    window.open_work(root)
+    view = window.work_view
+    qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
+    qtbot.waitUntil(view.controller.is_mix_loaded, timeout=15000)
+    qtbot.waitUntil(lambda: view.controller.clock.duration > SECONDS - 1, timeout=15000)
+    view._refresh_click_grid()
+    QApplication.processEvents()
+    return view
+
+
+def test_the_metronome_follows_the_detected_beats_by_default(qtbot, window, backend, tmp_path):
+    paths = make_video_work(tmp_path / "obra", SECONDS)
+    beats = write_work_beats(paths)
+    view = open_work_without_tempo(qtbot, window, paths.root)
+    tools = view.transport.practice_tools
+    assert view.controller.click_settings().bpm is None and view.controller.has_click_grid()
+    click(tools.metronome_chip)
+    assert view.controller.click_settings().is_enabled and tools.metronome_chip.isChecked()
+    grid = view.controller._click_grid
+    assert np.abs(grid.times - np.asarray(beats)).max() < 1e-3
+    assert list(np.flatnonzero(grid.is_accent))[:2] == [0, 4]
+
+
+def test_without_a_beat_the_metronome_offers_to_detect_it(qtbot, window, backend, tmp_path):
+    paths = make_video_work(tmp_path / "obra", SECONDS)
+    view = open_work_without_tempo(qtbot, window, paths.root)
+    tools = view.transport.practice_tools
+    assert not view.controller.has_click_grid()
+    click(tools.metronome_chip)
+    assert not view.controller.click_settings().is_enabled
+    box = tools.click_popup.reason_box
+    assert tools.click_popup.isVisible() and box.beats_button.isVisible()
+    requested: list = []
+    view.task_requested.disconnect()
+    view.task_requested.connect(requested.append)
+    click(box.beats_button)
+    assert len(requested) == 1
+    assert requested[0].stages == (BEATS_STAGE,)
+
+
+def test_the_click_grid_follows_the_beats_when_the_step_ends(qtbot, window, backend, tmp_path):
+    paths = make_video_work(tmp_path / "obra", SECONDS)
+    view = open_work_without_tempo(qtbot, window, paths.root)
+    assert not view.controller.has_click_grid()
+    write_work_beats(paths)
+    job = Job(1, "beats", [], paths.root, BEATS_STAGE)
+    job.status = JobStatus.DONE
+    view.refresh_click_grid_after_job(job)
+    assert view.controller.has_click_grid() and view.controller.can_click()

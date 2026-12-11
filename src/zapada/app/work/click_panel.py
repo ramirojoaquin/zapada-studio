@@ -33,6 +33,7 @@ class ClickPanel(QWidget):
 
     bpm_edited = Signal()
     separate_requested = Signal()
+    beats_requested = Signal()
 
     def __init__(self, controller: PlayerController, journal: PracticeJournal, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -51,6 +52,10 @@ class ClickPanel(QWidget):
             lambda: self.tr("Separate instruments"),
             lambda: self.tr("The metronome plays over the separated tracks: separate the instruments to use it"),
             "ph.faders")
+        self.beats_button = make_button(
+            lambda: self.tr("Detect the beat"),
+            lambda: self.tr("Find the beats of the song in its audio so the metronome follows its tempo"),
+            "painted.metronome")
         self.history_panel = HistoryPanel(journal)
         form = QFormLayout()
         form.setSpacing(theme.SPACE_2)
@@ -66,6 +71,7 @@ class ClickPanel(QWidget):
         layout.addLayout(form)
         layout.addWidget(self.status_label)
         layout.addWidget(self.separate_button)
+        layout.addWidget(self.beats_button)
         bind_tooltip(self.count_in_control, lambda: self.tr("Bars of click before playing starts from a pause."))
         bind_tooltip(self.bpm_spin,
                      lambda: self.tr("Use this tempo instead of the one of the work (0: the one of the work)."))
@@ -77,6 +83,7 @@ class ClickPanel(QWidget):
         self.count_in_control.selected.connect(lambda key: controller.set_count_in_bars(int(key)))
         self.bpm_spin.valueChanged.connect(self._on_bpm_changed)
         self.separate_button.clicked.connect(self.separate_requested)
+        self.beats_button.clicked.connect(self.beats_requested)
         controller.click_changed.connect(self.refresh)
         bind_call(self, self._fill_texts)
         self.refresh()
@@ -109,13 +116,14 @@ class ClickPanel(QWidget):
         if needs_separation:
             status = self.tr("The metronome needs the separated tracks.")
         elif not self.controller.can_click():
-            status = self.tr("The metronome needs a tempo: mark the bars (B) or set a fixed tempo.")
+            status = self.tr("The metronome needs a beat: detect the beat, mark the bars (B) or set a fixed tempo.")
         elif self.controller.is_counting_in():
             status = self.tr("Counting in...")
         else:
             status = ""
         set_caption_text(self.status_label, status)
         self.separate_button.setVisible(needs_separation)
+        self.beats_button.setVisible(not needs_separation and not self.controller.can_click())
 
 
 class HistoryPanel(QWidget):

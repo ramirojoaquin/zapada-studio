@@ -51,7 +51,8 @@ def click_block_text(block: ClickBlock) -> str:
         return translate("PracticeTools", "The metronome plays over the separated instruments, and this work has "
                                           "none yet.")
     if block is ClickBlock.NEEDS_TEMPO:
-        return translate("PracticeTools", "The metronome needs a tempo: set a fixed one or mark the bars of the work.")
+        return translate("PracticeTools", "The metronome needs a beat: detect the beat of the song, set a fixed tempo "
+                                          "or mark the bars of the work.")
     if block is ClickBlock.NEEDS_AUDIO:
         return translate("PracticeTools", "The metronome needs a work with audio.")
     return ""
@@ -86,6 +87,7 @@ class ReasonBox(QWidget):
 
     separate_requested = Signal()
     fixed_tempo_requested = Signal()
+    beats_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -94,23 +96,28 @@ class ReasonBox(QWidget):
         self.reason_label.setWordWrap(True)
         self.separate_button = make_popup_button("")
         self.tempo_button = make_popup_button("")
+        self.beats_button = make_popup_button("")
         bind_text(self.separate_button, lambda: translate("PracticeTools", "Separate instruments"))
         bind_text(self.tempo_button, lambda: translate("PracticeTools", "Fixed tempo"))
+        bind_text(self.beats_button, lambda: translate("PracticeTools", "Detect the beat"))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.reason_label)
         layout.addWidget(self.separate_button)
+        layout.addWidget(self.beats_button)
         layout.addWidget(self.tempo_button)
         self.separate_button.clicked.connect(self.separate_requested)
         self.tempo_button.clicked.connect(self.fixed_tempo_requested)
+        self.beats_button.clicked.connect(self.beats_requested)
         self.set_reason("", False, False)
 
-    def set_reason(self, text: str, has_separate_fix: bool, has_tempo_fix: bool) -> None:
+    def set_reason(self, text: str, has_separate_fix: bool, has_tempo_fix: bool, has_beats_fix: bool = False) -> None:
         self.reason_label.setText(text)
         self.reason_label.setVisible(bool(text))
         self.separate_button.setVisible(bool(text) and has_separate_fix)
         self.tempo_button.setVisible(bool(text) and has_tempo_fix)
+        self.beats_button.setVisible(bool(text) and has_beats_fix)
         self.setVisible(bool(text))
 
 
@@ -206,6 +213,7 @@ class PracticeTools(QWidget):
     record_requested = Signal()
     tuner_requested = Signal()
     separate_requested = Signal()
+    beats_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -262,6 +270,8 @@ class PracticeTools(QWidget):
             popup.reason_box.separate_requested.connect(popup.hide)
         self.click_popup.reason_box.fixed_tempo_requested.connect(
             lambda: self.bpm_requested.emit(float(DEFAULT_FIXED_BPM)))
+        self.click_popup.reason_box.beats_requested.connect(self.beats_requested)
+        self.click_popup.reason_box.beats_requested.connect(self.click_popup.hide)
         self.click_popup.bpm_requested.connect(self.bpm_requested)
         self.click_popup.volume_requested.connect(self.click_volume_requested)
 
@@ -366,7 +376,7 @@ class PracticeTools(QWidget):
         block = self._block
         self.click_popup.reason_box.set_reason(
             click_block_text(block), block is ClickBlock.NEEDS_TRACKS and self._can_separate,
-            block is ClickBlock.NEEDS_TEMPO)
+            block is ClickBlock.NEEDS_TEMPO, block is ClickBlock.NEEDS_TEMPO)
 
     def _count_in_label(self) -> str:
         labels = (translate("PracticeTools", "Count-in"), translate("PracticeTools", "Count-in 1"),
