@@ -28,6 +28,8 @@ Compatibles con distribuir Zapada Studio bajo GPL-3.0-or-later y con uso comerci
 Audiveris (AGPL-3.0) y MuseScore Studio (GPL-3.0-only) corren como programas aparte; Rubber Band (GPL-2.0-or-later) se
 usa bajo la GPL, que permite el uso comercial.
 
+Los instaladores (AppImage, MSI y dmg) redistribuyen binarios GPL (FFmpeg, libmpv, Rubber Band) y LGPL (libplacebo, FluidSynth, libsndfile, Qt): cada versión publica junto a ellos las fuentes exactas que se compilaron (`packaging/sources.json`, job `release` de `.github/workflows/release.yml`). Audiveris y MuseScore no vienen en el instalador: la app los baja de su release oficial cuando el usuario lo pide (complemento de 1 clic).
+
 ## Verificación por componente
 
 ### Aplicación
@@ -58,6 +60,11 @@ usa bajo la GPL, que permite el uso comercial.
 | FluidSynth | LGPL-2.1-or-later | API de GitHub; `copyright` del paquete `libfluidsynth3` |
 | sfizz | BSD-2-Clause | API de GitHub de sfztools/sfizz |
 | MuseScore Studio 4 | GPL-3.0-only | `LICENSE.txt` de musescore/MuseScore |
+| python-zstandard 0.26.0 (desarma el `.deb` de Audiveris en el complemento de 1 clic) | BSD-3-Clause | PyPI `zstandard` 0.26.0 |
+| Python 3.12.16 de python-build-standalone 20261210 (el que traen los instaladores) | PSF-2.0 | `LICENSE` de astral-sh/python-build-standalone y de CPython |
+| uv 0.13.14 (instala el motor de IA en el primer arranque) | MIT OR Apache-2.0 | `LICENSE-MIT` y `LICENSE-APACHE` de astral-sh/uv |
+| libplacebo 7.387.0 (lo usa libmpv en el AppImage) | LGPL-2.1-or-later | `LICENSE` de haasn/libplacebo |
+| LuaJIT 2.1 (lo usa libmpv en el AppImage) | MIT | `COPYRIGHT` de LuaJIT; paquete `libluajit-5.1-2` de Ubuntu 22.04 |
 
 ### Motores
 
@@ -68,6 +75,7 @@ usa bajo la GPL, que permite el uso comercial.
 | moduleconf | MIT | PyPI |
 | PyTorch | BSD-3-Clause (con partes Apache-2.0, MIT y otras) | PyPI `torch`, `license_expression` |
 | torchaudio | BSD-2-Clause | API de GitHub de pytorch/audio |
+| torchvision | BSD-3-Clause | `LICENSE` de pytorch/vision |
 | python-soxr | LGPL-2.1-or-later | PyPI |
 | Basic Pitch 0.4.0 (código y modelo ONNX incluido) | Apache-2.0 | README y API de GitHub de spotify/basic-pitch; model card `spotify/basic-pitch` |
 | SwiftF0 0.3.0 (código y modelo ONNX incluido) | MIT | PyPI `swift-f0` (`license_expression`) y LICENSE de GitHub lars76/swift-f0 |
@@ -190,6 +198,7 @@ sus autores.
 | Salamander Grand Piano V3 (Alexander Holm) | CC-BY-3.0 | metadatos del ítem en archive.org (`licenseurl`) |
 | GeneralUser GS 2.0.3 (S. Christian Collins), soundfont GM de reserva | licencia propia: gratis para música propia y proyectos de software | `documentation/LICENSE.txt` del repo mrbumpy409/GeneralUser-GS. Aviso del autor: la procedencia de las muestras no es 100% segura. No se enlaza la descarga directa, solo su sitio: https://www.schristiancollins.com |
 | FluidR3_GM (Frank Wen), soundfont del sistema si falta GeneralUser GS | MIT | `copyright` del paquete `fluid-soundfont-gm` |
+| MuseScore_General 0.2 (S. Christian Collins, derivado de FluidR3Mono y FluidR3), soundfont GM que traen los instaladores | MIT | `MuseScore_General_License.md` en ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General (se copia junto al `.sf3` en `share/soundfonts`) |
 | VSCO 2 Community Edition (Versilian Studios) | CC0-1.0 | `LICENSE` de sgossner/VSCO-2-CE |
 | Versilian Community Sample Library (VCSL) | CC0-1.0 | `LICENSE` de sgossner/VCSL |
 | Naked Drums (Wilkinson Audio) | CC-BY-4.0 | `LICENSE` de sfzinstruments/WilkinsonAudio.NakedDrums |

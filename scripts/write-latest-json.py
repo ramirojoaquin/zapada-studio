@@ -1,0 +1,54 @@
+"""Writes latest.json, the release description the installed app (zapada.runtime.updates) and the one-line installers
+read: the version, the release page and, per system, the installer's URL, sha256 and size. Each installer goes on its
+own line so the installers can read it with grep and sed.
+
+    python scripts/write-latest-json.py <output> --version 1.2.0 --asset linux-x86_64=<file> [--asset ...]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+REPOSITORY_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_DIR / "src"))
+
+from zapada import project
+
+CHUNK_BYTES = 1 << 20
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(CHUNK_BYTES):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def describe(version: str, assets: dict[str, Path]) -> str:
+    tag = f"v{version}"
+    lines = [f'  "{key}": ' + json.dumps({"key": key, "url": f"{project.RELEASES_URL}/download/{tag}/{path.name}",
+                                         "sha256": file_sha256(path), "size": path.stat().st_size})
+             for key, path in sorted(assets.items())]
+    return ("{\n" + f'"version": {json.dumps(version)},\n"page": {json.dumps(f"{project.RELEASES_URL}/tag/{tag}")},\n'
+            + '"assets": {\n' + ",\n".join(lines) + "\n}\n}\n")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--asset", action="append", default=[], metavar="KEY=FILE")
+    arguments = parser.parse_args()
+    assets = {key: Path(file) for key, file in (asset.split("=", 1) for asset in arguments.asset)}
+    text = describe(arguments.version.removeprefix("v"), assets)
+    json.loads(text)
+    arguments.output.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,10 +1,10 @@
-"""Dónde guarda Zapada Studio cada cosa: la biblioteca de obras, los modelos y sonidos, las cachés y la configuración.
+"""Where Zapada Studio keeps everything: the library of works, the models and sounds, the caches and the settings.
 
-Es el único lugar que decide rutas (formato en docs/formats.md, "Ubicaciones y configuración"). Cada ubicación sale,
-en este orden, de su variable `ZAPADA_*`, de la tabla `[paths]` de `config.toml` y de su valor por defecto, que da
-`platformdirs` según el sistema. Sin Qt ni torch: lo importan la app, el CLI y los motores (que reciben cada ubicación
-ya resuelta en su variable de entorno, ver `environment_for_engines`). `platformdirs` se importa recién cuando hace
-falta un valor por defecto: un motor con todas sus variables puestas no lo necesita.
+It is the only place that decides paths (format in docs/formats.md, "Ubicaciones y configuración"). Each location
+comes, in this order, from its `ZAPADA_*` variable, from the `[paths]` table of `config.toml` and from its default,
+which `platformdirs` gives per system. Without Qt or torch: the app, the CLI and the engines import it (the engines get
+each location already resolved in its environment variable, see `environment_for_engines`). `platformdirs` is imported
+only when a default is needed: an engine with all its variables set does not need it.
 """
 from __future__ import annotations
 
@@ -21,8 +21,7 @@ from zapada.files import write_text_atomically
 
 logger = logging.getLogger(__name__)
 
-# Cada sistema nombra su carpeta como acostumbra: minúsculas con guion en Linux, el nombre del producto en Windows y
-# macOS.
+# Each system names the folder its own way: lowercase with a hyphen on Linux, the product name on Windows and macOS.
 LINUX_APPLICATION_NAME = "zapada-studio"
 DESKTOP_APPLICATION_NAME = "Zapada Studio"
 APPLICATION_NAME = LINUX_APPLICATION_NAME if sys.platform.startswith("linux") else DESKTOP_APPLICATION_NAME
@@ -51,12 +50,15 @@ OMR_WORK = "omr_work"
 OBSERVED_COSTS = "observed_costs"
 BIN = "bin"
 LIB = "lib"
+ENGINES = "engines"
+VENDOR = "vendor"
+OMR_STATE = "omr_state"
 
 
 @dataclass(frozen=True)
 class Location:
-    """Una ubicación: su clave en `[paths]`, su variable de entorno y cómo se calcula el valor por defecto a partir de
-    las demás (la función recibe `resolve`)."""
+    """A location: its key in `[paths]`, its environment variable and how its default is computed from the others
+    (the function receives `resolve`)."""
 
     key: str
     variable: str
@@ -95,6 +97,12 @@ LOCATIONS: tuple[Location, ...] = (
     Location(OBSERVED_COSTS, "ZAPADA_OBSERVED_COSTS", lambda resolve: resolve(CACHE) / "observed-costs.json"),
     Location(BIN, "ZAPADA_BIN_DIR", lambda resolve: resolve(DATA) / "bin"),
     Location(LIB, "ZAPADA_LIB_DIR", lambda resolve: resolve(DATA) / "lib"),
+    # The AI engine (PyTorch and the engines' packages) that an installed app downloads on its first start.
+    Location(ENGINES, "ZAPADA_ENGINES_DIR", lambda resolve: resolve(DATA) / "engines"),
+    # Third-party programs installed with one click: Audiveris, its tessdata and MuseScore.
+    Location(VENDOR, "ZAPADA_VENDOR_DIR", lambda resolve: resolve(DATA) / "vendor"),
+    # What Audiveris, the JVM, Qt and MuseScore write while the score engine runs (outside the read-only install).
+    Location(OMR_STATE, "ZAPADA_OMR_STATE_DIR", lambda resolve: resolve(CACHE) / "omr-state"),
 )
 LOCATIONS_BY_KEY = {location.key: location for location in LOCATIONS}
 
@@ -106,7 +114,7 @@ def system_config_dir(application_name: str = APPLICATION_NAME) -> Path:
 
 
 def config_dir(environ: Mapping[str, str] | None = None) -> Path:
-    """`ZAPADA_CONFIG_DIR` si está, o la carpeta de configuración de la aplicación en el sistema."""
+    """`ZAPADA_CONFIG_DIR` if set, or the system's settings folder for the application."""
     configured = (os.environ if environ is None else environ).get(CONFIG_DIR_VARIABLE)
     if configured:
         return Path(configured).expanduser()
@@ -118,8 +126,8 @@ def config_file(environ: Mapping[str, str] | None = None) -> Path:
 
 
 def read_configured_paths(environ: Mapping[str, str] | None = None) -> dict[str, Path]:
-    """Las rutas de `[paths]` de config.toml, ya con `~` expandido. Lo que no sirve (clave desconocida, valor que no es
-    texto, ruta relativa) se ignora y se avisa; un archivo ilegible se ignora entero, también avisando."""
+    """The paths of `[paths]` in config.toml, with `~` expanded. What does not fit (unknown key, a value that is not
+    text, a relative path) is ignored with a warning; an unreadable file is ignored whole, also with a warning."""
     path = config_file(environ)
     try:
         with path.open("rb") as stream:
@@ -182,8 +190,8 @@ def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str]
 
 
 def update_configured_paths(changes: Mapping[str, Path | None], environ: Mapping[str, str] | None = None) -> Path:
-    """Cambia unas ubicaciones de config.toml y deja las demás; un valor None vuelve esa ubicación a su valor por
-    defecto (quita la clave)."""
+    """Changes some locations of config.toml and keeps the rest; a None value returns that location to its default
+    (removes the key)."""
     paths = read_configured_paths(environ)
     for key, value in changes.items():
         if value is None:
@@ -194,8 +202,8 @@ def update_configured_paths(changes: Mapping[str, Path | None], environ: Mapping
 
 
 def environment_for_engines(environ: Mapping[str, str] | None = None) -> dict[str, str]:
-    """Cada ubicación resuelta en su variable `ZAPADA_*`, más `HF_HOME` y `TORCH_HOME` (salvo que el entorno ya traiga
-    los suyos): lo que reciben los procesos de los motores para leer la misma configuración que la app."""
+    """Every location resolved into its `ZAPADA_*` variable, plus `HF_HOME` and `TORCH_HOME` (unless the environment
+    already brings its own): what the engine processes receive to read the same settings as the app."""
     resolve_location = _resolver(environ)
     resolved = {location.variable: str(resolve_location(location.key)) for location in LOCATIONS}
     environment = os.environ if environ is None else environ
@@ -220,8 +228,8 @@ def is_library_fixed_by_variable(environ: Mapping[str, str] | None = None) -> bo
 
 
 def set_library_dir(folder: Path | None, environ: Mapping[str, str] | None = None) -> Path:
-    """Elige la carpeta de la biblioteca (None: la de por defecto). Suelta `projects` y `quick` si estaban fijadas, para
-    que las obras nuevas vayan a la carpeta elegida; no mueve ninguna obra."""
+    """Chooses the library folder (None: the default one). Releases `projects` and `quick` if they were set, so new
+    works go to the chosen folder; it moves no work."""
     return update_configured_paths({LIBRARY: folder, PROJECTS: None, QUICK: None}, environ)
 
 
@@ -267,3 +275,15 @@ def bin_dir(environ: Mapping[str, str] | None = None) -> Path:
 
 def lib_dir(environ: Mapping[str, str] | None = None) -> Path:
     return resolve(LIB, environ)
+
+
+def engines_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(ENGINES, environ)
+
+
+def vendor_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(VENDOR, environ)
+
+
+def omr_state_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(OMR_STATE, environ)

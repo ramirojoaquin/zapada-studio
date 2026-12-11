@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from zapada.errors import CodedError
-from zapada.runtime import locations
+from zapada.runtime import addons, locations
 
 MUSESCORE_APPIMAGE = "MuseScore4.AppImage"
 MUSESCORE_WINDOWS_EXECUTABLE = "MuseScore4.exe"
@@ -19,11 +19,15 @@ LOG_ERROR_MARKERS = ("failed load notation", "failed convert")
 
 
 def find_musescore() -> Path:
-    """The MuseScore 4 executable: ZAPADA_MUSESCORE_BIN, then the app data `bin` folder (AppImage on Linux, exe on
-    Windows), the standard macOS install and the commands on the PATH."""
+    """The MuseScore 4 executable: ZAPADA_MUSESCORE_BIN, then the one installed with one click (vendor location), the
+    app data `bin` folder (AppImage on Linux, exe on Windows), the standard macOS install and the commands on the
+    PATH."""
     configured = os.environ.get("ZAPADA_MUSESCORE_BIN")
     if configured:
         return Path(configured)
+    installed = addons.find_executable(addons.MUSESCORE)
+    if installed is not None:
+        return installed
     bundled = locations.bin_dir() / (MUSESCORE_WINDOWS_EXECUTABLE if sys.platform == "win32" else MUSESCORE_APPIMAGE)
     candidates = [bundled, MUSESCORE_MACOS_EXECUTABLE]
     candidates.extend(Path(found) for command in MUSESCORE_COMMANDS if (found := shutil.which(command)))

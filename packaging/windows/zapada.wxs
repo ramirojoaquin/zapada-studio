@@ -1,0 +1,46 @@
+<!--
+  Per-user MSI of Zapada Studio (WiX Toolset v7): installs into %LOCALAPPDATA%\Programs\Zapada Studio without asking
+  for administrator rights, with a Start menu shortcut. The app folder comes from scripts/build-bundle.py and is
+  harvested whole: wix build -d BundleDir=<folder> -d Version=<x.y.z> -o Zapada-Studio-<x.y.z>.msi zapada.wxs
+  Uninstalling removes the program; the AI engine and the models stay in the data folder (Settings removes them).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Zapada Studio" Manufacturer="Ramiro Gómez Massetti" Version="$(Version)" Scope="perUser"
+           UpgradeCode="6f5f0a3e-5b0c-4d43-9a5e-2b7f8f0d1a6c" Language="1033" Codepage="65001" Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer Zapada Studio is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="ZapadaIcon" SourceFile="$(BundleDir)\zapada.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ZapadaIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/ramirojoaquin/zapada-studio" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Zapada Studio" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(BundleDir)\**" />
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="3c8f0a52-7c1e-4f0e-8a51-6e0f6a2d9b41">
+        <Shortcut Id="ZapadaShortcut" Name="Zapada Studio" Description="Learn songs by ear"
+                  Target="[INSTALLFOLDER]Zapada Studio.exe" WorkingDirectory="INSTALLFOLDER" Icon="ZapadaIcon" />
+        <RegistryValue Root="HKCU" Key="Software\Zapada Studio" Name="StartMenuShortcut" Type="integer" Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Zapada Studio.exe&quot;"
+                  Return="asyncNoWait" Impersonate="yes" />
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApp" After="InstallFinalize" Condition="NOT Installed AND UILevel &gt;= 4" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

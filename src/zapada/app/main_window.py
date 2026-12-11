@@ -8,8 +8,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QDockWidget,
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
+from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
@@ -60,13 +61,19 @@ from zapada.app.work.work_loader import shutdown_process_pool, start_process_poo
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
-from zapada.runtime import locations, resource_budget
+from zapada.runtime import addons, bundle, engine_setup, installers, locations, resource_budget, updates
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
 from zapada.works.package import ImportedPackage, import_package
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
+
+# A step that failed because a program is missing offers to install it with one click.
+ADDON_FOR_ERROR = {"musescore-missing": addons.MUSESCORE, "audiveris-missing": addons.AUDIVERIS}
+ADDON_NAMES = {addons.MUSESCORE: "MuseScore", addons.AUDIVERIS: "Audiveris"}
+# The first update check waits for the start to settle; then once a day.
+UPDATE_FIRST_CHECK_MILLISECONDS = 10_000
 
 
 def move_path_to_trash(path: Path) -> bool:
@@ -687,7 +694,10 @@ class MainWindow(QMainWindow):
 
     def _notify_job_end(self, job: Job) -> None:
         """With the panel in view the toast is redundant (and would cover the cards): the panel already shows how the
-        job ended."""
+        job ended. A step that failed for a missing program always offers to install it."""
+        addon = ADDON_FOR_ERROR.get(job.error.code) if job.status == JobStatus.FAILED else None
+        if addon is not None:
+            self.offer_addon(addon)
         is_panel_visible = self.jobs_dock.isVisible()
         if job.status == JobStatus.FAILED and not is_panel_visible:
             self.has_unseen_failure = True
@@ -697,6 +707,53 @@ class MainWindow(QMainWindow):
                                      self.tr("Show details"), lambda: self.show_jobs(job))
         elif job.status == JobStatus.DONE and not is_panel_visible:
             self.toasts.show_message(self.tr("Job finished: {label}").format(label=job.label), "success")
+
+    def offer_addon(self, addon: str) -> None:
+        name = ADDON_NAMES[addon]
+        toast = self.toasts.show_message(
+            self.tr("{name} is needed for this step and is not installed. Zapada Studio can install it for you.")
+            .format(name=name), "info", self.tr("Install {name}").format(name=name),
+            lambda: self.install_addon(addon))
+        toast.keep_open()
+
+    def install_addon(self, addon: str) -> Job:
+        return self.queue.enqueue(self.tr("Install {name}").format(name=ADDON_NAMES[addon]), ["install-addon", addon],
+                                  stage="install-addon")
+
+    def start_installed_app_tasks(self) -> None:
+        """What only an installed app does when it starts: the AppImage adds itself to the applications menu, the
+        first start downloads the AI engine, and new releases are looked for once a day."""
+        if installers.ensure_appimage_desktop_entry():
+            self.toasts.show_message(self.tr("Zapada Studio was added to the applications menu."), "success")
+        if engine_setup.needs_setup():
+            self.show_engine_setup()
+        if bundle.is_bundled():
+            self.update_task = LatestTask("look for a new Zapada Studio release", self)
+            self.update_task.finished.connect(self._offer_update)
+            self.update_task.failed.connect(lambda message: logger.warning("Update check failed: %s", message))
+            self.update_timer = QTimer(self)
+            self.update_timer.setInterval(updates.CHECK_INTERVAL_SECONDS * 1000)
+            self.update_timer.timeout.connect(self.check_for_updates)
+            self.update_timer.start()
+            QTimer.singleShot(UPDATE_FIRST_CHECK_MILLISECONDS, self, self.check_for_updates)
+
+    def show_engine_setup(self) -> EngineSetupDialog:
+        dialog = EngineSetupDialog(self.queue, self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
+        logger.info("First start: the AI engine window is open")
+        return dialog
+
+    def check_for_updates(self) -> None:
+        self.update_task.start(updates.check_for_update)
+
+    def _offer_update(self, update: updates.Update | None) -> None:
+        if update is None:
+            return
+        toast = self.toasts.show_message(
+            self.tr("Zapada Studio {version} is available.").format(version=update.version), "info",
+            self.tr("Download"), lambda: QDesktopServices.openUrl(QUrl(update.page)))
+        toast.keep_open()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.queue.has_active_jobs():
@@ -742,6 +799,7 @@ def run() -> int:
     start_process_pool()
     window = MainWindow(settings)
     window.show()
+    window.start_installed_app_tasks()
     window.work_view.live_piano.start_loading()
     # Lo que existe al arrancar (módulos, la ventana y sus vistas) vive toda la ejecución: congelado, la recolección
     # completa solo recorre lo creado después.

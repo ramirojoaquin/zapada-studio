@@ -21,12 +21,16 @@ dependencies = [
     "opencv-python-headless==5.1.0.95",
     "platformdirs==4.14.9",
     "psutil==7.2.2",
-    "pyside6==6.12.1",
+    # Only the essential Qt modules (Core, Gui, Widgets, Svg, PrintSupport, Test): the add-ons and WebEngine add
+    # 420 MB to the installer and are never imported (tests/test_architecture.py checks it).
+    "pyside6-essentials==6.12.1",
     "python-rtmidi>=1.5.8",
     "qtawesome==1.4.2",
     "sounddevice==0.5.6",
     "verovio==6.4.1",
     "yt-dlp[default]>=2026.11.23",
+    # Unpacks the Audiveris .deb (its members are zstd tarballs) for the one-click install on Linux.
+    "zstandard==0.26.0",
 ]
 
 [project.urls]
@@ -86,6 +90,9 @@ engines = [
 # (Linux and Windows with Arc or Core Ultra with Arc), `cpu` is the CPU one (no supported GPU; also AMD on Windows, which
 # has no PyTorch 2.14 wheel yet). On macOS none: the PyPI one uses MPS on Apple Silicon.
 cuda = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+# `cuda13` is CUDA 13.0, only for NVIDIA GPUs that CUDA 12.6 cannot run (compute capability 10 or more: RTX 50 and the
+# other Blackwell cards). CUDA 13 no longer builds for Maxwell, Pascal and Volta, so `cuda` stays the default.
+cuda13 = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
 cpu = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
 rocm = [
     "torch>=2.14,<2.15; sys_platform == 'linux'",
@@ -204,7 +211,7 @@ environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
     "sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
-conflicts = [[{ extra = "cpu" }, { extra = "cuda" }, { extra = "rocm" }, { extra = "xpu" }]]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }, { extra = "cuda13" }, { extra = "rocm" }, { extra = "xpu" }]]
 override-dependencies = [
     # whisperx pins torchcodec<0.8; PyTorch 2.14 needs 0.8 or later (see dependency-metadata).
     "torchcodec>=0.8",
@@ -243,18 +250,21 @@ requires-dist = [
 torch = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cuda13", marker = "sys_platform != 'darwin'" },
     { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
     { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
 torchaudio = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cuda13", marker = "sys_platform != 'darwin'" },
     { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
     { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
 torchvision = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cuda13", marker = "sys_platform != 'darwin'" },
     { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
     { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
 ]
@@ -294,6 +304,11 @@ triton-xpu = [{ index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 
 [[tool.uv.index]]
 name = "pytorch-cu126"
 url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
 explicit = true
 
 [[tool.uv.index]]

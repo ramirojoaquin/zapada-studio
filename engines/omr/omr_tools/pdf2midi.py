@@ -18,10 +18,9 @@ from omr_tools.score_notes import DEFAULT_VELOCITY, read_score
 from omr_tools.tempo_marking import TempoChoice, choose_tempo, read_tempo_marks
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
+from zapada.runtime import addons
 from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
 
-ENGINE_DIR = Path(__file__).resolve().parent.parent
-AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
 # Resolution at which Audiveris rasterizes the vector PDF (its default is 300)
 PDF_RESOLUTION_DPI = int(os.environ.get("ZAPADA_OMR_PDF_DPI", "300"))
 # No hairpins: when the rhythm of a measure fails, the Audiveris 5.11 exporter throws a NullPointerException while
@@ -73,10 +72,11 @@ class AudiverisProgress:
 
 def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
     """Runs Audiveris in batch over a PDF or an image, reporting processed sheets, and returns the exported .mxl."""
-    if not AUDIVERIS_BIN.is_file():
-        raise CodedError("audiveris-missing", path=str(AUDIVERIS_BIN))
+    audiveris = addons.find_executable(addons.AUDIVERIS)
+    if audiveris is None:
+        raise CodedError("audiveris-missing", path=str(addons.addon_dir(addons.AUDIVERIS)))
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
-    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants,
+    command = [str(audiveris), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants,
                str(score_path)]
     progress = AudiverisProgress()
     tail: deque[str] = deque(maxlen=LOG_TAIL_LINES)

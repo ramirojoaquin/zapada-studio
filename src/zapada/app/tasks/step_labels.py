@@ -35,6 +35,8 @@ STAGE_LABELS = {
     "export-audio": QT_TRANSLATE_NOOP("Pipeline", "Export audio"),
     "clean-audio": QT_TRANSLATE_NOOP("Pipeline", "Clean the audio"),
     "export-work": QT_TRANSLATE_NOOP("Pipeline", "Export the work"),
+    "install-engines": QT_TRANSLATE_NOOP("Pipeline", "Install the AI engine"),
+    "install-addon": QT_TRANSLATE_NOOP("Pipeline", "Install a program"),
 }
 
 # Short name of what a running job does, as a gerund, for the indicator of the top bar.
@@ -59,6 +61,8 @@ ACTIVE_STAGE_LABELS = {
     "export-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the audio"),
     "clean-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Cleaning the audio"),
     "export-work": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the work"),
+    "install-engines": QT_TRANSLATE_NOOP("ActiveJobs", "Installing the AI engine"),
+    "install-addon": QT_TRANSLATE_NOOP("ActiveJobs", "Installing a program"),
 }
 
 STEP_LABELS = {
@@ -84,6 +88,12 @@ STEP_LABELS = {
     "transcribe": QT_TRANSLATE_NOOP("Steps", "Transcribe the notes"),
     "write-notes": QT_TRANSLATE_NOOP("Steps", "Save the notes"),
     "write-midi": QT_TRANSLATE_NOOP("Steps", "Save the MIDI"),
+    "download-engine": QT_TRANSLATE_NOOP("Steps", "Download the AI engine"),
+    "install-engine": QT_TRANSLATE_NOOP("Steps", "Install the AI engine"),
+    "check-engine": QT_TRANSLATE_NOOP("Steps", "Check the AI engine"),
+    "download-models": QT_TRANSLATE_NOOP("Steps", "Download the separation models"),
+    "download-addon": QT_TRANSLATE_NOOP("Steps", "Download the program"),
+    "install-addon": QT_TRANSLATE_NOOP("Steps", "Install the program"),
     "cqt": QT_TRANSLATE_NOOP("Steps", "Compute the spectrogram"),
     "write-tiles": QT_TRANSLATE_NOOP("Steps", "Save the spectrogram tiles"),
     "read-notes": QT_TRANSLATE_NOOP("Steps", "Read the notes"),
