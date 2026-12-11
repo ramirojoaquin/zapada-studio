@@ -243,6 +243,8 @@ class MainWindow(QMainWindow):
         self.jobs_panel.import_requested.connect(lambda job: self.tasks.show_task_progress(job.work_root))
         self.jobs_dock.visibilityChanged.connect(self._on_jobs_visibility)
         self.work_view.message_posted.connect(self.toasts.show_message)
+        self.work_view.notice_posted.connect(
+            lambda text, kind, actions: self.toasts.show_message(text, kind, actions=actions))
         self.library_view.message_posted.connect(self.toasts.show_message)
         self.work_view.work_converted.connect(self.open_work)
         self.work_view.title_changed.connect(self._on_title_changed)

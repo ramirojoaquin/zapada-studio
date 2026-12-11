@@ -11,6 +11,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
+from zapada.app.mixer.recorded_lanes import RecordedLaneInfo
 from zapada.app.ui import theme
 from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.gpu import QuadBatch, premultiplied
@@ -31,6 +32,8 @@ WAVE_ALPHA_BIG = 0.07
 WAVE_ALPHA_WITHOUT_NOTES = 0.32
 WAVE_ALPHA_STRIP = 0.22
 MUTED_LANE_OPACITY = 0.38
+# The tint of the lane Record goes into.
+ARMED_LANE_ALPHA = 0.14
 STRIP_OTHER_OPACITY = 0.6
 STRIKE_SECONDS = 0.12
 DRUM_FULL_VELOCITY = 110
@@ -76,6 +79,9 @@ class LaneContent:
     chords: list[ChordSpan] = field(default_factory=list)
     strums: Strums | None = None
     transcription: LaneTranscription = field(default_factory=lambda: LaneTranscription(LaneNotes.MISSING))
+    # A recorded track: its versions and file (None in any other lane) and whether Record goes into it.
+    recorded: RecordedLaneInfo | None = None
+    is_armed: bool = False
 
     def has_drawing(self) -> bool:
         """It has something to draw on top of the waveform."""
@@ -147,6 +153,8 @@ class LanePaintingMixin:
         else:
             background = theme.LANE_BACKGROUND_ODD if position % 2 else theme.LANE_BACKGROUND
         batch.add_rect(rect.x(), rect.y(), rect.width(), rect.height(), background)
+        if lane.is_armed and not self.is_strip:
+            batch.add_rect(rect.x(), rect.y(), rect.width(), rect.height(), tinted(theme.DANGER, ARMED_LANE_ALPHA))
         self._add_measure_lines(batch, rect)
         if lane.track not in self.audible_tracks:
             opacity = MUTED_LANE_OPACITY
@@ -158,6 +166,7 @@ class LanePaintingMixin:
             self._add_strip_lane(batch, lane, rect, opacity)
         else:
             self._add_lane_content(batch, lane, rect, now, opacity)
+            self._add_recording(batch, lane, rect)
         batch.add_rect(rect.x(), rect.bottom(), rect.width(), 1.0, theme.BORDER)
         if is_open:
             for x, y, edge_width, edge_height in ((0.0, rect.y(), rect.width(), 1.0),
@@ -201,6 +210,25 @@ class LanePaintingMixin:
         rects = np.column_stack([columns, middle - amplitude, np.full(len(columns), WAVE_COLUMN - 0.5),
                                  amplitude * 2])
         batch.add_shapes(rects, with_opacity(tinted(lane.color, alpha), opacity))
+
+    def _add_recording(self, batch: QuadBatch, lane: LaneContent, rect: QRectF) -> None:
+        """The live waveform of what is being recorded into the lane: one bar per block of the recording, from the
+        second where it started."""
+        progress = self.recording
+        if progress is None or progress.term != lane.track or not len(progress.peaks):
+            return
+        seconds_per_pixel = self.time_view.shown_seconds() / max(1.0, rect.width())
+        starts = progress.start_seconds + np.arange(len(progress.peaks)) * progress.block_seconds
+        xs = np.floor((starts - self.time_view.start) / seconds_per_pixel)
+        widths = np.maximum(1.0, np.ceil(progress.block_seconds / seconds_per_pixel) - 0.5)
+        visible = (xs + widths >= 0) & (xs <= rect.width())
+        if not visible.any():
+            return
+        amplitude = np.maximum(0.5, progress.peaks[visible] * (rect.height() / 2 - 3))
+        middle = rect.y() + rect.height() / 2
+        rects = np.column_stack([rect.x() + xs[visible], middle - amplitude, np.full(int(visible.sum()), widths),
+                                 amplitude * 2])
+        batch.add_shapes(rects, premultiplied(theme.DANGER))
 
     def _add_lane_content(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, opacity: float) -> None:
         is_big = rect.height() > BIG_LANE_HEIGHT

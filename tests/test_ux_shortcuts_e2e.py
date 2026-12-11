@@ -37,7 +37,7 @@ def test_ctrl_r_starts_and_ends_a_take(qtbot, window, work_view, backend):
     play_into_microphone(qtbot, backend)
     QTest.keyClick(window, Qt.Key.Key_R, CTRL)
     qtbot.waitUntil(lambda: len(read_takes(work_view.paths)) == 1, timeout=10000)
-    assert not work_view.takes.is_recording() and backend.running_streams == 0
+    assert not work_view.takes.is_recording() and work_view.takes.armed_term()
 
 
 def test_ctrl_shift_k_cycles_the_count_in(window, work_view):

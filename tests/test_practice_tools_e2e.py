@@ -134,7 +134,7 @@ def test_recording_a_take_from_the_transport(qtbot, window, backend, tmp_path):
     assert tools.record_button.isChecked() and ":" in tools.record_button.text()
     play_into_microphone(qtbot, backend)
     click(tools.record_button)
-    qtbot.waitUntil(lambda: len(view.takes_strip.rows) == 1, timeout=10000)
+    qtbot.waitUntil(lambda: len(read_takes(view.paths)) == 1, timeout=10000)
     assert not tools.record_button.isChecked() and ":" not in tools.record_button.text()
     assert len(read_takes(view.paths)) == 1
 
@@ -236,13 +236,13 @@ def test_the_metronome_chip_and_its_arrow_are_one_bordered_shape(qtbot, english)
     assert tools.metronome_group.objectName() == "SplitChip"
 
 
-def test_the_takes_strip_uses_the_same_record_chip_and_explains_when_it_is_blocked(qtbot, english):
-    from zapada.app.mixer.takes_strip import TakesStrip
+def test_the_recording_bar_uses_the_same_record_chip_and_explains_when_it_is_blocked(qtbot, english):
+    from zapada.app.mixer.recording_bar import RecordingBar
     from zapada.app.ui.record_chip import RecordChip
-    strip = TakesStrip()
+    strip = RecordingBar()
     qtbot.addWidget(strip)
     strip.show()
-    assert isinstance(strip.record_button, RecordChip) and strip.title_label.text() == "Takes (0)"
+    assert isinstance(strip.record_button, RecordChip) and strip.add_button.text() == "+ Recordable track"
     strip.set_record_block("Recording needs the separated tracks of the work")
     assert strip.reason_label.isVisible() and strip.record_button.isEnabled()
     assert strip.record_button.property("blocked") is True

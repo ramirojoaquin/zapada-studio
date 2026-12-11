@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app.mixer.takes_strip import TakesStrip
+from zapada.app.mixer.recording_bar import RecordingBar
 from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES
 from zapada.app.player.input_services import MicrophoneService, MidiService
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
@@ -20,6 +20,7 @@ from zapada.app.viewers.song_viewers import file_stamp
 from zapada.app.work.click_panel import ClickPanel
 from zapada.app.work.panels import PracticePanel
 from zapada.app.work.practice_journal import PracticeJournal
+from zapada.app.work.recorded_tracks import RecordedTracksController
 from zapada.app.work.stage_slots import weak_callable
 from zapada.app.work.take_camera import CameraBackend
 from zapada.app.work.takes_session import TakesSession, is_at_take_speed
@@ -65,8 +66,9 @@ class WorkPracticeToolsMixin(WorkViewHost):
         # and the history.
         self.practice_panel.set_sections((self.click_panel, self.practice_panel.progressive, self.wait_panel,
                                           self.wait_panel.lights_panel, self.click_panel.history_panel))
-        # Recording a take: without an audio input there are no takes nor strip.
-        self.takes_strip = TakesStrip()
+        # Recording a take: without an audio input there are no takes nor recorded tracks.
+        self.recording_bar = RecordingBar()
+        self.recorded_tracks: RecordedTracksController | None = None
         self.takes = None if audio_input is None else TakesSession(
             self.controller, audio_input, lambda: self.settings.input_latency_ms, camera_backend,
             lambda: self.settings.take_camera_id, self)
@@ -121,8 +123,8 @@ class WorkPracticeToolsMixin(WorkViewHost):
         has_mix, is_normal_speed = controller.is_mix_loaded(), is_at_take_speed(controller)
         tools.set_record_state(self.takes is not None and self.takes.is_recording(), has_mix, is_normal_speed)
         block = record_block_text(has_mix, is_normal_speed)
-        for strip in self._takes_strips():
-            strip.set_record_block(block)
+        for bar in (self.recording_bar, self.multitrack.dock.recording_bar):
+            bar.set_record_block(block)
         self.mix.click_strip.set_reason(click_block_text(block))
 
     def _set_click_bpm(self, bpm: float | None) -> None:
@@ -215,41 +217,22 @@ class WorkPracticeToolsMixin(WorkViewHost):
 
     # Takes.
     def _connect_takes(self) -> None:
-        """The takes strips and their session: the strip asks, the session records and the player mixes."""
+        """The recorded tracks: the controller connects the session with the lanes, rows and strips."""
         if self.takes is None:
             return
-        takes, controller = self.takes, self.controller
-        for strip in self._takes_strips():
-            strip.record_requested.connect(self.request_take_recording)
-            strip.mute_requested.connect(controller.set_track_muted)
-            strip.solo_requested.connect(controller.set_track_solo)
-            strip.volume_requested.connect(controller.set_track_volume_percent)
-            strip.pan_requested.connect(controller.set_track_pan_percent)
-            strip.camera_selected.connect(self._on_take_camera_selected)
-            strip.rename_requested.connect(takes.rename)
-            strip.delete_requested.connect(takes.delete)
-            takes.takes_changed.connect(lambda strip=strip: strip.set_takes(takes.takes()))
-            takes.recording_changed.connect(strip.set_recording)
-            controller.mix_state_changed.connect(strip.apply_state)
-        takes.recording_changed.connect(lambda _is_recording: self.state_changed.emit())
-        takes.error_occurred.connect(self.message_posted)
-
-    def _takes_strips(self) -> tuple[TakesStrip, ...]:
-        """The takes strip of the Tracks panel and the one of the docked mixer: they show the same takes."""
-        return self.takes_strip, self.multitrack.dock.takes_strip
+        self.recorded_tracks = RecordedTracksController(
+            self.takes, self.controller, self.multitrack, self.stage_slots, self.recording_bar, self.settings,
+            self._apply_work_layout, self.request_take_recording, self)
+        self.recorded_tracks.notice_posted.connect(self.notice_posted)
+        self.takes.recording_changed.connect(lambda _is_recording: self.state_changed.emit())
+        self.takes.error_occurred.connect(self.message_posted)
 
     def _open_takes(self, paths: WorkPaths) -> None:
-        if self.takes is None:
+        if self.takes is None or self.recorded_tracks is None:
             return
         self.takes.open_work(paths)
         self.refresh_practice_tools()
-        cameras = [] if self.takes.camera is None else self.takes.camera.devices()
-        for strip in self._takes_strips():
-            strip.set_cameras(cameras, self.settings.take_camera_id)
-            strip.set_takes(self.takes.takes())
-
-    def _on_take_camera_selected(self, camera_id: str) -> None:
-        self.settings.take_camera_id = camera_id
+        self.recorded_tracks.open_work()
 
     def request_take_recording(self) -> None:
         """Record or stop. Recording at another speed or transposed is not possible (the take would be out of time):
