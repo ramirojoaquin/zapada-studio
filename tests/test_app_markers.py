@@ -6,6 +6,7 @@ import time
 import pytest
 
 from zapada.app.work.markers_store import MarkersDocument
+from zapada.files import replace_file
 from zapada.works.markers import MarkersError, read_markers_file
 
 
@@ -35,7 +36,8 @@ def test_reloads_when_another_process_rewrites_by_rename(qtbot, tmp_path):
     # A later date than the own write, so the change shows even where the clock of the disk is coarse.
     own_change = path.stat().st_mtime_ns
     os.utime(temporary, ns=(own_change + 1_000_000_000, own_change + 1_000_000_000))
-    os.replace(temporary, path)
+    # Renamed as the app's writers do (zapada.files), which waits while Windows still holds the file a moment.
+    replace_file(temporary, path)
     qtbot.waitUntil(lambda: document.data.markers and document.data.markers[0].label == "externo", timeout=4000)
     assert changes_seen
     document.add_marker(20.0, "despues")
