@@ -3435,72 +3435,77 @@
         <translation>Bir bölümün kayıtlı yazıya çevirmeleri okunamadı: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
+        <source>The step ended with an unexpected error</source>
+        <translation>Adım beklenmeyen bir hatayla sona erdi</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Video bilgisi okunamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Küçük resim alınamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube araması başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>Liste okunamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Dosya incelenemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Düzenleme videosu oluşturulamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Ses çıkarılamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Video ve ses birleştirilemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Video yeniden paketlenemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Video indirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Ses indirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The audio has decoding errors</source>
         <translation>Sesin kod çözme hataları var</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>The video has decoding errors</source>
         <translation>Videonun kod çözme hataları var</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The step failed</source>
         <translation>Adım başarısız oldu</translation>
     </message>
@@ -4439,12 +4444,12 @@
         <translation>Program henüz bir şey yazmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="546"/>
+        <location filename="../tasks/jobs.py" line="564"/>
         <source>Transcribe the part: {part}</source>
         <translation>Bölümü yazıya çevir: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="556"/>
+        <location filename="../tasks/jobs.py" line="574"/>
         <source>Spectrogram of {part}</source>
         <translation>{part} spektrogramı</translation>
     </message>
@@ -6034,219 +6039,219 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="122"/>
-        <location filename="../main_window.py" line="127"/>
+        <location filename="../main_window.py" line="123"/>
+        <location filename="../main_window.py" line="128"/>
         <source>Jobs</source>
         <translation>İşler</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="125"/>
+        <location filename="../main_window.py" line="126"/>
         <source>Hide jobs</source>
         <translation>İşleri gizle</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: manual.</source>
         <translation>Paralel işler: elle.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: automatic.</source>
         <translation>Paralel işler: otomatik.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: standard.</source>
         <translation>Renkler: standart.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: colorblind palette.</source>
         <translation>Renkler: renk körlüğü paleti.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: follow the system.</source>
         <translation>Tema: sistemi izle.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: dark.</source>
         <translation>Tema: koyu.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
         <translation>Tema: açık.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="430"/>
+        <location filename="../main_window.py" line="431"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>Kütüphane klasörü ZAPADA_LIBRARY_DIR değişkeniyle belirlenir.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="437"/>
+        <location filename="../main_window.py" line="438"/>
         <source>Library folder: {folder}</source>
         <translation>Kütüphane klasörü: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="478"/>
+        <location filename="../main_window.py" line="479"/>
         <source>Settings saved.</source>
         <translation>Ayarlar kaydedildi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Open work</source>
         <translation>Eseri aç</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Could not open the work:
 {error}</source>
         <translation>Eser açılamadı:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="528"/>
+        <location filename="../main_window.py" line="529"/>
         <source>Delete work</source>
         <translation>Eseri sil</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="530"/>
+        <location filename="../main_window.py" line="582"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>&quot;{title}&quot; eserinin sürmekte olan işleri var. Bitmelerini bekleyin veya önce iptal edin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="541"/>
+        <location filename="../main_window.py" line="542"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>&quot;{title}&quot; çöp kutusuna taşınamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="547"/>
+        <location filename="../main_window.py" line="548"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>&quot;{title}&quot; çöp kutusuna taşındı.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="566"/>
+        <location filename="../main_window.py" line="567"/>
         <source>Could not save the changes: {error}</source>
         <translation>Değişiklikler kaydedilemedi: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="578"/>
+        <location filename="../main_window.py" line="579"/>
         <source>Recreate work</source>
         <translation>Eseri yeniden oluştur</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="589"/>
+        <location filename="../main_window.py" line="590"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>&quot;{title}&quot; eserinin özgün kaynağı kullanılamıyor ({source}), bu yüzden yeniden oluşturulamaz. Hiçbir şey değişmedi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="591"/>
         <source>no source recorded</source>
         <translation>kayıtlı kaynak yok</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="597"/>
+        <location filename="../main_window.py" line="598"/>
         <source>Recreate: {name}</source>
         <translation>Yeniden oluştur: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="613"/>
+        <location filename="../main_window.py" line="614"/>
         <source>Open local file</source>
         <translation>Yerel dosya aç</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="621"/>
-        <location filename="../main_window.py" line="649"/>
-        <location filename="../main_window.py" line="660"/>
+        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="650"/>
+        <location filename="../main_window.py" line="661"/>
         <source>Import work package</source>
         <translation>Eser paketini içe aktar</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="623"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada eser paketi (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="630"/>
+        <location filename="../main_window.py" line="631"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Bir paket zaten içe aktarılıyor. Bitmesini bekleyin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="633"/>
+        <location filename="../main_window.py" line="634"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>&quot;{name}&quot; paketi içe aktarılıyor...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="652"/>
+        <location filename="../main_window.py" line="653"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>&quot;{title}&quot; eseri paketten içe aktarıldı.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
+        <location filename="../main_window.py" line="679"/>
         <source>New work</source>
         <translation>Yeni eser</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="680"/>
+        <location filename="../main_window.py" line="681"/>
         <source>The URL or the file is missing.</source>
         <translation>URL veya dosya eksik.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="684"/>
+        <location filename="../main_window.py" line="685"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>Yalnızca tek Spotify parçaları içe aktarılabilir; albümler, çalma listeleri veya sanatçılar aktarılamaz. Tek bir parçanın bağlantısını yapıştırın.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="707"/>
+        <location filename="../main_window.py" line="708"/>
         <source>Job failed: {label}</source>
         <translation>İş başarısız oldu: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="709"/>
         <source>Show details</source>
         <translation>Ayrıntıları göster</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="710"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job finished: {label}</source>
         <translation>İş bitti: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="715"/>
+        <location filename="../main_window.py" line="716"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Bu adım için {name} gerekiyor ve kurulu değil. Zapada Studio onu sizin için kurabilir.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
-        <location filename="../main_window.py" line="721"/>
+        <location filename="../main_window.py" line="717"/>
+        <location filename="../main_window.py" line="722"/>
         <source>Install {name}</source>
         <translation>{name} kur</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="728"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio uygulamalar menüsüne eklendi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="755"/>
+        <location filename="../main_window.py" line="756"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version} kullanıma hazır.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="756"/>
+        <location filename="../main_window.py" line="757"/>
         <source>Download</source>
         <translation>İndir</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Quit</source>
         <translation>Çık</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Sürmekte olan işler var. Çıkmak onları iptal eder. Yine de çıkılsın mı?</translation>
     </message>

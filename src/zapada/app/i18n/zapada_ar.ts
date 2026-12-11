@@ -3455,72 +3455,77 @@
         <translation>تعذّرت قراءة التفريغات المحفوظة لجزء {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
+        <source>The step ended with an unexpected error</source>
+        <translation>انتهت الخطوة بخطأ غير متوقع</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>تعذّرت قراءة معلومات الفيديو (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>تعذّر الحصول على الصورة المصغرة (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>فشل البحث في YouTube (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>تعذّرت قراءة القائمة (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>تعذّر فحص الملف (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>تعذّر بناء فيديو التحرير (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>تعذّر استخراج الصوت (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>تعذّر دمج الفيديو والصوت (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>تعذّرت إعادة تغليف الفيديو (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>فشل تنزيل الفيديو (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>فشل تنزيل الصوت (رمز الخروج {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The audio has decoding errors</source>
         <translation>الصوت فيه أخطاء في فك الترميز</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>The video has decoding errors</source>
         <translation>الفيديو فيه أخطاء في فك الترميز</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The step failed</source>
         <translation>فشلت الخطوة</translation>
     </message>
@@ -4509,12 +4514,12 @@
         <translation>لم يكتب البرنامج شيئًا بعد</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="546"/>
+        <location filename="../tasks/jobs.py" line="564"/>
         <source>Transcribe the part: {part}</source>
         <translation>تفريغ الجزء: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="556"/>
+        <location filename="../tasks/jobs.py" line="574"/>
         <source>Spectrogram of {part}</source>
         <translation>المخطط الطيفي لـ {part}</translation>
     </message>
@@ -6114,219 +6119,219 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="122"/>
-        <location filename="../main_window.py" line="127"/>
+        <location filename="../main_window.py" line="123"/>
+        <location filename="../main_window.py" line="128"/>
         <source>Jobs</source>
         <translation>المهام</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="125"/>
+        <location filename="../main_window.py" line="126"/>
         <source>Hide jobs</source>
         <translation>إخفاء المهام</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: manual.</source>
         <translation>المهام المتوازية: يدوي.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: automatic.</source>
         <translation>المهام المتوازية: تلقائي.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: standard.</source>
         <translation>الألوان: القياسية.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: colorblind palette.</source>
         <translation>الألوان: لوحة لعمى الألوان.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: follow the system.</source>
         <translation>السمة: تتبع النظام.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: dark.</source>
         <translation>السمة: داكنة.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
         <translation>السمة: فاتحة.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="430"/>
+        <location filename="../main_window.py" line="431"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>مجلد المكتبة محدد بالمتغير ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="437"/>
+        <location filename="../main_window.py" line="438"/>
         <source>Library folder: {folder}</source>
         <translation>مجلد المكتبة: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="478"/>
+        <location filename="../main_window.py" line="479"/>
         <source>Settings saved.</source>
         <translation>تم حفظ الإعدادات.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Open work</source>
         <translation>فتح عمل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Could not open the work:
 {error}</source>
         <translation>تعذّر فتح العمل:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="528"/>
+        <location filename="../main_window.py" line="529"/>
         <source>Delete work</source>
         <translation>حذف العمل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="530"/>
+        <location filename="../main_window.py" line="582"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>«{title}» فيه مهام قيد التنفيذ. انتظر انتهاءها أو ألغها أولًا.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="541"/>
+        <location filename="../main_window.py" line="542"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>تعذّر نقل «{title}» إلى سلة المهملات: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="547"/>
+        <location filename="../main_window.py" line="548"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>نُقل «{title}» إلى سلة المهملات.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="566"/>
+        <location filename="../main_window.py" line="567"/>
         <source>Could not save the changes: {error}</source>
         <translation>تعذّر حفظ التغييرات: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="578"/>
+        <location filename="../main_window.py" line="579"/>
         <source>Recreate work</source>
         <translation>إعادة إنشاء العمل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="589"/>
+        <location filename="../main_window.py" line="590"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>المصدر الأصلي لـ«{title}» غير متاح ({source})، لذا لا يمكن إعادة إنشائه. لم يتغير شيء.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="591"/>
         <source>no source recorded</source>
         <translation>لا يوجد مصدر مسجَّل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="597"/>
+        <location filename="../main_window.py" line="598"/>
         <source>Recreate: {name}</source>
         <translation>إعادة الإنشاء: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="613"/>
+        <location filename="../main_window.py" line="614"/>
         <source>Open local file</source>
         <translation>فتح ملف محلي</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="621"/>
-        <location filename="../main_window.py" line="649"/>
-        <location filename="../main_window.py" line="660"/>
+        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="650"/>
+        <location filename="../main_window.py" line="661"/>
         <source>Import work package</source>
         <translation>استيراد حزمة عمل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="623"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>حزمة عمل Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="630"/>
+        <location filename="../main_window.py" line="631"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>تُستورد حزمة بالفعل. انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="633"/>
+        <location filename="../main_window.py" line="634"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>جارٍ استيراد الحزمة «{name}»...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="652"/>
+        <location filename="../main_window.py" line="653"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>تم استيراد العمل «{title}» من الحزمة.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
+        <location filename="../main_window.py" line="679"/>
         <source>New work</source>
         <translation>عمل جديد</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="680"/>
+        <location filename="../main_window.py" line="681"/>
         <source>The URL or the file is missing.</source>
         <translation>الرابط أو الملف مفقود.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="684"/>
+        <location filename="../main_window.py" line="685"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>يمكن استيراد أغنيات Spotify المفردة فقط، لا الألبومات ولا قوائم التشغيل ولا الفنانين. الصق رابط أغنية واحدة.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="707"/>
+        <location filename="../main_window.py" line="708"/>
         <source>Job failed: {label}</source>
         <translation>فشلت المهمة: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="709"/>
         <source>Show details</source>
         <translation>إظهار التفاصيل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="710"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job finished: {label}</source>
         <translation>انتهت المهمة: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="715"/>
+        <location filename="../main_window.py" line="716"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} مطلوب لهذه الخطوة وغير مثبّت. يستطيع Zapada Studio تثبيته لك.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
-        <location filename="../main_window.py" line="721"/>
+        <location filename="../main_window.py" line="717"/>
+        <location filename="../main_window.py" line="722"/>
         <source>Install {name}</source>
         <translation>تثبيت {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="728"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>أُضيف Zapada Studio إلى قائمة التطبيقات.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="755"/>
+        <location filename="../main_window.py" line="756"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>الإصدار {version} من Zapada Studio متاح.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="756"/>
+        <location filename="../main_window.py" line="757"/>
         <source>Download</source>
         <translation>تنزيل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Quit</source>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>توجد مهام قيد التنفيذ. الإنهاء يلغيها. هل تريد الإنهاء رغم ذلك؟</translation>
     </message>

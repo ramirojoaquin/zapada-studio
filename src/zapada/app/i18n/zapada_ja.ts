@@ -3435,72 +3435,77 @@
         <translation>パートの保存済みの採譜結果{path}を読み取れませんでした</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
+        <source>The step ended with an unexpected error</source>
+        <translation>手順が予期しないエラーで終了しました</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>動画情報を読み取れませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>サムネイルを取得できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTubeの検索に失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>リストを読み取れませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>ファイルを検査できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>編集用の動画を作成できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>音声を抽出できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>動画と音声を結合できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>動画を再パッケージできませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>動画のダウンロードに失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>音声のダウンロードに失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The audio has decoding errors</source>
         <translation>音声にデコードエラーがあります</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>The video has decoding errors</source>
         <translation>動画にデコードエラーがあります</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The step failed</source>
         <translation>手順が失敗しました</translation>
     </message>
@@ -4439,12 +4444,12 @@
         <translation>プログラムはまだ何も書き込んでいません</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="546"/>
+        <location filename="../tasks/jobs.py" line="564"/>
         <source>Transcribe the part: {part}</source>
         <translation>パートを採譜: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="556"/>
+        <location filename="../tasks/jobs.py" line="574"/>
         <source>Spectrogram of {part}</source>
         <translation>{part}のスペクトログラム</translation>
     </message>
@@ -6034,219 +6039,219 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="122"/>
-        <location filename="../main_window.py" line="127"/>
+        <location filename="../main_window.py" line="123"/>
+        <location filename="../main_window.py" line="128"/>
         <source>Jobs</source>
         <translation>ジョブ</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="125"/>
+        <location filename="../main_window.py" line="126"/>
         <source>Hide jobs</source>
         <translation>ジョブを隠す</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: manual.</source>
         <translation>並列ジョブ: 手動。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: automatic.</source>
         <translation>並列ジョブ: 自動。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: standard.</source>
         <translation>色: 標準。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: colorblind palette.</source>
         <translation>色: 色覚多様性に配慮したパレット。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: follow the system.</source>
         <translation>テーマ: システムに合わせる。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: dark.</source>
         <translation>テーマ: ダーク。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
         <translation>テーマ: ライト。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="430"/>
+        <location filename="../main_window.py" line="431"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>ライブラリのフォルダーは、環境変数ZAPADA_LIBRARY_DIRで設定されています。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="437"/>
+        <location filename="../main_window.py" line="438"/>
         <source>Library folder: {folder}</source>
         <translation>ライブラリのフォルダー: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="478"/>
+        <location filename="../main_window.py" line="479"/>
         <source>Settings saved.</source>
         <translation>設定を保存しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Open work</source>
         <translation>作品を開く</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Could not open the work:
 {error}</source>
         <translation>作品を開けませんでした:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="528"/>
+        <location filename="../main_window.py" line="529"/>
         <source>Delete work</source>
         <translation>作品を削除</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="530"/>
+        <location filename="../main_window.py" line="582"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>「{title}」には実行中のジョブがあります。完了を待つか、先にキャンセルしてください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="541"/>
+        <location filename="../main_window.py" line="542"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>「{title}」をごみ箱に移動できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="547"/>
+        <location filename="../main_window.py" line="548"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>「{title}」をごみ箱に移動しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="566"/>
+        <location filename="../main_window.py" line="567"/>
         <source>Could not save the changes: {error}</source>
         <translation>変更を保存できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="578"/>
+        <location filename="../main_window.py" line="579"/>
         <source>Recreate work</source>
         <translation>作品を再作成</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="589"/>
+        <location filename="../main_window.py" line="590"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>「{title}」の元のソースが利用できないため({source})、再作成できません。何も変更していません。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="591"/>
         <source>no source recorded</source>
         <translation>ソースの記録なし</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="597"/>
+        <location filename="../main_window.py" line="598"/>
         <source>Recreate: {name}</source>
         <translation>再作成: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="613"/>
+        <location filename="../main_window.py" line="614"/>
         <source>Open local file</source>
         <translation>ローカルファイルを開く</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="621"/>
-        <location filename="../main_window.py" line="649"/>
-        <location filename="../main_window.py" line="660"/>
+        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="650"/>
+        <location filename="../main_window.py" line="661"/>
         <source>Import work package</source>
         <translation>作品パッケージを読み込む</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="623"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada作品パッケージ (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="630"/>
+        <location filename="../main_window.py" line="631"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>パッケージを読み込み中です。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="633"/>
+        <location filename="../main_window.py" line="634"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>パッケージ「{name}」を読み込み中...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="652"/>
+        <location filename="../main_window.py" line="653"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>パッケージから作品「{title}」を読み込みました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
+        <location filename="../main_window.py" line="679"/>
         <source>New work</source>
         <translation>新規作品</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="680"/>
+        <location filename="../main_window.py" line="681"/>
         <source>The URL or the file is missing.</source>
         <translation>URLまたはファイルがありません。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="684"/>
+        <location filename="../main_window.py" line="685"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>読み込めるのはSpotifyの1曲のみで、アルバム、プレイリスト、アーティストは読み込めません。1曲のリンクを貼り付けてください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="707"/>
+        <location filename="../main_window.py" line="708"/>
         <source>Job failed: {label}</source>
         <translation>ジョブが失敗しました: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="709"/>
         <source>Show details</source>
         <translation>詳細を表示</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="710"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job finished: {label}</source>
         <translation>ジョブが完了しました: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="715"/>
+        <location filename="../main_window.py" line="716"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>この手順には{name}が必要ですが、インストールされていません。Zapada Studioでインストールできます。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
-        <location filename="../main_window.py" line="721"/>
+        <location filename="../main_window.py" line="717"/>
+        <location filename="../main_window.py" line="722"/>
         <source>Install {name}</source>
         <translation>{name}をインストール</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="728"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studioをアプリケーションメニューに追加しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="755"/>
+        <location filename="../main_window.py" line="756"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version}が利用可能です。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="756"/>
+        <location filename="../main_window.py" line="757"/>
         <source>Download</source>
         <translation>ダウンロード</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Quit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>実行中のジョブがあります。終了するとキャンセルされます。終了しますか?</translation>
     </message>
