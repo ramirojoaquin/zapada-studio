@@ -83,6 +83,19 @@ jobs:
       - name: Install Python and the dependencies
         run: uv sync --locked ${{ matrix.extras }}
 
+      - name: Qt finds the interface typeface
+        shell: bash
+        run: |
+          uv run python -c '
+          import sys
+          from PySide6.QtGui import QFont, QFontInfo
+          from PySide6.QtWidgets import QApplication
+          application = QApplication([])
+          family = QFontInfo(QFont("Inter")).family()
+          print("Inter resolves to", family)
+          sys.exit(family != "Inter")
+          '
+
       - name: Ruff
         if: runner.os == 'Linux'
         run: uv run ruff check .
