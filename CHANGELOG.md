@@ -7,20 +7,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Changed
-
-- The import no longer asks what is in the recording and the mode detection is gone: every recording is separated and
-  the curation decides how its notes are read. When a single instrument stays (or one carries almost the whole mix and
-  the rest only leaks), it is a solo instrument: its notes are transcribed from the original audio with the engine of
-  that instrument and the work opens on its viewer, with "Solo instrument: <instrument>" in the Work panel. With
-  several instruments each one is transcribed from its own track.
-- Works imported with a mode keep it in `work.json` but it is no longer read; a work that was never separated keeps the
-  notes of its mix until "Separate instruments".
-
-### Removed
-
-- The `detect-mode` step, the CLAP model and "Change the mode..." of the Work panel.
-
 ## [0.1.0]
 
 First public release, a beta: expect rough edges and report them.
@@ -30,8 +16,11 @@ First public release, a beta: expect rough edges and report them.
 - Library of works created from a URL (yt-dlp: YouTube, playlists and other sites, with search inside the app), a
   Spotify song, a video or audio file, a MIDI file or a score (PDF, image, MusicXML, MuseScore, MEI, ABC, Humdrum),
   with an import queue that processes one work at a time.
-- Mode detection (piano solo, band, orchestra as experimental) that can be overridden at import and changed later from
-  the Work panel without separating again.
+- An import that asks nothing about the instruments: every recording is separated and the curation decides how its
+  notes are read. When a single instrument stays (or one carries almost the whole mix and the rest only leaks), it is
+  a solo instrument: its notes are transcribed from the original audio with the engine of that instrument and the work
+  opens on its viewer, with "Solo instrument: <instrument>" in the Work panel. With several instruments each one is
+  transcribed from its own track with the engine of its family.
 - Instrument separation for every work: BS-Roformer-SW into 6 tracks, lead and backing vocals with the karaoke model,
   6 drum pieces with DrumSep and up to 53 instruments inside "other" with the Mega 53 model. The tracks are curated
   (empty tracks and leakage go to Discarded and can be recovered), with a per-work Sensitivity, doubtful instruments
@@ -46,7 +35,15 @@ First public release, a beta: expect rough edges and report them.
   suggested capo, song structure and a printable chord sheet (PDF, text, ChordPro).
 - Practice player: independent or coupled speed and pitch (Rubber Band R3), fine tuning in cents and reference A, A-B
   loops, markers, metronome and count-in, wait mode with a MIDI keyboard or the microphone, lit keys, piano fingering,
-  tuner, latency calibration, recorded takes and a practice log.
+  latency calibration and a practice log.
+- A metronome that follows the real beat of the song: the import detects it with Beat This! (the `beats` step) and a
+  beat map repairs the tracker's mistakes and takes the meter section by section; bars marked by hand win, and the
+  score reuses the same beats.
+- A stable and precise tuner: it settles the octave from the partials, measures the fundamental and holds the reading
+  still instead of jumping between notes.
+- Recorded tracks: arm a track, see the input level and a recording indicator with its live waveform, and keep every
+  take as a version of the track (with the camera video if there is one). Each track is a lane, a mixer strip and a
+  part, and its notes and, for a voice, its lyrics are transcribed from the take that sounds.
 - Viewers for every instrument of the 75-instrument catalog (piano, guitar, bass, ukulele, bowed strings, saxophone and
   woodwinds, brass, harmonica, bandoneon, button accordion, drums, voice, karaoke, staff, tablature and roll), with
   Scroll and Falling notes, split view and the spectrogram of the mix or of a separated track.

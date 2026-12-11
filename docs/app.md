@@ -307,11 +307,11 @@ violins of URMP and 2 solo voices of vocadito; note F1 of mir_eval with onsets w
 
 Every recording comes out as a solo of its instrument (the guitar take 1 thanks to the dominance rule; with a single
 part alone it would have been read as 2 parts). The mix gives the same notes or better, except the guitar take 2, 0.002
-below (2 notes in 40 s). The piano was already transcribed from the mix by the old piano solo mode, so its notes do not
-change. Separating a 40 s clip took 9 to 15 s (`separate-stems`) and up to 25 s with the Mega.
+below (2 notes in 40 s). A solo piano is transcribed by Transkun over the mix, the same engine on the same audio, so
+its notes are the ones the mix gives. Separating a 40 s clip took 9 to 15 s (`separate-stems`) and up to 25 s with the Mega.
 
-**Works from before.** A work imported when the import asked for piano solo, band or orchestra keeps `mode` in
-`work.json`; it is not read (docs/formats.md, "Mode of the work"): a separated work follows the rule above. A work that
+**Works from before.** A work created by a development version before this rule may keep a `mode` in `work.json`; it
+is not read (docs/formats.md, "Mode of the work"): a separated work follows the rule above. A work that
 was never separated and already has the notes of the mix (`midi/audio.notes.json`) keeps them: its separation stages
 stay "n/a" (`not-separated`) until "Separate instruments" of the Work panel. A leftover `Transcription/mode.pending.json`
 is ignored.

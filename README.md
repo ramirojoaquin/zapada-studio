@@ -27,7 +27,7 @@ the notes, separates the instruments and lets you practice with the song at any 
 - **Transcription.** Piano audio to MIDI with Transkun (on GPU or CPU), notes of any separated track with the engine of
   its family (SwiftF0 for voice, bass, brass and the lower bowed strings; YourMT3 for violin and viola; Basic Pitch for
   guitar and the rest) and the hits of each drum piece.
-- **Instrument separation.** Every work is separated, whatever its mode: vocals, bass, drums, guitar, piano and other
+- **Instrument separation.** Every recording is separated: vocals, bass, drums, guitar, piano and other
   (BS-Roformer-SW), lead and backing vocals, the 6 drum pieces (DrumSep) and up to 53 instruments inside "other"
   (Mega 53). Empty tracks and leakage are moved to Discarded with a per-work Sensitivity, drums are told apart from
   percussion, and a per-track mixer with "Play along" lets you practice over the band without your part.
@@ -36,7 +36,8 @@ the notes, separates the instruments and lets you practice with the song at any 
   (music21 and MuseScore).
 - **Chords and structure.** Chords read from the audio (Chordino) and the song sections (intro, verse, chorus),
   editable.
-- **Practice.** Metronome with count-in, takes recorded over the work, tuner and practice log.
+- **Practice.** Metronome that follows the real beat of the song, count-in, recorded tracks with versions whose notes
+  and lyrics are transcribed, a stable tuner and a practice log.
 - **Export.** MP4 video with the viewers, audio of the mix, MIDI, DAWproject and a `.zapada` package to take the work to
   another computer.
 - **MIDI keyboard.** Wait mode: the work moves on when you play the next note.
