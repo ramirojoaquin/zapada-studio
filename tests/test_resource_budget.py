@@ -176,7 +176,7 @@ def test_without_resource_the_peak_is_the_resident_memory(monkeypatch):
 
 
 def test_every_ai_step_in_the_queue_has_a_measured_cost():
-    for stage in ("detect-mode", "separate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
+    for stage in ("separate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
                   "transcribe-audio", "transcribe-piano-stem", "transcribe-tracks", "transcribe-track"):
         assert budget.vram_needed_mb(stage) > 0
 

@@ -2,7 +2,7 @@
 
 Every reader of work.json goes through `read_work_document`, which validates its shape, and every writer through
 `update_work_document`, which holds the file's inter-process lock for the whole read-modify-write: the app (mixer,
-title, lyrics language) and the background steps (fetch, detect-mode) update the same file at the same time.
+title, lyrics language) and the background steps (fetch, lyrics language) update the same file at the same time.
 """
 from __future__ import annotations
 
@@ -34,7 +34,10 @@ AUDIO_FILE_NAME = "audio.wav"
 # over the piano stem) wins over the mix, and an imported score over a MIDI file.
 PIANO_STEM_SOURCE = "piano-stem"
 SCORE_NOTE_SOURCES = ("notation", "omr")
-NOTE_SOURCES = (PIANO_STEM_SOURCE, "audio", *SCORE_NOTE_SOURCES, "midi")
+# The notes of the whole mix with Transkun (transcribe-audio): the piano of a solo piano work and the only part of a
+# work imported before every work was separated.
+MIX_NOTES_SOURCE = "audio"
+NOTE_SOURCES = (PIANO_STEM_SOURCE, MIX_NOTES_SOURCE, *SCORE_NOTE_SOURCES, "midi")
 # The sources the `score` step engraves, in the order it picks one: an imported score already brings its engraving.
 NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCORE_NOTE_SOURCES)
 # Error code of a work.json that exists but is not a readable JSON object.
@@ -89,13 +92,6 @@ class WorkPaths:
     @property
     def work_file(self) -> Path:
         return self.transcription_dir / WORK_FILE_NAME
-
-    @property
-    def pending_mode_file(self) -> Path:
-        """The mode detected while work.json does not exist yet (detection runs once the audio is ready while fetch
-        goes on with the video): fetch moves it into work.json when it writes it (docs/formats.md, "Mode of the
-        work")."""
-        return self.transcription_dir / "mode.pending.json"
 
     def find_original(self) -> Path | None:
         """The original file of the work (Video/original.<ext>: mkv for a video, the audio's extension or .mid)."""
@@ -267,16 +263,6 @@ def update_work_document(paths: WorkPaths, change: Callable[[dict], None], is_cr
         change(document)
         write_json_atomically(paths.work_file, document)
     return document
-
-
-def fold_pending_mode(paths: WorkPaths) -> None:
-    """Moves the pending mode into work.json if both exist. Fetch calls it after writing work.json and detection
-    after leaving the pending file (if work.json appeared in between, neither loses the mode)."""
-    if not paths.work_file.is_file() or not paths.pending_mode_file.is_file():
-        return
-    payload = json.loads(paths.pending_mode_file.read_text(encoding="utf-8"))
-    update_work_document(paths, lambda document: document.update(mode=payload))
-    paths.pending_mode_file.unlink(missing_ok=True)
 
 
 def load_work(root: str | Path) -> tuple[WorkPaths, dict]:

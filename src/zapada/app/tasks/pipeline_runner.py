@@ -13,7 +13,6 @@ from PySide6.QtCore import QObject
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
 from zapada.app.tasks.step_labels import (
-    CHANGE_MODE_LABEL,
     IMPORT_WORK_LABEL,
     REMAINING_STEPS_LABEL,
     SEPARATE_STEMS_LABEL,
@@ -26,7 +25,6 @@ from zapada.errors import CodedError
 from zapada.lyrics.document import REPLACE_EDITED_ARGUMENT
 from zapada.works import pipeline
 from zapada.works.media import MediaKind, work_kind
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.pipeline import RemainingPlan, StageState, StageStatus
 from zapada.works.stages import IMPORT_SCORE_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
@@ -130,11 +128,10 @@ class PipelineRunner(QObject):
                            stages=tuple(self.remaining_plan(root).steps))
 
     def separate_task(self, root: Path, title: str) -> TaskRequest:
-        """The "Separate instruments" action: the work becomes a band (work.json records it) and the separation, the
-        transcription of the separated piano and the score are queued."""
+        """The "Separate instruments" action of a work imported before every work was separated: the separation, the
+        transcription of its tracks (or of its solo instrument, from the mix) and the score are queued."""
         def enqueue() -> list[Job]:
             paths = WorkPaths(root)
-            pipeline.record_mode(paths, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
             steps = pipeline.separation_steps(pipeline.is_lyrics_wanted(pipeline.read_work_document(paths)))
             group = self.run_full_pipeline(root, steps, title, SEPARATE_STEMS_LABEL)
             return group.jobs
@@ -142,21 +139,6 @@ class PipelineRunner(QObject):
         is_lyrics_wanted = pipeline.is_lyrics_wanted(pipeline.read_work_document(WorkPaths(root)))
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
                            stages=tuple(pipeline.separation_steps(is_lyrics_wanted)))
-
-    def mode_change_task(self, root: Path, title: str, mode: str) -> TaskRequest:
-        """"Change the mode" of an imported work: work.json records the new mode as the user's and the steps that
-        depend on the mode are queued (pipeline.plan_mode_change, read again when queuing, with the mode already
-        recorded). The separation is not redone."""
-        def enqueue() -> list[Job]:
-            paths = WorkPaths(root)
-            kind = self.work_kind(root)
-            steps = pipeline.plan_mode_change(paths, mode, kind).steps
-            pipeline.record_mode(paths, ModeChoice(mode, CHOSEN_BY_USER))
-            return self.run_full_pipeline(root, list(steps), title, CHANGE_MODE_LABEL).jobs if steps else []
-
-        steps = pipeline.plan_mode_change(WorkPaths(root), mode, self.work_kind(root)).steps
-        return TaskRequest(root, title, lambda: translate("TaskProgress", "Changing the mode"), enqueue,
-                           stages=tuple(steps))
 
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)
@@ -174,6 +156,6 @@ class PipelineRunner(QObject):
         document = pipeline.read_work_document(WorkPaths(root))
         if not document and title:
             document = {"title": title}
-        steps = pipeline.pipeline_steps(work_kind(document)) if stages is None else stages
+        steps = pipeline.import_steps(work_kind(document)) if stages is None else stages
         requests = [self.request(root, stage, document) for stage in steps]
         return self.queue.enqueue_group(label, root, requests)

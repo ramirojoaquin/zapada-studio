@@ -14,10 +14,8 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from zapada.app.tasks.error_messages import error_html
-from zapada.app.tasks.import_session import ImportSession
 from zapada.app.tasks.job_widgets import group_detail, make_label
 from zapada.app.tasks.jobs import StepStatus
-from zapada.app.tasks.mode_decision_panel import ModeDecisionPanel
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_labels import format_remaining
 from zapada.app.tasks.task_session import TaskRow, TaskSession, has_failed_row
@@ -181,12 +179,6 @@ class TaskProgressDialog(QDialog):
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(header)
         layout.addWidget(self.overall)
-        # The import waits for the mode decision: the dialog is brought to the front and opens the box.
-        self.mode_panel: ModeDecisionPanel | None = None
-        if isinstance(session, ImportSession):
-            self.mode_panel = ModeDecisionPanel(session)
-            layout.addWidget(self.mode_panel)
-            session.mode_question_raised.connect(self._ask_mode)
         layout.addWidget(self.scroll, 1)
         layout.addWidget(self.status_label)
         layout.addLayout(buttons)
@@ -205,20 +197,6 @@ class TaskProgressDialog(QDialog):
         self.row_keys = []
         self.refresh()
 
-    def _ask_mode(self) -> None:
-        """The detection ended: the dialog (even if it was closed, with the import in the background) is brought to the
-        front and opens the box with the mode decision; if it was closed `showEvent` opens it."""
-        was_visible = self.isVisible()
-        self.show()
-        self.raise_()
-        self.activateWindow()
-        if was_visible:
-            self._open_pending_decision()
-
-    def _open_pending_decision(self) -> None:
-        if self.mode_panel is not None and self.mode_panel.isVisible():
-            self.mode_panel.ask()
-
     def retry_failed(self) -> None:
         failed = self.session.failed_row()
         if failed is not None:
@@ -231,8 +209,6 @@ class TaskProgressDialog(QDialog):
     def showEvent(self, event) -> None:
         super().showEvent(event)
         self.refresh()
-        if self.mode_panel is not None:
-            QTimer.singleShot(0, self._open_pending_decision)
 
     def hideEvent(self, event) -> None:
         super().hideEvent(event)

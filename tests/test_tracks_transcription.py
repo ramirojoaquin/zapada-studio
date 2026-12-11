@@ -35,7 +35,7 @@ def fake_engines(monkeypatch):
                                                                                    note_engine=engine))
     piano_runs = []
 
-    def run_fake_piano(work_root, reporter):
+    def run_fake_piano(work_root, stage, reporter):
         piano_runs.append(work_root)
         for step, _ in tracks_transcription.PIANO_STEPS:
             reporter.start(step)
@@ -169,3 +169,19 @@ def test_a_failing_part_does_not_stop_the_others_and_fails_the_stage(tmp_path, f
     assert list(errors) == ["bass"]
     assert paths.notes_file("track-lead_vocals").is_file()
     assert tracks_transcription.main([str(paths.root)]) == 1
+
+
+def test_a_solo_piano_is_the_only_job_and_reads_the_mix_with_transkun(tmp_path, fake_engines):
+    paths = make_work(tmp_path / "obra", {"piano": AUDIBLE, "bass": -70.0})
+    [job] = tracks_transcription.select_jobs(paths.root)
+    assert (job.key, job.engine, job.piano_stage, job.piano_source) == ("piano", "transkun", "transcribe-audio",
+                                                                        "audio")
+    assert tracks_transcription.expected_notes_files(paths) == [paths.notes_file("audio")]
+    assert tracks_transcription.expected_midi_files(paths) == [paths.midi_file("audio")]
+
+
+def test_a_solo_instrument_without_piano_is_the_only_job_with_the_engine_of_its_family(tmp_path):
+    paths = make_work(tmp_path / "obra", {"lead_vocals": AUDIBLE, "backing_vocals": -70.0})
+    [job] = tracks_transcription.select_jobs(paths.root)
+    assert (job.key, job.engine, job.part.is_solo) == ("lead_vocals", "swift-f0", True)
+    assert tracks_transcription.expected_notes_files(paths) == [paths.notes_file("track-lead_vocals")]

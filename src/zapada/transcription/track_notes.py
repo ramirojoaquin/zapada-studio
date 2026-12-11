@@ -68,9 +68,11 @@ DEFAULT_ENGINE = BASIC_PITCH
 ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
 
-# Where a transcribed track's audio comes from (`origin.kind` in tracks.json): a stems.json track, the drums' 6 pieces
-# or a curated unit of Others, whose key carries a slash ("other/saxophone").
+# Where a transcribed track's audio comes from (`origin.kind` in tracks.json): a stems.json track, the drums' 6 pieces,
+# a curated unit of Others, whose key carries a slash ("other/saxophone"), or the original mix of a solo instrument
+# (zapada.works.parts.solo_part).
 ORIGIN_STEM = "stem"
+ORIGIN_MIX = "mix"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"
 UNIT_SEPARATOR = "/"

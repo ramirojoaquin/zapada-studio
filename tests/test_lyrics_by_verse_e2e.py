@@ -17,15 +17,13 @@ from zapada.lyrics.document import (
     write_lyrics_document,
 )
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.work import WorkPaths
 
 
 def make_band_work_with_lyrics(tmp_path, language: str) -> WorkPaths:
     paths = WorkPaths(tmp_path / "obra")
     paths.work_file.parent.mkdir(parents=True)
-    mode = ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()
-    paths.work_file.write_text(json.dumps({"title": "Canción", "mode": mode}), encoding="utf-8")
+    paths.work_file.write_text(json.dumps({"title": "Canción"}), encoding="utf-8")
     paths.audio_file.write_bytes(b"audio")
     paths.stems_dir.mkdir(parents=True)
     write_manifest(paths.stems_manifest_file, StemsManifest(

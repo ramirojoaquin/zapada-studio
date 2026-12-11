@@ -19,13 +19,11 @@ from PySide6.QtWidgets import (
 
 from zapada.app.library.import_search import ImportSearchPanel, looks_like_url
 from zapada.app.tasks.import_session import NewWorkRequest
-from zapada.app.tasks.mode_decision_dialog import mode_name
 from zapada.app.ui import theme
 from zapada.app.ui.reset_default import enable_reset_on_right_click, reset_hint
 from zapada.runtime import locations
 from zapada.works.media import MediaKind, guess_media_kind
 from zapada.works.media_listing import ListedEntry
-from zapada.works.modes import MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO
 
 
 def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
@@ -48,7 +46,8 @@ def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
 
 class NewWorkDialog(QDialog):
     """Asks for the source (URL or file), an optional name, where to save the work (quick or project), what to process
-    (with or without video, with or without the lyrics) and what is in the recording."""
+    (with or without video, with or without the lyrics). What plays in the recording is not asked: every recording is
+    separated and the separation decides it."""
 
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -79,20 +78,6 @@ class NewWorkDialog(QDialog):
         self.lyrics_check.setChecked(True)
         enable_reset_on_right_click(self.lyrics_check, lambda: self.lyrics_check.setChecked(True),
                                     lambda: self.tr("checked"))
-        self.mode_radios = {
-            MODE_DETECT: QRadioButton(self.tr("Detect it for me")),
-            **{mode: QRadioButton(mode_name(mode)) for mode in (MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA)},
-        }
-        self.mode_radios[MODE_DETECT].setChecked(True)
-        self.mode_radios[MODE_BAND].setToolTip(self.tr(
-            "The instruments are separated first and only the piano is transcribed"))
-        self.mode_radios[MODE_ORCHESTRA].setToolTip(self.tr(
-            "Experimental: the whole audio is transcribed as it is, with no separation"))
-        self.mode_hint = QLabel(self.tr(
-            "You can change the mode later with \"Change the mode...\" in the Work panel, without separating the "
-            "instruments again."))
-        self.mode_hint.setWordWrap(True)
-        self.mode_hint.setObjectName("Caption")
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         if not is_url:
@@ -120,15 +105,11 @@ class NewWorkDialog(QDialog):
         layout.addWidget(self._group(self.tr("Where to save it"), self.quick_radio, self.project_radio))
         layout.addWidget(self._group(self.tr("What to process"), self.video_radio, self.audio_only_radio,
                                      self.lyrics_check))
-        layout.addWidget(self._group(self.tr("What is in the recording"), *self.mode_radios.values()))
-        layout.addWidget(self.mode_hint)
         layout.addWidget(buttons)
         self.setMinimumWidth(640)
         self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.source_edit.setFocus()
         self.source_edit.textChanged.connect(self._update_options)
-        for radio in self.mode_radios.values():
-            radio.toggled.connect(self._update_options)
         self._update_options()
 
     @staticmethod
@@ -140,23 +121,17 @@ class NewWorkDialog(QDialog):
         return box
 
     def _update_options(self) -> None:
-        """What does not apply to the source or the mode stays disabled, with a tooltip that says why."""
+        """What does not apply to the source stays disabled, with a tooltip that says why."""
         self._update_ok_button()
         has_video = self.source_kind() == MediaKind.VIDEO or bool(self.checked_entries())
         no_video_reason = "" if has_video else self.tr("This source has no video, so there is nothing to choose.")
         for radio, explanation in ((self.video_radio, ""), (self.audio_only_radio, self.audio_only_hint)):
             radio.setEnabled(has_video)
             radio.setToolTip(self._with_reset_hint(no_video_reason or explanation, self.video_radio.text()))
-        has_voice = self.source_kind() not in (MediaKind.MIDI, MediaKind.SCORE) and self.mode() not in (
-            MODE_PIANO_SOLO, MODE_ORCHESTRA)
+        has_voice = self.source_kind() not in (MediaKind.MIDI, MediaKind.SCORE)
         self.lyrics_check.setEnabled(has_voice)
-        if has_voice:
-            lyrics_reason = ""
-        elif self.source_kind() in (MediaKind.MIDI, MediaKind.SCORE):
-            lyrics_reason = self.tr("A MIDI file or a score has no recording to take the lyrics from.")
-        else:
-            lyrics_reason = self.tr("This mode does not separate the voice, so there are no lyrics to transcribe. "
-                                    "Choose \"Band\" or \"Detect it for me\" to have them.")
+        lyrics_reason = "" if has_voice else self.tr("A MIDI file or a score has no recording to take the lyrics "
+                                                     "from.")
         self.lyrics_check.setToolTip(self._with_reset_hint(lyrics_reason, self.tr("checked")))
 
     def _update_ok_button(self) -> None:
@@ -176,9 +151,6 @@ class NewWorkDialog(QDialog):
     def source_kind(self) -> MediaKind:
         return guess_media_kind(self.source_edit.text(), self.is_url)
 
-    def mode(self) -> str:
-        return next(mode for mode, radio in self.mode_radios.items() if radio.isChecked())
-
     def checked_entries(self) -> list[ListedEntry]:
         return self.search_panel.checked_entries() if self.search_panel is not None else []
 
@@ -191,7 +163,7 @@ class NewWorkDialog(QDialog):
         is_video_wanted = not self.audio_only_radio.isChecked()
         name = self.name_edit.text().strip() if len(entries) == 1 else ""
         return [NewWorkRequest(entry.url, name or entry.title, self.quick_radio.isChecked(),
-                               kind=MediaKind.VIDEO if is_video_wanted else MediaKind.AUDIO, mode=self.mode(),
+                               kind=MediaKind.VIDEO if is_video_wanted else MediaKind.AUDIO,
                                is_video_wanted=is_video_wanted, is_lyrics_wanted=self.lyrics_check.isChecked())
                 for entry in entries]
 
@@ -202,7 +174,7 @@ class NewWorkDialog(QDialog):
         is_video_wanted = not (kind == MediaKind.VIDEO and self.audio_only_radio.isChecked())
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
                               self.quick_radio.isChecked(), kind=kind if is_video_wanted else MediaKind.AUDIO,
-                              mode=self.mode(), is_video_wanted=is_video_wanted,
+                              is_video_wanted=is_video_wanted,
                               is_lyrics_wanted=self.lyrics_check.isChecked())
 
 

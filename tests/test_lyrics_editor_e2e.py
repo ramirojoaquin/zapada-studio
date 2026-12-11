@@ -21,7 +21,6 @@ from zapada.app.settings import AppSettings
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.document import LyricsHeader, build_lyrics_document, write_lyrics_document
 from zapada.lyrics.editing import verse_text
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
@@ -60,9 +59,6 @@ def make_work(root: Path) -> WorkPaths:
     """Band work with Whisper lyrics of 3 lines of 5 words, separated by long pauses."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
-    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    document["mode"] = ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()
-    paths.work_file.write_text(json.dumps(document), encoding="utf-8")
     words = []
     for text, start in zip(VERSE_TEXTS, VERSE_STARTS, strict=True):
         for index, word in enumerate(text.split()):

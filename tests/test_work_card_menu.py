@@ -151,7 +151,7 @@ def test_recreate_queues_the_fetch_with_a_backup_and_the_pipeline_follows(qtbot,
     assert job.before_start is not None
     assert len(window.tasks.sessions) == 1 and window.tasks.sessions[0].fetch_job is job
     window.tasks.sessions[0].start_pipeline(root)
-    assert [job.stage for job in window.queue.jobs] == ["fetch", "detect-mode", "analyze"]
+    assert [job.stage for job in window.queue.jobs] == ["fetch", "separate-stems", "curate-stems", "analyze"]
 
 
 def test_recreate_without_the_source_explains_and_does_nothing(qtbot, window, tmp_path, monkeypatch):

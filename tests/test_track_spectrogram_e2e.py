@@ -4,7 +4,6 @@ going back to the mix with a right click and computing it again when the track's
 from __future__ import annotations
 
 import io
-import json
 import os
 
 import numpy as np
@@ -23,7 +22,6 @@ from zapada.audio import analyze, analyze_track
 from zapada.audio.track_spectrogram import track_spectrogram_dir
 from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.stages import TRACK_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths
 
@@ -37,9 +35,6 @@ def make_band_work(root) -> WorkPaths:
     """A separated band work (vocals, bass and piano) with the spectrogram of its mix."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"vocals": 220.0, "bass": 110.0, "piano": 440.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
-    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    document["mode"] = ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()
-    paths.work_file.write_text(json.dumps(document), encoding="utf-8")
     analyze.write_tiles(np.zeros((264, int(SECONDS * analyze.PIXELS_PER_SECOND)), dtype=np.uint8),
                         paths.analysis_dir, SECONDS)
     return paths

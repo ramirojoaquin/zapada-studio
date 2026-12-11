@@ -28,7 +28,6 @@ from zapada.app.work.work_view import WorkView
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import fetch, library, pipeline
 from zapada.works.media import MediaKind
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
@@ -179,18 +178,16 @@ def test_a_video_source_enables_the_video_choice_and_typing_a_song_disables_it(q
     assert not dialog.audio_only_radio.isEnabled()
 
 
-@pytest.mark.parametrize("mode", [MODE_PIANO_SOLO, MODE_ORCHESTRA])
-def test_the_lyrics_box_is_disabled_for_piano_solo_and_orchestra_and_comes_back(qtbot, mode):
-    dialog = NewWorkDialog("https://example.com/video", True)
+def test_the_lyrics_box_is_disabled_for_a_midi_or_a_score_and_comes_back_with_a_recording(qtbot):
+    dialog = NewWorkDialog("", False)
     qtbot.addWidget(dialog)
     dialog.show()
     assert dialog.lyrics_check.isEnabled()
-    click_radio(dialog.mode_radios[mode])
-    assert not dialog.lyrics_check.isEnabled()
-    assert "voice" in dialog.lyrics_check.toolTip()
-    click_radio(dialog.mode_radios[MODE_BAND])
-    assert dialog.lyrics_check.isEnabled()
-    click_radio(dialog.mode_radios[MODE_DETECT])
+    for source in ("/music/song.mid", "/music/score.musicxml"):
+        dialog.source_edit.setText(source)
+        assert not dialog.lyrics_check.isEnabled()
+        assert "no recording" in dialog.lyrics_check.toolTip()
+    dialog.source_edit.setText("/music/song.flac")
     assert dialog.lyrics_check.isEnabled()
 
 
@@ -222,7 +219,6 @@ def test_audio_only_import_of_a_local_video_has_no_video_no_proxy_and_a_disabled
 def test_unchecked_lyrics_is_not_queued_after_the_separation_and_is_requestable_from_the_panel(
         qtbot, window, monkeypatch):
     def choose(dialog: NewWorkDialog) -> None:
-        click_radio(dialog.mode_radios[MODE_BAND])
         click_radio(dialog.lyrics_check)
         assert not dialog.lyrics_check.isChecked()
 
@@ -235,12 +231,10 @@ def test_unchecked_lyrics_is_not_queued_after_the_separation_and_is_requestable_
     finish_separation(window, session)
     stages = queued_stages(session)
     assert "lyrics" not in stages and "separate-vocals" in stages
-    assert "lyrics" not in pipeline.announced_steps(MODE_BAND, wants_lyrics=False)
 
 
 def test_checked_lyrics_is_still_queued_after_the_separation(qtbot, window, monkeypatch):
-    session = import_with(window, monkeypatch, "https://example.com/video",
-                          lambda dialog: click_radio(dialog.mode_radios[MODE_BAND]))
+    session = import_with(window, monkeypatch, "https://example.com/video", lambda dialog: None)
     assert session.request.is_lyrics_wanted and "--no-lyrics" not in session.fetch_job.arguments
     finish_fetch(window, session)
     finish_separation(window, session)
@@ -251,7 +245,6 @@ def test_declined_lyrics_can_be_requested_later_from_the_jobs_panel(qtbot, windo
     paths = make_mix_work(tmp_path / "obra", seconds=4.0, tones={"lead_vocals": 220.0, "bass": 110.0})
     write_tone(paths.audio_file, 220.0, 4.0)
     document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    document["mode"] = ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()
     document["is_lyrics_wanted"] = False
     paths.work_file.write_text(json.dumps(document), encoding="utf-8")
     window.show()
@@ -272,5 +265,5 @@ def test_the_new_texts_are_translated_to_spanish(qtbot):
     assert dialog.audio_only_radio.text() == "Solo audio"
     assert dialog.video_radio.text() == "Video y audio"
     assert dialog.lyrics_check.text() == "Transcribir la letra"
-    click_radio(dialog.mode_radios[MODE_PIANO_SOLO])
-    assert dialog.lyrics_check.toolTip().startswith("Este modo no separa la voz")
+    dialog.source_edit.setText("/music/song.mid")
+    assert dialog.lyrics_check.toolTip().startswith("Un archivo MIDI o una partitura")

@@ -6,8 +6,9 @@ instrument each one suggests: a solo recording should leave a single part, of it
 part twice with the app's stages and the engine of its instrument, from the separated track and from the original mix,
 and scores both against the annotation with mir_eval (onset 50 ms, pitch 50 cents, as scripts/bench-transcription.py).
 The piano goes through Transkun: `transcribe-piano-stem` over the separated piano and `transcribe-audio` over the mix.
-The other instruments go through `transcribe-track`; for the mix, a copy of the work has the track's file replaced by
-the mix, so the engine, the range of the sheet and the presence check are the app's.
+The other instruments go through `transcribe-track` on a copy of the work: for the mix the track's file is replaced by
+the mix, for the track audio.wav is removed (the app reads the mix for a solo instrument), so the engine, the range of
+the sheet and the presence check are the app's.
 
 Clips (the first `--seconds` of each): 2 synthetic piano pieces written here and rendered with sfizz_render and the
 Salamander Grand Piano (CC BY 3.0) from ZAPADA_SOUNDS_DIR; 2 guitar takes of Guitar-TECHS (P3_music, microphone on the
@@ -39,7 +40,7 @@ import soundfile
 from zapada.separation import stems
 from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.separation.stem_curation import read_stem_curation
-from zapada.works.parts import available_parts
+from zapada.works.parts import available_parts, sounding_parts
 from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -195,14 +196,13 @@ def part_audio_file(paths: WorkPaths, track: str) -> Path:
 
 
 def describe_parts(paths: WorkPaths) -> dict:
-    """The SW tracks the curation kept, the units of "other" and the parts with sound (what transcribe-tracks reads)."""
+    """The SW tracks the curation kept, the units of "other", the parts with sound (what transcribe-tracks reads) and
+    the part the app takes as a solo instrument (parts.solo_part), if any."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     curation = read_stem_curation(paths.curation_file)
     curated = read_curated_tracks(paths.curation_file)
-    parts = available_parts(paths.root, "band")
-    has_units = any("/" in part.track for part in parts)
-    audible = [part for part in parts if part.can_transcribe and not part.line
-               and not (has_units and part.track == stems.OTHERS_STEM)]
+    parts = available_parts(paths.root)
+    audible = sounding_parts(parts)
     return {
         "levels_db": {name: round(level, 1) for name, level in curation.levels.items()} if curation else {},
         "kept_sw": [name for name in stems.STEMS_FROM_MIX if curation is None or curation.is_kept(name)],
@@ -211,6 +211,7 @@ def describe_parts(paths: WorkPaths) -> dict:
         "split": list(manifest.split_sources) if manifest else [],
         "parts": [{"track": part.track, "instrument": part.instrument, "reason": part.reason} for part in parts],
         "audible": [{"track": part.track, "instrument": part.instrument} for part in audible],
+        "solo": next((part.track for part in parts if part.is_solo), ""),
     }
 
 
@@ -221,14 +222,16 @@ def transcribe_part(paths: WorkPaths, track: str, instrument: str, from_mix: boo
         stage = "transcribe-audio" if from_mix else "transcribe-piano-stem"
         seconds = run_stage([stage, str(paths.root)], gpu_lock, log)
         return read_notes(paths.notes_file("audio" if from_mix else PIANO_STEM_SOURCE)), seconds
-    work = paths
+    copy = paths.root.with_name(paths.root.name + ("-mix" if from_mix else "-track"))
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(paths.root, copy)
+    work = WorkPaths(copy)
     if from_mix:
-        copy = paths.root.with_name(paths.root.name + "-mix")
-        shutil.rmtree(copy, ignore_errors=True)
-        shutil.copytree(paths.root, copy)
-        work = WorkPaths(copy)
         audio, rate = soundfile.read(str(work.audio_file), always_2d=True)
         soundfile.write(str(part_audio_file(work, track)), audio, rate, format="FLAC")
+    else:
+        # Without audio.wav the app reads the separated track even for a solo instrument (it reads the mix otherwise).
+        work.audio_file.unlink()
     seconds = run_stage(["transcribe-track", str(work.root), "--track", track, "--instrument", instrument], gpu_lock,
                         log)
     source = f"track-{track.replace('/', '-')}"

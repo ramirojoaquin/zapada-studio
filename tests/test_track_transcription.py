@@ -645,3 +645,22 @@ def test_a_hand_typed_instrument_counts_as_the_users_choice_and_the_queue_passes
                             engine)["instrument_choice"] == "user"
     arguments = build_arguments(tmp_path, "bass", "bass-4-string", instrument_choice="suggested")
     assert arguments[arguments.index("--instrument-choice") + 1] == "suggested"
+
+
+def test_the_solo_instrument_is_transcribed_from_the_original_mix(tmp_path):
+    paths = make_work(tmp_path / "obra", {"guitar": -20.0, "bass": -70.0})
+    soundfile.write(str(paths.audio_file), stem_audio("guitar", -20.0, 4.0), RATE)
+    engine = FakeEngine([raw(52, 0.0, 0.4)])
+    entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
+    assert engine.calls[0][0] == paths.audio_file
+    assert entry["origin"] == {"kind": "mix", "files": ["Transcription/audio.wav"],
+                               "track": {"kind": "stem", "files": ["Transcription/stems/guitar.flac"]}}
+
+
+def test_a_part_of_a_work_with_several_instruments_reads_its_own_track(tmp_path):
+    paths = make_work(tmp_path / "obra", {"guitar": -20.0, "bass": -20.0})
+    soundfile.write(str(paths.audio_file), stem_audio("guitar", -20.0, 4.0), RATE)
+    engine = FakeEngine([raw(52, 0.0, 0.4)])
+    entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
+    assert engine.calls[0][0] == paths.stems_dir / "guitar.flac"
+    assert entry["origin"]["kind"] == "stem"

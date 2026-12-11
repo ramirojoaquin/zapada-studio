@@ -1,9 +1,12 @@
 """Viewer catalog: the native one of each part, "read on another instrument" with the reason for what does not
 work, the user's part and the viewer that is added when splitting."""
+from dataclasses import replace
+
 from zapada.app.viewers.viewer_catalog import (
     REASON_ALREADY_SHOWN,
     REASON_NEEDS_HITS,
     REASON_NEEDS_PITCHES,
+    default_slots,
     find_instrument,
     is_main_part,
     native_viewer,
@@ -18,7 +21,7 @@ from zapada.app.viewers.viewer_catalog import (
     viewer_choices,
 )
 from zapada.works.parts import Part
-from zapada.works.view_state import StageSlot
+from zapada.works.view_state import DEFAULT_STAGE_SLOTS, StageSlot
 
 
 def part(track: str, instrument: str, has_notes: bool = True) -> Part:
@@ -128,3 +131,13 @@ def test_the_instrument_of_a_string_viewer():
     assert string_viewer_instrument("violin", "violin", "cello").id == "cello"
     # One chosen from another group does not count: the part's own remains.
     assert string_viewer_instrument("ukulele", "charango", "guitar").id == "charango"
+
+
+def test_a_solo_instrument_is_the_users_part_and_opens_on_its_own_viewer():
+    guitar = replace(part("guitar", "guitar"), is_solo=True)
+    bass = part("bass", "bass-4-string")
+    assert user_track([bass, guitar], None) == "guitar"
+    assert user_track([bass, guitar], "bass") == "bass"
+    assert default_slots([bass, guitar]) == (StageSlot(native_viewer("guitar"), "guitar"),)
+    assert default_slots([bass, part("guitar", "guitar")]) == DEFAULT_STAGE_SLOTS
+    assert default_slots([replace(part("piano", "piano"), is_solo=True)]) == DEFAULT_STAGE_SLOTS

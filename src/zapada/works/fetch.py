@@ -58,14 +58,7 @@ from zapada.works.media_listing import download_thumbnail_bytes
 from zapada.works.pipeline import AUDIO_MILESTONE
 from zapada.works.spotify import SpotifyTrack
 from zapada.works.spotify import fetch_track as fetch_spotify_track
-from zapada.works.work import (
-    WORK_FILE_UNREADABLE,
-    WorkPaths,
-    fold_pending_mode,
-    mix_proxy_owner,
-    read_work_document,
-    update_work_document,
-)
+from zapada.works.work import WORK_FILE_UNREADABLE, WorkPaths, mix_proxy_owner, read_work_document, update_work_document
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +76,7 @@ GROUP_READ_FILE = "read-file"
 GROUP_PREPARE_VIDEO = "prepare-video"
 GROUP_READ_SCORE = "read-score"
 # What fetch produces in work.json. Redoing fetch replaces only these and keeps everything else the work gathered
-# afterwards: the title and artist the user edited, its creation date (the library order), its mode, mixer, lyrics
+# afterwards: the title and artist the user edited, its creation date (the library order), its mixer, lyrics
 # language and import choices.
 FETCHED_FIELDS = ("version", "id", "source_url", "uploader", "duration", "fps", "width", "height", "kind", "original",
                   "proxy", "audio")
@@ -317,7 +310,6 @@ def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path 
             logger.warning("Replacing the unreadable %s: %s", paths.work_file, error)
             with file_lock(paths.work_file):
                 write_json_atomically(paths.work_file, fetched)
-        fold_pending_mode(paths)
 
 
 def read_existing_work(paths: WorkPaths, force: bool) -> dict | None:

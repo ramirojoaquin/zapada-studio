@@ -4311,7 +4311,6 @@ separation = [
     { name = "pope-pytorch" },
     { name = "pyyaml" },
     { name = "rotary-embedding-torch" },
-    { name = "transformers" },
 ]
 transkun = [
     { name = "soundfile" },
@@ -4430,7 +4429,6 @@ requires-dist = [
     { name = "torchvision", marker = "sys_platform != 'darwin' and extra == 'xpu'", index = "https://download.pytorch.org/whl/xpu", conflict = { package = "zapada-studio", extra = "xpu" } },
     { name = "torchvision", marker = "sys_platform == 'linux' and extra == 'rocm'", index = "https://download.pytorch.org/whl/rocm7.14", conflict = { package = "zapada-studio", extra = "rocm" } },
     { name = "torchvision", marker = "extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "zapada-studio", extra = "cpu" } },
-    { name = "transformers", marker = "extra == 'separation'" },
     { name = "transformers", marker = "extra == 'yourmt3'" },
     { name = "transkun", marker = "extra == 'transkun'", specifier = "==2.0.1" },
     { name = "triton-rocm", marker = "sys_platform == 'linux' and extra == 'rocm'", index = "https://download.pytorch.org/whl/rocm7.14", conflict = { package = "zapada-studio", extra = "rocm" } },

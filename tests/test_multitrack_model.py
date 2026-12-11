@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
-from curated_work import write_curation
+from curated_work import write_curation, write_stem_curation
 
 from zapada.app.mixer.lane_transcription import LaneNotes, read_lane_transcription
 from zapada.app.tasks.jobs import Job, JobStatus, StepProgress, StepStatus
@@ -88,6 +88,16 @@ def test_one_instrument_or_no_separation_is_not_multitrack(tmp_path):
     assert not is_multitrack(build_lanes(tmp_path / "solo"))
     WorkPaths(tmp_path / "plain").transcription_dir.mkdir(parents=True)
     assert build_lanes(tmp_path / "plain") == [] and not is_multitrack([])
+
+
+def test_a_solo_instrument_with_a_faint_leak_is_not_multitrack(tmp_path):
+    paths = make_work(tmp_path, {name: -80.0 for name in ("vocals", "drums", "piano", "other")}
+                      | {"guitar": -20.3, "bass": -34.0})
+    write_stem_curation(paths, {"guitar": -0.3, "bass": -14.0, "vocals": -60.0, "drums": -60.0, "piano": -60.0,
+                                "other": -60.0}, discarded=("vocals", "drums", "piano", "other"))
+    lanes = build_lanes(tmp_path)
+    assert [(lane.track, lane.is_solo) for lane in lanes] == [("bass", False), ("guitar", True)]
+    assert not is_multitrack(lanes)
 
 
 def test_unknown_instruments_draw_as_a_roll():

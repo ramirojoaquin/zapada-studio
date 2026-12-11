@@ -11,7 +11,6 @@ from zapada.runtime.model_downloads import load_models
 from zapada.separation import curation
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works import pipeline
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths
 
@@ -38,7 +37,6 @@ def test_other_in_discarded_means_separate_others_is_not_applicable(tmp_path):
     paths.transcription_dir.mkdir(parents=True)
     paths.stems_dir.mkdir()
     paths.work_file.write_text("{}", encoding="utf-8")
-    pipeline.record_mode(paths, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_manifest(paths.stems_manifest_file,
                    StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -80.0)]))
     write_stem_curation(paths, {"other": -60.0}, discarded=("other",))

@@ -3,7 +3,9 @@
 `zapada-studio transcribe-track <work> --track <track> --instrument <instrument-id>` writes
 `Transcription/midi/track-<track>.notes.json`, the same content in `track-<track>.mid` and its entry in
 `Transcription/midi/tracks.json` (docs/formats.md, "Notes per track"), with its origin: the stems.json track, the drum
-pieces or the curated unit of Other (`--track other/saxophone`, its curation.json file). By instrument:
+pieces, the curated unit of Other (`--track other/saxophone`, its curation.json file) or, for the part of a solo
+instrument (zapada.works.parts.solo_part), the original mix (`audio.wav`), which gives its notes as well or better than
+its separated track (docs/app.md, "Solo instrument"). By instrument:
 
 - Drum kit (`drum-kit`): hits per piece over the 6 DrumSep tracks, in this process (zapada.transcription.drum_hits).
 - With pitch: the engine of the instrument family (`track_notes.transcription_engine`: SwiftF0 with its segmentation,
@@ -75,6 +77,7 @@ from zapada.transcription.track_notes import (
     MONOPHONIC,
     ORIGIN_CURATED_UNIT,
     ORIGIN_DRUM_PIECES,
+    ORIGIN_MIX,
     ORIGIN_STEM,
     SWIFT_F0,
     TRANSKUN,
@@ -96,6 +99,7 @@ from zapada.transcription.track_notes import (
     write_track_midi,
     write_track_notes,
 )
+from zapada.works.parts import find_solo_part
 from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths, load_work, relative_work_path
 
@@ -213,7 +217,20 @@ def is_track_audible(manifest: stems.StemsManifest, curation: StemCuration | Non
 
 def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[str, dict[str, Path], dict]:
     """The transcription mode, the track files to read (name to path) and the origin tracks.json saves; CodedError if
-    the track or the sheet are no good."""
+    the track or the sheet are no good. The part of a solo instrument with pitch reads the original mix instead."""
+    mode, files, origin = check_separated_track(paths, track, instrument)
+    if mode == DRUM_HITS or not paths.audio_file.is_file():
+        return mode, files, origin
+    solo = find_solo_part(paths.root)
+    if solo is None or solo.track != track:
+        return mode, files, origin
+    mix = {track: paths.audio_file}
+    return mode, mix, {**origin_of(paths, ORIGIN_MIX, mix), "track": origin}
+
+
+def check_separated_track(paths: WorkPaths, track: str,
+                          instrument: Instrument) -> tuple[str, dict[str, Path], dict]:
+    """check_track over the separated track itself."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     mode = transcription_mode(instrument)
     if manifest is None:
@@ -272,9 +289,12 @@ def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: Progress
     return [note for piece in wanted for note in drum_hits.hits_to_notes(*results[piece])]
 
 
-def bleed_source(paths: WorkPaths, track: str) -> tuple[Path, float] | None:
+def bleed_source(paths: WorkPaths, track: str, audio: Path) -> tuple[Path, float] | None:
     """The track this one can bring echo from and how many dB below it is echo: the lead voice for the choirs
-    (BLEED_SOURCES), the mother track Others for its curated units; None if there is none or it is not on disk."""
+    (BLEED_SOURCES), the mother track Others for its curated units; None if there is none, it is not on disk or the
+    notes are read from the mix (a solo instrument has nobody else to bring echo from)."""
+    if audio == paths.audio_file:
+        return None
     if is_curated_unit(track):
         source, below_db = paths.stem_file(stems.OTHERS_STEM), MOTHER_BLEED_BELOW_DB
     elif track in BLEED_SOURCES:
@@ -289,7 +309,7 @@ def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instru
     """How much each note passes the threshold tests (zapada.transcription.note_presence): falling where the track
     sounds (against its own level and the mix's), not being an echo of another track and having its own pitch."""
     mix = read_levels(paths.audio_file) if paths.audio_file.is_file() else None
-    bleed = bleed_source(paths, track)
+    bleed = bleed_source(paths, track, audio)
     source, below_db = (read_track_audio(bleed[0]), bleed[1]) if bleed is not None else (None, BLEED_BELOW_DB)
     return score_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))
 

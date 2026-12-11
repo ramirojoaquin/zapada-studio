@@ -6,7 +6,8 @@ Lane rules (docs/app.md, "Multitrack view"):
 - The mix of an unseparated work and silent tracks are not lanes.
 - With curation of Others, Others is not a lane (its sound is in its units) and neither is a family with child units
   (Winds with Trumpet and Sax): the lanes are the leaves.
-- A work with more than 1 lane opens in multitrack; with 1 (or none) it opens directly in its instrument's viewer.
+- A work with more than 1 lane opens in multitrack; with 1 (or none), or with a solo instrument (parts.solo_part:
+  the other lanes only carry what leaked from it), it opens directly in its instrument's viewer.
 """
 from __future__ import annotations
 
@@ -46,8 +47,8 @@ CHORD_FALLBACK_STEP = 0.5
 @dataclass(frozen=True)
 class Lane:
     """A lane: the track (the same key as the mixer and the Part menu), its curated unit name (empty in the stems.json
-    tracks), the sheet it is transcribed with, the drawing, the pitch range, its waveform audio and the state of its
-    notes."""
+    tracks), the sheet it is transcribed with, the drawing, the pitch range, its waveform audio, the state of its
+    notes and whether it is the part of a solo instrument."""
 
     track: str
     name: str
@@ -60,6 +61,7 @@ class Lane:
     has_notes: bool
     can_transcribe: bool
     is_unit: bool
+    is_solo: bool = False
 
 
 @dataclass(frozen=True)
@@ -137,13 +139,13 @@ def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[La
         drawing = DRAWING_DRUMS if part.track == DRUM_TRACK else instrument_drawing(part.instrument)
         lanes.append(Lane(part.track, part.name, part.instrument, drawing, low, high,
                           lane_audio_file(paths, manifest, curated, part.track), part.notes_source, part.has_notes,
-                          part.can_transcribe, bool(part.name)))
+                          part.can_transcribe, bool(part.name), part.is_solo))
     return lanes
 
 
 def is_multitrack(lanes: Sequence[Lane]) -> bool:
-    """The work opens in multitrack if it has more than 1 instrument."""
-    return len(lanes) > 1
+    """The work opens in multitrack if it has more than 1 instrument and none of them plays alone."""
+    return len(lanes) > 1 and not any(lane.is_solo for lane in lanes)
 
 
 def chord_moments(measure_times: Sequence[float], duration: float) -> list[float]:

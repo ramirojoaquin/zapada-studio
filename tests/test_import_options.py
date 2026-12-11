@@ -11,7 +11,6 @@ import pytest
 
 from zapada.works import fetch, pipeline
 from zapada.works.media import MediaKind
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.work import WorkPaths
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
@@ -39,28 +38,19 @@ def test_separation_steps_drop_only_the_lyrics_when_declined():
     assert declined == [stage for stage in pipeline.SEPARATION_STEPS if stage != "lyrics"]
 
 
-def test_announced_steps_of_a_band_follow_the_lyrics_choice():
-    assert "lyrics" in pipeline.announced_steps(MODE_BAND)
-    assert "lyrics" not in pipeline.announced_steps(MODE_BAND, wants_lyrics=False)
-    assert "lyrics" not in pipeline.announced_steps(MODE_PIANO_SOLO)
-    assert "lyrics" not in pipeline.announced_steps(MODE_ORCHESTRA)
-    assert "lyrics" not in pipeline.announced_steps(MODE_DETECT, wants_lyrics=False)
-
-
 def test_steps_after_separation_skip_the_lyrics_when_declined(tmp_path):
-    paths = make_paths(tmp_path / "work", {"mode": ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()})
+    paths = make_paths(tmp_path / "work")
     assert "lyrics" in pipeline.steps_after_separation(paths)
     declined = pipeline.steps_after_separation(paths, wants_lyrics=False)
     assert "lyrics" not in declined and "separate-vocals" in declined
 
 
 def test_run_what_is_missing_skips_a_declined_lyrics_but_keeps_it_available(tmp_path):
-    band = ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()
-    declined = make_paths(tmp_path / "declined", {"mode": band, "is_lyrics_wanted": False})
+    declined = make_paths(tmp_path / "declined", {"is_lyrics_wanted": False})
     assert pipeline.derive_stage_state(declined, "lyrics", MediaKind.AUDIO).is_declined
     states = pipeline.derive_stage_states(declined, MediaKind.AUDIO)
     assert "lyrics" not in pipeline.plan_remaining(states, {"fetch", "separate-stems", "separate-vocals"}).steps
-    wanted = make_paths(tmp_path / "wanted", {"mode": band})
+    wanted = make_paths(tmp_path / "wanted")
     assert not pipeline.derive_stage_state(wanted, "lyrics", MediaKind.AUDIO).is_declined
 
 

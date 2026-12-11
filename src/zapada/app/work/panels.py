@@ -390,7 +390,6 @@ class WorkActionsPanel(QWidget):
     tempo_requested = Signal()
     convert_requested = Signal()
     separate_requested = Signal()
-    mode_change_requested = Signal()
     export_video_requested = Signal()
     export_audio_requested = Signal()
     clean_audio_requested = Signal()
@@ -427,13 +426,13 @@ class WorkActionsPanel(QWidget):
             "ph.faders")
         self.separate_button.hide()
         layout.addWidget(self.separate_button)
-        self._mode_text: Text = ""
-        self._is_mode_busy = False
-        self.mode_caption = make_caption(self._mode_caption_text, "Caption")
-        self.mode_button = make_button(lambda: self.tr("Change the mode..."), self._mode_tooltip, "ph.swap")
-        for widget in (self.mode_caption, self.mode_button):
-            widget.hide()
-            layout.addWidget(widget)
+        self._solo_name: Text = ""
+        self.solo_caption = make_caption(self._solo_caption_text, "Caption")
+        self.solo_caption.setWordWrap(True)
+        self.solo_caption.setToolTip(self.tr("A single instrument plays in this recording: its notes are transcribed "
+                                             "from the original audio with the engine that suits it"))
+        self.solo_caption.hide()
+        layout.addWidget(self.solo_caption)
         self.lyrics_language = LyricsLanguageSection()
         self.lyrics_language.hide()
         layout.addWidget(self.lyrics_language)
@@ -539,7 +538,6 @@ class WorkActionsPanel(QWidget):
         self.tempo_button.clicked.connect(self.tempo_requested)
         self.convert_button.clicked.connect(self.convert_requested)
         self.separate_button.clicked.connect(self.separate_requested)
-        self.mode_button.clicked.connect(self.mode_change_requested)
         on_language_change(self, self._refresh_pipeline_tooltip)
 
     def set_missing_steps(self, plan: RemainingPlan, is_running: bool) -> None:
@@ -586,27 +584,16 @@ class WorkActionsPanel(QWidget):
     def set_can_separate(self, can_separate: bool) -> None:
         self.separate_button.setVisible(can_separate)
 
-    def set_mode(self, mode_text: Text | None, is_busy: bool = False) -> None:
-        """The mode of a recorded work and the action that changes it (None hides both: a MIDI or a score has no
-        mode). `mode_text` gives the mode's name in the current language ("" for a work without a mode yet). While
-        the work has jobs in the queue the action waits, with the reason in its tooltip."""
-        self._mode_text = mode_text or ""
-        for widget in (self.mode_caption, self.mode_button):
-            widget.setVisible(mode_text is not None)
-        self._is_mode_busy = is_busy
-        self.mode_caption.setText(self._mode_caption_text())
-        self.mode_button.setEnabled(not is_busy)
-        self.mode_button.setToolTip(self._mode_tooltip())
+    def set_solo_instrument(self, name: Text | None) -> None:
+        """The instrument a solo recording was detected as (zapada.works.parts.solo_part), in the current language;
+        None hides the caption (several instruments, or not separated yet)."""
+        self._solo_name = name or ""
+        self.solo_caption.setVisible(name is not None)
+        self.solo_caption.setText(self._solo_caption_text())
 
-    def _mode_tooltip(self) -> str:
-        if self._is_mode_busy:
-            return self.tr("Wait until the jobs of this work in the Jobs panel end")
-        return self.tr("Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, "
-                       "without separating the instruments again")
-
-    def _mode_caption_text(self) -> str:
-        mode = self._mode_text() if callable(self._mode_text) else self._mode_text
-        return self.tr("Mode: {mode}").format(mode=mode) if mode else self.tr("Mode: not chosen yet")
+    def _solo_caption_text(self) -> str:
+        name = self._solo_name() if callable(self._solo_name) else self._solo_name
+        return self.tr("Solo instrument: {instrument}").format(instrument=name) if name else ""
 
     def set_is_quick(self, is_quick: bool) -> None:
         self.convert_button.setVisible(is_quick)

@@ -29,7 +29,6 @@ from zapada.app.tasks.task_session import TaskSession
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.document import LyricsHeader, build_lyrics_document, write_lyrics_document
 from zapada.lyrics.sources import SOURCE_LRC, SOURCE_LRCLIB, SOURCE_PASTED, read_provided
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
@@ -109,9 +108,6 @@ def make_work(root: Path, is_edited: bool = False) -> WorkPaths:
     """Separated band work with Whisper lyrics in Spanish (corrected by hand if `is_edited`)."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
-    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
-    document["mode"] = ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()
-    paths.work_file.write_text(json.dumps(document), encoding="utf-8")
     header = LyricsHeader("es", "detected", 0.9, "large-v3", "int8_float16", SECONDS)
     word = {"text": "Hola", "start": 1.0, "end": 1.4, "score": 0.9, "chars": []}
     lyrics = build_lyrics_document([word], header, "jonatasgrosman/wav2vec2-large-xlsr-53-spanish")

@@ -110,7 +110,7 @@ def test_each_engine_dependency_is_in_the_credits():
 def test_each_engine_model_is_in_the_credits():
     names = model_names_in_engines()
     assert {"BS-Roformer-SW.ckpt", "bs_roformer_karaoke_frazer_becruily.ckpt", "MDX23C-DrumSep-aufr33-jarredou.ckpt",
-            "mvsep_mega_model_bs_roformer_53_stems_v1.ckpt", "laion/larger_clap_general", "large-v3",
+            "mvsep_mega_model_bs_roformer_53_stems_v1.ckpt", "large-v3",
             "final0.ckpt"} <= names
     missing = sorted(name for name in names if normalized(name) not in credited_identifiers())
     assert missing == []
