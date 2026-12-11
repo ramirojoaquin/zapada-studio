@@ -283,19 +283,48 @@ def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
     return paths, require_work_document(paths)
 
 
+def relative_work_path(root: Path, path: Path) -> str:
+    """How a JSON file of the work stores `path`: relative to the work folder and with forward slashes, so the work
+    reads the same on every system (a package made on Windows opens on Linux)."""
+    return Path(path).relative_to(root).as_posix()
+
+
+def resolve_work_path(root: Path, stored: str) -> Path:
+    """The file a JSON of the work points to with a path relative to its folder. It tolerates what other versions or
+    systems wrote: backslashes and the legacy `Transcripcion/` prefix (a work that could not be migrated)."""
+    relative = stored.replace("\\", "/")
+    legacy_prefix = f"{LEGACY_TRANSCRIPTION_DIR_NAME}/"
+    if relative.startswith(legacy_prefix):
+        relative = f"{TRANSCRIPTION_DIR_NAME}/{relative.removeprefix(legacy_prefix)}"
+    return Path(root) / relative
+
+
 def has_legacy_layout(root: Path) -> bool:
-    """The work still has a name of the legacy layout: `Transcripcion/` or `obra.json` (docs/formats.md, "Migration
-    of the legacy names")."""
-    return ((root / LEGACY_TRANSCRIPTION_DIR_NAME).is_dir()
-            or (root / TRANSCRIPTION_DIR_NAME / LEGACY_WORK_FILE_NAME).is_file())
+    """The work still has a name of the legacy layout: `Transcripcion/`, `obra.json`, or a path inside `Transcripcion/`
+    in work.json or tracks.json (a work migrated by a version that only renamed the folder). Only those 2 files are
+    read: they are small and the migration rewrites them last (docs/formats.md, "Migration of the legacy names")."""
+    if (root / LEGACY_TRANSCRIPTION_DIR_NAME).is_dir():
+        return True
+    paths = WorkPaths(root)
+    if (paths.transcription_dir / LEGACY_WORK_FILE_NAME).is_file():
+        return True
+    return any(_has_legacy_paths(path) for path in (paths.work_file, paths.tracks_manifest_file))
+
+
+def _has_legacy_paths(path: Path) -> bool:
+    try:
+        return f'"{LEGACY_TRANSCRIPTION_DIR_NAME}/' in path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return False
 
 
 def migrate_legacy_layout(root: Path) -> bool:
-    """Renames the legacy Spanish names of a work folder to the current ones: `Transcripcion/` to `Transcription/`
-    and `obra.json` to `work.json`, rewriting the paths the document keeps relative to the work. Returns whether
-    anything changed. Every step is atomic and the function can run again after an interruption: the folder is
-    renamed in one move, and work.json is written whole before obra.json is deleted. Raises OSError if the folder
-    cannot be renamed or written (a read-only library), and CodedError if obra.json is not a JSON object."""
+    """Renames the legacy Spanish names of a work folder to the current ones (`Transcripcion/` to `Transcription/`,
+    `obra.json` to `work.json`, also inside its backups) and rewrites every path inside `Transcripcion/` that any JSON
+    of the work keeps. Returns whether anything changed. Every step is atomic and the function can run again after an
+    interruption: the folder is renamed in one move, each JSON is written whole, and work.json and tracks.json, the
+    files `has_legacy_layout` looks at, are rewritten last. Raises OSError if the folder cannot be renamed or written
+    (a read-only library), and CodedError if a JSON of the work cannot be parsed."""
     if not has_legacy_layout(root):
         return False
     legacy_dir = root / LEGACY_TRANSCRIPTION_DIR_NAME
@@ -304,23 +333,72 @@ def migrate_legacy_layout(root: Path) -> bool:
         if paths.transcription_dir.exists():
             raise CodedError("work-layout-conflict", path=str(root))
         os.rename(legacy_dir, paths.transcription_dir)
+    _migrate_backup_layouts(paths.backups_dir)
     legacy_file = paths.transcription_dir / LEGACY_WORK_FILE_NAME
-    if legacy_file.is_file():
-        if not paths.work_file.exists():
-            document = parse_work_document(legacy_file.read_text(encoding="utf-8"), legacy_file)
-            write_json_atomically(paths.work_file, _without_legacy_paths(document))
-        legacy_file.unlink()
+    last = (paths.tracks_manifest_file, legacy_file, paths.work_file)
+    for path in sorted(paths.transcription_dir.rglob("*.json")):
+        if path not in last and not path.name.startswith("."):
+            _rewrite_legacy_paths(path)
+    if paths.tracks_manifest_file.is_file():
+        with file_lock(paths.tracks_manifest_file):
+            _rewrite_legacy_paths(paths.tracks_manifest_file)
+    with file_lock(paths.work_file):
+        if legacy_file.is_file():
+            _rewrite_legacy_paths(legacy_file)
+            if paths.work_file.exists():
+                legacy_file.unlink()
+            else:
+                os.replace(legacy_file, paths.work_file)
+        _rewrite_legacy_paths(paths.work_file)
     paths.transcription_dir.joinpath(f".{LEGACY_WORK_FILE_NAME}.lock").unlink(missing_ok=True)
     logger.info("Migrated the work %s to the current folder and file names", root)
     return True
 
 
-def _without_legacy_paths(document: dict) -> dict:
-    """The document with every path that pointed inside `Transcripcion/` pointing inside `Transcription/`."""
+def _migrate_backup_layouts(backups_dir: Path) -> None:
+    """Gives each backup the current names too: a backup copies its files with their paths relative to the work, so
+    one made before the migration has its own `Transcripcion/` and `obra.json`."""
+    if not backups_dir.is_dir():
+        return
+    for backup in sorted(path for path in backups_dir.iterdir() if path.is_dir()):
+        legacy_dir = backup / LEGACY_TRANSCRIPTION_DIR_NAME
+        current_dir = backup / TRANSCRIPTION_DIR_NAME
+        if legacy_dir.is_dir() and not current_dir.exists():
+            os.rename(legacy_dir, current_dir)
+        legacy_file = current_dir / LEGACY_WORK_FILE_NAME
+        if legacy_file.is_file() and not (current_dir / WORK_FILE_NAME).exists():
+            os.replace(legacy_file, current_dir / WORK_FILE_NAME)
+
+
+def _rewrite_legacy_paths(path: Path) -> None:
+    """Rewrites a JSON of the work with every path inside `Transcripcion/` pointing inside `Transcription/`; a file
+    without the legacy name is not parsed nor written."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return
+    if LEGACY_TRANSCRIPTION_DIR_NAME not in text:
+        return
+    try:
+        document = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise CodedError(WORK_FILE_UNREADABLE, str(error), path=str(path)) from error
+    migrated = _without_legacy_paths(document)
+    if migrated != document:
+        write_json_atomically(path, migrated)
+
+
+def _without_legacy_paths(value: object) -> object:
+    """The JSON value with every string that is a path inside `Transcripcion/` (relative to the work) pointing inside
+    `Transcription/`, at any depth."""
+    if isinstance(value, dict):
+        return {key: _without_legacy_paths(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_without_legacy_paths(item) for item in value]
     prefix = f"{LEGACY_TRANSCRIPTION_DIR_NAME}/"
-    return {key: f"{TRANSCRIPTION_DIR_NAME}/{value.removeprefix(prefix)}"
-            if isinstance(value, str) and value.startswith(prefix) else value
-            for key, value in document.items()}
+    if isinstance(value, str) and value.startswith(prefix):
+        return f"{TRANSCRIPTION_DIR_NAME}/{value.removeprefix(prefix)}"
+    return value
 
 
 def declared_proxy(document: dict) -> Path | None:
@@ -337,5 +415,6 @@ def playback_video(paths: WorkPaths, document: dict) -> Path | None:
     proxy = declared_proxy(document)
     if proxy is not None:
         return proxy
-    original = paths.root / document["original"] if document.get("original") else paths.find_original()
+    declared_original = document.get("original")
+    original = resolve_work_path(paths.root, declared_original) if declared_original else paths.find_original()
     return original if original is not None and original.is_file() else None

@@ -26,6 +26,7 @@ from zapada.works.work import (
     mix_proxies,
     playback_video,
     read_work_document,
+    resolve_work_path,
     update_work_document,
 )
 
@@ -93,7 +94,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         video=playback_video(paths, document),
         kind=work_kind(document),
         source_url=str(document.get("source_url") or ""),
-        original=root / document["original"] if document.get("original") else None,
+        original=resolve_work_path(root, document["original"]) if document.get("original") else None,
         artist=str(document.get("artist") or ""),
     )
 

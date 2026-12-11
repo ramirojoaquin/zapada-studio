@@ -32,7 +32,7 @@ from zapada.transcription.track_notes import (
     write_track_midi,
     write_track_notes,
 )
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, relative_work_path, resolve_work_path
 
 LINE_SEPARATOR = "~"
 ORIGIN_SECTION_LINE = "section-line"
@@ -107,7 +107,7 @@ def split_section(paths: WorkPaths, section: str) -> int:
     if line_count < 2:
         return 1
     lines = split_lines(notes, line_count)
-    audio_path = paths.root / entry["origin"]["files"][0]
+    audio_path = resolve_work_path(paths.root, entry["origin"]["files"][0])
     audio, sample_rate = soundfile.read(audio_path, dtype="float32", always_2d=True)
     separated = separate_lines(audio, sample_rate, notes, lines, line_count)
     folder = lines_dir(paths, section)
@@ -124,10 +124,10 @@ def split_section(paths: WorkPaths, section: str) -> int:
         soundfile.write(audio_file, separated.lines[line - 1], sample_rate)
         share = separated.conflict_shares[line - 1]
         line_entries[track] = {
-            "source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
+            "source": track_source(track), "file": relative_work_path(paths.root, track_notes_file(paths, track)),
             "instrument": entry["instrument"], "instrument_choice": entry.get("instrument_choice"),
             "mode": MONOPHONIC, "stems": [section],
-            "origin": {"kind": ORIGIN_SECTION_LINE, "files": [str(audio_file.relative_to(paths.root))],
+            "origin": {"kind": ORIGIN_SECTION_LINE, "files": [relative_work_path(paths.root, audio_file)],
                        "section": section, "line": line},
             "engine": entry.get("engine"), "notes": len(line_notes), "conflict_share": share,
             "is_clean": is_clean_line(share), "seconds": round(time.monotonic() - started, 1), "created": created}

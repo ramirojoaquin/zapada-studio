@@ -23,7 +23,7 @@ from zapada.transcription.track_notes import (
     write_track_midi,
     write_track_notes,
 )
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, relative_work_path, resolve_work_path
 
 # Threshold strictness levels: from much more permissive to much stricter; 0 is the measured cut (TRN-07). A note that
 # does not pass even at the most permissive has DISCARDED_LEVEL. Sensitivity is the level with the sign changed.
@@ -192,7 +192,7 @@ def read_candidates(path: Path) -> NoteCandidates:
 
 def candidate_record(paths: WorkPaths, path: Path, candidates: NoteCandidates) -> dict:
     """An engine's record in `candidates` of tracks.json."""
-    return {"file": str(path.relative_to(paths.root)), "engine_version": candidates.engine_version,
+    return {"file": relative_work_path(paths.root, path), "engine_version": candidates.engine_version,
             "seconds": candidates.seconds, "created": candidates.created}
 
 
@@ -226,7 +226,7 @@ def read_track_candidates(paths: WorkPaths, track: str, engine: str) -> NoteCand
     if not isinstance(record, dict) or not isinstance(record.get("file"), str):
         raise CodedError("note-candidates-unreadable", f"no candidates from {engine}",
                          path=str(candidates_file(paths, track, engine)))
-    return read_candidates(paths.root / record["file"])
+    return read_candidates(resolve_work_path(paths.root, record["file"]))
 
 
 def apply_note_choice(paths: WorkPaths, track: str, engine: str, sensitivity: int) -> dict:

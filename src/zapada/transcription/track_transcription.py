@@ -97,7 +97,7 @@ from zapada.transcription.track_notes import (
     write_track_notes,
 )
 from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE
-from zapada.works.work import WorkPaths, load_work
+from zapada.works.work import WorkPaths, load_work, relative_work_path
 
 # Version of the drum hits rule of zapada.transcription.drum_hits: it changes if what it detects changes.
 DRUM_ENGINE_VERSION = "2"
@@ -254,7 +254,7 @@ def check_curated_unit(paths: WorkPaths, track: str, instrument: Instrument,
 
 def origin_of(paths: WorkPaths, kind: str, files: dict[str, Path]) -> dict:
     """The origin of some notes: what kind of track they came from and its files, relative to the work folder."""
-    return {"kind": kind, "files": [str(path.relative_to(paths.root)) for path in files.values()]}
+    return {"kind": kind, "files": [relative_work_path(paths.root, path) for path in files.values()]}
 
 
 def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: ProgressReporter) -> list[dict]:
@@ -343,7 +343,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
         mode, stem_files, origin = check_track(paths, track, instrument)
         requested, engine = engine, choose_engine(instrument, engine)
         previous = previous_entry(paths, track, instrument)
-    entry = {"source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
+    entry = {"source": track_source(track), "file": relative_work_path(paths.root, track_notes_file(paths, track)),
              "instrument": instrument.id, "instrument_choice": instrument_choice, "mode": mode,
              "stems": list(stem_files), "origin": origin}
     if mode == DRUM_HITS:
