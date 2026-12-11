@@ -66,12 +66,16 @@ def test_the_window_stays_responsive_while_a_slow_package_imports(qtbot, window,
     toasts = window.toasts.toasts()
     assert len(toasts) == 1
     assert any("Importing the package" in label.text() for label in toasts[0].findChildren(QLabel))
+    # The interface keeps handling events while the import is held in its thread: the timer keeps firing. Counted by
+    # ticks and not by wall time, which a loaded runner stretches.
     before = len(ticks)
-    qtbot.wait(300)
-    assert len(ticks) > before + 5
-    assert not any(entry.root.parent == library for entry in window.library_view.entries)
-
-    gate.set()
+    try:
+        qtbot.waitUntil(lambda: len(ticks) >= before + 5, timeout=10000)
+        assert window.package_import_task.is_running and not gate.is_set()
+        assert not any(entry.root.parent == library for entry in window.library_view.entries)
+    finally:
+        # Released even when a check fails: a held import would end in the teardown of another test.
+        gate.set()
     qtbot.waitUntil(lambda: not window.package_import_task.is_running, timeout=15000)
     timer.stop()
     qtbot.waitUntil(lambda: any(entry.root.resolve() == (library / "Obra de prueba").resolve()
