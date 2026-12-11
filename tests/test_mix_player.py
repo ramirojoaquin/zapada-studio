@@ -121,7 +121,9 @@ def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player
     assert not has_stretch_filter(controller)
     levels = wait_for_levels(qtbot, controller)
     assert set(levels) == {"vocals", "bass", "guitar"} and all(0.0 <= level <= 1.0 for level in levels.values())
-    assert open_stretcher_count() == 1
+    # The pipeline that was sounding fades out over the next block and is closed outside the audio thread after it,
+    # which a coarse clock (Windows) can leave for after the first levels: what stays is a single stretcher.
+    qtbot.waitUntil(lambda: open_stretcher_count() == 1, timeout=3000)
     controller.set_speed_percent(80)
     controller.set_transpose(2)
     qtbot.wait(STEADY_MILLISECONDS)

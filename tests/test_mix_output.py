@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import soundfile
 
+from zapada.audio import mix_output
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, MixOutput, NullStream, open_output_stream
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import StemSource
@@ -128,12 +129,15 @@ def test_holding_keeps_the_output_silent_until_released(tmp_path):
     close_output(output)
 
 
-def test_heard_position_waits_for_the_device_latency(tmp_path):
+def test_heard_position_waits_for_the_device_latency(tmp_path, monkeypatch):
     output, stream = open_output(tmp_path, latency=0.05)
     output.seek(RATE)
     output.set_playing(True)
-    stream.pull()
+    # A still clock: the instant the callback reads must be the one the test measures from (Windows' monotonic clock
+    # advances in 15.6 ms ticks, and one could fall between the two readings).
     now = time.monotonic()
+    monkeypatch.setattr(mix_output.time, "monotonic", lambda: now)
+    stream.pull()
     assert output.media_frame(now) == pytest.approx(RATE, abs=1)
     assert output.media_frame(now + 0.15) == pytest.approx(RATE + 0.1 * RATE, abs=0.01 * RATE)
     close_output(output)
