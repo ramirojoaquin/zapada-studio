@@ -156,7 +156,8 @@ COMMANDS: dict[str, Command] = {
                                 "Checks an installed app without a window: Qt, libmpv, Rubber Band, sfizz, PortAudio, "
                                 "FFmpeg and FluidSynth", "zapada.app.self_test"),
     "update-translations": Command("update-translations",
-                                   "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
+                                   "Extracts the interface texts to a .ts per language and compiles the finished "
+                                   "ones (development)",
                                    installers.run_update_translations),
 }
 

@@ -1,11 +1,18 @@
-"""Language discovery and the interface direction: the languages on offer are the compiled .qm files, right-to-left
-languages mirror the windows, and the musical canvases stay left to right whatever the language."""
+"""Language discovery and the interface direction: the languages on offer are the compiled .qm files, each one named in
+itself, right-to-left languages mirror the windows, and the musical canvases stay left to right whatever the
+language."""
 from __future__ import annotations
+
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QApplication, QGraphicsScene, QWidget
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QComboBox, QDialogButtonBox, QGraphicsScene, QWidget
+from test_mix_ui_e2e import click
 from test_multitrack_e2e import band_work, open_band_work, process_pool, window  # noqa: F401
 
 from zapada.app import i18n
@@ -18,11 +25,20 @@ from zapada.app.ui.layout_direction import RIGHT_TO_LEFT_LANGUAGES, apply_layout
 from zapada.app.viewers.score.score_view import ScoreGraphicsView
 from zapada.app.viewers.score.static_staff import StaticStaff
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.runtime.installers import update_translations
+from zapada.runtime.installers import linguist_tool, update_translations
 from zapada.runtime.translation_languages import TRANSLATION_TARGETS
 
 LEFT_TO_RIGHT = Qt.LayoutDirection.LeftToRight
 RIGHT_TO_LEFT = Qt.LayoutDirection.RightToLeft
+NATIVE_NAMES = {
+    "en": "English", "es": "Español", "pt_BR": "Português (Brasil)", "pt_PT": "Português (Portugal)",
+    "fr": "Français", "de": "Deutsch", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "ru": "Русский",
+    "uk": "Українська", "tr": "Türkçe", "cs": "Čeština", "sv": "Svenska", "da": "Dansk", "nb": "Norsk bokmål",
+    "fi": "Suomi", "el": "Ελληνικά", "hu": "Magyar", "ro": "Română", "ca": "Català", "ja": "日本語",
+    "zh_CN": "简体中文", "zh_TW": "繁體中文", "ko": "한국어", "vi": "Tiếng Việt", "id": "Bahasa Indonesia",
+    "th": "ไทย", "hi": "हिन्दी", "ar": "العربية", "he": "עברית", "fa": "فارسی",
+}
+ARABIC_TEXTS = {("SettingsDialog", "Language"): "اللغة", ("MainWindow", "Settings saved."): "تم حفظ الإعدادات."}
 
 
 @pytest.fixture(autouse=True)
@@ -138,9 +154,80 @@ def test_the_whole_window_mirrors_but_every_canvas_in_it_stays_left_to_right(qtb
     assert window.layoutDirection() == LEFT_TO_RIGHT
 
 
-def test_update_translations_writes_and_compiles_one_file_per_listed_language(tmp_path):
+def test_update_translations_writes_every_catalog_but_compiles_none_left_unfinished(tmp_path):
     assert TRANSLATION_TARGETS["es"] == "es_ES"
+    stale = tmp_path / "zapada_de.qm"
+    stale.write_bytes(b"an older, finished build")
     assert update_translations(tmp_path, {"de": "de_DE", "ar": "ar"}) == 0
     for code in ("de", "ar"):
         assert (tmp_path / f"zapada_{code}.ts").stat().st_size > 0
-        assert (tmp_path / f"zapada_{code}.qm").is_file()
+        assert not (tmp_path / f"zapada_{code}.qm").exists()
+
+
+def test_the_settings_dialog_names_every_language_of_the_list_in_itself(qtbot, tmp_path, monkeypatch):
+    for code in TRANSLATION_TARGETS:
+        (tmp_path / f"zapada_{code}.qm").write_bytes(b"")
+    monkeypatch.setattr(i18n, "TRANSLATIONS_DIR", tmp_path)
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    dialog = SettingsDialog(settings)
+    qtbot.addWidget(dialog)
+    combo = dialog.language_combo
+    shown = {combo.itemData(index): combo.itemText(index) for index in range(1, combo.count())}
+    assert shown == NATIVE_NAMES
+    assert len(set(shown.values())) == len(shown)
+
+
+@pytest.fixture
+def arabic_translation(tmp_path, monkeypatch) -> Path:
+    """A translations folder with only Arabic, compiled from a catalog of a few texts (the rest stays English)."""
+    root = ET.Element("TS", version="2.1", language="ar")
+    for (context_name, source), translation in ARABIC_TEXTS.items():
+        context = ET.SubElement(root, "context")
+        ET.SubElement(context, "name").text = context_name
+        message = ET.SubElement(context, "message")
+        ET.SubElement(message, "source").text = source
+        ET.SubElement(message, "translation").text = translation
+    directory = tmp_path / "i18n"
+    directory.mkdir()
+    catalog = directory / "zapada_ar.ts"
+    ET.ElementTree(root).write(catalog, encoding="utf-8", xml_declaration=True)
+    subprocess.run([linguist_tool("pyside6-lrelease"), "-silent", str(catalog), "-qm",
+                    str(catalog.with_suffix(".qm"))], check=True, capture_output=True)
+    monkeypatch.setattr(i18n, "TRANSLATIONS_DIR", directory)
+    return directory
+
+
+def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
+    """Opens the list with a click and walks to the option with the arrows and Enter, as a person does."""
+    click(combo)
+    popup = combo.view()
+    assert popup.isVisible()
+    target = combo.findData(value)
+    key = Qt.Key.Key_Down if target > combo.currentIndex() else Qt.Key.Key_Up
+    for _ in range(combo.count()):
+        if popup.currentIndex().row() == target:
+            break
+        QTest.keyClick(popup, key)
+    QTest.keyClick(popup, Qt.Key.Key_Return)
+    qtbot.waitUntil(lambda: combo.currentData() == value)
+
+
+def test_choosing_arabic_in_the_settings_mirrors_the_window_and_keeps_the_canvases(
+        qtbot, window, band_work, arabic_translation):
+    open_band_work(qtbot, window, band_work)
+    dialog = SettingsDialog(window.settings, window)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    choose_in_combo(qtbot, dialog.language_combo, "ar")
+    click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save))
+    assert dialog.result() == SettingsDialog.DialogCode.Accepted
+    window.apply_settings(dialog.save())  # what MainWindow.show_settings does once the dialog returns
+    QApplication.processEvents()
+    assert window.settings.language == "ar"
+    assert QApplication.translate("MainWindow", "Settings saved.") == ARABIC_TEXTS[("MainWindow", "Settings saved.")]
+    assert window.layoutDirection() == RIGHT_TO_LEFT
+    assert window.header.layoutDirection() == RIGHT_TO_LEFT
+    canvases = [*window.findChildren(RhiCanvas), *window.findChildren(TimelineWidget),
+                *window.findChildren(ScoreGraphicsView), *window.findChildren(StaticStaff)]
+    assert len(canvases) > 3
+    assert all(canvas.layoutDirection() == LEFT_TO_RIGHT for canvas in canvases)

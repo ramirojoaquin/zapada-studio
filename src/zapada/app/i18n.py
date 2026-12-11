@@ -1,5 +1,6 @@
 """Interface language: English in the code, every other language from its compiled i18n/zapada_<code>.qm
-(zapada-studio update-translations). The languages on offer are the .qm files that exist, discovered when asked."""
+(zapada-studio update-translations, which compiles only the finished catalogs). The languages on offer are the .qm
+files that exist, discovered when asked."""
 from __future__ import annotations
 
 import logging
@@ -14,15 +15,17 @@ logger = logging.getLogger(__name__)
 TRANSLATIONS_DIR = Path(__file__).resolve().parent / "i18n"
 DEFAULT_LANGUAGE = "en"
 SYSTEM_LANGUAGE = "system"
-# Qt names a bare code after its default region ("American English", "español de España"); these two read better plain.
-PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español"}
+# Qt names a bare code after its default region ("American English", "español de España") and both Portuguese with
+# names that do not say which is which ("português", "português europeu"); "Indonesia" is the country, not the language.
+PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español", "pt_BR": "Português (Brasil)", "pt_PT": "Português (Portugal)",
+                      "id": "Bahasa Indonesia"}
 
 _installed: list[QTranslator] = []
 
 
 class LanguageNotifier(QObject):
-    """Avisa una sola vez por cambio de idioma, con los traductores ya instalados: cada pieza de la interfaz
-    vuelve a pedir sus textos (ver live_text.py)."""
+    """Notifies once per language change, with the translators already installed: every piece of the interface asks
+    for its texts again (see live_text.py)."""
 
     changed = Signal()
 
@@ -91,8 +94,9 @@ def install_language(language: str) -> bool:
 
 
 def _settle_windows() -> None:
-    """Con los textos ya en el idioma nuevo, cada ventana visible se reacomoda enseguida (compact_bar.settle_layouts).
-    Los widgets se importan acá para que el idioma se pueda instalar sin interfaz (sin QApplication no hay ventanas)."""
+    """With the texts already in the new language, every visible window settles its layout at once
+    (compact_bar.settle_layouts). The widgets are imported here so a language can be installed without an interface
+    (without a QApplication there are no windows)."""
     from PySide6.QtWidgets import QApplication
 
     from zapada.app.ui.compact_bar import settle_layouts
