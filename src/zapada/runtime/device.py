@@ -1,19 +1,20 @@
-"""Procesador de los motores de IA: la GPU que haya (NVIDIA, AMD, Intel o Apple) o solo CPU.
+"""Processor of the AI engines: whatever GPU is there (NVIDIA, AMD, Intel or Apple) or CPU only.
 
-Es el único lugar que decide el backend. Hay 5: `cuda` (NVIDIA), `rocm` (AMD, Linux), `xpu` (Intel Arc y Core Ultra
-con Arc, Windows y Linux), `mps` (Apple Silicon) y `cpu`. Para torch, `cuda` y `rocm` son el mismo dispositivo
-(`"cuda"`, porque ROCm reutiliza esa API y se distingue por `torch.version.hip`); `xpu` y `mps` tienen el suyo.
+It is the only place that decides the backend. There are 5: `cuda` (NVIDIA), `rocm` (AMD, Linux), `xpu` (Intel Arc and
+Core Ultra with Arc, Windows and Linux), `mps` (Apple Silicon) and `cpu`. For torch, `cuda` and `rocm` are the same
+device (`"cuda"`, because ROCm reuses that API and is told apart by `torch.version.hip`); `xpu` and `mps` have their
+own.
 
-La app pasa la preferencia del usuario a los procesos de los motores en la variable ZAPADA_DEVICE: `auto` (la mejor GPU
-que torch vea, o CPU), `cpu` (nunca GPU) o un backend concreto (`cuda`, `rocm`, `xpu`, `mps`) para fijarlo a mano; un
-backend fijado que torch no ve cae en CPU. Los motores la leen acá. Solo usa la biblioteca estándar y psutil (torch
-llega como argumento) para que lo importen todos los entornos: la raíz, engines/transkun y engines/omr, y la app, que
-no puede importar torch: por eso la detección de la GPU sin torch (`read_gpu`) mira el sufijo de la versión de torch
-instalada (+cu126, +rocm7.14, +xpu, +cpu) y las herramientas del fabricante.
+The app passes the user's preference to the engine processes in the ZAPADA_DEVICE variable: `auto` (the best GPU torch
+sees, or CPU), `cpu` (never GPU) or a specific backend (`cuda`, `rocm`, `xpu`, `mps`) to pin it by hand; a pinned
+backend that torch does not see falls back to CPU. The engines read it here. It only uses the standard library and
+psutil (torch arrives as an argument) so every environment can import it: the root, engines/transkun and engines/omr,
+and the app, which cannot import torch: that is why GPU detection without torch (`read_gpu`) looks at the suffix of
+the installed torch version (+cu126, +rocm7.14, +xpu, +cpu) and at the vendor tools.
 
-Hilos en CPU, medidos con 60 s de audio en un CPU de 12 núcleos (12 núcleos, 24 hilos): 4 hilos 40,9 s, 8 hilos 27,2 s,
-12 hilos 28,2 s, 24 hilos más lento todavía (docs/app.md). Pasado cierto punto más hilos no ayudan, así que se usan
-los núcleos físicos menos uno (la interfaz sigue respondiendo) con un tope.
+CPU threads, measured with 60 s of audio on a 12-core CPU (12 cores, 24 threads): 4 threads 40.9 s, 8 threads 27.2 s,
+12 threads 28.2 s, 24 threads even slower (docs/app.md). Past a certain point more threads do not help, so the
+physical cores minus one are used (the interface keeps responding) with a cap.
 """
 from __future__ import annotations
 
@@ -39,36 +40,36 @@ XPU = "xpu"
 MPS = "mps"
 GPU_BACKENDS = (CUDA, ROCM, XPU, MPS)
 DEVICE_CHOICES = (AUTO, CPU, *GPU_BACKENDS)
-# Lo que se elige en Ajustes: los backends concretos se fijan solo con la variable de entorno.
+# What is chosen in Settings: specific backends are pinned only with the environment variable.
 SETTING_CHOICES = (AUTO, CPU)
-# Backends que torch atiende con el dispositivo "cuda" (ROCm lo reutiliza).
+# Backends torch serves with the "cuda" device (ROCm reuses it).
 CUDA_API_BACKENDS = (CUDA, ROCM)
-# Medido: a partir de 8 hilos la inferencia deja de acelerar (la memoria, no el cálculo, es el límite).
+# Measured: from 8 threads on inference stops speeding up (memory, not compute, is the limit).
 MAX_CPU_THREADS = 8
-# Prioridad de un proceso de IA en CPU: cede ante la interfaz y el resto del escritorio.
+# Priority of a CPU AI process: it yields to the interface and the rest of the desktop.
 CPU_NICENESS = 10
 GPU_QUERY_TIMEOUT_SECONDS = 3
 INTEL_PCI_VENDOR = "0x8086"
 BYTES_PER_MB = 1 << 20
-# Sufijo local de la versión de torch (`2.14.1+cu126`) y el backend que indica.
+# Local suffix of the torch version (`2.14.1+cu126`) and the backend it indicates.
 BUILD_TAGS = (("cu", CUDA), ("rocm", ROCM), ("xpu", XPU))
 
 
 def read_preference(environ: Mapping[str, str] | None = None) -> str:
-    """Uno de DEVICE_CHOICES; cualquier otro valor (o ninguno) vale `auto`."""
+    """One of DEVICE_CHOICES; any other value (or none) counts as `auto`."""
     value = (os.environ if environ is None else environ).get(DEVICE_ENV, AUTO)
     return value if value in DEVICE_CHOICES else AUTO
 
 
 def merge_preference(setting: str, environ: Mapping[str, str] | None = None) -> str:
-    """La preferencia que se pasa a los motores: lo elegido en Ajustes, salvo que sea `auto` y el entorno de la app
-    fije un backend (ZAPADA_DEVICE=xpu, por ejemplo): entonces vale el del entorno."""
+    """The preference passed to the engines: what is chosen in Settings, unless it is `auto` and the app's environment
+    pins a backend (ZAPADA_DEVICE=xpu, for example): then the environment's applies."""
     return read_preference(environ) if setting == AUTO else setting
 
 
 def detect_backend(torch: Any) -> str:
-    """El backend de GPU que este torch puede usar, o `cpu`. Un torch de ROCm responde `cuda.is_available()` y se
-    reconoce por `torch.version.hip`."""
+    """The GPU backend this torch can use, or `cpu`. A ROCm torch answers `cuda.is_available()` and is recognized by
+    `torch.version.hip`."""
     if torch.cuda.is_available():
         return ROCM if getattr(torch.version, "hip", None) else CUDA
     xpu = getattr(torch, "xpu", None)
@@ -81,8 +82,8 @@ def detect_backend(torch: Any) -> str:
 
 
 def resolve_backend(preference: str, torch: Any) -> str:
-    """El backend que se usa: `cpu` si se pidió o no hay GPU; con `auto` el que torch ve; con uno fijado a mano, ese
-    si torch lo ve (cuda y rocm son una misma API) y si no, CPU."""
+    """The backend in use: `cpu` if requested or there is no GPU; with `auto` the one torch sees; with one pinned by
+    hand, that one if torch sees it (cuda and rocm are the same API) and otherwise CPU."""
     detected = detect_backend(torch)
     if preference == CPU or detected == CPU:
         return CPU
@@ -94,7 +95,7 @@ def resolve_backend(preference: str, torch: Any) -> str:
 
 
 def torch_device_name(backend: str) -> str:
-    """El dispositivo de torch de un backend: `cuda` para NVIDIA y AMD, el propio nombre para el resto."""
+    """The torch device of a backend: `cuda` for NVIDIA and AMD, its own name for the rest."""
     return CUDA if backend in CUDA_API_BACKENDS else backend
 
 
@@ -108,7 +109,8 @@ def progress_device(torch_device: str) -> str:
 
 
 def read_torch_build() -> str | None:
-    """La versión de torch instalada con su sufijo local (`2.14.1+rocm7.14`), sin importarlo; None si no está."""
+    """The installed torch version with its local suffix (`2.14.1+rocm7.14`), without importing it; None if it is not
+    there."""
     try:
         return metadata.version("torch")
     except metadata.PackageNotFoundError:
@@ -116,8 +118,8 @@ def read_torch_build() -> str | None:
 
 
 def backend_of_build(version: str | None) -> str | None:
-    """El backend con el que se compiló un torch según el sufijo de su versión: cuda, rocm, xpu o cpu; None si el
-    sufijo no dice nada (las ruedas de macOS y de PyPI no lo traen)."""
+    """The backend a torch was built with according to its version suffix: cuda, rocm, xpu or cpu; None if the suffix
+    says nothing (macOS and PyPI wheels do not carry one)."""
     if not version or "+" not in version:
         return None
     suffix = version.split("+", 1)[1]
@@ -134,8 +136,8 @@ def is_apple_silicon() -> bool:
 
 
 def has_intel_gpu() -> bool:
-    """Si hay una GPU Intel: en Linux por el fabricante de la tarjeta de video (sysfs); en Windows no hay una consulta
-    barata, así que se da por buena y el motor lo confirma con torch (cae en CPU si no la ve)."""
+    """Whether there is an Intel GPU: on Linux by the video card's vendor (sysfs); on Windows there is no cheap query,
+    so it is taken as good and the engine confirms it with torch (it falls back to CPU if it does not see it)."""
     if sys.platform == "win32":
         return True
     return any(path.read_text().strip() == INTEL_PCI_VENDOR
@@ -147,14 +149,14 @@ def has_amd_gpu() -> bool:
 
 
 def has_nvidia_driver() -> bool:
-    """Si la máquina tiene el controlador de NVIDIA: lo decide la app sin cargar torch."""
+    """Whether the machine has the NVIDIA driver: the app decides it without loading torch."""
     return shutil.which("nvidia-smi") is not None
 
 
 def installed_backend(version: str | None = None) -> str | None:
-    """El backend de GPU que la app espera de los motores, sin cargar torch: el del torch instalado si lo dice su
-    versión (`cpu` incluido); sin sufijo, el que sugiere la máquina (Apple Silicon es mps, NVIDIA es cuda); None si
-    no hay nada que sugiera una GPU."""
+    """The GPU backend the app expects from the engines, without loading torch: the installed torch's if its version
+    says so (`cpu` included); without a suffix, the one the machine suggests (Apple Silicon is mps, NVIDIA is cuda);
+    None if nothing suggests a GPU."""
     build = backend_of_build(read_torch_build() if version is None else version)
     if build is not None:
         return build
@@ -164,8 +166,8 @@ def installed_backend(version: str | None = None) -> str | None:
 
 
 def has_gpu_driver(version: str | None = None) -> bool:
-    """Si la máquina tiene la GPU que el torch instalado sabe usar (sin cargar torch): lo decide la app para repartir
-    la cola. Con un torch de CPU, o sin GPU del fabricante que corresponde, es False."""
+    """Whether the machine has the GPU the installed torch knows how to use (without loading torch): the app decides
+    it to split the queue. With a CPU torch, or without the matching vendor's GPU, it is False."""
     backend = installed_backend(version)
     if backend == CUDA:
         return has_nvidia_driver()
@@ -177,7 +179,7 @@ def has_gpu_driver(version: str | None = None) -> bool:
 
 
 def run_tool(command: list[str]) -> str | None:
-    """Salida de una herramienta del fabricante; None si no está, falla o tarda."""
+    """Output of a vendor tool; None if it is missing, fails or takes too long."""
     try:
         return subprocess.run(command, capture_output=True, text=True, check=True,
                               timeout=GPU_QUERY_TIMEOUT_SECONDS).stdout
@@ -195,8 +197,8 @@ def read_nvidia_gpu() -> dict[str, str] | None:
 
 
 def read_amd_gpu() -> dict[str, str] | None:
-    """Nombre y driver de la GPU AMD según rocm-smi; si la herramienta no responde pero hay GPU, el backend sin
-    nombre."""
+    """Name and driver of the AMD GPU according to rocm-smi; if the tool does not respond but there is a GPU, the
+    backend without a name."""
     output = run_tool(["rocm-smi", "--showproductname", "--showdriverversion", "--json"])
     try:
         report = json.loads(output or "")
@@ -209,7 +211,8 @@ def read_amd_gpu() -> dict[str, str] | None:
 
 
 def read_intel_gpu() -> dict[str, str] | None:
-    """Nombre y driver de la GPU Intel: xpu-smi donde está; si no, en Windows el controlador de video por CIM."""
+    """Name and driver of the Intel GPU: xpu-smi where it exists; otherwise, on Windows, the video controller via
+    CIM."""
     output = run_tool(["xpu-smi", "discovery", "-j"])
     try:
         entry = json.loads(output or "")["device_list"][0]
@@ -235,8 +238,8 @@ def read_apple_gpu() -> dict[str, str]:
 
 
 def read_gpu(version: str | None = None) -> dict[str, str] | None:
-    """Backend, nombre y driver de la GPU que usarán los motores, sin cargar torch; None si no hay (o el torch
-    instalado es de CPU). El nombre queda vacío si la herramienta del fabricante no lo informa."""
+    """Backend, name and driver of the GPU the engines will use, without loading torch; None if there is none (or the
+    installed torch is a CPU one). The name stays empty if the vendor tool does not report it."""
     backend = installed_backend(version)
     readers = {CUDA: read_nvidia_gpu, ROCM: read_amd_gpu, XPU: read_intel_gpu, MPS: read_apple_gpu}
     return readers[backend]() if backend in readers else None
@@ -247,8 +250,8 @@ def resolves_to_cpu(preference: str, has_gpu: bool) -> bool:
 
 
 def available_cpus() -> list[int]:
-    """Los CPU lógicos que este proceso puede usar (respeta taskset y los límites del contenedor donde el sistema
-    informa la afinidad: Linux y Windows)."""
+    """The logical CPUs this process can use (it respects taskset and container limits where the system reports
+    affinity: Linux and Windows)."""
     try:
         return sorted(psutil.Process().cpu_affinity())
     except (AttributeError, psutil.Error):
@@ -256,20 +259,20 @@ def available_cpus() -> list[int]:
 
 
 def physical_core_count() -> int:
-    """Núcleos físicos que puede usar este proceso: los de la máquina (psutil), sin pasar de los CPU disponibles."""
+    """Physical cores this process can use: the machine's (psutil), not exceeding the available CPUs."""
     available = len(available_cpus())
     return max(1, min(psutil.cpu_count(logical=False) or available, available))
 
 
 def cpu_thread_count(physical_cores: int | None = None) -> int:
-    """Hilos de torch en CPU: los núcleos físicos menos uno, entre 1 y MAX_CPU_THREADS."""
+    """Torch threads on CPU: the physical cores minus one, between 1 and MAX_CPU_THREADS."""
     cores = physical_core_count() if physical_cores is None else physical_cores
     return max(1, min(MAX_CPU_THREADS, cores - 1))
 
 
 def select_device(torch: Any) -> str:
-    """El dispositivo de torch (`cuda`, `xpu`, `mps` o `cpu`) según la preferencia del entorno y lo que torch ve. En
-    CPU fija los hilos y baja la prioridad del proceso (donde el sistema lo permite)."""
+    """The torch device (`cuda`, `xpu`, `mps` or `cpu`) according to the environment's preference and what torch sees.
+    On CPU it pins the threads and lowers the process priority (where the system allows it)."""
     backend = resolve_backend(read_preference(), torch)
     if backend != CPU:
         return torch_device_name(backend)
@@ -279,25 +282,25 @@ def select_device(torch: Any) -> str:
 
 
 def accelerator(torch: Any, torch_device: str) -> Any | None:
-    """El módulo de torch de ese dispositivo (`torch.cuda`, `torch.xpu`, `torch.mps`); None en CPU."""
+    """The torch module of that device (`torch.cuda`, `torch.xpu`, `torch.mps`); None on CPU."""
     return getattr(torch, torch_device, None) if is_gpu_device(torch_device) else None
 
 
 def peak_memory_mb(torch: Any, torch_device: str) -> float:
-    """Pico de memoria de la GPU que reservó este proceso, en MB; 0 en CPU y donde torch no lo mide (mps)."""
+    """Peak GPU memory this process reserved, in MB; 0 on CPU and where torch does not measure it (mps)."""
     measure = getattr(accelerator(torch, torch_device), "max_memory_allocated", None)
     return measure() / BYTES_PER_MB if measure is not None else 0.0
 
 
 def empty_cache(torch: Any, torch_device: str) -> None:
-    """Devuelve a la GPU la memoria en caché de torch; no hace nada en CPU."""
+    """Gives torch's cached memory back to the GPU; does nothing on CPU."""
     release = getattr(accelerator(torch, torch_device), "empty_cache", None)
     if release is not None:
         release()
 
 
 def read_torch_memory_mb(torch: Any, torch_device: str) -> tuple[int, int] | None:
-    """(libre, total) en MB de la GPU 0 según torch; None si el dispositivo no lo informa (CPU, mps)."""
+    """(free, total) in MB of GPU 0 according to torch; None if the device does not report it (CPU, mps)."""
     query = getattr(accelerator(torch, torch_device), "mem_get_info", None)
     if query is None:
         return None
@@ -306,7 +309,7 @@ def read_torch_memory_mb(torch: Any, torch_device: str) -> tuple[int, int] | Non
 
 
 def lower_priority() -> None:
-    """Baja la prioridad de este proceso: nice en POSIX y BELOW_NORMAL_PRIORITY_CLASS en Windows."""
+    """Lowers this process's priority: nice on POSIX and BELOW_NORMAL_PRIORITY_CLASS on Windows."""
     process = psutil.Process()
     if sys.platform == "win32":
         process.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)

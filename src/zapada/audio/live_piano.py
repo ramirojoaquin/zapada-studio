@@ -1,10 +1,10 @@
-"""Piano en tiempo real: convierte las notas de una fuente en eventos y los toca con sfizz en el hilo de audio, a la
-posición del reloj de reproducción. A velocidad s los eventos se separan 1/s en tiempo real: bajar la velocidad toca
-las mismas muestras más tarde, sin estirar el audio. Sin Qt; la app lo envuelve en zapada.app.player.live_piano.
+"""Real-time piano: turns a source's notes into events and plays them with sfizz on the audio thread, at the playback
+clock's position. At speed s the events are spaced 1/s apart in real time: lowering the speed plays the same samples
+later, without stretching the audio. Without Qt; the app wraps it in zapada.app.player.live_piano.
 
-Hilos: la interfaz deja órdenes en una cola (collections.deque, append y popleft son atómicas) y el hilo de audio las
-toma al principio de cada bloque; el estado del reloj llega como un objeto inmutable que se reemplaza entero. Los
-buffers se reservan una vez; por bloque solo se recorren los eventos que caen en él."""
+Threads: the interface leaves orders in a queue (collections.deque, append and popleft are atomic) and the audio
+thread takes them at the start of each block; the clock state arrives as an immutable object that is replaced whole.
+The buffers are allocated once; per block only the events that fall in it are walked."""
 from __future__ import annotations
 
 import ctypes
@@ -22,18 +22,19 @@ BLOCK_FRAMES = 256
 DEFAULT_VELOCITY = 80
 PEDAL_DOWN = 127
 PEDAL_UP = 0
-# Orden dentro de un mismo instante: primero se sueltan notas, después el pedal, al final las notas nuevas (una nota
-# repetida vuelve a sonar y un cambio de pedal en el ataque no se come la nota).
+# Order within the same instant: first notes are released, then the pedal, and last the new notes (a repeated note
+# sounds again and a pedal change on the attack does not eat the note).
 EVENT_NOTE_OFF = 0
 EVENT_PEDAL = 1
 EVENT_NOTE_ON = 2
-# Si la posición retrocede más que esto o avanza más que esto respecto de lo ya tocado, es un salto (seek, cambio de
-# fuente): se cortan las notas y se sigue desde ahí sin tocar lo salteado. Por debajo, son correcciones del reloj.
+# If the position goes back more than this or forward more than this relative to what was already played, it is a jump
+# (seek, source change): the notes are cut and it continues from there without playing what was skipped. Below that,
+# they are clock corrections.
 BACKWARD_TOLERANCE_SECONDS = 0.05
 FORWARD_JUMP_SECONDS = 0.25
-# sfizz deja el piano abierto unos 15 dB por debajo del máximo, y el WAV renderizado sale normalizado a -1 dBFS: este
-# factor (+8 dB) acerca el nivel de pico de los dos caminos y deja margen para los pasajes densos (el recorte final
-# protege).
+# sfizz leaves the open piano about 15 dB below the maximum, and the rendered WAV comes out normalized to -1 dBFS: this
+# factor (+8 dB) brings the peak level of the two paths closer and leaves headroom for dense passages (the final clip
+# protects).
 LIVE_OUTPUT_GAIN = 2.5
 LOWEST_MIDI_NOTE = 0
 HIGHEST_MIDI_NOTE = 127
@@ -47,7 +48,7 @@ class LiveSynth(Protocol):
 
 
 class ClockSource(Protocol):
-    """Lo que el piano lee del reloj de reproducción (PlaybackClock): un estado inmutable y la duración."""
+    """What the piano reads from the playback clock (PlaybackClock): an immutable state and the duration."""
 
     duration: float
 
@@ -56,8 +57,8 @@ class ClockSource(Protocol):
 
 @dataclass(frozen=True)
 class PianoEvents:
-    """Eventos de una fuente ordenados por (tiempo, tipo): tipo EVENT_*, valor (altura o 0/127 del pedal) y
-    velocidad MIDI. Los tramos de pedal quedan aparte para saber si está apretado en cualquier instante."""
+    """A source's events sorted by (time, type): EVENT_* type, value (pitch or the pedal's 0/127) and MIDI velocity.
+    The pedal spans are kept apart to know whether it is down at any instant."""
 
     times: np.ndarray
     kinds: np.ndarray
@@ -76,7 +77,7 @@ class PianoEvents:
 
 def build_piano_events(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, velocities: np.ndarray,
                        pedal: list[dict]) -> PianoEvents:
-    """Eventos de las notas (velocidad 0 es desconocida y suena a DEFAULT_VELOCITY) y del pedal de sostén."""
+    """Events of the notes (velocity 0 is unknown and sounds at DEFAULT_VELOCITY) and of the sustain pedal."""
     count = len(starts)
     note_velocities = np.where(velocities > 0, np.clip(velocities, 1, 127), DEFAULT_VELOCITY).astype(np.int16)
     spans = sorted((float(span["start"]), float(span["end"])) for span in pedal)
@@ -93,8 +94,8 @@ def build_piano_events(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray
 
 
 def wrap_into_loop(position: float, loop: tuple[float, float] | None) -> float:
-    """Con un loop A-B, lo que pasa de B sigue desde A (mpv vuelve a A al llegar a B; el piano se adelanta la
-    latencia de salida y tiene que dar la vuelta antes de que mpv lo informe)."""
+    """With an A-B loop, what goes past B continues from A (mpv returns to A on reaching B; the piano runs ahead by
+    the output latency and has to wrap around before mpv reports it)."""
     if loop is None or position < loop[1]:
         return position
     length = loop[1] - loop[0]
@@ -111,8 +112,8 @@ class Command(Enum):
 
 
 class LivePianoEngine:
-    """Planificador y render: en cada bloque toca los eventos cuya posición cae dentro de lo que ese bloque va a sonar,
-    cada uno en su muestra exacta, y renderiza el bloque con el sintetizador."""
+    """Scheduler and render: in each block it plays the events whose position falls within what that block will sound,
+    each at its exact sample, and renders the block with the synthesizer."""
 
     def __init__(self, synth: LiveSynth, clock: ClockSource, sample_rate: int = SAMPLE_RATE,
                  max_block_frames: int = BLOCK_FRAMES) -> None:
@@ -137,7 +138,7 @@ class LivePianoEngine:
         self._is_pedal_down = False
         self._was_playing = False
 
-    # Órdenes desde la interfaz: se aplican en el hilo de audio al principio del bloque siguiente.
+    # Orders from the interface: they are applied on the audio thread at the start of the next block.
 
     def post_events(self, events: PianoEvents | None) -> None:
         self.commands.append((Command.EVENTS, events))
@@ -166,10 +167,10 @@ class LivePianoEngine:
             elif name is Command.GAIN:
                 self._target_gain = value
 
-    # Hilo de audio.
+    # Audio thread.
 
     def render(self, output: np.ndarray, heard_at: float) -> None:
-        """Llena `output` (cuadros x 2, float32) con lo que se oye a partir del instante monotónico `heard_at`."""
+        """Fills `output` (frames x 2, float32) with what is heard starting at the monotonic instant `heard_at`."""
         frames = len(output)
         done = 0
         while done < frames:
@@ -212,7 +213,7 @@ class LivePianoEngine:
             return
         if self._loop is None:
             return
-        # El bloque cruza el final del loop: hasta B, cortar, y desde A.
+        # The block crosses the end of the loop: up to B, cut, and from A.
         loop_start, loop_end = self._loop
         self._dispatch(cursor, loop_end, start, samples_per_second, frames)
         wrap_offset = self._offset(loop_end, start, samples_per_second, frames)
@@ -222,15 +223,16 @@ class LivePianoEngine:
         self._cursor = end
 
     def _restart_point(self, state, start: float) -> float:
-        """Al arrancar (play o salto) el primer bloque se oye una latencia después del ancla del reloj: las notas
-        entre el ancla y ese instante suenan al principio del bloque en lugar de perderse."""
+        """On start (play or jump) the first block is heard one latency after the clock's anchor: the notes between
+        the anchor and that instant sound at the start of the block instead of being lost."""
         anchor = state.anchor_time
         if anchor <= start <= anchor + FORWARD_JUMP_SECONDS and wrap_into_loop(anchor, self._loop) == anchor:
             return anchor
         return start
 
     def _is_loop_wrap(self, cursor: float, start: float) -> bool:
-        """El reloj ya volvió a A mientras lo tocado iba por el final del loop: sigue de corrido."""
+        """The clock already went back to A while what was played was at the end of the loop: it continues straight
+        on."""
         loop_start, loop_end = self._loop
         return cursor >= loop_end - FORWARD_JUMP_SECONDS and start <= loop_start + FORWARD_JUMP_SECONDS
 
@@ -239,7 +241,7 @@ class LivePianoEngine:
 
     def _dispatch(self, first: float, last: float, block_start: float, samples_per_second: float,
                   frames: int) -> None:
-        """Toca los eventos con posición en [first, last); su muestra se mide desde block_start a la velocidad."""
+        """Plays the events with position in [first, last); its sample is measured from block_start at the speed."""
         events = self._events
         begin = int(np.searchsorted(events.times, first, side="left"))
         stop = int(np.searchsorted(events.times, last, side="left"))
@@ -279,13 +281,14 @@ class LivePianoEngine:
             self._is_pedal_down = is_down
 
     def _release_notes(self, offset: int) -> None:
-        """Suelta las notas que suenan (con su apagado natural); el pedal decide si siguen resonando."""
+        """Releases the notes that are sounding (with their natural release); the pedal decides whether they keep
+        resonating."""
         for note in self._sounding.values():
             self.synth.send_note_off(offset, note)
         self._sounding.clear()
 
     def _cut_sound(self, offset: int) -> None:
-        """Corta todo lo que suena (salto, loop, otra fuente): notas, pedal y colas de resonancia."""
+        """Cuts everything that sounds (jump, loop, another source): notes, pedal and resonance tails."""
         self._release_notes(offset)
         self._set_pedal(offset, False)
         self.synth.send_cc(offset, ALL_SOUND_OFF_CONTROLLER, 0)
@@ -296,7 +299,8 @@ class LivePianoEngine:
         self._cursor = position
 
     def _write_output(self, output: np.ndarray, frames: int) -> None:
-        """Copia el bloque a la salida con la ganancia en rampa (un cambio de volumen no hace clic) y sin pasar de 1."""
+        """Copies the block to the output with the gain ramped (a volume change does not click) and without exceeding
+        1."""
         ramp = self._ramp[:frames]
         target, current = self._target_gain, self._gain
         if target == current:

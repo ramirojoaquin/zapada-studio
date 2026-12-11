@@ -1,7 +1,7 @@
-"""Exportar el MIDI de todas las partes de una obra (COMP-20): un archivo tipo 1 con una pista por parte que tiene
-notas, más la pista de tempo y los marcadores.
+"""Export the MIDI of all of a work's parts (COMP-20): a type 1 file with one track per part that has notes, plus the
+tempo track and the markers.
 
-También es la fuente de las partes con notas, el tempo y los marcadores que usa la exportación a DAWproject.
+It is also the source of the parts with notes, the tempo and the markers that the DAWproject export uses.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ MAX_BEATS_PER_MINUTE = 300.0
 
 
 class ExportError(CodedError):
-    """Una exportación no se pudo hacer (sin notas, archivo ilegible, destino sin permiso)."""
+    """An export could not be done (no notes, unreadable file, destination without permission)."""
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ class PartNotes:
 
 
 def collect_part_notes(work_root: Path) -> list[PartNotes]:
-    """Las partes de la obra que tienen notas, con sus notas en segundos. Sin ninguna, `export-no-notes`."""
+    """The work's parts that have notes, with their notes in seconds. With none, `export-no-notes`."""
     paths = WorkPaths(Path(work_root))
     collected = []
     for part in available_parts(paths.root):
@@ -73,8 +73,8 @@ def collect_part_notes(work_root: Path) -> list[PartNotes]:
 
 
 def estimate_tempo(work_root: Path, source: str) -> float:
-    """Negras por minuto de la obra: la mediana del intervalo entre pulsos de `score/<fuente>.tempo.json` si existe, si
-    no 120."""
+    """Quarter notes per minute of the work: the median of the interval between beats of `score/<source>.tempo.json`
+    if it exists, otherwise 120."""
     tempo_file = WorkPaths(Path(work_root)).score_dir / f"{source}.tempo.json"
     try:
         beats = json.loads(tempo_file.read_text(encoding="utf-8")).get("beats", [])
@@ -88,7 +88,7 @@ def estimate_tempo(work_root: Path, source: str) -> float:
 
 
 def read_marker_times(work_root: Path) -> list[tuple[float, str]]:
-    """Marcadores (segundo, nombre) de markers.json, ordenados; vacío si no hay."""
+    """Markers (second, name) of markers.json, sorted; empty if there are none."""
     try:
         document = json.loads(WorkPaths(Path(work_root)).markers_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -119,7 +119,7 @@ def build_work_midi(work_root: Path) -> mido.MidiFile:
 
 
 def export_work_midi(work_root: Path, destination: Path) -> int:
-    """Escribe el MIDI de todas las partes en `destination` (atómico) y devuelve cuántas pistas de partes lleva."""
+    """Writes the MIDI of all the parts to `destination` (atomic) and returns how many part tracks it carries."""
     midi = build_work_midi(work_root)
     try:
         with atomic_destination(destination) as temporary:

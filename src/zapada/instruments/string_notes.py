@@ -1,18 +1,18 @@
-"""Las notas de una parte puestas en un instrumento de cuerdas, para los visores de F9a (VIS-10, VIS-13, VIS-19,
-VIS-21, VIS-24). Sin interfaz: numpy y los algoritmos de digitación de F3.
+"""A part's notes placed on a string instrument, for the F9a viewers (VIS-10, VIS-13, VIS-19, VIS-21, VIS-24). No
+interface: numpy and the F3 fingering algorithms.
 
-- Cuerdas con trastes: cuerda y traste de la tablatura (`tablature.build_tab_notes`, Viterbi de VIS-11) con la
-  afinación, la cejilla y la zona del mástil elegidas, y el dedo de cada nota según la posición de la mano
-  (`instruments.fretted.hand_positions`, un dedo por traste).
-- Cuerdas frotadas: posición y dedo de `instruments.bowed.assign_bowed` sobre la línea de arriba (la nota más aguda
-  de cada ataque; un ataque que entra debajo de una nota más aguda que sigue sonando no se toca, y una nota nueva
-  corta la que sonaba). Una sección (TRN-06) trae acordes: de las otras notas del ataque se toca, como doble cuerda,
-  la más aguda que cae en la cuerda vecina más grave con la mano en la misma posición; empieza con la de arriba y no
-  dura más que ella. Lo demás no se toca y cuenta como descartado.
+- Fretted strings: string and fret of the tablature (`tablature.build_tab_notes`, VIS-11 Viterbi) with the chosen
+  tuning, capo and neck zone, and the finger of each note according to the hand position
+  (`instruments.fretted.hand_positions`, one finger per fret).
+- Bowed strings: position and finger from `instruments.bowed.assign_bowed` over the top line (the highest note of
+  each attack; an attack that enters below a higher note that keeps sounding is not played, and a new note cuts
+  the one that was sounding). A section (TRN-06) brings chords: of the other notes of the attack, the highest one
+  that falls on the next lower neighboring string with the hand in the same position is played as a double stop;
+  it starts with the top one and lasts no longer than it. The rest is not played and counts as dropped.
 
-Las dos corren de octava lo que no entra en el instrumento (VIS-06) y guardan cuántas octavas para avisarlo. Las
-consultas por tiempo (lo que suena, el ataque actual, los que siguen) son búsquedas binarias sobre los arreglos, así
-que cuestan lo mismo en cualquier punto de la obra. El rasgueo del ukelele (VIS-21) sale de los ataques de acordes.
+Both shift by octaves what does not fit the instrument (VIS-06) and keep how many octaves to report it. The time
+queries (what sounds, the current attack, the following ones) are binary searches over the arrays, so they cost the
+same at any point of the work. The ukulele strum (VIS-21) comes from the chord attacks.
 """
 from __future__ import annotations
 
@@ -36,11 +36,11 @@ from zapada.instruments.tablature import (
 )
 from zapada.score.harmony import ChordReading, read_chord
 
-# Grados por distancia en semitones desde la fundamental, para el modo Intervalos y la función del bajo.
+# Degrees by distance in semitones from the root, for the Intervals mode and the bass function.
 INTERVAL_LABELS = ("R", "b2", "2", "b3", "3", "4", "b5", "5", "#5", "6", "b7", "7")
 MIN_CHORD_PITCH_CLASSES = 3
-CHORD_LOOKAHEAD_EVENTS = 24  # ataques que se miran hacia atrás (acorde actual) y hacia adelante (el siguiente)
-# Rasgueo: la unidad de la grilla es la mediana entre ataques de acordes, llevada a una corchea de tempo común.
+CHORD_LOOKAHEAD_EVENTS = 24  # attacks looked at backward (current chord) and forward (the next one)
+# Strum: the grid unit is the median between chord attacks, brought to an eighth note of a common tempo.
 MIN_STRUM_UNIT_SECONDS = 0.15
 MAX_STRUM_UNIT_SECONDS = 0.6
 STRUM_SLOTS_PER_BAR = 8
@@ -49,11 +49,11 @@ DOWN, UP, REST = "down", "up", "rest"
 
 @dataclass(frozen=True)
 class StringNotes:
-    """Notas puestas en las cuerdas, ordenadas por inicio. `strings` es el índice de la cuerda en la afinación (0 la
-    más grave en las fichas de guitarra y bajo); `frets` es el traste absoluto (con trastes) o los semitonos desde
-    la cuerda al aire (frotadas); `fingers` es el dedo (0 al aire); `hand_positions` es el traste del dedo 1 (con
-    trastes) o la posición de la mano (frotadas, 0 al aire). `event_starts` y `event_first` marcan los ataques: las
-    notas del ataque `e` van de `event_first[e]` a `event_first[e + 1]`."""
+    """Notes placed on the strings, sorted by start. `strings` is the string index in the tuning (0 the lowest on guitar
+    and bass sheets); `frets` is the absolute fret (fretted) or the semitones from the open string (bowed); `fingers`
+    is the finger (0 open); `hand_positions` is the fret of finger 1 (fretted) or the hand position (bowed, 0 open).
+    `event_starts` and `event_first` mark the attacks: the notes of attack `e` go from `event_first[e]` to
+    `event_first[e + 1]`."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -83,18 +83,18 @@ class StringNotes:
         return range(int(self.event_first[event]), int(self.event_first[event + 1]))
 
     def sounding(self, seconds: float) -> np.ndarray:
-        """Las notas que suenan en el instante (empezaron y no terminaron)."""
+        """The notes sounding at the instant (they started and have not ended)."""
         last = int(np.searchsorted(self.starts, seconds, side="right"))
         first = int(np.searchsorted(self.starts, seconds - self.longest, side="left"))
         candidates = np.arange(first, last)
         return candidates[self.ends[first:last] > seconds]
 
     def current_event(self, seconds: float) -> int:
-        """El último ataque que empezó (-1 antes del primero)."""
+        """The last attack that started (-1 before the first)."""
         return int(np.searchsorted(self.event_starts, seconds, side="right")) - 1
 
     def upcoming_events(self, seconds: float, count: int) -> range:
-        """Los `count` ataques que empiezan después del instante."""
+        """The `count` attacks that start after the instant."""
         first = int(np.searchsorted(self.event_starts, seconds, side="right"))
         return range(first, min(self.event_count, first + count))
 
@@ -103,7 +103,7 @@ class StringNotes:
 
 
 def _events_of(starts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Inicio y primera nota de cada ataque (notas que empiezan a menos de ONSET_TOLERANCE_SECONDS del primero)."""
+    """Start and first note of each attack (notes that start less than ONSET_TOLERANCE_SECONDS after the first)."""
     event_starts: list[float] = []
     event_first: list[int] = []
     event_start = -np.inf
@@ -131,7 +131,7 @@ def _finish(starts, ends, pitches, strings, frets, fingers, hand, octaves, dropp
 
 def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
                         transpose: int, neck: Neck, velocities: np.ndarray | None = None) -> StringNotes:
-    """Las notas en un mástil con trastes: cuerda, traste, dedo y posición de la mano."""
+    """The notes on a fretted neck: string, fret, finger and hand position."""
     tab = build_tab_notes(starts, ends, pitches, instrument, transpose, neck, velocities)
     if not len(tab):
         return StringNotes(dropped=tab.dropped)
@@ -151,8 +151,8 @@ def build_fretted_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarra
 
 def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
                       transpose: int, fixed_position: int = 0, velocities: np.ndarray | None = None) -> StringNotes:
-    """La línea de arriba en un instrumento de cuerdas frotadas, con sus dobles cuerdas: cuerda, posición y dedo de
-    cada nota. En cada ataque va primero la nota de la línea y después su doble cuerda, con el mismo inicio."""
+    """The top line on a bowed string instrument, with its double stops: string, position and finger of each note. In
+    each attack the line's note goes first and then its double stop, with the same start."""
     open_strings = instrument.strings
     if not open_strings or not len(starts):
         return StringNotes(dropped=len(starts))
@@ -165,10 +165,10 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
     fitted = np.array([fit.midi for fit in fits], dtype=np.int32)
     octaves = np.array([fit.octaves for fit in fits], dtype=np.int16)
     kept = np.flatnonzero([fit.adjustment != RangeAdjustment.NO_FIT for fit in fits])
-    # group_events ordena cada ataque de grave a agudo.
+    # group_events sorts each attack from low to high.
     attacks = [kept[event] for event in group_events(starts[kept], fitted[kept])]
-    # Las notas de un ataque empiezan juntas, en la primera: así cada ataque queda a más de ONSET_TOLERANCE_SECONDS
-    # del siguiente y _finish los vuelve a agrupar igual.
+    # The notes of an attack start together, at the first one: this way each attack is more than ONSET_TOLERANCE_SECONDS
+    # from the next and _finish groups them again the same.
     onsets = starts.copy()
     for attack in attacks:
         onsets[attack] = starts[attack].min()
@@ -207,10 +207,10 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
 
 def top_line(attacks: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
              pitches: np.ndarray) -> tuple[list[np.ndarray], np.ndarray]:
-    """Los ataques de la línea de arriba y el final de cada nota de la línea (`ends` con los cortes).
+    """The attacks of the top line and the end of each note of the line (`ends` with the cuts).
 
-    Un ataque cuya nota más aguda entra mientras suena una nota más aguda de la línea no se toca (es otra voz, más
-    abajo); si no, el ataque sigue la línea y corta la nota que sonaba."""
+    An attack whose highest note enters while a higher note of the line sounds is not played (it is another voice,
+    lower); otherwise the attack follows the line and cuts the note that was sounding."""
     line: list[np.ndarray] = []
     line_ends = np.array(ends, dtype=np.float64)
     for event in attacks:
@@ -228,8 +228,8 @@ def top_line(attacks: list[np.ndarray], starts: np.ndarray, ends: np.ndarray,
 
 def find_double_stop(below: np.ndarray, pitches: np.ndarray, open_strings: tuple[int, ...],
                      top: BowedPosition) -> tuple[int, BowedPosition] | None:
-    """La nota de `below` (de aguda a grave) que se toca junto con la de arriba: la primera que cae en la cuerda
-    vecina más grave, al aire o con la mano en la misma posición (la 1.ª si la de arriba va al aire)."""
+    """The note of `below` (from high to low) that is played together with the top one: the first that falls on the next
+    lower neighboring string, open or with the hand in the same position (the 1st if the top one goes open)."""
     if top.string == 0:
         return None
     hand = top.position or 1
@@ -242,8 +242,8 @@ def find_double_stop(below: np.ndarray, pitches: np.ndarray, open_strings: tuple
 
 @dataclass(frozen=True)
 class HarmonyNotes:
-    """Las notas de la obra que dan la armonía (la fuente principal: el piano o la mezcla), ordenadas por inicio y
-    ya transpuestas, para leer el acorde que acompaña al bajo (VIS-13)."""
+    """The work's notes that give the harmony (the main source: the piano or the mix), sorted by start and already
+    transposed, to read the chord that accompanies the bass (VIS-13)."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -269,15 +269,15 @@ def build_harmony(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, tra
 
 @lru_cache(maxsize=512)
 def read_chord_of(pitches: tuple[int, ...]) -> ChordReading | None:
-    """El acorde de un conjunto de alturas (None si tiene menos de 3 clases de altura)."""
+    """The chord of a set of pitches (None if it has fewer than 3 pitch classes)."""
     if len({pitch % 12 for pitch in pitches}) < MIN_CHORD_PITCH_CLASSES:
         return None
     return read_chord(pitches)
 
 
 def chord_at(notes: StringNotes, seconds: float) -> ChordReading | None:
-    """El acorde que suena: lo que suena en el instante o, en un arpegio o una melodía, el último ataque con acorde
-    (de los CHORD_LOOKAHEAD_EVENTS anteriores)."""
+    """The chord that sounds: what sounds at the instant or, in an arpeggio or a melody, the last attack with a chord
+    (of the previous CHORD_LOOKAHEAD_EVENTS)."""
     sounding = read_chord_of(tuple(sorted(int(pitch) for pitch in notes.pitches[notes.sounding(seconds)])))
     if sounding is not None:
         return sounding
@@ -290,14 +290,14 @@ def chord_at(notes: StringNotes, seconds: float) -> ChordReading | None:
 
 
 def chord_at_event(notes: StringNotes, event: int) -> ChordReading | None:
-    """El acorde que suena apenas empieza un ataque: sus notas y las que siguen sonando (en un arpeggio, el acorde
-    se arma con las notas anteriores que quedan sonando)."""
+    """The chord that sounds as soon as an attack starts: its notes and those that keep sounding (in an arpeggio, the
+    chord is built with the previous notes that keep sounding)."""
     moment = float(notes.event_starts[event]) + ONSET_TOLERANCE_SECONDS
     return read_chord_of(tuple(sorted(int(pitch) for pitch in notes.pitches[notes.sounding(moment)])))
 
 
 def next_chord(notes: StringNotes, seconds: float, current: ChordReading | None) -> tuple[int, ChordReading] | None:
-    """El próximo ataque con un acorde distinto del actual (en los próximos CHORD_LOOKAHEAD_EVENTS), o None."""
+    """The next attack with a chord different from the current one (within the next CHORD_LOOKAHEAD_EVENTS), or None."""
     for event in notes.upcoming_events(seconds, CHORD_LOOKAHEAD_EVENTS):
         reading = chord_at_event(notes, event)
         if reading is not None and (current is None or reading.symbol != current.symbol):
@@ -306,7 +306,7 @@ def next_chord(notes: StringNotes, seconds: float, current: ChordReading | None)
 
 
 def interval_label(midi: int, chord: ChordReading | None) -> str:
-    """El grado de la nota en el acorde ("R", "3", "b7"...), o vacío sin acorde."""
+    """The degree of the note in the chord ("R", "3", "b7"...), or empty without a chord."""
     if chord is None or chord.root is None:
         return ""
     for spelled, role in zip(chord.spelled, chord.roles, strict=True):
@@ -317,8 +317,8 @@ def interval_label(midi: int, chord: ChordReading | None) -> str:
 
 @dataclass(frozen=True)
 class StrumStrokes:
-    """Golpes del rasgueo: uno por ataque de acorde, con su sentido; `pattern` es el compás de 8 corcheas más común
-    (DOWN, UP o REST en cada lugar) y `unit` los segundos de una corchea de la grilla."""
+    """Strum hits: one per chord attack, with its direction; `pattern` is the most common bar of 8 eighth notes (DOWN,
+    UP or REST in each place) and `unit` the seconds of a grid eighth note."""
 
     times: np.ndarray = field(default_factory=lambda: np.zeros(0))
     is_down: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=bool))
@@ -330,7 +330,7 @@ class StrumStrokes:
 
 
 def strum_unit(times: np.ndarray) -> float:
-    """La corchea de la grilla: la mediana entre ataques, partida o doblada hasta caer en un tempo común."""
+    """The grid eighth note: the median between attacks, halved or doubled until it falls on a common tempo."""
     gaps = np.diff(times)
     gaps = gaps[gaps > ONSET_TOLERANCE_SECONDS]
     unit = float(np.median(gaps)) if len(gaps) else MAX_STRUM_UNIT_SECONDS
@@ -342,9 +342,9 @@ def strum_unit(times: np.ndarray) -> float:
 
 
 def build_strums(notes: StringNotes, pattern_mode: str) -> StrumStrokes:
-    """El rasgueo sugerido (VIS-21): un golpe por ataque de 2 notas o más. `suggested` baja en las corcheas pares de
-    la grilla y sube en las impares (la mano va y viene siempre); `down` es todo abajo; `alternate`, abajo y arriba
-    por turno."""
+    """The suggested strum (VIS-21): one hit per attack of 2 notes or more. `suggested` goes down on the even grid
+    eighth notes and up on the odd ones (the hand always goes back and forth); `down` is all down; `alternate`, down
+    and up in turn."""
     chord_events = [event for event in range(notes.event_count) if len(notes.event_notes(event)) >= 2]
     if len(chord_events) < 2:
         return StrumStrokes()

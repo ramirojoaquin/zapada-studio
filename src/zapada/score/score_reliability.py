@@ -1,10 +1,9 @@
-"""Si una obra tiene una partitura con tiempo confiable (compases, métrica y tonalidad) o solo notas sueltas.
+"""Whether a work has a score with reliable timing (bars, meter and key) or only loose notes.
 
-- Una obra de partitura (MusicXML, MuseScore o lectura óptica) trae su notación: confiable.
-- Un MIDI es confiable solo si su archivo original está cuantizado (exportado de un programa de notación). La copia de
-  trabajo `midi/midi.mid` se reescribe a 120 BPM y pierde la grilla, así que se juzga el original.
-- Una obra de audio o video sale de la transcripción del audio, que no da compases, métrica ni tonalidad: no
-confiable."""
+- A score work (MusicXML, MuseScore or optical reading) brings its notation: reliable.
+- A MIDI is reliable only if its original file is quantized (exported from a notation program). The working copy
+  `midi/midi.mid` is rewritten at 120 BPM and loses the grid, so the original is judged.
+- An audio or video work comes from the audio transcription, which gives no bars, meter or key: not reliable."""
 from __future__ import annotations
 
 import logging
@@ -15,16 +14,16 @@ from zapada.works.media import MediaKind
 
 logger = logging.getLogger(__name__)
 
-# Motivos por los que la partitura con tiempo no es confiable (None es que sí lo es).
+# Reasons why the timed score is not reliable (None means it is).
 REASON_TRANSCRIBED_AUDIO = "transcribed-audio"
 REASON_LIVE_MIDI = "live-midi"
 
-# Resultado de is_quantized por archivo (ruta, fecha de modificación, tamaño): se lee una vez por obra abierta.
+# Result of is_quantized per file (path, modification date, size): it is read once per open work.
 _quantization_cache: dict[tuple[str, int, int], bool] = {}
 
 
 def is_original_midi_quantized(path: Path) -> bool:
-    """is_quantized con caché; un MIDI ilegible no es confiable y se registra con su ruta."""
+    """is_quantized with a cache; an unreadable MIDI is not reliable and is logged with its path."""
     try:
         stat = path.stat()
         key = (str(path), stat.st_mtime_ns, stat.st_size)
@@ -37,7 +36,7 @@ def is_original_midi_quantized(path: Path) -> bool:
 
 
 def find_unreliable_reason(kind: MediaKind, original_midi: Path | None) -> str | None:
-    """None si la obra tiene una partitura con tiempo confiable; si no, el motivo."""
+    """None if the work has a score with reliable timing; otherwise, the reason."""
     if kind == MediaKind.SCORE:
         return None
     if kind == MediaKind.MIDI:

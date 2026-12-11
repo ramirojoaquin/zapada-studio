@@ -1,6 +1,6 @@
-"""Pistas separadas de una obra (Transcripcion/stems/) y su manifiesto. Contrato en docs/formats.md.
+"""Separated tracks of a work (Transcripcion/stems/) and their manifest. Contract in docs/formats.md.
 
-Solo usa la biblioteca estándar para que lo importen todos los entornos (la raíz y los motores de separación).
+It only uses the standard library so every environment can import it (the root and the separation engines).
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ class StemEntry:
 
 @dataclass
 class StemsManifest:
-    """Lo que dejó la separación: modelos usados, pistas con su nivel, frecuencia de muestreo, tiempos y versiones."""
+    """What the separation left: models used, tracks with their level, sample rate, timings and versions."""
 
     sample_rate: int
     stems: list[StemEntry] = field(default_factory=list)
@@ -67,8 +67,9 @@ class StemsManifest:
     timings_seconds: dict[str, float] = field(default_factory=dict)
     versions: dict[str, str] = field(default_factory=dict)
     peak_vram_mb: float = 0.0
-    # Marca vieja de que la etapa única refine-stems terminó (voz y batería); qué modelos se saltaron y por qué; y
-    # qué pistas madre ya pasaron por su etapa de separación (separate-vocals: "vocals", separate-drums: "drums").
+    # Old mark that the single refine-stems stage finished (vocals and drums); which models were skipped and why; and
+    # which parent tracks already went through their separation stage (separate-vocals: "vocals", separate-drums:
+    # "drums").
     is_refined_marked: bool = False
     skipped_models: dict[str, str] = field(default_factory=dict)
     split_sources: list[str] = field(default_factory=list)
@@ -77,9 +78,9 @@ class StemsManifest:
         return next((stem for stem in self.stems if stem.name == name), None)
 
     def is_split(self, source: str) -> bool:
-        """La pista madre `source` ("vocals" o "drums") ya pasó por su etapa, aunque no haya separado nada (estaba en
-        silencio). Lo dice `split`, o en obras anteriores la marca de refine-stems (que hacía las dos juntas) o que ya
-        están sus hijas (la cadena única de antes de esa etapa las dejaba en el manifiesto)."""
+        """The parent track `source` ("vocals" or "drums") already went through its stage, even if it separated
+        nothing (it was silent). `split` says so, or in older works the refine-stems mark (which did both together) or
+        that their children are already there (the single chain from before that stage left them in the manifest)."""
         return (self.is_refined_marked or source in self.split_sources
                 or any(self.entry(child) is not None for child in STEM_CHILDREN[source]))
 
@@ -99,12 +100,12 @@ class StemsManifest:
 
 
 def write_manifest(path: Path, manifest: StemsManifest) -> None:
-    """Escribe el manifiesto a un temporal y lo renombra: la presencia del archivo dice que la separación terminó."""
+    """Writes the manifest to a temporary file and renames it: the presence of the file says the separation finished."""
     write_json_atomically(path, manifest.to_payload())
 
 
 def read_manifest(path: Path) -> StemsManifest:
-    """Lee el manifiesto; lanza CodedError("stems-unreadable") si falta, no es JSON o tiene otra versión."""
+    """Reads the manifest; raises CodedError("stems-unreadable") if it is missing, not JSON or has another version."""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload["version"] != MANIFEST_VERSION:
@@ -123,7 +124,7 @@ def read_manifest(path: Path) -> StemsManifest:
 
 
 def read_manifest_or_none(path: Path) -> StemsManifest | None:
-    """El manifiesto si existe y se puede leer; None si no hay separación (o el archivo está roto)."""
+    """The manifest if it exists and can be read; None if there is no separation (or the file is broken)."""
     if not path.is_file():
         return None
     try:
@@ -133,7 +134,7 @@ def read_manifest_or_none(path: Path) -> StemsManifest | None:
 
 
 def present_children(stem_names) -> dict[str, list[str]]:
-    """Madres presentes y sus hijas presentes, en el orden de STEM_CHILDREN."""
+    """Parents present and their children present, in the order of STEM_CHILDREN."""
     names = set(stem_names)
     return {parent: [child for child in children if child in names]
             for parent, children in STEM_CHILDREN.items() if parent in names}

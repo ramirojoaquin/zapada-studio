@@ -1,10 +1,10 @@
-"""Sincronía de una partitura con la grabación (COMP-15): una tabla de anclas (compás, segundo del audio).
+"""Synchronization of a score with the recording (COMP-15): a table of anchors (bar, audio second).
 
-Cada ancla dice en qué segundo de la grabación empieza un compás de la partitura. Entre dos anclas el tiempo corre
-lineal en negras, y fuera de ellas sigue la pendiente del tramo más cercano, así que el cursor interpola. La tabla se
-arma sola con los pulsos detectados (`<fuente>.tempo.json` o los tiempos fuertes de `markers.json`), se corrige
-con toques mientras suena o arrastrando un ancla, y guarda su historia para deshacer y rehacer.
-Formato del archivo en docs/formats.md ("score/<fuente>.sync.json").
+Each anchor says at which second of the recording a bar of the score starts. Between two anchors time runs linearly
+in quarter notes, and outside them it follows the slope of the nearest stretch, so the cursor interpolates. The
+table is built on its own with the detected beats (`<source>.tempo.json` or the downbeats of `markers.json`), is
+corrected with taps while it plays or by dragging an anchor, and keeps its history for undo and redo.
+File format in docs/formats.md ("score/<source>.sync.json").
 """
 from __future__ import annotations
 
@@ -21,17 +21,17 @@ from zapada.score.score_timing import QuarterClock, TempoGrid
 SYNC_VERSION = 1
 ORIGIN_AUTO = "auto"
 ORIGIN_MANUAL = "manual"
-MIN_GAP_SECONDS = 0.05  # separación mínima entre anclas vecinas: el reloj tiene que seguir creciendo
+MIN_GAP_SECONDS = 0.05  # minimum separation between neighboring anchors: the clock has to keep growing
 HISTORY_LIMIT = 200
 
 
 class ScoreSyncError(CodedError):
-    """No se pudo leer o guardar la tabla de sincronía de la partitura."""
+    """The score's sync table could not be read or saved."""
 
 
 @dataclass(frozen=True)
 class SyncAnchor:
-    """El compás `measure` (índice desde 0 en el orden del mapa de tiempos de Verovio) empieza en `seconds`."""
+    """Bar `measure` (index from 0 in the order of Verovio's time map) starts at `seconds`."""
 
     measure: int
     seconds: float
@@ -57,7 +57,7 @@ def read_sync_file(path: Path) -> SyncFile:
 
 
 def write_sync_file(path: Path, measure_count: int, anchors: Iterable[SyncAnchor]) -> None:
-    """Escribe en un archivo temporal vecino y lo mueve al nombre final: nunca queda uno a medias."""
+    """Writes to a neighboring temporary file and moves it to the final name: a half-written one is never left."""
     document = {"version": SYNC_VERSION, "measure_count": measure_count,
                 "anchors": [{"measure": anchor.measure, "seconds": round(anchor.seconds, 4), "origin": anchor.origin}
                             for anchor in anchors]}
@@ -68,7 +68,7 @@ def write_sync_file(path: Path, measure_count: int, anchors: Iterable[SyncAnchor
 
 
 def arm_from_grid(measure_count: int, grid: TempoGrid) -> tuple[SyncAnchor, ...]:
-    """Una ancla por compás desde el mapa de tempo de la partitura; vacío si cuenta otros compases que la partitura."""
+    """One anchor per bar from the score's tempo map; empty if it counts other bars than the score."""
     if len(grid.measures) != measure_count:
         return ()
     return tuple(SyncAnchor(index, grid.beats[start_beat], ORIGIN_AUTO)
@@ -76,9 +76,8 @@ def arm_from_grid(measure_count: int, grid: TempoGrid) -> tuple[SyncAnchor, ...]
 
 
 def arm_from_downbeats(measure_count: int, downbeats: Sequence[float]) -> tuple[SyncAnchor, ...]:
-    """Una ancla por tiempo fuerte detectado, tomando el primero como el compás 1; los compases que quedan sin
-    tiempo fuerte siguen la pendiente del último tramo. Los tiempos fuertes pegados (menos de MIN_GAP_SECONDS) se
-    descartan."""
+    """One anchor per detected downbeat, taking the first as bar 1; the bars left without a downbeat follow the slope of
+    the last stretch. Downbeats too close together (less than MIN_GAP_SECONDS) are discarded."""
     anchors: list[SyncAnchor] = []
     for index, seconds in enumerate(downbeats[:measure_count]):
         if not anchors or seconds >= anchors[-1].seconds + MIN_GAP_SECONDS:
@@ -87,8 +86,8 @@ def arm_from_downbeats(measure_count: int, downbeats: Sequence[float]) -> tuple[
 
 
 def sync_clock(anchors: Sequence[SyncAnchor], measure_quarters: Sequence[float]) -> QuarterClock | None:
-    """Reloj (negra, segundo) por las anclas; None con menos de 2 anclas válidas, o sea que sigue valiendo el tempo
-    de siempre. Una ancla de un compás que la partitura no tiene se ignora."""
+    """Clock (quarter note, second) from the anchors; None with fewer than 2 valid anchors, meaning the usual tempo
+    still applies. An anchor of a bar the score does not have is ignored."""
     points: list[tuple[float, float]] = []
     for anchor in sorted(anchors, key=lambda entry: entry.measure):
         if not 0 <= anchor.measure < len(measure_quarters):
@@ -102,7 +101,7 @@ def sync_clock(anchors: Sequence[SyncAnchor], measure_quarters: Sequence[float])
 
 
 def measure_position(clock: QuarterClock, measure_quarters: Sequence[float], seconds: float) -> float:
-    """Dónde cae un segundo de audio en la partitura, en compases: 3,5 es la mitad del compás de índice 3."""
+    """Where an audio second falls in the score, in bars: 3.5 is the middle of the bar with index 3."""
     quarter = clock.quarter_at(seconds)
     index = min(max(bisect_right(measure_quarters, quarter) - 1, 0), len(measure_quarters) - 1)
     if index + 1 < len(measure_quarters):
@@ -114,16 +113,16 @@ def measure_position(clock: QuarterClock, measure_quarters: Sequence[float], sec
 
 def drag_seconds(anchor_seconds: float, delta_x: float, measure_width: float, measure_seconds: float,
                  lower: float, upper: float) -> float:
-    """El segundo al que lleva arrastrar un ancla `delta_x` en la partitura: el compás ocupa `measure_width` y dura
-    `measure_seconds`, así que cada unidad horizontal vale `measure_seconds / measure_width`. El resultado no cruza a
-    las anclas vecinas (`lower` y `upper`, a MIN_GAP_SECONDS de ellas)."""
+    """The second that dragging an anchor `delta_x` on the score leads to: the bar occupies `measure_width` and lasts
+    `measure_seconds`, so each horizontal unit is worth `measure_seconds / measure_width`. The result does not cross the
+    neighboring anchors (`lower` and `upper`, at MIN_GAP_SECONDS from them)."""
     rate = measure_seconds / measure_width if measure_width > 0 else 0.0
     return min(max(anchor_seconds + delta_x * rate, lower + MIN_GAP_SECONDS), upper - MIN_GAP_SECONDS)
 
 
 class SyncTable:
-    """Las anclas de una partitura de `measure_count` compases, con deshacer y rehacer. Cada cambio devuelve si hizo
-    algo; los que no cambian nada no entran en la historia."""
+    """The anchors of a score of `measure_count` bars, with undo and redo. Each change returns whether it did anything;
+    those that change nothing do not enter the history."""
 
     def __init__(self, measure_count: int, anchors: Iterable[SyncAnchor] = ()) -> None:
         self.measure_count = measure_count
@@ -141,12 +140,12 @@ class SyncTable:
         return self._anchors.get(measure)
 
     def next_measure_to_tap(self) -> int:
-        """El compás que sigue al último que se tocó; el primero si todavía no se tocó ninguno."""
+        """The bar that follows the last one tapped; the first if none has been tapped yet."""
         return min(self._last_tapped + 1, self.measure_count - 1)
 
     def tap(self, measure: int, seconds: float) -> bool:
-        """Un toque: el compás empieza ahora. Las anclas que quedarían fuera de orden con ésta (las de compases
-        posteriores que ya pasaron, las de anteriores que todavía no llegaron) se sacan: el toque manda."""
+        """A tap: the bar starts now. The anchors that would be out of order with this one (those of later bars that
+        already passed, those of earlier ones that have not arrived yet) are removed: the tap rules."""
         if not 0 <= measure < self.measure_count or seconds < 0:
             return False
         kept = {index: anchor for index, anchor in self._anchors.items()
@@ -157,7 +156,7 @@ class SyncTable:
         return self._commit(kept)
 
     def move(self, measure: int, seconds: float) -> bool:
-        """Arrastra un ancla a otro segundo. No cruza a sus vecinas: se queda a MIN_GAP_SECONDS de ellas."""
+        """Drags an anchor to another second. It does not cross its neighbors: it stays MIN_GAP_SECONDS from them."""
         anchor = self._anchors.get(measure)
         if anchor is None:
             return False
@@ -170,7 +169,7 @@ class SyncTable:
         return self._commit(moved)
 
     def neighbor_limits(self, measure: int) -> tuple[float, float]:
-        """Los segundos de las anclas vecinas (menos y más infinito si no hay)."""
+        """The seconds of the neighboring anchors (minus and plus infinity if there are none)."""
         before = [anchor.seconds for index, anchor in self._anchors.items() if index < measure]
         after = [anchor.seconds for index, anchor in self._anchors.items() if index > measure]
         return (max(before) if before else float("-inf")), (min(after) if after else float("inf"))
@@ -181,7 +180,7 @@ class SyncTable:
         return self._commit({index: anchor for index, anchor in self._anchors.items() if index != measure})
 
     def replace_all(self, anchors: Iterable[SyncAnchor]) -> bool:
-        """Cambia toda la tabla (armarla desde los pulsos o vaciarla) como un solo paso de la historia."""
+        """Replaces the whole table (building it from the beats or emptying it) as a single step of the history."""
         return self._commit({anchor.measure: anchor for anchor in anchors if 0 <= anchor.measure < self.measure_count})
 
     def _commit(self, anchors: dict[int, SyncAnchor]) -> bool:

@@ -1,4 +1,4 @@
-"""Procesos hijos de la app: que terminen solos si la app muere."""
+"""The app's child processes: they end on their own if the app dies."""
 from __future__ import annotations
 
 import os
@@ -9,9 +9,8 @@ PARENT_WATCH_SECONDS = 1.0
 
 
 def exit_with_parent(parent_pid: int) -> None:
-    """Para el arranque de un proceso hijo de la app: un hilo vigila que os.getppid() siga siendo la app y, si la app
-    murió (aunque sea abruptamente), el trabajador termina. Recibe el pid de la app para cubrir también una muerte
-    previa al arranque del trabajador."""
+    """For the start of a child process of the app: a thread checks that os.getppid() is still the app and, if the app
+    died (even abruptly), the worker ends. It receives the app's pid to also cover a death before the worker started."""
 
     def exit_when_parent_gone() -> None:
         while os.getppid() == parent_pid:

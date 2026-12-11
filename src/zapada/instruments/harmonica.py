@@ -1,13 +1,13 @@
-"""Armónica (VIS-22): agujero, soplar o aspirar y tonalidad. Lógica pura sobre las disposiciones de data/layouts.
+"""Harmonica (VIS-22): hole, blow or draw and key. Pure logic over the layouts in data/layouts.
 
-Convención de Zapada Studio (decisión 8): soplar = número positivo ("4"), aspirar = número negativo ("-4").
-Cada ficha de armónica nombra su disposición en Do (`layout`): la diatónica usa la Richter de 10 agujeros y las
-cromáticas la afinación solista de 12 o 16. La tonalidad de la armónica es la nota de su agujero 1 al soplar: la de Do
-se corre por semitonos, en el camino más corto (la de Sol suena Sol3, la de Mi bemol suena Mi bemol4).
+Zapada Studio convention (decision 8): blow = positive number ("4"), draw = negative number ("-4"). Each
+harmonica sheet names its layout in C (`layout`): the diatonic uses the 10-hole Richter and the chromatics the solo
+tuning of 12 or 16. The harmonica's key is the note of its hole 1 when blowing: the C one is shifted by semitones,
+along the shortest path (the G one sounds G3, the E flat one sounds E flat 4).
 
-Diatónica: las bendas (aspirar o soplar y bajar 1 a 3 semitonos) salen de la tabla de la disposición y se activan por
-defecto. Los overblows y overdraws (un semitono por encima de la otra nota del agujero) son avanzados y están apagados
-por defecto. Cromática: la corredera sube un semitono cualquier agujero; no tiene bendas modeladas.
+Diatonic: bends (draw or blow and lower by 1 to 3 semitones) come from the layout's table and are enabled by
+default. Overblows and overdraws (a semitone above the other note of the hole) are advanced and off by default.
+Chromatic: the slide raises any hole by a semitone; it has no modeled bends.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from zapada.instruments.catalog import read_data_file
 from zapada.instruments.model import HARMONICA_KINDS, InstrumentDataError
 from zapada.instruments.notes import parse_note
 
-# Tonalidades con su clase de altura (C = 0). El orden es el de búsqueda para sugerir una tonalidad.
+# Keys with their pitch class (C = 0). The order is the search order to suggest a key.
 PITCH_CLASS_BY_KEY = {
     "C": 0, "G": 7, "D": 2, "A": 9, "E": 4, "B": 11, "F#": 6, "Db": 1, "Ab": 8, "Eb": 3, "Bb": 10, "F": 5,
 }
@@ -32,8 +32,9 @@ ADVANCED_KINDS = ("overblow", "overdraw")
 
 @dataclass(frozen=True)
 class HarmonicaOption:
-    """Un agujero que da la nota: número, si se sopla, si la corredera de cromática sube un semitono, cuántos semitonos
-    baja la benda (0 sin benda) y si es un overblow (soplar) u overdraw (aspirar), los dos avanzados."""
+    """A hole that gives the note: number, whether it is blown, whether the chromatic's slide raises a semitone, how
+    many semitones the bend lowers (0 without a bend) and whether it is an overblow (blow) or overdraw (draw), both
+    advanced."""
 
     hole: int
     blow: bool
@@ -64,7 +65,7 @@ class _Bend:
 
 @dataclass(frozen=True)
 class HarmonicaLayout:
-    """Disposición en Do: tipo, (agujero, soplar, aspirar) en MIDI y técnicas que cambian la nota del agujero."""
+    """Layout in C: type, (hole, blow, draw) in MIDI and techniques that change the hole's note."""
 
     name: str
     kind: str
@@ -73,13 +74,13 @@ class HarmonicaLayout:
 
 
 def harmonica_symbol(hole: int, blow: bool) -> str:
-    """Soplar = número positivo, aspirar = número negativo."""
+    """Blow = positive number, draw = negative number."""
     return str(hole) if blow else str(-hole)
 
 
 @lru_cache(maxsize=8)
 def load_harmonica_layout(layout_name: str) -> HarmonicaLayout:
-    """Lee data/layouts/<layout_name>.toml y valida tipo, agujeros consecutivos y técnicas."""
+    """Reads data/layouts/<layout_name>.toml and validates type, consecutive holes and techniques."""
     file_name = f"layouts/{layout_name}.toml"
     table = read_data_file(file_name)
     kind = table.get("kind")
@@ -121,7 +122,7 @@ def _check_bend(bend: _Bend, notes_by_hole: dict[int, tuple[int, int]], kind: st
 
 
 def key_offset(key_name: str) -> int:
-    """Semitonos que corre la armónica de esa tonalidad respecto a la de Do, por el camino más corto."""
+    """Semitones the harmonica of that key is shifted from the C one, along the shortest path."""
     if key_name not in PITCH_CLASS_BY_KEY:
         raise ValueError(f"tonalidad de armónica no válida: {key_name!r}")
     pitch_class = PITCH_CLASS_BY_KEY[key_name]
@@ -135,9 +136,9 @@ def harmonica_options(
     include_bends: bool = True,
     include_advanced: bool = False,
 ) -> tuple[HarmonicaOption, ...]:
-    """Agujeros que dan la nota en esa tonalidad y disposición. En cromática, también con la corredera.
+    """Holes that give the note in that key and layout. On the chromatic, also with the slide.
 
-    Las bendas (solo diatónica) se incluyen por defecto; overblows y overdraws (avanzados) solo si include_advanced.
+    Bends (diatonic only) are included by default; overblows and overdraws (advanced) only if include_advanced.
     """
     layout = load_harmonica_layout(layout_name)
     offset = key_offset(key_name)
@@ -171,9 +172,9 @@ def harmonica_options(
 
 
 def suggest_harmonica_key(midis: list[int] | tuple[int, ...], layout_name: str = RICHTER_LAYOUT) -> tuple[str, float]:
-    """Tonalidad que toca más notas de la melodía sin bendas, y la fracción cubierta. Empate: el orden de KEY_NAMES.
+    """Key that plays the most notes of the melody without bends, and the fraction covered. Tie: the order of KEY_NAMES.
 
-    Cada altura distinta se prueba una vez y pesa lo que se repite (una melodía larga tiene pocas alturas)."""
+    Each distinct pitch is tested once and weighs as much as it repeats (a long melody has few pitches)."""
     if not midis:
         raise ValueError("una melodía vacía no tiene tonalidad sugerida")
     counts = Counter(midis)

@@ -1,10 +1,10 @@
-"""Árbol de pistas del mezclador y reglas de Yo toco, sin Qt.
+"""The mixer's track tree and Yo toco's rules, without Qt.
 
-`build_track_tree` es el único lugar que arma las pistas de una obra a partir de `stems.json`: Batería con sus
-piezas, Voces con principal y coros, el resto de las pistas de la mezcla y, dentro de Otros, las unidades curadas de
-`curation.json` (instrumentos aislados de `other`, con sus familias). Las pistas de la mezcla que la curación mandó a
-Descartadas no son filas (siguen sonando en la mezcla) y la percusión orquestal es una pista sola, sin piezas. Lo
-demás son reglas puras que usan el panel Pistas y el de Yo toco.
+`build_track_tree` is the only place that builds a work's tracks from `stems.json`: Drums with its pieces, Voices with
+lead and choirs, the rest of the mix's tracks and, inside Others, the curated units of `curation.json` (isolated
+instruments of `other`, with their families). The mix tracks that the curation sent to Discarded are not rows (they keep
+sounding in the mix) and orchestral percussion is a single track, without pieces. The rest are pure rules that the
+Pistas panel and the Yo toco one use.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ OTHER = OTHERS_STEM
 # stems of the mix.
 TOP_LEVEL_ORDER = (VOCALS, "drums", *(stem for stem in STEMS_FROM_MIX if stem not in (VOCALS, "drums")))
 CHILDREN_OF = STEM_CHILDREN
-# Ficha del catálogo de instrumentos (F3) que dibuja el ícono de cada pista, con su familia.
+# Instrument catalog sheet (F3) that draws each track's icon, with its family.
 TRACK_INSTRUMENTS = {
     "vocals": ("soprano", "voice"), "lead_vocals": ("soprano", "voice"), "backing_vocals": ("choir", "voice"),
     "drums": ("drum-kit", "percussion"), "bass": ("bass-4-string", "fretted"), "guitar": ("guitar", "fretted"),
@@ -31,7 +31,7 @@ TRACK_INSTRUMENTS = {
 }
 # The drums track when the curation took it for orchestral percussion: same id in the mixer, other name and icon.
 PERCUSSION = "percussion"
-# Instrumentos del catálogo que son "la pista misma": elegirlos no avisa que suenan dentro de otra.
+# Catalog instruments that are "the track itself": choosing them does not warn that they sound inside another.
 NATIVE_INSTRUMENTS = {
     "guitar": frozenset({"guitar", "guitar-7-string", "guitar-12-string"}),
     "bass": frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass", "double-bass"}),
@@ -39,17 +39,17 @@ NATIVE_INSTRUMENTS = {
     "drums": frozenset({"drum-kit"}),
     "backing_vocals": frozenset({"choir"}),
 }
-# Familias cuya voz suena en la pista de voces (principal si está separada).
+# Families whose voice sounds in the voices track (lead if it is separated).
 VOICE_FAMILY = "voice"
-# Cantidad de pistas que eligen las teclas 1 a 6 en el panel de Yo toco.
+# Number of tracks that keys 1 to 6 choose in the Yo toco panel.
 NUMBERED_PART_KEYS = 6
 
 
 @dataclass(frozen=True)
 class TrackNode:
-    """Una pista del panel: su id (el nombre del stem, o la clave de una unidad curada como "other/saxophone"), si
-    tiene notas transcriptas, sus hijas, su madre y todas sus madres (de la más cercana a la de primer nivel). Una
-    unidad curada lleva `unit`; una línea de una sección (Coro 1), su número en `line` y su madre es la sección."""
+    """A panel track: its id (the stem's name, or the key of a curated unit like "other/saxophone"), whether it has
+    transcribed notes, its daughters, its mother and all its mothers (from the nearest to the top-level one). A
+    curated unit carries `unit`; a section line (Choir 1), its number in `line` and its mother is the section."""
 
     id: str
     has_notes: bool = False
@@ -66,7 +66,7 @@ class TrackNode:
             object.__setattr__(self, "ancestors", (self.parent,))
 
     def nodes(self) -> Iterator[TrackNode]:
-        """La pista y todas sus descendientes, cada madre antes que sus hijas."""
+        """The track and all its descendants, each mother before her daughters."""
         yield self
         for child in self.children:
             yield from child.nodes()
@@ -80,7 +80,7 @@ class TrackNode:
 
 @dataclass(frozen=True)
 class CatalogInstrument:
-    """Lo que el panel de Yo toco necesita de una ficha del catálogo: id, nombre visible y familia."""
+    """What the Yo toco panel needs from a catalog sheet: id, visible name and family."""
 
     id: str
     name: str
@@ -89,7 +89,8 @@ class CatalogInstrument:
 
 @dataclass(frozen=True)
 class PartChoice:
-    """Lo que pasa al elegir un instrumento en Yo toco: qué pista se apaga y, si no es la suya, dentro de cuál suena."""
+    """What happens when an instrument is chosen in Yo toco: which track is turned off and, if it is not its own,
+    inside which one it sounds."""
 
     track: str | None
     instrument: str | None = None
@@ -99,10 +100,10 @@ class PartChoice:
 def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
                      curated: CuratedTracks | None = None,
                      lines: dict[str, str] | None = None) -> tuple[TrackNode, ...]:
-    """Pistas de la obra en el orden del panel; vacío si la obra no se separó. Una pista madre lleva como hijas las
-    piezas que el manifiesto trae (Batería en sus 6 piezas, Voces en principal y coros) y Otros las unidades curadas
-    (una familia curada, como Vientos, con sus instrumentos). Una sección partida en líneas (`lines`, línea a
-    sección, en orden) las lleva como hijas, como las piezas de la batería."""
+    """The work's tracks in the panel's order; empty if the work was not separated. A mother track carries as
+    daughters the pieces the manifest brings (Drums in its 6 pieces, Voices in lead and choirs) and Others the curated
+    units (a curated family, like Winds, with its instruments). A section split into lines (`lines`, line to section,
+    in order) carries them as daughters, like the drums' pieces."""
     tree = _bare_tree(manifest, parts_with_notes, curated)
     return tuple(_with_lines(node, lines or {}, parts_with_notes) for node in tree)
 
@@ -145,7 +146,7 @@ def _unit_node(unit: CuratedUnit, ancestors: tuple[str, ...], parts_with_notes: 
 
 
 def walk(tree: tuple[TrackNode, ...]) -> Iterator[TrackNode]:
-    """Todas las pistas del árbol, cada madre antes que sus hijas."""
+    """All the tracks of the tree, each mother before her daughters."""
     for node in tree:
         yield from node.nodes()
 
@@ -168,8 +169,8 @@ def can_play_along(tree: tuple[TrackNode, ...]) -> bool:
 
 
 def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
-    """Pistas que se eligen como "mi parte": Voces se elige por principal o coros si están separadas; Batería entera;
-    Otros y, después, cada unidad curada (una familia y sus instrumentos); cada línea de una sección después de ella."""
+    """Tracks that are chosen as "my part": Voices is chosen as lead or choirs if they are separated; Drums whole;
+    Others and, after it, each curated unit (a family and its instruments); each line of a section after it."""
     parts = []
     for node in tree:
         if node.id == VOCALS and node.children and not node.children[0].line:
@@ -183,24 +184,24 @@ def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
 
 
 def find_node(tree: tuple[TrackNode, ...], track: str) -> TrackNode | None:
-    """La pista `track` del árbol, madre o hija; None si la obra no la tiene."""
+    """The tree's track `track`, mother or daughter; None if the work does not have it."""
     return next((node for node in walk(tree) if node.id == track), None)
 
 
 def track_ids(tree: tuple[TrackNode, ...]) -> frozenset[str]:
-    """Ids de todas las pistas del árbol, madres e hijas."""
+    """Ids of all the tree's tracks, mothers and daughters."""
     return frozenset(node.id for node in walk(tree))
 
 
 def part_choice(node: TrackNode) -> PartChoice:
-    """Elegir una pista como mi parte: una unidad curada lleva el instrumento sugerido por su cabeza."""
+    """Choosing a track as my part: a curated unit carries the instrument suggested by its head."""
     return PartChoice(node.id, node.unit.instrument if node.unit is not None else None)
 
 
 def choose_instrument(instrument: CatalogInstrument, tree: tuple[TrackNode, ...]) -> PartChoice:
-    """Elegir un instrumento del catálogo en Yo toco. Suena en su unidad curada si existe, en la pista a la que
-    pertenece si la obra la tiene (una voz solista en la principal) y si no, dentro de Otros, con el aviso.
-    Sin ninguna de esas pistas no hay qué apagar (`track` None)."""
+    """Choosing a catalog instrument in Yo toco. It sounds in its curated unit if it exists, in the track it belongs
+    to if the work has it (a solo voice in the lead) and otherwise inside Others, with the notice. Without any of
+    those tracks there is nothing to turn off (`track` None)."""
     present = track_ids(tree)
     if instrument.id in present:
         return PartChoice(instrument.id, instrument.id)
@@ -222,13 +223,13 @@ def choose_instrument(instrument: CatalogInstrument, tree: tuple[TrackNode, ...]
 
 
 def normalized(text: str) -> str:
-    """Minúsculas sin tildes: "violin" encuentra "Violín"."""
+    """Lowercase without accents: "violin" finds "Violín"."""
     decomposed = unicodedata.normalize("NFKD", text.casefold())
     return "".join(character for character in decomposed if not unicodedata.combining(character))
 
 
 def search_instruments(instruments: tuple[CatalogInstrument, ...], query: str) -> tuple[CatalogInstrument, ...]:
-    """Instrumentos cuyo nombre o id contiene cada palabra de la búsqueda, sin importar mayúsculas ni tildes."""
+    """Instruments whose name or id contains each word of the search, regardless of case or accents."""
     words = normalized(query).split()
     if not words:
         return ()
@@ -237,7 +238,7 @@ def search_instruments(instruments: tuple[CatalogInstrument, ...], query: str) -
 
 
 def family_counts(instruments: tuple[CatalogInstrument, ...], families: tuple[str, ...]) -> dict[str, int]:
-    """Cuántos instrumentos tiene cada familia, en el orden dado."""
+    """How many instruments each family has, in the given order."""
     counts = {family: 0 for family in families}
     for instrument in instruments:
         if instrument.family in counts:
@@ -250,16 +251,17 @@ def track_settings(state: MixState, track: str) -> TrackSettings:
 
 
 def is_inherited_mute(state: MixState, node: TrackNode) -> bool:
-    """Una hija calla porque su madre (o una madre de su madre) está en M: silenciar la madre silencia las hijas."""
+    """A daughter is silent because her mother (or a mother of her mother) is on M: muting the mother mutes the
+    daughters."""
     return any(track_settings(state, ancestor).is_muted for ancestor in node.ancestors)
 
 
 def audible_tracks(tree: tuple[TrackNode, ...], gains: dict[str, float],
                    meter_gains: dict[str, float]) -> frozenset[str]:
-    """Las pistas que hoy se oyen, para atenuar los carriles que no. No repite las reglas de la mezcla: sale de las
-    ganancias que ella calcula (`mix_state.source_gains` y `meter_gains`). Una pista suena si suena su archivo, el de
-    una hija o el de una madre (una madre suena por sus hijas y las hijas con ella); una unidad curada, si suena
-    con su familia (`meter_gains`)."""
+    """The tracks that are heard today, to dim the lanes that are not. It does not repeat the mix's rules: it comes
+    from the gains the mix computes (`mix_state.source_gains` and `meter_gains`). A track sounds if its file sounds, a
+    daughter's or a mother's (a mother sounds through her daughters and the daughters with her); a curated unit, if it
+    sounds with its family (`meter_gains`)."""
     def level(node: TrackNode) -> float:
         return meter_gains.get(node.id, 0.0) if node.unit is not None else gains.get(node.id, 0.0)
 
@@ -275,7 +277,7 @@ def audible_tracks(tree: tuple[TrackNode, ...], gains: dict[str, float],
 
 
 def active_preset(state: MixState) -> MixPreset | None:
-    """El atajo que describe el estado actual, o None si el usuario lo cambió a mano después."""
+    """The shortcut that describes the current state, or None if the user changed it by hand afterwards."""
     soloed = {name for name, settings in state.tracks.items() if settings.is_soloed}
     is_any_muted = any(settings.is_muted for settings in state.tracks.values())
     is_any_lowered = any(settings.volume_percent != TrackSettings().volume_percent

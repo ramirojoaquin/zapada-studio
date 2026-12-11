@@ -1,12 +1,12 @@
-"""Exportación de audio (COMP-19): la mezcla actual y/o pistas separadas a WAV de 24 bits, FLAC o MP3, de la obra entera
-o del loop. Contrato en docs/formats.md ("Exportación de audio").
+"""Audio export (COMP-19): the current mix and/or separated tracks to 24-bit WAV, FLAC or MP3, of the whole work or of
+the loop. Contract in docs/formats.md ("Exportación de audio").
 
-La mezcla suena con el mismo cálculo que en vivo, en el proxy de Optimizar y en la exportación de video (`MixPipeline`
-y `write_mix_range`): volúmenes, M y S, panorama, ecualizador, velocidad y transposición. Una pista separada sale tal
-como se separó (sin volumen, panorama ni ecualizador) con la misma velocidad y transposición.
+The mix sounds with the same computation as live, in the Optimizar proxy and in the video export (`MixPipeline` and
+`write_mix_range`): volumes, M and S, pan, equalizer, speed and transposition. A separated track comes out as it was
+separated (without volume, pan or equalizer) with the same speed and transposition.
 
-Uso (lo encola la app como trabajo de CPU): python -m zapada.works.audio_export <carpeta-obra> --output-dir <carpeta>
-    --name <nombre> --format wav|flac|mp3 [--mix] [--track <pista> ...] [--start s] [--end s] ...
+Usage (the app queues it as a CPU job): python -m zapada.works.audio_export <work-folder> --output-dir <folder>
+    --name <name> --format wav|flac|mp3 [--mix] [--track <track> ...] [--start s] [--end s] ...
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ UNSAFE_NAME = re.compile(r"[/\\\x00-\x1f]+")
 
 @dataclass(frozen=True)
 class AudioFormat:
-    """Un formato de salida: el contenedor y el subtipo de libsndfile y la extensión del archivo."""
+    """An output format: libsndfile's container and subtype and the file extension."""
 
     container: str
     subtype: str
@@ -54,7 +54,7 @@ AUDIO_FORMATS = {
 
 @dataclass
 class AudioExportRequest:
-    """Lo que pide la persona (o el CLI). Con `gains` en None, el estado de la mezcla sale de obra.json."""
+    """What the person (or the CLI) asks for. With `gains` as None, the mix state comes from obra.json."""
 
     work_root: Path
     output_dir: Path
@@ -76,19 +76,19 @@ class AudioExportRequest:
 
 @dataclass(frozen=True)
 class AudioOutput:
-    """Un archivo por escribir: dónde y qué suena en él."""
+    """A file to write: where, and what sounds in it."""
 
     path: Path
     plan: AudioPlan
 
 
 def safe_name(name: str) -> str:
-    """El nombre sin separadores de carpeta ni caracteres de control (nunca vacío)."""
+    """The name without folder separators or control characters (never empty)."""
     return UNSAFE_NAME.sub(" ", name).strip(" .") or "zapada"
 
 
 def available_tracks(paths: WorkPaths) -> tuple[str, ...]:
-    """Las pistas separadas de la obra que están en disco (las que se pueden exportar una por una)."""
+    """The work's separated tracks that are on disk (the ones that can be exported one by one)."""
     manifest = read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return ()
@@ -96,7 +96,7 @@ def available_tracks(paths: WorkPaths) -> tuple[str, ...]:
 
 
 def output_path(request: AudioExportRequest, track: str | None = None) -> Path:
-    """`<carpeta>/<nombre>.<ext>` para la mezcla y `<carpeta>/<nombre> - <pista>.<ext>` para una pista."""
+    """`<folder>/<name>.<ext>` for the mix and `<folder>/<name> - <track>.<ext>` for a track."""
     extension = AUDIO_FORMATS[request.audio_format].extension
     base = safe_name(request.name)
     stem = base if track is None else f"{base} - {safe_name(track)}"
@@ -104,7 +104,7 @@ def output_path(request: AudioExportRequest, track: str | None = None) -> Path:
 
 
 def plan_outputs(request: AudioExportRequest) -> list[AudioOutput]:
-    """Los archivos que se escriben, con lo que suena en cada uno. Valida el pedido antes de escribir nada."""
+    """The files that are written, with what sounds in each. It validates the request before writing anything."""
     if request.audio_format not in AUDIO_FORMATS:
         raise CodedError("audio-export-format-unsupported", format=request.audio_format)
     if not request.is_mix and not request.tracks:
@@ -120,7 +120,7 @@ def plan_outputs(request: AudioExportRequest) -> list[AudioOutput]:
     if request.is_mix:
         outputs.append(AudioOutput(output_path(request), plan_audio(base, paths)))
     if request.tracks:
-        # Con ganancias explícitas en cero salvo las de la pista, `plan_audio` lista todas las fuentes de la obra.
+        # With explicit gains at zero except the track's, `plan_audio` lists all the work's sources.
         sources = plan_audio(replace(base, gains={}, pans={}, equalizers={}, is_original_audio=False), paths)
         for track in request.tracks:
             if track not in sources.source_paths:
@@ -132,13 +132,13 @@ def plan_outputs(request: AudioExportRequest) -> list[AudioOutput]:
 
 
 def output_seconds(plan: AudioPlan) -> float:
-    """Los segundos de la obra que cubre un archivo (lo que mide el progreso)."""
+    """The seconds of the work a file covers (what progress measures)."""
     return (plan.end_frame - plan.start_frame) / plan.sample_rate
 
 
 def render_output(output: AudioOutput, audio_format: str, report_seconds) -> None:
-    """Escribe un archivo: primero a `.<nombre>.part` y recién al terminar lo renombra, así un corte no deja nada a
-    medias ni pisa un archivo anterior."""
+    """Writes a file: first to `.<name>.part` and only when done renames it, so an interruption leaves nothing
+    half-written or overwriting a previous file."""
     import soundfile
 
     plan, target = output.plan, output.path
@@ -159,7 +159,7 @@ def render_output(output: AudioOutput, audio_format: str, report_seconds) -> Non
 
 
 def export_audio(request: AudioExportRequest, reporter: ProgressReporter) -> list[Path]:
-    """Escribe todos los archivos del pedido y devuelve sus rutas."""
+    """Writes all the request's files and returns their paths."""
     outputs = plan_outputs(request)
     totals = [output_seconds(output.plan) for output in outputs]
     total = sum(totals)
@@ -206,7 +206,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> AudioExportReq
 
 
 def build_arguments(request: AudioExportRequest) -> list[str]:
-    """Argumentos del CLI para encolar la exportación (la inversa de `request_from_arguments`)."""
+    """CLI arguments to queue the export (the inverse of `request_from_arguments`)."""
     arguments = [EXPORT_AUDIO_STAGE, str(request.work_root), "--output-dir", str(request.output_dir),
                  "--name", request.name, "--format", request.audio_format]
     if request.is_mix:

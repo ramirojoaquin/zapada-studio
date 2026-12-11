@@ -1,36 +1,35 @@
-"""Umbral de presencia de las notas por pista (TRN-07): una nota solo existe donde su pista suena de verdad.
+"""Note presence threshold per track (TRN-07): a note only exists where its track really sounds.
 
-Los motores de notas encuentran notas donde la pista separada no suena: Basic Pitch normaliza cada ventana de 2 s,
-así que en una pista casi muda lee el ruido y los artefactos de la separación como notas, y el modelo karaoke deja en
-los coros un fantasma de la voz principal. Esto no se arregla en el motor sino mirando la pista, en 3 pruebas:
+The note engines find notes where the separated track does not sound: Basic Pitch normalizes each 2 s window, so in an
+almost silent track it reads the noise and the separation artifacts as notes, and the karaoke model leaves in the
+choirs a ghost of the lead voice. This is not fixed in the engine but by looking at the track, in 3 tests:
 
-1. Tramos activos, con un umbral que sigue a la pista (hay pasajes más fuertes que otros). Por cuadro, el umbral es
-   el mayor entre el piso absoluto (FLOOR_DBFS), el piso de ruido local más FLOOR_MARGIN_DB y la envolvente de pico
-   local menos PEAK_RANGE_DB. El piso local es el percentil FLOOR_PERCENTILE del nivel en FLOOR_WINDOW_SECONDS; en
-   una pista que toca sin parar ese percentil ya es música, así que el término del piso no pasa de la envolvente
-   menos FLOOR_CAP_DB, y lo que distingue ruido de música son las pruebas de la nota (3). Con histéresis: el tramo abre
-   con el umbral y cierra HYSTERESIS_DB más abajo. Además la pista no puede quedar MIX_RANGE_DB o más por debajo de la
-   mezcla (ahí no se oye). Los huecos de hasta GAP_SECONDS se cierran y los tramos más cortos que el mínimo de su
-   familia (MIN_SPAN_SECONDS) se descartan. Una nota tiene que superponerse con los tramos MIN_OVERLAP_SECONDS (o la
-   mitad de su largo).
-2. Sangrado (BLEED_SOURCES, con BLEED_BELOW_DB, y las unidades curadas de Otros contra su pista madre, con
-   MOTHER_BLEED_BELOW_DB): si en las bandas armónicas de la nota (la fundamental y sus armónicos) la otra pista tiene
-   esos dB o más de energía, la nota es eco de esa pista.
-3. Ruido y artefactos, por nota, en sus bandas armónicas: la relación señal a ruido contra los bins vecinos
-   (MIN_HARMONIC_SNR_DB), la planitud espectral (los artefactos son de banda ancha: MAX_FLATNESS_DB) y la estabilidad
-   de la altura (la parte de los cuadros de la nota donde su altura sobresale, MIN_STABLE_SHARE). La confianza del
-   motor no entra: medida, no separa (las notas en silencio de Basic Pitch tienen más confianza que las reales).
+1. Active spans, with a threshold that follows the track (some passages are louder than others). Per frame, the
+   threshold is the greater of the absolute floor (FLOOR_DBFS), the local noise floor plus FLOOR_MARGIN_DB and the local
+   peak envelope minus PEAK_RANGE_DB. The local floor is the FLOOR_PERCENTILE percentile of the level in
+   FLOOR_WINDOW_SECONDS; in a track that plays non-stop that percentile is already music, so the floor term does not
+   exceed the envelope minus FLOOR_CAP_DB, and what tells noise from music is the note's tests (3). With hysteresis:
+   the span opens at the threshold and closes HYSTERESIS_DB lower. Also the track cannot sit MIX_RANGE_DB or more below
+   the mix (it is not heard there). Gaps of up to GAP_SECONDS are closed and spans shorter than the minimum of their
+   family (MIN_SPAN_SECONDS) are discarded. A note has to overlap the spans by MIN_OVERLAP_SECONDS (or half its
+   length).
+2. Bleed (BLEED_SOURCES, with BLEED_BELOW_DB, and the curated units of Others against their mother track, with
+   MOTHER_BLEED_BELOW_DB): if in the note's harmonic bands (the fundamental and its harmonics) the other track has that
+   many dB or more of energy, the note is an echo of that track.
+3. Noise and artifacts, per note, in its harmonic bands: the signal-to-noise ratio against the neighboring bins
+   (MIN_HARMONIC_SNR_DB), the spectral flatness (artifacts are wideband: MAX_FLATNESS_DB) and the pitch stability (the
+   share of the note's frames where its pitch stands out, MIN_STABLE_SHARE). The engine's confidence does not enter:
+   measured, it does not separate (Basic Pitch's notes in silence have more confidence than the real ones).
 
-Puntaje: cada nota se puntúa en vez de descartarse, para que la persona mueva el umbral después sin volver a
-transcribir (zapada.transcription.note_choices). El puntaje de una prueba es el nivel de exigencia más alto que la nota
-todavía pasa, de note_choices.MIN_LEVEL (mucho más permisivo) a note_choices.MAX_LEVEL (mucho más estricto); el nivel 0
-es exactamente el corte de arriba. Cada nivel corre los números de su prueba un paso: el umbral de los tramos y el rango
-contra la mezcla ACTIVE_DB_PER_LEVEL, el sangrado BLEED_DB_PER_LEVEL, la relación señal a ruido SNR_DB_PER_LEVEL, la
-planitud FLATNESS_DB_PER_LEVEL y la estabilidad STABLE_SHARE_PER_LEVEL. Una nota pasa en un nivel si sus 3 puntajes
-(tramos, sangrado y ruido) llegan a ese nivel.
+Score: each note is scored instead of discarded, so the person can move the threshold later without transcribing again
+(zapada.transcription.note_choices). A test's score is the highest strictness level the note still passes, from
+note_choices.MIN_LEVEL (much more permissive) to note_choices.MAX_LEVEL (much stricter); level 0 is exactly the cut
+above. Each level shifts its test's numbers one step: the spans threshold and the range against the mix
+ACTIVE_DB_PER_LEVEL, bleed BLEED_DB_PER_LEVEL, signal-to-noise SNR_DB_PER_LEVEL, flatness FLATNESS_DB_PER_LEVEL and
+stability STABLE_SHARE_PER_LEVEL. A note passes at a level if its 3 scores (spans, bleed and noise) reach that level.
 
-Todos los números están acá y salen de la medición de docs/app.md ("Umbral de presencia"), hecha en 2 obras. Sin Qt ni
-modelos: corre en el entorno raíz, dentro de la etapa transcribe-track.
+All the numbers are here and come from the measurement in docs/app.md ("Umbral de presencia"), done on 2 works.
+Without Qt or models: it runs in the root environment, inside the transcribe-track stage.
 """
 from __future__ import annotations
 
@@ -43,7 +42,7 @@ import numpy as np
 
 from zapada.transcription.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
 
-# Análisis: mono a 22,05 kHz, cuadros de 512 muestras (23 ms), espectro de 4096 (5,4 Hz por bin).
+# Analysis: mono at 22.05 kHz, frames of 512 samples (23 ms), spectrum of 4096 (5.4 Hz per bin).
 SPECTRUM_RATE = 22050
 HOP = 512
 FFT_SIZE = 4096
@@ -61,15 +60,15 @@ HYSTERESIS_DB = 6.0
 MIX_RANGE_DB = 30.0
 GAP_SECONDS = 0.25
 MIN_OVERLAP_SECONDS = 0.05
-# Tramo activo mínimo por familia de la ficha: lo pulsado y percutido puede durar menos que lo soplado o cantado.
+# Minimum active span per sheet family: plucked and percussive can last less than blown or sung.
 MIN_SPAN_SECONDS = {"voice": 0.12, "bowed": 0.12, "brass": 0.12, "woodwind": 0.12}
 DEFAULT_MIN_SPAN_SECONDS = 0.08
-# 2. Sangrado: pista que sangra y la pista de la que trae el eco (el modelo karaoke deja la voz principal en los
-# coros); las unidades curadas de Otros se comparan con su pista madre (la contiene, así que nunca la pasan).
+# 2. Bleed: the bleeding track and the track the echo comes from (the karaoke model leaves the lead voice in the
+# choirs); the curated units of Others are compared with their mother track (it contains them, so they never pass it).
 BLEED_SOURCES = {"backing_vocals": "lead_vocals"}
 BLEED_BELOW_DB = 15.0
 MOTHER_BLEED_BELOW_DB = 20.0
-# 3. Pruebas de la nota.
+# 3. The note's tests.
 HARMONICS = 8
 BAND_CENTS = 50.0
 NEIGHBOR_SEMITONES = 2.0
@@ -77,7 +76,7 @@ MIN_NEIGHBOR_BINS = 3
 MIN_HARMONIC_SNR_DB = 3.0
 MAX_FLATNESS_DB = -3.0
 MIN_STABLE_SHARE = 0.4
-# Puntaje: cuánto se corre cada prueba por nivel de exigencia (más exigente sube el umbral y achica los márgenes).
+# Score: how much each test shifts per strictness level (stricter raises the threshold and narrows the margins).
 ACTIVE_DB_PER_LEVEL = 1.5
 BLEED_DB_PER_LEVEL = 1.0
 SNR_DB_PER_LEVEL = 0.5
@@ -87,7 +86,7 @@ STABLE_SHARE_PER_LEVEL = 0.04
 
 @dataclass(frozen=True)
 class TrackAudio:
-    """Nivel RMS en dBFS por cuadro y potencia del espectro (bins por cuadros) de una pista, desde el segundo 0."""
+    """RMS level in dBFS per frame and power spectrum (bins by frames) of a track, from second 0."""
 
     levels: np.ndarray
     power: np.ndarray
@@ -108,8 +107,8 @@ class TrackAudio:
 
 @dataclass(frozen=True)
 class NoteSpectrum:
-    """Lo que dicen las bandas armónicas de una nota: su relación con los bins vecinos, la planitud del espectro, la
-    parte de los cuadros donde su altura sobresale y la energía de esas bandas (para comparar con otra pista)."""
+    """What a note's harmonic bands say: their ratio to the neighboring bins, the spectrum flatness, the share of frames
+    where its pitch stands out and the energy of those bands (to compare with another track)."""
 
     snr_db: float
     flatness_db: float
@@ -118,14 +117,14 @@ class NoteSpectrum:
 
 
 def levels_from_samples(mono: np.ndarray) -> np.ndarray:
-    """RMS en dBFS por cuadro de HOP muestras; el último cuadro incompleto no cuenta."""
+    """RMS in dBFS per frame of HOP samples; the last incomplete frame does not count."""
     count = len(mono) // HOP
     power = (mono[:count * HOP].astype(np.float64).reshape(count, HOP) ** 2).mean(axis=1)
     return (10 * np.log10(np.maximum(power, 10 ** (SILENCE_DBFS / 10)))).astype(np.float32)
 
 
 def analyze_samples(mono: np.ndarray) -> TrackAudio:
-    """Nivel y espectro de unas muestras mono a SPECTRUM_RATE, en la misma grilla de cuadros."""
+    """Level and spectrum of some mono samples at SPECTRUM_RATE, on the same frame grid."""
     levels = levels_from_samples(mono)
     spectrum = librosa.stft(mono.astype(np.float32), n_fft=FFT_SIZE, hop_length=HOP, center=True)
     power = (np.abs(spectrum[:, :len(levels)]) ** 2).astype(np.float32)
@@ -142,7 +141,7 @@ def read_track_audio(path: Path) -> TrackAudio:
 
 
 def read_levels(path: Path) -> np.ndarray:
-    """Solo el nivel (la mezcla), sin espectro."""
+    """Only the level (the mix), without spectrum."""
     return levels_from_samples(read_mono(path))
 
 
@@ -151,8 +150,8 @@ def frames_for(seconds: float) -> int:
 
 
 def frame_thresholds(levels: np.ndarray) -> np.ndarray:
-    """El umbral de apertura de cada cuadro (ver el docstring del módulo, prueba 1)."""
-    # scipy.ndimage tarda unos 190 ms en importarse y la app solo lo necesita al analizar una pista, no al arrancar.
+    """The opening threshold of each frame (see the module docstring, test 1)."""
+    # scipy.ndimage takes about 190 ms to import and the app only needs it when analyzing a track, not at startup.
     from scipy.ndimage import maximum_filter1d, percentile_filter
 
     floor = percentile_filter(levels, FLOOR_PERCENTILE, size=frames_for(FLOOR_WINDOW_SECONDS), mode="nearest")
@@ -163,8 +162,8 @@ def frame_thresholds(levels: np.ndarray) -> np.ndarray:
 
 def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
                        min_span_seconds: float = DEFAULT_MIN_SPAN_SECONDS, offset_db: float = 0.0) -> np.ndarray:
-    """Qué cuadros suenan: umbral local con histéresis, la mezcla, huecos cortos cerrados y tramos cortos fuera.
-    `offset_db` sube el umbral y achica el rango contra la mezcla (el puntaje por nivel; 0 es el corte de siempre)."""
+    """Which frames sound: local threshold with hysteresis, the mix, short gaps closed and short spans out. `offset_db`
+    raises the threshold and narrows the range against the mix (the score per level; 0 is the usual cut)."""
     opening = frame_thresholds(levels) + offset_db
     active = np.zeros(len(levels), dtype=bool)
     is_open = False
@@ -181,13 +180,13 @@ def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
 
 
 def frame_spans(mask: np.ndarray) -> list[tuple[int, int]]:
-    """Los tramos de cuadros en True, como (primero, uno después del último)."""
+    """The spans of frames that are True, as (first, one after the last)."""
     edges = np.diff(np.concatenate(([0], mask.astype(np.int8), [0])))
     return list(zip(np.flatnonzero(edges == 1).tolist(), np.flatnonzero(edges == -1).tolist(), strict=False))
 
 
 def close_gaps(mask: np.ndarray, max_gap_frames: int) -> np.ndarray:
-    """Llena los huecos de hasta max_gap_frames cuadros entre dos tramos activos."""
+    """Fills the gaps of up to max_gap_frames frames between two active spans."""
     result = mask.copy()
     spans = frame_spans(mask)
     for (_, previous_end), (next_start, _) in itertools.pairwise(spans):
@@ -205,7 +204,7 @@ def drop_short_spans(mask: np.ndarray, min_frames: int) -> np.ndarray:
 
 
 def active_seconds_over(active: np.ndarray, start: float, end: float) -> float:
-    """Segundos de [start, end) que caen en cuadros activos."""
+    """Seconds of [start, end) that fall in active frames."""
     first = max(0, int(start / FRAME_SECONDS))
     last = min(len(active), int(np.ceil(end / FRAME_SECONDS)))
     total = 0.0
@@ -224,8 +223,8 @@ def pitch_frequency(pitch: int) -> float:
 
 
 def harmonic_bins(pitch: int) -> list[tuple[np.ndarray, np.ndarray]]:
-    """Por armónico bajo Nyquist: los bins de su banda (BAND_CENTS alrededor) y los bins vecinos (hasta
-    NEIGHBOR_SEMITONES a cada lado, sin la banda), al menos MIN_NEIGHBOR_BINS por lado."""
+    """Per harmonic below Nyquist: the bins of its band (BAND_CENTS around) and the neighboring bins (up to
+    NEIGHBOR_SEMITONES on each side, without the band), at least MIN_NEIGHBOR_BINS per side."""
     bin_hz = SPECTRUM_RATE / FFT_SIZE
     last_bin = FFT_SIZE // 2
     result = []
@@ -244,14 +243,14 @@ def harmonic_bins(pitch: int) -> list[tuple[np.ndarray, np.ndarray]]:
 
 
 def band_ratio_db(power: np.ndarray, bins: list[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
-    """Por cuadro (columnas de `power`): la potencia media de las bandas contra la mediana de sus vecinos, en dB."""
+    """Per frame (columns of `power`): the mean power of the bands against the median of their neighbors, in dB."""
     band = sum(power[band_bins].mean(axis=0) for band_bins, _ in bins)
     neighbors = sum(np.median(power[neighbor_bins], axis=0) for _, neighbor_bins in bins)
     return 10 * np.log10(np.maximum(band, 1e-20) / np.maximum(neighbors, 1e-20))
 
 
 def note_spectrum(note: dict, track: TrackAudio) -> NoteSpectrum | None:
-    """Las bandas armónicas de la nota en la pista; None si la nota cae fuera del audio o no tiene armónicos."""
+    """The note's harmonic bands in the track; None if the note falls outside the audio or has no harmonics."""
     frames = track.frames_of(note["start"], note["end"])
     bins = harmonic_bins(note["pitch"])
     power = track.power[:, frames]
@@ -277,29 +276,31 @@ def band_power_of(note: dict, track: TrackAudio) -> float:
 
 
 def level_from_margin(margin: float, step: float) -> int:
-    """El nivel más alto que pasa una prueba "valor >= corte + nivel * step", dado margin = valor - corte. Un valor
-    que no es número (NaN) no falla ninguna comparación, como en el corte de TRN-07: pasa en todos los niveles."""
+    """The highest level that passes a test "value >= cut + level * step", given margin = value - cut. A value that is
+    not a number (NaN) fails no comparison, as in TRN-07's cut: it passes at every level."""
     if np.isnan(margin):
         return MAX_LEVEL
     return int(np.clip(np.floor(margin / step), DISCARDED_LEVEL, MAX_LEVEL))
 
 
 def bleed_level(note: dict, spectrum: NoteSpectrum | None, source: TrackAudio | None, below_db: float) -> int:
-    """El nivel más alto en que la nota no es eco de la otra pista: es eco si en sus bandas armónicas la otra pista
-    suena `below_db` (menos BLEED_DB_PER_LEVEL por nivel) o más por encima. Sin otra pista o sin espectro, no aplica."""
+    """The highest level at which the note is not an echo of the other track: it is an echo if in its harmonic bands
+    the other track sounds `below_db` (minus BLEED_DB_PER_LEVEL per level) or more above. Without another track or
+    without spectrum, it does not apply."""
     if spectrum is None or source is None:
         return MAX_LEVEL
     source_power = band_power_of(note, source)
     if source_power <= 0:
         return MAX_LEVEL
     margin = (10 * np.log10(max(spectrum.band_power, 1e-20) / source_power) + below_db) / BLEED_DB_PER_LEVEL
-    # Pasa mientras el margen sea positivo (en el corte justo ya es eco): el nivel es el entero anterior al margen.
+    # It passes while the margin is positive (at the exact cut it is already an echo): the level is the integer before
+    # the margin.
     return int(np.clip(np.ceil(margin) - 1, DISCARDED_LEVEL, MAX_LEVEL))
 
 
 def noise_level(spectrum: NoteSpectrum | None) -> int:
-    """El nivel más alto en que la nota tiene altura propia: sus armónicos sobresalen, el espectro no es plano y la
-    altura se sostiene. Sin espectro, ninguno."""
+    """The highest level at which the note has its own pitch: its harmonics stand out, the spectrum is not flat and
+    the pitch holds. Without spectrum, none."""
     if spectrum is None:
         return DISCARDED_LEVEL
     return min(level_from_margin(spectrum.snr_db - MIN_HARMONIC_SNR_DB, SNR_DB_PER_LEVEL),
@@ -308,8 +309,8 @@ def noise_level(spectrum: NoteSpectrum | None) -> int:
 
 
 def silent_levels(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None, family: str) -> list[int]:
-    """Por nota, el nivel más alto en que cae en los tramos activos. Los tramos de un nivel contienen a los del nivel
-    siguiente, así que se recorre desde 0 hacia arriba (si pasa) o hacia abajo (si no) hasta el borde."""
+    """Per note, the highest level at which it falls in the active spans. A level's spans contain those of the next
+    level, so it walks from 0 upward (if it passes) or downward (if not) to the edge."""
     min_span = MIN_SPAN_SECONDS.get(family, DEFAULT_MIN_SPAN_SECONDS)
     masks: dict[int, np.ndarray] = {}
 
@@ -335,8 +336,8 @@ def silent_levels(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray |
 def score_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None = None,
                 source: TrackAudio | None = None, bleed_below_db: float = BLEED_BELOW_DB,
                 family: str = "") -> list[PresenceScores]:
-    """Los 3 puntajes de cada nota (tramos, sangrado contra `source` a `bleed_below_db`, ruido). `family` es la de la
-    ficha (track_notes.transcription_family), para el tramo mínimo."""
+    """The 3 scores of each note (spans, bleed against `source` at `bleed_below_db`, noise). `family` is the sheet's
+    (track_notes.transcription_family), for the minimum span."""
     silent = silent_levels(notes, track, mix_levels, family)
     scores = []
     for note, silent_score in zip(notes, silent, strict=True):

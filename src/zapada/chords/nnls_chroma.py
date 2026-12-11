@@ -1,18 +1,18 @@
-"""NNLS Chroma: cromagrama de graves y agudos a partir de un audio, portado a NumPy.
+"""NNLS Chroma: bass and treble chromagram from an audio file, ported to NumPy.
 
-Port a Python de NNLS Chroma (Vamp plugin) de Matthias Mauch, Centre for Digital Music, Queen Mary University of
-London (https://github.com/c4dm/nnls-chroma, archivos NNLSBase.cpp, chromamethods.cpp y chromamethods.h).
-Copyright 2008-2010 Matthias Mauch y QMUL. Este módulo deriva de ese código y, como él, se distribuye bajo la
-GNU General Public License, versión 2 o posterior (GPL-2.0-or-later), compatible con la GPL-3.0-or-later del
-proyecto. Referencia: M. Mauch y S. Dixon, "Approximate Note Transcription for the Improved Identification of
-Difficult Chords", ISMIR 2010.
+Python port of NNLS Chroma (Vamp plugin) by Matthias Mauch, Centre for Digital Music, Queen Mary University of
+London (https://github.com/c4dm/nnls-chroma, files NNLSBase.cpp, chromamethods.cpp and chromamethods.h).
+Copyright 2008-2010 Matthias Mauch and QMUL. This module derives from that code and, like it, is distributed under
+the GNU General Public License, version 2 or later (GPL-2.0-or-later), compatible with the project's
+GPL-3.0-or-later. Reference: M. Mauch and S. Dixon, "Approximate Note Transcription for the Improved
+Identification of Difficult Chords", ISMIR 2010.
 
-Cambios respecto del original: sin interfaz Vamp; la FFT, el núcleo log-frecuencia (matriz dispersa), la
-afinación, el blanqueo espectral y el NNLS por cuadro se hacen con NumPy y SciPy en lotes; la afinación local usa
-un filtro recursivo en vez de un bucle por cuadro. El preajuste es el de Chordino: sin normalizar el cromagrama,
-afinación global, blanqueo 1, s = 0,7 y sin umbral de graves.
+Changes from the original: no Vamp interface; the FFT, the log-frequency kernel (sparse matrix), the tuning, the
+spectral whitening and the per-frame NNLS are done in batches with NumPy and SciPy; the local tuning uses a
+recursive filter instead of a per-frame loop. The preset is Chordino's: chromagram not normalized, global tuning,
+whitening 1, s = 0.7 and no bass threshold.
 
-El audio se remuestrea a 11025 Hz; la ventana es de 16384 muestras (Hann) con un salto de 2048, como el original.
+The audio is resampled to 11025 Hz; the window is 16384 samples (Hann) with a hop of 2048, as in the original.
 """
 from __future__ import annotations
 
@@ -27,22 +27,22 @@ from scipy.signal import lfilter, resample_poly
 SAMPLE_RATE = 11025
 BLOCK_SIZE = 16384
 STEP_SIZE = 2048
-# Bins por semitono, bins totales del espectro log-frecuencia y notas del diccionario (A0 a G#7).
+# Bins per semitone, total bins of the log-frequency spectrum and dictionary notes (A0 to G#7).
 BINS_PER_SEMITONE = 3
 NOTE_BIN_COUNT = 256
 NOTE_COUNT = 84
 OVERSAMPLING = 80
 SPECTRAL_SHAPE = 0.7
 LOCAL_TUNING_RATIO = 0.997
-# Con menos amplitud que esto en todo el espectro el cuadro cuenta como silencio.
+# With less amplitude than this across the whole spectrum the frame counts as silence.
 SILENCE_FACTOR = 2.0 / 16384.0
-# Notas cuyo espectro entra en la estimación de la afinación (las 54 más graves, como en el original).
+# Notes whose spectrum enters the tuning estimate (the 54 lowest, as in the original).
 TUNING_TONE_COUNT = 54
 BATCH_FRAMES = 64
-# Con una ventana de 1,5 s el cuadro "ve" un acorde nuevo antes de que empiece: se atrasa su sello de tiempo.
+# With a 1.5 s window the frame "sees" a new chord before it starts: its timestamp is delayed.
 TIME_OFFSET_SAMPLES = BLOCK_SIZE // 3
 
-# Ventana de los graves (primeras 37 notas, del original) y de los agudos (coseno elevado sobre las 84 notas).
+# Bass window (first 37 notes, from the original) and treble window (raised cosine over the 84 notes).
 BASS_WINDOW = np.zeros(NOTE_COUNT)
 BASS_WINDOW[:37] = (
     0.001769, 0.015848, 0.043608, 0.084265, 0.136670, 0.199341, 0.270509, 0.348162, 0.430105, 0.514023, 0.597545,
@@ -59,7 +59,7 @@ def _cosine_pulse(x: np.ndarray, centre: np.ndarray | float, width: float) -> np
 
 
 def _note_frequencies() -> np.ndarray:
-    """Frecuencias de los 256 bins log-frecuencia: 3 por semitono desde un semitono bajo A0, más 1 de cierre."""
+    """Frequencies of the 256 log-frequency bins: 3 per semitone from one semitone below A0, plus 1 closing bin."""
     min_midi = 21 - 1
     max_midi = 21 + 7 * 12
     bins = [440 * 2 ** (0.083333333333 * (midi + step / BINS_PER_SEMITONE - 69))
@@ -70,7 +70,7 @@ def _note_frequencies() -> np.ndarray:
 
 @cache
 def log_frequency_kernel() -> sparse.csr_matrix:
-    """Matriz (256 x 8192) que lleva la magnitud de la FFT al espectro log-frecuencia (logFreqMatrix del original)."""
+    """Matrix (256 x 8192) that takes the FFT magnitude to the log-frequency spectrum (the original's logFreqMatrix)."""
     fft_count = BLOCK_SIZE // 2
     step = SAMPLE_RATE / BLOCK_SIZE
     fft_frequencies = np.arange(fft_count) * step
@@ -104,7 +104,7 @@ def log_frequency_kernel() -> sparse.csr_matrix:
 
 @cache
 def note_dictionary() -> np.ndarray:
-    """Matriz (256 x 84): el espectro log-frecuencia de cada nota con 20 armónicos que decaen con s = 0,7."""
+    """Matrix (256 x 84): the log-frequency spectrum of each note with 20 harmonics that decay with s = 0.7."""
     dictionary = np.zeros((NOTE_BIN_COUNT, NOTE_COUNT))
     bins = np.arange(NOTE_BIN_COUNT) + 1.0
     for note in range(NOTE_COUNT):
@@ -118,8 +118,8 @@ def note_dictionary() -> np.ndarray:
 
 @cache
 def whitening_matrix() -> np.ndarray:
-    """Matriz (256 x 256) del promedio móvil de media octava (ventana de Hamming de 19 bins), con los bordes
-    repetidos como la convolución especial del original."""
+    """Matrix (256 x 256) of the half-octave moving average (Hamming window of 19 bins), with the edges repeated like
+        the original's special convolution."""
     length = BINS_PER_SEMITONE * 6 + 1
     window = 0.54 - 0.46 * np.cos(2 * np.pi * np.arange(length) / (length - 1))
     window /= window.sum()
@@ -139,7 +139,7 @@ def tuning_phases() -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass(frozen=True)
 class NnlsChroma:
-    """Cromagrama por cuadro: 12 clases de altura de graves y 12 de agudos (A = 0), y el tiempo de cada cuadro."""
+    """Per-frame chromagram: 12 bass and 12 treble pitch classes (A = 0), and the time of each frame."""
 
     times: np.ndarray
     bass: np.ndarray
@@ -157,7 +157,7 @@ def resample_audio(samples: np.ndarray, sample_rate: int) -> np.ndarray:
 
 
 def log_frequency_spectrogram(audio: np.ndarray) -> np.ndarray:
-    """Espectro log-frecuencia (cuadros x 256) con los cuadros centrados cada STEP_SIZE muestras."""
+    """Log-frequency spectrum (frames x 256) with the frames centered every STEP_SIZE samples."""
     frame_count = max(1, int(np.ceil(len(audio) / STEP_SIZE)))
     padded = np.concatenate([np.zeros(BLOCK_SIZE // 2, dtype=np.float32), audio,
                              np.zeros(BLOCK_SIZE + STEP_SIZE, dtype=np.float32)])
@@ -177,10 +177,10 @@ def log_frequency_spectrogram(audio: np.ndarray) -> np.ndarray:
 
 
 def estimate_tuning(spectrogram: np.ndarray, is_local: bool = False) -> tuple[np.ndarray, float]:
-    """Afinación de cada cuadro como fracción de semitono (-0,5 a 0,5) y la global en Hz.
+    """Tuning of each frame as a fraction of a semitone (-0.5 to 0.5) and the global one in Hz.
 
-    La global es el ángulo de la media de las 3 fases de los bins por semitono; la local la suaviza con el filtro
-    recursivo del original (razón 0,997 aplicada una vez por cada una de las 54 notas graves)."""
+        The global one is the angle of the mean of the 3 phases of the bins per semitone; the local one smooths it with
+        the original's recursive filter (ratio 0.997 applied once for each of the 54 bass notes)."""
     cosines, sines = tuning_phases()
     tones = spectrogram[:, :TUNING_TONE_COUNT * BINS_PER_SEMITONE].reshape(len(spectrogram), TUNING_TONE_COUNT,
                                                                           BINS_PER_SEMITONE)
@@ -198,8 +198,8 @@ def estimate_tuning(spectrogram: np.ndarray, is_local: bool = False) -> tuple[np
 
 
 def tune_and_whiten(spectrogram: np.ndarray, tuning: np.ndarray, whitening: float = 1.0) -> np.ndarray:
-    """Interpola el espectro a la afinación estimada y le resta la media móvil de media octava dividiendo por su
-    desvío (blanqueo)."""
+    """Interpolates the spectrum to the estimated tuning and subtracts its half-octave moving average, dividing by its
+        deviation (whitening)."""
     scaled = tuning * BINS_PER_SEMITONE
     shifts = np.floor(scaled).astype(int)
     fractions = scaled - shifts
@@ -219,8 +219,8 @@ def tune_and_whiten(spectrogram: np.ndarray, tuning: np.ndarray, whitening: floa
 
 
 def solve_note_activations(whitened: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Cromagrama de graves y de agudos de cada cuadro: NNLS contra el diccionario de notas, con las activaciones
-    plegadas a clases de altura y ponderadas por las ventanas de graves y de agudos."""
+    """Bass and treble chromagram of each frame: NNLS against the note dictionary, with the activations folded into
+        pitch classes and weighted by the bass and treble windows."""
     dictionary = note_dictionary()
     note_bins = np.arange(BINS_PER_SEMITONE // 2 + 2, NOTE_BIN_COUNT - BINS_PER_SEMITONE // 2, BINS_PER_SEMITONE)
     classes = np.arange(NOTE_COUNT) % 12
@@ -239,7 +239,7 @@ def solve_note_activations(whitened: np.ndarray) -> tuple[np.ndarray, np.ndarray
 
 def compute_nnls_chroma(samples: np.ndarray, sample_rate: int, is_local_tuning: bool = False,
                         whitening: float = 1.0) -> NnlsChroma:
-    """El cromagrama NNLS de un audio (muestras mono o estéreo)."""
+    """The NNLS chromagram of an audio file (mono or stereo samples)."""
     audio = resample_audio(samples, sample_rate)
     spectrogram = log_frequency_spectrogram(audio)
     tuning, tuning_hz = estimate_tuning(spectrogram, is_local_tuning)

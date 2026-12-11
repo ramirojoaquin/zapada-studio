@@ -1,1 +1,1 @@
-"""La obra y su pipeline: carpeta de obra, biblioteca, importación, modos, pasos, partes y exportación de video."""
+"""The work and its pipeline: work folder, library, import, modes, steps, parts and video export."""

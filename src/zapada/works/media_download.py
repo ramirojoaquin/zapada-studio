@@ -1,5 +1,5 @@
-"""Descargas con yt-dlp: el comando con el entorno de JavaScript que pide YouTube, el avance en bytes, los metadatos y
-la búsqueda en YouTube Music de una canción de Spotify."""
+"""Downloads with yt-dlp: the command with the JavaScript environment YouTube asks for, progress in bytes, metadata and
+the YouTube Music search for a Spotify song."""
 from __future__ import annotations
 
 import json
@@ -33,7 +33,7 @@ SEARCH_RESULT_LIMIT = 5
 
 
 def find_nvm_node() -> str | None:
-    """Devuelve el node de nvm con la versión más alta, comparada número a número."""
+    """Returns the nvm node with the highest version, compared number by number."""
     versions_root = Path.home() / ".nvm" / "versions" / "node"
     candidates = []
     for version_directory in versions_root.glob("v*"):
@@ -48,7 +48,7 @@ def find_nvm_node() -> str | None:
 
 
 def find_js_runtime() -> str:
-    """Devuelve el valor de `--js-runtimes` de yt-dlp, con la ruta absoluta del runtime."""
+    """Returns yt-dlp's `--js-runtimes` value, with the runtime's absolute path."""
     deno_path = shutil.which("deno")
     if deno_path:
         return f"deno:{os.path.abspath(deno_path)}"
@@ -67,7 +67,7 @@ def is_youtube_url(url: str) -> bool:
 
 
 def js_runtime_arguments(url: str) -> list[str]:
-    """`--js-runtimes` de yt-dlp: YouTube lo exige; el resto de los sitios se baja igual sin Node.js ni Deno."""
+    """yt-dlp's `--js-runtimes`: YouTube requires it; other sites download the same without Node.js or Deno."""
     try:
         return ["--js-runtimes", find_js_runtime()]
     except FetchError:
@@ -78,9 +78,9 @@ def js_runtime_arguments(url: str) -> list[str]:
 
 def build_download_command(url: str, format_selector: str, output_template: Path,
                            info_file: Path | None = None) -> list[str]:
-    """Con `info_file` (el JSON que escribió la lectura de metadatos) yt-dlp no vuelve a extraer la página: en YouTube
-    cada extracción resuelve de nuevo el desafío de JavaScript. El selector de formato se aplica igual sobre la lista
-    de formatos guardada."""
+    """With `info_file` (the JSON the metadata reading wrote) yt-dlp does not extract the page again: on YouTube each
+    extraction solves the JavaScript challenge anew. The format selector is applied all the same over the saved list of
+    formats."""
     source = ["--load-info-json", str(info_file)] if info_file is not None else [*js_runtime_arguments(url), url]
     return [
         sys.executable, "-m", "yt_dlp", "--no-update", "--no-playlist",
@@ -92,9 +92,10 @@ def build_download_command(url: str, format_selector: str, output_template: Path
 
 
 def parse_yt_dlp_progress_line(line: str) -> tuple[int, int | None] | None:
-    """(bytes bajados, total) de una línea de la plantilla de progreso; el total es el estimado si no hay exacto.
+    """(bytes downloaded, total) from a line of the progress template; the total is the estimate if there is no exact
+    one.
 
-    None si la línea no es de progreso o todavía no trae bytes.
+    None if the line is not a progress one or does not carry bytes yet.
     """
     if not line.startswith(YT_DLP_PROGRESS_MARK + " "):
         return None
@@ -185,7 +186,7 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
 
 
 def fetch_metadata(url: str, info_file: Path | None = None) -> dict:
-    """Metadatos de la URL; con `info_file` se guarda el mismo JSON para que las descargas lo reusen."""
+    """Metadata of the URL; with `info_file` the same JSON is saved so the downloads reuse it."""
     command = [
         sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url),
         "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
@@ -198,13 +199,14 @@ def fetch_metadata(url: str, info_file: Path | None = None) -> dict:
 
 
 def metadata_has_video(metadata: dict) -> bool:
-    """Si el sitio ofrece video: alguna variante con códec de video o con alto; SoundCloud y similares no."""
+    """Whether the site offers video: some variant with a video codec or with a height; SoundCloud and similar do
+    not."""
     formats = metadata.get("formats") or [metadata]
     return any(variant.get("vcodec") not in (None, "none") or variant.get("height") for variant in formats)
 
 
 def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
-    """Resultados de una búsqueda de yt-dlp sin bajar nada (el título y, si el buscador lo da, la duración)."""
+    """Results of a yt-dlp search without downloading anything (the title and, if the search gives it, the duration)."""
     command = [
         sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--dump-json",
         "--playlist-end", str(limit), query,
@@ -221,7 +223,7 @@ def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
 
 
 def measure_candidate(candidate: SearchCandidate) -> SearchCandidate:
-    """YouTube Music no da la duración en la búsqueda: se lee de la ficha de cada resultado."""
+    """YouTube Music does not give the duration in the search: it is read from each result's record."""
     if candidate.duration is not None:
         return candidate
     try:
@@ -233,8 +235,8 @@ def measure_candidate(candidate: SearchCandidate) -> SearchCandidate:
 
 
 def find_youtube_match(track: SpotifyTrack) -> SearchCandidate:
-    """La versión de estudio de la canción: primero las canciones de YouTube Music (audio oficial), después la
-    búsqueda normal de YouTube; gana la que dura lo mismo que en Spotify."""
+    """The song's studio version: first the YouTube Music songs (official audio), then the normal YouTube search; the
+    one that lasts the same as on Spotify wins."""
     music_url = MUSIC_SEARCH_URL.format(query=urllib.parse.quote(track.search_text))
     music = list_search_candidates(music_url, SEARCH_RESULT_LIMIT)
     with ThreadPoolExecutor(max_workers=max(1, len(music))) as executor:

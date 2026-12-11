@@ -1,4 +1,4 @@
-"""Nombres de nota y números MIDI (C4 = 60, la convención de la app). Lógica pura."""
+"""Note names and MIDI numbers (C4 = 60, the app's convention). Pure logic."""
 from __future__ import annotations
 
 import re
@@ -11,7 +11,7 @@ _NOTE_PATTERN = re.compile(r"^([A-G])(#|b)?(-?\d+)$")
 
 
 def parse_note(name: str) -> int:
-    """Convierte un nombre como "Bb3" o "F#5" en número MIDI. Acepta sostenidos y bemoles."""
+    """Converts a name like "Bb3" or "F#5" into a MIDI number. Accepts sharps and flats."""
     match = _NOTE_PATTERN.match(name)
     if match is None:
         raise ValueError(f"nota no válida: {name!r}")
@@ -24,5 +24,5 @@ def parse_note(name: str) -> int:
 
 
 def format_note(midi: int) -> str:
-    """Nombre de la nota con el estilo del catálogo (bemoles para Eb, Ab y Bb)."""
+    """Name of the note in the catalog's style (flats for Eb, Ab and Bb)."""
     return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"

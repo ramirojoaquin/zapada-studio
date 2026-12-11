@@ -1,4 +1,4 @@
-"""Marcadores, loops y tiempos fuertes de una obra (`markers.json`): lectura y escritura atómica (docs/formats.md)."""
+"""Markers, loops and downbeats of a work (`markers.json`): atomic reading and writing (docs/formats.md)."""
 from __future__ import annotations
 
 import json
@@ -17,7 +17,7 @@ FORMAT_VERSION = 1
 
 
 class MarkersError(CodedError):
-    """El archivo de marcadores no se pudo leer o escribir."""
+    """The markers file could not be read or written."""
 
 
 @dataclass
@@ -33,7 +33,7 @@ class SavedLoop:
     start: float
     end: float
     label: str = ""
-    tolerance_ms: int | None = None  # tolerancia del modo espera en este loop; None usa la de por omisión
+    tolerance_ms: int | None = None  # wait mode tolerance on this loop; None uses the default
 
 
 @dataclass
@@ -50,7 +50,7 @@ class MarkersData:
 
 
 def build_identifier(prefix: str, taken: set[str]) -> str:
-    """Id con la forma m-<milisegundos>; si ya existe suma un milisegundo."""
+    """Id of the form m-<milliseconds>; if it already exists, a millisecond is added."""
     stamp = int(time.time() * 1000)
     while f"{prefix}-{stamp}" in taken:
         stamp += 1
@@ -105,7 +105,7 @@ def build_markers_document(data: MarkersData) -> dict:
 
 
 def read_markers_file(path: Path) -> MarkersData:
-    """Lee markers.json; un archivo que no existe es una lista vacía."""
+    """Reads markers.json; a file that does not exist is an empty list."""
     if not path.is_file():
         return MarkersData()
     try:
@@ -115,7 +115,7 @@ def read_markers_file(path: Path) -> MarkersData:
 
 
 def write_markers_file(path: Path, data: MarkersData) -> None:
-    """Escritura atómica: archivo temporal en la misma carpeta y rename."""
+    """Atomic write: temporary file in the same folder and rename."""
     try:
         write_json_atomically(path, build_markers_document(data))
     except OSError as error:
@@ -123,8 +123,8 @@ def write_markers_file(path: Path, data: MarkersData) -> None:
 
 
 def read_downbeats(path: Path | None) -> list[float]:
-    """Los tiempos fuertes (segundos) marcados en `markers.json`; vacío si no hay archivo o no se puede leer (se
-    registra)."""
+    """The downbeats (seconds) marked in `markers.json`; empty if there is no file or it cannot be read (it is
+    logged)."""
     if path is None:
         return []
     try:

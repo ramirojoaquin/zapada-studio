@@ -1,9 +1,9 @@
-"""Evaluación con el micrófono (COMP-05), sin Qt: la altura que se canta o se toca, en el tiempo de la obra y con la
-latencia compensada, el desvío en cents contra la nota de la parte y la coincidencia que hace avanzar el modo espera.
+"""Evaluation with the microphone (COMP-05), without Qt: the pitch that is sung or played, in the work's time and with
+the latency compensated, the deviation in cents against the part's note and the match that advances wait mode.
 
-El analizador recibe los bloques del micrófono (`AudioInput`) y cada `HOP_SECONDS` mide la altura de la última ventana
-con el afinador (`tuning.PitchDetector`, sin duplicarlo). La nota se compara sin importar la octava: una voz de hombre
-canta una melodía de mujer una octava abajo y sigue siendo la misma melodía.
+The analyzer receives the microphone's blocks (`AudioInput`) and every `HOP_SECONDS` measures the pitch of the last
+window with the tuner (`tuning.PitchDetector`, without duplicating it). The note is compared regardless of octave: a
+man's voice sings a woman's melody an octave down and it is still the same melody.
 """
 from __future__ import annotations
 
@@ -17,23 +17,23 @@ import numpy as np
 
 from zapada.audio import tuning
 
-# Cada cuánto se mide la altura (s); con bloques de 1024 muestras salen ~15 lecturas por segundo, que siguen un vibrato
-# (5 a 7 Hz) y cuestan ~7 % de un núcleo.
+# How often the pitch is measured (s); with 1024-sample blocks about 15 readings per second come out, which follow a
+# vibrato (5 to 7 Hz) and cost about 7 % of a core.
 HOP_SECONDS = 0.05
-# A menos de esto de la nota (cents) la altura cantada vale por acertada.
+# Within this distance of the note (cents) the sung pitch counts as right.
 TOLERANCE_CENTS = 50.0
-# Lecturas seguidas (con la mediana dentro de la tolerancia) para dar una nota por cantada: 0,15 s.
+# Consecutive readings (with the median within the tolerance) to count a note as sung: 0.15 s.
 HOLD_READINGS = 3
-# Dispersión máxima (cents) de esas lecturas para darlas por una sola nota sostenida y no por un deslizamiento.
+# Maximum spread (cents) of those readings to count them as one sustained note and not as a glide.
 HOLD_SPREAD_CENTS = 120.0
-# Una nota ya dada no vuelve a valer hasta que el sonido cambie en más de esto (cents) o haya un silencio.
+# A note already given does not count again until the sound changes by more than this (cents) or there is a silence.
 RELEASE_CENTS = 100.0
-# Lecturas sin altura seguidas que cuentan como silencio: una suelta (el detector duda con un seno puro o un grave) no
-# corta una nota sostenida ni suma un error de más.
+# Consecutive readings without pitch that count as silence: a single one (the detector hesitates with a pure sine or a
+# low note) neither cuts a sustained note nor adds an extra error.
 SILENCE_READINGS = 2
 CENTS_PER_OCTAVE = 1200.0
-# Piano acústico (experimental): un parcial cuenta si su pico supera tantas veces la mediana de su banda, y cuántas
-# lecturas seguidas hacen falta para darlo por tocado.
+# Acoustic piano (experimental): a partial counts if its peak exceeds its band's median by this many times, and how many
+# consecutive readings are needed to count it as played.
 PRESENCE_RATIO = 6.0
 PRESENCE_READINGS = 2
 PRESENCE_SEARCH_CENTS = 35.0
@@ -42,9 +42,9 @@ PRESENCE_BAND_RATIO = 1.5
 
 @dataclass(frozen=True, slots=True)
 class SungPitch:
-    """Una lectura del micrófono: el instante (en la línea de tiempo que usó el analizador, ya sin la latencia), la
-    altura MIDI con decimales (NaN si no hay un sonido con altura) y las notas presentes si se pidió la detección por
-    bloques del piano."""
+    """A microphone reading: the instant (on the timeline the analyzer used, already without the latency), the MIDI
+    pitch with decimals (NaN if there is no pitched sound) and the notes present if the piano's per-block detection was
+    requested."""
 
     time: float
     midi: float
@@ -57,8 +57,8 @@ class SungPitch:
 
 
 def deviation_cents(sung_midi: float, target_midi: float, is_octave_free: bool = True) -> float:
-    """Cuántos cents está la altura cantada por encima (positivo) de la nota. Sin octava: la distancia al
-    equivalente de la nota más cercano, de -600 a +600."""
+    """How many cents the sung pitch is above (positive) the note. Without octave: the distance to the note's nearest
+    equivalent, from -600 to +600."""
     cents = (sung_midi - target_midi) * tuning.CENTS_PER_SEMITONE
     if not is_octave_free:
         return cents
@@ -66,9 +66,9 @@ def deviation_cents(sung_midi: float, target_midi: float, is_octave_free: bool =
 
 
 class PitchAnalyzer:
-    """Convierte los bloques del micrófono en lecturas de altura. `push` recibe el bloque y el instante de su final en
-    la línea de tiempo del llamador; la lectura se ubica en el centro de la ventana menos la latencia calibrada, que es
-    cuando se cantó. Un analizador por flujo: no es seguro entre hilos."""
+    """Turns the microphone's blocks into pitch readings. `push` receives the block and the instant of its end on the
+    caller's timeline; the reading is placed at the center of the window minus the calibrated latency, which is when
+    it was sung. One analyzer per stream: it is not thread-safe."""
 
     def __init__(self, detector: tuning.PitchDetector | None = None, latency_seconds: float = 0.0,
                  reference_hz: float = tuning.STANDARD_REFERENCE_HZ) -> None:
@@ -81,8 +81,8 @@ class PitchAnalyzer:
 
     def push(self, block: np.ndarray, sample_rate: int, end_time: float,
              candidates: Sequence[int] = ()) -> SungPitch | None:
-        """Suma un bloque; devuelve una lectura cuando pasó un paso y hay una ventana entera, si no None. Con
-        `candidates` (notas MIDI) detecta cuáles suenan por bloques en lugar de medir una sola altura."""
+        """Adds a block; returns a reading when a step has passed and there is a whole window, otherwise None. With
+        `candidates` (MIDI notes) it detects which ones sound per block instead of measuring a single pitch."""
         if sample_rate != self._sample_rate:
             self._sample_rate = sample_rate
             self._window = np.zeros(0, dtype=np.float32)
@@ -105,9 +105,9 @@ class PitchAnalyzer:
 
 def detect_present_notes(window: np.ndarray, sample_rate: int, candidates: Iterable[int],
                          reference_hz: float = tuning.STANDARD_REFERENCE_HZ) -> frozenset[int]:
-    """De las notas MIDI dadas, las que suenan en la ventana (piano acústico, experimental): el pico del espectro en la
-    frecuencia de la nota tiene que superar `PRESENCE_RATIO` veces la mediana de su banda. Un armónico de otra nota
-    puede confundirse con una candidata, por eso solo se mira entre las notas que se esperan."""
+    """Of the given MIDI notes, those that sound in the window (acoustic piano, experimental): the spectrum's peak at
+    the note's frequency has to exceed `PRESENCE_RATIO` times the median of its band. A harmonic of another note can be
+    mistaken for a candidate, which is why only the expected notes are looked at."""
     if tuning.level_db(window) < tuning.MIN_LEVEL_DB:
         return frozenset()
     length = len(window)
@@ -134,7 +134,8 @@ class MatchKind(Enum):
 
 @dataclass(frozen=True, slots=True)
 class Match:
-    """Qué hizo la última lectura: nada, acertó una nota esperada (`note`) o sostuvo otra que no se esperaba."""
+    """What the last reading did: nothing, it hit an expected note (`note`) or held another one that was not
+    expected."""
 
     kind: MatchKind
     note: int | None = None
@@ -145,10 +146,10 @@ NO_MATCH = Match(MatchKind.NONE)
 
 
 class SungNoteMatcher:
-    """Hace avanzar el modo espera con una melodía de una voz: una nota esperada se acierta cuando las últimas
-    `HOLD_READINGS` lecturas, con su mediana a menos de `tolerance_cents` de ella, se sostienen. Una nota que ya dio
-    resultado no vuelve a contar hasta que el sonido se corra o haya un silencio (una nota larga no suma aciertos ni
-    errores de más); un silencio (`SILENCE_READINGS` lecturas sin altura seguidas) reinicia todo."""
+    """Advances wait mode with a single-voice melody: an expected note is hit when the last `HOLD_READINGS` readings,
+    with their median within `tolerance_cents` of it, are held. A note that already gave a result does not count again
+    until the sound shifts or there is a silence (a long note adds neither hits nor extra errors); a silence
+    (`SILENCE_READINGS` consecutive readings without pitch) resets everything."""
 
     def __init__(self, tolerance_cents: float = TOLERANCE_CENTS, is_octave_free: bool = True) -> None:
         self.tolerance_cents = tolerance_cents
@@ -191,8 +192,8 @@ class SungNoteMatcher:
 
 
 class PresenceMatcher:
-    """Lo mismo para el piano acústico: una nota esperada se da por tocada cuando aparece en `PRESENCE_READINGS`
-    lecturas seguidas; deja de contar cuando desaparece (la tecla se suelta o el sonido muere)."""
+    """The same for the acoustic piano: an expected note counts as played when it appears in `PRESENCE_READINGS`
+    consecutive readings; it stops counting when it disappears (the key is released or the sound dies)."""
 
     def __init__(self) -> None:
         self._streaks: dict[int, int] = {}
@@ -203,7 +204,7 @@ class PresenceMatcher:
         self._done.clear()
 
     def update(self, sung: SungPitch, expected: Iterable[int]) -> list[int]:
-        """Las notas esperadas que acaban de confirmarse."""
+        """The expected notes that were just confirmed."""
         present = sung.present & set(expected)
         self._done &= present
         self._streaks = {note: self._streaks.get(note, 0) + 1 for note in present}

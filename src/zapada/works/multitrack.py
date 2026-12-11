@@ -1,12 +1,12 @@
-"""Vista multipista sin interfaz: qué carriles tiene una obra, con qué dibujo y qué acordes suenan en cada tramo.
+"""Multitrack view without interface: which lanes a work has, with which drawing and which chords sound in each stretch.
 
-Reglas de los carriles (docs/app.md, "Vista multipista"):
+Lane rules (docs/app.md, "Vista multipista"):
 
-- Un carril por instrumento con sonido, en el orden del menú Parte (parts.available_parts).
-- No son carriles la mezcla de una obra sin separar ni las pistas silenciosas.
-- Con curación de Otros, Otros no es carril (su sonido está en sus unidades) y una familia con unidades hijas
-  (Vientos con Trompeta y Saxo) tampoco: los carriles son las hojas.
-- Una obra con más de 1 carril abre en multipista; con 1 (o ninguno) abre directo en el visor de su instrumento.
+- One lane per instrument with sound, in the order of the Part menu (parts.available_parts).
+- The mix of an unseparated work and silent tracks are not lanes.
+- With curation of Others, Others is not a lane (its sound is in its units) and neither is a family with child units
+  (Winds with Trumpet and Sax): the lanes are the leaves.
+- A work with more than 1 lane opens in multitrack; with 1 (or none) it opens directly in its instrument's viewer.
 """
 from __future__ import annotations
 
@@ -25,30 +25,29 @@ from zapada.transcription.track_notes import DRUM_TRACK
 from zapada.works.parts import MIX_PART, REASON_SILENT, Part, available_parts
 from zapada.works.work import WorkPaths
 
-# Cómo se dibuja cada carril (docs/app.md): la voz con su curva y la letra, los teclados con las 2 manos, la guitarra
-# con sus acordes y rasgueos, la batería con una fila por pieza y el resto con un rollo chico en su rango.
+# How each lane is drawn (docs/app.md): voice with its curve and lyrics, keyboards with the 2 hands, guitar with its
+# chords and strums, drums with one row per piece and the rest with a small roll in their range.
 DRAWING_VOICE = "voice"
 DRAWING_KEYS = "keys"
 DRAWING_GUITAR = "guitar"
 DRAWING_DRUMS = "drums"
 DRAWING_MELODIC = "melodic"
 DRAWING_BY_CATALOG_FAMILY = {"voice": DRAWING_VOICE, "keyboard": DRAWING_KEYS, "percussion": DRAWING_DRUMS}
-# Una cuerda pulsada que baja de Re2 (la sexta de la guitarra en Drop D) es un bajo: se dibuja como rollo, sin
-# acordes.
+# A plucked string that goes below D2 (the guitar's sixth in Drop D) is a bass: it is drawn as a roll, without chords.
 GUITAR_LOWEST_PITCH = 38
-# Rango por omisión de un instrumento sin rango en su ficha (la voz del coro, el rollo genérico): Do2 a Do6.
+# Default range of an instrument with no range in its sheet (the choir voice, the generic roll): C2 to C6.
 DEFAULT_RANGE = (36, 84)
-# Un acorde de la fila de acordes necesita al menos 3 clases de altura sonando a la vez.
+# A chord in the chord row needs at least 3 pitch classes sounding at once.
 MIN_CHORD_PITCH_CLASSES = 3
-# Sin compases, la fila de acordes lee cada este tramo (segundos).
+# Without bars, the chord row reads each stretch of this length (seconds).
 CHORD_FALLBACK_STEP = 0.5
 
 
 @dataclass(frozen=True)
 class Lane:
-    """Un carril: la pista (la misma clave que el mezclador y el menú Parte), su nombre de unidad curada (vacío en
-    las pistas de stems.json), la ficha con que se transcribe, el dibujo, el rango de alturas, el audio de su onda y
-    el estado de sus notas."""
+    """A lane: the track (the same key as the mixer and the Part menu), its curated unit name (empty in the stems.json
+    tracks), the sheet it is transcribed with, the drawing, the pitch range, its waveform audio and the state of its
+    notes."""
 
     track: str
     name: str
@@ -65,7 +64,7 @@ class Lane:
 
 @dataclass(frozen=True)
 class ChordSpan:
-    """Un acorde de la fila global: desde, hasta y su símbolo (`Am7`, `C/G`)."""
+    """A chord of the global row: from, to and its symbol (`Am7`, `C/G`)."""
 
     start: float
     end: float
@@ -73,7 +72,7 @@ class ChordSpan:
 
 
 def instrument_drawing(instrument_id: str) -> str:
-    """El dibujo del carril según la familia de la ficha; una ficha desconocida es un rollo."""
+    """The lane's drawing according to the sheet's family; an unknown sheet is a roll."""
     try:
         instrument = load_catalog().get(instrument_id)
     except InstrumentNotFoundError:
@@ -85,7 +84,7 @@ def instrument_drawing(instrument_id: str) -> str:
 
 
 def instrument_range(instrument_id: str) -> tuple[int, int]:
-    """Rango de alturas de la ficha; sin ficha o sin rango (coro, rollo, batería), DEFAULT_RANGE."""
+    """Pitch range of the sheet; without a sheet or without a range (choir, roll, drums), DEFAULT_RANGE."""
     try:
         instrument = load_catalog().get(instrument_id)
     except InstrumentNotFoundError:
@@ -97,8 +96,8 @@ def instrument_range(instrument_id: str) -> tuple[int, int]:
 
 def lane_audio_file(paths: WorkPaths, manifest: stems.StemsManifest, curated: CuratedTracks | None,
                     track: str) -> Path | None:
-    """El audio del que sale la onda del carril: la pista de stems.json o el archivo de la unidad curada; None si no
-    está en disco (la batería separada en piezas sin su pista entera, por ejemplo)."""
+    """The audio the lane's waveform comes from: the stems.json track or the curated unit's file; None if it is not on
+    disk (drums separated into pieces without their whole track, for example)."""
     entry = manifest.entry(track)
     unit = curated.unit(track) if curated is not None else None
     if entry is not None:
@@ -122,8 +121,8 @@ def _is_lane(part: Part, curated: CuratedTracks | None) -> bool:
 
 
 def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[Lane]:
-    """Los carriles de la obra. `parts` evita releer el menú Parte si ya se leyó; lanza CodedError si stems.json,
-    tracks.json o curation.json están rotos."""
+    """The work's lanes. `parts` avoids rereading the Part menu if it was already read; it raises CodedError if
+    stems.json, tracks.json or curation.json are broken."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
@@ -143,13 +142,13 @@ def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[La
 
 
 def is_multitrack(lanes: Sequence[Lane]) -> bool:
-    """La obra abre en multipista si tiene más de 1 instrumento."""
+    """The work opens in multitrack if it has more than 1 instrument."""
     return len(lanes) > 1
 
 
 def chord_moments(measure_times: Sequence[float], duration: float) -> list[float]:
-    """Dónde cambia de tramo la fila de acordes: en cada tiempo fuerte y en la mitad de cada compás (2 tiempos en 4/4),
-    o cada CHORD_FALLBACK_STEP segundos sin compases. Incluye el final."""
+    """Where the chord row changes stretch: on each downbeat and in the middle of each bar (2 beats in 4/4), or every
+    CHORD_FALLBACK_STEP seconds without bars. It includes the end."""
     if len(measure_times) >= 2:
         downbeats = np.asarray(measure_times, dtype=float)
         halves = (downbeats[:-1] + downbeats[1:]) / 2
@@ -161,9 +160,9 @@ def chord_moments(measure_times: Sequence[float], duration: float) -> list[float
 
 def read_chord_spans(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, moments: Sequence[float],
                      key: Key | None) -> list[ChordSpan]:
-    """La fila de acordes de las notas con altura de la obra: en cada tramo entre 2 momentos, el acorde de las notas
-    que suenan en su centro, leído como lo lee el panel del acorde (harmony.read_chord con la tonalidad). Los tramos
-    sin acorde (menos de 3 clases de altura) quedan vacíos y los repetidos se unen."""
+    """The chord row of the work's pitched notes: in each stretch between 2 moments, the chord of the notes sounding
+    at its center, read as the chord panel reads it (harmony.read_chord with the key). Stretches without a chord
+    (fewer than 3 pitch classes) stay empty and repeated ones are merged."""
     spans: list[ChordSpan] = []
     for left, right in itertools.pairwise(moments):
         center = (left + right) / 2
@@ -181,7 +180,7 @@ def read_chord_spans(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, 
 
 
 def estimate_notes_key(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray) -> Key | None:
-    """La tonalidad de las notas, con cada una pesando lo que dura; None sin notas o si no se decide."""
+    """The notes' key, with each one weighing as long as it lasts; None without notes or if it cannot be decided."""
     if len(pitches) == 0:
         return None
     weights = np.bincount(np.asarray(pitches, dtype=int) % 12, weights=np.asarray(ends) - np.asarray(starts),
@@ -192,8 +191,8 @@ def estimate_notes_key(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray
 
 def read_work_chords(note_sets: Sequence[tuple[np.ndarray, np.ndarray, np.ndarray]], measure_times: Sequence[float],
                      duration: float) -> tuple[list[ChordSpan], Key | None]:
-    """La fila global de acordes y la tonalidad con las notas armónicas de la obra (`note_sets`: inicios, finales y
-    alturas de cada carril de piano, guitarra, bajo y demás con altura). Sin notas, ninguna de las 2."""
+    """The global chord row and the key with the work's harmonic notes (`note_sets`: starts, ends and pitches of each
+    piano, guitar, bass and other pitched lane). Without notes, neither of the 2."""
     if not note_sets:
         return [], None
     starts, ends, pitches = (np.concatenate([np.asarray(notes[position]) for notes in note_sets])
@@ -202,14 +201,14 @@ def read_work_chords(note_sets: Sequence[tuple[np.ndarray, np.ndarray, np.ndarra
     return read_chord_spans(starts, ends, pitches, chord_moments(measure_times, duration), key), key
 
 
-# Rasgueo: 3 notas o más que arrancan dentro de esta ventana (segundos) forman un bloque.
+# Strum: 3 or more notes that start within this window (seconds) form a block.
 STRUM_WINDOW = 0.04
 MIN_STRUM_NOTES = 3
 
 
 @dataclass(frozen=True)
 class Strums:
-    """Los rasgueos de una parte de guitarra: inicio, fin, nota más grave y más aguda de cada bloque."""
+    """The strums of a guitar part: start, end, lowest and highest note of each block."""
 
     starts: np.ndarray
     ends: np.ndarray
@@ -221,7 +220,7 @@ class Strums:
 
 
 def find_strums(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray) -> Strums:
-    """Agrupa las notas que arrancan juntas (STRUM_WINDOW) y deja los grupos de MIN_STRUM_NOTES o más."""
+    """Groups the notes that start together (STRUM_WINDOW) and keeps the groups of MIN_STRUM_NOTES or more."""
     starts = np.asarray(starts, dtype=np.float64)
     if len(starts) < MIN_STRUM_NOTES:
         return Strums(np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32))
@@ -236,20 +235,20 @@ def find_strums(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray) -> St
                   np.minimum.reduceat(sorted_pitches, firsts)[kept], np.maximum.reduceat(sorted_pitches, firsts)[kept])
 
 
-# Ventana de tiempo de la multipista: de 5 s a 10 min; 0 es la obra entera.
+# Time window of the multitrack: from 5 s to 10 min; 0 is the whole work.
 MIN_VIEW_SECONDS = 5.0
 MAX_VIEW_SECONDS = 600.0
-# Siguiendo al cabezal, la ventana salta cuando el cabezal pasa este punto y lo deja en el otro.
+# Following the playhead, the window jumps when the playhead passes this point and leaves it at the other one.
 FOLLOW_EDGE = 0.9
 FOLLOW_LEAD = 0.12
-# Un extremo del loop arrastrado se pega al compás que tenga a menos de esto (segundos).
+# An end of a dragged loop snaps to the bar that is within this (seconds).
 SNAP_SECONDS = 0.18
 
 
 @dataclass
 class TimeView:
-    """La ventana de tiempo compartida por la regla y los carriles: desde dónde y cuántos segundos (0, la obra
-    entera). Sin Qt: el widget le pasa su ancho."""
+    """The time window shared by the ruler and the lanes: from where and how many seconds (0, the whole work). Without
+    Qt: the widget passes its width."""
 
     duration: float = 0.0
     start: float = 0.0
@@ -260,7 +259,7 @@ class TimeView:
         return whole if self.seconds <= 0 else min(max(self.seconds, MIN_VIEW_SECONDS), whole)
 
     def set_seconds(self, seconds: float) -> None:
-        """Cuántos segundos se ven; lo que llega a la obra entera vuelve a 0."""
+        """How many seconds are seen; what reaches the whole work goes back to 0."""
         whole = max(self.duration, MIN_VIEW_SECONDS)
         seconds = min(max(seconds, MIN_VIEW_SECONDS), MAX_VIEW_SECONDS) if seconds > 0 else 0.0
         self.seconds = 0.0 if seconds <= 0 or seconds >= whole else seconds
@@ -276,7 +275,7 @@ class TimeView:
         return self.start + x / max(1.0, width) * self.shown_seconds()
 
     def zoom_at(self, factor: float, x: float, width: float) -> None:
-        """Acerca (factor > 1) o aleja dejando quieto el tiempo bajo `x`."""
+        """Zooms in (factor > 1) or out keeping the time under `x` fixed."""
         anchor = self.time_at(x, width)
         self.set_seconds(self.shown_seconds() / factor)
         self.start = self.clamp_start(anchor - x / max(1.0, width) * self.shown_seconds())
@@ -285,8 +284,8 @@ class TimeView:
         self.start = self.clamp_start(self.start + seconds)
 
     def follow(self, now: float, is_forced: bool = False) -> bool:
-        """Si el cabezal salió de la ventana (o pasó FOLLOW_EDGE), la corre para dejarlo en FOLLOW_LEAD. Devuelve si
-        se movió."""
+        """If the playhead left the window (or passed FOLLOW_EDGE), it shifts it to leave the playhead at FOLLOW_LEAD.
+        Returns whether it moved."""
         shown = self.shown_seconds()
         if self.start <= now <= self.start + shown * FOLLOW_EDGE and not is_forced:
             return False
@@ -297,7 +296,7 @@ class TimeView:
 
 
 def snap_to_measure(time: float, measure_times: np.ndarray) -> float:
-    """El compás más cercano si está a menos de SNAP_SECONDS; si no, el mismo tiempo."""
+    """The nearest bar if it is within SNAP_SECONDS; otherwise, the same time."""
     if not len(measure_times):
         return time
     position = int(np.argmin(np.abs(measure_times - time)))

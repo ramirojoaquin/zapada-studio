@@ -1,6 +1,6 @@
-"""Salida de audio con callback para el piano en vivo: sounddevice sobre PortAudio (ALSA, que en esta máquina pasa por
-PipeWire). El callback corre en el hilo de audio de PortAudio, que se pasa a tiempo real (SCHED_FIFO) para que la
-máquina cargada no lo deje esperando. Sin Qt."""
+"""Audio output with callback for the live piano: sounddevice over PortAudio (ALSA, which on this machine goes through
+PipeWire). The callback runs on PortAudio's audio thread, which is moved to real time (SCHED_FIFO) so a loaded machine
+does not leave it waiting. Without Qt."""
 from __future__ import annotations
 
 import logging
@@ -20,22 +20,22 @@ logger = logging.getLogger(__name__)
 # Sample rate of every live output (piano, metronome, calibration): the one the mixer and the devices run at.
 SAMPLE_RATE = 48_000
 CHANNELS = 2
-# Buffer que se pide a PortAudio ("low": unos 11 ms en PipeWire). Alcanza con el hilo de audio en tiempo real y en un
-# proceso propio; la latencia se compensa con el tiempo de DAC.
+# Buffer requested from PortAudio ("low": about 11 ms on PipeWire). It is enough with the audio thread in real time and
+# in its own process; the latency is compensated with the DAC time.
 OUTPUT_LATENCY = "low"
-# Prioridad de tiempo real del hilo de audio: por debajo del hilo de datos de PipeWire (88), que tiene que correr antes.
+# Real-time priority of the audio thread: below PipeWire's data thread (88), which has to run first.
 REALTIME_PRIORITY = 70
 CALLBACK_THREAD_WAIT_SECONDS = 1.0
 NORMAL_SCHEDULING = "normal"
-# Tope de CPU continua de un hilo de tiempo real (lo exige rtkit, y si el hilo de audio se colgara el kernel corta el
-# proceso de audio en vez de la máquina).
+# Cap on continuous CPU of a real-time thread (rtkit requires it, and if the audio thread hung the kernel kills the
+# audio process instead of the machine).
 REALTIME_CPU_LIMIT_MICROSECONDS = 200_000
 
 
 def limit_realtime_cpu(microseconds: int = REALTIME_CPU_LIMIT_MICROSECONDS) -> bool:
-    """Pone el tope de CPU continua de tiempo real (RLIMIT_RTTIME) al proceso de audio. Solo existe en Linux: en macOS
-    y Windows no hay equivalente, el proceso corre sin ese tope (el hilo de audio igual intenta subir de prioridad en
-    make_thread_realtime). Devuelve si lo aplicó."""
+    """Sets the real-time continuous CPU cap (RLIMIT_RTTIME) on the audio process. It only exists on Linux: on macOS and
+    Windows there is no equivalent, the process runs without that cap (the audio thread still tries to raise its
+    priority in make_thread_realtime). Returns whether it applied it."""
     try:
         import resource
         limit = resource.RLIMIT_RTTIME
@@ -52,9 +52,9 @@ def limit_realtime_cpu(microseconds: int = REALTIME_CPU_LIMIT_MICROSECONDS) -> b
 
 
 def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> str:
-    """Pasa el hilo a SCHED_FIFO: directo si el límite RLIMIT_RTPRIO del usuario lo permite (grupo audio), si no por
-    rtkit (el servicio de PipeWire para esto, por D-Bus). Devuelve cómo quedó; si no se pudo, sigue con prioridad
-    normal y lo registra."""
+    """Moves the thread to SCHED_FIFO: directly if the user's RLIMIT_RTPRIO limit allows it (audio group), otherwise
+    through rtkit (PipeWire's service for this, over D-Bus). Returns how it ended up; if it could not, it continues
+    with normal priority and logs it."""
     if not hasattr(os, "sched_setscheduler"):
         logger.warning("Sin tiempo real para el audio: %s no ofrece SCHED_FIFO", sys.platform)
         return NORMAL_SCHEDULING
@@ -84,8 +84,8 @@ def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> s
 
 
 class SoundDeviceOutput:
-    """Un flujo de salida estéreo float32 de bloque fijo. Cuenta los bloques, los vacíos de buffer (underflows) y el
-    tiempo de CPU del callback, para medir."""
+    """A fixed-block float32 stereo output stream. It counts the blocks, the buffer underflows and the callback's CPU
+    time, to measure."""
 
     def __init__(self, render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int,
                  latency: str | float = OUTPUT_LATENCY) -> None:
@@ -103,8 +103,8 @@ class SoundDeviceOutput:
         self.scheduling = NORMAL_SCHEDULING
 
     def start(self) -> None:
-        """Abre y arranca el flujo y pasa su hilo a tiempo real; lanza CodedError si PortAudio no puede abrir la
-        salida."""
+        """Opens and starts the stream and moves its thread to real time; raises CodedError if PortAudio cannot open
+        the output."""
         try:
             import sounddevice
         except OSError as error:
@@ -126,7 +126,7 @@ class SoundDeviceOutput:
                            CALLBACK_THREAD_WAIT_SECONDS)
 
     def _forget_callback_thread(self) -> None:
-        """Cada flujo nuevo corre su callback en un hilo nuevo: el id del anterior ya no sirve."""
+        """Each new stream runs its callback on a new thread: the previous id is no longer valid."""
         self._callback_thread_id = 0
         self._callback_started.clear()
 

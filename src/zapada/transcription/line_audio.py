@@ -1,13 +1,13 @@
-"""El audio de cada línea de una sección (Coro 1, Trompeta 2...) con una máscara armónica guiada por sus notas.
+"""The audio of each line of a section (Choir 1, Trumpet 2...) with a harmonic mask guided by its notes.
 
-En cada cuadro de la STFT del audio de la sección, cada nota que suena aporta un peine de armónicos sobre su altura
-(HARMONICS armónicos con peso 1/raíz(n), cada uno una campana del ancho mayor entre MIN_WIDTH_BINS y WIDTH_SEMITONES);
-cada línea se lleva la parte de la energía que le toca por su peine (máscara de Wiener) y lo que no explica ninguna
-queda en el resto. Las líneas más el resto suman el audio de la sección.
+In each STFT frame of the section's audio, each sounding note contributes a harmonic comb over its pitch (HARMONICS
+harmonics with weight 1/sqrt(n), each a bell of the greater width between MIN_WIDTH_BINS and WIDTH_SEMITONES); each
+line takes the share of energy that belongs to it by its comb (Wiener mask) and what no line explains stays in the
+remainder. The lines plus the remainder add up to the section's audio.
 
-`conflict_share` mide, por línea, la parte de su energía que cae en bins que otra línea también reclama con al menos
-CONFLICT_RATIO de su peso: ahí la máscara reparte a ciegas. Una línea con más de CLEAN_CONFLICT_SHARE no es limpia
-(Yo toco la reemplaza con la sección en MIDI). Medido en docs/app.md ("Secciones: líneas").
+`conflict_share` measures, per line, the share of its energy that falls in bins another line also claims with at least
+CONFLICT_RATIO of its weight: there the mask splits blindly. A line with more than CLEAN_CONFLICT_SHARE is not clean
+(Yo toco replaces it with the section in MIDI). Measured in docs/app.md ("Secciones: líneas").
 """
 from __future__ import annotations
 
@@ -21,16 +21,17 @@ HOP = 512
 HARMONICS = 24
 MIN_WIDTH_BINS = 1.5
 WIDTH_SEMITONES = 0.25
-# Lo que no explica ninguna línea: un piso relativo al peine más fuerte de cada cuadro.
+# What no line explains: a floor relative to the strongest comb of each frame.
 RESIDUAL_FLOOR = 0.05
 CONFLICT_RATIO = 0.5
-# Una línea es limpia si a lo sumo esta parte de su energía está en conflicto con otra.
+# A line is clean if at most this share of its energy is in conflict with another.
 CLEAN_CONFLICT_SHARE = 0.15
 
 
 @dataclass(frozen=True)
 class SeparatedLines:
-    """El audio de cada línea (muestras por canales, en el orden de las líneas), el resto y el conflicto de cada una."""
+    """The audio of each line (samples by channels, in the order of the lines), the remainder and each one's
+    conflict."""
 
     lines: list[np.ndarray]
     residual: np.ndarray
@@ -38,7 +39,7 @@ class SeparatedLines:
 
 
 def harmonic_comb(frequencies: np.ndarray, pitch: float, sample_rate: int) -> np.ndarray:
-    """El peine de armónicos de una altura MIDI sobre las frecuencias de la STFT."""
+    """The harmonic comb of a MIDI pitch over the STFT frequencies."""
     f0 = 440.0 * 2 ** ((pitch - 69) / 12)
     harmonics = np.arange(1, HARMONICS + 1, dtype=np.float64) * f0
     harmonics = harmonics[harmonics < sample_rate / 2][:, None]
@@ -50,7 +51,7 @@ def harmonic_comb(frequencies: np.ndarray, pitch: float, sample_rate: int) -> np
 
 def build_line_weights(notes: list[dict], lines: list[int], line_count: int, frame_count: int,
                        sample_rate: int) -> np.ndarray:
-    """El peso (peine al cuadrado) de cada línea en cada bin y cuadro: (líneas, bins, cuadros)."""
+    """The weight (comb squared) of each line in each bin and frame: (lines, bins, frames)."""
     frequencies = np.fft.rfftfreq(FFT_SIZE, 1 / sample_rate)
     weights = np.zeros((line_count, len(frequencies), frame_count), dtype=np.float32)
     combs: dict[int, np.ndarray] = {}
@@ -67,7 +68,7 @@ def build_line_weights(notes: list[dict], lines: list[int], line_count: int, fra
 
 def separate_lines(audio: np.ndarray, sample_rate: int, notes: list[dict], lines: list[int],
                    line_count: int) -> SeparatedLines:
-    """Reparte `audio` (muestras, canales) entre las líneas (`lines[i]`, de 1 a line_count, es la de `notes[i]`)."""
+    """Splits `audio` (samples, channels) among the lines (`lines[i]`, from 1 to line_count, is that of `notes[i]`)."""
     frame_count = 1 + len(audio) // HOP
     weights = build_line_weights(notes, lines, line_count, frame_count, sample_rate)
     floor = RESIDUAL_FLOOR * weights.max(axis=(0, 1)) + 1e-9

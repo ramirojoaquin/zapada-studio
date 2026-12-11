@@ -1,4 +1,4 @@
-"""Carga y valida las fichas de src/zapada/instruments/data. Una ficha nueva en un archivo de familia no pide código."""
+"""Loads and validates the sheets in src/zapada/instruments/data. A new sheet in a family file needs no code."""
 from __future__ import annotations
 
 import tomllib
@@ -14,12 +14,12 @@ FINGERING_DIRECTORY = "fingerings"
 
 
 class InstrumentNotFoundError(KeyError):
-    """No hay ficha con ese id."""
+    """There is no sheet with that id."""
 
 
 @dataclass(frozen=True)
 class Catalog:
-    """Todas las fichas validadas, en el orden de los archivos de familia."""
+    """All the validated sheets, in the order of the family files."""
 
     instruments: tuple[Instrument, ...]
 
@@ -34,7 +34,7 @@ class Catalog:
 
 
 def read_data_file(relative_name: str, data_directory: Path = DATA_DIRECTORY) -> dict:
-    """Lee un archivo TOML de datos (tablas de piezas, disposiciones) y lanza InstrumentDataError si está roto."""
+    """Reads a TOML data file (piece tables, layouts) and raises InstrumentDataError if it is broken."""
     path = data_directory / relative_name
     try:
         with path.open("rb") as handle:
@@ -45,7 +45,7 @@ def read_data_file(relative_name: str, data_directory: Path = DATA_DIRECTORY) ->
 
 @lru_cache(maxsize=32)
 def load_fingering_table(table_id: str, data_directory: Path = DATA_DIRECTORY) -> FingeringTable:
-    """Lee data/fingerings/<table_id>.toml (y la tabla que extiende) y la devuelve validada."""
+    """Reads data/fingerings/<table_id>.toml (and the table it extends) and returns it validated."""
     raw = read_data_file(f"{FINGERING_DIRECTORY}/{table_id}.toml", data_directory)
     parent_id = raw.get("extends")
     parent_raw = None
@@ -57,7 +57,7 @@ def load_fingering_table(table_id: str, data_directory: Path = DATA_DIRECTORY) -
 
 
 def _check_fingering_table(instrument: Instrument, data_directory: Path) -> None:
-    """La tabla existe, es válida y su rango escrito entra en el rango escrito del instrumento."""
+    """The table exists, is valid and its written range fits within the instrument's written range."""
     try:
         table = load_fingering_table(instrument.fingering_table, data_directory)
     except FileNotFoundError as error:
@@ -82,7 +82,7 @@ def _load_family(family: str, data_directory: Path) -> tuple[Instrument, ...]:
 
 @lru_cache(maxsize=4)
 def load_catalog(data_directory: Path = DATA_DIRECTORY) -> Catalog:
-    """Lee las fichas de todas las familias, comprueba ids únicos y devuelve el catálogo."""
+    """Reads the sheets of all the families, checks unique ids and returns the catalog."""
     instruments: list[Instrument] = []
     for family in FAMILIES:
         instruments.extend(_load_family(family, data_directory))

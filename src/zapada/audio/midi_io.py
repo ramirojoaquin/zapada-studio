@@ -1,9 +1,8 @@
-"""Entrada y salida MIDI sin Qt: lista los puertos, abre el elegido, elige solo un teclado cuando hay uno solo y
-sobrevive a que se desenchufe y se vuelva a enchufar (error con código y reconexión).
+"""MIDI input and output without Qt: lists the ports, opens the chosen one, picks a keyboard by itself when there is
+only one and survives being unplugged and plugged back in (error with a code and reconnection).
 
-El backend (python-rtmidi) queda detrás de `MidiBackend` para poder probar todo con uno falso. Los mensajes de
-entrada llegan por callback desde el hilo de rtmidi: quien los consuma (el adaptador Qt) los pasa al hilo de la
-interfaz."""
+The backend (python-rtmidi) stays behind `MidiBackend` so everything can be tested with a fake one. The input messages
+arrive by callback from rtmidi's thread: whoever consumes them (the Qt adapter) passes them to the interface thread."""
 from __future__ import annotations
 
 import logging
@@ -24,20 +23,20 @@ NOTE_ON = 0x90
 CONTROL_CHANGE = 0xB0
 ALL_NOTES_OFF = 123
 SUSTAIN_CONTROLLER = 64
-# desde este valor el pedal sostiene; por debajo suelta (el medio pedal viaja entero en PedalEvent)
+# from this value the pedal sustains; below it releases (half pedal travels whole in PedalEvent)
 SUSTAIN_THRESHOLD = 64
-# Clientes que nunca se listan ni se eligen solos: el monitor de actividad conectado al piano real.
+# Clients that are never listed nor chosen by themselves: the activity monitor connected to the real piano.
 HIDDEN_PORT_PREFIXES = ("aw-watcher",)
-# Puertos que existen en toda máquina pero no son un teclado: no se eligen solos.
+# Ports that exist on every machine but are not a keyboard: they are not chosen by themselves.
 NOT_KEYBOARD_PREFIXES = ("Midi Through", "RtMidi", "Client-")
 _ADDRESS_SUFFIX = re.compile(r"\s+\d+:\d+$")
 
 
 @dataclass(frozen=True)
 class NoteEvent:
-    """Una nota del teclado. `received_at` (reloj monótono) es cuándo llegó el mensaje al callback de rtmidi, antes de
-    esperar el turno del hilo de la interfaz: el acorde se mide con ese instante y no con el de su atención, que
-    depende de lo ocupada que esté la interfaz. No cuenta para la igualdad."""
+    """A keyboard note. `received_at` (monotonic clock) is when the message reached rtmidi's callback, before waiting
+    for the interface thread's turn: the chord is measured with that instant and not with that of its handling, which
+    depends on how busy the interface is. It does not count for equality."""
 
     is_on: bool
     pitch: int
@@ -47,7 +46,8 @@ class NoteEvent:
 
 @dataclass(frozen=True)
 class PedalEvent:
-    """Pedal de sostenido (CC64) con su valor de 0 a 127: 0 suelto, 127 a fondo y lo del medio, medio pedal."""
+    """Sustain pedal (CC64) with its value from 0 to 127: 0 up, 127 fully down and whatever is in between, half
+    pedal."""
 
     value: int
 
@@ -57,7 +57,7 @@ class PedalEvent:
 
 
 def parse_message(message: list[int] | tuple[int, ...]) -> NoteEvent | PedalEvent | None:
-    """Nota o pedal de sostenido de un mensaje MIDI; cualquier otro mensaje (reloj, otros controles) es None."""
+    """Note or sustain pedal of a MIDI message; any other message (clock, other controls) is None."""
     if len(message) < 3:
         return None
     kind = message[0] & 0xF0
@@ -71,8 +71,8 @@ def parse_message(message: list[int] | tuple[int, ...]) -> NoteEvent | PedalEven
 
 
 class SustainTracker:
-    """Aplica el pedal a las notas que llegan del teclado: con el pedal apretado, soltar una tecla no apaga la nota
-    hasta que se suelta el pedal (o hasta que se vuelve a tocar). Lógica pura, sin hilos ni puertos."""
+    """Applies the pedal to the notes arriving from the keyboard: with the pedal down, releasing a key does not turn
+    the note off until the pedal is released (or until it is played again). Pure logic, without threads or ports."""
 
     def __init__(self) -> None:
         self._level = 0
@@ -83,7 +83,7 @@ class SustainTracker:
         return self._level >= SUSTAIN_THRESHOLD
 
     def process(self, event: NoteEvent | PedalEvent) -> list[NoteEvent]:
-        """Las notas que de verdad cambian de estado por este mensaje."""
+        """The notes that actually change state because of this message."""
         if isinstance(event, PedalEvent):
             was_down = self.is_pedal_down
             self._level = event.value
@@ -114,7 +114,7 @@ def all_notes_off_message(channel: int = 0) -> list[int]:
 
 
 def port_identity(name: str) -> str:
-    """El nombre del puerto sin la dirección ALSA ("24:0"), que cambia al volver a enchufar el aparato."""
+    """The port name without the ALSA address ("24:0"), which changes when the device is plugged back in."""
     return _ADDRESS_SUFFIX.sub("", name)
 
 
@@ -170,7 +170,7 @@ class _RtOutput:
 
 
 class RtMidiBackend:
-    """python-rtmidi con la API de ALSA, JACK o la del sistema que traiga la rueda."""
+    """python-rtmidi with the ALSA API, JACK or whichever the wheel brings."""
 
     def __init__(self) -> None:
         try:
@@ -227,16 +227,16 @@ class RtMidiBackend:
 
 
 def list_ports(backend: MidiBackend | None = None) -> tuple[list[str], list[str]]:
-    """Puertos de entrada y de salida visibles, solo para listarlos (no abre ninguno). Sin MIDI, CodedError."""
+    """Visible input and output ports, only to list them (it opens none). Without MIDI, CodedError."""
     backend = backend or RtMidiBackend()
     return ([name for name in backend.input_ports() if is_visible_port(name)],
             [name for name in backend.output_ports() if is_visible_port(name)])
 
 
 class MidiIO:
-    """Los dos puertos que usa la app. `input_choice` y `output_choice` son AUTO_PORT, NO_PORT o el nombre de un
-    puerto (sin dirección); `refresh()` reconcilia lo elegido con lo que hay conectado y se llama por reloj.
-    La salida nunca se elige sola: manda notas a un aparato real y solo lo hace si el usuario la eligió."""
+    """The two ports the app uses. `input_choice` and `output_choice` are AUTO_PORT, NO_PORT or a port's name (without
+    address); `refresh()` reconciles what is chosen with what is connected and is called by a timer. The output is never
+    chosen by itself: it sends notes to a real device and only does so if the user chose it."""
 
     def __init__(self, backend: MidiBackend, on_note: Callable[[NoteEvent], None],
                  on_pedal: Callable[[PedalEvent], None] | None = None) -> None:
@@ -261,7 +261,7 @@ class MidiIO:
         return [name for name in self._backend.output_ports() if is_visible_port(name)]
 
     def choose(self, input_choice: str, output_choice: str) -> None:
-        """Aplica la elección: cierra lo abierto y reconcilia de nuevo."""
+        """Applies the choice: closes what is open and reconciles again."""
         self.input_choice = input_choice
         self.output_choice = output_choice
         self._close_input()
@@ -271,8 +271,8 @@ class MidiIO:
         self.refresh()
 
     def refresh(self) -> bool:
-        """Revisa los puertos conectados: abre el elegido si apareció y cierra con error el que desapareció.
-        Devuelve True si cambió el estado (puerto abierto, cerrado o error)."""
+        """Checks the connected ports: opens the chosen one if it appeared and closes with an error the one that
+        disappeared. Returns True if the state changed (port opened, closed or error)."""
         before = (self.input_name, self.output_name, self.input_error, self.output_error)
         try:
             inputs = self.list_inputs()
@@ -339,8 +339,8 @@ class MidiIO:
         return self._output is not None
 
     def send(self, event: NoteEvent, channel: int = 0) -> None:
-        """Manda una nota a la salida abierta, por el canal pedido (0 a 15); sin salida no hace nada. Una falla de
-        envío cierra la salida con error para que `refresh()` la reabra."""
+        """Sends a note to the open output, on the requested channel (0 to 15); without an output it does nothing. A
+        send failure closes the output with an error so `refresh()` reopens it."""
         if self._output is None:
             return
         self._channels_sent.add(channel)
@@ -353,8 +353,7 @@ class MidiIO:
             logger.error("Falló el envío MIDI a %s: %s", lost, error)
 
     def silence_output(self) -> None:
-        """Apaga todas las notas de la salida, en cada canal por el que se mandó algo (corte de pausa, salto o
-        cierre)."""
+        """Turns off all the notes on the output, on each channel something was sent on (pause cut, jump or close)."""
         if self._output is None:
             return
         try:

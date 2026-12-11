@@ -1,7 +1,7 @@
-"""Silabeador español por reglas (RAE), sin dependencias, y división por palabra completa para los demás idiomas.
+"""Rule-based Spanish syllabifier (RAE), without dependencies, and whole-word division for the other languages.
 
-Se escribió propio en vez de usar pyphen: sus patrones son de guionado tipográfico (no parte hiatos ni respeta
-diptongos) y su licencia es GPL/LGPL/MPL. Aquí no hay licencia de terceros que declarar.
+It was written in-house instead of using pyphen: its patterns are typographic hyphenation (it does not split hiatus
+or respect diphthongs) and its license is GPL/LGPL/MPL. Here there is no third-party license to declare.
 """
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ STRONG = set("aeoáéó")
 WEAK = set("iuüíú")
 ACCENTED_WEAK = set("íú")
 VOWELS = STRONG | WEAK | set("ÁÉÓÍÚ".lower())
-# Grupos consonante + l/r que no se separan
+# Consonant + l/r clusters that are not separated
 INSEPARABLE = {"pl", "bl", "cl", "gl", "fl", "pr", "br", "cr", "gr", "fr", "tr", "dr", "kl", "kr"}
 DIGRAPHS = {"ch", "ll", "rr"}
 TOKEN = re.compile(r"^(\W*)(.*?)(\W*)$", re.UNICODE)
 
 
 def is_vowel_at(word: str, index: int) -> bool:
-    """Vocal, o 'y' al final de palabra (suena como i)."""
+    """Vowel, or 'y' at the end of a word (it sounds like i)."""
     char = word[index]
     if char in VOWELS:
         return True
@@ -27,14 +27,14 @@ def is_vowel_at(word: str, index: int) -> bool:
 
 
 def group_consonants(word: str) -> list[tuple[str, str]]:
-    """Convierte la palabra en una lista de núcleos ("V") y consonantes ("C"), uniendo dígrafos y qu/gu."""
+    """Turns the word into a list of nuclei ("V") and consonants ("C"), joining digraphs and qu/gu."""
     units = []
     index = 0
     while index < len(word):
         char = word[index]
         pair = word[index:index + 2]
         if is_vowel_at(word, index):
-            # la u muda de qu/gu + e/i ya se consumió con la consonante
+            # the silent u of qu/gu + e/i was already consumed with the consonant
             units.append(("V", char))
             index += 1
         elif pair in DIGRAPHS:
@@ -50,7 +50,7 @@ def group_consonants(word: str) -> list[tuple[str, str]]:
 
 
 def is_hiatus(left: str, right: str) -> bool:
-    """Dos vocales seguidas forman hiato si son 2 fuertes o si una débil lleva tilde."""
+    """Two consecutive vowels form a hiatus if they are 2 strong ones or if a weak one carries an accent mark."""
     if left in STRONG and right in STRONG:
         return True
     if left in ACCENTED_WEAK and right in STRONG | WEAK:
@@ -59,26 +59,26 @@ def is_hiatus(left: str, right: str) -> bool:
 
 
 def split_cluster(cluster: list[str]) -> int:
-    """Reparte un grupo de consonantes entre dos vocales: cuántas se quedan con la sílaba anterior."""
+    """Splits a consonant cluster between two vowels: how many stay with the previous syllable."""
     count = len(cluster)
     if count == 1:
         return 0
     last_two = cluster[-2] + cluster[-1]
     if count == 2:
         return 0 if last_two in INSEPARABLE else 1
-    # 3 o más: el par final inseparable pasa entero a la sílaba siguiente
+    # 3 or more: the final inseparable pair goes whole to the next syllable
     return count - 2 if last_two in INSEPARABLE else count - 1
 
 
 def syllabify_word(word: str) -> list[str]:
-    """Divide una palabra (solo letras, minúsculas o no) en sílabas, conservando el texto original."""
+    """Divides a word (letters only, lowercase or not) into syllables, keeping the original text."""
     lowered = word.lower()
     if not lowered:
         return []
     units = group_consonants(lowered)
     if not any(kind == "V" for kind, _ in units):
         return [word]
-    # posiciones de corte (índice de unidad donde empieza una sílaba nueva)
+    # cut positions (unit index where a new syllable starts)
     cuts = []
     previous_vowel = None
     for index, (kind, value) in enumerate(units):
@@ -91,7 +91,7 @@ def syllabify_word(word: str) -> list[str]:
             cluster = [units[position][1] for position in range(previous_vowel + 1, index)]
             cuts.append(previous_vowel + 1 + split_cluster(cluster))
         previous_vowel = index
-    # los cortes están en unidades: se pasan a posiciones de carácter
+    # the cuts are in units: they are converted to character positions
     unit_start = []
     char_position = 0
     for _, value in units:
@@ -108,8 +108,8 @@ def syllabify_word(word: str) -> list[str]:
 
 
 def syllabify_token(token: str) -> list[str]:
-    """Sílabas de un token con puntuación pegada: la puntuación inicial va a la primera sílaba y la final a la
-    última."""
+    """Syllables of a token with attached punctuation: the leading punctuation goes to the first syllable and the
+    trailing one to the last."""
     match = TOKEN.match(token)
     leading, core, trailing = match.groups()
     pieces = syllabify_word(core) if core else [core]
@@ -121,8 +121,8 @@ def syllabify_token(token: str) -> list[str]:
 
 
 def syllabify_for_language(token: str, language: str) -> list[str]:
-    """Sílabas de un token en el idioma dado: silabeo propio en español; en los demás idiomas, la palabra entera es
-    una sílaba (no hay reglas de silabeo para ellos todavía)."""
+    """Syllables of a token in the given language: own syllabification for Spanish; in the other languages, the whole
+    word is one syllable (there are no syllabification rules for them yet)."""
     if language == SPANISH:
         return syllabify_token(token)
     return [token]

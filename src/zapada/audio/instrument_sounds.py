@@ -1,11 +1,11 @@
-"""Con qué suena el MIDI de cada ficha de instrumento: el único lugar que lo decide (docs/app.md, "Sonido de cada
+"""What each instrument sheet's MIDI sounds with: the only place that decides it (docs/app.md, "Sonido de cada
 instrumento").
 
-Cada ficha (o, si la ficha es genérica, la familia de su parte) tiene un sonido: un instrumento muestreado en SFZ, que
-se renderiza con sfizz, y como respaldo siempre disponible un programa General MIDI, que se renderiza con FluidSynth y
-el soundfont del sistema. El SFZ se busca bajo la carpeta de sonidos (la ubicación `sounds` de
-zapada.runtime.locations), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar
-más que el segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
+Each sheet (or, if the sheet is generic, its part's family) has a sound: a sampled instrument in SFZ, rendered with
+sfizz, and as an always available fallback a General MIDI program, rendered with FluidSynth and the system soundfont.
+The SFZ is searched under the sounds folder (the `sounds` location of zapada.runtime.locations), in
+`<family>/<library>/<file>.sfz`: installing a library is copying it there, touching only gm()'s second argument in
+INSTRUMENT_SOUNDS (or FAMILY_SOUNDS). Without Qt."""
 from __future__ import annotations
 
 import hashlib
@@ -23,20 +23,21 @@ PIANO_SAMPLED_SOUND = "piano/salamander-grand-piano-v3/SalamanderGrandPianoV3.sf
 
 @dataclass(frozen=True)
 class InstrumentSound:
-    """El sonido de una ficha: programa General MIDI (0 a 127) o el kit de percusión del canal 10, y el SFZ preferido
-    (ruta relativa a la carpeta de sonidos), si hay uno elegido. Lo que sigue solo vale para el SFZ (FluidSynth recibe
-    las notas tal cual):
+    """A sheet's sound: General MIDI program (0 to 127) or the channel 10 percussion kit, and the preferred SFZ (path
+    relative to the sounds folder), if one is chosen. What follows only applies to the SFZ (FluidSynth receives the
+    notes as they are):
 
-    - `note_offset`: semitonos que se suman a cada nota, para las bibliotecas que mapean la altura escrita y no la que
-      suena (un bajo escrito una octava arriba, un xilófono una octava abajo). Se midió con sfizz, no se supone.
-    - `sampled_range`: las notas que suenan con el SFZ, ya sin el desplazamiento; una nota fuera se lleva por octavas
-      adentro (o, si no cabe, al borde más cercano) para que nunca quede muda.
-    - `note_map`: pares (nota, nota del SFZ) para una percusión cuyo mapa no tiene alguna nota General MIDI.
-    - `controllers`: pares (controlador, valor) que se mandan al empezar la parte (la mezcla de micrófono, por ejemplo).
-    - `samples_dir`: carpeta de muestras (relativa a la de sonidos) de las bibliotecas Karoryfer, cuyos SFZ la esperan
-      en la variable `$sample_dir` que da Sforzando.
-    - `polyphony` y `resampling_quality`: los de sfizz si no son los del piano (0 deja los del piano). La batería suena
-      igual con 64 voces y calidad 1 (la resta contra 256 y 3 queda a -56 dB) y cuesta menos de la mitad."""
+    - `note_offset`: semitones added to each note, for libraries that map the written pitch and not the sounding one (a
+      bass written an octave up, a xylophone an octave down). It was measured with sfizz, not assumed.
+    - `sampled_range`: the notes that sound with the SFZ, without the offset; a note outside is brought in by octaves
+    (or, if it does not fit, to the nearest edge) so it is never silent.
+    - `note_map`: (note, SFZ note) pairs for a percussion whose map lacks some General MIDI note.
+    - `controllers`: (controller, value) pairs sent when the part starts (the microphone mix, for example).
+    - `samples_dir`: samples folder (relative to the sounds one) of the Karoryfer libraries, whose SFZ expect it in the
+      `$sample_dir` variable that Sforzando provides.
+    - `polyphony` and `resampling_quality`: sfizz's if they are not the piano's (0 leaves the piano's). The drums
+    sound the same with 64 voices and quality 1 (the subtraction against 256 and 3 is at -56 dB) and cost less than
+    half."""
 
     gm_program: int
     is_percussion: bool = False
@@ -52,7 +53,7 @@ class InstrumentSound:
 
 @dataclass(frozen=True)
 class ResolvedSound:
-    """El sonido que se usa hoy en esta máquina: el SFZ si está instalado (`sfz`), si no el programa General MIDI."""
+    """The sound used today on this machine: the SFZ if it is installed (`sfz`), otherwise the General MIDI program."""
 
     sound: InstrumentSound
     sfz: Path | None
@@ -62,7 +63,7 @@ class ResolvedSound:
         return self.sfz is not None
 
     def describe(self) -> str:
-        """Identidad estable del sonido, para la clave de la caché de renders."""
+        """Stable identity of the sound, for the render cache key."""
         if self.sfz is not None:
             options = (self.sound.note_offset, self.sound.sampled_range, self.sound.note_map, self.sound.controllers,
                        self.sound.samples_dir, self.sound.polyphony, self.sound.resampling_quality)
@@ -71,9 +72,9 @@ class ResolvedSound:
 
 
 def gm(program: int, sampled: str = "", **sample_options) -> InstrumentSound:
-    """Un sonido General MIDI; `program` es el número del estándar contando desde 1, como lo publica la MIDI
-    Association (Violín es el 41), y se guarda desde 0. `sampled` y las opciones (note_offset, sampled_range, ...) son
-    el SFZ que suena en su lugar cuando está instalado: el programa es el respaldo."""
+    """A General MIDI sound; `program` is the standard's number counting from 1, as the MIDI Association publishes it
+    (Violin is 41), and it is saved from 0. `sampled` and the options (note_offset, sampled_range, ...) are the SFZ that
+    sounds in its place when it is installed: the program is the fallback."""
     return InstrumentSound(program - 1, sampled=sampled, **sample_options)
 
 
@@ -84,7 +85,7 @@ SHINYGUITAR = "guitar/shinyguitar/Programs/main.sfz"
 MTG_SAX = "winds/mtg-solosax/MTG Solo Saxophones/MTG {} Sax.sfz"
 HARMONICA = VCSL + "Aerophones/Free Aerophones/Harmonica-Hohner-{}.sfz"
 STRUCK_IDIOPHONES = VCSL + "Idiophones/Struck Idiophones/"
-# Naked Drums no tiene la nota 50 (tom agudo) de General MIDI: suena el tom de la nota 48.
+# Naked Drums does not have General MIDI's note 50 (high tom): the tom of note 48 sounds.
 PERCUSSION = InstrumentSound(0, is_percussion=True, sampled=NAKED_DRUMS, note_map=((50, 48),),
                          polyphony=64, resampling_quality=1)
 
@@ -94,10 +95,10 @@ GUITAR_STEEL = gm(26, SHINYGUITAR, samples_dir="guitar/shinyguitar/Samples", con
                   sampled_range=(33, 91))
 TROMBONE = gm(58, VSCO + "TromboneSus.sfz", sampled_range=(34, 65))
 
-# Sonido de cada ficha del catálogo (src/zapada/instruments/data). Programas General MIDI 1 (numeración de la MIDI
-# Association, desde 1). Las fichas que no están en GM toman el más parecido: la melódica y la quena, la armónica y
-# la flauta de caña; el charango, el cuatro y el cavaquinho, la guitarra de nylon. El SFZ de cada una y por qué se
-# eligió está en docs/app.md ("Sonido de cada instrumento"); los rangos y desplazamientos se midieron con sfizz.
+# Sound of each catalog sheet (src/zapada/instruments/data). General MIDI programs 1 (the MIDI Association's numbering,
+# from 1). Sheets not in GM take the closest one: the melodica and the quena, the harmonica and the reed flute; the
+# charango, the cuatro and the cavaquinho, the nylon guitar. Each one's SFZ and why it was chosen is in docs/app.md
+# ("Sonido de cada instrumento"); the ranges and offsets were measured with sfizz.
 INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "piano": gm(1, PIANO_SAMPLED_SOUND),
     "organ": gm(17),
@@ -176,8 +177,8 @@ INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "choir": gm(53),
 }
 
-# Sonido de una parte con ficha genérica (pentagrama, tablatura, rollo) según la familia del catálogo de su unidad
-# curada (una "Cuerdas" o unos "Vientos" sin ficha propia).
+# Sound of a part with a generic sheet (staff, tablature, roll) according to the catalog family of its curated unit (a
+# "Cuerdas" or some "Vientos" without its own sheet).
 FAMILY_SOUNDS: dict[str, InstrumentSound] = {
     "keyboard": INSTRUMENT_SOUNDS["piano"],
     "fretted": INSTRUMENT_SOUNDS["guitar"],
@@ -192,8 +193,8 @@ DEFAULT_SOUND = INSTRUMENT_SOUNDS["piano"]
 
 
 def sampled_note(sound: InstrumentSound, pitch: int) -> int:
-    """La nota que se manda al SFZ para una nota de la parte: dentro del rango muestreado (por octavas y, si el rango
-    no alcanza una octava, al borde más cercano), después el mapa de percusión y el desplazamiento de la biblioteca."""
+    """The note sent to the SFZ for a part's note: within the sampled range (by octaves and, if the range does not
+    reach an octave, to the nearest edge), then the percussion map and the library's offset."""
     mapped = dict(sound.note_map).get(pitch, pitch)
     if sound.sampled_range is not None:
         low, high = sound.sampled_range
@@ -233,15 +234,16 @@ def mirror_path(target: Path, mirror: Path) -> None:
 
 
 def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | None = None) -> Path:
-    """El SFZ listo para sfizz, armado en `scratch` con el SFZ raíz, sus hermanos (archivos y carpetas) y las carpetas
-    vecinas de su carpeta enlazados, porque los SFZ se incluyen entre sí por rutas relativas al archivo raíz y algunos
-    buscan las muestras en `../<carpeta>`. Dos cambios al texto:
+    """The SFZ ready for sfizz, built in `scratch` with the root SFZ, its siblings (files and folders) and the
+    neighboring folders of its folder linked, because SFZs include each other by paths relative to the root file and
+    some look for the samples in `../<folder>`. Two changes to the text:
 
-    - `hint_ram_based=1` carga las muestras enteras en memoria. Por omisión sfizz lee solo el comienzo de cada una
-      (8192 cuadros) y el resto en un hilo de fondo; `sfizz_render` no espera a ese hilo, así que con la máquina
-      cargada una nota podía cortarse a los 0,19 s y salir con otra altura. Con la muestra entera el audio no depende
-      del reloj.
-    - Las bibliotecas Karoryfer esperan la variable `$sample_dir` que da Sforzando: se define con su `samples_dir`."""
+    - `hint_ram_based=1` loads the samples whole into memory. By default sfizz only reads the start of each one (8192
+      frames) and the rest in a background thread; `sfizz_render` does not wait for that thread, so with the machine
+      loaded a note could be cut at 0.19 s and come out at another pitch. With the whole sample the audio does not
+      depend on the clock.
+    - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined with their
+      `samples_dir`."""
     if sound.sfz is None:
         raise ValueError("el sonido no tiene SFZ para preparar")
     staged_root = scratch / "sfz" / hashlib.sha1(str(sound.sfz).encode("utf-8")).hexdigest()[:12]
@@ -271,21 +273,21 @@ def sounds_dir(environ: dict[str, str] | None = None) -> Path:
 
 
 def instrument_sound(instrument_id: str, family: str = "") -> InstrumentSound:
-    """El sonido de la ficha; una ficha genérica o desconocida toma el de la familia de su parte, y sin familia, el
+    """The sheet's sound; a generic or unknown sheet takes that of its part's family, and without a family, the
     piano."""
     return INSTRUMENT_SOUNDS.get(instrument_id) or FAMILY_SOUNDS.get(family) or DEFAULT_SOUND
 
 
 def resolve_sound(instrument_id: str, family: str = "", has_sfizz: bool = True,
                   environ: dict[str, str] | None = None) -> ResolvedSound:
-    """El sonido con que se renderiza hoy la ficha: su SFZ si está instalado y hay sfizz_render, si no el programa
-    General MIDI."""
+    """The sound the sheet is rendered with today: its SFZ if it is installed and sfizz_render exists, otherwise the
+    General MIDI program."""
     return resolve_sound_for(instrument_sound(instrument_id, family), has_sfizz, environ)
 
 
 def resolve_sound_for(sound: InstrumentSound, has_sfizz: bool = True,
                       environ: dict[str, str] | None = None) -> ResolvedSound:
-    """Lo mismo para un sonido ya elegido."""
+    """The same for an already chosen sound."""
     if not sound.sampled or not has_sfizz:
         return ResolvedSound(sound, None)
     sfz = sounds_dir(environ) / sound.sampled

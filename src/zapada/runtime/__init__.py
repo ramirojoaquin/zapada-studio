@@ -1,1 +1,1 @@
-"""Entorno de ejecución: motores, instaladores, procesador, ubicaciones, modelos y presupuesto de recursos."""
+"""Runtime environment: engines, installers, processor, locations, models and resource budget."""

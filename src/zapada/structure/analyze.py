@@ -1,8 +1,7 @@
-"""Estructura de la canción: secciones por novedad sobre la autosimilitud por compás, escritas en
-analysis/structure.json.
+"""Song structure: sections by novelty over the per-bar self-similarity, written to analysis/structure.json.
 
-Corre como trabajo de la cola (zapada-studio structure <carpeta-obra> [--replace-edited]). Usa audio.wav y, si existen,
-los acordes de analysis/chords.json, la letra y el mapa de tempo de la partitura. Contrato en docs/formats.md.
+Runs as a queue job (zapada-studio structure <work-folder> [--replace-edited]). It uses audio.wav and, if they
+exist, the chords of analysis/chords.json, the lyrics and the score's tempo map. Contract in docs/formats.md.
 """
 from __future__ import annotations
 
@@ -40,7 +39,7 @@ MIN_MEASURES = 4
 
 
 def read_measure_times(score_dir: Path) -> np.ndarray:
-    """Inicios de compás del primer `<fuente>.tempo.json` legible de la partitura; vacío si no hay."""
+    """Bar starts from the first readable `<source>.tempo.json` of the score; empty if there is none."""
     for path in sorted(score_dir.glob("*.tempo.json")):
         try:
             times = [float(measure["time"]) for measure in json.loads(path.read_text(encoding="utf-8"))["measures"]]
@@ -52,7 +51,7 @@ def read_measure_times(score_dir: Path) -> np.ndarray:
 
 
 def read_lyric_words(lyrics_file: Path) -> list[tuple[float, str]]:
-    """Cada palabra de la letra con su tiempo de inicio; vacío si la obra no tiene letra o no se lee."""
+    """Each lyrics word with its start time; empty if the work has no lyrics or they cannot be read."""
     if not lyrics_file.is_file():
         return []
     try:
@@ -63,7 +62,8 @@ def read_lyric_words(lyrics_file: Path) -> list[tuple[float, str]]:
 
 
 def chord_of_each_bar(chords_file: Path, bar_times: np.ndarray) -> list[str]:
-    """El acorde que domina cada compás ("" sin acorde); todo vacío si la obra aún no tiene analysis/chords.json."""
+    """The chord that dominates each bar ("" without a chord); all empty if the work does not have
+    analysis/chords.json yet."""
     bar_count = len(bar_times) - 1
     symbols = [""] * bar_count
     if not chords_file.is_file():

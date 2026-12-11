@@ -1,11 +1,11 @@
-"""Paso `clean-audio` (COMP-21): limpia el audio original de la obra sin IA (zumbido de red de 50 o 60 Hz con sus
-armónicos, ruido de fondo y clics) y lo escribe aparte, en `Transcripcion/audio-clean.flac`, con lo medido en
-`Transcripcion/audio-clean.json`. Nunca toca `audio.wav`: el original queda siempre y la limpieza se descarta
-borrando los 2 archivos nuevos. Contrato en docs/formats.md ("Limpieza de audio").
+"""`clean-audio` step (COMP-21): cleans the work's original audio without AI (50 or 60 Hz mains hum with its harmonics,
+background noise and clicks) and writes it separately, in `Transcripcion/audio-clean.flac`, with what was measured in
+`Transcripcion/audio-clean.json`. It never touches `audio.wav`: the original always stays and the cleaning is discarded
+by deleting the 2 new files. Contract in docs/formats.md ("Limpieza de audio").
 
-Se corre a pedido, no forma parte de "Completar lo que falta".
+It runs on request and is not part of "Completar lo que falta".
 
-Uso: python -m zapada.works.clean_audio <carpeta-obra> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60]
+Usage: python -m zapada.works.clean_audio <work-folder> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60]
     [--amount 0-1]
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def has_clean_audio(paths: WorkPaths) -> bool:
 
 
 def discard_clean_audio(paths: WorkPaths) -> bool:
-    """Borra el audio limpio y su informe (el original no se toca); dice si había algo."""
+    """Deletes the clean audio and its report (the original is not touched); says whether there was anything."""
     found = False
     for path in (paths.clean_audio_file, paths.clean_audio_report_file):
         if path.is_file():
@@ -46,7 +46,7 @@ def discard_clean_audio(paths: WorkPaths) -> bool:
 
 
 def read_clean_report(paths: WorkPaths) -> dict | None:
-    """El informe de la última limpieza, o None si no hay o no se puede leer."""
+    """The report of the last cleaning, or None if there is none or it cannot be read."""
     try:
         return json.loads(paths.clean_audio_report_file.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -63,8 +63,8 @@ def report_payload(options: CleanOptions, report: CleanReport, seconds: float) -
 
 
 def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: ProgressReporter) -> CleanReport:
-    """Limpia `audio.wav` y escribe el resultado y su informe. El archivo se arma como `.part` y se renombra al
-    final."""
+    """Cleans `audio.wav` and writes the result and its report. The file is built as a `.part` and renamed at the
+    end."""
     import soundfile
 
     if not paths.audio_file.is_file():
@@ -109,7 +109,7 @@ def options_from_arguments(arguments: list[str] | None = None) -> tuple[Path, Cl
 
 
 def build_arguments(options: CleanOptions, work_root: Path) -> list[str]:
-    """Argumentos del CLI para encolar la limpieza (la inversa de `options_from_arguments`)."""
+    """CLI arguments to queue the cleaning (the inverse of `options_from_arguments`)."""
     arguments = [CLEAN_AUDIO_STAGE, str(work_root), "--amount", repr(float(options.noise_reduction))]
     if not options.is_hum_removed:
         arguments.append("--no-hum")

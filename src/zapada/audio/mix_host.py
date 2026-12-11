@@ -1,14 +1,14 @@
-"""Proceso del mezclador de pistas: lectura de las pistas, la mezcla, el único Rubber Band R3 y la salida de audio
-corren en un proceso propio, con su propio GIL (como el piano en vivo: en el proceso de la interfaz el callback de audio
-esperaba el GIL detrás del repintado de Qt y vaciaba el buffer). Sin Qt.
+"""Track mixer process: reading the tracks, the mix, the single Rubber Band R3 and the audio output run in their own
+process, with their own GIL (like the live piano: in the interface process the audio callback waited for the GIL
+behind Qt's repainting and emptied the buffer). Without Qt.
 
-La app manda órdenes por un Pipe de multiprocessing (tuplas: cargar las pistas de una obra, cambiar el juego de pistas
-sin cortar (una unidad curada recuperada o sacada), ganancias, velocidad y altura, loop, volumen, saltar, retener,
-reproducir, cambiar al proxy de Optimizar, la grilla y los ajustes del clic, la cuenta previa, abrir y cerrar la salida)
-y recibe respuestas: cargada, falló, salida abierta o cerrada, cuenta previa terminada y unas 30 veces por segundo
-mientras suena la posición que se oye (en segundos de la obra, con su instante monotónico, que es el mismo en los dos
-procesos) y el nivel de cada pista y de la salida, por canal (izquierdo, derecho). Si la app muere, el proceso lo nota
-por el Pipe cerrado o por os.getppid()."""
+The app sends orders through a multiprocessing Pipe (tuples: load a work's tracks, change the set of tracks without
+cutting (a curated unit recovered or removed), gains, speed and pitch, loop, volume, jump, hold, play, switch to the
+Optimizar proxy, the click's grid and settings, the count-in, open and close the output) and receives replies: loaded,
+failed, output opened or closed, count-in finished and, about 30 times per second while it sounds, the position that
+is heard (in work seconds, with its monotonic instant, which is the same in both processes) and the level of each
+track and of the output, per channel (left, right). If the app dies, the process notices through the closed Pipe or
+through os.getppid()."""
 from __future__ import annotations
 
 import logging
@@ -50,7 +50,7 @@ class ClickSettings:
 
 
 class MixHost:
-    """Aplica las órdenes de la app al pipeline y a la salida; devuelve la respuesta de las que la tienen."""
+    """Applies the app's orders to the pipeline and the output; returns the reply of those that have one."""
 
     def __init__(self, stream_factory: Callable | None = None) -> None:
         self._stream_factory = stream_factory or open_output_stream
@@ -140,8 +140,8 @@ class MixHost:
 
     def _set_sources(self, stem_paths: dict[str, str], gains: dict[str, float], meter_gains: dict[str, float],
                      pans: dict[str, float] | None = None, eqs: dict[str, EqChain] | None = None) -> tuple | None:
-        """Otro juego de pistas de la misma obra (se recuperó o se sacó una unidad curada): la mezcla en vivo se rearma
-        con las pistas nuevas desde la posición que suena, sin cerrar la salida."""
+        """Another set of tracks of the same work (a curated unit was recovered or removed): the live mix is rebuilt
+        with the new tracks from the position that is sounding, without closing the output."""
         self._stem_paths = dict(stem_paths)
         self._gains, self._meter_gains, self._pans = dict(gains), dict(meter_gains), dict(pans or {})
         self._eqs = dict(eqs or {})
@@ -179,7 +179,7 @@ class MixHost:
         self.output.set_playing(is_playing)
 
     def _set_click_grid(self, times: list[float] | None, accents: list[bool] | None = None) -> None:
-        """La grilla de pulsos de la obra (segundos y primer tiempo de cada compás); None la quita."""
+        """The work's beat grid (seconds and first beat of each bar); None removes it."""
         self._click_grid = None if not times else ClickGrid(np.asarray(times, dtype=np.float64),
                                                             np.asarray(accents, dtype=bool))
         self.output.click.set_grid(self._click_grid)
@@ -194,11 +194,11 @@ class MixHost:
         self.output.click.gain = self._click.amplitude
 
     def _count_in(self, bars: int) -> None:
-        """Reproduce con `bars` compases de cuenta previa; al terminar la reproducción sigue y se avisa."""
+        """Plays with `bars` bars of count-in; when it finishes, playback continues and it is reported."""
         self.output.begin_count_in(bars)
 
     def _set_proxy(self, path: str | None, proxy_speed: float) -> tuple | None:
-        """Pasa al proxy (path) o vuelve a la mezcla en vivo (None), desde la posición que suena."""
+        """Switches to the proxy (path) or back to the live mix (None), from the position that is sounding."""
         position = round(self.output.media_frame())
         try:
             if path is None:
@@ -229,7 +229,7 @@ class MixHost:
         return ("closed", self.output.blocks, self.output.underflows, self.output.max_busy_seconds)
 
     def report(self, now: float) -> tuple | None:
-        """Posición que se oye y nivel de cada pista, a lo sumo cada REPORT_INTERVAL_SECONDS mientras suena."""
+        """Position that is heard and level of each track, at most every REPORT_INTERVAL_SECONDS while it sounds."""
         if self.output is None:
             return None
         self._close_retired(self.output)
@@ -257,8 +257,8 @@ class MixHost:
 
 
 def serve_mix(connection: Connection, parent_pid: int, host: MixHost) -> None:
-    """Atiende órdenes hasta "shutdown", el cierre del Pipe o la muerte de la app, e informa la posición mientras
-    suena. Corre en el proceso del mezclador (y en un hilo en las pruebas)."""
+    """Handles orders until "shutdown", the Pipe closing or the app's death, and reports the position while it sounds.
+    It runs in the mixer process (and in a thread in the tests)."""
     try:
         serve_connection(connection, parent_pid, host.handle, process_name="mixer",
                          poll_seconds=host.poll_seconds, report=host.report)
@@ -267,6 +267,6 @@ def serve_mix(connection: Connection, parent_pid: int, host: MixHost) -> None:
 
 
 def run_mix_process(connection: Connection, parent_pid: int) -> None:
-    """Punto de entrada del proceso del mezclador (multiprocessing "spawn")."""
+    """Entry point of the mixer process (multiprocessing "spawn")."""
     limit_realtime_cpu()
     serve_mix(connection, parent_pid, MixHost())

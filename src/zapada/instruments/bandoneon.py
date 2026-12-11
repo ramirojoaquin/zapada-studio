@@ -1,7 +1,7 @@
-"""Bandoneón bisonoro de 142 voces (VIS-23): botón, mano y sentido del fuelle por nota, con camino de menor costo.
+"""Bisonoric 142-voice bandoneon (VIS-23): button, hand and bellows direction per note, with a lowest-cost path.
 
-La disposición sale de data/layouts/bandoneon_142.toml (Caccia, CC BY 4.0). Costos: cambiar de sentido del fuelle 3.0,
-cambiar de mano 1.0, y 0.01 extra por usar la izquierda (así la derecha gana los empates).
+The layout comes from data/layouts/bandoneon_142.toml (Caccia, CC BY 4.0). Costs: changing bellows direction 3.0,
+changing hand 1.0, and 0.01 extra for using the left hand (so the right hand wins ties).
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ LAYOUT_FILE = "layouts/bandoneon_142.toml"
 
 @dataclass(frozen=True)
 class Button:
-    """Un botón: nota que da al abrir el fuelle y nota que da al cerrarlo, en MIDI."""
+    """A button: the note it gives when the bellows open and the note it gives when they close, in MIDI."""
 
     hand: str
     number: int
@@ -39,7 +39,7 @@ class Button:
 
 @dataclass(frozen=True)
 class Candidate:
-    """Un botón con el sentido del fuelle en que da la nota."""
+    """A button with the bellows direction in which it gives the note."""
 
     hand: str
     number: int
@@ -48,7 +48,7 @@ class Candidate:
 
 @dataclass(frozen=True)
 class BandoneonChoice:
-    """Elección para una nota: la sugerida y las alternativas del mismo sentido y del otro."""
+    """Choice for a note: the suggested one and the alternatives in the same direction and in the other."""
 
     midi: int
     chosen: Candidate
@@ -58,7 +58,7 @@ class BandoneonChoice:
 
 @lru_cache(maxsize=1)
 def load_layout() -> tuple[Button, ...]:
-    """Los 71 botones (38 a la derecha, 33 a la izquierda) de la disposición de 142 voces."""
+    """The 71 buttons (38 on the right, 33 on the left) of the 142-voice layout."""
     table = read_data_file(LAYOUT_FILE)
     return tuple(
         Button(
@@ -102,7 +102,7 @@ def _alternatives(
     previous: Candidate | None,
     following: Candidate | None,
 ) -> tuple[list[Candidate], list[Candidate]]:
-    """Otros botones que dan la nota, ordenados por el costo local que sumarían, separados por sentido."""
+    """Other buttons that give the note, sorted by the local cost they would add, separated by direction."""
 
     def local_cost(candidate: Candidate) -> float:
         cost = _step_cost(previous, candidate) if previous is not None else 0.0
@@ -117,9 +117,9 @@ def _alternatives(
 
 
 def assign_bandoneon(midis: list[int] | tuple[int, ...]) -> tuple[BandoneonChoice, ...]:
-    """Elige botón, mano y sentido para cada nota de una secuencia, con el camino de menor costo.
+    """Chooses button, hand and direction for each note of a sequence, with the lowest-cost path.
 
-    Lanza ValueError si una nota no existe en la disposición (las 142 voces, sin bisonoros inventados).
+    Raises ValueError if a note does not exist in the layout (the 142 voices, no invented bisonoric buttons).
     """
     if not midis:
         return ()
