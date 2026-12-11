@@ -102,7 +102,7 @@ def test_the_installer_builds_stop_on_a_tag_that_is_not_the_version(monkeypatch,
     assert "v0.0.1" in capsys.readouterr().err
     monkeypatch.setenv("GITHUB_REF_TYPE", "branch")
     assert check.main() == 0
-    assert capsys.readouterr().out.strip() == "1.0.0"
+    assert capsys.readouterr().out.strip() == "0.1.0"
 
 
 def test_latest_json_is_not_written_for_a_tag_that_is_not_the_version(monkeypatch, tmp_path):

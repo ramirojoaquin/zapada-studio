@@ -10,6 +10,9 @@
 Desktop app for learning songs by ear: open a video, an audio file, a MIDI file or a score and Zapada Studio shows you
 the notes, separates the instruments and lets you practice with the song at any speed and in any key.
 
+> **Beta.** Zapada Studio is in its first public version (0.1). It works, but expect rough edges: if something fails,
+> choose "Report a problem..." in the command palette (`Ctrl+K`) or open an issue.
+
 ![A work open in Zapada Studio: notes falling onto the keyboard, with each hand in its own color](docs/images/work.png)
 
 ## What it does
