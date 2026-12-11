@@ -26,7 +26,7 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys, with_keys_h
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import Text, bind_call, on_language_change
+from zapada.app.ui.live_text import Text, bind_call, bind_tooltip, on_language_change
 from zapada.app.ui.panel_widgets import (
     ListWithEmptyState,
     SwitchRow,
@@ -421,16 +421,17 @@ class WorkActionsPanel(QWidget):
             layout.addWidget(button)
         self.separate_button = make_button(
             lambda: self.tr("Separate instruments"),
-            lambda: self.tr("Separates the vocals, drums, bass, guitar and piano into their own tracks and "
-                            "transcribes the piano alone, so the score does not mix in the other instruments"),
+            lambda: self.tr("Separates the vocals, drums, bass, guitar, piano and the other instruments into their "
+                            "own tracks and transcribes each one with the engine that suits it"),
             "ph.faders")
         self.separate_button.hide()
         layout.addWidget(self.separate_button)
         self._solo_name: Text = ""
         self.solo_caption = make_caption(self._solo_caption_text, "Caption")
         self.solo_caption.setWordWrap(True)
-        self.solo_caption.setToolTip(self.tr("A single instrument plays in this recording: its notes are transcribed "
-                                             "from the original audio with the engine that suits it"))
+        bind_tooltip(self.solo_caption, lambda: self.tr("A single instrument plays in this recording: its notes are "
+                                                        "transcribed from the original audio with the engine that "
+                                                        "suits it"))
         self.solo_caption.hide()
         layout.addWidget(self.solo_caption)
         self.lyrics_language = LyricsLanguageSection()

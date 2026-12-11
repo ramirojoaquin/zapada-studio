@@ -75,3 +75,14 @@ def test_a_work_of_several_instruments_has_no_solo_caption(qtbot, window, tmp_pa
     open_work(qtbot, window, root)
     assert window.work_view.multitrack.is_multitrack()
     assert window.work_view.actions_panel.solo_caption.isHidden()
+
+
+def test_the_solo_caption_follows_the_language(qtbot, window, tmp_path):
+    from zapada.app.i18n import install_language
+
+    paths = make_solo_work(tmp_path / "violin", {"guitar": 0.0})
+    open_work(qtbot, window, paths.root)
+    install_language("es")
+    caption = window.work_view.actions_panel.solo_caption
+    qtbot.waitUntil(lambda: caption.text() == "Instrumento solista: Guitarra", timeout=5000)
+    assert caption.toolTip().startswith("En esta grabación toca un solo instrumento")
