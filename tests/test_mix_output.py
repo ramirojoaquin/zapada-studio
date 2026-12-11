@@ -230,4 +230,4 @@ def test_a_thread_that_is_gone_does_not_kill_the_process(monkeypatch, caplog):
     monkeypatch.setattr(os, "sched_setscheduler", gone)
     with caplog.at_level("WARNING"):
         assert make_thread_realtime(999999) == NORMAL_SCHEDULING
-    assert "ya no existe" in caplog.text
+    assert "no longer exists" in caplog.text

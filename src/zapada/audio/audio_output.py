@@ -17,6 +17,11 @@ from zapada.errors import CodedError
 
 logger = logging.getLogger(__name__)
 
+# ZAPADA_AUDIO_DEVICE chooses the output of the mixer and of the live outputs (piano, metronome, calibration): empty,
+# the system's default; "null", none (the tests use it, so nothing ever sounds on the sound card); any other value,
+# the name of a PortAudio device.
+AUDIO_DEVICE_ENV = "ZAPADA_AUDIO_DEVICE"
+NULL_AUDIO_DEVICE = "null"
 # Sample rate of every live output (piano, metronome, calibration): the one the mixer and the devices run at.
 SAMPLE_RATE = 48_000
 CHANNELS = 2
@@ -84,6 +89,54 @@ def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> s
     return f"SCHED_FIFO {priority} (rtkit)"
 
 
+class NullStatus:
+    output_underflow = False
+
+
+class NullStream:
+    """Output without a device: a thread calls the callback every block, at the monotonic clock's pace, and discards the
+    audio. It has the same interface as sounddevice.OutputStream in what MixOutput and SoundDeviceOutput use; the
+    callback gets no timing (None), so each one falls back to its own latency."""
+
+    is_device = False
+
+    def __init__(self, samplerate: float, channels: int, blocksize: int, callback: Callable, **_options) -> None:
+        self.samplerate = samplerate
+        self.channels = channels
+        self.blocksize = blocksize
+        self.latency = 0.0
+        self._callback = callback
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, name="null-audio-output", daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        period = self.blocksize / self.samplerate
+        deadline = time.monotonic()
+        buffer = np.zeros((self.blocksize, self.channels), dtype=np.float32)
+        while not self._stop.is_set():
+            self._callback(buffer, self.blocksize, None, NullStatus())
+            deadline += period
+            self._stop.wait(max(0.0, deadline - time.monotonic()))
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join()
+            self._thread = None
+
+    def close(self) -> None:
+        self.stop()
+
+
+def is_null_output() -> bool:
+    return os.environ.get(AUDIO_DEVICE_ENV, "") == NULL_AUDIO_DEVICE
+
+
 class SoundDeviceOutput:
     """A fixed-block float32 stereo output stream. It counts the blocks, the buffer underflows and the callback's CPU
     time, to measure."""
@@ -105,12 +158,17 @@ class SoundDeviceOutput:
 
     def start(self) -> None:
         """Opens and starts the stream and moves its thread to real time; raises CodedError if PortAudio cannot open
-        the output."""
+        the output. With ZAPADA_AUDIO_DEVICE=null nothing is opened: a thread renders the blocks and discards them."""
+        self._forget_callback_thread()
+        if is_null_output():
+            self._stream = NullStream(samplerate=self.sample_rate, channels=CHANNELS, blocksize=self.block_frames,
+                                      callback=self._callback)
+            self._stream.start()
+            return
         try:
             import sounddevice
         except OSError as error:
             raise CodedError("live-piano-device-failed", str(error)) from error
-        self._forget_callback_thread()
         try:
             self._stream = sounddevice.OutputStream(
                 samplerate=self.sample_rate, blocksize=self.block_frames, channels=CHANNELS, dtype="float32",
@@ -138,7 +196,7 @@ class SoundDeviceOutput:
             self._callback_started.set()
         if status.output_underflow:
             self.underflows += 1
-        lead = timing.outputBufferDacTime - timing.currentTime
+        lead = timing.outputBufferDacTime - timing.currentTime if timing is not None else 0.0
         heard_at = time.monotonic() + (lead if 0.0 < lead < 1.0 else self.latency)
         self._render(output, heard_at)
         self.blocks += 1
