@@ -15,6 +15,10 @@ from subprocess import CompletedProcess
 
 from zapada.works.media_convert import FetchError, run_command
 
+# Every yt-dlp run starts like this: the bundled yt-dlp, never updating itself, and with `--ignore-config` so the
+# person's own yt-dlp configuration (`-x`, `--recode-video`, `--exec`...) cannot change what the import gets.
+YT_DLP_COMMAND = (sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-update")
+
 SEARCH_RESULT_LIMIT = 10
 THUMBNAIL_TIMEOUT_SECONDS = 10
 THUMBNAIL_MAX_BYTES = 2_000_000
@@ -97,14 +101,12 @@ def parse_listing(text: str) -> Listing:
 
 
 def build_search_command(query: str, limit: int) -> list[str]:
-    return [sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--dump-json",
-            f"ytsearch{limit}:{query}"]
+    return [*YT_DLP_COMMAND, "--no-warnings", "--flat-playlist", "--dump-json", f"ytsearch{limit}:{query}"]
 
 
 def build_listing_command(url: str) -> list[str]:
     """`--yes-playlist`: here the whole list is wanted, unlike in each song's download."""
-    return [sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--yes-playlist",
-            "--dump-single-json", url]
+    return [*YT_DLP_COMMAND, "--no-warnings", "--flat-playlist", "--yes-playlist", "--dump-single-json", url]
 
 
 def search_videos(query: str, limit: int = SEARCH_RESULT_LIMIT, run: CommandRunner = run_command) -> list[ListedEntry]:

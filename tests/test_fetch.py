@@ -10,7 +10,7 @@ from work_factory import create_work
 from zapada import progress
 from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter, parse_line
-from zapada.works import fetch, media_convert, media_download
+from zapada.works import fetch, media_convert, media_download, media_listing
 from zapada.works.media_convert import FetchError
 from zapada.works.work import mix_proxy_owner
 
@@ -54,10 +54,25 @@ def test_download_command_uses_required_flags(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
     command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT,
                                                     Path("/t/video.%(ext)s"))
-    for flag in ("--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
+    for flag in ("--ignore-config", "--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
         assert flag in command
     assert command[command.index("--progress-template") + 1] == media_download.YT_DLP_PROGRESS_TEMPLATE
     assert command[-1] == "https://example.com/v"
+
+
+def test_no_yt_dlp_command_reads_the_user_configuration(monkeypatch, tmp_path):
+    calls = []
+
+    def capture(command, operation):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="{}", stderr="")
+
+    monkeypatch.setattr(media_download, "run_command", capture)
+    media_download.fetch_metadata("https://example.com/v")
+    media_download.list_search_candidates("song", 3)
+    commands = [*calls, media_download.build_download_command("https://example.com/v", "best", tmp_path / "x"),
+                media_listing.build_search_command("song", 3), media_listing.build_listing_command("https://a.b/l")]
+    assert all(command[1:5] == ["-m", "yt_dlp", "--ignore-config", "--no-update"] for command in commands)
 
 
 def test_yt_dlp_progress_line_uses_exact_total_then_estimate():
