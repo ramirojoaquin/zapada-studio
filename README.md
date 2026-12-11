@@ -37,7 +37,7 @@ the notes, separates the instruments and lets you practice with the song at any 
 - **Export.** MP4 video with the viewers, audio of the mix, MIDI, DAWproject and a `.zapada` package to take the work to
   another computer.
 - **MIDI keyboard.** Wait mode: the work moves on when you play the next note.
-- **Interface in English and Spanish**, switching language instantly.
+- **Interface in 32 languages** (English and 31 translations), switching language instantly.
 
 ![The library of works](docs/images/library.png)
 
