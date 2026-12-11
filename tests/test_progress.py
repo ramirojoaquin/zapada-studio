@@ -1,7 +1,6 @@
 """Progress protocol: emitter, parser and bash CLI."""
 import io
 import json
-import os
 import signal
 import threading
 
@@ -199,7 +198,6 @@ def test_a_cancellable_job_turns_a_disk_error_into_its_own_code():
 def test_a_cancelled_job_ends_its_steps_without_reporting_a_failure():
     """SIGTERM from the queue: the step in progress is left without a failure of its own and the writers' cleanup
     runs; the handler of the signal is given back afterwards."""
-    import os
     import signal
     import time
 
@@ -210,7 +208,7 @@ def test_a_cancelled_job_ends_its_steps_without_reporting_a_failure():
     def job() -> None:
         with reporter.step("write"):
             try:
-                os.kill(os.getpid(), signal.SIGTERM)
+                signal.raise_signal(signal.SIGTERM)
                 time.sleep(5)
             finally:
                 cleaned.append(True)
@@ -227,7 +225,7 @@ class SignalledCondition(threading.Condition):
 
     def __enter__(self):
         entered = super().__enter__()
-        os.kill(os.getpid(), signal.SIGTERM)
+        signal.raise_signal(signal.SIGTERM)
         return entered
 
 
@@ -258,7 +256,7 @@ def test_a_cancel_not_checked_inside_checkpoints_is_raised_when_they_end():
 
     def job() -> None:
         with progress.cancellation_checkpoints():
-            os.kill(os.getpid(), signal.SIGTERM)
+            signal.raise_signal(signal.SIGTERM)
             reached.append("after the signal")
         reached.append("after the block")
 
