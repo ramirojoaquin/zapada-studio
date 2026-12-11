@@ -1,4 +1,4 @@
-"""Mixer end to end (F5c): the main window with the real player (mpv with ao=null) and the mixer in its
+"""Mixer end to end: the main window with the real player (mpv with ao=null) and the mixer in its
 process with the null output (conftest.py), over a band work with synthetic tracks and its video.
 
 Each step is done with real clicks and checks three things: the mixer state in the player, that work.json saved it
@@ -26,7 +26,7 @@ pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 WORK_ID = "banda"
 SECONDS = 20.0
-# The 14 tracks of a refined band work (F5), each with its tone so that it sounds and measures level.
+# The 14 tracks of a refined band work, each with its tone so that it sounds and measures level.
 TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(
     ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash", "bass",
      "guitar", "piano", "other"))}

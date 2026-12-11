@@ -1,6 +1,6 @@
 """Tablature without interface: string and fret of each note of a part on a fretted string instrument.
 
-Each note goes to a string and a fret chosen with the F3 fingering algorithm (`instruments.fretted`, Viterbi with
+Each note goes to a string and a fret chosen with the fingering algorithm (`instruments.fretted`, Viterbi with
 playability costs). Before that, the range rule shifts by octaves the note that does not fit the
 instrument; how many were shifted is shown by the viewer's bar. A chord with more notes than strings keeps the
 highest ones.

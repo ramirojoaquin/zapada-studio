@@ -124,7 +124,7 @@ def test_exporting_a_video_from_the_work_panel_until_done_in_the_jobs_panel(qtbo
     dialog = open_dialog_from_work_panel(qtbot, window)
     assert dialog.top_viewer.viewer() == "piano" and dialog.top_viewer.track() == "piano"
     assert dialog.bottom_viewer.viewer() == "tablature" and dialog.bottom_viewer.track() == "bass"
-    # All the viewers of the catalog can be exported, the staff and those of F9c included.
+    # All the viewers of the catalog can be exported, the staff and the song viewers included.
     combo = dialog.top_viewer.viewer_combo
     for viewer in ("staff", "drum-kit", "voice", "karaoke"):
         item = combo.model().item(combo.findData(viewer))

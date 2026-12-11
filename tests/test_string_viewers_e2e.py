@@ -1,4 +1,4 @@
-"""String viewers with real clicks on the whole window (F9a): choosing
+"""String viewers with real clicks on the whole window: choosing
 the part in the Part menu, the viewer in the Viewer menu (the native one first), seeing the notes placed on the strings
 and
 changing their options from the bar (with a right click to go back to the default); the options come back on reopening

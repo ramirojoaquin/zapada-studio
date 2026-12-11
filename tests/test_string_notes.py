@@ -1,4 +1,4 @@
-"""Notes in the string viewers (F9a): string, fret and finger with the chosen tuning, capo and zone;
+"""Notes in the string viewers: string, fret and finger with the chosen tuning, capo and zone;
 position and finger on bowed strings; what sounds, the current chord and the next one; the suggested strumming."""
 import numpy as np
 

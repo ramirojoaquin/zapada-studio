@@ -1,5 +1,5 @@
 """Viewer engine: each viewer is a scene drawn on screen (its widget, QRhi or QPainter) and also offscreen, frame by
-frame, with QPainter on a QImage and given a time, without a window (the F10 video export uses it that way).
+frame, with QPainter on a QImage and given a time, without a window (the video export uses it that way).
 
 The GPU scenes (keyboard, falling notes, roll, tablature) build a `QuadBatch` per frame; offscreen `paint_quads` draws
 that same batch with QPainter following the math of shaders/quad.frag, so what is exported comes from the same code as

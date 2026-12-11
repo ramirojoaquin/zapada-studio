@@ -186,8 +186,8 @@ def test_the_transposition_shifts_the_lit_keys(work, tmp_path):
 
 
 def test_the_string_and_fingering_viewers_export_with_their_saved_options(work, tmp_path):
-    """F9a and F9b in the video: each viewer of the 2 families has its off-screen scene, reads the part with the
-    options of view.json (`stage.viewer_options`) and its frame depends only on the time."""
+    """String and fingering viewers in the video: each viewer of the 2 families has its off-screen scene, reads the part
+    with the options of view.json (`stage.viewer_options`) and its frame depends only on the time."""
     from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
     from zapada.works.view_state import STRING_VIEWERS
 
@@ -212,9 +212,8 @@ def test_the_string_and_fingering_viewers_export_with_their_saved_options(work, 
 
 
 def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path):
-    """F9c in the video: the drums with their view and their hidden lanes, the voice with its curve and its lyrics, the
-    karaoke with
-    the look of the app and the staff at written pitch; each frame depends only on the time."""
+    """Song viewers in the video: the drums with their view and their hidden lanes, the voice with its curve and its
+    lyrics, the karaoke with the look of the app and the staff at written pitch; each frame depends only on the time."""
     work = make_video_work(tmp_path / "cancion", 5.0, with_song=True,
                            stage=[{"viewer": "karaoke", "part": ""}, {"viewer": "drum-kit", "part": "drums"}])
     view_path = work.transcription_dir / "view.json"

@@ -1,5 +1,5 @@
-"""A part's notes placed on a string instrument, for the F9a viewers. No
-interface: numpy and the F3 fingering algorithms.
+"""A part's notes placed on a string instrument, for the string viewers. No
+interface: numpy and the fingering algorithms of the instrument catalog.
 
 - Fretted strings: string and fret of the tablature (`tablature.build_tab_notes`, Viterbi) with the chosen
   tuning, capo and neck zone, and the finger of each note according to the hand position

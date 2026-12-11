@@ -15,7 +15,7 @@ docs/formats.md) in lanes per piece or on the percussion staff.
   instead of passing from right to left; the Scroll mode is the one above.
 
 It is a GPU scene like the tablature: one batch per frame, in its QRhi widget and offscreen with the viewer
-engine (F10).
+engine.
 """
 from __future__ import annotations
 

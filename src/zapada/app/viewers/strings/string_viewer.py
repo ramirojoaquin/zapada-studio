@@ -1,4 +1,4 @@
-"""F9a string viewers: guitar, bass, ukulele and small plucked strings and bowed
+"""String viewers: guitar, bass, ukulele and small plucked strings and bowed
 strings. A single scene with 4 variants, because they share the fingerboard:
 
 - On top, the legend: what sounds, what comes next and what is written inside each dot.
@@ -703,7 +703,7 @@ class StringViewerWidget(StringViewerScene, ScrollingCanvas):
 
 
 class OffscreenStringViewer(StringViewerScene, OffscreenSurface):
-    """A string viewer offscreen (viewer engine, F10)."""
+    """A string viewer offscreen (viewer engine)."""
 
     def __init__(self, kind: str) -> None:
         self._init_offscreen()

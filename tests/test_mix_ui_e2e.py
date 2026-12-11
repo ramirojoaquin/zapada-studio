@@ -1,6 +1,6 @@
 """Tracks panel, Play along and work chips with real clicks and keys on the whole window.
 
-The mix player is a double (tests/mix_player_double.py) with the F5a API: no test opens a sound device, and mpv runs
+The mix player is a double (tests/mix_player_double.py) with the player API: no test opens a sound device, and mpv runs
 with ao=null because of the offscreen platform.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ pytestmark = pytest.mark.usefixtures("process_pool", "english")
 FIXTURES = Path(__file__).parent / "fixtures"
 LEFT = Qt.MouseButton.LeftButton
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"}]
-# Instrument catalog entries (F3) with their real ids and names; F3 is not in this branch yet.
+# Instrument catalog entries with their real ids and names.
 CATALOG = (
     CatalogInstrument("piano", "Piano", "keyboard"),
     CatalogInstrument("guitar-12-string", "Guitarra de 12 cuerdas", "fretted"),
@@ -85,7 +85,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_score: bool = True, mix: MixState | None = None) -> Path:
-    """Copy of the F5 test work without the flac files: work.json, stems.json, notes of the separated piano and score.
+    """Copy of the band test work without the flac files: work.json, stems.json, notes of the separated piano and score.
     """
     transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)

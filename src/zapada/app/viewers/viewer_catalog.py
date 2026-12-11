@@ -1,14 +1,14 @@
 """Which viewer shows each part, without interface: the native one of its instrument first and then the others
 to "read in another instrument", with the reason of those that do not fit that part.
 
-The viewers are those of the stage (`view_state.VIEWERS`): piano, staff, roll, tablature, the F9a string viewers
-(guitar, bass, ukulele and bowed, `string_viewer`), the F9b fingering viewers (keys, valves, slide, harmonica and
-bandoneon, `fingering_lines`) and the F9c ones: drums, voice and karaoke. The karaoke shows the lyrics of the work
+The viewers are those of the stage (`view_state.VIEWERS`): piano, staff, roll, tablature, the string viewers
+(guitar, bass, ukulele and bowed, `string_viewer`), the fingering viewers (keys, valves, slide, harmonica and
+bandoneon, `fingering_lines`) and the song viewers: drums, voice and karaoke. The karaoke shows the lyrics of the work
 and fits any part; the drums only fit unpitched parts (their hits), and the others only pitched parts. The native one
 comes from the family of the instrument of the part (`NATIVE_VIEWER_BY_FAMILY`), except the string and fingering
 ones, which come from the instrument (`string_viewer_of` and `fingering_viewer_for`), and those set per instrument
 (`NATIVE_VIEWER_BY_INSTRUMENT`: the generic ones and the drums). A native viewer that does not fit the part
-(unpitched percussion on the piano) falls back to the roll. Extension point of F9: each new family viewer adds its id
+(unpitched percussion on the piano) falls back to the roll. Extension point: each new family viewer adds its id
 to `view_state.VIEWERS`, its entry here in `NATIVE_VIEWER_BY_FAMILY` (or per instrument in `family_viewer_of`), its
 rule in `viewer_block_reason` and its panel in `stage.Stage`; the menu, the per work saving and the export take it
 from here.

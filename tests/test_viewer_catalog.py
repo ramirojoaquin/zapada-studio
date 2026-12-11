@@ -43,7 +43,8 @@ def test_each_family_has_its_native_viewer():
 
 
 def test_winds_and_bellows_have_their_fingering_viewer():
-    """F9b: the woodwinds in Keys, the brass in Valves or Slide, the harmonica and the bandoneon in their own."""
+    """Fingering viewers: the woodwinds in Keys, the brass in Valves or Slide, the harmonica and the bandoneon in their
+    own."""
     assert native_viewer("alto-sax") == "woodwind" and native_viewer("oboe") == "woodwind"
     assert native_viewer("trumpet-bb") == "valves" and native_viewer("tuba") == "valves"
     assert native_viewer("trombone-tenor") == "slide" and native_viewer("bass-trombone") == "slide"

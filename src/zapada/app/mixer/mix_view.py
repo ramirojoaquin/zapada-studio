@@ -1,7 +1,7 @@
 """Track mixer and Play along in the work view: it joins the Tracks panel, the Play along switch and panel and the
 header chips with the mix player.
 
-The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of work.json:
+The player (`PlayerController`) owns the mixer state and saves it in the `mix` block of work.json:
 the interface asks it for each change through its API and redraws on each `mix_state_changed`.
 """
 from __future__ import annotations

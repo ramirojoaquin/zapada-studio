@@ -1,4 +1,4 @@
-"""Scenes of the string viewers (F9a) off screen: a frame given a time, always the same, with the note
+"""Scenes of the string viewers off screen: a frame given a time, always the same, with the note
 marked on its string and fret (guitar and bass), on its string and finger (violin) and the strum hit that sounds
 (ukulele)."""
 import dataclasses

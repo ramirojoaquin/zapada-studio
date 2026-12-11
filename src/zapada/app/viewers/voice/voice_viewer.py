@@ -19,7 +19,7 @@ its bar, and the range of the instrument.
   no bar. It is not drawn in the piano roll (Scroll and Falling).
 - **Options**: Lyrics, Original curve and My voice turn on and off.
 
-It is a GPU scene like the tablature, in its QRhi widget and offscreen (F10).
+It is a GPU scene like the tablature, in its QRhi widget and offscreen (video export).
 """
 from __future__ import annotations
 
