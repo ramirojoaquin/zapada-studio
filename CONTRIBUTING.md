@@ -111,8 +111,12 @@ PYTHON=.venv/bin/python scripts/build-appimage.sh <folder> <manifests>          
 QT_QPA_PLATFORM=offscreen <folder>/Zapada-Studio-*.AppImage --cli self-test --show-first-start   # smoke test
 ```
 
-The AppImage is built in an `ubuntu:22.04` container (glibc 2.35). `scripts/build-windows.ps1` and
-`scripts/build-macos.sh` run on the GitHub Actions runners.
+The AppImage is built in an `ubuntu:22.04` container (glibc 2.35). It bundles every library the app needs except
+the ones every Linux desktop already has and the AppImage excludelist leaves to the system (glibc, OpenGL and EGL, X11,
+fontconfig and FreeType, D-Bus, GLib and ALSA's `libasound.so.2`): a bundled ALSA would not find the system's sound
+server. Minimal containers lack them, so the release self-test installs them there first
+(`packaging/linux/build-native.sh`). `scripts/build-windows.ps1` and `scripts/build-macos.sh` run on the GitHub
+Actions runners.
 
 ## Tests
 
