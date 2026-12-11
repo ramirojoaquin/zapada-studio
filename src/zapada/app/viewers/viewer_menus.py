@@ -50,6 +50,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     VALVES_VIEWER,
     WOODWIND_VIEWER,
 )
+from zapada.audio.takes import is_recorded_track
 from zapada.errors import ErrorInfo
 from zapada.works.parts import MIX_PART, Part
 
@@ -117,7 +118,10 @@ def part_label(track: str) -> str:
 
 def part_name(part: Part) -> str:
     """The name of a part in the current language: that of its curated unit (the same as the Tracks panel) or that of
-    its track. A line of a section carries the section name and its number ("Backing vocals 1")."""
+    its track. A line of a section carries the section name and its number ("Backing vocals 1"); a recorded track,
+    the name the person gave it."""
+    if is_recorded_track(part.track):
+        return part.name
     if part.line:
         section = unit_name(part.section_unit) if part.section_unit is not None else part_label(part.section)
         return f"{section} {part.line}"

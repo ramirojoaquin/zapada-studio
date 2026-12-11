@@ -293,6 +293,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "takes-unsaveable": lambda: translate("Errors", "Could not save the take"),
     "take-empty": lambda: translate("Errors", "Nothing was recorded: play along while the recording is on"),
     "take-not-found": lambda: translate("Errors", "That take no longer exists"),
+    "recorded-track-not-found": lambda: translate("Errors", "That recorded track no longer exists"),
+    "recorded-track-empty": lambda: translate(
+        "Errors", "The track \"{track}\" has no take yet: record into it first"),
     "take-needs-mix": lambda: translate("Errors", "Recording needs the separated tracks of the work"),
     "take-needs-normal-speed": lambda: translate(
         "Errors", "Record at 100 % speed and without transposing, so the take stays in time with the work"),

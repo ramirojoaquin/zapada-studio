@@ -22,12 +22,17 @@ A part is a separated track that can be shown with notes. Rules:
 - The lines of a section (Choir 1, Trumpet 2: zapada.transcription.section_split) go after their section, with their
   number and the section (and the section's curated unit, for its name). They are not transcribed alone
   (`track-is-line`): they come from transcribing the section.
+- The tracks the person recorded (zapada.audio.takes) go last, named `take-<id>`, with their name and the instrument
+  chosen for them. They are transcribed from the take that sounds; their notes count only while they came from that
+  take (choosing another version leaves the track to transcribe again). Without a take, `recorded-track-empty`.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada.audio.takes import RecordedTrack, TakesDocument, read_takes_document, take_path
+from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.separation import stems
 from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
@@ -42,7 +47,7 @@ from zapada.transcription.track_notes import (
 )
 from zapada.works.modes import MODE_ORCHESTRA, MODE_PIANO_SOLO, mode_value
 from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACK_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
-from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths, read_work_document
+from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths, read_work_document, relative_work_path
 
 MIX_PART = "mix"
 PIANO_INSTRUMENT = "piano"
@@ -63,6 +68,8 @@ REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
 REASON_TRACK_MISSING = "track-missing"
 REASON_LINE = "track-is-line"
 REASON_AUDIO_MISSING = "audio-missing"
+REASON_RECORDED_EMPTY = "recorded-track-empty"
+GENERIC_FAMILY = "generic"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -183,18 +190,52 @@ def available_parts(work_root: Path, mode: str | None = None) -> list[Part]:
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if mode is None:
         mode = mode_value(read_work_document(paths))
-    if manifest is None or mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+    if manifest is None:
         return [mix_part(paths)]
     transcribed = read_tracks_manifest(paths)["tracks"]
+    recorded = recorded_parts(paths, read_takes_document(paths), transcribed)
+    if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+        return [mix_part(paths), *recorded]
     curation = read_stem_curation(paths.curation_file)
     parts = [track_part(paths, manifest, transcribed, track, curation)
              for track in listed_tracks(manifest, curation)]
     curated = read_curated_tracks(paths.curation_file)
     if curated is None:
-        return with_lines(paths, parts, transcribed)
+        return [*with_lines(paths, parts, transcribed), *recorded]
     units = [unit_part(paths, transcribed, unit) for unit in curated.all_units()]
     after = next((index + 1 for index, part in enumerate(parts) if part.track == stems.OTHERS_STEM), len(parts))
-    return with_lines(paths, parts[:after] + units + parts[after:], transcribed)
+    return [*with_lines(paths, parts[:after] + units + parts[after:], transcribed), *recorded]
+
+
+def instrument_family(instrument_id: str) -> str:
+    """The catalog family of an instrument (its color in the lanes), or the generic one if the catalog lacks it."""
+    try:
+        return load_catalog().get(instrument_id).family
+    except InstrumentNotFoundError:
+        return GENERIC_FAMILY
+
+
+def recorded_parts(paths: WorkPaths, document: TakesDocument, transcribed: dict) -> list[Part]:
+    """A part per recorded track, in the order they were added."""
+    return [recorded_part(paths, document, track, transcribed.get(track.term, {})) for track in document.tracks]
+
+
+def recorded_part(paths: WorkPaths, document: TakesDocument, track: RecordedTrack, entry: dict) -> Part:
+    """A recorded track as a part: its notes count if they were transcribed from the take that sounds now."""
+    take = document.active_take(track)
+    instrument = track.instrument or FALLBACK_INSTRUMENT
+    family = instrument_family(instrument)
+    if take is None:
+        return Part(track=track.term, suggested_instrument=instrument, instrument=instrument,
+                    notes_source=track_source(track.term), has_notes=False, reason=REASON_RECORDED_EMPTY,
+                    stage=TRACK_TRANSCRIPTION_STAGE, name=track.name, family=family, instrument_choice=CHOICE_USER)
+    reason = "" if take_path(paths, take).is_file() else REASON_TRACK_MISSING
+    sounding_file = relative_work_path(paths.root, take_path(paths, take))
+    is_from_take = sounding_file in entry.get("origin", {}).get("files", [])
+    return Part(track=track.term, suggested_instrument=instrument, instrument=instrument,
+                notes_source=track_source(track.term),
+                has_notes=is_from_take and track_notes_file(paths, track.term).is_file(), reason=reason,
+                stage=TRACK_TRANSCRIPTION_STAGE, name=track.name, family=family, instrument_choice=CHOICE_USER)
 
 
 def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]:

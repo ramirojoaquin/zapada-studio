@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.audio.takes import TakesDocument, read_takes_document, take_path
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.score.harmony import Key, estimate_key, read_chord
 from zapada.separation import stems
@@ -95,9 +96,14 @@ def instrument_range(instrument_id: str) -> tuple[int, int]:
 
 
 def lane_audio_file(paths: WorkPaths, manifest: stems.StemsManifest, curated: CuratedTracks | None,
-                    track: str) -> Path | None:
-    """The audio the lane's waveform comes from: the stems.json track or the curated unit's file; None if it is not on
-    disk (drums separated into pieces without their whole track, for example)."""
+                    track: str, takes: TakesDocument | None = None) -> Path | None:
+    """The audio the lane's waveform comes from: the stems.json track, the curated unit's file or the take that sounds
+    of a recorded track; None if it is not on disk (drums separated into pieces without their whole track, a recorded
+    track without takes)."""
+    recorded = takes.track_of_term(track) if takes is not None else None
+    if recorded is not None:
+        take = takes.active_take(recorded)
+        return None if take is None or not take_path(paths, take).is_file() else take_path(paths, take)
     entry = manifest.entry(track)
     unit = curated.unit(track) if curated is not None else None
     if entry is not None:
@@ -129,15 +135,16 @@ def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[La
         return []
     parts = available_parts(paths.root) if parts is None else parts
     curated = read_curated_tracks(paths.curation_file)
+    takes = read_takes_document(paths)
     lanes = []
     for part in parts:
         if not _is_lane(part, curated):
             continue
         low, high = instrument_range(part.instrument)
         drawing = DRAWING_DRUMS if part.track == DRUM_TRACK else instrument_drawing(part.instrument)
-        lanes.append(Lane(part.track, part.name, part.instrument, drawing, low, high,
-                          lane_audio_file(paths, manifest, curated, part.track), part.notes_source, part.has_notes,
-                          part.can_transcribe, bool(part.name)))
+        audio_file = lane_audio_file(paths, manifest, curated, part.track, takes)
+        lanes.append(Lane(part.track, part.name, part.instrument, drawing, low, high, audio_file, part.notes_source,
+                          part.has_notes, part.can_transcribe, bool(part.name)))
     return lanes
 
 

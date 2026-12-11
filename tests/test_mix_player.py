@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 from mix_work import RATE, make_mix_work
 from PySide6.QtCore import QObject, Signal
+from take_helpers import save_in_new_track
 
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.mpv_video import create_mpv
@@ -26,7 +27,7 @@ from zapada.audio.mix_host import MixHost, serve_mix
 from zapada.audio.mix_proxy import render_proxy
 from zapada.audio.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.audio.rubberband import open_stretcher_count
-from zapada.audio.takes import CapturedTake, delete_take, save_take, take_term
+from zapada.audio.takes import CapturedTake, delete_take_files, remove_take, take_term
 from zapada.errors import NO_ERROR
 from zapada.progress import ProgressReporter
 from zapada.works import work
@@ -310,11 +311,11 @@ def test_the_mix_state_is_saved_with_the_work_and_restored(mix_player, qtbot):
 def test_deleting_the_take_that_was_your_part_releases_your_part(mix_player, qtbot):
     controller, paths = mix_player.controller, mix_player.paths
     capture = CapturedTake(np.full(RATE, 0.2, dtype=np.float32), RATE, 0.5)
-    take = save_take(paths, "Take 1", capture, 0.0, RATE, datetime(2026, 12, 10, 12, 0))
+    take = save_in_new_track(paths, "Take 1", capture, 0.0, RATE, datetime(2026, 12, 10, 12, 0))
     controller.reload_takes()
-    controller.set_my_part(take_term(take.id))
-    assert controller.mix_state().your_part.track == take_term(take.id)
-    delete_take(paths, take.id)
+    controller.set_my_part(take_term(take.track))
+    assert controller.mix_state().your_part.track == take_term(take.track)
+    delete_take_files(paths, remove_take(paths, take.id)[0])
     controller.reload_takes()
     assert controller.mix_state().your_part.track is None
 

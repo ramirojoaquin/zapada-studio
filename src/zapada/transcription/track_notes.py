@@ -73,6 +73,7 @@ ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 ORIGIN_STEM = "stem"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"
+ORIGIN_RECORDED_TAKE = "recorded-take"
 UNIT_SEPARATOR = "/"
 
 

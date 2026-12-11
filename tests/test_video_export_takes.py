@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from mix_work import make_mix_work
+from take_helpers import save_in_new_track
 
 from zapada.app.export.video_export import (
     ExportRequest,
@@ -18,7 +19,7 @@ from zapada.app.export.video_export import (
     take_video_position,
 )
 from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
-from zapada.audio.takes import CapturedTake, CapturedVideo, save_take, take_term
+from zapada.audio.takes import CapturedTake, CapturedVideo, take_term
 from zapada.errors import CodedError
 from zapada.works.audio_plan import AudioRequest, plan_audio, saved_mix
 
@@ -29,17 +30,17 @@ CREATED = datetime(2026, 12, 8, 15, 30, 12)
 
 def record_take(paths, seconds: float, start: float = 0.5):
     capture = CapturedTake(np.full(round(seconds * SAMPLE_RATE), 0.2, dtype=np.float32), SAMPLE_RATE, start)
-    return save_take(paths, "Toma 1", capture, 0.0, SAMPLE_RATE, CREATED)
+    return save_in_new_track(paths, "Toma 1", capture, 0.0, SAMPLE_RATE, CREATED)
 
 
 def test_a_work_with_takes_is_never_the_original_audio_and_the_plan_has_the_take(tmp_path):
     paths = make_mix_work(tmp_path / "obra", seconds=2.0, tones=TONES)
     take = record_take(paths, 1.0)
     gains, _pans, _eqs = saved_mix(paths, tuple(TONES))
-    assert gains[take_term(take.id)] == 1.0
+    assert gains[take_term(take.track)] == 1.0
     plan = plan_audio(AudioRequest(), paths)
-    assert plan.source_paths[take_term(take.id)] == str(paths.takes_dir / take.file)
-    assert plan.gains[take_term(take.id)] == 1.0 and set(plan.source_paths) == {*TONES, take_term(take.id)}
+    assert plan.source_paths[take_term(take.track)] == str(paths.takes_dir / take.file)
+    assert plan.gains[take_term(take.track)] == 1.0 and set(plan.source_paths) == {*TONES, take_term(take.track)}
 
 
 def test_a_long_take_does_not_lengthen_the_export(tmp_path):
@@ -54,10 +55,10 @@ def test_a_long_take_does_not_lengthen_the_export(tmp_path):
 def test_a_muted_take_keeps_its_zero_gain_and_a_request_without_it_silences_it(tmp_path):
     paths = make_mix_work(tmp_path / "obra", seconds=2.0, tones=TONES)
     take = record_take(paths, 1.0)
-    save_mix_state(paths, MixState(tracks={take_term(take.id): TrackSettings(is_muted=True)}))
+    save_mix_state(paths, MixState(tracks={take_term(take.track): TrackSettings(is_muted=True)}))
     gains, _pans, _eqs = saved_mix(paths, tuple(TONES))
-    assert gains[take_term(take.id)] == 0.0 and gains["vocals"] == 1.0
-    assert plan_audio(AudioRequest(gains={name: 1.0 for name in TONES}), paths).gains[take_term(take.id)] == 0.0
+    assert gains[take_term(take.track)] == 0.0 and gains["vocals"] == 1.0
+    assert plan_audio(AudioRequest(gains={name: 1.0 for name in TONES}), paths).gains[take_term(take.track)] == 0.0
 
 
 def frame_plan(start: float = 0.0, speed: float = 1.0) -> FramePlan:
@@ -105,12 +106,12 @@ def test_the_box_needs_an_audible_take_with_video(tmp_path):
     pending = paths.takes_dir / ".recording-video.mp4"
     pending.write_bytes(b"video")
     capture = CapturedTake(np.full(SAMPLE_RATE, 0.2, dtype=np.float32), SAMPLE_RATE, 0.5)
-    with_video = save_take(paths, "Toma 2", capture, 40.0, SAMPLE_RATE, datetime(2026, 12, 8, 15, 31, 0),
+    with_video = save_in_new_track(paths, "Toma 2", capture, 40.0, SAMPLE_RATE, datetime(2026, 12, 8, 15, 31, 0),
                            CapturedVideo(pending, 1.0))
     audio = plan_audio(request.audio_request(), paths)
     plans = plan_take_videos(request, paths, audio)
     assert [plan.path for plan in plans] == [paths.takes_dir / with_video.video_file]
     assert plans[0].start_seconds == pytest.approx(0.96) and take.id != with_video.id
-    save_mix_state(paths, MixState(tracks={take_term(with_video.id): TrackSettings(is_muted=True)}))
+    save_mix_state(paths, MixState(tracks={take_term(with_video.track): TrackSettings(is_muted=True)}))
     with pytest.raises(CodedError):
         plan_take_videos(request, paths, plan_audio(request.audio_request(), paths))

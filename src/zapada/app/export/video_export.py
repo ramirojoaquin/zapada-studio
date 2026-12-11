@@ -38,7 +38,7 @@ from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
 from zapada.audio.mix_proxy import add_mix_options, mix_arguments, write_mix_range
 from zapada.audio.mix_state import load_mix_state
-from zapada.audio.takes import read_takes, take_videos
+from zapada.audio.takes import read_takes_document, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter, cancellation_checkpoints, run_cancellable_job
@@ -360,9 +360,10 @@ def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan)
     """The camera videos of the takes sounding in the mix, for the box. Without any, `export-no-take-video`."""
     if not request.take_video_corner:
         return ()
-    takes = [take for take in read_takes(paths) if audio.gains.get(take.term, 0.0) > 0.0]
-    plans = tuple(TakeVideoPlan(path, take.video_start_seconds) for take in takes
-                  if (path := take_videos(paths, [take]).get(take.term)) is not None)
+    document = read_takes_document(paths)
+    videos = take_videos(paths, document)
+    plans = tuple(TakeVideoPlan(videos[track.term], take.video_start_seconds) for track, take in document.sounding()
+                  if track.term in videos and audio.gains.get(track.term, 0.0) > 0.0)
     if not plans:
         raise CodedError("export-no-take-video")
     return plans
