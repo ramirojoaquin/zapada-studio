@@ -1,9 +1,10 @@
-"""Pico real de VRAM y de RAM de cada paso de IA, observado en esta máquina y guardado en la caché de la app.
+"""Real VRAM and RAM peak of each AI step, observed on this machine and saved in the app's cache.
 
-La tabla de `resource_budget.GPU_STEP_COSTS` sale de mediciones en otra obra y otra carga de la máquina; lo que la cola
-ve correr acá es más fiel. Por paso se guarda el mayor pico visto de VRAM y de RAM (y la duración del audio con la que
-se vio el de VRAM), y `resource_budget.step_cost` admite pasos con el mayor entre la tabla y lo observado. Formato en
-docs/formats.md ("Costos observados"). Solo usa la biblioteca estándar y filelock (la leen los motores y la app).
+The `resource_budget.GPU_STEP_COSTS` table comes from measurements on another work and another machine load; what
+the queue sees running here is more faithful. Per step the largest VRAM and RAM peak seen is saved (and the audio
+duration with which the VRAM one was seen), and `resource_budget.step_cost` admits steps with the larger of the table
+and what was observed. Format in docs/formats.md ("Observed costs"). It only uses the standard library and filelock
+(the engines and the app read it).
 """
 from __future__ import annotations
 
@@ -25,8 +26,8 @@ FORMAT_VERSION = 1
 
 @dataclass(frozen=True)
 class ObservedPeak:
-    """El mayor pico visto de un paso: VRAM y RAM en MB, y los segundos de audio de la obra con la que se vio la
-    VRAM."""
+    """The largest peak seen for a step: VRAM and RAM in MB, and the work's audio seconds with which the VRAM was
+    seen."""
 
     vram_mb: int
     ram_mb: int
@@ -35,13 +36,13 @@ class ObservedPeak:
 
 
 def observed_costs_path() -> Path:
-    """La ubicación `observed_costs` de zapada.runtime.locations."""
+    """The `observed_costs` location of zapada.runtime.locations."""
     return locations.observed_costs_file()
 
 
 def read_observed_peaks(path: Path | None = None) -> dict[str, ObservedPeak]:
-    """Lo observado por paso; vacío si el archivo no existe. Un archivo ilegible se ignora y se avisa en el log
-    (el siguiente registro lo reescribe)."""
+    """What was observed per step; empty if the file does not exist. An unreadable file is ignored and reported in the
+    log (the next record rewrites it)."""
     path = path or observed_costs_path()
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -57,8 +58,8 @@ def read_observed_peaks(path: Path | None = None) -> dict[str, ObservedPeak]:
 
 def record_observed_peak(stage: str, vram_mb: int, ram_mb: int, audio_seconds: float,
                          path: Path | None = None) -> None:
-    """Suma una observación: se queda el mayor pico de VRAM (con su duración) y el mayor de RAM. Varias sesiones
-    escriben a la vez: el archivo se lee, se combina y se reemplaza bajo un candado."""
+    """Adds an observation: the largest VRAM peak (with its duration) and the largest RAM peak are kept. Several
+    sessions write at once: the file is read, merged and replaced under a lock."""
     path = path or observed_costs_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with FileLock(path.with_suffix(".lock")):

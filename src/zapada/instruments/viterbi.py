@@ -1,5 +1,4 @@
-"""Camino de menor costo sobre eventos (Viterbi). Lo usan las cuerdas con trastes y las cuerdas frotadas. Lógica
-pura."""
+"""Lowest-cost path over events (Viterbi). Used by the fretted strings and the bowed strings. Pure logic."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -10,10 +9,10 @@ def cheapest_path[State](
     event_cost: Callable[[State], float],
     transition_cost: Callable[[State, State], float],
 ) -> list[int]:
-    """Índice del estado elegido en cada evento, con el camino de menor costo total.
+    """Index of the chosen state in each event, with the lowest total cost path.
 
-    states[e] son los estados posibles del evento e (no vacío). event_cost mide cada estado; transition_cost, el paso
-    entre el estado de un evento y el del siguiente.
+    states[e] are the possible states of event e (not empty). event_cost measures each state; transition_cost, the step
+    between one event's state and the next one's.
     """
     if not states:
         return []

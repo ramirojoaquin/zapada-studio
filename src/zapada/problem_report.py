@@ -1,8 +1,8 @@
-"""Reportar un problema (sin Qt): diagnóstico anónimo, desafío ALTCHA v2 resuelto con hashlib y envío al receptor de
-reportes del proyecto (contrato: GET /challenge y POST /reports bajo `project.reports_url()`).
+"""Report a problem (without Qt): anonymous diagnostics, an ALTCHA v2 challenge solved with hashlib and delivery to the
+project's report receiver (contract: GET /challenge and POST /reports under `project.reports_url()`).
 
-Nunca se envían archivos de obras, variables de entorno ni tokens: solo la descripción, un correo opcional y, si la
-persona lo deja marcado, el diagnóstico de `collect_diagnostics` (que ella puede ver completo antes de enviar)."""
+Files of works, environment variables or tokens are never sent: only the description, an optional email and, if the
+person leaves it checked, the diagnostics of `collect_diagnostics` (which she can see in full before sending)."""
 from __future__ import annotations
 
 import base64
@@ -29,11 +29,12 @@ DESCRIPTION_MAX_LENGTH = 5000
 EMAIL_MAX_LENGTH = 254
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 REQUEST_TIMEOUT_SECONDS = 20
-# Contador máximo que se prueba al resolver: el receptor sortea hasta 2000, así que pasarse es un desafío ajeno o roto.
+# Maximum counter tried when solving: the receiver draws up to 2000, so going past it is someone else's or a broken
+# challenge.
 SOLVE_COUNTER_LIMIT = 200_000
 HOME_PLACEHOLDER = "~"
 USER_PLACEHOLDER = "<usuario>"
-# Largo máximo de la URL de un issue prellenado: más allá, GitHub o el navegador la rechazan.
+# Maximum length of a prefilled issue's URL: beyond it, GitHub or the browser rejects it.
 ISSUE_URL_MAX_LENGTH = 6000
 ISSUE_TITLE_MAX_LENGTH = 80
 PBKDF2_DIGESTS = {"PBKDF2/SHA-256": "sha256", "PBKDF2/SHA-384": "sha384", "PBKDF2/SHA-512": "sha512"}
@@ -46,8 +47,8 @@ KIND_SERVER = "server"
 
 
 class ReportError(Exception):
-    """El envío falló. `kind` es uno de los KIND_* (la interfaz lo traduce a un mensaje); `detail` es el motivo
-    técnico."""
+    """The sending failed. `kind` is one of the KIND_* (the interface translates it into a message); `detail` is the
+    technical reason."""
 
     def __init__(self, kind: str, detail: str = "") -> None:
         super().__init__(f"{kind}: {detail}" if detail else kind)
@@ -72,7 +73,7 @@ def current_user_name() -> str:
 
 
 def anonymize(text: str) -> str:
-    """El home del usuario pasa a `~` y su nombre de usuario a `<usuario>`, en cualquier lugar del texto."""
+    """The user's home becomes `~` and their username `<user>`, anywhere in the text."""
     anonymous = text
     home = str(Path.home())
     if home and home != "/":
@@ -96,7 +97,7 @@ def anonymize_value(value: Any) -> Any:
 
 
 def read_gpu() -> dict[str, str] | None:
-    """Backend (cuda, rocm, xpu o mps), nombre y driver de la GPU que usan los motores; None si no hay."""
+    """Backend (cuda, rocm, xpu or mps), name and driver of the GPU the engines use; None if there is none."""
     return device.read_gpu()
 
 
@@ -108,8 +109,9 @@ def read_package_version(name: str) -> str | None:
 
 
 def collect_diagnostics() -> dict[str, Any]:
-    """Lo mínimo para reproducir un problema: versiones, sistema, GPU y motores instalados. Sin rutas personales, sin
-    variables de entorno y sin nada de las obras. La app no guarda un log en disco, así que no hay cola de log."""
+    """The minimum to reproduce a problem: versions, system, GPU and installed engines. Without personal paths, without
+    environment variables and without anything from the works. The app does not keep a log on disk, so there is no log
+    tail."""
     diagnostics = {
         "app_version": project.read_version(),
         "os": {"system": platform.system(), "release": platform.release(), "version": platform.version(),
@@ -124,9 +126,9 @@ def collect_diagnostics() -> dict[str, Any]:
 
 
 def solve_challenge(challenge: dict[str, Any]) -> str:
-    """Resuelve un desafío ALTCHA v2 (PBKDF2) y devuelve el payload que espera `verify` de altcha-lib v2: el JSON
-    {challenge, solution} en base64. Se prueba cada contador hasta que la clave derivada de `nonce + contador (uint32
-    big endian)` con `salt` empieza con `keyPrefix`; el desafío se devuelve tal cual llegó (la firma lo cubre)."""
+    """Solves an ALTCHA v2 challenge (PBKDF2) and returns the payload altcha-lib v2's `verify` expects: the JSON
+    {challenge, solution} in base64. Each counter is tried until the key derived from `nonce + counter (uint32 big
+    endian)` with `salt` starts with `keyPrefix`; the challenge is returned as it arrived (the signature covers it)."""
     try:
         parameters = challenge["parameters"]
         digest = PBKDF2_DIGESTS[parameters["algorithm"]]
@@ -135,13 +137,13 @@ def solve_challenge(challenge: dict[str, Any]) -> str:
         key_prefix = bytes.fromhex(parameters["keyPrefix"])
         cost, key_length = int(parameters["cost"]), int(parameters["keyLength"])
     except (KeyError, TypeError, ValueError) as error:
-        raise ReportError(KIND_CAPTCHA, f"desafío no reconocido: {error!r}") from error
+        raise ReportError(KIND_CAPTCHA, f"unrecognized challenge: {error!r}") from error
     for counter in range(SOLVE_COUNTER_LIMIT):
         derived_key = hashlib.pbkdf2_hmac(digest, nonce + counter.to_bytes(4, "big"), salt, cost, key_length)
         if derived_key.startswith(key_prefix):
             solution = {"counter": counter, "derivedKey": derived_key.hex()}
             return base64.b64encode(json.dumps({"challenge": challenge, "solution": solution}).encode()).decode()
-    raise ReportError(KIND_CAPTCHA, "el desafío no tiene solución en el rango esperado")
+    raise ReportError(KIND_CAPTCHA, "the challenge has no solution in the expected range")
 
 
 def error_for_status(error: urllib.error.HTTPError) -> ReportError:
@@ -160,7 +162,7 @@ def error_for_status(error: urllib.error.HTTPError) -> ReportError:
 
 
 def request_json(url: str, body: dict[str, Any] | None = None) -> Any:
-    """GET (sin cuerpo) o POST JSON; los fallos de red y de estado HTTP se vuelven ReportError con su `kind`."""
+    """GET (without a body) or JSON POST; network and HTTP status failures become ReportError with their `kind`."""
     headers = {"Accept": "application/json"}
     if body is None:
         request = urllib.request.Request(url, headers=headers)
@@ -175,13 +177,14 @@ def request_json(url: str, body: dict[str, Any] | None = None) -> Any:
     except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
         raise ReportError(KIND_OFFLINE, str(error)) from error
     except ValueError as error:
-        raise ReportError(KIND_SERVER, f"respuesta que no es JSON: {error}") from error
+        raise ReportError(KIND_SERVER, f"the answer is not JSON: {error}") from error
 
 
 def send_problem_report(description: str, contact_email: str | None = None,
                         diagnostics: dict[str, Any] | None = None) -> str:
-    """Pide el desafío, lo resuelve y envía el reporte; devuelve el número de reporte. Bloquea (corre en un hilo de
-    trabajo); ReportError con el motivo si algo falla. Valida antes con `is_description_valid` e `is_valid_email`."""
+    """Requests the challenge, solves it and sends the report; returns the report number. It blocks (it runs in a worker
+    thread); ReportError with the reason if something fails. It validates first with `is_description_valid` and
+    `is_valid_email`."""
     base_url = project.reports_url()
     challenge = request_json(f"{base_url}/challenge")
     body = {
@@ -195,7 +198,7 @@ def send_problem_report(description: str, contact_email: str | None = None,
     try:
         return str(response["id"])
     except (KeyError, TypeError) as error:
-        raise ReportError(KIND_SERVER, "la respuesta no trae el número de reporte") from error
+        raise ReportError(KIND_SERVER, "the answer has no report number") from error
 
 
 def issue_title(description: str) -> str:
@@ -204,8 +207,7 @@ def issue_title(description: str) -> str:
 
 
 def build_issue_url(description: str, diagnostics: dict[str, Any] | None = None) -> str:
-    """URL de un issue nuevo con título y cuerpo prellenados; el diagnóstico va solo si la URL no queda demasiado
-    larga."""
+    """URL of a new issue with prefilled title and body; the diagnostics go only if the URL does not get too long."""
     def make_url(body: str) -> str:
         return f"{project.ISSUES_URL}/new?" + urlencode({"title": issue_title(description), "body": body},
                                                         quote_via=quote)

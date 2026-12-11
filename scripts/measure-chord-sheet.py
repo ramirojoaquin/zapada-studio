@@ -46,7 +46,7 @@ def make_source(duration: float, verse_count: int) -> SheetSource:
     sections = [Section(start, min(start + 30.0, duration), kinds[index % 2], chr(65 + index % 2), 0)
                 for index, start in enumerate(range(0, int(duration), 30))]
     bar_starts = [index * BAR_SECONDS for index in range(int(duration / BAR_SECONDS) + 1)]
-    return SheetSource("Obra de prueba", lyric_lines, chords, sections, bar_starts, find_key("C major"))
+    return SheetSource("Test work", lyric_lines, chords, sections, bar_starts, find_key("C major"))
 
 
 def time_it(action: Callable[[], object]) -> tuple[float, float]:

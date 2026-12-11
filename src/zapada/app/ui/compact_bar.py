@@ -1,12 +1,12 @@
-"""Barras de una fila que se compactan por niveles cuando no entran: el transporte, las barras de los visores y la
-barra de notas del piano.
+"""Single-row bars that compact by levels when they do not fit: the transport, the viewer bars and the piano notes
+bar.
 
-Cada barra dice qué saca en cada nivel (`apply_compact_level`: rótulos, textos de los chips, controles que pasan al
-menú Más). La barra elige el primer nivel con el que su fila entra en el ancho que tiene, y su mínimo es el de su
-nivel más compacto: así una barra nunca le impone ancho a la ventana, y ningún control queda recortado.
+Each bar says what it drops at each level (`apply_compact_level`: labels, chip texts, controls that move to the
+More menu). The bar picks the first level at which its row fits the width it has, and its minimum is that of its
+most compact level: so a bar never imposes width on the window, and no control is clipped.
 
-`OverflowMenu` es ese menú Más: un panel flotante donde van, en orden, los controles que no entran en la barra; al
-volver a haber lugar vuelven a su lugar en la barra."""
+`OverflowMenu` is that More menu: a floating panel holding, in order, the controls that do not fit in the bar;
+when there is room again they go back to their place in the bar."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,20 +18,23 @@ from zapada.app.ui import theme
 
 
 def invalidate_nested(layout: QLayout) -> None:
-    """Invalida un layout y los que tiene adentro: un control que se oculta solo avisa al layout de su ventana, y los
-    layouts anidados de la fila seguirían devolviendo el mínimo del nivel anterior."""
+    """Invalidates a layout and every layout inside it: a control that hides only tells the layout of its window, and
+    the nested layouts of the row would keep returning the minimum of the previous level.
+
+    The nested layouts are found as QObject children, never through `itemAt`: the wrapper PySide returns for each
+    QWidgetItem stays alive as long as the layout's wrapper, but Qt deletes the item in C++ when its widget leaves the
+    layout (the More menu moves controls all the time) without Shiboken knowing. The next C++ object at that address
+    then reaches Python as the stale QWidgetItem (`topLevelWidgets()` returned one, with no `isVisible`)."""
     layout.invalidate()
-    for index in range(layout.count()):
-        nested = layout.itemAt(index).layout()
-        if nested is not None:
-            invalidate_nested(nested)
+    for nested in layout.findChildren(QLayout):
+        nested.invalidate()
 
 
 class CompactBar(QFrame):
-    """Una barra que se compacta por niveles (0 es la barra entera). Las subclases definen `compact_level_count` y
-    `apply_compact_level`; si la fila que se mide no es el layout de la barra (el transporte tiene la línea de tiempo
-    arriba), `compact_row`. Cuando algo cambia los anchos de la barra sin que cambie su propio ancho (un texto, otro
-    idioma, un control que aparece), la barra recalcula su mínimo y su nivel sola."""
+    """A bar that compacts by levels (0 is the whole bar). Subclasses define `compact_level_count` and
+    `apply_compact_level`; if the measured row is not the bar's layout (the transport has the timeline above),
+    `compact_row`. When something changes the bar's widths without changing its own width (a text, another
+    language, a control that appears), the bar recomputes its minimum and its level by itself."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -50,21 +53,23 @@ class CompactBar(QFrame):
         return self.layout()
 
     def refresh_compact_minimum(self) -> None:
-        """El mínimo de la barra es el de su nivel más compacto; después vuelve al nivel que entra en su ancho."""
+        """The bar's minimum is that of its most compact level; afterwards it returns to the level that fits its
+        width."""
         self._is_refresh_pending = False
         self._apply_level(self.compact_level_count() - 1)
         self.setMinimumWidth(self._row_minimum_width() + self._outer_margins())
         self.compact_level_for(self.width())
-        # Los controles quedan en su lugar ya, sin esperar al próximo reacomodo.
+        # The controls stay in place now, without waiting for the next relayout.
         self.layout().activate()
-        # Lo medido es lo que la fila pide ya asentada: el reacomodo que sigue a este no lo vuelve a pedir (sin esto,
-        # una fila que pide otro ancho que el del último nivel probado se refrescaba una vuelta tras otra, sin fin).
+        # What was measured is what the row asks for once settled: the relayout that follows this one does not ask for
+        # it again (without this, a row that asks for a different width than the last level tried was refreshed one pass
+        # after another, endlessly).
         self._fitted_width = self.compact_row().minimumSize().width()
 
     def compact_level_for(self, width: int) -> int:
-        """Aplica y devuelve el primer nivel con el que la fila entra en `width`. Mientras prueba niveles, Qt puede
-        cambiarle el tamaño a la barra (un control que aparece le cambia el alto): eso no vuelve a compactar, y si
-        cambió el ancho se compacta de nuevo apenas vuelve el bucle de eventos."""
+        """Applies and returns the first level at which the row fits in `width`. While it tries levels, Qt may resize
+        the bar (a control that appears changes its height): that does not compact again, and if the width changed
+        it compacts again as soon as the event loop returns."""
         self._is_fitting = True
         try:
             available = width - self._outer_margins()
@@ -83,7 +88,7 @@ class CompactBar(QFrame):
         self.apply_compact_level(level)
 
     def _outer_margins(self) -> int:
-        """Márgenes que quedan fuera de la fila medida (los del layout de la barra, si la fila es otro)."""
+        """Margins outside the measured row (those of the bar's layout, if the row is another one)."""
         row = self.compact_row()
         if row is self.layout():
             return 0
@@ -91,8 +96,8 @@ class CompactBar(QFrame):
         return margins.left() + margins.right()
 
     def _row_minimum_width(self) -> int:
-        """Mínimo actual de la fila. Los layouts de los controles se recalculan ya, de adentro hacia afuera, sin
-        esperar al bucle de eventos: un control que se ocultó o cambió de texto cuenta enseguida."""
+        """Current minimum of the row. The controls' layouts are recomputed right away, from the inside out, without
+        waiting for the event loop: a control that was hidden or changed text counts immediately."""
         for widget in reversed(self.findChildren(QWidget)):
             layout = widget.layout()
             if layout is not None and not widget.isWindow():
@@ -112,7 +117,8 @@ class CompactBar(QFrame):
             self.compact_level_for(event.size().width())
 
     def refresh_soon(self) -> None:
-        """Recalcula el mínimo y el nivel apenas vuelve el bucle de eventos (una sola vez aunque se pida varias)."""
+        """Recomputes the minimum and the level as soon as the event loop returns (only once even if requested
+        several times)."""
         if not self._is_refresh_pending:
             self._is_refresh_pending = True
             QTimer.singleShot(0, self, self.refresh_compact_minimum)
@@ -122,11 +128,11 @@ class CompactBar(QFrame):
         self.refresh_compact_minimum()
 
     def event(self, event) -> bool:
-        """Cuando el layout se rearma (ya con los tamaños nuevos de los hijos) y la fila pide otro ancho que el medido
-        al compactar, algo cambió adentro: el mínimo y el nivel se recalculan apenas vuelve el bucle de eventos. Sin
-        esto los controles se pisan o se recortan hasta el próximo reacomodo (la velocidad tapaba el tiempo, los
-        textos en otro idioma quedaban cortados). El reacomodo que genera la propia compactación pide el mismo ancho
-        que el medido y no dispara nada."""
+        """When the layout is rebuilt (already with the children's new sizes) and the row asks for a different width
+        than the one measured when compacting, something changed inside: the minimum and the level are recomputed
+        as soon as the event loop returns. Without this the controls overlap or get clipped until the next
+        relayout (the speed covered the time, texts in another language were cut off). The relayout generated by
+        the compaction itself asks for the same width as the measured one and triggers nothing."""
         is_handled = super().event(event)
         if (event.type() == QEvent.Type.LayoutRequest and self.isVisible() and not self._is_fitting
                 and self.compact_row().minimumSize().width() != self._fitted_width):
@@ -135,9 +141,9 @@ class CompactBar(QFrame):
 
 
 def settle_layouts(top: QWidget) -> None:
-    """Reacomoda ya, de adentro hacia afuera, los layouts visibles de `top` y sus barras compactas. Cuando cambian
-    muchos textos a la vez (otro idioma), Qt los reacomoda de a un nivel por vuelta del bucle de eventos: mientras
-    tanto los textos nuevos quedan cortados ("Izquierda '", "De...ar") y las barras en el nivel del idioma anterior."""
+    """Relayouts right away, from the inside out, the visible layouts of `top` and its compact bars. When many texts
+    change at once (another language), Qt relayouts them one level per event loop pass: meanwhile the new texts
+    end up cut off ("Left h", "Pl...ay") and the bars at the previous language's level."""
     for widget in reversed(top.findChildren(QWidget)):
         if widget.isWindow() or not widget.isVisible():
             continue
@@ -152,7 +158,7 @@ def settle_layouts(top: QWidget) -> None:
 
 @dataclass
 class OverflowSlot:
-    """Un control que puede pasar al menú Más: el layout de la barra donde vive y su lugar en él."""
+    """A control that can move to the More menu: the bar layout where it lives and its place in it."""
 
     control: QWidget
     home: QBoxLayout
@@ -160,7 +166,7 @@ class OverflowSlot:
 
 
 class OverflowMenu(QFrame):
-    """El menú Más de una barra: un panel flotante con los controles que no entran en ella, uno debajo del otro."""
+    """A bar's More menu: a floating panel with the controls that do not fit in it, one below the other."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
@@ -172,16 +178,16 @@ class OverflowMenu(QFrame):
         self.column.setSpacing(theme.SPACE_2)
 
     def register(self, control: QWidget, home: QBoxLayout) -> None:
-        """Un control de la barra que puede pasar al menú (en el orden de la barra)."""
+        """A bar control that can move to the menu (in the bar's order)."""
         self.slots.append(OverflowSlot(control, home, home.indexOf(control)))
 
     def candidates(self) -> list[OverflowSlot]:
-        """Los controles que se muestran (los ocultos a propósito no cuentan, estén donde estén)."""
+        """The controls that are shown (those hidden on purpose do not count, wherever they are)."""
         return [slot for slot in self.slots if not slot.control.isHidden()]
 
     def overflow(self, count: int) -> list[QWidget]:
-        """Manda al menú los últimos `count` controles que se muestran; los demás vuelven a la barra. Devuelve los
-        que quedaron en el menú."""
+        """Sends the last `count` shown controls to the menu; the rest go back to the bar. Returns the ones left in
+        the menu."""
         candidates = self.candidates()
         count = max(0, min(count, len(candidates)))
         moved = {id(slot.control) for slot in candidates[len(candidates) - count:]}
@@ -197,13 +203,13 @@ class OverflowMenu(QFrame):
 
     @staticmethod
     def _move(control: QWidget, place) -> None:
-        """Mueve un control conservando si estaba oculto a propósito (cambiar de padre lo oculta)."""
+        """Moves a control keeping whether it was hidden on purpose (changing parent hides it)."""
         is_hidden = control.isHidden()
         place(control)
         control.setVisible(not is_hidden)
 
     def _sort_column(self) -> None:
-        """Los controles del menú en el orden de la barra."""
+        """The menu controls in the bar's order."""
         for slot in self.slots:
             if slot.control.parentWidget() is self:
                 self.column.removeWidget(slot.control)

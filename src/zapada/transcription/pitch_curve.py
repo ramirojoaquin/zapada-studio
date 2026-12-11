@@ -1,12 +1,12 @@
-"""Curva de altura continua de una voz (TRN-05) a partir del contorno de Basic Pitch (docs/formats.md, `pitch_curve`).
+"""Continuous pitch curve of a voice (TRN-05) from Basic Pitch's contour (docs/formats.md, `pitch_curve`).
 
-El contorno es una matriz cuadros x 264 bandas, 3 por semitono, con la probabilidad de que cada altura suene en cada
-cuadro. La banda 1 (no la 0) es el La más grave del piano (MIDI 21): medido con tonos puros de 110 a 880 Hz, que sin
-ese corrimiento salían 0,35 semitonos arriba. Por cuadro, la altura es el promedio de las bandas vecinas al
-máximo pesado por su probabilidad (así sale con decimales, en fracciones de semitono); un cuadro cuyo máximo no llega
-al umbral no tiene voz. La curva se guarda con paso fijo, tomando el cuadro más cercano a cada punto.
+The contour is a frames x 264 bands matrix, 3 per semitone, with the probability that each pitch sounds in each frame.
+Band 1 (not 0) is the piano's lowest A (MIDI 21): measured with pure tones from 110 to 880 Hz, which without that shift
+came out 0.35 semitones high. Per frame, the pitch is the average of the bands neighboring the maximum weighted by
+their probability (so it comes out with decimals, in fractions of a semitone); a frame whose maximum does not reach the
+threshold has no voice. The curve is saved with a fixed step, taking the frame nearest to each point.
 
-Solo usa numpy: lo importa también el motor de altura (extra `pitch`).
+It only uses numpy: the pitch engine (extra `pitch`) imports it too.
 """
 from __future__ import annotations
 
@@ -15,17 +15,17 @@ import numpy as np
 LOWEST_MIDI = 21
 LOWEST_MIDI_BIN = 1
 BINS_PER_SEMITONE = 3
-# Probabilidad mínima del máximo del contorno para decir que hay voz en un cuadro.
+# Minimum probability of the contour's maximum to say there is voice in a frame.
 VOICED_THRESHOLD = 0.3
-# Bandas a cada lado del máximo que entran en el promedio (2 bandas = 2/3 de semitono).
+# Bands on each side of the maximum that enter the average (2 bands = 2/3 of a semitone).
 NEIGHBOR_BINS = 2
-# Paso de la curva: 2 cuadros de Basic Pitch (256 muestras a 22050 Hz cada uno), unos 23 ms.
+# Curve step: 2 Basic Pitch frames (256 samples at 22050 Hz each), about 23 ms.
 CURVE_STEP_SECONDS = round(2 * 256 / 22050, 4)
 DECIMALS = 2
 
 
 def frame_pitches(contour: np.ndarray, threshold: float = VOICED_THRESHOLD) -> np.ndarray:
-    """Altura MIDI con decimales por cuadro, NaN donde no hay voz."""
+    """MIDI pitch with decimals per frame, NaN where there is no voice."""
     if contour.size == 0:
         return np.zeros(0)
     peaks = np.argmax(contour, axis=1)
@@ -42,7 +42,7 @@ def frame_pitches(contour: np.ndarray, threshold: float = VOICED_THRESHOLD) -> n
 
 def build_pitch_curve(contour: np.ndarray, frame_times: np.ndarray, step: float = CURVE_STEP_SECONDS,
                       threshold: float = VOICED_THRESHOLD) -> dict:
-    """La curva de `pitch_curve`: {start, step, midi}; `frame_times` es el tiempo en segundos de cada cuadro."""
+    """The `pitch_curve` curve: {start, step, midi}; `frame_times` is each frame's time in seconds."""
     pitches = frame_pitches(contour, threshold)
     if pitches.size == 0:
         return {"start": 0.0, "step": step, "midi": []}
@@ -57,7 +57,7 @@ def build_pitch_curve(contour: np.ndarray, frame_times: np.ndarray, step: float 
 
 
 def limit_curve(curve: dict, low: int | None, high: int | None) -> dict:
-    """La misma curva sin los puntos fuera del rango de la ficha (medio semitono de tolerancia por la afinación)."""
+    """The same curve without the points outside the sheet's range (half a semitone of tolerance for tuning)."""
     if low is None and high is None:
         return curve
     floor = -np.inf if low is None else low - 0.5

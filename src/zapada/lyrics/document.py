@@ -1,8 +1,9 @@
-"""Archivo de letra (Transcripcion/lyrics/lyrics.json): versos, palabras, sílabas y tiempos. Contrato en
+"""Lyrics file (Transcription/lyrics/lyrics.json): verses, words, syllables and timings. Contract in
 docs/formats.md.
 
-Recibe las palabras ya alineadas (texto, inicio, fin, confianza y caracteres con su tiempo, que arma el motor de
-WhisperX) y decide el silabeo, el tiempo de cada sílaba y los versos. Solo usa la biblioteca estándar.
+It receives the already aligned words (text, start, end, confidence and characters with their time, built by the
+WhisperX engine) and decides the syllabification, the time of each syllable and the verses. It only uses the
+standard library.
 """
 from __future__ import annotations
 
@@ -20,21 +21,21 @@ from zapada.lyrics.verses import split_into_verses
 LOGGER = logging.getLogger(__name__)
 LYRICS_FORMAT_VERSION = 1
 LYRICS_LANGUAGE_KEY = "lyrics_language"
-# Palabra por palabra con un modelo de alineación, o por versos con los tiempos de Whisper (idioma sin modelo libre).
+# Word by word with an alignment model, or by verses with Whisper's timings (language without a free model).
 ALIGNMENT_WORD = "word"
 ALIGNMENT_VERSE = "verse"
-# De dónde salió el idioma: fijado en obra.json o detectado por Whisper.
+# Where the language came from: pinned in work.json or detected by Whisper.
 LANGUAGE_FIXED = "fixed"
 LANGUAGE_DETECTED = "detected"
-# Una sílaba se pinta hasta la siguiente, pero como mucho este tiempo (lo que pide el visor de karaoke).
+# A syllable is painted until the next one, but at most this long (what the karaoke viewer asks for).
 FILL_MAX_SECONDS = 1.5
 MIN_FILL_SECONDS = 0.05
-# La última sílaba de un verso dura al menos esto aunque sus letras sean más cortas.
+# The last syllable of a verse lasts at least this long even if its letters are shorter.
 LAST_SYLLABLE_MIN_SECONDS = 0.12
 
 
 def letter_timed_span(chars: list[dict], start: int, end: int) -> tuple[float | None, float | None]:
-    """Inicio de la primera letra con tiempo y fin de la última, dentro de chars[start:end]; None si ninguna tiene."""
+    """Start of the first letter with a time and end of the last, within chars[start:end]; None if none has one."""
     timed = [char for char in chars[start:end] if char.get("start") is not None]
     if not timed:
         return None, None
@@ -42,7 +43,7 @@ def letter_timed_span(chars: list[dict], start: int, end: int) -> tuple[float | 
 
 
 def interpolate_syllable_times(word: dict, pieces: list[str]) -> list[tuple[float | None, float | None]]:
-    """Tiempos de sílabas sin letras con tiempo propio: se reparten en el span de la palabra por cantidad de letras."""
+    """Timings of syllables without letters with their own time: spread over the word's span by letter count."""
     word_start, word_end = word.get("start"), word.get("end")
     if word_start is None or word_end is None:
         return [(None, None) for _ in pieces]
@@ -58,14 +59,14 @@ def interpolate_syllable_times(word: dict, pieces: list[str]) -> list[tuple[floa
 
 
 def build_word_syllables(word: dict, language: str) -> list[dict]:
-    """Sílabas de una palabra con su tiempo de letras (sin el relleno hasta la siguiente, que pone el verso)."""
+    """Syllables of a word with their letter timing (without the fill up to the next one, which the verse adds)."""
     text = str(word["text"])
     chars = word.get("chars") or []
     pieces = syllabify_for_language(text, language)
     if "".join(pieces) != text:
-        raise ValueError(f"el silabeo de {text!r} no conserva el texto")
+        raise ValueError(f"the syllables of {text!r} do not keep the text")
     if chars and len(chars) != len(text):
-        raise ValueError(f"{len(chars)} letras con tiempo para la palabra {text!r}")
+        raise ValueError(f"{len(chars)} timed letters for the word {text!r}")
     syllables = []
     position = 0
     for piece in pieces:
@@ -82,8 +83,8 @@ def build_word_syllables(word: dict, language: str) -> list[dict]:
 
 
 def fill_verse_syllables(verse_words: list[dict]) -> None:
-    """Hasta el inicio de la sílaba siguiente (máximo FILL_MAX_SECONDS); la última del verso, hasta el fin de sus
-    letras."""
+    """Up to the start of the next syllable (at most FILL_MAX_SECONDS); the last one of the verse, up to the end of its
+    letters."""
     timed = [syllable for word in verse_words for syllable in word["syllables"] if syllable["start"] is not None]
     for index, syllable in enumerate(timed):
         start = syllable["start"]
@@ -109,8 +110,8 @@ def last_known(values: list[float | None]) -> float | None:
 
 @dataclass(frozen=True)
 class LyricsHeader:
-    """Cabecera del documento: idioma (fijado o detectado, con su confianza; None si estaba fijado), modelo de Whisper
-    y duración de la pista de voz."""
+    """Document header: language (pinned or detected, with its confidence; None if it was pinned), Whisper model and
+    duration of the vocal track."""
 
     language: str
     language_source: str
@@ -131,9 +132,9 @@ class LyricsHeader:
 
 
 def build_lyrics_document(words: list[dict], header: LyricsHeader, align_model: str) -> dict:
-    """Documento de letra alineado por palabra: versos por frase y pausa, con sus palabras y sílabas. `words` lleva
-    text, start, end, score y chars (cada letra con start y end, o None si no se alineó); `align_model` es el
-    repositorio del modelo de alineación."""
+    """Lyrics document aligned per word: verses by phrase and pause, with their words and syllables. `words` carries
+    text, start, end, score and chars (each letter with start and end, or None if it was not aligned); `align_model`
+    is the alignment model's repository."""
     verses = []
     for verse_words in split_into_verses(words):
         entries = [build_word_entry(word, header.language) for word in verse_words]
@@ -144,13 +145,13 @@ def build_lyrics_document(words: list[dict], header: LyricsHeader, align_model: 
 
 
 def untimed_words(text: str) -> list[dict]:
-    """Palabras de un texto de Whisper sin tiempo propio (sin alineación no hay tiempo por palabra ni por letra)."""
+    """Words of a Whisper text without their own time (without alignment there is no time per word or per letter)."""
     return [{"text": token, "start": None, "end": None, "score": None, "chars": []} for token in text.split()]
 
 
 def build_segment_verses(segment: dict, language: str) -> list[dict]:
-    """Versos de un segmento de Whisper sin alinear: se corta por frase y largo como siempre, y el tiempo del segmento
-    se reparte entre sus versos por cantidad de letras. Las palabras y sílabas quedan sin tiempo."""
+    """Verses of an unaligned Whisper segment: it is cut by phrase and length as usual, and the segment's time is spread
+    over its verses by letter count. The words and syllables stay without time."""
     words = untimed_words(str(segment.get("text", "")))
     start, end = segment.get("start"), segment.get("end")
     if not words or start is None or end is None:
@@ -167,28 +168,28 @@ def build_segment_verses(segment: dict, language: str) -> list[dict]:
 
 
 def build_verse_lyrics_document(segments: list[dict], header: LyricsHeader) -> dict:
-    """Documento de letra por versos, para un idioma sin modelo de alineación con licencia libre: los segmentos de
-    Whisper (text, start, end) en versos con su tiempo; palabras y sílabas sin tiempo."""
+    """Lyrics document by verses, for a language without an alignment model with a free license: Whisper's segments
+    (text, start, end) into verses with their time; words and syllables without time."""
     verses = [verse for segment in segments for verse in build_segment_verses(segment, header.language)]
     return {**header.to_payload(ALIGNMENT_VERSE, None), "verses": verses}
 
 
 def read_lyrics_document(path: Path) -> dict | None:
-    """El archivo de letra como diccionario; None si no se puede leer o no es un objeto JSON (se informa en el log)."""
+    """The lyrics file as a dictionary; None if it cannot be read or is not a JSON object (reported in the log)."""
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        LOGGER.warning("No se pudo leer la letra %s: %s", path, error)
+        LOGGER.warning("Could not read the lyrics %s: %s", path, error)
         return None
     if not isinstance(document, dict):
-        LOGGER.warning("La letra %s no es un objeto JSON", path)
+        LOGGER.warning("The lyrics %s are not a JSON object", path)
         return None
     return document
 
 
 def read_alignment(path: Path) -> str:
-    """Cómo se alineó la letra escrita (`word` o `verse`); un archivo anterior a este campo es por palabra. Un
-    archivo ilegible se toma como por palabra: el aviso de "por versos" no aparece."""
+    """How the written lyrics were aligned (`word` or `verse`); a file from before this field is per word. An unreadable
+    file is taken as per word: the "by verses" notice does not appear."""
     document = read_lyrics_document(path)
     return ALIGNMENT_VERSE if document is not None and document.get("alignment") == ALIGNMENT_VERSE else ALIGNMENT_WORD
 
@@ -197,44 +198,46 @@ REPLACE_EDITED_ARGUMENT = "--replace-edited"
 
 
 def read_lyrics_source(path: Path) -> str:
-    """La fuente de la letra escrita (`whisper`, `lrclib`, `pasted` o `lrc`); un archivo sin el campo, o ilegible, es de
-    Whisper."""
+    """The source of the written lyrics (`whisper`, `lrclib`, `pasted` or `lrc`); a file without the field, or
+    unreadable, is from Whisper."""
     document = read_lyrics_document(path) if path.is_file() else None
     source = document.get("source") if document is not None else None
     return source if isinstance(source, str) and source else SOURCE_WHISPER
 
 
 def is_lyrics_edited(path: Path) -> bool:
-    """Si el usuario corrigió la letra escrita a mano (`is_edited`): rehacerla la pisaría."""
+    """Whether the user corrected the written lyrics by hand (`is_edited`): redoing them would overwrite that."""
     document = read_lyrics_document(path) if path.is_file() else None
     return document is not None and document.get("is_edited") is True
 
 
 def ensure_edited_lyrics_can_be_replaced(path: Path, is_replacing_allowed: bool) -> None:
-    """Una letra corregida a mano no se pisa si quien lo pide no lo dijo con `--replace-edited` (la app lo agrega
-    después de preguntarle al usuario): `lyrics-edited-protected`."""
+    """Lyrics corrected by hand are not overwritten unless the caller said so with `--replace-edited` (the app adds it
+    after asking the user): `lyrics-edited-protected`."""
     if not is_replacing_allowed and is_lyrics_edited(path):
         raise CodedError("lyrics-edited-protected", path=str(path))
 
 
 @dataclass(frozen=True)
 class LyricsLanguage:
-    """El idioma con que se hizo una letra: código, si estaba fijado o se detectó, y la confianza de la detección."""
+    """The language a lyrics file was made with: code, whether it was pinned or detected, and the detection
+    confidence."""
 
     code: str
     source: str
     confidence: float | None
 
     def needs_redo(self, fixed_language: str | None) -> bool:
-        """Si la letra ya no corresponde al idioma pedido en obra.json: otro idioma fijado, o detección pedida para
-        una letra hecha con el idioma fijado. Fijar el mismo idioma que se detectó no cambia nada."""
+        """Whether the lyrics no longer match the language requested in work.json: another pinned language, or detection
+        requested for lyrics made with a pinned language. Pinning the same language that was detected changes
+        nothing."""
         if fixed_language is None:
             return self.source == LANGUAGE_FIXED
         return self.code != fixed_language
 
 
 def read_lyrics_language(path: Path) -> LyricsLanguage | None:
-    """El idioma de la letra escrita; None si no hay letra o no se puede leer."""
+    """The language of the written lyrics; None if there are no lyrics or they cannot be read."""
     if not path.is_file():
         return None
     document = read_lyrics_document(path)
@@ -246,8 +249,8 @@ def read_lyrics_language(path: Path) -> LyricsLanguage | None:
 
 
 def read_fixed_language(work_document: dict) -> str | None:
-    """Idioma fijado en obra.json (clave `lyrics_language`, código como "es"); None si no hay, para que Whisper lo
-    detecte."""
+    """Language pinned in work.json (key `lyrics_language`, code like "es"); None if there is none, so Whisper detects
+    it."""
     value = work_document.get(LYRICS_LANGUAGE_KEY)
     if value is None:
         return None
@@ -257,5 +260,5 @@ def read_fixed_language(work_document: dict) -> str | None:
 
 
 def write_lyrics_document(path: Path, document: dict) -> None:
-    """Escribe el documento a un temporal y lo renombra: la presencia del archivo dice que la etapa terminó."""
+    """Writes the document to a temporary file and renames it: the presence of the file says the stage finished."""
     write_json_atomically(path, document)

@@ -1,4 +1,4 @@
-# Fichas de la familia voice. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+# Entries of the voice family. Generated from the prototype catalog; see docs/instruments.md.
 
 [[instrument]]
 id = "soprano"
@@ -14,7 +14,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -31,7 +31,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -48,7 +48,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -65,7 +65,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -82,7 +82,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -99,7 +99,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -114,5 +114,5 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]

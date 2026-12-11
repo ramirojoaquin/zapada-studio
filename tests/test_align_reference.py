@@ -31,7 +31,7 @@ from zapada.transcription.hands import split_hands
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REFERENCE = FIXTURES / "align_reference.musicxml"
-WORK = FIXTURES / "score_work" / "Transcripcion"
+WORK = FIXTURES / "score_work" / "Transcription"
 TOLERANCE_SECONDS = 0.05
 
 
@@ -82,7 +82,7 @@ def test_alignment_ignores_material_before_and_after_the_score():
 
 
 def make_work(tmp_path: Path, with_reference: bool, taps: list[float]) -> Path:
-    work = tmp_path / "Transcripcion"
+    work = tmp_path / "Transcription"
     shutil.copytree(WORK, work)
     if with_reference:
         shutil.copy(REFERENCE, work / "score" / "omr.musicxml")

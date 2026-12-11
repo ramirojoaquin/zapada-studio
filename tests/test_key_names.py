@@ -1,4 +1,4 @@
-"""Nombres de tonalidades traducidos y su transposición."""
+"""Translated key names and their transposition."""
 import pytest
 
 from zapada.app.i18n import install_language

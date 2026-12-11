@@ -1,6 +1,6 @@
-"""Paths of a work folder and the single owner of its obra.json. Contract in docs/formats.md.
+"""Paths of a work folder and the single owner of its work.json. Contract in docs/formats.md.
 
-Every reader of obra.json goes through `read_work_document`, which validates its shape, and every writer through
+Every reader of work.json goes through `read_work_document`, which validates its shape, and every writer through
 `update_work_document`, which holds the file's inter-process lock for the whole read-modify-write: the app (mixer,
 title, lyrics language) and the background steps (fetch, detect-mode) update the same file at the same time.
 """
@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -18,9 +20,14 @@ from zapada.files import file_lock, write_json_atomically
 from zapada.runtime import locations
 from zapada.works.media import MediaKind, work_kind
 
-WORK_FILE_NAME = "obra.json"
+logger = logging.getLogger(__name__)
+
+WORK_FILE_NAME = "work.json"
 VIDEO_DIR_NAME = "Video"
-TRANSCRIPTION_DIR_NAME = "Transcripcion"
+TRANSCRIPTION_DIR_NAME = "Transcription"
+# Names that works written before the English layout used: `migrate_legacy_layout` renames them on opening.
+LEGACY_WORK_FILE_NAME = "obra.json"
+LEGACY_TRANSCRIPTION_DIR_NAME = "Transcripcion"
 BACKUP_DIR_NAME = "backups"
 AUDIO_FILE_NAME = "audio.wav"
 # Notes sources of a work (`midi/<source>.notes.json`) in the order a viewer picks one: the separated piano (Transkun
@@ -30,7 +37,7 @@ SCORE_NOTE_SOURCES = ("notation", "omr")
 NOTE_SOURCES = (PIANO_STEM_SOURCE, "audio", *SCORE_NOTE_SOURCES, "midi")
 # The sources the `score` step engraves, in the order it picks one: an imported score already brings its engraving.
 NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCORE_NOTE_SOURCES)
-# Error code of an obra.json that exists but is not a readable JSON object.
+# Error code of a work.json that exists but is not a readable JSON object.
 WORK_FILE_UNREADABLE = "work-file-unreadable"
 # Hexadecimal characters of the work path hash in the name of its Optimize proxies.
 WORK_PATH_HASH_LENGTH = 10
@@ -81,9 +88,9 @@ class WorkPaths:
 
     @property
     def pending_mode_file(self) -> Path:
-        """The mode detected while obra.json does not exist yet (detection runs once the audio is ready while fetch
-        goes on with the video): fetch moves it into obra.json when it writes it (docs/formats.md, "Modo de la
-        obra")."""
+        """The mode detected while work.json does not exist yet (detection runs once the audio is ready while fetch
+        goes on with the video): fetch moves it into work.json when it writes it (docs/formats.md, "Mode of the
+        work")."""
         return self.transcription_dir / "mode.pending.json"
 
     def find_original(self) -> Path | None:
@@ -101,7 +108,7 @@ class WorkPaths:
 
     @property
     def takes_file(self) -> Path:
-        """Manifest of the takes recorded over the work (docs/formats.md, "Tomas grabadas")."""
+        """Manifest of the takes recorded over the work (docs/formats.md, "Recorded takes")."""
         return self.transcription_dir / "takes.json"
 
     @property
@@ -110,12 +117,12 @@ class WorkPaths:
 
     @property
     def annotations_file(self) -> Path:
-        """Text annotations anchored to an instant or a range (docs/formats.md, "Anotaciones")."""
+        """Text annotations anchored to an instant or a range (docs/formats.md, "Annotations")."""
         return self.transcription_dir / "annotations.json"
 
     @property
     def backups_dir(self) -> Path:
-        """Copies of what a redo replaced, one folder per redo (docs/formats.md, "Transcripcion/backups/")."""
+        """Copies of what a redo replaced, one folder per redo (docs/formats.md, "Transcription/backups/")."""
         return self.transcription_dir / BACKUP_DIR_NAME
 
     @property
@@ -160,7 +167,7 @@ class WorkPaths:
         return self.score_dir / f"{source}.{suffix}"
 
     def tempo_file(self, source: str) -> Path:
-        """Beats and bars of the score of a notes source (docs/formats.md, "score/<fuente>.tempo.json")."""
+        """Beats and bars of the score of a notes source (docs/formats.md, "score/<source>.tempo.json")."""
         return self.score_dir / f"{source}.tempo.json"
 
     def parts_file(self, source: str) -> Path:
@@ -217,7 +224,7 @@ class WorkPaths:
 
 
 def parse_work_document(text: str, path: Path) -> dict:
-    """obra.json from its text. Raises CodedError (WORK_FILE_UNREADABLE) if it is not JSON or not an object, so a
+    """work.json from its text. Raises CodedError (WORK_FILE_UNREADABLE) if it is not JSON or not an object, so a
     broken file is reported with its path instead of failing later at whatever key access it reaches first."""
     try:
         document = json.loads(text)
@@ -229,7 +236,7 @@ def parse_work_document(text: str, path: Path) -> dict:
 
 
 def read_work_document(paths: WorkPaths) -> dict:
-    """obra.json as a dictionary; empty while the work has none yet (fetch writes it last). Raises CodedError
+    """work.json as a dictionary; empty while the work has none yet (fetch writes it last). Raises CodedError
     (WORK_FILE_UNREADABLE) if it exists but cannot be read or is not a JSON object."""
     try:
         text = paths.work_file.read_text(encoding="utf-8")
@@ -241,15 +248,15 @@ def read_work_document(paths: WorkPaths) -> dict:
 
 
 def require_work_document(paths: WorkPaths) -> dict:
-    """obra.json of a work that must exist: raises CodedError ("work-file-missing") without it."""
+    """work.json of a work that must exist: raises CodedError ("work-file-missing") without it."""
     if not paths.work_file.is_file():
         raise CodedError("work-file-missing", path=str(paths.work_file))
     return read_work_document(paths)
 
 
 def update_work_document(paths: WorkPaths, change: Callable[[dict], None], is_creation_allowed: bool = False) -> dict:
-    """Reads obra.json under its lock, applies `change` and writes it back atomically, so a change another process
-    made in between is never lost. Returns the written document. Raises CodedError if the work has no obra.json
+    """Reads work.json under its lock, applies `change` and writes it back atomically, so a change another process
+    made in between is never lost. Returns the written document. Raises CodedError if the work has no work.json
     (unless `is_creation_allowed`: `change` then starts from an empty document) or if it is unreadable."""
     with file_lock(paths.work_file):
         document = read_work_document(paths) if is_creation_allowed else require_work_document(paths)
@@ -259,8 +266,8 @@ def update_work_document(paths: WorkPaths, change: Callable[[dict], None], is_cr
 
 
 def fold_pending_mode(paths: WorkPaths) -> None:
-    """Moves the pending mode into obra.json if both exist. Fetch calls it after writing obra.json and detection
-    after leaving the pending file (if obra.json appeared in between, neither loses the mode)."""
+    """Moves the pending mode into work.json if both exist. Fetch calls it after writing work.json and detection
+    after leaving the pending file (if work.json appeared in between, neither loses the mode)."""
     if not paths.work_file.is_file() or not paths.pending_mode_file.is_file():
         return
     payload = json.loads(paths.pending_mode_file.read_text(encoding="utf-8"))
@@ -269,19 +276,61 @@ def fold_pending_mode(paths: WorkPaths) -> None:
 
 
 def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
-    """The paths and the obra.json of an existing work; raises CodedError if it is missing or unreadable."""
+    """The paths and the work.json of an existing work, migrated first if it still has the legacy Spanish names;
+    raises CodedError if it is missing or unreadable."""
     paths = WorkPaths(Path(root).expanduser().resolve())
+    migrate_legacy_layout(paths.root)
     return paths, require_work_document(paths)
 
 
+def has_legacy_layout(root: Path) -> bool:
+    """The work still has a name of the legacy layout: `Transcripcion/` or `obra.json` (docs/formats.md, "Migration
+    of the legacy names")."""
+    return ((root / LEGACY_TRANSCRIPTION_DIR_NAME).is_dir()
+            or (root / TRANSCRIPTION_DIR_NAME / LEGACY_WORK_FILE_NAME).is_file())
+
+
+def migrate_legacy_layout(root: Path) -> bool:
+    """Renames the legacy Spanish names of a work folder to the current ones: `Transcripcion/` to `Transcription/`
+    and `obra.json` to `work.json`, rewriting the paths the document keeps relative to the work. Returns whether
+    anything changed. Every step is atomic and the function can run again after an interruption: the folder is
+    renamed in one move, and work.json is written whole before obra.json is deleted. Raises OSError if the folder
+    cannot be renamed or written (a read-only library), and CodedError if obra.json is not a JSON object."""
+    if not has_legacy_layout(root):
+        return False
+    legacy_dir = root / LEGACY_TRANSCRIPTION_DIR_NAME
+    paths = WorkPaths(root)
+    if legacy_dir.is_dir():
+        if paths.transcription_dir.exists():
+            raise CodedError("work-layout-conflict", path=str(root))
+        os.rename(legacy_dir, paths.transcription_dir)
+    legacy_file = paths.transcription_dir / LEGACY_WORK_FILE_NAME
+    if legacy_file.is_file():
+        if not paths.work_file.exists():
+            document = parse_work_document(legacy_file.read_text(encoding="utf-8"), legacy_file)
+            write_json_atomically(paths.work_file, _without_legacy_paths(document))
+        legacy_file.unlink()
+    paths.transcription_dir.joinpath(f".{LEGACY_WORK_FILE_NAME}.lock").unlink(missing_ok=True)
+    logger.info("Migrated the work %s to the current folder and file names", root)
+    return True
+
+
+def _without_legacy_paths(document: dict) -> dict:
+    """The document with every path that pointed inside `Transcripcion/` pointing inside `Transcription/`."""
+    prefix = f"{LEGACY_TRANSCRIPTION_DIR_NAME}/"
+    return {key: f"{TRANSCRIPTION_DIR_NAME}/{value.removeprefix(prefix)}"
+            if isinstance(value, str) and value.startswith(prefix) else value
+            for key, value in document.items()}
+
+
 def declared_proxy(document: dict) -> Path | None:
-    """The editing proxy obra.json declares (all-intra, instant frame steps), if the file exists."""
+    """The editing proxy work.json declares (all-intra, instant frame steps), if the file exists."""
     declared = document.get("proxy")
     return Path(declared) if declared and Path(declared).is_file() else None
 
 
 def playback_video(paths: WorkPaths, document: dict) -> Path | None:
-    """The video of the work: the proxy if it exists, otherwise the original. None for an audio or MIDI work (obra.json
+    """The video of the work: the proxy if it exists, otherwise the original. None for an audio or MIDI work (work.json
     "kind" says so, no probing) or when neither file is there."""
     if work_kind(document) != MediaKind.VIDEO:
         return None

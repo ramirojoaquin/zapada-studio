@@ -20,20 +20,20 @@ def note(pitch, start, hand="R"):
     return {"pitch": pitch, "start": start, "end": start + 0.5, "velocity": 80, "hand": hand}
 
 
-def test_apply_cambia_solo_la_nota_que_coincide():
+def test_apply_changes_only_the_matching_note():
     overrides = HandOverrideSet([HandOverride(60, 1.0, "L")])
     notes = [note(60, 1.001), note(60, 2.0), note(62, 1.0)]
     assert [n["hand"] for n in overrides.apply(notes)] == ["L", "R", "R"]
     assert notes[0]["hand"] == "R"
 
 
-def test_una_correccion_vale_para_una_sola_nota():
+def test_a_correction_applies_to_a_single_note():
     overrides = HandOverrideSet([HandOverride(60, 1.0, "L")])
     notes = [note(60, 1.0), note(60, 1.02)]
     assert [n["hand"] for n in overrides.apply(notes)].count("L") == 1
 
 
-def test_set_hand_reemplaza_y_quita():
+def test_set_hand_replaces_and_removes():
     overrides = HandOverrideSet()
     overrides.set_hand(60, 1.0, "L")
     overrides.set_hand(60, 1.01, "R")
@@ -42,14 +42,14 @@ def test_set_hand_reemplaza_y_quita():
     assert len(overrides) == 0
 
 
-def test_notas_desaparecidas_se_conservan_y_no_rompen():
+def test_vanished_notes_are_kept_and_do_not_break():
     overrides = HandOverrideSet([HandOverride(60, 1.0, "L"), HandOverride(70, 9.0, "L")])
     result = overrides.apply([note(60, 1.0)])
     assert result[0]["hand"] == "L"
     assert len(overrides) == 2
 
 
-def test_guardar_y_leer(tmp_path: Path):
+def test_save_and_read(tmp_path: Path):
     notes_path = tmp_path / "audio.notes.json"
     write_notes_file(notes_path, "audio", [note(60, 1.25)], [])
     overrides = HandOverrideSet([HandOverride(60, 1.25, "L")])
@@ -60,7 +60,7 @@ def test_guardar_y_leer(tmp_path: Path):
     assert not hands_file_for(notes_path).exists()
 
 
-def test_la_fuente_leida_trae_las_manos_corregidas(tmp_path: Path):
+def test_the_read_source_brings_the_corrected_hands(tmp_path: Path):
     notes_path = tmp_path / "audio.notes.json"
     write_notes_file(notes_path, "audio", [note(60, 1.0), note(72, 2.0)], [])
     save_hand_overrides(notes_path, HandOverrideSet([HandOverride(72, 2.0, "L")]), [])
@@ -69,7 +69,7 @@ def test_la_fuente_leida_trae_las_manos_corregidas(tmp_path: Path):
     assert len(data.overrides) == 1
 
 
-def test_exportar_a_midi_usa_las_manos_corregidas(tmp_path: Path):
+def test_export_to_midi_uses_the_corrected_hands(tmp_path: Path):
     notes_path = tmp_path / "audio.notes.json"
     write_notes_file(notes_path, "audio", [note(60, 1.0), note(72, 2.0)], [])
     save_hand_overrides(notes_path, HandOverrideSet([HandOverride(72, 2.0, "L")]), [])
@@ -78,7 +78,7 @@ def test_exportar_a_midi_usa_las_manos_corregidas(tmp_path: Path):
     assert {n["pitch"]: n["hand"] for n in notes} == {60: None, 72: "L"}
 
 
-def test_guardar_reescribe_el_mid_sin_cambiar_su_fecha(tmp_path: Path):
+def test_save_rewrites_the_mid_without_changing_its_date(tmp_path: Path):
     notes_path = tmp_path / "audio.notes.json"
     midi_path = tmp_path / "audio.mid"
     notes = [note(60, 1.0), note(72, 2.0)]

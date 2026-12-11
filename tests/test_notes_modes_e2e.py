@@ -1,28 +1,29 @@
-"""La opción Notas de cada visor con alturas, con clics reales sobre la ventana entera (VIS-28): su representación,
-el pianoroll Scroll o el Falling. Elegirla, buscar con un clic en el rollo, el zoom con la rueda, el clic derecho que
-vuelve a la representación propia, que se guarde por obra y vuelva al reabrirla, y la batería cayendo hacia su kit.
+"""The Notes option of each viewer with pitches, with real clicks on the whole window (VIS-28): its own representation,
+the Scroll piano roll or the Falling one. Choosing it, seeking with a click on the roll, the zoom with the wheel, the
+right click that
+goes back to its own representation, saving per work and coming back on reopening, and the drums falling toward their
+kit.
 
-Usa la ventana y la obra de la banda de test_song_viewers_e2e (reproductor doble, sin audio ni modelos)."""
+It uses the window and the band work of test_song_viewers_e2e (double player, no audio or models)."""
 from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
-from PySide6.QtGui import QContextMenuEvent, QWheelEvent
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_song_viewers_e2e import choose_part, choose_viewer, make_song_work, window  # noqa: F401
-from test_stage_e2e import bar, english, open_work_in_part, process_pool  # noqa: F401 (fixtures autouse del módulo)
+from test_stage_e2e import bar, english, open_work_in_part  # noqa: F401 (autouse fixtures of the module)
+from ui_clicks import right_click
 
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
-# El visor, la parte que lo alimenta y desde qué visor se llega a él (el escenario abre en el piano).
+pytestmark = pytest.mark.usefixtures("process_pool")
+
+# The viewer, the part that feeds it and from which viewer it is reached (the stage opens on the piano).
 VIEWERS = (("roll", "piano"), ("tablature", "other"), ("guitar", "other"), ("woodwind", "other"),
            ("voice", "lead_vocals"), ("drum-kit", "drums"))
 LEFT = Qt.MouseButton.LeftButton
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def wheel(widget, delta: int) -> None:
@@ -33,7 +34,7 @@ def wheel(widget, delta: int) -> None:
 
 
 def click_to_seek(view, canvas) -> bool:
-    """Hace clic en puntos del visor hasta que uno lleve la reproducción adelante: el rollo busca, el resto no."""
+    """Clicks on points of the viewer until one moves playback forward: the roll seeks, the rest do not."""
     width, height = canvas.width(), canvas.height()
     for fraction_y in (0.1, 0.3, 0.5, 0.7, 0.9):
         view.controller.seek(0.0)
@@ -50,7 +51,7 @@ def window_seconds(canvas) -> float:
 
 def saved_notes(root) -> dict:
     return {viewer: values.get("notes") for viewer, values in
-            read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options.items()}
+            read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options.items()}
 
 
 def show_viewer(qtbot, window, viewer: str, part: str) -> None:
@@ -80,7 +81,7 @@ def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_save
         QTest.mouseClick(options.control.button(mode), LEFT)
         assert canvas.notes_mode == mode and options.control.current() == mode
         qtbot.waitUntil(lambda mode=mode: saved_notes(root).get(viewer) == mode, timeout=5000)
-        # Sin notas en el visor por llegar a hacer clic: el clic busca en el rollo; el zoom con la rueda acerca o aleja.
+        # Without notes in the viewer to click on: the click seeks on the roll; the wheel zoom zooms in or out.
         assert click_to_seek(view, canvas), f"{viewer} {mode}"
         before = window_seconds(canvas)
         wheel(canvas, 120)

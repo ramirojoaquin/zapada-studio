@@ -1,6 +1,6 @@
-"""Escenas de los visores de cuerdas (F9a) fuera de pantalla: un cuadro dado un tiempo, siempre igual, con la nota
-marcada en su cuerda y su traste (guitarra y bajo), en su cuerda y su dedo (violín) y el golpe del rasgueo que suena
-(ukelele)."""
+"""Scenes of the string viewers (F9a) off screen: a frame given a time, always the same, with the note
+marked on its string and fret (guitar and bass), on its string and finger (violin) and the strum hit that sounds
+(ukulele)."""
 import dataclasses
 
 import numpy as np
@@ -54,28 +54,28 @@ def test_the_frame_depends_only_on_time():
 
 
 def test_the_guitar_marks_the_string_and_fret_of_what_sounds():
-    # Re3 en la cuerda de la, traste 5 (VIS-10).
+    # D3 on the A string, fret 5 (VIS-10).
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("D3")], [0.5], duration=1.0)
     image = render(viewer, 1.0)
     notes = viewer.scene.notes
     string, fret = int(notes.strings[0]), int(notes.frets[0])
     board = viewer.board(0)
     x, y = board.note_x(fret, False), board.string_ys[string]
-    # El centro del punto lleva el dedo escrito: se mira el borde del círculo.
+    # The center of the dot carries the written finger: the edge of the circle is checked.
     assert is_accent(image.pixelColor(round(x) - 10, round(y)))
-    # La cuerda que suena se pinta hacia el puente; la nota del traste siguiente no tiene punto propio.
+    # The string that sounds is painted toward the bridge; the note of the next fret has no dot of its own.
     assert is_accent(image.pixelColor(round(board.note_x(fret + 3, False)), round(y)))
     assert not is_accent(image.pixelColor(round(x) - 10, round(board.string_ys[(string + 2) % 6])))
-    # Antes de que suene, el lugar está libre de color pleno (solo lo que sigue, punteado y tenue).
+    # Before it sounds, the place is free of full color (only what follows, dotted and faint).
     before = render(viewer, 0.0)
     assert not is_accent(before.pixelColor(round(x) - 6, round(y)))
 
 
 def test_the_bass_says_string_fret_and_finger_and_the_function_in_the_chord():
-    # Do2 en la cuerda de mi, traste 8, dedo 4 (la mano en la 5.ª): como en el mockup del visor de bajo (VIS-13).
+    # C2 on the E string, fret 8, finger 4 (hand at the 5th): as in the bass viewer mockup (VIS-13).
     viewer = fretted_viewer(BASS_KIND, "bass-4-string", [parse_note("C2"), parse_note("D2")], [0.5, 1.5])
     notes = viewer.scene.notes
-    # La armonía de la obra es un la menor (la3, do4, mi4); con el do en el bajo se lee C6 (lo mismo que Am/C).
+    # The harmony of the work is A minor (A3, C4, E4); with the C in the bass it reads C6 (the same as Am/C).
     viewer.scene.harmony = build_harmony(np.zeros(3), np.full(3, 4.0), np.array([57, 60, 64]), 0)
     assert (int(notes.strings[0]), int(notes.frets[0]), int(notes.fingers[0])) in ((0, 8, 4), (1, 3, 3))
     image = render(viewer, 1.0)
@@ -108,7 +108,7 @@ def test_the_violin_marks_the_double_stop_on_the_fingerboard_the_panel_and_the_l
     viewer.set_string_scene(StringScene(notes, violin.strings, 0, 0, True))
     image = render(viewer, 1.0)
     board = viewer.board(0)
-    # La4 al aire en la cuerda de la y fa#4 con el dedo 2 en la de re: los 2 puntos encendidos.
+    # A4 open on the A string and F#4 with finger 2 on the D one: the 2 dots lit.
     x, y = board.note_x(int(notes.frets[1]), True), board.string_ys[1]
     assert is_accent(image.pixelColor(round(x) - 10, round(y)))
     assert viewer._place_text(1) == "String D, finger 2"
@@ -149,9 +149,9 @@ def test_the_fret_window_keeps_the_nut_if_there_is_an_open_string():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [45], [0])
     neck_frets = viewer.scene.neck_frets
     assert viewer.fret_window([0, 3, 15], True) == (0, 15)
-    # Con una cuerda al aire y una nota más arriba de los 15 trastes, el mástil se alarga y conserva la cejuela.
+    # With an open string and a note above fret 15, the fretboard lengthens and keeps the nut.
     assert viewer.fret_window([0, 17], True) == (0, 18)
-    # Sin cuerdas al aire la ventana sube lo justo para mostrar la nota más aguda.
+    # Without open strings the window goes up just enough to show the highest note.
     first, count = viewer.fret_window([12, 19], False)
     assert (first, count) == (neck_frets - 15, 15)
     assert viewer.fret_window([], False) == (0, 15)
@@ -164,7 +164,8 @@ def test_the_neck_always_shows_the_chips_with_the_open_string_names():
     board = viewer.board(0)
     background = image.pixelColor(2, 2)
     for string in range(len(viewer.scene.tuning)):
-        # El borde de la ficha (a 10 px de su centro) se distingue del fondo y no es color pleno: nada suena aún.
+        # The edge of the marker (10 px from its center) is distinguishable from the background and is not full color:
+        # nothing sounds yet.
         chip = image.pixelColor(round(board.note_x(0, False)) - 10, round(board.string_ys[string]))
         assert chip != background
         assert not is_accent(chip)
@@ -179,14 +180,15 @@ def test_a_sounding_open_string_fills_its_chip_and_lights_the_string():
     board = viewer.board(0)
     x, y = round(board.note_x(0, False)), round(board.string_ys[string])
     assert is_accent(sounding.pixelColor(x - 7, y)) and is_accent(sounding.pixelColor(x + 8, y))
-    # Entre la cejuela y la ficha la cuerda lleva el color pleno mientras suena; después vuelve a su gris.
+    # Between the nut and the marker the string carries the full color while it sounds; afterwards it goes back to its
+    # gray.
     assert is_accent(sounding.pixelColor(x + 12, y))
     silent = render(viewer, 1.5)
     assert not is_accent(silent.pixelColor(x - 7, y)) and not is_accent(silent.pixelColor(x + 12, y))
 
 
 def test_the_sounding_string_is_painted_from_the_pressed_fret_to_the_bridge_and_the_other_side_stays():
-    # Do3 pisado (traste 3 de la cuerda de la) y Sol3 al aire (cuerda de sol) a la vez.
+    # Fretted C3 (fret 3 of the A string) and open G3 (G string) at the same time.
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("C3"), parse_note("G3")], [0.5, 0.5], duration=1.0)
     notes = viewer.scene.notes
     image = render(viewer, 0.8)
@@ -200,7 +202,7 @@ def test_the_sounding_string_is_painted_from_the_pressed_fret_to_the_bridge_and_
         assert is_accent(image.pixelColor(round(start) + 14, y))
         assert is_accent(image.pixelColor(round(board.fret_line_x(board.count)) - 2, y))
         if fret:
-            # Del otro lado del dedo la cuerda sigue gris.
+            # On the other side of the finger the string stays gray.
             assert not is_accent(image.pixelColor(round(start) - 70, y))
     silent = [string for string in range(6) if string not in {int(value) for value in notes.strings}]
     assert not is_accent(image.pixelColor(round(board.nut) + 200, round(board.string_ys[silent[0]])))

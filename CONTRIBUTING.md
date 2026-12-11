@@ -1,31 +1,33 @@
-# Cómo contribuir a Zapada Studio
+# Contributing to Zapada Studio
 
-Gracias por querer sumar. Los issues y los pull requests son bienvenidos; se atienden cuando se puede (ver la sección
-"Licencia" del [README](README.md)). Para reportar un error o proponer algo, abrí un issue en
-https://github.com/ramirojoaquin/zapada-studio/issues.
+Thanks for wanting to help. Issues and pull requests are welcome; they are handled when possible (see the "License"
+section of the [README](README.md)). To report a bug or propose something, open an issue at
+https://github.com/ramirojoaquin/zapada-studio/issues (there are templates for bugs, ideas and translations). To report
+a security vulnerability, follow [SECURITY.md](SECURITY.md) instead. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
-## Requisitos para desarrollar
+## Development requirements
 
-- **Linux.** Se desarrolla y se prueba en Ubuntu 26.04 con Python 3.12. Los instaladores de Windows y macOS salen de GitHub Actions (ver "Instaladores"), y el código no depende de Linux: un solo comando (`zapada-studio`), candados con `filelock`, `psutil` en vez de /proc y `os.nice`, y las bibliotecas nativas se buscan por plataforma (o con `ZAPADA_LIBRUBBERBAND` y `ZAPADA_LIBSFIZZ`). Diferencias conocidas en Windows: no existe el tope `RLIMIT_RTTIME` del audio en vivo, cancelar un trabajo termina el proceso del CLI sin reenviar la señal, `install-desktop` no aplica y `install-piano-sound` baja el piano pero deja la compilación de sfizz como paso manual (lo imprime).
-- **GPU (opcional).** Separar instrumentos, sacar la letra y transcribir aprovechan una GPU NVIDIA (CUDA), AMD
-  Radeon RX 7000 o 9000 en Linux (ROCm), Intel Arc (XPU) o Apple Silicon (MPS); se probaron con una GPU NVIDIA de 8 GB de
-  memoria (AMD e Intel, sin probar en hardware real todavía). Sin GPU todo funciona en CPU, más lento: la transcripción de
-  piano y el seguimiento de pulsos, unas 2 veces más rápido que el tiempo real con 8 hilos. Ver la tabla "Tu equipo".
-- **Espacio en disco.** El entorno completo pesa unos 8,8 GB con CUDA y unos 3,8 GB solo con CPU; los pesos de los modelos
-  de separación, unos 2,6 GB más.
-- [uv](https://docs.astral.sh/uv/) para los entornos de Python.
+- **Linux.** Developed and tested on Ubuntu 26.04 with Python 3.12. The Windows and macOS installers come from GitHub Actions (see "Installers"), and the code does not depend on Linux: a single command (`zapada-studio`), locks with `filelock`, `psutil` instead of /proc and `os.nice`, and the native libraries are looked up per platform (or with `ZAPADA_LIBRUBBERBAND` and `ZAPADA_LIBSFIZZ`). Known differences on Windows: there is no `RLIMIT_RTTIME` cap for live audio, cancelling a job ends the CLI process without forwarding the signal, `install-desktop` does not apply and `install-piano-sound` downloads the piano but leaves building sfizz as a manual step (it prints it).
+- **GPU (optional).** Separating instruments, extracting lyrics and transcribing use an NVIDIA GPU (CUDA), an AMD
+  Radeon RX 7000 or 9000 on Linux (ROCm), Intel Arc (XPU) or Apple Silicon (MPS); they were tested with an 8 GB NVIDIA
+  GPU (AMD and Intel are not tested on real hardware yet). Without a GPU everything works on the CPU, more slowly: piano
+  transcription and beat tracking run about 2 times faster than real time with 8 threads. See the "Your machine" table.
+- **Disk space.** The full environment weighs about 8.8 GB with CUDA and about 3.8 GB with CPU only; the weights of the
+  separation models, about 2.6 GB more.
+- [uv](https://docs.astral.sh/uv/) for the Python environments.
 
-## Instalación desde el código
+## Installing from source
 
-Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres parecidos.
+The commands are for Ubuntu; on another distribution the packages have similar names.
 
-1. **Paquetes del sistema** (reproductor, estiramiento de audio, audio y MIDI):
+1. **System packages** (player, audio stretching, audio and MIDI):
 
    ```bash
    sudo apt install libmpv2 librubberband3 ffmpeg libportaudio2 fluidsynth fluid-soundfont-gm
    ```
 
-2. **El código y la app:**
+2. **The code and the app:**
 
    ```bash
    git clone https://github.com/ramirojoaquin/zapada-studio.git
@@ -34,121 +36,160 @@ Los comandos son para Ubuntu; en otra distribución los paquetes tienen nombres 
    uv run zapada-studio app
    ```
 
-   Con esto ya se abre la app, se crean obras desde un video, un audio o un MIDI y se practica con ellas.
+   With this the app already opens, works can be created from a video, an audio file or a MIDI file and you can
+   practice with them.
 
-3. **Sonido del piano** (opcional, recomendado): baja el piano abierto Salamander Grand Piano V3 y compila sfizz.
-   Necesita `aria2`, `cmake`, `ninja-build` y `g++`. Sin esto, los MIDI suenan con el soundfont del sistema.
+3. **Piano sound** (optional, recommended): downloads the open Salamander Grand Piano V3 and builds sfizz. It needs
+   `aria2`, `cmake`, `ninja-build` and `g++`. Without it, MIDI files play with the system soundfont.
 
    ```bash
    zapada-studio install-piano-sound
    ```
 
-4. **Motores**: todos viven en el mismo entorno de Python que la app (un solo `uv.lock`), cada uno en su propio
-   subproceso. Instalá solo los extras que vayas a usar, más el PyTorch que corresponda a tu equipo:
+4. **Engines**: they all live in the same Python environment as the app (a single `uv.lock`), each in its own
+   subprocess. Install only the extras you will use, plus the PyTorch that matches your machine:
 
-   | Extra | Para qué |
+   | Extra | What for |
    | --- | --- |
-   | `transkun` | Audio de piano a MIDI |
-   | `pitch` | Notas de una pista separada (SwiftF0 y Basic Pitch) |
-   | `yourmt3` | Notas del violín y la viola (YourMT3; los pesos se bajan en el primer uso) |
-   | `omr` | Partitura borrador y pulsos (music21, Beat This). Para leer partituras escaneadas además: Audiveris 5.11 en `engines/omr/vendor/audiveris` y `zapada-studio install-tessdata` (ver [docs/omr.md](docs/omr.md)); MuseScore 4 para el PDF |
-   | `separation` | Separación de instrumentos y detección del modo (audio-separator y CLAP) |
-   | `lyrics` | Letra de la voz principal (WhisperX) |
-   | `engines` | Todos los anteriores |
+   | `transkun` | Piano audio to MIDI |
+   | `pitch` | Notes of a separated track (SwiftF0 and Basic Pitch) |
+   | `yourmt3` | Notes of violin and viola (YourMT3; the weights are downloaded on first use) |
+   | `omr` | Draft score and beats (music21, Beat This). To read scanned scores you also need Audiveris 5.11 in `engines/omr/vendor/audiveris` and `zapada-studio install-tessdata` (see [docs/omr.md](docs/omr.md)); MuseScore 4 for the PDF |
+   | `separation` | Instrument separation and mode detection (audio-separator and CLAP) |
+   | `lyrics` | Lyrics of the lead vocals (WhisperX) |
+   | `engines` | All of the above |
 
-   | Tu equipo | Comando | Qué acelera |
+   | Your machine | Command | What gets faster |
    | --- | --- | --- |
-   | Linux o Windows con GPU NVIDIA | `uv sync --extra engines --extra cuda` (PyTorch con CUDA 12.6) | Todo (CUDA) |
-   | Linux con AMD Radeon RX 7000 o 9000 | `uv sync --extra engines --extra rocm` (PyTorch con ROCm 7.14) | Todo menos la transcripción de la letra, que corre en CPU (Whisper solo usa NVIDIA); la alineación de la letra sí va a la GPU |
-   | Windows con AMD | `uv sync --extra engines --extra cpu` | Por ahora solo CPU: PyTorch para ROCm todavía no se publica para Windows |
-   | Intel Arc, o Core Ultra con gráficos Arc (Linux o Windows) | `uv sync --extra engines --extra xpu` (PyTorch con XPU) | Todo menos la transcripción de la letra, que corre en CPU |
-   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch de PyPI, usa MPS) | Todo menos lo que MPS no implementa, que cae a CPU |
-   | Sin GPU | `uv sync --extra engines --extra cpu` (PyTorch solo CPU, bastante más chico) | Nada: todo en CPU, más lento |
+   | Linux or Windows with an NVIDIA GPU | `uv sync --extra engines --extra cuda` (PyTorch with CUDA 12.6) | Everything (CUDA) |
+   | Linux with AMD Radeon RX 7000 or 9000 | `uv sync --extra engines --extra rocm` (PyTorch with ROCm 7.14) | Everything except transcribing the lyrics, which runs on the CPU (Whisper only uses NVIDIA); aligning the lyrics does go to the GPU |
+   | Windows with AMD | `uv sync --extra engines --extra cpu` | CPU only for now: PyTorch for ROCm is not published for Windows yet |
+   | Intel Arc, or Core Ultra with Arc graphics (Linux or Windows) | `uv sync --extra engines --extra xpu` (PyTorch with XPU) | Everything except transcribing the lyrics, which runs on the CPU |
+   | macOS (Apple Silicon) | `uv sync --extra engines` (PyTorch from PyPI, uses MPS) | Everything except what MPS does not implement, which falls back to the CPU |
+   | No GPU | `uv sync --extra engines --extra cpu` (CPU-only PyTorch, much smaller) | Nothing: everything on the CPU, more slowly |
 
-   Los extras `cpu`, `cuda`, `rocm` y `xpu` son excluyentes: se instala uno solo. Si la GPU no se detecta o el motor no la
-   soporta, ese paso cae a CPU sin fallar. `ZAPADA_DEVICE` fuerza el procesador (`auto`, `cpu`, `cuda`, `rocm`, `xpu`
-   o `mps`; ver [docs/app.md](docs/app.md)). Las ramas AMD e Intel están probadas con un PyTorch simulado y con el
-   `uv.lock`; todavía no se corrieron en una placa AMD o Intel real.
+   The `cpu`, `cuda`, `rocm` and `xpu` extras are mutually exclusive: install only one. If the GPU is not detected or
+   the engine does not support it, that step falls back to the CPU without failing. `ZAPADA_DEVICE` forces the
+   processor (`auto`, `cpu`, `cuda`, `rocm`, `xpu` or `mps`; see [docs/app.md](docs/app.md)). The AMD and Intel paths
+   are tested with a simulated PyTorch and with `uv.lock`; they have not run on a real AMD or Intel card yet.
 
-   Con un motor suelto: `uv sync --extra transkun --extra cuda`. Sin Hugging Face: ninguna etapa pide token ni que
-   aceptes términos; los pesos se bajan solos de su origen oficial la primera vez y se verifican por sha256.
+   With a single engine: `uv sync --extra transkun --extra cuda`. No Hugging Face: no stage asks for a token or for you
+   to accept terms; the weights are downloaded on their own from their official origin the first time and verified by
+   sha256.
 
-   | Variable | Qué apunta |
+   | Variable | What it points to |
    | --- | --- |
-   | `ZAPADA_ENGINE_PYTHON` | Opcional: Python de otro entorno con que correr los motores, en vez del de la app |
-   | `ZAPADA_SEPARATOR_MODELS` | Carpeta de los pesos de separación (por omisión `<datos>/models/separation`) |
-   | `ZAPADA_LIBRUBBERBAND`, `ZAPADA_LIBSFIZZ` | Ruta de la biblioteca nativa si no está en el sistema |
-   | `ZAPADA_MUSESCORE_BIN` | Ejecutable de MuseScore 4 para armar el PDF de la partitura (por omisión, la AppImage en `<datos>/bin/MuseScore4.AppImage`) |
-   | `HF_HOME`, `TORCH_HOME` | Cachés de Hugging Face y de PyTorch |
+   | `ZAPADA_ENGINE_PYTHON` | Optional: Python of another environment to run the engines with, instead of the app's |
+   | `ZAPADA_SEPARATOR_MODELS` | Folder of the separation weights (by default `<data>/models/separation`) |
+   | `ZAPADA_LIBRUBBERBAND`, `ZAPADA_LIBSFIZZ` | Path of the native library if it is not in the system |
+   | `ZAPADA_MUSESCORE_BIN` | MuseScore 4 executable to build the PDF of the score (by default, the AppImage in `<data>/bin/MuseScore4.AppImage`) |
+   | `HF_HOME`, `TORCH_HOME` | Hugging Face and PyTorch caches |
 
-   **Dónde guarda Zapada Studio cada cosa** (valores por defecto que da `platformdirs`; se cambian desde los ajustes,
-   con `config.toml` o con las variables `ZAPADA_*`, ver [docs/formats.md](docs/formats.md)). Los programas
-   (`sfizz_render`) y las bibliotecas (`libsfizz`) que deja la instalación van a `<datos>/bin` y `<datos>/lib`:
+   **Where Zapada Studio keeps each thing** (defaults given by `platformdirs`; they are changed from the settings, with
+   `config.toml` or with the `ZAPADA_*` variables, see [docs/formats.md](docs/formats.md)). The programs
+   (`sfizz_render`) and libraries (`libsfizz`) the installation leaves go to `<data>/bin` and `<data>/lib`:
 
-   | Sistema | Carpeta de la aplicación | Datos (`data`) | Configuración (`config.toml`) | Caché (`cache`) | Biblioteca (`library`) |
+   | System | Application folder | Data (`data`) | Configuration (`config.toml`) | Cache (`cache`) | Library (`library`) |
    |---|---|---|---|---|---|
    | Linux | `zapada-studio` | `~/.local/share/zapada-studio` | `~/.config/zapada-studio` | `~/.cache/zapada-studio` | `~/Documents/Zapada Studio` |
    | Windows | `Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio\Cache` | `%USERPROFILE%\Documents\Zapada Studio` |
    | macOS | `Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Caches/Zapada Studio` | `~/Documents/Zapada Studio` |
 
-5. **Acceso desde el menú de aplicaciones** (opcional): `zapada-studio install-desktop`.
+5. **Entry in the applications menu** (optional): `zapada-studio install-desktop`.
 
-## Instaladores
+## Installers
 
-Los instaladores (AppImage, MSI y dmg) los arma `.github/workflows/release.yml` en cada tag `v*`. Cada uno es la
-misma carpeta (`scripts/build-bundle.py`): Python embebido con los paquetes base de `uv.lock`, el código, uv, las
-bibliotecas nativas y un soundfont General MIDI libre; el motor de IA se baja en el primer arranque según el manifiesto
-de cada sistema y variante (`scripts/build-engine-manifests.py`). Todo lo que se baja para armarlos está fijado por
-sha256 en `packaging/sources.json`.
-
-```bash
-uv run python scripts/build-engine-manifests.py <manifiestos> --platform linux --allow-missing   # sin ruedas compiladas
-PYTHON=.venv/bin/python scripts/build-appimage.sh <carpeta> <manifiestos>                         # necesita docker
-QT_QPA_PLATFORM=offscreen <carpeta>/Zapada-Studio-*.AppImage --cli self-test --show-first-start   # prueba de humo
-```
-
-El AppImage se compila en un contenedor `ubuntu:22.04` (glibc 2.35). `scripts/build-windows.ps1` y
-`scripts/build-macos.sh` corren en los runners de GitHub Actions.
-
-## Pruebas
+The installers (AppImage, MSI and dmg) are built by `.github/workflows/release.yml` on every `v*` tag. Each one is the
+same folder (`scripts/build-bundle.py`): embedded Python with the base packages of `uv.lock`, the code, uv, the native
+libraries and a free General MIDI soundfont; the AI engine is downloaded on the first start according to the manifest
+of each system and variant (`scripts/build-engine-manifests.py`). Everything downloaded to build them is pinned by
+sha256 in `packaging/sources.json`.
 
 ```bash
-QT_QPA_PLATFORM=offscreen uv run pytest -q                          # suite completa, en paralelo (8 workers)
-QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # en serie, para depurar una prueba
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"  # sin GPU ni modelos (lo que corre GitHub Actions en cada push y pull request)
+uv run python scripts/build-engine-manifests.py <manifests> --platform linux --allow-missing   # without compiled wheels
+PYTHON=.venv/bin/python scripts/build-appimage.sh <folder> <manifests>                          # needs docker
+QT_QPA_PLATFORM=offscreen <folder>/Zapada-Studio-*.AppImage --cli self-test --show-first-start   # smoke test
 ```
 
-La suite usa pytest-xdist (`-n auto --maxprocesses=8` está en `pyproject.toml`; `-n N` lo cambia). Cada
-prueba trabaja en su `tmp_path` y no usa puertos fijos, así que corren en cualquier orden y a la vez. Las que cargan
-modelos en la GPU llevan la marca `gpu` y toman un candado de archivo (`ZAPADA_GPU_LOCK`, o
-uno en la carpeta base de pytest), así 2 nunca llenan la placa juntas. Una prueba nueva no escribe fuera de `tmp_path`
-ni abre puertos fijos (los servidores de prueba piden el puerto 0).
+The AppImage is built in an `ubuntu:22.04` container (glibc 2.35). `scripts/build-windows.ps1` and
+`scripts/build-macos.sh` run on the GitHub Actions runners.
 
-Las pruebas corren sin ventana (`QT_QPA_PLATFORM=offscreen`). La lógica nueva lleva pruebas unitarias y cada componente
-interactivo nuevo, una prueba de punta a punta con clics reales (QtTest); los archivos `tests/test_*_e2e.py` muestran
-el estilo. La suite completa tiene que pasar antes de abrir el pull request.
+## Tests
 
-## Estilo
+```bash
+QT_QPA_PLATFORM=offscreen uv run pytest -q                          # full suite, in parallel (8 workers)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # serial, to debug a test
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"  # without GPU or models (what GitHub Actions runs on every push and pull request)
+```
 
-- Lint con [Ruff](https://docs.astral.sh/ruff/) (configuración en `pyproject.toml`): `uv run ruff check .` sin avisos.
-- Idioma: código en inglés (identificadores, archivos, variables de entorno); comentarios, documentación, mensajes de
-  commit y textos de la interfaz en español. Los textos visibles pasan por `tr()` y su traducción va en
-  `src/zapada/app/i18n/zapada_es.ts`; `zapada-studio update-translations` extrae los textos nuevos y compila el `.qm`.
-- Nombres: funciones con un verbo, booleanos con `is_` o `has_`, sin abreviaturas inventadas.
-- Pruebas: el nombre de cada prueba y de cada fixture va en inglés, como el resto del código
-  (`test_the_hidden_steps_view_reads_the_disk_only_when_it_shows_again`). Las que todavía tienen el nombre en español
-  se renombran cuando se cambia su archivo, no en masa.
-- Errores explícitos: nada de `except` vacíos; cada error se maneja, se registra con contexto o se propaga.
+The suite uses pytest-xdist (`-n auto --maxprocesses=8` is in `pyproject.toml`; `-n N` changes it). Each test works in
+its `tmp_path` and does not use fixed ports, so tests run in any order and at the same time. The ones that load models
+on the GPU carry the `gpu` mark and take a file lock (`ZAPADA_GPU_LOCK`, or one in the pytest base folder), so 2 of them
+never fill the card together. A new test does not write outside `tmp_path` or open fixed ports (the test servers ask
+for port 0).
+
+The tests run without a window (`QT_QPA_PLATFORM=offscreen`). New logic gets unit tests and each new interactive
+component an end-to-end test with real clicks (QtTest); the `tests/test_*_e2e.py` files show the style. The full suite
+has to pass before opening the pull request.
+
+## Style
+
+- Lint with [Ruff](https://docs.astral.sh/ruff/) (configuration in `pyproject.toml`): `uv run ruff check .` with no
+  warnings.
+- Language: the whole repository is in English (code, comments, docs, commit messages). Visible texts are written in
+  English and go through `tr()`; their translations live in `src/zapada/app/i18n` (for example `zapada_es.ts`), and
+  `zapada-studio update-translations` extracts the new texts and compiles the `.qm` files.
+- Names: functions start with a verb, booleans with `is_` or `has_`, no invented abbreviations.
+- Tests: the name of each test and fixture is in English, like the rest of the code
+  (`test_the_hidden_steps_view_reads_the_disk_only_when_it_shows_again`).
+- Explicit errors: no empty `except`; each error is handled, logged with context or propagated.
 
 ## Commits
 
-[Conventional Commits](https://www.conventionalcommits.org/es/) con el mensaje en español, un cambio por commit:
+[Conventional Commits](https://www.conventionalcommits.org/) with the message in English, one change per commit:
 
 ```
-fix(mezclador): el paneo vuelve al centro con doble clic
-feat(visores): visor de armónica con la digitación de cada nota
+fix(mixer): the pan goes back to the center with a double click
+feat(viewers): harmonica viewer with the fingering of each note
 ```
 
-## Licencia
+## Translations
 
-Al contribuir aceptás que tu aporte se publique bajo la misma licencia del proyecto, GPL-3.0-or-later.
+The interface is written in English and translated through Qt catalogs, one `.ts` file per language:
+`src/zapada/app/i18n/zapada_<code>.ts` (for example `zapada_pt_BR.ts`). The list of languages lives in
+`src/zapada/runtime/translation_languages.py`. A language shows up in the app only when its catalog has no unfinished
+text: `zapada-studio update-translations` extracts the texts from the code into every catalog and compiles a `.qm` only
+for the finished ones, so a half-translated language never mixes English into the interface. English has its own
+catalog, `zapada_en.ts`, with only the texts that carry a count (`%n works`): it gives a count of 1 its singular.
+
+A text with a count that a noun agrees with uses `%n` and the count as the last argument of `tr()` or `translate()`
+(`self.tr("%n works", None, count)`), so each language fills in its plural forms. A sentence is never built from
+translated pieces: each case is one whole text, because word order and agreement change from language to language.
+
+The initial translations were made by AI models. They can sound unnatural or get a musical term wrong, and corrections
+from people who speak the language are very welcome. There are two ways to send them:
+
+- Weblate: it reads and writes these same `.ts` files. When the project is connected to a Weblate instance, its link is
+  in the README and you can correct the texts there without touching Git.
+- A pull request that edits the `.ts` file of your language, with Qt Linguist (`uv run pyside6-linguist`) or a text
+  editor. Keep every placeholder (`%1`, `%n`, `{name}`), the `&` keyboard accelerator and the HTML tags of the English
+  text, and fill in every plural form your language has.
+
+To translate many texts at once, `scripts/translations.py` exports the unfinished texts of a language to a TSV file
+and imports them back, rejecting and listing the rows that break a placeholder, an accelerator, a tag or a plural form:
+
+```bash
+uv run python scripts/translations.py status
+uv run python scripts/translations.py export fr fr.tsv     # fill in the "translation" column
+uv run python scripts/translations.py import fr fr.tsv
+```
+
+Then run the translation tests (`QT_QPA_PLATFORM=offscreen uv run pytest -q tests/test_translations.py`): every
+language must have 0 unfinished texts. To add a language, open an issue with the translation template first, then add
+its code to `translation_languages.py`, run `zapada-studio update-translations` and translate its catalog with
+`scripts/translations.py`.
+
+## License
+
+By contributing you agree that your contribution is published under the same license as the project,
+GPL-3.0-or-later.

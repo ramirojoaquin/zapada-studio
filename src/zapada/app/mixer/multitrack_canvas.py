@@ -9,7 +9,7 @@ and below one lane per instrument with its faint waveform and its notes drawn by
 - **Lane without notes**: the waveform more visible and its state (queued, transcribing with the progress, failed
   with "Retry", no notes with "Transcribe"). The buttons are drawn here (widgets on top of a QRhi do not show in
   offscreen captures) and are hit-tested by position on click.
-- **Yo toco lane**: warm tint and the "Muted: you play it" label at the top right.
+- **Play along lane**: warm tint and the "Muted: you play it" label at the top right.
 
 With a part open the canvas becomes a **strip**: a thin ruler and a 15 px row per lane, with the open one
 highlighted; a click on a row switches part.
@@ -122,7 +122,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     section_boundary_moved = Signal(int, float)  # boundary index (between section i and i + 1) and its new time
     annotation_requested = Signal(str)
     annotation_add_requested = Signal(float)  # second of the ruler where a new annotation was asked for
-    harmony_requested = Signal(str)  # CHORDS_ROW_KEY o SECTIONS_ROW_KEY
+    harmony_requested = Signal(str)  # CHORDS_ROW_KEY or SECTIONS_ROW_KEY
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)

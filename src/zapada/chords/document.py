@@ -1,8 +1,8 @@
-"""Acordes leídos del audio: el documento analysis/chords.json (contrato en docs/formats.md) y su paso a los tramos
-de la fila de acordes de la app.
+"""Chords read from the audio: the analysis/chords.json document (contract in docs/formats.md) and its conversion to
+the spans of the app's chord row.
 
-Chordino da los tramos con sus propios cambios; la app los lee con su armonía (`zapada.score.harmony`) para que el
-símbolo, la ortografía y los grados salgan igual que con los acordes de las notas.
+Chordino gives the spans with its own changes; the app reads them with its harmony (`zapada.score.harmony`) so the
+symbol, the spelling and the degrees come out the same as with the chords of the notes.
 """
 from __future__ import annotations
 
@@ -24,16 +24,16 @@ from zapada.works.multitrack import ChordSpan
 
 CHORDS_VERSION = 1
 ENGINE_NAME = "chordino"
-# Un tramo de la grilla de la app toma el acorde que cubre al menos esta parte de su largo.
+# A span of the app's grid takes the chord that covers at least this fraction of its length.
 MIN_MOMENT_COVERAGE = 0.4
-# Octavas de la lectura: raíz y notas del acorde sobre el do central, bajo una octava más abajo.
+# Octaves of the reading: root and chord notes above middle C, bass one octave lower.
 READ_ROOT_MIDI = 48
 READ_BASS_MIDI = 36
 
 
 @dataclass(frozen=True)
 class ChordSegment:
-    """Un tramo del documento: raíz y bajo como clases de altura (C = 0), y el sufijo del tipo (`m7`, `dim`...)."""
+    """A span of the document: root and bass as pitch classes (C = 0), and the type suffix (`m7`, `dim`...)."""
 
     start: float
     end: float
@@ -51,7 +51,7 @@ class ChordsDocument:
 
 
 def estimate_chroma_key(chroma: NnlsChroma) -> Key | None:
-    """La tonalidad de todo el cromagrama (graves y agudos de las 12 clases, A = 0 en el cromagrama)."""
+    """The key of the whole chromagram (bass and treble of the 12 classes, A = 0 in the chromagram)."""
     weights = np.roll(chroma.treble.sum(axis=0) + chroma.bass.sum(axis=0), A_PITCH_CLASS)
     if not np.any(weights > 0):
         return None
@@ -60,7 +60,7 @@ def estimate_chroma_key(chroma: NnlsChroma) -> Key | None:
 
 
 def read_raw_chord(raw: RawChord, key: Key | None) -> ChordSegment | None:
-    """Lee un tramo de Chordino con la armonía de la app. None si no da un símbolo."""
+    """Reads a Chordino span with the app's harmony. None if it gives no symbol."""
     state = raw.state
     pitches = [READ_ROOT_MIDI + state.root + (tone - state.root) % 12 for tone in state.tones]
     if state.bass is not None:
@@ -106,7 +106,7 @@ def read_chords_file(path: Path) -> ChordsDocument:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") != CHORDS_VERSION:
-            raise CodedError("chords-unreadable", f"versión {payload.get('version')}", path=str(path))
+            raise CodedError("chords-unreadable", f"version {payload.get('version')}", path=str(path))
         segments = [ChordSegment(float(entry["start"]), float(entry["end"]), str(entry["symbol"]), int(entry["root"]),
                                  None if entry["bass"] is None else int(entry["bass"]), str(entry["suffix"]))
                     for entry in payload["chords"]]
@@ -120,7 +120,7 @@ def document_key(document: ChordsDocument) -> Key | None:
 
 
 def find_chord_at(segments: Sequence[ChordSegment], seconds: float) -> ChordSegment | None:
-    """El tramo que suena en `seconds` (los tramos están ordenados y no se solapan); None en un hueco."""
+    """The span sounding at `seconds` (spans are sorted and do not overlap); None in a gap."""
     index = bisect.bisect_right([segment.start for segment in segments], seconds) - 1
     if index < 0 or seconds >= segments[index].end:
         return None
@@ -128,8 +128,8 @@ def find_chord_at(segments: Sequence[ChordSegment], seconds: float) -> ChordSegm
 
 
 def chord_symbols_by_duration(document: ChordsDocument | None) -> list[str]:
-    """Los símbolos de la canción, cada uno repetido tantas veces como segundos suena (al menos 1): lo que más suena
-    pesa más al sugerir la cejilla."""
+    """The symbols of the song, each repeated as many times as seconds it sounds (at least 1): what sounds most weighs
+        more when suggesting the capo."""
     if document is None:
         return []
     return [segment.symbol for segment in document.chords
@@ -137,15 +137,15 @@ def chord_symbols_by_duration(document: ChordsDocument | None) -> list[str]:
 
 
 def restyle_chords(spans: Sequence[ChordSpan], key: Key | None, style: str, is_simplified: bool) -> list[ChordSpan]:
-    """Los mismos tramos con el texto de `chord_label` (nombres, grados o ambos; simplificado a la tríada)."""
+    """The same spans with the text of `chord_label` (names, degrees or both; simplified to the triad)."""
     if style == "names" and not is_simplified:
         return list(spans)
     return [replace(span, symbol=chord_label(span.symbol, key, style, is_simplified)) for span in spans]
 
 
 def chord_spans_on_moments(segments: Sequence[ChordSegment], moments: Sequence[float]) -> list[ChordSpan]:
-    """La fila de acordes de la app (`ChordSpan`) sobre la grilla de la obra: en cada tramo entre 2 momentos gana el
-    acorde que más lo cubre (con al menos MIN_MOMENT_COVERAGE de su largo); los repetidos se unen."""
+    """The app's chord row (`ChordSpan`) over the work's grid: in each span between 2 moments the chord that covers it
+        most wins (with at least MIN_MOMENT_COVERAGE of its length); repeated ones are merged."""
     starts = np.array([segment.start for segment in segments])
     ends = np.array([segment.end for segment in segments])
     spans: list[ChordSpan] = []

@@ -42,7 +42,7 @@ FAMILY_LABELS = {
     "voice": QT_TRANSLATE_NOOP("Tracks", "Voices"),
     "generic": QT_TRANSLATE_NOOP("Tracks", "For any part"),
 }
-# Las 9 familias del catálogo, en su orden (el de zapada.instruments.model.FAMILIES).
+# The 9 catalog families, in their order (that of zapada.instruments.model.FAMILIES).
 FAMILIES = tuple(FAMILY_LABELS)
 
 
@@ -59,19 +59,19 @@ def track_color(track: str) -> QColor:
 
 
 def source_color(name: str, is_second: bool) -> QColor:
-    """Color de una fuente de notas de la obra en el rollo: la de Comparar en su color fijo, la principal en el suyo."""
+    """Color of a work's note source in the roll: the Compare one in its fixed color, the main one in its own."""
     return theme.COMPARE_SECOND_COLOR if is_second else theme.RIGHT_HAND
 
 
 def track_icon(track: str, color_track: str | None = None) -> QIcon:
-    """Ícono de una pista en su color (el de `color_track` si se da), con la ficha del catálogo que la representa."""
+    """Icon of a track in its color (that of `color_track` if given), with the catalog sheet that represents it."""
     instrument_id, family = TRACK_INSTRUMENTS.get(track, ("staff", "generic"))
     return instrument_icon(instrument_id, family, track_color(color_track or track))
 
 
 def discarded_label(head: DiscardedHead | FoldedHead) -> str:
-    """El nombre de algo en Descartadas: una pista de la mezcla ("mix/vocals") con el nombre de su fila, una cabeza
-    de Otros con el de la curación."""
+    """The name of something in Discarded: a mix track ("mix/vocals") with the name of its row, an Other head with
+    the curation one."""
     stem = stem_of_key(head.key)
     return track_label(stem) if stem is not None else discarded_name(head)
 
@@ -84,8 +84,8 @@ def load_catalog() -> tuple[CatalogInstrument, ...]:
 
 
 def node_label(node: TrackNode) -> str:
-    """Nombre de una pista del árbol: el de la unidad curada (dato de la curación o la respuesta del usuario) o el de
-    la pista separada. Una línea lleva el de su sección y su número ("Coros 1")."""
+    """Name of a tree track: that of the curated unit (curation data or the user's answer) or that of the separated
+    track. A line carries its section's name and its number ("Choirs 1")."""
     if node.line:
         section = unit_name(node.section_unit) if node.section_unit is not None else track_label(node.parent)
         return f"{section} {node.line}"
@@ -95,7 +95,7 @@ def node_label(node: TrackNode) -> str:
 
 
 def node_color(node: TrackNode) -> QColor:
-    """Color de una pista: una unidad curada lleva el de su familia del catálogo."""
+    """Color of a track: a curated unit carries that of its catalog family."""
     unit = node.section_unit if node.line else node.unit
     if unit is not None:
         return theme.FAMILY_COLORS.get(unit.family, theme.TEXT_MUTED)
@@ -103,7 +103,7 @@ def node_color(node: TrackNode) -> QColor:
 
 
 def node_icon(node: TrackNode) -> QIcon:
-    """Ícono de una pista: una unidad curada usa la ficha del instrumento sugerido o, sin ficha, el de su familia."""
+    """Icon of a track: a curated unit uses the suggested instrument's sheet or, without a sheet, that of its family."""
     unit = node.section_unit if node.line else node.unit
     if unit is not None:
         family = unit.family if unit.family in FAMILY_LABELS else "generic"
@@ -114,6 +114,6 @@ def node_icon(node: TrackNode) -> QIcon:
 
 
 def part_label(tree: tuple[TrackNode, ...], track: str) -> str:
-    """Nombre de una pista del árbol por su id (una parte de Yo toco puede ser una unidad curada)."""
+    """Name of a tree track by its id (an I play part can be a curated unit)."""
     node = find_node(tree, track)
     return node_label(node) if node is not None else track_label(track)

@@ -1,13 +1,14 @@
-"""Pesos de los modelos de separación: manifiesto, descarga del origen en el primer uso y verificación (OSS-06).
+"""Weights of the separation models: manifest, download from the origin on first use and verification (OSS-06).
 
-La fuente única es `separation_models.json` (modelos, archivos, URL de origen, sha256, tamaño, licencia). Los pesos no
-viajan con el repositorio: la primera separación los baja a la carpeta de modelos (la carpeta `models` de los datos de
-la app, o la que fije `ZAPADA_SEPARATOR_MODELS`), a un `.part` que solo se renombra si el sha256 coincide.
+The single source is `separation_models.json` (models, files, origin URL, sha256, size, license). The weights do not
+travel with the repository: the first separation downloads them to the models folder (the `models` folder of the
+app's data, or the one set by `ZAPADA_SEPARATOR_MODELS`), to a `.part` that is only renamed if the sha256 matches.
 
-Descarga: si el servidor acepta rangos se baja en trozos por varias conexiones a la vez (el estado de los trozos
-completos queda junto al `.part`, así un corte se retoma sin repetir lo hecho); si no, por una sola conexión que
-retoma desde lo bajado cuando puede. Cada trozo se reintenta con espera creciente y, si el origen falla del todo, se
-prueba la URL siguiente del archivo. Solo usa la biblioteca estándar y filelock: lo importan los motores y la app.
+Download: if the server accepts ranges it is downloaded in chunks over several connections at once (the state of the
+completed chunks is kept next to the `.part`, so an interruption resumes without repeating what was done); if not, over
+a single connection that resumes from what was downloaded when it can. Each chunk is retried with growing wait and, if
+the origin fails completely, the file's next URL is tried. It only uses the standard library and filelock: the engines
+and the app import it.
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ LOCK_NAME = ".download.lock"
 BLOCK_BYTES = 1 << 20
 CHUNK_BYTES = 16 << 20
 CONNECTIONS = 8
-# Debajo de este tamaño no vale la pena abrir varias conexiones (los YAML pesan unos KB).
+# Below this size it is not worth opening several connections (the YAMLs weigh a few KB).
 PARALLEL_MIN_BYTES = 32 << 20
 ATTEMPTS = 4
 RETRY_SECONDS = 1.0
@@ -50,8 +51,7 @@ ProgressCallback = Callable[[int, int], None]
 
 @dataclass(frozen=True)
 class ModelFile:
-    """Un archivo de un modelo: nombre local, sha256 y tamaño publicados, y las URL del origen en orden de
-    preferencia."""
+    """A model file: local name, published sha256 and size, and the origin URLs in order of preference."""
 
     name: str
     sha256: str
@@ -72,13 +72,13 @@ class Model:
 
     @property
     def weights(self) -> ModelFile:
-        """El archivo de pesos: el más grande del modelo (el otro es su configuración)."""
+        """The weights file: the largest of the model (the other one is its configuration)."""
         return max(self.files, key=lambda model_file: model_file.size)
 
 
 @cache
 def load_models() -> dict[str, Model]:
-    """Todos los modelos del manifiesto por id."""
+    """All the manifest's models by id."""
     document = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     models = {}
     for entry in document["models"]:
@@ -95,7 +95,7 @@ def model_files(*model_ids: str) -> list[ModelFile]:
 
 
 def models_directory() -> Path:
-    """Carpeta de los pesos: la ubicación `models` de zapada.runtime.locations."""
+    """Folder of the weights: the `models` location of zapada.runtime.locations."""
     return locations.models_dir()
 
 
@@ -108,7 +108,7 @@ def file_sha256(path: Path) -> str:
 
 
 def origin_of(model_file: ModelFile) -> str:
-    """Página del modelo que ofrece ese archivo (la que se muestra en el error y en los créditos)."""
+    """Page of the model that offers that file (the one shown in the error and in the credits)."""
     for model in load_models().values():
         if model_file in model.files:
             return model.origin
@@ -116,7 +116,7 @@ def origin_of(model_file: ModelFile) -> str:
 
 
 def verify_model_file(path: Path, model_file: ModelFile) -> None:
-    """Falla con código si el archivo falta o su sha256 no es el publicado."""
+    """Fails with a code if the file is missing or its sha256 is not the published one."""
     if not path.is_file():
         raise CodedError("model-missing", path=str(path), origin=origin_of(model_file))
     if path.stat().st_size != model_file.size or file_sha256(path) != model_file.sha256:
@@ -128,7 +128,7 @@ def is_present(directory: Path, model_file: ModelFile) -> bool:
 
 
 class _SourceFailure(Exception):
-    """Un origen no entregó el archivo (red, HTTP, tamaño o sha256); se prueba la URL siguiente."""
+    """An origin did not deliver the file (network, HTTP, size or sha256); the next URL is tried."""
 
     def __init__(self, message: str, *, is_hash_mismatch: bool = False) -> None:
         super().__init__(message)
@@ -164,17 +164,17 @@ def _retrying[T](action: Callable[[], T], what: str) -> T:
 
 
 def _probe(url: str) -> tuple[int, bool]:
-    """Tamaño total del archivo y si el servidor acepta rangos (pide el primer byte)."""
+    """Total size of the file and whether the server accepts ranges (it asks for the first byte)."""
     def ask() -> tuple[int, bool]:
         with _open(url, (0, 0)) as response:
             if response.status == 206:
                 return int(response.headers["Content-Range"].rsplit("/", 1)[1]), True
             return int(response.headers.get("Content-Length") or 0), False
-    return _retrying(ask, f"consulta de {url}")
+    return _retrying(ask, f"query of {url}")
 
 
 class _Progress:
-    """Suma los bytes de varias conexiones y avisa `on_bytes(hechos, total)` bajo un candado."""
+    """Adds up the bytes of several connections and reports `on_bytes(done, total)` under a lock."""
 
     def __init__(self, on_bytes: ProgressCallback, total: int, done: int = 0) -> None:
         self._on_bytes, self._total, self._done = on_bytes, total, done
@@ -191,7 +191,8 @@ def _state_path(partial: Path) -> Path:
 
 
 def _read_completed_chunks(partial: Path, size: int) -> set[int]:
-    """Trozos ya bajados del `.part` anterior; vacío si no hay estado o es de otro tamaño o trozo."""
+    """Chunks already downloaded from the previous `.part`; empty if there is no state or it is for another size or
+    chunk."""
     try:
         state = json.loads(_state_path(partial).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -205,8 +206,8 @@ def _write_state(partial: Path, size: int, completed: set[int]) -> None:
 
 
 def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Progress) -> None:
-    """Baja los bytes [start, end] y los escribe en su lugar (cada trozo abre su propio archivo: os.pwrite no existe en
-    Windows); un reintento descuenta lo que ya había contado."""
+    """Downloads bytes [start, end] and writes them in place (each chunk opens its own file: os.pwrite does not exist on
+    Windows); a retry subtracts what had already been counted."""
     counted = 0
 
     def fetch() -> None:
@@ -217,7 +218,7 @@ def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Pr
         position = start
         with _open(url, (start, end)) as response, partial.open("r+b") as target:
             if response.status != 206:
-                raise urllib.error.URLError(f"el servidor no respondió el rango {start}-{end}")
+                raise urllib.error.URLError(f"the server did not answer the range {start}-{end}")
             target.seek(start)
             for block in iter(lambda: response.read(BLOCK_BYTES), b""):
                 target.write(block)
@@ -225,7 +226,7 @@ def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Pr
                 counted += len(block)
                 progress.add(len(block))
         if position != end + 1:
-            raise urllib.error.URLError(f"el rango {start}-{end} llegó incompleto")
+            raise urllib.error.URLError(f"the range {start}-{end} arrived incomplete")
 
     _retrying(fetch, f"trozo {start}-{end}")
 
@@ -262,7 +263,7 @@ def _download_parallel(url: str, partial: Path, size: int, progress_callback: Pr
 
 def _download_sequential(url: str, partial: Path, size: int, is_resumable: bool,
                          progress_callback: ProgressCallback) -> None:
-    """Una sola conexión. Si el servidor acepta rangos retoma desde lo que ya hay en el `.part`."""
+    """A single connection. If the server accepts ranges it resumes from what is already in the `.part`."""
     def fetch() -> None:
         offset = partial.stat().st_size if is_resumable and partial.is_file() else 0
         if offset > size > 0:
@@ -280,31 +281,32 @@ def _download_sequential(url: str, partial: Path, size: int, is_resumable: bool,
                     stream.write(block)
                     progress.add(len(block))
 
-    _retrying(fetch, f"descarga de {url}")
+    _retrying(fetch, f"download of {url}")
 
 
 def _download_from(url: str, model_file: ModelFile, partial: Path, progress: ProgressCallback,
                    connections: int) -> None:
     size, is_ranged = _probe(url)
     if size and size != model_file.size:
-        raise _SourceFailure(f"{url} mide {size} bytes y se esperaban {model_file.size}")
+        raise _SourceFailure(f"{url} is {size} bytes and {model_file.size} were expected")
     if is_ranged and model_file.size >= PARALLEL_MIN_BYTES and connections > 1:
         _download_parallel(url, partial, model_file.size, progress, connections)
     else:
         _download_sequential(url, partial, model_file.size, is_ranged, progress)
     if partial.stat().st_size != model_file.size:
-        raise _SourceFailure(f"{url} entregó {partial.stat().st_size} bytes y se esperaban {model_file.size}")
+        raise _SourceFailure(f"{url} delivered {partial.stat().st_size} bytes and {model_file.size} were expected")
     if file_sha256(partial) != model_file.sha256:
         partial.unlink()
         _state_path(partial).unlink(missing_ok=True)
-        raise _SourceFailure(f"{url} no entregó el archivo oficial (sha256 distinto)", is_hash_mismatch=True)
+        raise _SourceFailure(f"{url} did not deliver the official file (different sha256)", is_hash_mismatch=True)
 
 
 def download_model_file(model_file: ModelFile, directory: Path, on_bytes: ProgressCallback,
                         connections: int = CONNECTIONS) -> Path:
-    """Baja un archivo de su origen a `<archivo>.part`, lo verifica por sha256 y recién entonces lo renombra. Prueba
-    cada URL en orden; si todas fallan sale `model-hash` (alguna entregó otro archivo) o `model-download` (ninguna
-    respondió). Un corte deja el `.part` y su estado: la próxima llamada retoma sin repetir los trozos completos."""
+    """Downloads a file from its origin to `<file>.part`, verifies it by sha256 and only then renames it. It tries
+    each URL in order; if all fail, `model-hash` is raised (one delivered a different file) or `model-download` (none
+    responded). An interruption leaves the `.part` and its state: the next call resumes without repeating the complete
+    chunks."""
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / model_file.name
     partial = directory / f"{model_file.name}.part"
@@ -328,7 +330,7 @@ def download_model_file(model_file: ModelFile, directory: Path, on_bytes: Progre
 
 @contextmanager
 def _directory_lock(directory: Path) -> Iterator[None]:
-    """Un solo proceso baja a la vez a una carpeta: el segundo espera y después encuentra los archivos listos."""
+    """Only one process downloads at a time into a folder: the second waits and then finds the files ready."""
     directory.mkdir(parents=True, exist_ok=True)
     with FileLock(directory / LOCK_NAME):
         yield
@@ -340,8 +342,9 @@ def missing_model_files(directory: Path, files: list[ModelFile]) -> list[ModelFi
 
 def ensure_model_files(files: list[ModelFile], directory: Path, on_bytes: ProgressCallback | None = None,
                        connections: int = CONNECTIONS) -> list[Path]:
-    """Deja `files` en `directory` verificados: baja los que faltan y comprueba por sha256 los que ya están (uno que
-    está y no coincide no se pisa: sale `model-hash`). `on_bytes(hechos, total)` cuenta solo lo que se baja."""
+    """Leaves `files` in `directory` verified: downloads those that are missing and checks by sha256 those already there
+    (one that is there and does not match is not overwritten: `model-hash` is raised). `on_bytes(done, total)` counts
+    only what is downloaded."""
     notify = on_bytes or (lambda done, total: None)
     with _directory_lock(directory):
         pending = missing_model_files(directory, files)

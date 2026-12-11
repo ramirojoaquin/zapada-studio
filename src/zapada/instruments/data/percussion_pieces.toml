@@ -1,8 +1,8 @@
-# Piezas de batería: carril (lane) y nota GM de cada golpe. Las 6 de DrumSep son los carriles kick, snare, toms, hihat, ride y crash.
-# gm_note: número de nota de General MIDI, canal 10 (MIDI Manufacturers Association, especificación pública: solo se usan los números).
-# staff_position: posición en el pentagrama de percusión, en pasos desde la línea inferior (0 = línea inferior, 2 = segunda línea,
-# 1 = primer espacio). Convención de notación de batería de práctica común, elaboración propia; a revisar con un músico.
-# Fuente de la nota: MIDI General MIDI Level 1 (MMA). Licencia: especificación pública; sin tabla copiada.
+# Drum pieces: lane and GM note of each hit. The 6 of DrumSep are the lanes kick, snare, toms, hihat, ride and crash.
+# gm_note: General MIDI note number, channel 10 (MIDI Manufacturers Association, public specification: only the numbers are used).
+# staff_position: position on the percussion staff, in steps from the bottom line (0 = bottom line, 2 = second line,
+# 1 = first space). Common practice drum notation convention, own work; to be reviewed with a musician.
+# Source of the note: MIDI General MIDI Level 1 (MMA). License: public specification; no table copied.
 
 [[piece]]
 id = "kick"

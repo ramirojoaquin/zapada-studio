@@ -1,6 +1,6 @@
-# Los procesos hijos (multiprocessing "spawn": el pool de work_loader y el piano en vivo) reimportan este archivo como
-# __mp_main__: sin la guarda cada uno abriría otra ventana, y con la importación adentro no cargan toda la interfaz
-# (unos 120 MB por proceso) para nada.
+# Child processes (multiprocessing "spawn": the work_loader pool and the live piano) re-import this file as __mp_main__:
+# without the guard each one would open another window, and with the import inside it they do not load the whole
+# interface (about 120 MB per process) for nothing.
 if __name__ == "__main__":
     from zapada.app.main_window import run
 

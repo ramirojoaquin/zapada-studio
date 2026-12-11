@@ -1,19 +1,19 @@
-"""Hoja de acordes con la letra (COMP-14), sin interfaz: ubica cada acorde de `analysis/chords.json` sobre la sílaba
-de la letra donde cambia, arma las secciones con la estructura de `analysis/structure.json` y escribe la hoja como
-texto plano y como ChordPro.
+"""Chord sheet with the lyrics (COMP-14), without interface: places each chord of `analysis/chords.json` on the
+syllable of the lyrics where it changes, builds the sections with the structure of `analysis/structure.json` and
+writes the sheet as plain text and as ChordPro.
 
-La ubicación sigue una regla única:
+Placement follows a single rule:
 
-- un acorde que cambia dentro de una sílaba va sobre esa sílaba; si cae en el hueco entre dos, sobre la siguiente
-  (un cambio apenas antes de la palabra, hasta `CHANGE_TOLERANCE_SECONDS`, va sobre su primera sílaba);
-- dos o más acordes sobre la misma sílaba se escriben juntos sobre ella (`C G`);
-- el acorde que ya suena al empezar un verso (cambió antes de él) se escribe al principio del verso, antes de los
-  que cambian en la primera sílaba;
-- un tramo largo sin letra (introducción, solo, final) se escribe como compases (`| C | Am | F G |`), igual que
-  toda la obra cuando no tiene letra.
+- a chord that changes within a syllable goes on that syllable; if it falls in the gap between two, on the next
+  one (a change just before the word, up to `CHANGE_TOLERANCE_SECONDS`, goes on its first syllable);
+- two or more chords on the same syllable are written together over it (`C G`);
+- the chord already sounding at the start of a verse (it changed before it) is written at the start of the verse,
+  before those that change on the first syllable;
+- a long stretch without lyrics (intro, solo, outro) is written as bars (`| C | Am | F G |`), the same as the
+  whole work when it has no lyrics.
 
-Los acordes se muestran transportados (`semitones`, lo que se transporta el audio), tocados con cejilla (`capo`) y
-escritos como nombres, grados o ambos, simplificados o no, como en el resto de la app.
+Chords are shown transposed (`semitones`, how much the audio is transposed), played with a capo (`capo`) and
+written as names, degrees or both, simplified or not, as in the rest of the app.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from zapada.score.harmony import Key, find_key, roman_degree, simplified_symbol,
 from zapada.structure.document import Section
 
 CHANGE_TOLERANCE_SECONDS = 0.15
-# Un hueco de la letra de al menos esto, con acordes, se escribe como compases.
+# A lyrics gap of at least this length, with chords, is written as bars.
 INSTRUMENTAL_GAP_SECONDS = 4.0
 BARS_PER_ROW = 4
 FALLBACK_BAR_SECONDS = 2.0
@@ -41,8 +41,8 @@ BRIDGE_LABEL = "bridge"
 
 @dataclass(frozen=True)
 class PlacedChord:
-    """Los acordes que cambian sobre la letra de un verso, en `offset` (carácter del texto del verso). Los símbolos
-    son los del audio, sin transportar."""
+    """The chords that change over a verse's lyrics, at `offset` (character of the verse text). The symbols are the
+    audio's, not transposed."""
 
     offset: int
     symbols: tuple[str, ...]
@@ -50,8 +50,8 @@ class PlacedChord:
 
 @dataclass(frozen=True)
 class SheetLine:
-    """Un renglón de la hoja: un verso con sus acordes encima (`text` no vacío) o una fila de compases (`bars`, cada
-    compás con los símbolos que suenan en él)."""
+    """A line of the sheet: a verse with its chords above (`text` not empty) or a row of bars (`bars`, each bar with the
+    symbols sounding in it)."""
 
     start: float
     end: float
@@ -62,7 +62,7 @@ class SheetLine:
 
 @dataclass(frozen=True)
 class SheetSection:
-    """Una sección de la hoja; `section` es None cuando la obra no tiene estructura (una sola sección sin título)."""
+    """A section of the sheet; `section` is None when the work has no structure (a single untitled section)."""
 
     section: Section | None
     lines: tuple[SheetLine, ...]
@@ -70,8 +70,8 @@ class SheetSection:
 
 @dataclass(frozen=True)
 class ChordOptions:
-    """Cómo se escriben los acordes: transporte en semitonos, cejilla, estilo (`names`, `degrees` o `both`) y si se
-    reducen a su tríada. `key` es la tonalidad del audio."""
+    """How chords are written: transposition in semitones, capo, style (`names`, `degrees` or `both`) and whether they
+    are reduced to their triad. `key` is the audio's key."""
 
     key: Key | None = None
     semitones: int = 0
@@ -81,15 +81,15 @@ class ChordOptions:
 
 
 def shift_key(key: Key | None, semitones: int) -> Key | None:
-    """La misma tonalidad `semitones` más arriba; None sin tonalidad."""
+    """The same key `semitones` higher; None without a key."""
     if key is None or semitones % 12 == 0:
         return key
     return find_key(f"{spell_root(key.tonic_pitch_class() + semitones, None)} {key.mode}") or key
 
 
 def chord_text(symbol: str, options: ChordOptions) -> str:
-    """El acorde como se lee en la hoja: transportado, con la forma de la cejilla y en el estilo pedido. Los grados
-    son los del audio: transportar o poner cejilla no los cambia."""
+    """The chord as read on the sheet: transposed, with the capo shape and in the requested style. The degrees are the
+    audio's: transposing or putting on a capo does not change them."""
     base = simplified_symbol(symbol, options.key) if options.is_simplified else symbol
     shape_key = shift_key(options.key, options.semitones - options.capo)
     name = transpose_symbol(base, options.semitones - options.capo, shape_key)
@@ -106,14 +106,14 @@ def chords_text(symbols: Sequence[str], options: ChordOptions) -> str:
 
 
 def key_text(options: ChordOptions, key_name: Callable[[Key], str] = Key.label) -> str:
-    """La tonalidad con la que se toca (la del audio transportada y con la cejilla puesta), escrita con `key_name`;
-    vacía sin tonalidad."""
+    """The key it is played in (the audio's, transposed and with the capo on), written with `key_name`; empty without a
+    key."""
     key = shift_key(options.key, options.semitones - options.capo)
     return "" if key is None else key_name(key)
 
 
 def syllable_offsets(line: LyricLine) -> list[int]:
-    """El carácter de `line.text` donde empieza cada sílaba."""
+    """The character of `line.text` where each syllable starts."""
     offsets = []
     position = 0
     for index, syllable in enumerate(line.syllables):
@@ -125,8 +125,8 @@ def syllable_offsets(line: LyricLine) -> list[int]:
 
 
 def syllable_index_at(line: LyricLine, seconds: float) -> int:
-    """La sílaba que lleva un cambio de acorde en `seconds`: la que suena o, en un hueco, la siguiente; la última si
-    el cambio es después de todas."""
+    """The syllable that carries a chord change at `seconds`: the one sounding or, in a gap, the next one; the last one
+    if the change is after all of them."""
     for index, syllable in enumerate(line.syllables):
         if syllable.end > seconds:
             return index
@@ -134,8 +134,8 @@ def syllable_index_at(line: LyricLine, seconds: float) -> int:
 
 
 def place_chords(line: LyricLine, chords: Sequence[ChordSegment], line_end: float) -> tuple[PlacedChord, ...]:
-    """Los acordes sobre la letra del verso: los que cambian de `line.start - tolerancia` a `line_end` van sobre su
-    sílaba; el que ya suena al empezar y no cambia en la primera sílaba va al principio."""
+    """The chords over a verse's lyrics: those that change from `line.start - tolerance` to `line_end` go on their
+    syllable; the one already sounding at the start that does not change on the first syllable goes at the start."""
     offsets = syllable_offsets(line)
     by_offset: dict[int, list[str]] = {}
     for chord in chords:
@@ -148,8 +148,8 @@ def place_chords(line: LyricLine, chords: Sequence[ChordSegment], line_end: floa
 
 
 def bar_symbols(chords: Sequence[ChordSegment], start: float, end: float) -> tuple[str, ...]:
-    """Los acordes que suenan en el compás [start, end): el que ya sonaba y los que cambian dentro, sin repetir
-    seguidos."""
+    """The chords sounding in the bar [start, end): the one already sounding and those that change within, without
+    consecutive repeats."""
     symbols: list[str] = []
     active = find_chord_at(chords, start)
     if active is not None:
@@ -166,8 +166,8 @@ def fixed_bar_starts(duration: float) -> list[float]:
 
 def bar_rows(chords: Sequence[ChordSegment], bar_starts: Sequence[float], start: float, end: float,
              breaks: Sequence[float] = ()) -> list[SheetLine]:
-    """Filas de `BARS_PER_ROW` compases para el tramo [start, end); los compases salen de la grilla de la obra. Una
-    fila nunca cruza un corte de `breaks` (el comienzo de una sección)."""
+    """Rows of `BARS_PER_ROW` bars for the stretch [start, end); the bars come from the work's grid. A row never
+    crosses a cut of `breaks` (the start of a section)."""
     limits = [start, *(point for point in breaks if start + 1e-6 < point < end - 1e-6), end]
     rows: list[SheetLine] = []
     for piece_start, piece_end in itertools.pairwise(limits):
@@ -188,8 +188,8 @@ def has_chords_between(chords: Sequence[ChordSegment], start: float, end: float)
 
 def arrange_lines(lyric_lines: Sequence[LyricLine], chords: Sequence[ChordSegment], bar_starts: Sequence[float],
                   duration: float, breaks: Sequence[float] = ()) -> list[SheetLine]:
-    """Todos los renglones en orden de tiempo: los versos con sus acordes y, en los huecos largos con acordes (y en
-    toda la obra si no hay letra), filas de compases."""
+    """All lines in time order: the verses with their chords and, in long gaps with chords (and in the whole work if
+    there are no lyrics), rows of bars."""
     lines: list[SheetLine] = []
     cursor = 0.0
     for index, lyric in enumerate(lyric_lines):
@@ -206,8 +206,8 @@ def arrange_lines(lyric_lines: Sequence[LyricLine], chords: Sequence[ChordSegmen
 
 def build_sheet(lyric_lines: Sequence[LyricLine], chords: Sequence[ChordSegment], sections: Sequence[Section],
                 bar_starts: Sequence[float] = ()) -> list[SheetSection]:
-    """La hoja: los renglones repartidos por sección (cada uno en la que contiene su inicio). Sin estructura, una
-    sola sección sin título. `bar_starts` es la grilla de compases; vacía, compases fijos de 2 s."""
+    """The sheet: the lines split by section (each in the one that contains its start). Without structure, a single
+    untitled section. `bar_starts` is the bar grid; if empty, fixed 2 s bars."""
     duration = max([segment.end for segment in chords] + [line.end for line in lyric_lines], default=0.0)
     grid = list(bar_starts) or fixed_bar_starts(duration)
     lines = arrange_lines(lyric_lines, chords, grid, duration, [section.start for section in sections])
@@ -232,7 +232,7 @@ def chord_symbols_of(sheet: Sequence[SheetSection]) -> list[str]:
 
 
 def line_index_at(sheet: Sequence[SheetSection], seconds: float) -> tuple[int, int] | None:
-    """(sección, renglón) del último renglón que ya empezó en `seconds`; None antes del primero."""
+    """(section, line) of the last line that has already started at `seconds`; None before the first."""
     found = None
     for section_index, section in enumerate(sheet):
         for line_index, line in enumerate(section.lines):
@@ -243,13 +243,13 @@ def line_index_at(sheet: Sequence[SheetSection], seconds: float) -> tuple[int, i
 
 
 def bar_row_text(line: SheetLine, options: ChordOptions) -> str:
-    """`| C | Am | F G |`: un compás sin acorde queda en blanco."""
+    """`| C | Am | F G |`: a bar without a chord is left blank."""
     return "| " + " | ".join(chords_text(bar, options) for bar in line.bars) + " |"
 
 
 def chord_row_text(line: SheetLine, options: ChordOptions) -> str:
-    """La línea de acordes de un verso: cada acorde sobre su carácter; si dos se tocan, el segundo se corre a la
-    derecha (siempre queda un espacio entre ellos)."""
+    """A verse's chord line: each chord over its character; if two are played, the second is shifted right (there is
+    always a space between them)."""
     row = ""
     for placed in line.chords:
         if len(row) < placed.offset:
@@ -267,8 +267,8 @@ def section_title(section: SheetSection, name_of: Callable[[Section], str]) -> s
 def sheet_to_text(sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
                   title: str = "", capo_label: str = "", key_name: Callable[[Key], str] = Key.label,
                   footer: str = "") -> str:
-    """La hoja como texto plano: título, tonalidad y cejilla, y por sección `[Nombre]` y sus renglones (la línea de
-    acordes y debajo la letra); `footer` cierra la hoja."""
+    """The sheet as plain text: title, key and capo, and per section `[Name]` and its lines (the chord line and the
+    lyrics below it); `footer` closes the sheet."""
     out: list[str] = []
     if title:
         out.append(title)
@@ -298,7 +298,7 @@ def sheet_to_text(sheet: Sequence[SheetSection], options: ChordOptions, name_of:
 
 
 def chordpro_line(line: SheetLine, options: ChordOptions) -> str:
-    """El verso con los acordes entre corchetes, justo antes del carácter donde cambian."""
+    """The verse with the chords in square brackets, right before the character where they change."""
     pieces = []
     previous = 0
     for placed in line.chords:
@@ -310,8 +310,8 @@ def chordpro_line(line: SheetLine, options: ChordOptions) -> str:
 
 
 def chordpro_directives(section: SheetSection, name_of: Callable[[Section], str]) -> tuple[str, str]:
-    """La directiva que abre y la que cierra una sección: `verse`, `chorus` y `bridge` son las de ChordPro; las demás
-    (intro, solo, final o un nombre propio) van como comentario."""
+    """The directive that opens and the one that closes a section: `verse`, `chorus` and `bridge` are ChordPro's; the
+    others (intro, solo, outro or a custom name) go as a comment."""
     title = section_title(section, name_of)
     kind = None if section.section is None else section.section.label
     if kind in (VERSE_LABEL, CHORUS_LABEL, BRIDGE_LABEL):
@@ -321,8 +321,8 @@ def chordpro_directives(section: SheetSection, name_of: Callable[[Section], str]
 
 def sheet_to_chordpro(sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
                       title: str = "") -> str:
-    """La hoja en ChordPro: `{title}`, `{key}` y `{capo}`, las secciones con sus directivas, los acordes entre
-    corchetes sobre su sílaba y los compases en un `{start_of_grid}`."""
+    """The sheet in ChordPro: `{title}`, `{key}` and `{capo}`, the sections with their directives, the chords in square
+    brackets over their syllable and the bars in a `{start_of_grid}`."""
     out: list[str] = []
     if title:
         out.append(f"{{title: {title}}}")

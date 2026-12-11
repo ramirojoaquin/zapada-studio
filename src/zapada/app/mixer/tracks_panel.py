@@ -213,8 +213,8 @@ class TrackRow(QFrame):
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
-        # "Yo toco" goes on its own line under the name: beside it, it did not fit with long names or in Spanish ("Toco
-        # yo") and the row asked for more width than the bar, which clipped it on the right.
+        # "Play along" goes on its own line under the name: beside it, it did not fit with long names or in Spanish
+        # ("Toco yo") and the row asked for more width than the bar, which clipped it on the right.
         texts.addWidget(self.name_label)
         texts.addWidget(self.mine_badge, 0, Qt.AlignmentFlag.AlignLeft)
         texts.addWidget(self.detail_label)
@@ -401,7 +401,7 @@ class TracksPanel(QWidget):
     # Tree and state
 
     def set_play_along_possible(self, is_possible: bool) -> None:
-        """Without Yo toco (a single kept track) the shortcuts that need your part are off, with the reason."""
+        """Without Play along (a single kept track) the shortcuts that need your part are off, with the reason."""
         self._is_play_along_possible = is_possible
         for preset in (MixPreset.WITHOUT_MY_PART, MixPreset.ONLY_MY_PART):
             button = self.presets.button(preset)

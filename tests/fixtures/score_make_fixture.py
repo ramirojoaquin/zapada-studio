@@ -1,6 +1,6 @@
-"""Genera la fixture sintética de score: 8 compases de sol menor en 4/4 con rubato fuerte y un tresillo.
+"""Generates the synthetic score fixture: 8 measures in G minor in 4/4 with strong rubato and a triplet.
 
-Uso: python tests/fixtures/score_make_fixture.py  (reescribe score_work/Transcripcion)
+Usage: python tests/fixtures/score_make_fixture.py  (rewrites score_work/Transcription)
 """
 import json
 import math
@@ -11,7 +11,7 @@ BARS = 8
 
 
 def warp(beat_position: float) -> float:
-    """Mapa de pulsos a segundos con rubato: respira al final de cada frase de 4 compases."""
+    """Beat-to-seconds map with rubato: it breathes at the end of each 4-measure phrase."""
     ritard = 0.12 * math.sin(math.pi * (beat_position % 16) / 16) ** 2 * (beat_position % 16)
     return 0.5 + beat_position * BEAT_SECONDS + ritard
 
@@ -42,7 +42,7 @@ def build_notes() -> list[dict]:
 
 
 def main() -> None:
-    root = Path(__file__).parent / "score_work" / "Transcripcion"
+    root = Path(__file__).parent / "score_work" / "Transcription"
     (root / "midi").mkdir(parents=True, exist_ok=True)
     (root / "score").mkdir(parents=True, exist_ok=True)
     notes = build_notes()

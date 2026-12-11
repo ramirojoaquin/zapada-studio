@@ -1,1 +1,1 @@
-"""Acordes desde el audio: NNLS Chroma y Chordino portados a NumPy, y el documento analysis/chords.json."""
+"""Chords from audio: NNLS Chroma and Chordino ported to NumPy, and the analysis/chords.json document."""

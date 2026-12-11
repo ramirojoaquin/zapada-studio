@@ -1,6 +1,8 @@
-"""Los nombres que vienen de los datos siguen el idioma de la interfaz de punta a punta: sobre una obra de banda con
-curación (tests/curated_work.py), el menú Parte, las pistas curadas, la pregunta de la dudosa y las descartadas se
-rotulan en inglés y pasan a español al cambiar el idioma, sin reabrir la obra y sin tocar curation.json."""
+"""The names that come from the data follow the interface language end to end: on a band work with
+curation (tests/curated_work.py), the Part menu, the curated tracks, the question of the doubtful one and the discarded
+ones are
+labeled in English and switch to Spanish when the language changes, without reopening the work and without touching
+curation.json."""
 from __future__ import annotations
 
 import pytest
@@ -16,20 +18,8 @@ from test_stage_e2e import open_lane_part, open_part_menu
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
 
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 
 @pytest.fixture
@@ -56,7 +46,7 @@ def discarded_names(window) -> dict[str, str]:
     return {key: row.name_label.text() for key, row in panel(window).curation_section.discarded_rows.items()}
 
 
-def test_las_pistas_curadas_y_las_descartadas_cambian_de_idioma_en_vivo(qtbot, window):
+def test_the_curated_and_discarded_tracks_change_language_live(qtbot, window):
     open_tracks_panel(window)
     section = panel(window).curation_section
     click(section.discarded_toggle)
@@ -87,7 +77,7 @@ def test_las_pistas_curadas_y_las_descartadas_cambian_de_idioma_en_vivo(qtbot, w
     assert rows(window)["other/wind"].name_label.text() == "Winds"
 
 
-def test_el_menu_parte_rotula_las_pistas_en_el_idioma_vigente(qtbot, window):
+def test_the_part_menu_labels_the_tracks_in_the_current_language(qtbot, window):
     open_lane_part(qtbot, window, "piano")
     menu = open_part_menu(qtbot, window, "piano")
     english = {key: row.name_label.text() for key, row in menu.rows.items()}

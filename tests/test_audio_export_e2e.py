@@ -1,6 +1,7 @@
-"""Exportar audio con clics reales sobre la ventana entera (COMP-19): el botón del panel Obra, Ctrl+Shift+E y la paleta
-abren el diálogo; se eligen la mezcla y/o pistas, el formato, el rango, la carpeta y el nombre; cancelar no encola nada;
-al aceptar corre el trabajo export-audio de verdad y escribe los archivos. Clic derecho vuelve a lo de omisión."""
+"""Export audio with real clicks on the whole window (COMP-19): the Work panel button, Ctrl+Shift+E and the palette
+open the dialog; the mix and/or tracks, the format, the range, the folder and the name are chosen; cancelling queues
+nothing;
+on accept the export-audio job really runs and writes the files. Right click goes back to the default."""
 from __future__ import annotations
 
 import pytest
@@ -12,31 +13,33 @@ from PySide6.QtWidgets import QMessageBox
 from test_curation_palette_e2e import run_from_palette
 from test_export_dialog_e2e import replace_text
 from test_mix_ui_e2e import click, right_click
-from test_multitrack_e2e import band_work, english, open_band_work, process_pool, window  # noqa: F401
+from test_multitrack_e2e import band_work, english, open_band_work, window  # noqa: F401
 
 from zapada.app.dialogs.audio_export_dialog import MUSIC_DIR, default_name
 from zapada.app.tasks.jobs import JobStatus
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 CONTROL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
 
 
 @pytest.fixture(autouse=True)
 def confirm_quit_with_jobs(monkeypatch):
-    """Si un trabajo sigue en curso al cerrar la ventana (por ejemplo, tras una aserción fallida), cerrar pregunta con
-    un cuadro modal y la prueba no terminaría nunca: responde que sí, como lo haría la persona, y la cola cancela el
-    trabajo."""
+    """If a job is still running when the window closes (for example, after a failed assertion), closing asks with
+    a modal box and the test would never finish: it answers yes, as the person would, and the queue cancels the
+    job."""
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **keywords: QMessageBox.StandardButton.Yes)
 
 
 def tick(check) -> None:
-    """Clic en el cuadro de marca (un QCheckBox solo responde sobre su cuadro y su texto, no sobre el resto de la
-    fila)."""
+    """Click on the check box (a QCheckBox only responds over its box and its text, not over the rest of the
+    row)."""
     click(check, QPoint(6, check.height() // 2))
 
 
 def write_original_audio(root) -> None:
-    """La mezcla de hoy es el original: la obra necesita su audio original (Transcripcion/audio.wav)."""
+    """Today's mix is the original: the work needs its original audio (Transcription/audio.wav)."""
     write_tone(WorkPaths(root).audio_file, 330.0, 20.0)
 
 
@@ -75,7 +78,7 @@ def test_the_dialog_validates_what_is_chosen(qtbot, window, band_work):
     assert not dialog.export_button.isEnabled()
     tick(dialog.track_checks["bass"])
     assert dialog.export_button.isEnabled() and not dialog.error_label.isVisible()
-    replace_text(dialog.folder_edit, "relativa/carpeta")
+    replace_text(dialog.folder_edit, "relative/folder")
     assert "Choose the folder" in dialog.error_label.text() and not dialog.export_button.isEnabled()
     replace_text(dialog.folder_edit, str(MUSIC_DIR.parent))
     assert "not the home folder itself" in dialog.error_label.text()
@@ -91,7 +94,7 @@ def test_right_click_returns_each_control_to_its_default(qtbot, window, band_wor
     tick(dialog.mix_check)
     tick(dialog.track_checks["bass"])
     replace_text(dialog.name_edit, "otro")
-    replace_text(dialog.folder_edit, "/tmp/otra")
+    replace_text(dialog.folder_edit, "/tmp/other")
     for widget in (dialog.format, dialog.mix_check, dialog.track_checks["bass"], dialog.name_edit,
                    dialog.folder_edit):
         right_click(widget)

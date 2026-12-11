@@ -1,5 +1,5 @@
-"""Sincronía de la partitura (COMP-15) con clics reales: tocar compases mientras suena, arrastrar un ancla, quitarla con
-el botón derecho, deshacer y rehacer, y que el cursor siga la grabación tras sincronizar."""
+"""Score sync (COMP-15) with real clicks: tapping measures while it sounds, dragging an anchor, removing it with the
+right button, undo and redo, and the cursor following the recording after syncing."""
 import json
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_notes_view_e2e import make_kind_work
-from test_staff_pane import click_header, english, open_work, process_pool, window  # noqa: F401
+from test_staff_pane import click_header, open_work, window  # noqa: F401
 
 from zapada.app.viewers.score.score_loading import ScoreSources
 from zapada.app.viewers.score.score_view import ScoreView
@@ -16,8 +16,10 @@ from zapada.app.work.undo_order import UndoOrder
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_sync import ORIGIN_AUTO, ORIGIN_MANUAL, drag_seconds, read_sync_file
 
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
+
 FIXTURE = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
-MEASURE_STARTS = [0.0, 3.0, 7.0, 9.0]  # el tempo real de la grabación, que el de 120 por minuto no sigue
+MEASURE_STARTS = [0.0, 3.0, 7.0, 9.0]  # the real tempo of the recording, which the 120 per minute one does not follow
 
 
 WAIT_MILLISECONDS = 60_000
@@ -70,7 +72,7 @@ def handle_point(view: ScoreView, index: int) -> QPoint:
 
 
 def tap_all_measures(view: ScoreView) -> None:
-    """Toca cada compás cuando "suena": el reloj salta al instante en que empieza y se hace el clic."""
+    """Taps each measure when it "sounds": the clock jumps to the instant it starts and the click is made."""
     view.clock.set_playing(True)
     for index, seconds in enumerate(MEASURE_STARTS):
         view.clock.jump(seconds)
@@ -79,7 +81,7 @@ def tap_all_measures(view: ScoreView) -> None:
 
 
 def cursor_measure(view: ScoreView, seconds: float) -> int | None:
-    """En qué compás está el cursor de la partitura cuando el audio va por `seconds`."""
+    """At which measure the score cursor is when the audio is at `seconds`."""
     view.clock.jump(seconds)
     view.update_playhead(force=True)
     x = view.cursor_rect.center().x()
@@ -88,14 +90,14 @@ def cursor_measure(view: ScoreView, seconds: float) -> int | None:
 
 
 def test_tapping_the_measures_while_it_plays_syncs_the_cursor_with_the_recording(view):
-    assert cursor_measure(view, 5.0) == 2  # a 120 por minuto, a los 5 s van por el compás 3
+    assert cursor_measure(view, 5.0) == 2  # at 120 per minute, at 5 s they are at measure 3
     view.set_syncing(True)
     tap_all_measures(view)
     assert [anchor.measure for anchor in view.sync_anchors] == [0, 1, 2, 3]
     assert [anchor.seconds for anchor in view.sync_anchors] == pytest.approx(MEASURE_STARTS, abs=0.3)
     assert {anchor.origin for anchor in view.sync_anchors} == {ORIGIN_MANUAL}
     assert [seconds for _id, seconds in view._current.timing.measures] == pytest.approx(MEASURE_STARTS, abs=0.3)
-    assert cursor_measure(view, 5.0) == 1  # con las anclas, a los 5 s todavía van por el compás 2
+    assert cursor_measure(view, 5.0) == 1  # with the anchors, at 5 s they are still at measure 2
     assert cursor_measure(view, 8.0) == 2
     assert cursor_measure(view, 9.5) == 3
 
@@ -173,7 +175,7 @@ def test_undo_and_redo_follow_each_edit_and_share_the_order_of_the_session(view)
         assert order.undo() == "sync"
     assert view.sync_anchors == ()
     assert order.undo() is None
-    assert cursor_measure(view, 5.0) == 2  # sin anclas vuelve el tempo de siempre
+    assert cursor_measure(view, 5.0) == 2  # without anchors the usual tempo comes back
 
 
 def test_the_anchors_are_saved_and_come_back_when_the_score_is_opened_again(application, tmp_path, qtbot):

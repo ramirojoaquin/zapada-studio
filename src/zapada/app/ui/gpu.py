@@ -405,7 +405,7 @@ def _load_shader(name: str) -> QShader:
     path = SHADER_DIR / f"{name}.qsb"
     shader = QShader.fromSerialized(path.read_bytes())
     if not shader.isValid():
-        raise RuntimeError(f"Shader inválido o ausente: {path}")
+        raise RuntimeError(f"Invalid or missing shader: {path}")
     return shader
 
 
@@ -482,7 +482,7 @@ class QuadRenderer:
         pipeline.setShaderResourceBindings(self._blank.bindings)
         pipeline.setRenderPassDescriptor(pass_descriptor)
         if not pipeline.create():
-            raise RuntimeError("No se pudo crear el pipeline de QRhi de las visualizaciones")
+            raise RuntimeError("Could not create the QRhi pipeline of the visualizations")
         self._pipeline = pipeline
 
     def _bindings_for(self, texture: QRhiTexture):
@@ -557,7 +557,7 @@ class QuadRenderer:
         for key, first, count in batch.runs():
             slot = self._textures.get(key) if key is not None else None
             if key is not None and slot is None:
-                logger.error("Textura %s sin cargar: se omiten %d cuadriláteros", key, count)
+                logger.error("Texture %s not loaded: skipping %d quads", key, count)
                 continue
             command_buffer.setShaderResources((slot or self._blank).bindings)
             command_buffer.setVertexInput(0, [(self._instances, first * INSTANCE_BYTES)])
@@ -619,7 +619,7 @@ class RhiCanvas(QRhiWidget):
 
     def _fail(self, message: str) -> None:
         self._render_error = message
-        logger.error("No se pudo dibujar %s (%dx%d, %s): %s", type(self).__name__, self.width(), self.height(),
+        logger.error("Could not draw %s (%dx%d, %s): %s", type(self).__name__, self.width(), self.height(),
                      self.describe_state(), message, exc_info=True)
         QTimer.singleShot(0, self._show_render_error)
 

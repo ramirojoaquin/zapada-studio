@@ -17,13 +17,13 @@ from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
+from ui_clicks import click
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import fetch, library, pipeline
@@ -31,21 +31,10 @@ from zapada.works.media import MediaKind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
 LEFT = Qt.MouseButton.LeftButton
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 @pytest.fixture
@@ -63,12 +52,6 @@ def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
     yield main
     main.work_view.shutdown()
-
-
-def click(widget) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, widget.rect().center())
 
 
 def click_radio(radio) -> None:

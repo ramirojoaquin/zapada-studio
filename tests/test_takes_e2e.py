@@ -26,10 +26,12 @@ from zapada.app.export.video_export import TAKE_VIDEO_CORNERS, build_arguments
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_export, work_loader
+from zapada.app.work import work_export
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.takes import read_takes
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 INPUT_RATE = 48_000
 SECONDS = 5.0
@@ -38,12 +40,6 @@ TAKE_SECONDS = 0.8
 CHUNK_SECONDS = 0.1
 LATENCY_MS = 40.0
 PALETTE_LABEL = "Record a take: start or stop"
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)
@@ -232,7 +228,7 @@ def pixel_at(path: Path, seconds: float, x: int, y: int) -> tuple[int, int, int]
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
                           "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
                          capture_output=True, check=True).stdout
-    assert len(raw) == 3, f"sin cuadro en {seconds}"
+    assert len(raw) == 3, f"no frame at {seconds}"
     return raw[0], raw[1], raw[2]
 
 

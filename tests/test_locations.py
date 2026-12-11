@@ -1,5 +1,5 @@
 """The app's locations (zapada.runtime.locations): variable, file and default priority; derived keys; atomic writing
-and the engines' environment. Contract in docs/formats.md, "Ubicaciones y configuración". All in temporary folders."""
+and the engines' environment. Contract in docs/formats.md, "Locations and configuration". All in temporary folders."""
 from __future__ import annotations
 
 import json
@@ -61,10 +61,10 @@ def test_an_invalid_entry_of_the_file_is_ignored_with_a_warning(environment, tmp
 
 
 def test_an_unreadable_file_is_ignored_whole_with_a_warning(environment, caplog):
-    write_config(environment, "esto no es [toml")
+    write_config(environment, "this is not [toml")
     with caplog.at_level("WARNING"):
         assert locations.read_configured_paths(environment) == {}
-    assert "ilegible" in caplog.text
+    assert "Unreadable configuration" in caplog.text
 
 
 def test_without_a_file_the_settings_are_empty(environment):

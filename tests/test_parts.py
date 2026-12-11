@@ -1,4 +1,5 @@
-"""Menú Parte (VIS-05) sin interfaz: qué partes lista una obra, con qué instrumento y si se pueden transcribir."""
+"""Part menu (VIS-05) without an interface: which parts a work lists, with which instrument and whether they can be
+transcribed."""
 import json
 from pathlib import Path
 
@@ -135,7 +136,7 @@ def test_curated_units_of_other_are_parts_after_other_with_their_name_and_sheet(
     assert saxophone.notes_source == "track-other-saxophone" and saxophone.stage == "transcribe-track"
     assert saxophone.can_transcribe and not saxophone.has_notes
     assert units["other/trumpet"].instrument == "trumpet-bb" and units["other/organ"].instrument == "organ"
-    # La familia no tiene ficha propia: se transcribe con la genérica.
+    # The family has no profile of its own: it is transcribed with the generic one.
     assert units["other/wind"].instrument == "roll" and units["other/wind"].name == "Vientos"
 
 

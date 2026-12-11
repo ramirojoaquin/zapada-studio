@@ -1,4 +1,5 @@
-"""Paso `clean-audio`: el original no se toca, la salida va aparte con su informe y los errores salen con código."""
+"""`clean-audio` step: the original is not touched, the output goes apart with its report and the errors come out with a
+code."""
 from __future__ import annotations
 
 import numpy as np

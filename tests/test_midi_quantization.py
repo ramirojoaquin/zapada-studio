@@ -1,4 +1,4 @@
-"""Pruebas de la detección de MIDI cuantizado."""
+"""Tests of the quantized MIDI detection."""
 import random
 from pathlib import Path
 

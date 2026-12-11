@@ -1,19 +1,19 @@
-"""Detecta si un MIDI está cuantizado. Un MIDI exportado de un programa de notación cae sobre una grilla exacta
-(semicorcheas, fusas o tresillos), así que sus compases y su métrica son confiables. Uno tocado en vivo no, y
-sus compases y su métrica no se pueden dar por buenos."""
+"""Detects whether a MIDI is quantized. A MIDI exported from a notation program falls on an exact grid (16th notes, 32nd
+notes or triplets), so its bars and meter are reliable. One played live is not, and its bars and meter cannot be taken
+as good."""
 from __future__ import annotations
 
 from pathlib import Path
 
 import mido
 
-# Menos negras que esto y no hay base para juzgar: se considera no cuantizado.
+# Fewer quarter notes than this and there is no basis to judge: it is considered not quantized.
 MIN_ONSETS = 16
-# La grilla es 1/24 de negra: cubre semicorcheas, fusas y tresillos de corchea.
+# The grid is 1/24 of a quarter note: it covers 16th notes, 32nd notes and eighth-note triplets.
 GRID_DIVISIONS_PER_BEAT = 24
-# Tolerancia sobre la grilla: ticks por negra dividido por esto, redondeado hacia abajo y nunca menos de 1 tick.
+# Tolerance over the grid: ticks per quarter note divided by this, rounded down and never less than 1 tick.
 TOLERANCE_DIVISOR = 192
-# Fracción de ataques sobre la grilla a partir de la cual se considera cuantizado.
+# Fraction of attacks on the grid from which it is considered quantized.
 QUANTIZED_RATIO = 0.9
 
 

@@ -1,4 +1,4 @@
-"""Yo toco: the header switch with the chosen part and the panel where it is chosen.
+"""Play along: the header switch with the chosen part and the panel where it is chosen.
 
 The switch starts off (TRK-08). The panel offers the song's tracks (keys 1 to 6), the 9 families of the catalog with
 their count and a search box; an instrument without a track of its own sounds inside another one and says so
@@ -63,14 +63,14 @@ OPTION_ICON_SIZE = 16
 
 
 def play_along_unavailable_text() -> str:
-    """Why Yo toco is off in a work with a single kept track (tooltip and message of its actions)."""
+    """Why Play along is off in a work with a single kept track (tooltip and message of its actions)."""
     return QCoreApplication.translate(
         "PlayAlong", "Play along needs at least 2 tracks: this work has a single one. Recover a track from Discarded "
                      "or raise the Sensitivity in the Tracks panel")
 
 
 class PlayAlongControl(QWidget):
-    """In the header: "Yo toco", the switch and a button with the chosen part and its mode that opens the panel."""
+    """In the header: "Play along", the switch and a button with the chosen part and its mode that opens the panel."""
 
     enabled_toggled = Signal(bool)
     panel_requested = Signal()
@@ -103,8 +103,8 @@ class PlayAlongControl(QWidget):
                                     else None, lambda: self.tr("off"))
 
     def apply(self, state: MixState, part_name: Callable[[], str], part_icon: QIcon | None = None) -> None:
-        """The Yo toco state with the name of the part (a function that builds it in the current language, so the button
-        rebuilds it when the language changes) and its icon (a curated unit's; otherwise the track's)."""
+        """The Play along state with the name of the part (a function that builds it in the current language, so the
+        button rebuilds it when the language changes) and its icon (a curated unit's; otherwise the track's)."""
         self._state = state
         self._part_name = part_name
         self.switch.blockSignals(True)
@@ -163,7 +163,7 @@ def make_group_label(text: str) -> QLabel:
 
 
 class PlayAlongPopover(QFrame):
-    """Floating Yo toco panel. Choosing an option emits `part_chosen`; the state comes back through `apply`."""
+    """Floating Play along panel. Choosing an option emits `part_chosen`; the state comes back through `apply`."""
 
     part_chosen = Signal(object)
     enabled_toggle_requested = Signal()
@@ -387,7 +387,7 @@ class PlayAlongPopover(QFrame):
         for node in (node for node in nodes if query.casefold() in node_label(node).casefold()):
             self._add_option(f"track:{node.id}", node_label(node), node_icon(node), self._track_tooltip(node.id),
                              part_choice(node))
-        self.list_layout.addWidget(make_group_label(self.tr("{count} instruments").format(count=len(results))))
+        self.list_layout.addWidget(make_group_label(self.tr("%n instruments", None, len(results))))
         for instrument in results:
             self._add_instrument(instrument)
 

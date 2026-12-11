@@ -1,16 +1,17 @@
-"""Digitación sugerida del piano (COMP-10): un dedo de 1 (pulgar) a 5 (meñique) por nota y por mano, con el camino de
-menor costo (el Viterbi de `viterbi.py`, el mismo de las cuerdas). Algoritmo propio; pianoplayer (MIT) fue solo una
-referencia de qué costos conviene medir. Lógica pura, sin Qt.
+"""Suggested piano fingering (COMP-10): one finger from 1 (thumb) to 5 (pinky) per note and per hand, with the
+lowest-cost path (the Viterbi of `viterbi.py`, the same as for the strings). Own algorithm; pianoplayer (MIT) was
+only a reference for which costs are worth measuring. Pure logic, no Qt.
 
-Cada evento es un acorde (o una nota) de una mano; sus estados son las asignaciones de dedos distintos que respetan el
-orden de la mano (en la derecha el dedo sube con la altura; en la izquierda baja). La mano izquierda se calcula espejada
-(altura negativa), así que un solo modelo sirve para las dos. Los costos que pesan:
+Each event is a chord (or a note) of one hand; its states are the assignments of distinct fingers that respect the
+hand's order (in the right hand the finger goes up with the pitch; in the left it goes down). The left hand is
+computed mirrored (negative pitch), so a single model serves both. The costs that weigh:
 
-- estiramiento: la separación entre dedos que pasa de lo cómodo (`MAX_SPAN`) y la que se aleja del reposo;
-- paso del pulgar: pasar el pulgar por debajo (o un dedo por encima) cuesta, menos desde el 3 y el 4;
-- pulgar (y un poco el meñique) en negras;
-- cambio de posición: un salto mayor que lo que alcanza el dedo, o repetir un dedo en alturas distintas;
-- dedos débiles (4 y 5) y movimiento que no sigue el orden natural de los dedos."""
+- stretch: the separation between fingers that exceeds what is comfortable (`MAX_SPAN`) and the one that moves away
+  from rest;
+- thumb crossing: passing the thumb under (or a finger over) costs, less from the 3 and the 4;
+- thumb (and a little the pinky) on black keys;
+- position change: a jump bigger than the finger reaches, or repeating a finger on different pitches;
+- weak fingers (4 and 5) and movement that does not follow the natural order of the fingers."""
 from __future__ import annotations
 
 from functools import cache
@@ -23,21 +24,21 @@ from zapada.instruments.viterbi import cheapest_path
 HAND_RIGHT = 1
 HAND_LEFT = 2
 CHORD_WINDOW_SECONDS = 0.05
-# Con un silencio más largo que esto la mano se reacomoda: el cambio de posición casi no cuesta.
+# With a rest longer than this the hand resets: the position change costs almost nothing.
 FREE_HAND_GAP_SECONDS = 0.6
 FREE_HAND_FACTOR = 0.3
 FINGERS = (1, 2, 3, 4, 5)
 BLACK_KEY_REMAINDERS = frozenset({1, 3, 6, 8, 10})
-# Separación máxima cómoda en semitonos entre dos dedos (el de menor número, el de mayor).
+# Maximum comfortable separation in semitones between two fingers (the lower-numbered, the higher-numbered).
 MAX_SPAN = {(1, 2): 5, (1, 3): 7, (1, 4): 9, (1, 5): 12, (2, 3): 4, (2, 4): 6, (2, 5): 8, (3, 4): 3, (3, 5): 5,
             (4, 5): 4}
-REST_FRACTION = 0.6  # la separación de reposo es esta fracción de la máxima
+REST_FRACTION = 0.6  # the rest separation is this fraction of the maximum
 OVER_STRETCH_COST = 3.0
 REST_DEVIATION_COST = 0.25
 FINGER_WEAKNESS = {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.2, 5: 0.3}
 THUMB_ON_BLACK_COST = 1.5
 FIFTH_ON_BLACK_COST = 0.3
-CROSSING_COST = {2: 2.5, 3: 0.8, 4: 2.0, 5: 3.0}  # según el dedo desde el que se cruza (el 3 es el más cómodo)
+CROSSING_COST = {2: 2.5, 3: 0.8, 4: 2.0, 5: 3.0}  # by the finger it crosses from (the 3 is the most comfortable)
 CROSSING_LONG_STEP = 5
 CROSSING_LONG_COST = 0.8
 IMPOSSIBLE_MOVE_COST = 8.0
@@ -60,7 +61,7 @@ def is_black_pitch(pitch: int) -> bool:
 
 
 def _build_event_cost(mirrored: tuple[int, ...], fingers: tuple[int, ...], sign: int) -> float:
-    """Costo de tocar un acorde con esos dedos: estiramiento, reposo, dedos débiles y negras."""
+    """Cost of playing a chord with those fingers: stretch, rest, weak fingers and black keys."""
     cost = 0.0
     for finger, pitch in zip(fingers, mirrored, strict=True):
         cost += FINGER_WEAKNESS[finger]
@@ -79,8 +80,8 @@ event_cost_of = cache(_build_event_cost)
 
 @cache
 def move_cost(first_finger: int, second_finger: int, distance: int) -> float:
-    """Costo de pasar de un dedo al otro cuando la altura se mueve `distance` semitonos (en el espacio espejado:
-    positivo es hacia donde crecen los números de dedo)."""
+    """Cost of going from one finger to the other when the pitch moves `distance` semitones (in the mirrored space:
+    positive is toward where the finger numbers grow)."""
     steps = abs(distance)
     if distance == 0:
         return REPEATED_NOTE_SAME_FINGER_COST if first_finger == second_finger else REPEATED_NOTE_OTHER_FINGER_COST
@@ -103,8 +104,8 @@ def move_cost(first_finger: int, second_finger: int, distance: int) -> float:
     return cost + CROSSING_LONG_COST * max(0, steps - CROSSING_LONG_STEP)
 
 
-# Un estado: alturas espejadas del acorde (de menor a mayor), sus dedos (en el mismo orden), el signo de la mano y el
-# silencio que lo precede.
+# A state: mirrored pitches of the chord (low to high), its fingers (in the same order), the hand's sign and the rest
+# that precedes it.
 type State = tuple[tuple[int, ...], tuple[int, ...], int, float]
 
 
@@ -119,7 +120,7 @@ def _state_transition_cost(previous: State, current: State) -> float:
 
 
 def _chord_groups(starts: np.ndarray) -> list[list[int]]:
-    """Posiciones agrupadas en acordes: las notas que empiezan juntas, dentro de CHORD_WINDOW_SECONDS."""
+    """Positions grouped into chords: the notes that start together, within CHORD_WINDOW_SECONDS."""
     groups: list[list[int]] = []
     group_start = 0.0
     for position in range(len(starts)):
@@ -133,7 +134,7 @@ def _chord_groups(starts: np.ndarray) -> list[list[int]]:
 
 
 def _hand_fingering(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, sign: int) -> np.ndarray:
-    """Dedos de las notas de una mano (ordenadas por inicio)."""
+    """Fingers of a hand's notes (sorted by start)."""
     fingers = np.zeros(len(starts), dtype=np.int8)
     event_positions: list[dict[int, list[int]]] = []
     event_states: list[list[State]] = []
@@ -160,8 +161,8 @@ def _hand_fingering(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, s
 
 
 def suggest_fingering(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, hands: np.ndarray) -> np.ndarray:
-    """Dedo (1 a 5) de cada nota, en el mismo orden de los arreglos; 0 si la nota no tiene mano o está en un acorde de
-    más de cinco alturas (no se digita). Los arreglos vienen ordenados por inicio, como los del índice de notas."""
+    """Finger (1 to 5) of each note, in the same order as the arrays; 0 if the note has no hand or is in a chord of more
+    than five pitches (it is not fingered). The arrays come sorted by start, like those of the note index."""
     fingers = np.zeros(len(starts), dtype=np.int8)
     for code, sign in ((HAND_RIGHT, 1), (HAND_LEFT, -1)):
         positions = np.flatnonzero(hands == code)

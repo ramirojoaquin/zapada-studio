@@ -1,4 +1,4 @@
-"""El envoltorio que alinea una voz larga por ventanas (zapada.lyrics.chunked_alignment)."""
+"""The wrapper that aligns a long voice by windows (zapada.lyrics.chunked_alignment)."""
 from __future__ import annotations
 
 import pytest

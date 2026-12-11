@@ -275,7 +275,7 @@ class TaskProgressDialog(QDialog):
         session = self.session
         set_text(self.title_label, session.heading_text)
         finished, total = session.counts(rows)
-        parts = [session.title, self.tr("{done} of {total} steps").format(done=finished, total=total)]
+        parts = [session.title, self.tr("{done} of %n steps", None, total).format(done=finished)]
         elapsed = session.elapsed(now)
         if elapsed is not None:
             parts.append(format_clock(elapsed))

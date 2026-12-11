@@ -1,1 +1,1 @@
-"""Partitura: partes, confiabilidad, informe de importación, miniatura, tempo, armonía y Verovio."""
+"""Score: parts, reliability, import report, thumbnail, tempo, harmony and Verovio."""

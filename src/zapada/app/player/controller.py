@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 import weakref
+from collections.abc import Callable
 from pathlib import Path
 
 import mpv
@@ -132,6 +133,10 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.has_recording = True
         self._fixed_duration: float | None = None
         self._previous_time = 0.0
+        # From a seek until mpv restarts playback at its target, time-pos still reports where mpv was (or an earlier
+        # seek's target): the clock already jumped and ignores it. A seek counts as pending until mpv replies to it.
+        self._is_seeking = False
+        self._pending_seek_replies = 0
         self.is_terminated = False
         self.track_mixer = track_mixer or TrackMixer(self)
         # The last mpv position and when it arrived: the mix keeps the video in sync with it.
@@ -146,7 +151,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.track_mixer.position_reported.connect(self._on_mix_position)
         self._mpv_property_callbacks = [(name, self._bridge_to_main_thread(method_name))
                                         for name, method_name in MPV_PROPERTY_OBSERVERS]
-        self._mpv_event_callback = self._bridge_to_main_thread("_on_mpv_event")
+        self._mpv_event_callback = self._bridge_event_to_main_thread()
         for name, callback in self._mpv_property_callbacks:
             player.observe_property(name, callback)
         player.register_event_callback(self._mpv_event_callback)
@@ -161,11 +166,24 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
 
         return callback
 
-    def _on_mpv_event(self, event: mpv.MpvEvent) -> None:
-        event_id = event.event_id.value
+    def _bridge_event_to_main_thread(self):
+        """Like `_bridge_to_main_thread`, but it passes only the id of the event: the event python-mpv gives is mpv's
+        own memory, valid until mpv waits for the next event (and freed when mpv ends), so it is read here, in the mpv
+        thread. Read later in the UI thread it was already another event (the playback restarts never arrived) or freed
+        memory."""
+        event_ref = weakref.WeakMethod(self._on_mpv_event)
+
+        def callback(event: mpv.MpvEvent) -> None:
+            post_to_main_thread(event_ref, event.event_id.value)
+
+        return callback
+
+    def _on_mpv_event(self, event_id: int) -> None:
         if event_id == mpv.MpvEventID.FILE_LOADED:
             self.file_loaded.emit()
         elif event_id == mpv.MpvEventID.PLAYBACK_RESTART:
+            if self._pending_seek_replies == 0:
+                self._is_seeking = False
             self._release_mix_hold()
 
     def _forget_mpv_observers(self) -> None:
@@ -176,7 +194,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.player.unregister_event_callback(self._mpv_event_callback)
 
     def _on_time_observed(self, _name: str, value: float | None) -> None:
-        if value is None:
+        if value is None or self._is_seeking:
             return
         position = float(value)
         self._mpv_time = (position, time.monotonic())
@@ -233,42 +251,52 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             return None
         return float(value) if isinstance(value, (int, float)) else None
 
-    def _run(self, description: str, action) -> None:
-        """Runs an mpv command; a failure is reported to the interface and logged."""
+    def _run(self, failure_message: str, action) -> bool:
+        """Runs an mpv command; a failure is reported to the interface and logged with `failure_message` (an
+        untranslated "Could not ...: {error}"). False if it did not run."""
         if self.is_terminated:
-            return
+            return False
         try:
             action()
         except (mpv.ShutdownError, SystemError, TypeError, ValueError) as error:
-            self._report_failure(description, str(error))
+            self._report_failure(failure_message, str(error))
+            return False
+        return True
 
-    def _run_async(self, description: str, *command: str) -> None:
+    def _run_async(self, failure_message: str, *command: str, on_reply: Callable[[bool], None] | None = None) -> None:
         """mpv command without waiting for its answer: a seek while mpv loads or decodes took up to 100 ms to return and
-        froze the interface. The failure arrives from the mpv event thread through a signal."""
+        froze the interface. The failure arrives from the mpv event thread through a signal; `on_reply` gets, in the
+        main thread, whether mpv ran the command (False at once if it could not be sent)."""
         report_ref = weakref.WeakMethod(self._report_failure)
+        reply_ref = weakref.WeakMethod(on_reply) if on_reply is not None else None
 
-        def on_reply(error: Exception | None, _result: object) -> None:
+        def on_mpv_reply(error: Exception | None, _result: object) -> None:
             if error is not None:
-                post_to_main_thread(report_ref, description, str(error))
+                post_to_main_thread(report_ref, failure_message, str(error))
+            if reply_ref is not None:
+                post_to_main_thread(reply_ref, error is None)
 
-        self._run(description, lambda: self.player.command_async(*command, callback=on_reply))
+        is_sent = self._run(failure_message, lambda: self.player.command_async(*command, callback=on_mpv_reply))
+        if not is_sent and on_reply is not None:
+            on_reply(False)
 
-    def _report_failure(self, description: str, error: str) -> None:
-        logger.error("mpv: %s failed: %s", description, error)
-        message = QCoreApplication.translate("Player", "Could not {action}: {error}")
-        self.error_occurred.emit(message.format(action=QCoreApplication.translate("Player", description),
-                                                error=error))
+    def _report_failure(self, message: str, error: str) -> None:
+        """`message` is the whole sentence of the failed action, untranslated ("Could not seek: {error}"): each
+        language translates it whole, never an action dropped into a shared sentence."""
+        logger.error("mpv: %s", message.format(error=error))
+        self.error_occurred.emit(QCoreApplication.translate("Player", message).format(error=error))
 
     def load(self, video: Path) -> None:
         self._fixed_duration = None
-        self._run(QT_TRANSLATE_NOOP("Player", "load the video"), lambda: self.player.loadfile(str(video)))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not load the video: {error}"),
+                  lambda: self.player.loadfile(str(video)))
 
     def load_silence(self, duration: float) -> None:
         """A work without audio with the live piano: mpv plays silence of that length to drive the clock. The length mpv
         reports for that source is an estimate, so the work's length is used."""
         self._fixed_duration = duration
         self.clock.duration = duration
-        self._run(QT_TRANSLATE_NOOP("Player", "load the video"),
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not load the video: {error}"),
                   lambda: self.player.loadfile(silent_source_url(duration)))
         self.duration_changed.emit(duration)
 
@@ -300,14 +328,15 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             return
         if self.is_paused() and self._begin_count_in():
             return
-        self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", self.clock.is_playing))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not pause: {error}"),
+                  lambda: setattr(self.player, "pause", self.clock.is_playing))
 
     def pause(self) -> None:
         self._cancel_count_in()
-        self._run(QT_TRANSLATE_NOOP("Player", "pause"), lambda: setattr(self.player, "pause", True))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not pause: {error}"), lambda: setattr(self.player, "pause", True))
 
     def resume(self) -> None:
-        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not play: {error}"), lambda: setattr(self.player, "pause", False))
 
     def seek(self, seconds: float) -> None:
         """Absolute and exact position (hr-seek); the clock jumps at once so the interface does not wait for mpv."""
@@ -320,15 +349,24 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             self.track_mixer.send("seek", target, self._is_waiting_for_restart)
             if self._is_waiting_for_restart:
                 self._hold_timer.start()
-        self._run_async(QT_TRANSLATE_NOOP("Player", "seek"), "seek", str(target), "absolute+exact")
+        self._is_seeking = True
+        self._pending_seek_replies += 1
+        self._run_async(QT_TRANSLATE_NOOP("Player", "Could not seek: {error}"), "seek", str(target), "absolute+exact",
+                        on_reply=self._on_seek_replied)
         self.position_changed.emit(target)
+
+    def _on_seek_replied(self, is_done: bool) -> None:
+        """A seek that failed brings no playback restart: with no other seek pending, mpv's time-pos counts again."""
+        self._pending_seek_replies -= 1
+        if not is_done and self._pending_seek_replies == 0:
+            self._is_seeking = False
 
     def seek_relative(self, delta_seconds: float) -> None:
         self.seek(self.clock.now() + delta_seconds)
 
     def step_frame(self, direction: int) -> None:
         command = "frame-step" if direction > 0 else "frame-back-step"
-        self._run_async(QT_TRANSLATE_NOOP("Player", "step a frame"), command)
+        self._run_async(QT_TRANSLATE_NOOP("Player", "Could not step a frame: {error}"), command)
 
     def set_speed_percent(self, percent: int) -> None:
         """Own speed (independent mode). When coupled, the speed follows the transposition: the value is remembered for
@@ -390,14 +428,15 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         settings = plan_audio(self.is_coupled, self.independent_speed_percent, self.pitch_shift_semitones)
         if self.is_mix_sounding:
             settings = AudioSettings(speed=settings.speed, pitch_ratio=1.0, is_pitch_corrected=False)
-        self._run(QT_TRANSLATE_NOOP("Player", "change the speed"), lambda: apply_audio_settings(self.player, settings))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not change the speed: {error}"),
+                  lambda: apply_audio_settings(self.player, settings))
 
     def set_loop(self, start: float | None, end: float | None) -> None:
         def apply() -> None:
             self.player.ab_loop_a = "no" if start is None else start
             self.player.ab_loop_b = "no" if end is None else end
 
-        self._run(QT_TRANSLATE_NOOP("Player", "set the loop"), apply)
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not set the loop: {error}"), apply)
 
     def cycle_loop_point(self) -> None:
         """L: the first time sets A, the second sets B and the third clears the loop."""
@@ -429,7 +468,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     def play_loop(self, start: float, end: float) -> None:
         self.set_loop(start, end)
         self.seek(start)
-        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not play: {error}"), lambda: setattr(self.player, "pause", False))
 
     def start_practice(self, session: PracticeSession) -> bool:
         """Starts the progressive practice over the current loop; returns False if there is no loop."""
@@ -439,7 +478,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.practice = session
         self.set_speed_percent(session.speed_percent)
         self.seek(self.loop_start)
-        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not play: {error}"), lambda: setattr(self.player, "pause", False))
         self.practice_changed.emit()
         return True
 
@@ -481,8 +520,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             _, previous = self._audio_track_ids()
             if previous is not None:
                 self.player.command("audio-remove", str(previous))
-            self.player.command("audio-add", str(wav), "select", "Transcripción")
-        self._run(QT_TRANSLATE_NOOP("Player", "add the transcription"), apply)
+            self.player.command("audio-add", str(wav), "select", "Transcription")
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not add the transcription: {error}"), apply)
         self.transcription_path = wav
         self.apply_listening_mode()
 
@@ -522,7 +561,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             if transcription is not None and original is not None:
                 self.player.aid = transcription if mode == ListeningMode.TRANSCRIPTION else original
 
-        self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not change what you hear: {error}"), apply)
         self._apply_levels()
         self._update_mix_engine()
         self.listening_changed.emit()
@@ -536,7 +575,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             if original is not None:
                 self.player.aid = original
 
-        self._run(QT_TRANSLATE_NOOP("Player", "change what you hear"), apply)
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not change what you hear: {error}"), apply)
         self._apply_levels()
         self._update_mix_engine()
         self.listening_changed.emit()
@@ -551,7 +590,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     def _apply_levels(self) -> None:
         original_gain, live_gain = self.listening_gains()
         volume = mpv_volume(self.volume_percent, original_gain)
-        self._run(QT_TRANSLATE_NOOP("Player", "change the volume"), lambda: setattr(self.player, "volume", volume))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not change the volume: {error}"),
+                  lambda: setattr(self.player, "volume", volume))
         is_mute = self.is_muted or self.is_silenced
         if self._is_mix_loaded:
             self.track_mixer.send("master", 0.0 if is_mute else mix_amplitude(self.volume_percent, original_gain))
@@ -577,7 +617,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         """mpv is muted by the user's mute, by the waiting mode's, and while the mix sounds (or while switching from it
         to the original)."""
         is_mute = self.is_muted or self.is_silenced or self.is_mix_sounding or self._is_switching_to_original
-        self._run(QT_TRANSLATE_NOOP("Player", "mute"), lambda: setattr(self.player, "mute", is_mute))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not mute: {error}"), lambda: setattr(self.player, "mute", is_mute))
         self._apply_levels()
 
     def shutdown(self) -> None:

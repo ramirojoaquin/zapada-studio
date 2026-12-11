@@ -1,6 +1,6 @@
-"""Doble del reproductor de la mezcla (`PlayerController`) con su misma API: lee y guarda el estado en obra.json como
-él y avisa cada cambio. No abre ningún dispositivo de sonido ni carga pistas: las pruebas de la interfaz con este
-doble no necesitan archivos de audio."""
+"""Double of the mix player (`PlayerController`) with the same API: it reads and saves the state in work.json like
+it does and reports each change. It opens no sound device and loads no tracks: the interface tests with this
+double need no audio files."""
 from __future__ import annotations
 
 import copy
@@ -115,7 +115,7 @@ class FakeMixPlayer(QObject):
         self.mix_state_changed.emit(self.mix_state())
 
     def set_sensitivity(self, sensitivity: str) -> None:
-        """Como el reproductor, pero en el mismo hilo: cura de nuevo y avisa."""
+        """Like the player, but on the same thread: it curates again and reports."""
         recurate_work(self.paths.stems_dir, sensitivity)
         self.curation = read_curated_tracks(self.paths.curation_file)
         self.calls.append(("set_sensitivity", sensitivity))
@@ -129,7 +129,7 @@ class FakeMixPlayer(QObject):
         return self.names
 
     def _changed(self, *call, is_user_edit: bool = True, slider: str = "") -> None:
-        """Como el reproductor: un cambio del usuario queda en la historia de deshacer (la misma MixHistory)."""
+        """Like the player: a user change goes into the undo history (the same MixHistory)."""
         self.calls.append(call)
         if is_user_edit and self.history.record(self._recorded, self.state, slider):
             self.mix_edited.emit()
@@ -215,7 +215,8 @@ class FakeMixPlayer(QObject):
         self.state.expanded = list(track_ids)
         self._changed("set_expanded_tracks", tuple(track_ids))
 
-    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los
+    # The double sends its levels by hand: it behaves like a mix that is sounding, so the section does not derive levels
+    # from the
     # picos.
     is_mix_sounding = True
     volume_percent = 100

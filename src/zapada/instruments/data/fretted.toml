@@ -1,4 +1,4 @@
-# Fichas de la familia fretted. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+# Entries of the fretted family. Generated from the prototype catalog; see docs/instruments.md.
 
 [[instrument]]
 id = "guitar"
@@ -23,7 +23,7 @@ strings = ["D2", "A2", "D3", "G3", "B3", "E4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -51,7 +51,7 @@ strings = ["B1", "E2", "A2", "D3", "G3", "B3", "E4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -79,7 +79,7 @@ strings = ["E2", "A2", "D3", "G3", "B3", "E4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -111,7 +111,7 @@ strings = ["D1", "A1", "D2", "G2"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -139,7 +139,7 @@ strings = ["B0", "E1", "A1", "D2", "G2"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -167,7 +167,7 @@ strings = ["B0", "E1", "A1", "D2", "G2", "C3"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -195,7 +195,7 @@ strings = ["E1", "A1", "D2", "G2"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -210,8 +210,8 @@ name = "Ukelele"
 family = "fretted"
 description = "Reentrante (G aguda); soprano, concierto o tenor"
 icon = "assets/instruments/ukulele.svg"
-# Desde la cuerda grave de la afinación lineal (G3), no desde C4: con C4 la transcripción tiraba el La 3 y el Si 3
-# de un ukelele de G grave (docs/app.md, "Cobertura de las notas de Basic Pitch").
+# From the low string of the linear tuning (G3), not from C4: with C4 the transcription dropped the A3 and the B3
+# of a low G ukulele (docs/app.md, "Note coverage of Basic Pitch").
 range_low = "G3"
 range_high = "C6"
 transposition = 0
@@ -229,7 +229,7 @@ strings = ["G3", "C4", "E4", "A4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -257,7 +257,7 @@ strings = ["D3", "G3", "B3", "E4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -285,7 +285,7 @@ strings = ["G3", "D4", "A4", "E5"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -313,7 +313,7 @@ strings = ["G4", "D3", "G3", "B3", "D4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -341,7 +341,7 @@ strings = ["G4", "C5", "E5", "A4", "E5"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -369,7 +369,7 @@ strings = ["A3", "D4", "F#4", "B3"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -397,7 +397,7 @@ strings = ["G2", "D3", "A3", "D4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
@@ -425,7 +425,7 @@ strings = ["D4", "G4", "B4", "D5"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]

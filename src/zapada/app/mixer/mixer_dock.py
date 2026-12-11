@@ -2,7 +2,7 @@
 translated names, and the master strip on the right.
 
 - **Channel strip** (72 to 84 px): color bar, icon, name with tooltip, pan (L 30 / C / R 30), M, S, the vertical
-  fader with its dB scale and its stereo meter, "Yo toco" and "Open".
+  fader with its dB scale and its stereo meter, "Play along" and "Open".
 - **Master strip**: the general player volume and the output meter.
 - **Header**: title, maximize or restore, and close.
 

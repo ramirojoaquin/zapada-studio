@@ -1,15 +1,17 @@
-"""Modelos de alineación por palabra de la letra: uno por idioma, todos con licencia que permite uso comercial y
-redistribución (OSS-07), bajados de su repositorio oficial en Hugging Face a una revisión fija y verificados por sha256.
+"""Per-word lyrics alignment models: one per language, all with a license that allows commercial use and
+redistribution (OSS-07), downloaded from their official Hugging Face repository at a pinned revision and verified
+by sha256.
 
-WhisperX elige por omisión VoxPopuli ASR de torchaudio para español, francés, alemán e italiano (CC BY-NC 4.0, no
-comercial), un modelo sin licencia declarada para hebreo, hindi y croata, uno con las condiciones del Parlamento danés
-para danés y uno CC BY-NC 4.0 para vietnamita. Esta tabla los reemplaza y es la única lista de modelos que usa la
-etapa: un idioma que no está acá sale por versos, con los tiempos de Whisper (docs/app.md, docs/formats.md).
+WhisperX picks torchaudio's VoxPopuli ASR by default for Spanish, French, German and Italian (CC BY-NC 4.0,
+non-commercial), a model without a declared license for Hebrew, Hindi and Croatian, one with the Danish
+Parliament's conditions for Danish and one CC BY-NC 4.0 for Vietnamese. This table replaces them and is the only
+list of models the stage uses: a language that is not here goes by verses, with Whisper's timings (docs/app.md,
+docs/formats.md).
 
-Cada licencia se verificó el 2026-12-03 en la model card del repositorio (metadato `license` de la API de Hugging
-Face; en gallego la cabecera de la card está mal formada y la línea `license: apache-2.0` está en el cuerpo del
-README). La revisión fija hace inmutables los archivos chicos (configuración y vocabulario); los pesos además se
-verifican con el sha256 que publica Hugging Face para el archivo LFS. Solo usa la biblioteca estándar.
+Each license was verified on 2026-12-03 in the repository's model card (the `license` metadata of the Hugging Face
+API; for Galician the card header is malformed and the `license: apache-2.0` line is in the README body). The pinned
+revision makes the small files (configuration and vocabulary) immutable; the weights are also verified with the
+sha256 Hugging Face publishes for the LFS file. It only uses the standard library.
 """
 from __future__ import annotations
 
@@ -22,10 +24,10 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 
-# Licencias que permiten uso comercial y redistribución; cualquier otra (NC, sin licencia, "other") no entra.
+# Licenses that allow commercial use and redistribution; any other (NC, no license, "other") does not qualify.
 ALLOWED_LICENSES = frozenset({"apache-2.0", "mit", "cc-by-4.0", "cc0-1.0"})
 HUB_URL = "https://huggingface.co"
-# Archivos que necesitan Wav2Vec2Processor y Wav2Vec2ForCTC además de los pesos; los opcionales no están en todos.
+# Files that Wav2Vec2Processor and Wav2Vec2ForCTC need besides the weights; the optional ones are not in every model.
 REQUIRED_FILES = ("config.json", "preprocessor_config.json", "vocab.json")
 OPTIONAL_FILES = ("tokenizer_config.json", "special_tokens_map.json", "added_tokens.json")
 DOWNLOAD_BLOCK_BYTES = 1 << 22
@@ -35,8 +37,8 @@ HTTP_NOT_FOUND = 404
 
 @dataclass(frozen=True)
 class AlignModel:
-    """Modelo wav2vec2 CTC por caracteres de un idioma: repositorio y revisión en Hugging Face, licencia de su model
-    card y el archivo de pesos con su sha256 y tamaño."""
+    """Character-level wav2vec2 CTC model of a language: repository and revision on Hugging Face, license from its model
+    card and the weights file with its sha256 and size."""
 
     language: str
     repository: str
@@ -52,7 +54,7 @@ class AlignModel:
 
     @property
     def directory_name(self) -> str:
-        """Carpeta propia del modelo y su revisión dentro de la carpeta de modelos de alineación."""
+        """The model's own folder and its revision inside the alignment models folder."""
         return f"{self.repository.replace('/', '--')}--{self.revision[:12]}"
 
     def file_url(self, name: str) -> str:
@@ -169,12 +171,12 @@ ALIGN_MODELS_BY_LANGUAGE = {model.language: model for model in ALIGN_MODELS}
 
 
 def align_model_for(language: str) -> AlignModel | None:
-    """Modelo de alineación del idioma; None si no hay ninguno con licencia libre (la letra sale por versos)."""
+    """The language's alignment model; None if there is none with a free license (the lyrics go by verses)."""
     return ALIGN_MODELS_BY_LANGUAGE.get(language)
 
 
 def is_downloaded(model: AlignModel, directory: Path) -> bool:
-    """Están los archivos obligatorios y los pesos (que se bajan últimos: su presencia cierra la descarga)."""
+    """The required files and the weights are there (downloaded last: their presence closes the download)."""
     folder = directory / model.directory_name
     return all((folder / name).is_file() for name in (*REQUIRED_FILES, model.weights_file))
 
@@ -188,7 +190,7 @@ def file_sha256(path: Path) -> str:
 
 
 def verify_weights(model: AlignModel, directory: Path) -> Path:
-    """Carpeta del modelo, después de comprobar que sus pesos son los oficiales; falla con código si no."""
+    """Model folder, after checking that its weights are the official ones; fails with a code if not."""
     folder = directory / model.directory_name
     weights = folder / model.weights_file
     if not weights.is_file() or file_sha256(weights) != model.weights_sha256:
@@ -198,8 +200,9 @@ def verify_weights(model: AlignModel, directory: Path) -> Path:
 
 def download_file(model: AlignModel, name: str, folder: Path, on_bytes: Callable[[int, int], None],
                   expected_sha256: str = "") -> bool:
-    """Baja un archivo de la revisión fija a un temporal y lo renombra; con sha256, lo verifica mientras baja.
-    Devuelve False si el repositorio no tiene ese archivo, lo que solo se acepta en los opcionales."""
+    """Downloads a file of the pinned revision to a temporary file and renames it; with sha256, verifies it while
+    downloading. Returns False if the repository does not have that file, which is only accepted for the optional
+    ones."""
     target = folder / name
     partial = folder / f"{name}.part"
     digest = hashlib.sha256()
@@ -229,12 +232,13 @@ def download_file(model: AlignModel, name: str, folder: Path, on_bytes: Callable
 
 
 def ignore_progress(done: int, total: int) -> None:
-    """Los archivos chicos no informan avance: los pesos son casi todo lo que se baja."""
+    """The small files do not report progress: the weights are almost everything that is downloaded."""
 
 
 def download_align_model(model: AlignModel, directory: Path, on_bytes: Callable[[int, int], None]) -> Path:
-    """Primer uso del idioma: baja de su repositorio oficial la configuración, el vocabulario y, al final, los pesos
-    (verificados por sha256) a la carpeta del modelo. `on_bytes(hechos, total)` sigue la descarga de los pesos."""
+    """First use of the language: downloads from its official repository the configuration, the vocabulary and, at the
+    end, the weights (verified by sha256) into the model folder. `on_bytes(done, total)` follows the weights
+    download."""
     folder = directory / model.directory_name
     folder.mkdir(parents=True, exist_ok=True)
     for name in (*REQUIRED_FILES, *OPTIONAL_FILES):

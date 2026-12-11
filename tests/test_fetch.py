@@ -14,7 +14,7 @@ from zapada.works.media_convert import FetchError
 
 
 def test_slugify_filename_removes_accents_and_symbols():
-    assert fetch.slugify_filename("Balada Nº 1 (Chopín).mp4") == "Balada-No-1-Chopin"
+    assert fetch.slugify_filename("Pieza Nº 1 (Ejemplín).mp4") == "Pieza-No-1-Ejemplin"
 
 
 def test_slugify_filename_rejects_empty_slug():
@@ -158,7 +158,7 @@ def test_a_failed_conversion_leaves_no_temporary(tmp_path):
 
 def test_run_command_reports_missing_binary():
     with pytest.raises(FetchError):
-        media_convert.run_command(["no-existe-este-binario"], "prueba")
+        media_convert.run_command(["no-such-binary"], "test")
 
 
 def test_cli_returns_error_code_for_missing_source(tmp_path, capsys):
@@ -260,7 +260,7 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
 
     def fake_download(url, selector, name, directory, reporter, info_file=None, group=None):
         if name == "video":
-            assert video_released.wait(5), "el audio nunca avisó que estaba listo"
+            assert video_released.wait(5), "the audio never announced it was ready"
             order.append("video-downloaded")
         else:
             order.append("audio-downloaded")
@@ -334,7 +334,7 @@ def test_redoing_fetch_keeps_what_the_user_chose(tmp_path):
     assert document["duration"] == 61.5 and document["id"] == "new" and document["uploader"] == "Site"
 
 
-def test_redoing_fetch_replaces_an_unreadable_obra_json(tmp_path):
+def test_redoing_fetch_replaces_an_unreadable_work_json(tmp_path):
     paths = fetch.WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
     paths.work_file.write_text("[]", encoding="utf-8")

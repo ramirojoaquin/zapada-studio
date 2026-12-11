@@ -118,7 +118,7 @@ class WorkListeningMixin(WorkViewHost):
 
     def _start_part_render(self) -> None:
         """With the work separated, each part with notes plays in the mixer with the sound of its instrument: the ones
-        whose render is not up to date are rendered (docs/app.md, "Sonido de cada instrumento")."""
+        whose render is not up to date are rendered (docs/app.md, "Sound of each instrument")."""
         if self.paths is None or not self.controller.track_names():
             return
         if not self.part_renderer.is_busy():
@@ -128,7 +128,7 @@ class WorkListeningMixin(WorkViewHost):
 
     def _render_line_fallback(self) -> None:
         """Play along on a line that is not clean plays its sister lines in MIDI even while the original sounds: if
-        their audio is missing, it is rendered (docs/app.md, "Secciones: líneas")."""
+        their audio is missing, it is rendered (docs/app.md, "Sections: lines")."""
         if self.controller.needs_line_fallback() and not self.part_renderer.is_busy():
             missing = set(self.controller.section_lines()) - set(self.controller.part_render_tracks())
             if missing:

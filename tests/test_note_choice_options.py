@@ -1,5 +1,5 @@
-"""Qué muestran Sensibilidad y Motor para cada parte (zapada.app.viewers.note_choice_options.read_note_choice_state) y
-el motor con que corre un trabajo de transcribe-track (zapada.transcription.track_notes.requested_engine)."""
+"""What Sensitivity and Engine show for each part (zapada.app.viewers.note_choice_options.read_note_choice_state) and
+the engine a transcribe-track job runs with (zapada.transcription.track_notes.requested_engine)."""
 from __future__ import annotations
 
 from test_note_choices import bass_work, transcribe
@@ -45,7 +45,8 @@ def test_an_old_entry_or_another_sheet_cannot_be_adjusted(tmp_path):
     paths = bass_work(tmp_path)
     transcribe(paths)
     entry = read_tracks_manifest(paths)["tracks"]["bass"]
-    # Otra ficha elegida en el menú Parte que todavía no se transcribió: la recomendación es la de la ficha nueva.
+    # Another profile chosen in the Part menu that has not been transcribed yet: the recommendation is that of the new
+    # profile.
     other = read_note_choice_state(paths, bass_part("fretless-bass"), False)
     assert not other.is_adjustable and not any(option.is_transcribed for option in other.engines)
     old = {key: value for key, value in entry.items() if key not in ("candidates", "recommended_engine",

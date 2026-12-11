@@ -1,6 +1,6 @@
-"""El audio MIDI de las partes en el reproductor: en MIDI y en Ambos suena en el mezclador con el M, S, volumen y
-paneo de cada carril, con mpv headless (ao=null) y el mezclador en un hilo con la salida nula; en Original vuelve la
-grabación."""
+"""The MIDI audio of the parts in the player: in MIDI and in Both it sounds in the mixer with the M, S, volume and
+pan of each lane, with headless mpv (ao=null) and the mixer on a thread with the null output; in Original the
+recording comes back."""
 from types import SimpleNamespace
 
 import pytest
@@ -36,8 +36,8 @@ def midi_player(tmp_path, monkeypatch, qtbot):
 
 
 def wait_for_sound(qtbot, controller: PlayerController, track: str, silent: str = "") -> None:
-    """Los vúmetros hasta que suena el carril `track` y calla `silent` (los primeros bloques llegan con la rampa
-    desde las ganancias anteriores)."""
+    """The meters until lane `track` sounds and `silent` is quiet (the first blocks arrive with the ramp
+    from the previous gains)."""
     heard: list[dict] = []
     controller.track_levels_changed.connect(heard.append)
     qtbot.waitUntil(lambda: any(levels[track] > 0.05 and levels.get(silent, 0.0) == 0.0 for levels in heard),

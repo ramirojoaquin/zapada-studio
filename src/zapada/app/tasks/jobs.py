@@ -11,8 +11,10 @@ come back to the UI thread.
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import logging
+import os
 import time
 from collections import deque
 from collections.abc import Callable, Mapping
@@ -29,7 +31,7 @@ from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.audio.track_spectrogram import build_arguments as track_analysis_arguments
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
 from zapada.progress import ProtocolError, parse_line
-from zapada.runtime import device, engines, observed_costs, resource_budget
+from zapada.runtime import device, engines, observed_costs, processes, resource_budget
 from zapada.transcription.track_notes import (
     CHOICE_USER,
     backup_track_outputs,
@@ -378,6 +380,17 @@ def jobs_conflict(earlier: Job, later: Job) -> bool:
     return later.stage in prerequisite_stages(earlier.stage)
 
 
+def kill_step_tree(process: QProcess) -> None:
+    """The last resort of a cancel: the step and every process it started, at any depth, are killed (a plain
+    QProcess.kill would leave the engine of the step running on the GPU)."""
+    pid = process.processId()
+    if pid:
+        killed = processes.kill_process_tree(pid)
+        logger.warning("Step %s ignored the cancel: killed %s and the processes it started %s", process.objectName(),
+                       pid, killed)
+    process.kill()
+
+
 def process_name(job: Job) -> str:
     """The object name of a job's QProcess: it identifies the process in logs and lets tests find it."""
     return f"job-{job.id}"
@@ -583,7 +596,8 @@ class JobQueue(QObject):
     def cancel(self, job: Job) -> None:
         """A queued job is cancelled at once. A running one gets SIGTERM and stays RUNNING, with
         `is_cancel_requested`, until its process really ends: until then it still holds its GPU memory, so the next
-        step must not start in its place. If it is still alive after CANCEL_KILL_MILLISECONDS it is killed. In a
+        step must not start in its place. If it is still alive after CANCEL_KILL_MILLISECONDS it is killed with every
+        process it started (an engine, ffmpeg, MuseScore). In a
         group, what needed the cancelled step does not run (see `_cancel_dependents`)."""
         if job.status == JobStatus.QUEUED:
             job.status = JobStatus.CANCELLED
@@ -597,7 +611,7 @@ class JobQueue(QObject):
             process.terminate()
             kill_timer = QTimer(process)
             kill_timer.setSingleShot(True)
-            kill_timer.timeout.connect(process.kill)
+            kill_timer.timeout.connect(functools.partial(kill_step_tree, process))
             kill_timer.start(CANCEL_KILL_MILLISECONDS)
             self.job_changed.emit(job)
 
@@ -757,6 +771,8 @@ class JobQueue(QObject):
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         environment = QProcessEnvironment.systemEnvironment()
         environment.insert("PYTHONUNBUFFERED", "1")
+        # The step watches the app and ends with its whole tree if the app dies (zapada.runtime.processes).
+        environment.insert(processes.PARENT_PID_ENV, str(os.getpid()))
         preference = self.device_preference()
         environment.insert(device.DEVICE_ENV, preference)
         if self._is_gpu_job(job):

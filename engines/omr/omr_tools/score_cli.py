@@ -48,7 +48,7 @@ from zapada.score.score_parts import (
 )
 from zapada.transcription.hands import split_hands
 from zapada.transcription.notes_io import apply_saved_hands, write_text_atomically
-from zapada.works.work import WORK_FILE_NAME, WorkPaths
+from zapada.works.work import TRANSCRIPTION_DIR_NAME, WORK_FILE_NAME, WorkPaths
 
 SOURCE_ORDER = ("piano-stem", "audio", "midi")
 PARTS_VERSION = 1
@@ -235,7 +235,7 @@ def parse_arguments(argv: list[str] | None = None) -> tuple[argparse.Namespace, 
     """The command line of the score step and the draft texts it carries; the app adds the texts after the work
     folder, so options and positionals may come in any order."""
     parser = argparse.ArgumentParser(prog="score", description="notes.json to a score draft (MusicXML and PDF)")
-    parser.add_argument("work_dir", type=Path, help="Work folder (with Transcripcion/) or the Transcripcion folder")
+    parser.add_argument("work_dir", type=Path, help="Work folder (with Transcription/) or the Transcription folder")
     parser.add_argument("source", nargs="?", help="Source: audio or midi (by default the first one that exists)")
     defaults = DraftLabels()
     parser.add_argument("--composer", default=defaults.composer, help="Composer line of the draft")
@@ -250,7 +250,7 @@ def parse_arguments(argv: list[str] | None = None) -> tuple[argparse.Namespace, 
 def main() -> int:
     arguments, labels = parse_arguments()
     root = arguments.work_dir.expanduser().resolve()
-    transcription_dir = root / "Transcripcion" if (root / "Transcripcion").is_dir() else root
+    transcription_dir = root / TRANSCRIPTION_DIR_NAME if (root / TRANSCRIPTION_DIR_NAME).is_dir() else root
     name = output_name(transcription_dir, arguments.source)
     work_file = transcription_dir / WORK_FILE_NAME
     title = json.loads(work_file.read_text(encoding="utf-8")).get("title",

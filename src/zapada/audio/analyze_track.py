@@ -47,14 +47,14 @@ def analyze_track(paths: WorkPaths, track: str, reporter: ProgressReporter, is_f
 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=TRACK_ANALYSIS_STAGE,
-                                     description="Espectrograma CQT de una pista separada, a pedido")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
-    parser.add_argument("--track", required=True, help="la pista (como en el mezclador: bass, other/organ, ...)")
-    parser.add_argument("--force", action="store_true", help="lo calcula aunque el guardado siga valiendo")
+                                     description="CQT spectrogram of a separated track, on request")
+    parser.add_argument("work_dir", type=Path, help="work folder")
+    parser.add_argument("--track", required=True, help="the track (as in the mixer: bass, other/organ, ...)")
+    parser.add_argument("--force", action="store_true", help="computes it even if the saved one is still valid")
     options = parser.parse_args(arguments)
     paths = WorkPaths(options.work_dir.expanduser().resolve())
     if not analyze_track(paths, options.track, ProgressReporter(), options.force):
-        print(f"Espectrograma de {options.track}: el guardado sigue valiendo", file=sys.stderr)
+        print(f"Spectrogram of {options.track}: the saved one is still valid", file=sys.stderr)
     return 0
 
 

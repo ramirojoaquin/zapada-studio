@@ -1,5 +1,5 @@
-"""Dispositivo de entrada falso: reparte audio sintético por bloques y devuelve la señal con un retardo conocido en el
-bucle de calibración. Nada abre un micrófono real."""
+"""Fake input device: delivers synthetic audio in blocks and returns the signal with a known delay in the
+calibration loop. Nothing opens a real microphone."""
 from __future__ import annotations
 
 import numpy as np
@@ -26,7 +26,7 @@ class FakeInputStream:
             self._backend.running_streams -= 1
 
     def push(self, samples: np.ndarray) -> None:
-        """Entrega `samples` como si los hubiera captado el micrófono, en bloques."""
+        """Delivers `samples` as if the microphone had captured them, in blocks."""
         for start in range(0, len(samples), self._block_frames):
             self._on_block(samples[start:start + self._block_frames].astype(np.float32), self.sample_rate)
 
@@ -48,7 +48,8 @@ class FakeInputBackend:
         return stream
 
     def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int) -> np.ndarray:
-        """La señal vuelve con el retardo configurado (fraccionario, por desfase en frecuencia) y algo de ruido."""
+        """The signal comes back with the configured delay (fractional, through a phase shift in frequency) and some
+        noise."""
         delay_samples = self.loopback_delay_ms / 1000.0 * sample_rate
         spectrum = np.fft.rfft(signal)
         frequencies = np.fft.rfftfreq(len(signal))

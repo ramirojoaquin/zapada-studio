@@ -20,13 +20,13 @@ from zapada.works.work import WorkPaths
 def create_work(base: Path, name: str, source_url: str = "https://example.com/v", kind: str = "video",
                with_midi: bool = True) -> Path:
     root = base / name
-    work_root = root / "Transcripcion"
+    work_root = root / "Transcription"
     (work_root / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     (root / "Video" / "original.mkv").write_text("video")
     document = {"version": 1, "title": name, "duration": 10.0, "created": "2026-01-01T00:00:00+00:00",
                  "source_url": source_url, "kind": kind}
-    (work_root / "obra.json").write_text(json.dumps(document))
+    (work_root / "work.json").write_text(json.dumps(document))
     if with_midi:
         (work_root / "midi" / "audio.notes.json").write_text("{}")
         (work_root / "midi" / "audio.mid").write_bytes(b"MThd-audio")
@@ -95,7 +95,7 @@ def test_a_click_outside_the_button_does_not_open_the_menu(qtbot, window, tmp_pa
     refresh_library(qtbot, window, 1)
     show_window(qtbot, window)
     monkeypatch.setattr(LibraryView, "exec_card_menu",
-                        staticmethod(lambda menu, position: pytest.fail("no debe abrir el menú")))
+                        staticmethod(lambda menu, position: pytest.fail("must not open the menu")))
     view = window.library_view.grid
     rect = view.visualRect(window.library_view.model.index(0))
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
@@ -160,7 +160,7 @@ def test_recreate_without_the_source_explains_and_does_nothing(qtbot, window, tm
     notices = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: notices.append(args[2]))
     monkeypatch.setattr(main_window, "confirm_work_recreation",
-                        lambda title, parent: pytest.fail("no debe pedir confirmación"))
+                        lambda title, parent: pytest.fail("must not ask for confirmation"))
     window.recreate_work(root)
     assert len(notices) == 1 and "not available" in notices[0]
     assert not window.queue.jobs and not window.tasks.sessions
@@ -203,7 +203,7 @@ def test_a_cancelled_midi_export_writes_nothing(qtbot, window, tmp_path, monkeyp
 def test_without_notes_midi_export_warns_and_does_not_ask_where_to_save(qtbot, window, tmp_path, monkeypatch):
     create_work(tmp_path / "quick", "q1", with_midi=False)
     refresh_library(qtbot, window, 1)
-    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: pytest.fail("no debe preguntar"))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: pytest.fail("must not ask"))
     export_as(menu_of(window), "MIDI")
 
 

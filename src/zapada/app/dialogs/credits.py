@@ -1,12 +1,12 @@
-"""Créditos de Acerca de (OSS-10): cada componente, motor, modelo, dataset y fuente de datos con su licencia y enlace.
+"""About credits (OSS-10): each component, engine, model, dataset and data source with its license and link.
 
-Cada licencia se verificó el 2026-12-03 contra la fuente primaria (metadatos en PyPI, licencia del repositorio en la
-API de GitHub, model card de Hugging Face, página oficial del dataset o el texto del propio archivo); el detalle de
-cada consulta está en docs/licencias.md. Lo que no se pudo verificar va con is_verified=False y la app lo marca
-"sin confirmar". `identifiers` son los nombres con que el componente aparece en engines/ (paquete, módulo importado,
-archivo de pesos o id del modelo): tests/test_credits.py falla si un motor o modelo de engines/ no está acá.
+Each license was verified on 2026-12-03 against the primary source (PyPI metadata, the repository license in the
+GitHub API, the Hugging Face model card, the dataset's official page or the text of the file itself); the detail
+of each lookup is in docs/licenses.md. Whatever could not be verified carries is_verified=False and the app marks
+it "unconfirmed". `identifiers` are the names under which the component appears in engines/ (package, imported
+module, weights file or model id): tests/test_credits.py fails if an engine or model in engines/ is not here.
 
-Sin Qt: los textos que se traducen se marcan con QT_TRANSLATE_NOOP (contexto "Credits") y se traducen al mostrarlos.
+Qt-free: translatable texts are marked with QT_TRANSLATE_NOOP (context "Credits") and translated when shown.
 """
 from __future__ import annotations
 
@@ -28,11 +28,11 @@ SECTION_SERVICES = QT_TRANSLATE_NOOP("Credits", "Online services (only when you 
 SECTIONS = (SECTION_APPLICATION, SECTION_ENGINES, SECTION_MODELS, SECTION_ALIGNMENT, SECTION_DATASETS, SECTION_SOUNDS,
             SECTION_INSTRUMENT_DATA, SECTION_SERVICES)
 
-# Licencias que no son un identificador SPDX: se traducen al mostrarlas.
+# Licenses that are not an SPDX identifier: they are translated when shown.
 NO_LICENSE = QT_TRANSLATE_NOOP("Credits", "No license declared")
 RESTRICTED_ACCESS = QT_TRANSLATE_NOOP("Credits", "Restricted access")
 FACTS_ONLY = QT_TRANSLATE_NOOP("Credits", "Facts only, nothing copied")
-# Licencia de cada modelo de ALIGN_MODELS (minúsculas, como en la tabla) con el nombre que usan los demás créditos.
+# License of each ALIGN_MODELS model (lowercase, as in the table) with the name the other credits use.
 ALIGNMENT_LICENSE_NAMES = {"apache-2.0": "Apache-2.0", "mit": "MIT", "cc-by-4.0": "CC-BY-4.0", "cc0-1.0": "CC0-1.0"}
 
 
@@ -56,13 +56,13 @@ def _engine(name: str, url: str, license_name: str, *identifiers: str, note: str
 
 
 def _alignment(repo: str, card_url: str, license_name: str, languages: str) -> Credit:
-    """Crédito de un repositorio de modelos de alineación: el nombre es el repositorio sin el dueño."""
+    """Credit for an alignment model repository: the name is the repository without the owner."""
     return Credit(repo.split("/", 1)[1], card_url, license_name, SECTION_ALIGNMENT, note=languages,
                   identifiers=(repo,))
 
 
 def _alignment_credits() -> tuple[Credit, ...]:
-    """Un crédito por repositorio de ALIGN_MODELS; los idiomas que comparten repositorio van en el mismo crédito."""
+    """One credit per ALIGN_MODELS repository; languages that share a repository go in the same credit."""
     models_by_repository: dict[str, list[AlignModel]] = {}
     for model in ALIGN_MODELS:
         models_by_repository.setdefault(model.repository, []).append(model)
@@ -73,7 +73,7 @@ def _alignment_credits() -> tuple[Credit, ...]:
 
 
 CREDITS: tuple[Credit, ...] = (
-    # Aplicación
+    # Application
     _app("Qt / PySide6", "https://www.qt.io/qt-for-python", "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
          "pyside6", "shiboken6"),
     _app("mpv (libmpv)", "https://mpv.io", "GPL-2.0-or-later / LGPL-2.1-or-later", "libmpv"),
@@ -193,9 +193,9 @@ CREDITS: tuple[Credit, ...] = (
            identifiers=("final0.ckpt",)),
     Credit("Tesseract eng.traineddata", "https://github.com/tesseract-ocr/tessdata", "Apache-2.0", SECTION_MODELS,
            identifiers=("eng.traineddata",)),
-    # Modelos de alineación de la letra: uno por repositorio de ALIGN_MODELS, generados abajo.
+    # Lyrics alignment models: one per ALIGN_MODELS repository, generated below.
     *_alignment_credits(),
-    # Datos de entrenamiento que declaran las fuentes de los modelos de arriba
+    # Training data declared by the sources of the models above
     Credit("MAESTRO v3 (Google Magenta)", "https://magenta.tensorflow.org/datasets/maestro", "CC-BY-NC-SA-4.0",
            SECTION_DATASETS, note="Transkun, Basic Pitch, YourMT3"),
     Credit("GuitarSet", "https://zenodo.org/records/3371780", "CC-BY-4.0", SECTION_DATASETS,
@@ -221,7 +221,7 @@ CREDITS: tuple[Credit, ...] = (
     Credit("LibriSpeech", "https://www.openslr.org/12/", "CC-BY-4.0", SECTION_DATASETS, note="wav2vec 2.0 (en)"),
     Credit("Common Voice (Mozilla)", "https://commonvoice.mozilla.org/datasets", "CC0-1.0", SECTION_DATASETS,
            is_verified=False, note="wav2vec2 xlsr"),
-    # Sonidos, fuentes tipográficas e íconos
+    # Sounds, typefaces and icons
     Credit("Salamander Grand Piano V3 (Alexander Holm)", "https://archive.org/details/SalamanderGrandPianoV3",
            "CC-BY-3.0", SECTION_SOUNDS, identifiers=("salamander",)),
     Credit("GeneralUser GS (S. Christian Collins)", "https://www.schristiancollins.com", "GeneralUser GS License",
@@ -255,7 +255,7 @@ CREDITS: tuple[Credit, ...] = (
     Credit("Phosphor Icons", "https://phosphoricons.com", "MIT", SECTION_SOUNDS),
     Credit("Zapada Studio instrument icons", REPOSITORY_URL, "GPL-3.0-or-later", SECTION_SOUNDS,
            note=QT_TRANSLATE_NOOP("Credits", "Drawn for Zapada Studio")),
-    # Datos de las fichas de instrumentos
+    # Instrument sheet data
     Credit("Omar Caccia, 142 voice bandoneon layout",
            "https://omarcaccia.com/wp-content/uploads/2024/08/142-bisonoric-bandoneon-keyboard-layout.pdf",
            "CC-BY-4.0", SECTION_INSTRUMENT_DATA),
@@ -266,7 +266,7 @@ CREDITS: tuple[Credit, ...] = (
     Credit("Zapada Studio instrument catalog and fingering tables", REPOSITORY_URL,
            "GPL-3.0-or-later", SECTION_INSTRUMENT_DATA,
            note=QT_TRANSLATE_NOOP("Credits", "Written for Zapada Studio, to be reviewed by a musician")),
-    # Servicios que se consultan solo a pedido
+    # Services queried only on request
     Credit("LRCLIB", "https://lrclib.net", "MIT", SECTION_SERVICES,
            note=QT_TRANSLATE_NOOP("Credits", "Server code. Lyrics search only when you press Search lyrics on LRCLIB; "
                                              "the lyrics have no declared license and stay their authors'")),

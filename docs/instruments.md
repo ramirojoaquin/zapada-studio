@@ -1,124 +1,125 @@
-# Fichas de instrumentos
+# Instrument data files
 
-Cada instrumento de Zapada Studio es una ficha de datos. Los visores (`src/zapada/app/viewers/`) leen estas fichas; los algoritmos de digitación
-(`src/zapada/instruments/`) son puros y no conocen la interfaz. Agregar un instrumento a una familia existente es agregar
-una ficha en el archivo de su familia, sin código.
+Each instrument in Zapada Studio is a data file entry. The viewers (`src/zapada/app/viewers/`) read these entries; the
+fingering algorithms (`src/zapada/instruments/`) are pure and know nothing about the interface. Adding an instrument to
+an existing family means adding an entry to its family's file, with no code.
 
-## Dónde viven
+## Where they live
 
-- `src/zapada/instruments/data/<familia>.toml`: una tabla `[[instrument]]` por ficha. Hay 9 archivos, uno por familia:
+- `src/zapada/instruments/data/<family>.toml`: one `[[instrument]]` table per entry. There are 9 files, one per family:
   `keyboard`, `fretted`, `bowed`, `woodwind`, `brass`, `harmonica`, `percussion`, `voice`, `generic`.
-- `src/zapada/instruments/data/fingerings/`: tablas de digitación de maderas que referencia una ficha en
-  `fingering_table` (ver abajo).
-- `src/zapada/instruments/data/percussion_pieces.toml`: piezas de batería (carril y nota GM).
-- `src/zapada/instruments/data/layouts/`: disposiciones que referencia una ficha en `layout` (`bandoneon_142.toml`,
+- `src/zapada/instruments/data/fingerings/`: woodwind fingering tables that an entry references in `fingering_table`
+  (see below).
+- `src/zapada/instruments/data/percussion_pieces.toml`: drum pieces (lane and GM note).
+- `src/zapada/instruments/data/layouts/`: layouts that an entry references in `layout` (`bandoneon_142.toml`,
   `harmonica_richter_c.toml`, `harmonica_solo_c12.toml`, `harmonica_solo_c16.toml`).
-- `src/zapada/instruments/catalog.py` carga y valida todo; un error indica archivo, ficha y campo.
+- `src/zapada/instruments/catalog.py` loads and validates everything; an error names the file, the entry and the field.
 
-## Campos de la ficha
+## Entry fields
 
-| Campo | Tipo | Significado |
+| Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | texto | Identificador único en inglés, kebab-case (`guitar`, `alto-sax`). |
-| `name` | texto | Nombre visible en español. La interfaz lo traduce con `tr()`. |
-| `family` | texto | Una de las 9 familias. Debe coincidir con el archivo. |
-| `description` | texto | Dato corto de configuración (sale del catálogo). |
-| `icon` | texto | Ruta `assets/instruments/<id>.svg`. Un SVG por instrumento. |
-| `range_low`, `range_high` | nota | Rango en altura real (sonido), como `E2` o `Bb5`. Ausente si no tiene altura. |
-| `transposition` | entero | Sonido real menos escrito, en semitonos (`-2` para trompeta en Sib, `-12` para guitarra). Valores: 0, 12, 24, -2, -7, -9, -12, -14, -21. |
-| `[[instrument.tuning]]` | tabla | Afinación: `name` y `strings` (notas sonoras, en el orden de la ficha). La primera es la estándar. |
-| `frets` | entero | Trastes. 0 = sin trastes. |
-| `valves` | entero | Pistones (2 a 5). |
-| `slide_positions` | entero | Posiciones de la vara (7 en el trombón). |
-| `harmonic_base` | nota | Sonido del segundo armónico abierto del tubo: base del cálculo de pistones y vara. |
-| `trigger_base` | nota | Solo en el corno doble: segundo armónico de la otra tonalidad, que suena con el gatillo (pulgar). |
-| `holes`, `harmonica_kind` | entero, texto | Agujeros y `diatonic` o `chromatic`. |
-| `layout` | texto | Disposición que usa el instrumento (`bandoneon_142`). Obligatoria en las armónicas. |
-| `pitched` | booleano | Informativo, el código no lo lee: la altura sale de `range_low` (un instrumento sin `range_low` es sin altura: batería, congas). |
-| `fingering_table` | texto | Solo maderas: tabla de `data/fingerings/<id>.toml` (`saxophone`, `flute`). |
-| `musician_review` | booleano | `true` mientras una digitación o un dato de técnica no lo revisó un músico. |
-| `[[instrument.source]]` | tabla | Fuentes: `name`, `license`, `url` y `covers` (los campos que cubre). |
+| `id` | text | Unique identifier in English, kebab-case (`guitar`, `alto-sax`). |
+| `name` | text | Stored name, in Spanish. The interface shows the English name of the id (`app/ui/data_names.py`) and translates it with `tr()`. |
+| `family` | text | One of the 9 families. Must match the file. |
+| `description` | text | Short configuration note (comes from the catalog). |
+| `icon` | text | Path `assets/instruments/<id>.svg`. One SVG per instrument. |
+| `range_low`, `range_high` | note | Range in concert pitch (sounding), such as `E2` or `Bb5`. Absent if it has no pitch. |
+| `transposition` | integer | Sounding minus written pitch, in semitones (`-2` for the B flat trumpet, `-12` for the guitar). Values: 0, 12, 24, -2, -7, -9, -12, -14, -21. |
+| `[[instrument.tuning]]` | table | Tuning: `name` and `strings` (sounding notes, in the entry's order). The first one is the standard. |
+| `frets` | integer | Frets. 0 = fretless. |
+| `valves` | integer | Valves (2 to 5). |
+| `slide_positions` | integer | Slide positions (7 on the trombone). |
+| `harmonic_base` | note | Sound of the second open harmonic of the tube: base of the valve and slide calculation. |
+| `trigger_base` | note | Only on the double horn: second harmonic of the other key, which sounds with the trigger (thumb). |
+| `holes`, `harmonica_kind` | integer, text | Holes and `diatonic` or `chromatic`. |
+| `layout` | text | Layout the instrument uses (`bandoneon_142`). Required for harmonicas. |
+| `pitched` | boolean | Informative, the code does not read it: the pitch comes from `range_low` (an instrument without `range_low` is unpitched: drums, congas). |
+| `fingering_table` | text | Woodwinds only: table in `data/fingerings/<id>.toml` (`saxophone`, `flute`). |
+| `musician_review` | boolean | `true` while a fingering or a technique detail has not been reviewed by a musician. |
+| `[[instrument.source]]` | table | Sources: `name`, `license`, `url` and `covers` (the fields it covers). |
 
-## Fuentes y licencias
+## Sources and licenses
 
-Cada dato de la ficha tiene que estar cubierto por una fuente, en `covers`. El validador rechaza una ficha con un campo
-sin fuente. La fuente dice de dónde sale el dato y con qué licencia, para que la sección Acerca de la pueda listar.
+Every value in the entry has to be covered by a source, in `covers`. The validator rejects an entry with a field
+without a source. The source says where the value comes from and under which license, so that the About section can
+list it.
 
-- Rangos, transposiciones, trastes y cuerdas del catálogo: elaboración propia del proyecto (licencia GPL-3.0-or-later).
-  Son rangos aproximados.
-- Bandoneón de 142 voces: Omar Caccia, layout del 142 (CC BY 4.0), con comprobación contra Krapovickas (2012) y Heveling.
-  Los nombres de las fuentes de comprobación figuran en `bandoneon_142.toml`.
-- Piezas de batería: números de nota de General MIDI (MIDI Manufacturers Association). Son solo números de nota; no se copió
-  ninguna tabla con texto.
-- Afinaciones: convención de la práctica musical; tabla propia.
-- Digitaciones de maderas: "Zapada Studio, elaboración propia" (GPL-3.0-or-later). No se encontró una fuente abierta con
-  licencia que permita redistribuirla (las tablas de WFG, Yamaha, las apps y los repositorios consultados no declaran
-  licencia de reutilización), así que las tablas se escribieron desde el conocimiento del instrumento, sin copiar la
-  presentación de ninguna tabla de terceros. Las digitaciones dudosas llevan `doubt`.
-- Metales: sin tabla; los pistones y la vara se calculan desde la serie armónica (`brass.py`).
+- Ranges, transpositions, frets and strings of the catalog: the project's own work (GPL-3.0-or-later license). They are
+  approximate ranges.
+- 142-voice bandoneon: Omar Caccia, layout of the 142 (CC BY 4.0), checked against Krapovickas (2012) and Heveling. The
+  names of the checking sources are in `bandoneon_142.toml`.
+- Drum pieces: General MIDI note numbers (MIDI Manufacturers Association). They are only note numbers; no table with
+  text was copied.
+- Tunings: convention of musical practice; own table.
+- Woodwind fingerings: "Zapada Studio, own work" (GPL-3.0-or-later). No open source with a license allowing
+  redistribution was found (the WFG and Yamaha tables, the apps and the repositories consulted declare no reuse
+  license), so the tables were written from knowledge of the instrument, without copying the presentation of any
+  third-party table. Doubtful fingerings carry `doubt`.
+- Brass: no table; valves and slide are computed from the harmonic series (`brass.py`).
 
-Las tablas de digitación se marcan para revisión de un músico con `musician_review = true`.
+The fingering tables are marked for review by a musician with `musician_review = true`.
 
-## Disposiciones de armónica
+## Harmonica layouts
 
-Cada armónica nombra en `layout` un archivo de `data/layouts/` escrito en Do. Encabezado: `kind` (`diatonic` o
-`chromatic`, igual que `harmonica_kind`) y `key = "C"`. Después, una tabla `[[hole]]` por agujero, numerados desde 1:
-`number`, `blow` (nota al soplar) y `draw` (nota al aspirar), en altura real. La tonalidad de la armónica corre todo el
-mapa por el camino más corto (Sol suena Sol3, Fa# suena Fa#4).
+Each harmonica names in `layout` a file in `data/layouts/` written in C. Header: `kind` (`diatonic` or `chromatic`,
+same as `harmonica_kind`) and `key = "C"`. Then one `[[hole]]` table per hole, numbered from 1: `number`, `blow` (note
+when blowing) and `draw` (note when drawing), in concert pitch. The harmonica's key shifts the whole map by the shortest
+way (G sounds G3, F sharp sounds F#4).
 
-- `harmonica_richter_c`: diatónica de 10 agujeros. Tabla `[[bend]]` con `hole`, `kind` y `note`: `draw` y `blow` bajan
-  la nota del agujero 1 a 3 semitonos sin llegar a la otra lengüeta (los semitonos se calculan); `overblow` (agujeros 1, 4,
-  5 y 6) y `overdraw` (7, 9 y 10) suben un semitono por encima de la nota más alta del agujero. Bendas encendidas por
-  defecto; overblows y overdraws son avanzados y van apagados. El cargador rechaza una técnica que no corresponde a su
-  agujero.
-- `harmonica_solo_c16` y `harmonica_solo_c12`: cromáticas en afinación solista (cada 4 agujeros, soplar Do Mi Sol Do y
-  aspirar Re Fa La Si). La corredera sube un semitono cualquier agujero y no se escribe: la de 16 va de Do3 a Do#7 y la de
-  12 de Do4 a Do#7. Sin bendas modeladas.
+- `harmonica_richter_c`: 10-hole diatonic. A `[[bend]]` table with `hole`, `kind` and `note`: `draw` and `blow` lower the
+  hole's note by 1 to 3 semitones without reaching the other reed (the semitones are computed); `overblow` (holes 1, 4,
+  5 and 6) and `overdraw` (7, 9 and 10) go one semitone above the hole's highest note. Bends are on by default;
+  overblows and overdraws are advanced and off. The loader rejects a technique that does not belong to its hole.
+- `harmonica_solo_c16` and `harmonica_solo_c12`: chromatics in solo tuning (every 4 holes, blow C E G C and draw D F A
+  B). The slide raises any hole by a semitone and is not written: the 16-hole goes from C3 to C#7 and the 12-hole from
+  C4 to C#7. No bends modeled.
 
-## Tablas de digitación de maderas
+## Woodwind fingering tables
 
-Una tabla por sistema de digitación en `data/fingerings/<id>.toml`, en nota escrita (lo que lee el músico; la ficha
-dice la transposición). Varias fichas pueden compartir una tabla: soprano, alto y tenor usan `saxophone`.
+One table per fingering system in `data/fingerings/<id>.toml`, in written pitch (what the musician reads; the entry
+gives the transposition). Several entries can share a table: soprano, alto and tenor use `saxophone`.
 
-| Campo | Tipo | Significado |
+| Field | Type | Meaning |
 | --- | --- | --- |
-| `name` | texto | Nombre de la tabla. |
-| `low`, `high` | nota | Rango escrito que cubre la tabla, sin huecos. Tiene que entrar en el rango escrito de la ficha. |
-| `register_keys` | lista | Llaves de registro (octava, portavoz, llaves al ataque del fagot). |
-| `extends` | texto | Tabla madre (un solo nivel): hereda sus llaves y digitaciones. |
-| `drop_keys` | lista | Llaves de la madre que este instrumento no tiene (el pie de Do en el flautín). |
-| `[[key]]` | tabla | Diagrama: `id`, `name` (visible), `x` (a lo ancho) e `y` (a lo largo, desde la boquilla). |
-| `[[fingering]]` | tabla | `note`, `register` (1 = fundamental), `keys` (llaves apretadas o agujeros tapados), `half` (agujeros a medio tapar), `alternate` (alterna), `label` (nombre de la alterna) y `doubt` (por qué queda en duda). |
+| `name` | text | Name of the table. |
+| `low`, `high` | note | Written range the table covers, without gaps. It has to fit within the entry's written range. |
+| `register_keys` | list | Register keys (octave, speaker, the bassoon's flick keys). |
+| `extends` | text | Parent table (a single level): inherits its keys and fingerings. |
+| `drop_keys` | list | Keys of the parent this instrument does not have (the C foot on the piccolo). |
+| `[[key]]` | table | Diagram: `id`, `name` (visible), `x` (across) and `y` (along, from the mouthpiece). |
+| `[[fingering]]` | table | `note`, `register` (1 = fundamental), `keys` (pressed keys or covered holes), `half` (half-covered holes), `alternate` (alternate fingering), `label` (name of the alternate) and `doubt` (why it stays in doubt). |
 
-Una nota escrita en la tabla hija reemplaza todas las digitaciones de esa nota en la madre. El cargador
-(`load_fingering_table` en `catalog.py`) rechaza una tabla con un semitono sin digitación principal o con dos, una
-digitación fuera de `low` y `high`, una llave que no está en el diagrama, o una ficha cuya tabla se sale de su rango
-escrito. Los tests de `tests/test_instruments_fingering_tables.py` comprueban además que ninguna principal repite la de
-otra nota del mismo registro, que en los saxos de Re5 a Do#6 escritos la digitación es la de la octava de abajo más la
-llave de octava y que en los clarinetes de Si4 a Do6 es la del chalumeau más el registro (a la duodécima).
+A written note in the child table replaces all the fingerings of that note in the parent. The loader
+(`load_fingering_table` in `catalog.py`) rejects a table with a semitone without a main fingering or with two, a
+fingering outside `low` and `high`, a key that is not in the diagram, or an entry whose table goes outside its written
+range. The tests in `tests/test_instruments_fingering_tables.py` also check that no main fingering repeats that of
+another note in the same register, that on the saxophones from written D5 to C#6 the fingering is the octave below plus
+the octave key, and that on the clarinets from B4 to C6 it is the chalumeau one plus the register key (at the twelfth).
 
-| Tabla | Fichas | Rango escrito |
+| Table | Entries | Written range |
 | --- | --- | --- |
-| `saxophone` | saxos soprano, alto y tenor | Sib3 a Fa#6 |
-| `baritone-saxophone` | saxo barítono (`saxophone` más La grave) | La3 a Fa#6 |
-| `flute` | flauta, sistema Boehm con pie de Do | Do4 a Do7 |
-| `piccolo` | flautín (`flute` sin pie de Do) | Re4 a Do7 |
-| `recorder-baroque` | flauta dulce soprano, digitación barroca | Do4 a Re6 |
-| `quena` | quena en Sol | Sol4 a La6 |
-| `clarinet` | clarinete en Sib, sistema Boehm | Mi3 a Do6 |
-| `bass-clarinet` | clarinete bajo (`clarinet` más Mib grave) | Mib3 a Do6 |
-| `oboe` | oboe, sistema conservatorio | Sib3 a Do6 |
-| `english-horn` | corno inglés (`oboe` sin Sib grave) | Si3 a Do6 |
-| `bassoon` | fagot, sistema Heckel | Sib1 a Re4 |
+| `saxophone` | soprano, alto and tenor saxophones | Bb3 to F#6 |
+| `baritone-saxophone` | baritone saxophone (`saxophone` plus low A) | A3 to F#6 |
+| `flute` | flute, Boehm system with C foot | C4 to C7 |
+| `piccolo` | piccolo (`flute` without the C foot) | D4 to C7 |
+| `recorder-baroque` | soprano recorder, baroque fingering | C4 to D6 |
+| `quena` | quena in G | G4 to A6 |
+| `clarinet` | B flat clarinet, Boehm system | E3 to C6 |
+| `bass-clarinet` | bass clarinet (`clarinet` plus low E flat) | Eb3 to C6 |
+| `oboe` | oboe, conservatory system | Bb3 to C6 |
+| `english-horn` | English horn (`oboe` without low B flat) | B3 to C6 |
+| `bassoon` | bassoon, Heckel system | Bb1 to D4 |
 
-Quedan fuera de las tablas: el altísimo del saxo y del clarinete, el extremo agudo del oboe y del corno inglés (desde
-Do#6 escrito) y el registro de tenor del fagot (desde Mib4). La flauta dulce tiene solo la digitación barroca.
+Left out of the tables: the altissimo of the saxophone and the clarinet, the top end of the oboe and the English horn
+(from written C#6) and the tenor register of the bassoon (from E flat 4). The recorder has only the baroque fingering.
 
-## Cómo agregar una ficha
+## How to add an entry
 
-1. Abrir el archivo de la familia (por ejemplo `data/woodwind.toml`).
-2. Agregar una tabla `[[instrument]]` con los campos de arriba y al menos una `[[instrument.source]]` que cubra cada dato.
-3. Correr la suite. `tests/test_instruments_data.py` carga las fichas y valida rango, transposición, fuente y licencia.
+1. Open the family's file (for example `data/woodwind.toml`).
+2. Add an `[[instrument]]` table with the fields above and at least one `[[instrument.source]]` that covers each value.
+3. Run the suite. `tests/test_instruments_data.py` loads the entries and validates range, transposition, source and
+   license.
 
-Una ficha nueva en una familia existente no necesita código. Una familia nueva sí: requiere un algoritmo en
-`src/zapada/instruments/families.py` (el test verifica que cada familia tenga uno).
+A new entry in an existing family needs no code. A new family does: it requires an algorithm in
+`src/zapada/instruments/families.py` (the test checks that every family has one).

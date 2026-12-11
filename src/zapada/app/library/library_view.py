@@ -73,7 +73,7 @@ def menu_button_rect(item_rect: QRect) -> QRect:
 
 
 class LibraryModel(QAbstractListModel):
-    """The visible works, preceded by those being imported (`pending`, still without obra.json).
+    """The visible works, preceded by those being imported (`pending`, still without work.json).
 
     `activity` keeps, per work with running jobs, the progress quantized to the card width (None if unknown), so a
     card repaints only when its bar changes by a pixel.
@@ -328,7 +328,7 @@ class LibraryView(QWidget):
         self.model = LibraryModel(self)
         self.thumbnails = ThumbnailMaker(self.model, self)
         self.destroyed.connect(self.thumbnails.stop)
-        self.scan_task = LatestTask("buscar las obras", self)
+        self.scan_task = LatestTask("find the works", self)
         self.scan_task.finished.connect(self._on_works_found)
         self.scan_task.failed.connect(self._on_scan_failed)
         title = QLabel()
@@ -469,10 +469,7 @@ class LibraryView(QWidget):
         visible = [entry for entry in self.entries if entry_matches(entry, query)] if query else list(self.entries)
         self.model.set_entries(visible)
         count = len(self.entries)
-        if count == 1:
-            self.count_label.setText(self.tr("1 work"))
-        else:
-            self.count_label.setText(self.tr("{count} works").format(count=count) if count else "")
+        self.count_label.setText(self.tr("%n works", None, count) if count else "")
         self.empty_buttons.setVisible(not self.entries)
         if not self.entries:
             self.empty_title.setText(self.tr("No works yet"))

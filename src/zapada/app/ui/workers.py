@@ -1,8 +1,9 @@
-"""Trabajo fuera del hilo de la interfaz: lectura de archivos y precálculo en un QThreadPool propio, con el
-resultado devuelto por señales al hilo de la interfaz.
+"""Work outside the interface thread: file reading and precomputation in its own QThreadPool, with the result
+returned by signals to the interface thread.
 
-El pool deja margen: la máquina la comparten otros procesos y el GIL de Python 3.12 serializa el Python puro, así
-que conviene pocos hilos que pasan casi todo el tiempo en E/S, numpy o Qt (que sueltan el GIL)."""
+The pool leaves headroom: the machine is shared with other processes and the GIL of Python 3.12 serializes pure
+Python, so few threads that spend almost all their time in I/O, numpy or Qt (which release the GIL) are
+preferable."""
 from __future__ import annotations
 
 import logging
@@ -19,7 +20,8 @@ MAX_BACKGROUND_THREADS = 4
 
 
 def background_thread_count(cpu_count: int | None) -> int:
-    """Un cuarto de los núcleos, entre 1 y MAX_BACKGROUND_THREADS: deja el resto a la interfaz, a mpv y a la máquina."""
+    """A quarter of the cores, between 1 and MAX_BACKGROUND_THREADS: leaves the rest to the interface, mpv and the
+    machine."""
     return max(1, min(MAX_BACKGROUND_THREADS, (cpu_count or 1) // 4))
 
 
@@ -27,7 +29,7 @@ _pool: QThreadPool | None = None
 
 
 def background_pool() -> QThreadPool:
-    """Al salir, `wait_for_background_work` espera a que termine lo que está corriendo."""
+    """On exit, `wait_for_background_work` waits for what is running to finish."""
     global _pool
     if _pool is None:
         _pool = QThreadPool()
@@ -37,10 +39,10 @@ def background_pool() -> QThreadPool:
 
 
 class _Relay(QObject):
-    """Creado en el hilo de la interfaz: lo que un hilo de trabajo emite acá llega encolado a ese hilo. Es uno solo
-    para todo el proceso y lo sostiene este módulo: los trabajos no guardan ningún objeto de Qt, porque soltar la
-    última referencia a un envoltorio de Qt desde un hilo de trabajo lo destruye fuera del hilo de la interfaz y
-    corrompe el registro de envoltorios de Shiboken (cierre con SIGSEGV en `unregisterWrapper`)."""
+    """Created on the interface thread: what a worker thread emits here arrives queued on that thread. It is a single
+    one for the whole process and this module holds it: jobs keep no Qt object, because dropping the last
+    reference to a Qt wrapper from a worker thread destroys it outside the interface thread and corrupts
+    Shiboken's wrapper registry (shutdown with SIGSEGV in `unregisterWrapper`)."""
 
     completed = Signal(object, object, int, object, str)
     posted = Signal(object, object)
@@ -90,14 +92,14 @@ def _reject_qt_bound_method(function: Callable) -> None:
 
 
 def post_to_main_thread(method_ref: weakref.WeakMethod, *arguments: object) -> None:
-    """Desde cualquier hilo (el de eventos de mpv, por ejemplo): llama al método en el hilo de la interfaz si su
-    dueño sigue vivo. Quien llama guarda solo un `WeakMethod`, nunca el objeto de Qt: la última referencia a un
-    envoltorio no puede soltarse en otro hilo."""
+    """From any thread (mpv's event thread, for example): calls the method on the interface thread if its owner is
+    still alive. The caller keeps only a `WeakMethod`, never the Qt object: the last reference to a wrapper cannot
+    be dropped on another thread."""
     _shared_relay().posted.emit(method_ref, arguments)
 
 
 class _Generation:
-    """Número del pedido vigente de una tarea, compartido con sus trabajos sin darles el objeto de Qt dueño."""
+    """Number of a task's current request, shared with its jobs without giving them the owning Qt object."""
 
     def __init__(self) -> None:
         self.value = 0
@@ -121,18 +123,18 @@ class _Job(QRunnable):
         relay = _shared_relay()
         try:
             result = self.function(*self.args)
-        except Exception as error:  # cualquier falla del trabajo se registra y se informa a la interfaz
-            logger.exception("Falló en segundo plano: %s (%s)", self.description, self.key)
+        except Exception as error:  # any job failure is logged and reported to the interface
+            logger.exception("Failed in the background: %s (%s)", self.description, self.key)
             relay.completed.emit(self.owner_ref, self.key, self.generation, None, str(error) or type(error).__name__)
             return
         relay.completed.emit(self.owner_ref, self.key, self.generation, result, "")
 
 
 class LatestTask(QObject):
-    """Una tarea en segundo plano de la que solo vale el último pedido: abrir otra obra (o pedir de nuevo) descarta
-    el resultado del pedido anterior, y uno que todavía no empezó ya no corre.
+    """A background task of which only the latest request matters: opening another work (or asking again) discards
+    the result of the previous request, and one that has not started yet no longer runs.
 
-    `finished(result)` y `failed(message)` llegan en el hilo de la interfaz y solo para el pedido vigente."""
+    `finished(result)` and `failed(message)` arrive on the interface thread and only for the current request."""
 
     finished = Signal(object)
     failed = Signal(str)
@@ -154,7 +156,7 @@ class LatestTask(QObject):
                              function, args))
 
     def cancel(self) -> None:
-        """El resultado en curso se descarta; si todavía no arrancó, no corre."""
+        """The result in progress is discarded; if it has not started yet, it does not run."""
         self._generation.value += 1
         self.is_running = False
 
@@ -169,8 +171,8 @@ class LatestTask(QObject):
 
 
 class KeyedTasks(QObject):
-    """Varias tareas independientes a la vez, una por clave (por ejemplo, una tesela del espectrograma): pedir
-    una clave que ya está en curso no la repite, y `cancel_all` descarta todo lo pendiente."""
+    """Several independent tasks at once, one per key (for example, a spectrogram tile): asking for a key that is
+    already in progress does not repeat it, and `cancel_all` discards everything pending."""
 
     finished = Signal(object, object)
     failed = Signal(object, str)
@@ -211,7 +213,7 @@ class KeyedTasks(QObject):
 
 
 def wait_for_background_work() -> None:
-    """Antes de destruir la interfaz: ningún trabajo en curso debe emitir hacia objetos ya borrados."""
+    """Before destroying the interface: no job in progress must emit toward already deleted objects."""
     if _pool is not None:
         _pool.clear()
         _pool.waitForDone()

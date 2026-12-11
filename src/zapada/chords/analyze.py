@@ -1,6 +1,6 @@
-"""Acordes desde el audio: NNLS Chroma y Chordino sobre audio.wav, escritos en analysis/chords.json.
+"""Chords from audio: NNLS Chroma and Chordino over audio.wav, written to analysis/chords.json.
 
-Corre como trabajo de la cola (zapada-studio chords <carpeta-obra>). Solo necesita audio.wav y la CPU. Contrato en
+Runs as a queue job (zapada-studio chords <work-folder>). It only needs audio.wav and the CPU. Contract in
 docs/formats.md.
 """
 from __future__ import annotations
@@ -25,13 +25,13 @@ PLAN = (PlannedStep("read-audio", 1, GROUP), PlannedStep("chroma", 8, GROUP), Pl
 
 
 def analyze_chords(audio_file: Path, reporter: ProgressReporter) -> ChordsDocument:
-    """Los acordes de un audio: lectura, cromagrama NNLS y Viterbi de Chordino."""
+    """The chords of an audio file: reading, NNLS chromagram and Chordino's Viterbi."""
     reporter.plan(PLAN)
     with reporter.step("read-audio"):
         try:
             samples, sample_rate = soundfile.read(str(audio_file), dtype="float32", always_2d=True)
         except (OSError, soundfile.LibsndfileError) as error:
-            raise CodedError("chords-failed", f"no se pudo leer {audio_file.name}: {error}") from error
+            raise CodedError("chords-failed", f"could not read {audio_file.name}: {error}") from error
     duration = len(samples) / sample_rate
     with reporter.step("chroma"):
         chroma = compute_nnls_chroma(samples, sample_rate)
@@ -40,14 +40,14 @@ def analyze_chords(audio_file: Path, reporter: ProgressReporter) -> ChordsDocume
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="chords", description="Acordes de una obra desde su audio")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
+    parser = argparse.ArgumentParser(prog="chords", description="Chords of a work from its audio")
+    parser.add_argument("work_dir", type=Path, help="work folder")
     options = parser.parse_args(arguments)
     paths = WorkPaths(options.work_dir.expanduser().resolve())
     started = time.perf_counter()
     document = analyze_chords(paths.audio_file, ProgressReporter())
     write_chords_file(paths.chords_file, document)
-    print(f"Acordes: {len(document.chords)} tramos, tonalidad {document.key}, afinación {document.tuning_hz:.1f} Hz, "
+    print(f"Chords: {len(document.chords)} segments, key {document.key}, tuning {document.tuning_hz:.1f} Hz, "
           f"{time.perf_counter() - started:.1f} s", file=sys.stderr)
     return 0
 

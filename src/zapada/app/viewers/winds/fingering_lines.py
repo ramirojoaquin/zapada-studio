@@ -237,7 +237,7 @@ def viewer_instruments(viewer: str) -> tuple[Instrument, ...]:
         return tuple(instrument for instrument in catalog.instruments if is_bandoneon(instrument))
     if viewer == BUTTON_ACCORDION_VIEWER:
         return (catalog.get(BUTTON_ACCORDION_INSTRUMENT),)
-    raise ValueError(f"visor de digitación desconocido: {viewer!r}")
+    raise ValueError(f"unknown fingering viewer: {viewer!r}")
 
 
 def fingering_viewer_for(instrument: Instrument) -> str | None:

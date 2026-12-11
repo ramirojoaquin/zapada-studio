@@ -1,6 +1,6 @@
-"""Modos de obra en la interfaz: el selector de los dos diálogos de importación, lo que se encola según el modo y la
-acción "Separar instrumentos" del panel de la obra. El pipeline va simulado: la cola no arranca procesos y cada
-trabajo se da por terminado a mano."""
+"""Work modes in the interface: the selector of the two import dialogs, what is queued according to the mode and the
+"Separate instruments" action of the work panel. The pipeline is simulated: the queue starts no processes and each
+job is finished by hand."""
 from __future__ import annotations
 
 import json
@@ -21,7 +21,6 @@ from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobQueue, JobStatus
-from zapada.app.work import work_loader
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
@@ -37,13 +36,9 @@ from zapada.works.modes import (
 )
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 SOURCE_URL = "https://example.com/video"
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture
@@ -60,14 +55,15 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def click_radio(radio) -> None:
-    """Clic sobre el indicador del botón de radio: el centro de un botón ancho cae fuera de su zona activa."""
+    """Click on the radio button indicator: the center of a wide button falls outside its active zone."""
     QTest.mouseClick(radio, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                      QPoint(10, radio.height() // 2))
 
 
 def drive_dialog(mode: str, source: str = "") -> None:
-    """Con el diálogo modal abierto: escribe la fuente si falta, elige el modo con un clic real y acepta con otro.
-    Si algo falla cierra el diálogo, para que exec() vuelva y el test no se cuelgue."""
+    """With the modal dialog open: types the source if missing, chooses the mode with a real click and accepts with
+    another.
+    If something fails it closes the dialog, so that exec() returns and the test does not hang."""
     dialog = QApplication.activeModalWidget()
     try:
         assert isinstance(dialog, NewWorkDialog)
@@ -86,7 +82,7 @@ def drive_dialog(mode: str, source: str = "") -> None:
 
 
 def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
-    """Abre el diálogo de la importación por URL o de un archivo local, elige el modo y devuelve la sesión."""
+    """Opens the import dialog by URL or from a local file, chooses the mode and returns the session."""
     if is_url:
         QTimer.singleShot(50, lambda: drive_dialog(mode, SOURCE_URL))
         window.start_new_from_url()
@@ -98,7 +94,7 @@ def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
 
 
 def finish_fetch(window, session) -> None:
-    """Simula que el fetch terminó: deja obra.json y da por hecho el trabajo."""
+    """Simulates that the fetch finished: leaves work.json and takes the job as done."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": "Obra", "kind": "audio"}), encoding="utf-8")
@@ -111,7 +107,7 @@ def queued_stages(window, session) -> list[str]:
 
 
 def follow_the_detected_mode(window, session) -> None:
-    """La detección segura cuenta hacia atrás: "Seguir ya" en la franja del diálogo, con un clic real."""
+    """The safe detection counts down: "Continue now" in the dialog strip, with a real click."""
     assert session.mode_question == ModeQuestion.COUNTDOWN
     button = window.tasks.dialogs[session].mode_panel.follow_now_button
     assert button.isVisible()
@@ -119,7 +115,7 @@ def follow_the_detected_mode(window, session) -> None:
     assert session.mode_question == ModeQuestion.NONE
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 def test_dialog_defaults_to_detect(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
@@ -127,7 +123,7 @@ def test_dialog_defaults_to_detect(qtbot, is_url):
     assert dialog.request().mode == MODE_DETECT
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 def test_dialog_defaults_to_a_quick_work(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
@@ -135,7 +131,7 @@ def test_dialog_defaults_to_a_quick_work(qtbot, is_url):
     assert dialog.request().is_quick
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 def test_right_click_on_the_work_kind_goes_back_to_quick(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
@@ -148,7 +144,7 @@ def test_right_click_on_the_work_kind_goes_back_to_quick(qtbot, is_url):
     assert dialog.quick_radio.toolTip().endswith("Right click: reset to " + dialog.quick_radio.text())
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 @pytest.mark.parametrize("mode", [MODE_DETECT, MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA])
 def test_each_mode_chosen_with_clicks_reaches_the_import(window, monkeypatch, is_url, mode):
     session = import_with_mode(window, monkeypatch, is_url, mode)
@@ -230,15 +226,15 @@ def test_a_failed_detection_queues_nothing_more(window, monkeypatch):
     assert not session.has_follow_up
 
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 def make_audio_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     document = {"title": "Obra", "duration": 2.0, "kind": "audio", "proxy": "", "original": "Video/original.audio"}
-    (transcription / "obra.json").write_text(json.dumps(document), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps(document), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
              for index in range(6)]
     (transcription / "midi" / "audio.notes.json").write_text(

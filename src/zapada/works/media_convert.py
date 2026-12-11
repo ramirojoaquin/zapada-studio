@@ -1,5 +1,5 @@
-"""Las herramientas externas de la importación (ffmpeg y ffprobe): leer el medio, remux, proxy all-intra, audio.wav y
-miniatura, con el avance en segundos de medio procesados contra la duración conocida, y el error de sus pasos."""
+"""The import's external tools (ffmpeg and ffprobe): reading the media, remux, all-intra proxy, audio.wav and thumbnail,
+with progress in seconds of media processed against the known duration, and the error of their steps."""
 from __future__ import annotations
 
 import json
@@ -25,7 +25,7 @@ FFMPEG_TIME_KEY = "out_time_us="
 
 
 class FetchError(CodedError):
-    """Falla explícita de un paso de fetch, con su código (la app arma el mensaje; ver docs/formats.md)."""
+    """Explicit failure of a fetch step, with its code (the app builds the message; see docs/formats.md)."""
 
 
 def parse_frame_rate(text: str) -> float:
@@ -37,7 +37,7 @@ def parse_frame_rate(text: str) -> float:
 
 
 def run_command(command: list[str], operation: str) -> subprocess.CompletedProcess:
-    """Corre una herramienta externa; `operation` es el id de lo que hace (metadata, probe, ...) para el mensaje."""
+    """Runs an external tool; `operation` is the id of what it does (metadata, probe, ...) for the message."""
     try:
         completed = subprocess.run(command, capture_output=True, text=True, check=False)
     except OSError as error:
@@ -49,7 +49,7 @@ def run_command(command: list[str], operation: str) -> subprocess.CompletedProce
 
 
 def parse_ffmpeg_progress_line(line: str) -> float | None:
-    """Segundos de medio ya procesados de una línea de `ffmpeg -progress`; None si la línea es otra clave."""
+    """Seconds of media already processed from a line of `ffmpeg -progress`; None if the line is another key."""
     if not line.startswith(FFMPEG_TIME_KEY):
         return None
     value = line[len(FFMPEG_TIME_KEY):].strip()
@@ -59,15 +59,15 @@ def parse_ffmpeg_progress_line(line: str) -> float | None:
 
 
 def with_ffmpeg_progress(command: list[str]) -> list[str]:
-    """El mismo ffmpeg informando su avance por stdout (pares clave=valor) y sin la línea de estadísticas."""
+    """The same ffmpeg reporting its progress on stdout (key=value pairs) and without the statistics line."""
     return [command[0], "-nostats", "-progress", "pipe:1", *command[1:]]
 
 
 def run_ffmpeg(command: list[str], step: str, duration: float | None,
                reporter: ProgressReporter) -> tuple[int, str]:
-    """Corre ffmpeg informando segundos procesados contra `duration`; devuelve el código y su stderr.
+    """Runs ffmpeg reporting seconds processed against `duration`; returns the code and its stderr.
 
-    stderr se vacía en un hilo aparte: el Opus de YouTube puede escribir miles de avisos y llenar la tubería.
+    stderr is drained in a separate thread: YouTube's Opus can write thousands of warnings and fill the pipe.
     """
     try:
         process = subprocess.Popen(with_ffmpeg_progress(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -89,8 +89,8 @@ def run_ffmpeg(command: list[str], step: str, duration: float | None,
 
 def run_ffmpeg_checked(command: list[str], step: str, duration: float | None, reporter: ProgressReporter,
                        decoded_media: str = "") -> None:
-    """ffmpeg que debe terminar bien (el id del paso es la operación del error); con `decoded_media` ("audio" o
-    "video"), además, sin errores de decodificación en su stderr."""
+    """ffmpeg that must finish successfully (the step id is the error's operation); with `decoded_media` ("audio" or
+    "video"), also without decoding errors in its stderr."""
     returncode, stderr = run_ffmpeg(command, step, duration, reporter)
     if returncode != 0:
         raise FetchError("command-failed", tail_lines(stderr, 5), operation=step, exit_code=returncode)
@@ -107,7 +107,7 @@ def probe_media(path: Path) -> dict:
 
 
 def summarize_probe(probe: dict, requires_video: bool = True) -> dict:
-    """Duración y formato de un archivo; sin video (`requires_video` falso) ancho, alto y cuadros quedan en 0."""
+    """Duration and format of a file; without video (`requires_video` false) width, height and frames stay at 0."""
     video = next((stream for stream in probe["streams"] if stream["codec_type"] == "video"
                   and stream.get("disposition", {}).get("attached_pic") != 1), None)
     audio = next((stream for stream in probe["streams"] if stream["codec_type"] == "audio"), None)
@@ -138,8 +138,8 @@ def decode_error_lines(stderr: str) -> list[str]:
 
 
 def raise_on_decode_errors(stderr: str, media: str) -> None:
-    """Los avisos de decodificación (salvo los conocidos del Opus de YouTube) hacen fallar el paso que ya decodificó
-    el archivo entero: el proxy (todo el video) y audio.wav (todo el audio) reemplazan a la verificación aparte."""
+    """Decoding warnings (except the known ones from YouTube's Opus) make the step fail that already decoded the whole
+    file: the proxy (the whole video) and audio.wav (the whole audio) replace the separate verification."""
     problems = decode_error_lines(stderr)
     if problems:
         raise FetchError("decode-errors", "\n".join(problems[-5:]), media=media)
@@ -175,14 +175,13 @@ def build_audio_command(original: Path, destination: Path) -> list[str]:
 
 
 def build_audio_track_command(source: Path, destination: Path) -> list[str]:
-    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier
-    códec)."""
+    """The audio track of a video without re-encoding, in an audio-only container (Matroska accepts any codec)."""
     return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map", "0:a:0", "-c:a", "copy", str(destination)]
 
 
 def make_thumbnail(video: Path, target: Path, duration: float, is_still: bool = False) -> None:
-    """La miniatura de la biblioteca (analysis/thumb.jpg), escrita a un parcial y renombrada al terminar. Una imagen
-    (`is_still`, la carátula de un sitio) se escala entera: no hay un cuadro del 20 % que elegir."""
+    """The library thumbnail (analysis/thumb.jpg), written to a partial and renamed when done. An image (`is_still`, a
+    site's cover art) is scaled whole: there is no 20 % frame to choose."""
     target.parent.mkdir(parents=True, exist_ok=True)
     seconds = 0.0 if is_still else library.thumbnail_seconds(duration)
     with atomic_destination(target) as partial:

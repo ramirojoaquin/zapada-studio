@@ -1,6 +1,6 @@
 """Lyrics of the open work (COMP-16 and COMP-17): their language, choosing their source (LRCLIB, pasted text, a
 `.lrc` file or back to Whisper) and correcting them in the editor. What runs in the engine is queued with the
-`--provided` and `--realign-verse` arguments of the `lyrics` stage (docs/formats.md, "Letra")."""
+`--provided` and `--realign-verse` arguments of the `lyrics` stage (docs/formats.md, "Lyrics")."""
 from __future__ import annotations
 
 import logging
@@ -57,7 +57,7 @@ class WorkLyricsMixin(WorkViewHost):
     # What the Work panel shows.
     def _refresh_lyrics_language(self) -> None:
         """The lyrics language is offered where there can be lyrics: works with a recording that are or can be a band
-        (not solo piano nor orchestra). It shows the language fixed in obra.json and the one the lyrics were made
+        (not solo piano nor orchestra). It shows the language fixed in work.json and the one the lyrics were made
         with."""
         section = self.actions_panel.lyrics_language
         state = pipeline.derive_stage_state(self.paths, LYRICS_STAGE, self.work_kind)
@@ -69,7 +69,7 @@ class WorkLyricsMixin(WorkViewHost):
                               state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE)
 
     def set_lyrics_language(self, language: str) -> None:
-        """Fixes the lyrics language in obra.json ("" detects it again): the lyrics stage becomes outdated if its
+        """Fixes the lyrics language in work.json ("" detects it again): the lyrics stage becomes outdated if its
         lyrics were made in another language, to redo them from the Jobs panel."""
         if self.paths is None:
             return
@@ -173,7 +173,7 @@ class WorkLyricsMixin(WorkViewHost):
         self._enqueue_lyrics(())
 
     def _fixed_lyrics_language(self) -> str | None:
-        """The lyrics language fixed in obra.json; None if it is not fixed or the value is not valid (logged)."""
+        """The lyrics language fixed in work.json; None if it is not fixed or the value is not valid (logged)."""
         try:
             return read_fixed_language(pipeline.read_work_document(self.paths))
         except CodedError as error:

@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QGuiApplication, QOpenGLContext
 
 from zapada.app.player.pitch_speed import HIGH_QUALITY_RESAMPLER, STRETCH_FILTER
 from zapada.app.ui.gpu import QuadBatch, QuadRenderer, RhiCanvas
+from zapada.audio.audio_output import is_null_output
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,8 @@ def is_headless() -> bool:
 
 
 def build_mpv_options(headless: bool) -> dict:
-    """mpv options: no user config or scripts (uosc), the app draws its own controls."""
+    """mpv options: no user config or scripts (uosc), the app draws its own controls. No sound card without a screen
+    or with ZAPADA_AUDIO_DEVICE=null (the tests)."""
     options = {
         "config": False,
         "load_scripts": False,
@@ -59,7 +61,7 @@ def build_mpv_options(headless: bool) -> dict:
         "gpu_hwdec_interop": "no",
         "vo": "null" if headless else "libmpv",
     }
-    if headless:
+    if headless or is_null_output():
         options["ao"] = "null"
     return options
 

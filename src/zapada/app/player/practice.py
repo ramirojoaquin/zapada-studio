@@ -18,7 +18,7 @@ class PracticeSession:
         if step_percent <= 0 or repetitions <= 0:
             raise ValueError("The step and the repetitions must be positive")
         if not 0 < start_percent <= PRACTICE_TARGET_PERCENT:
-            raise ValueError("La velocidad inicial debe estar entre 1 y 100")
+            raise ValueError("The starting speed must be between 1 and 100")
         self.step_percent = step_percent
         self.repetitions = repetitions
         self.speed_percent = start_percent

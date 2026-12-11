@@ -17,17 +17,12 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.work import work_loader
 from zapada.audio.live_piano_host import serve_piano
 from zapada.errors import CodedError
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+pytestmark = pytest.mark.usefixtures("process_pool")
 
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 class SilentSynth:
@@ -73,11 +68,11 @@ class NullOutput:
 
 
 def make_midi_work(root: Path, has_audio: bool) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     document = {"title": "Obra midi", "duration": 3.0, "kind": "midi", "proxy": "", "original": "Video/original.mid"}
-    (transcription / "obra.json").write_text(json.dumps(document), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps(document), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 60 + index, "velocity": 64, "hand": None}
              for index in range(8)]
     (transcription / "midi" / "midi.notes.json").write_text(

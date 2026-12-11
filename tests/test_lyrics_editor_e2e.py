@@ -17,33 +17,20 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app import main_window
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.document import LyricsHeader, build_lyrics_document, write_lyrics_document
 from zapada.lyrics.editing import verse_text
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
 SECONDS = 30.0
 VERSE_TEXTS = ["Hola mundo cruel de hoy.", "Canta la voz del mar.", "Todo vuelve a empezar."]
 VERSE_STARTS = [1.0, 8.0, 15.0]
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture

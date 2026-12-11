@@ -1,6 +1,6 @@
-"""Visor de batería (VIS-16): cada golpe GM en su carril o en su lugar del pentagrama, los toms numerados, el hi-hat
-abierto marcado, las ghost notes huecas, la regla "1 y 2 y" y los carriles ocultos; un cuadro fuera de pantalla
-depende solo del tiempo."""
+"""Drum viewer (VIS-16): each GM hit in its lane or in its place on the staff, the numbered toms, the open
+hi-hat marked, the hollow ghost notes, the "1 and 2 and" ruler and the hidden lanes; an off-screen frame
+depends only on the time."""
 import numpy as np
 import pytest
 from PySide6.QtGui import QColor, QImage
@@ -51,9 +51,9 @@ def x_of(scene: OffscreenDrums, seconds: float) -> int:
 
 
 def is_violet(color: QColor) -> bool:
-    """El color de las notas, entero o con la opacidad mínima de un golpe suave sobre el fondo del tema: el píxel
-    cae sobre la mezcla de BACKGROUND con COLOR, y a más de un cuarto del camino (las rayas de los carriles y las
-    líneas de pulso quedan cerca del fondo)."""
+    """The color of the notes, whole or with the minimum opacity of a soft hit over the theme background: the pixel
+    falls on the blend of BACKGROUND with COLOR, and more than a quarter of the way along (the lane stripes and the
+    beat lines stay close to the background)."""
     background = theme.BACKGROUND
     channels = [(color.red(), background.red(), COLOR.red()), (color.green(), background.green(), COLOR.green()),
                 (color.blue(), background.blue(), COLOR.blue())]

@@ -1,7 +1,7 @@
-"""Picos de la onda de cada pista separada, para la vista multipista (docs/formats.md, analysis/peaks/<pista>.npz).
+"""Waveform peaks of each separated track, for the multitrack view (docs/formats.md, analysis/peaks/<track>.npz).
 
-Se calculan leyendo el audio en bloques (nunca la pista entera en memoria) y se guardan en la obra como caché; valen
-mientras el archivo de la pista no cambie de tamaño ni de fecha."""
+They are computed by reading the audio in blocks (never the whole track in memory) and saved in the work as a cache;
+they stay valid while the track's file does not change size or date."""
 from __future__ import annotations
 
 import json
@@ -21,13 +21,13 @@ PEAKS_VERSION = 1
 PEAKS_PER_SECOND = 200
 PEAKS_FOLDER = "peaks"
 PEAK_SCALE = 255
-# Segundos de audio por bloque de lectura: múltiplo exacto de los tramos, así ningún tramo queda partido entre bloques.
+# Seconds of audio per read block: an exact multiple of the spans, so no span is split between blocks.
 BLOCK_SECONDS = 10
 
 
 @dataclass(frozen=True)
 class TrackPeaks:
-    """Un pico por tramo (0 a 1, relativo al pico de la pista) y el pico de la pista en escala lineal."""
+    """One peak per span (0 to 1, relative to the track's peak) and the track's peak on a linear scale."""
 
     peaks: np.ndarray
     peaks_per_second: int
@@ -39,8 +39,9 @@ class TrackPeaks:
 
 
 def level_at(peaks: TrackPeaks, seconds: float, window_seconds: float) -> float:
-    """Nivel lineal de la pista en el cabezal: el mayor pico de los tramos de [seconds, seconds + window_seconds),
-    ya en escala de la pista (los picos guardados son relativos a su pico). Fuera de la pista vale 0."""
+    """Linear level of the track at the playhead: the greatest peak of the spans in [seconds, seconds +
+    window_seconds), already on the track's scale (the saved peaks are relative to its peak). Outside the track it is
+    0."""
     first = int(seconds * peaks.peaks_per_second)
     last = max(first + 1, int((seconds + window_seconds) * peaks.peaks_per_second))
     if first < 0 or first >= len(peaks.peaks):
@@ -53,7 +54,7 @@ def peaks_file(paths: WorkPaths, track: str) -> Path:
 
 
 def source_stamp(paths: WorkPaths, audio_file: Path) -> dict:
-    """The audio file a cache was computed from (relative to Transcripcion/), its size and its modification time: the
+    """The audio file a cache was computed from (relative to Transcription/), its size and its modification time: the
     cache is valid while the three match."""
     status = audio_file.stat()
     return {"source": audio_file.relative_to(paths.transcription_dir).as_posix(), "source_size": status.st_size,
@@ -61,7 +62,7 @@ def source_stamp(paths: WorkPaths, audio_file: Path) -> dict:
 
 
 def compute_peaks(audio_file: Path) -> TrackPeaks:
-    """Lee la pista en bloques y devuelve el pico absoluto de cada tramo (el mayor de los canales)."""
+    """Reads the track in blocks and returns the absolute peak of each span (the greatest of the channels)."""
     import soundfile
 
     with soundfile.SoundFile(str(audio_file)) as sound:
@@ -79,7 +80,7 @@ def compute_peaks(audio_file: Path) -> TrackPeaks:
 
 
 def write_peaks(path: Path, peaks: TrackPeaks, stamp: dict) -> None:
-    """Escritura atómica: un temporal junto al archivo y un rename."""
+    """Atomic write: a temporary next to the file and a rename."""
     header = {"version": PEAKS_VERSION, "peaks_per_second": peaks.peaks_per_second,
               "peak_level": round(peaks.peak_level, 6), **stamp}
     scaled = np.round(np.clip(peaks.peaks, 0.0, 1.0) * PEAK_SCALE).astype(np.uint8)
@@ -88,8 +89,8 @@ def write_peaks(path: Path, peaks: TrackPeaks, stamp: dict) -> None:
 
 
 def read_valid_peaks(path: Path, stamp: dict) -> TrackPeaks | None:
-    """Los picos guardados si siguen valiendo para ese audio; None si no hay, son de otra versión o el audio cambió.
-    Un archivo roto se registra y cuenta como faltante (es una caché: se recalcula)."""
+    """The saved peaks if they are still valid for that audio; None if there are none, they are from another version
+    or the audio changed. A broken file is logged and counts as missing (it is a cache: it is recomputed)."""
     if not path.is_file():
         return None
     try:
@@ -97,7 +98,7 @@ def read_valid_peaks(path: Path, stamp: dict) -> TrackPeaks | None:
             header = json.loads(str(archive["header"]))
             stored = archive["peaks"]
     except (OSError, ValueError, KeyError) as error:
-        logger.warning("Picos ilegibles en %s, se recalculan: %s", path, error)
+        logger.warning("Unreadable peaks in %s, computing them again: %s", path, error)
         return None
     if header.get("version") != PEAKS_VERSION or any(header.get(key) != value for key, value in stamp.items()):
         return None
@@ -106,7 +107,8 @@ def read_valid_peaks(path: Path, stamp: dict) -> TrackPeaks | None:
 
 
 def load_track_peaks(paths: WorkPaths, track: str, audio_file: Path) -> TrackPeaks:
-    """Los picos de la pista: de la caché si valen; si no, los calcula y los guarda. Corre en segundo plano."""
+    """The track's peaks: from the cache if valid; otherwise it computes them and saves them. It runs in the
+    background."""
     stamp = source_stamp(paths, audio_file)
     path = peaks_file(paths, track)
     cached = read_valid_peaks(path, stamp)

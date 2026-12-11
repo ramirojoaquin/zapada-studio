@@ -1,5 +1,5 @@
-"""Íconos: Phosphor vía QtAwesome con los colores de estado del tema, más unos pocos dibujados a mano
-(teclado, cascada de notas, barra lateral, piano roll) que Phosphor 1.3 no trae."""
+"""Icons: Phosphor through QtAwesome with the theme's state colors, plus a few drawn by hand (keyboard, note
+waterfall, sidebar, piano roll) that Phosphor 1.3 does not ship."""
 from __future__ import annotations
 
 import math
@@ -90,7 +90,7 @@ def _paint_metronome(painter: QPainter, rect: QRectF, color: QColor) -> None:
 
 
 def _paint_tuner(painter: QPainter, rect: QRectF, color: QColor) -> None:
-    """Medidor de aguja: un arco con tres marcas (bemol, justa, sostenido) y la aguja casi en el centro."""
+    """Needle meter: an arc with three marks (flat, in tune, sharp) and the needle almost in the center."""
     pen = QPen(color, max(1.4, rect.width() / 12))
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     painter.setPen(pen)
@@ -144,7 +144,7 @@ class PaintedIconEngine(QIconEngine):
 
 
 def icon(name: str, color: QColor | None = None, active: QColor | None = None, checked: QColor | None = None) -> QIcon:
-    """Ícono con colores por estado: apagado tenue, hover claro, activo (checked) en acento."""
+    """Icon with state colors: dim when off, light on hover, accent when active (checked)."""
     color = color or theme.TEXT_MUTED
     active = active or theme.TEXT
     checked = checked or theme.ACCENT_TEXT

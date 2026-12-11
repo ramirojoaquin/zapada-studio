@@ -1,7 +1,7 @@
-# Armónica diatónica en Do (sistema Richter), 10 agujeros. Notas sonoras en altura real.
-# blow = nota al soplar; draw = nota al aspirar. Convención de Zapada Studio: soplar = número positivo, aspirar = número negativo.
-# Elaboración propia a partir de la disposición Richter, que es un hecho de la práctica; a revisar con un músico.
-# Las demás tonalidades se calculan corriendo esta tabla (ver harmonica.py).
+# Diatonic harmonica in C (Richter system), 10 holes. Sounding notes at concert pitch.
+# blow = note when blowing; draw = note when drawing. Zapada Studio convention: blow = positive number, draw = negative number.
+# Own work from the Richter layout, a fact of the practice; to be reviewed with a musician.
+# The other keys are computed by shifting this table (see harmonica.py).
 
 kind = "diatonic"
 key = "C"
@@ -56,11 +56,11 @@ number = 10
 blow = "C7"
 draw = "A6"
 
-# Bendas, overblows y overdraws (solo diatónica). kind: "draw" (aspirar y bajar), "blow" (soplar y bajar),
-# "overblow" (soplar y subir un semitono por encima de la nota aspirada) u "overdraw" (aspirar y subir un semitono por
-# encima de la nota soplada). note = nota sonora en altura real. Una benda puede bajar 1, 2 o 3 semitonos: se calcula
-# contra la nota natural del agujero. Overblows y overdraws son técnica avanzada: apagados por defecto.
-# Elaboración propia a partir de las bendas usuales de la Richter en Do; a revisar con un músico.
+# Bends, overblows and overdraws (diatonic only). kind: "draw" (draw and lower), "blow" (blow and lower),
+# "overblow" (blow and rise a semitone above the draw note) or "overdraw" (draw and rise a semitone above
+# the blow note). note = sounding note at concert pitch. A bend can lower 1, 2 or 3 semitones: it is computed
+# against the natural note of the hole. Overblows and overdraws are an advanced technique: off by default.
+# Own work from the usual bends of the Richter in C; to be reviewed with a musician.
 
 [[bend]]
 hole = 1

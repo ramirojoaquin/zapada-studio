@@ -1,10 +1,10 @@
-"""Paletas de los colores de datos (manos, pistas, familias de instrumentos, comparar y aciertos del modo espera).
+"""Palettes of the data colors (hands, tracks, instrument families, compare and wait-mode hits).
 
-`STANDARD` es la de siempre y va por omisión. `COLORBLIND` usa los colores de Okabe e Ito (2008), pensados para que se
-distingan con protanopía, deuteranopía y tritanopía: naranja E69F00, celeste 56B4E9, verde azulado 009E73, amarillo
-F0E442, azul 0072B2, bermellón D55E00 y púrpura rojizo CC79A7. Lo que no cabe en esos siete (la pista Otras, lo genérico
-y los coros) va en grises y rosas claros, separados por luminosidad. Son solo datos: `theme.apply_palette` los pone en
-los colores del tema, sin reiniciar.
+`STANDARD` is the usual one and is the default. `COLORBLIND` uses the Okabe and Ito (2008) colors, designed to be
+distinguishable with protanopia, deuteranopia and tritanopia: orange E69F00, sky blue 56B4E9, bluish green 009E73,
+yellow F0E442, blue 0072B2, vermillion D55E00 and reddish purple CC79A7. What does not fit in those seven (the
+Other track, the generic ones and the choirs) goes in light grays and pinks, separated by lightness. They are only
+data: `theme.apply_palette` puts them into the theme colors, without restarting.
 """
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ class DataPalette:
     right_hand_sounding: str
     left_hand_sounding: str
     compare_second: str
-    compare: str  # el violeta de la capa de Comparar y del cierre en las digitaciones
-    success: str  # aciertos del modo espera y agujeros abiertos
-    danger: str  # errores del modo espera y agujeros sin cubrir
+    compare: str  # the violet of the Compare layer and of the closing in the fingerings
+    success: str  # wait-mode hits and open holes
+    danger: str  # wait-mode errors and uncovered holes
     tracks: MappingProxyType
     families: MappingProxyType
 
@@ -64,22 +64,22 @@ COLORBLIND_PALETTE = DataPalette(
 PALETTES = MappingProxyType({STANDARD: STANDARD_PALETTE, COLORBLIND: COLORBLIND_PALETTE})
 
 
-# Tema claro. Los colores de datos conservan su tono y bajan la luminosidad hasta contrastar con el papel de la marca
-# (graphite 100): las manos, comparar, las pistas y las familias son elementos gráficos (3:1 de WCAG); aciertos, errores
-# y las notas que suenan también se leen como texto (4,5:1), y lo que suena queda más oscuro que la nota en reposo.
-# Las pistas y familias de la paleta estándar se distinguen en oscuro por su luminosidad (las piezas de la batería, los
-# coros): en claro se reparten en la franja de luminosidad que llega a 3:1 en el mismo orden, para no confundirse.
+# Light theme. The data colors keep their hue and lower their lightness until they contrast with the brand paper
+# (graphite 100): hands, compare, tracks and families are graphic elements (WCAG 3:1); hits, errors and the sounding
+# notes are also read as text (4.5:1), and what sounds ends up darker than the resting note. The tracks and families of
+# the standard palette are told apart in dark by their lightness (the drum pieces, the choirs): in light they are spread
+# over the lightness band that reaches 3:1 in the same order, so they are not confused.
 LIGHT_BACKGROUND = "#f9f3ef"
 GRAPHIC_CONTRAST = 3.0
 TEXT_CONTRAST = 4.5
-DARKEST_LUMINANCE = 0.04  # la pista más oscura en claro (casi tinta, sin llegar al negro)
-SOUNDING_CONTRAST_GAIN = 1.4  # lo que suena contrasta al menos 1,4 veces más que la nota en reposo
+DARKEST_LUMINANCE = 0.04  # the darkest track in light (almost ink, without reaching black)
+SOUNDING_CONTRAST_GAIN = 1.4  # what sounds contrasts at least 1.4 times more than the resting note
 SEARCH_STEPS = 24
 
-# Okabe-Ito en claro: el amarillo, el gris y el rosa no llegan a 3:1 sobre papel, y oscurecerlos sin más junta el
-# naranja, el bermellón y el amarillo para la protanopia. Estos valores salen de una búsqueda que corre luminosidad,
-# saturación y hasta 20° de tono de cada color para que todo par que se ve junto tenga delta E de 12 o más en cada
-# tipo de visión (la misma prueba que en oscuro) con 3:1 sobre el papel. Clave: el color de la paleta oscura.
+# Okabe-Ito in light: yellow, gray and pink do not reach 3:1 on paper, and darkening them as is brings orange,
+# vermillion and yellow together for protanopia. These values come from a search that varies lightness, saturation and
+# up to 20 degrees of hue of each color so that every pair seen together has a delta E of 12 or more in each type of
+# vision (the same test as in dark) with 3:1 on the paper. Key: the color of the dark palette.
 COLORBLIND_LIGHT_COLORS = MappingProxyType({
     "#0072b2": "#0067b2", "#009e73": "#007f5d", "#56b4e9": "#1c94d8", "#5d6571": "#5c6070", "#cc79a7": "#d16881",
     "#d55e00": "#8f3400", "#e69f00": "#926600", "#e8eaef": "#848da6", "#f0e442": "#998f0c", "#f7a8cf": "#e44e99",
@@ -107,7 +107,7 @@ def _with_lightness(hex_color: str, lightness: float) -> str:
 
 
 def with_luminance(hex_color: str, luminance: float) -> str:
-    """El mismo tono y saturación con la luminancia relativa `luminance` (o la más cercana por debajo)."""
+    """The same hue and saturation with relative luminance `luminance` (or the closest one below)."""
     low, high = 0.0, 1.0
     for _step in range(SEARCH_STEPS):
         middle = (low + high) / 2
@@ -119,26 +119,26 @@ def with_luminance(hex_color: str, luminance: float) -> str:
 
 
 def contrast_luminance(background: str, minimum: float) -> float:
-    """La luminancia más alta de un color oscuro que contrasta `minimum` con `background`."""
+    """The highest luminance of a dark color that contrasts `minimum` with `background`."""
     return (relative_luminance(background) + 0.05) / minimum - 0.05
 
 
 def darken_to_contrast(hex_color: str, background: str, minimum: float) -> str:
-    """El color tal cual si ya contrasta `minimum` con `background`; si no, oscurecido lo justo."""
+    """The color as is if it already contrasts `minimum` with `background`; otherwise, darkened just enough."""
     if contrast_ratio(hex_color, background) >= minimum:
         return hex_color.lower()
     return with_luminance(hex_color, contrast_luminance(background, minimum))
 
 
 def sounding_color(hex_color: str, background: str) -> str:
-    """La nota que suena en claro: más oscura que en reposo y legible como texto."""
+    """The sounding note in light: darker than at rest and legible as text."""
     minimum = max(TEXT_CONTRAST, contrast_ratio(hex_color, background) * SOUNDING_CONTRAST_GAIN)
     return darken_to_contrast(hex_color, background, minimum)
 
 
 def spread_luminance(colors: dict[str, str], background: str) -> dict[str, str]:
-    """Los colores repartidos en la franja de luminancia que contrasta 3:1 con `background`, en el mismo orden de
-    luminosidad que tenían (el más claro queda en el borde de 3:1 y el más oscuro, casi tinta)."""
+    """The colors spread over the luminance band that contrasts 3:1 with `background`, in the same lightness order
+    they had (the lightest ends up at the 3:1 edge and the darkest, almost ink)."""
     luminances = {name: relative_luminance(value) for name, value in colors.items()}
     darkest, lightest = min(luminances.values()), max(luminances.values())
     ceiling = contrast_luminance(background, GRAPHIC_CONTRAST)
@@ -149,7 +149,7 @@ def spread_luminance(colors: dict[str, str], background: str) -> dict[str, str]:
 
 
 def light_variant(palette: DataPalette, background: str = LIGHT_BACKGROUND) -> DataPalette:
-    """La paleta para el tema claro, derivada de la de siempre (ver arriba)."""
+    """The palette for the light theme, derived from the usual one (see above)."""
     def graphic(value: str) -> str:
         return darken_to_contrast(value, background, GRAPHIC_CONTRAST)
 
@@ -171,7 +171,7 @@ def light_variant(palette: DataPalette, background: str = LIGHT_BACKGROUND) -> D
 
 
 def tuned_variant(palette: DataPalette, colors: MappingProxyType, background: str = LIGHT_BACKGROUND) -> DataPalette:
-    """La paleta con cada color cambiado por su par de `colors` (lo que suena, como en `sounding_color`)."""
+    """The palette with each color replaced by its pair in `colors` (what sounds, as in `sounding_color`)."""
     def tuned(value: str) -> str:
         return colors[value.lower()]
 

@@ -1,10 +1,10 @@
-"""Palabras con tiempo a partir de la alineación de WhisperX (letras con su tiempo y confianza). Solo usa la biblioteca
-estándar: el motor de letra (engines/lyrics) lo importa después de cargar WhisperX."""
+"""Words with timing from WhisperX's alignment (letters with their time and confidence). It only uses the standard
+library: the lyrics engine (engines/lyrics) imports it after loading WhisperX."""
 from __future__ import annotations
 
 
 def group_chars_into_words(chars: list[dict]) -> list[list[dict]]:
-    """Agrupa las letras alineadas en palabras (corridas sin espacio)."""
+    """Groups the aligned letters into words (runs without spaces)."""
     words: list[list[dict]] = []
     current: list[dict] = []
     for char in chars:
@@ -25,7 +25,7 @@ def mean_score(timed_chars: list[dict]) -> float | None:
 
 
 def words_from_alignment(aligned: dict) -> list[dict]:
-    """Palabras de la alineación de WhisperX con su tiempo, confianza y letras (sin espacios), para
+    """Words from WhisperX's alignment with their time, confidence and letters (without spaces), for
     build_lyrics_document."""
     words = []
     for segment in aligned["segments"]:

@@ -11,21 +11,16 @@ from PySide6.QtGui import QColor, QImage
 from work_view_support import wait_for_notes
 
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
-from zapada.app.work import work_loader
 from zapada.works import library
 from zapada.works.work import WorkPaths
 
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 40 + index % 40, "velocity": 64,
               "hand": "L" if index % 2 else "R"} for index in range(note_count)]
     (transcription / "midi" / "audio.notes.json").write_text(
@@ -107,7 +102,7 @@ def test_the_spectrogram_is_read_again_only_when_its_index_changes(qtbot, view, 
     from zapada.app.work import work_sources
 
     root = make_work(tmp_path / "obra", note_count=4)
-    directory = root / "Transcripcion" / "analysis"
+    directory = root / "Transcription" / "analysis"
     write_tiles(directory, ["t0.png"])
     loads = []
     real_load = work_sources.SpectrogramTiles.load
@@ -151,20 +146,20 @@ def test_an_unreadable_library_is_reported(qtbot, monkeypatch):
     from zapada.app.library.library_view import LibraryView
 
     def broken() -> list:
-        raise PermissionError("sin permiso para leer ~/projects")
+        raise PermissionError("no permission to read ~/projects")
 
     monkeypatch.setattr(library, "find_works", broken)
     view = LibraryView()
     qtbot.addWidget(view)
     with qtbot.waitSignal(view.message_posted, timeout=5000) as blocker:
         view.refresh()
-    assert "sin permiso" in blocker.args[0]
+    assert "no permission" in blocker.args[0]
     assert blocker.args[1] == "error"
 
 
 def test_video_and_merged_notes_of_old_works_are_ignored(qtbot, view, tmp_path):
     work = make_work(tmp_path / "vieja", note_count=4)
-    midi = work / "Transcripcion" / "midi"
+    midi = work / "Transcription" / "midi"
     for old_source in ("video", "fused"):
         (midi / f"{old_source}.notes.json").write_text(
             json.dumps({"version": 1, "notes": [{"start": 0.0, "end": 1.0, "pitch": 60, "velocity": 64}],

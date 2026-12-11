@@ -1,7 +1,7 @@
-"""Los SFZ instalados suenan como dice la tabla de sonidos: para cada ficha con un SFZ elegido se renderizan notas a lo
-largo de su rango por el mismo camino que la app (MIDI de la parte, SFZ preparado, sfizz) y se comprueba que no falta
-ninguna muestra, que cada nota tiene audio y que la altura es la de la nota (a menos de 50 centésimas). Se salta si la
-biblioteca de sonidos o sfizz no están en esta máquina. Nada sale a un dispositivo de audio: sfizz escribe un WAV."""
+"""The installed SFZ sound as the sounds table says: for each profile with a chosen SFZ, notes are rendered along its
+range through the same path as the app (the part's MIDI, prepared SFZ, sfizz) and it is checked that no sample
+is missing, that each note has audio and that the pitch is the note's (within 50 cents). It is skipped if the
+sound library or sfizz are not on this machine. Nothing goes to an audio device: sfizz writes a WAV."""
 import subprocess
 from pathlib import Path
 
@@ -28,7 +28,8 @@ NOTE_SECONDS = 1.2
 NOTE_SPACING = 2.0
 NOTE_STEP = 3
 MINIMUM_RMS = 1e-4
-# La altura se mide con el cuerpo de la nota: los percusivos agudos (xilófono) ya son ruido después de medio segundo.
+# The pitch is measured on the body of the note: high percussive sounds (xylophone) are already noise after half a
+# second.
 PITCH_START, PITCH_END = 0.12, 0.6
 PEAK_START, PEAK_END = 0.1, 1.0
 MAXIMUM_CENTS = 50
@@ -36,11 +37,12 @@ SEARCH_SEMITONES = 7
 PIANO = INSTRUMENT_SOUNDS["piano"]
 
 pytestmark = pytest.mark.skipif(find_sfizz_render() is None or not instrument_sounds.sounds_dir().is_dir(),
-                                reason="sin sfizz_render ni biblioteca de sonidos")
+                                reason="no sfizz_render or sound library")
 
 
 def sampled_sounds() -> dict[InstrumentSound, list[str]]:
-    """Cada sonido con SFZ elegido (menos el piano, que no cambia) y las fichas y familias que lo usan."""
+    """Each sound with a chosen SFZ (except the piano, which does not change) and the profiles and families that use
+    it."""
     users: dict[InstrumentSound, list[str]] = {}
     for name, sound in (*INSTRUMENT_SOUNDS.items(),
                         *((f"familia {key}", value) for key, value in FAMILY_SOUNDS.items())):
@@ -64,7 +66,7 @@ def pitches_to_check(low: int, high: int) -> list[int]:
 
 def render_notes(sound: InstrumentSound, pitches: list[int], tmp_path: Path) -> tuple[numpy.ndarray, str]:
     resolved = instrument_sounds.resolve_sound_for(sound)
-    assert resolved.sfz is not None, f"{sound.sampled} no está instalado"
+    assert resolved.sfz is not None, f"{sound.sampled} is not installed"
     notes = [{"pitch": pitch, "start": 0.3 + index * NOTE_SPACING, "end": 0.3 + index * NOTE_SPACING + NOTE_SECONDS,
               "velocity": 90} for index, pitch in enumerate(pitches)]
     midi_path, wav_path = tmp_path / "notes.mid", tmp_path / "notes.wav"
@@ -79,7 +81,7 @@ def render_notes(sound: InstrumentSound, pitches: list[int], tmp_path: Path) -> 
 
 
 def window(samples: numpy.ndarray, index: int, start: float = 0.0, end: float = NOTE_SECONDS) -> numpy.ndarray:
-    """El audio de la nota `index` entre `start` y `end` segundos desde su ataque."""
+    """The audio of note `index` between `start` and `end` seconds after its attack."""
     begin = 0.3 + index * NOTE_SPACING
     return samples[int((begin + start) * RATE):int((begin + end) * RATE)]
 
@@ -95,8 +97,8 @@ def cents_off(samples: numpy.ndarray, index: int, expected: int) -> float:
 
 
 def peak_cents(segment: numpy.ndarray, expected: int) -> float:
-    """Centésimas entre el pico más fuerte del espectro, a menos de 2 semitonos de la nota, y la nota. Complementa a
-    yin, que en los graves de un viento o en un ataque corto se equivoca por unas decenas de centésimas."""
+    """Cents between the strongest spectrum peak, within 2 semitones of the note, and the note. It complements
+    yin, which in the low notes of a wind or in a short attack is off by a few tens of cents."""
     size = 1 << 18
     spectrum = numpy.abs(numpy.fft.rfft(segment * numpy.hanning(len(segment)), n=size))
     frequencies = numpy.fft.rfftfreq(size, 1 / RATE)
@@ -126,13 +128,13 @@ def test_pitched_sound_plays_every_note_in_tune(sound: InstrumentSound, tmp_path
         cents = cents_off(samples, index, expected)
         if abs(cents) > MAXIMUM_CENTS:
             out_of_tune.append((pitch, round(cents)))
-    assert not mute, f"notas mudas: {mute}"
-    assert not out_of_tune, f"notas desafinadas (nota, centésimas): {out_of_tune}"
+    assert not mute, f"silent notes: {mute}"
+    assert not out_of_tune, f"out of tune notes (note, cents): {out_of_tune}"
 
 
 @pytest.mark.parametrize("sound", list(PITCHED), ids=lambda sound: "+".join(PITCHED[sound]))
 def test_pitched_sound_grows_with_velocity(sound: InstrumentSound, tmp_path: Path) -> None:
-    """La dinámica sale de la velocidad, sin controladores: una nota fuerte nunca suena más baja que una suave."""
+    """The dynamics come from the velocity, without controllers: a loud note never sounds lower than a soft one."""
     low, high = catalog_range(sound, PITCHED[sound])
     middle = (low + high) // 2
     resolved = instrument_sounds.resolve_sound_for(sound)
@@ -152,7 +154,7 @@ def test_every_drum_note_the_app_uses_sounds(tmp_path: Path) -> None:
     sound = INSTRUMENT_SOUNDS["drum-kit"]
     resolved = instrument_sounds.resolve_sound_for(sound)
     if resolved.sfz is None:
-        pytest.skip("Naked Drums no está instalado")
+        pytest.skip("Naked Drums is not installed")
     pieces = percussion.load_pieces()
     pitches = [piece.gm_note for piece in pieces]
     notes = [{"pitch": pitch, "start": 0.3 + index * NOTE_SPACING, "end": 0.4 + index * NOTE_SPACING, "velocity": 100}

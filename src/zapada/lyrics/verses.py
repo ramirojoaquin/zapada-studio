@@ -1,31 +1,31 @@
-"""Versos de la letra a partir de las palabras con tiempo: se parte en la puntuación fuerte (fin de frase) y en las
-pausas reales, y un verso largo se parte en su pausa más larga. Nunca se corta una palabra."""
+"""Verses of the lyrics from the words with timing: it is split at strong punctuation (end of phrase) and at real
+pauses, and a long verse is split at its longest pause. A word is never cut."""
 from __future__ import annotations
 
 STRONG_PUNCTUATION = (".", "!", "?", "…")
 CLOSING_MARKS = ('"', "”", "»", ")", "'")
-PAUSE_SECONDS = 1.0         # pausa entre palabras que parte un verso aunque no haya puntuación
-MAX_WORDS_PER_VERSE = 12    # largo máximo de un verso; más largo, se parte en la pausa más larga
-SHORT_VERSE_MAX_WORDS = 2   # un verso de hasta 2 palabras sin puntuación de cierre no queda suelto (ver merge)
-STANDALONE_GAP_SECONDS = 3.0  # pausa desde la que un verso corto sí queda suelto (o marca el fin de una estrofa)
+PAUSE_SECONDS = 1.0         # pause between words that splits a verse even without punctuation
+MAX_WORDS_PER_VERSE = 12    # maximum length of a verse; longer, it is split at the longest pause
+SHORT_VERSE_MAX_WORDS = 2   # a verse of up to 2 words without closing punctuation is not left alone (see merge)
+STANDALONE_GAP_SECONDS = 3.0  # pause from which a short verse is left alone (or marks the end of a stanza)
 
 
 def ends_sentence(word: dict) -> bool:
-    """La palabra termina una frase según la puntuación que devolvió Whisper (saltando comillas y paréntesis)."""
+    """The word ends a phrase according to the punctuation Whisper returned (skipping quotes and parentheses)."""
     text = str(word.get("text", "")).rstrip("".join(CLOSING_MARKS))
     return text.endswith(STRONG_PUNCTUATION)
 
 
 def gap_before(previous: dict, word: dict) -> float | None:
-    """Segundos entre el fin de una palabra y el inicio de la siguiente; None si falta algún tiempo."""
+    """Seconds between the end of a word and the start of the next; None if any time is missing."""
     if previous.get("end") is None or word.get("start") is None:
         return None
-    # redondeado: el ruido de coma flotante no debe elegir una pausa inexistente
+    # rounded: floating-point noise must not pick a nonexistent pause
     return round(word["start"] - previous["end"], 6)
 
 
 def split_sentences_and_pauses(words: list[dict], pause_seconds: float) -> list[list[dict]]:
-    """Primer corte: tras cada fin de frase y en cada pausa real de al menos `pause_seconds`."""
+    """First cut: after each end of phrase and at each real pause of at least `pause_seconds`."""
     verses: list[list[dict]] = []
     for word in words:
         if verses:
@@ -40,7 +40,8 @@ def split_sentences_and_pauses(words: list[dict], pause_seconds: float) -> list[
 
 
 def split_long_verse(verse: list[dict], max_words: int) -> list[list[dict]]:
-    """Parte un verso de más de `max_words` en su pausa más larga (la más cercana al medio si hay empate), recursivo."""
+    """Splits a verse of more than `max_words` at its longest pause (the closest to the middle if there is a tie),
+    recursively."""
     if len(verse) <= max_words:
         return [verse]
     middle = len(verse) / 2
@@ -48,7 +49,7 @@ def split_long_verse(verse: list[dict], max_words: int) -> list[list[dict]]:
     best_key = None
     for index in range(1, len(verse)):
         gap = gap_before(verse[index - 1], verse[index])
-        # sin tiempos no hay pausa: se elige la posición más central
+        # without timings there is no pause: the most central position is chosen
         key = (gap if gap is not None else -1.0, -abs(index - middle))
         if best_key is None or key > best_key:
             best_index, best_key = index, key
@@ -56,14 +57,15 @@ def split_long_verse(verse: list[dict], max_words: int) -> list[list[dict]]:
 
 
 def is_unclosed_short_verse(verse: list[dict]) -> bool:
-    """Un verso de pocas palabras que no termina en puntuación fuerte (un "Cuando" suelto, no un "¡Ajá!")."""
+    """A verse of few words that does not end in strong punctuation (a stray "Cuando", not an "¡Ajá!")."""
     return len(verse) <= SHORT_VERSE_MAX_WORDS and not ends_sentence(verse[-1])
 
 
 def merge_short_verses(verses: list[list[dict]], max_words: int,
                        standalone_gap: float = STANDALONE_GAP_SECONDS) -> list[list[dict]]:
-    """Une cada verso corto sin cierre al siguiente si la pausa que lo separa es menor a `standalone_gap`; si no, al
-    anterior si la pausa de antes es menor (es el último de una estrofa). Queda suelto si ninguna pausa es menor."""
+    """Merges each short verse without a closing into the next one if the pause between them is smaller than
+    `standalone_gap`; otherwise into the previous one if the pause before it is smaller (it is the last of a stanza). It
+    is left alone if neither pause is smaller."""
     merged: list[list[dict]] = []
     pending: list[dict] = []
     for index, verse in enumerate(verses):
@@ -85,8 +87,8 @@ def merge_short_verses(verses: list[list[dict]], max_words: int,
 
 def split_into_verses(words: list[dict], pause_seconds: float = PAUSE_SECONDS,
                       max_words: int = MAX_WORDS_PER_VERSE) -> list[list[dict]]:
-    """Versos de una lista de palabras (dicts con text, start y end): por frase y pausa real, por largo, y los cortos
-    sin cierre se unen a un vecino (merge_short_verses)."""
+    """Verses from a list of words (dicts with text, start and end): by phrase and real pause, by length, and the short
+    ones without a closing are merged into a neighbor (merge_short_verses)."""
     verses: list[list[dict]] = []
     for verse in split_sentences_and_pauses(words, pause_seconds):
         verses.extend(split_long_verse(verse, max_words))

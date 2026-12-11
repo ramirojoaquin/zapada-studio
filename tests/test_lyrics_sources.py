@@ -1,5 +1,5 @@
-"""Fuentes de la letra (COMP-16): lectura de .lrc, texto pegado, archivo provided.json y respuestas grabadas de
-LRCLIB."""
+"""Lyrics sources (COMP-16): reading of .lrc, pasted text, provided.json file and recorded LRCLIB
+responses."""
 import io
 import json
 import urllib.error
@@ -111,7 +111,7 @@ def test_client_waits_after_429_and_reports_unreachable():
     assert second.value.info.code == "lyrics-lrclib-busy" and len(calls) == 1
 
     def broken(request, timeout):
-        raise urllib.error.URLError("sin red")
+        raise urllib.error.URLError("no network")
 
     with pytest.raises(CodedError) as unreachable:
         LrclibClient("http://lrclib.test", broken).search("x")

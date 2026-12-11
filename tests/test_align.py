@@ -62,7 +62,7 @@ def test_isotonic_regression_is_non_decreasing_and_keeps_good_values():
 def test_alignment_skips_a_wrong_note_and_maps_between_anchors():
     score = scale_events(1.0)
     performance = [OnsetEvent(event.position * 0.5 + 3, event.pitches) for event in score]
-    performance[5] = OnsetEvent(performance[5].position, (61,))  # nota falsa: no puede ser ancla
+    performance[5] = OnsetEvent(performance[5].position, (61,))  # fake note: it cannot be an anchor
     alignment = align_performance(score, performance)
     assert 5.0 not in alignment.anchors_score
     assert map_score_to_time([5.0], alignment.anchors_score, alignment.anchors_time)[0] == pytest.approx(5.5)
@@ -125,7 +125,7 @@ def test_alignment_with_taps_corrects_only_nearby_measures():
     reference = ScoreReference([], measures)
 
     class StraightAlignment:
-        anchors_score, anchors_time = [0.0, 40.0], [1.0, 21.0]  # 0,5 s por negra
+        anchors_score, anchors_time = [0.0, 40.0], [1.0, 21.0]  # 0.5 s per quarter note
         score_events = performance_events = matched_events = 10
         path_cost = 0.0
         released_measures: list[int] = []
@@ -160,7 +160,7 @@ def tail_with_extra_events() -> tuple[list[OnsetEvent], list[OnsetEvent]]:
 def test_open_end_does_not_collapse_a_tail_with_extra_performance_events():
     score, performance = tail_with_extra_events()
     collapsed_path, _ = subsequence_dtw(chroma_features(score), chroma_features(performance), vertical_penalty=0.1)
-    assert [column for row, column in collapsed_path if 8 <= row <= 14] == [7] * 7  # el sesgo del fin libre
+    assert [column for row, column in collapsed_path if 8 <= row <= 14] == [7] * 7  # the bias of the free end
     path, _costs = subsequence_dtw(chroma_features(score), chroma_features(performance))
     assert path[-1] == (15, len(performance) - 2)
     alignment = align_performance(score, performance, [0.0, 4.0, 8.0, 12.0, 16.0])

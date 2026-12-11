@@ -1,21 +1,139 @@
-"""Procesos hijos de la app: que terminen solos si la app muere."""
+"""The app's child processes end with it, even when the app dies abruptly, and so do the processes they started.
+
+Every child of the app watches its parent: a thread checks that os.getppid() is still the app and, when the app is gone
+(it was killed, it crashed, or it died before the child started), it kills every process the child started and exits.
+This covers Linux and macOS. On Windows the app also puts itself in a Job Object with KILL_ON_JOB_CLOSE, so the system
+kills every process of the job the moment the app's last handle closes. The engines run in their own process group
+(see engines.run_invocation), so a signal to a group would miss them: the tree is walked with psutil instead.
+"""
 from __future__ import annotations
 
+import logging
 import os
+import sys
 import threading
 import time
 
+import psutil
+
+logger = logging.getLogger(__name__)
+
 PARENT_WATCH_SECONDS = 1.0
+# The app passes its pid to the CLI steps it launches: the step watches that process.
+PARENT_PID_ENV = "ZAPADA_PARENT_PID"
+
+_job_handle: int | None = None
 
 
 def exit_with_parent(parent_pid: int) -> None:
-    """Para el arranque de un proceso hijo de la app: un hilo vigila que os.getppid() siga siendo la app y, si la app
-    murió (aunque sea abruptamente), el trabajador termina. Recibe el pid de la app para cubrir también una muerte
-    previa al arranque del trabajador."""
+    """For the start of a child process of the app: when the app with `parent_pid` dies, even abruptly, the child
+    kills the processes it started and ends. It receives the app's pid to also cover a death before the child
+    started."""
 
     def exit_when_parent_gone() -> None:
         while os.getppid() == parent_pid:
             time.sleep(PARENT_WATCH_SECONDS)
+        kill_descendants(os.getpid())
         os._exit(0)
 
-    threading.Thread(target=exit_when_parent_gone, name="vigilante-del-padre", daemon=True).start()
+    threading.Thread(target=exit_when_parent_gone, name="parent-watcher", daemon=True).start()
+
+
+def exit_with_parent_from_environment() -> None:
+    """A CLI step the app launched watches the app (PARENT_PID_ENV). The variable is removed at once: a CLI the step
+    starts in turn has the step as its parent and dies with it through `kill_descendants`, it must not watch the app."""
+    parent = os.environ.pop(PARENT_PID_ENV, "")
+    if parent.isdigit():
+        exit_with_parent(int(parent))
+
+
+def kill_descendants(pid: int) -> list[int]:
+    """Kills every process started by `pid`, at any depth, and returns their pids. The whole tree is read before
+    killing, because a killed process hands its own children to init and they could no longer be found."""
+    try:
+        children = psutil.Process(pid).children(recursive=True)
+    except psutil.NoSuchProcess:
+        return []
+    return _kill(children)
+
+
+def kill_process_tree(pid: int) -> list[int]:
+    """Kills `pid` and every process it started (the cancel of a step that ignored SIGTERM), and returns their
+    pids."""
+    try:
+        root = psutil.Process(pid)
+        processes = [*root.children(recursive=True), root]
+    except psutil.NoSuchProcess:
+        return []
+    return _kill(processes)
+
+
+def _kill(processes: list[psutil.Process]) -> list[int]:
+    """SIGKILL (TerminateProcess on Windows) to each process, without waiting: the app must not block, and whoever is
+    the parent of each one reaps it (QProcess for the step itself, init for the orphans)."""
+    killed = []
+    for process in processes:
+        try:
+            process.kill()
+            killed.append(process.pid)
+        except psutil.NoSuchProcess:
+            continue
+        except psutil.AccessDenied as error:
+            logger.warning("Could not kill the process %s: %s", process.pid, error)
+    return killed
+
+
+def kill_children_with_app() -> bool:
+    """On Windows, puts the app in a Job Object that kills every process of the job when the app ends, however it
+    ends; the processes it starts from then on belong to the job. Elsewhere the children watch the app themselves
+    (`exit_with_parent`). True if the job is in place."""
+    global _job_handle
+    if sys.platform != "win32" or _job_handle is not None:
+        return _job_handle is not None
+    try:
+        _job_handle = _create_kill_on_close_job()
+    except OSError as error:
+        logger.error("Could not tie the child processes to the app with a Job Object: %s", error)
+        return False
+    return True
+
+
+def _create_kill_on_close_job() -> int:
+    """A Job Object with JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE holding the current process. Its handle is never
+    closed: the system closes it when the app ends, and that kills the job."""
+    import ctypes
+    from ctypes import wintypes
+
+    class IoCounters(ctypes.Structure):
+        _fields_ = [(name, ctypes.c_ulonglong) for name in (
+            "ReadOperationCount", "WriteOperationCount", "OtherOperationCount", "ReadTransferCount",
+            "WriteTransferCount", "OtherTransferCount")]
+
+    class BasicLimitInformation(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                    ("SchedulingClass", wintypes.DWORD)]
+
+    class ExtendedLimitInformation(ctypes.Structure):
+        _fields_ = [("BasicLimitInformation", BasicLimitInformation), ("IoInfo", IoCounters),
+                    ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+    kill_on_job_close = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    extended_limit_information = 9  # JobObjectExtendedLimitInformation
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    job = kernel32.CreateJobObjectW(None, None)
+    if not job:
+        raise ctypes.WinError(ctypes.get_last_error())
+    limits = ExtendedLimitInformation()
+    limits.BasicLimitInformation.LimitFlags = kill_on_job_close
+    if not kernel32.SetInformationJobObject(wintypes.HANDLE(job), extended_limit_information, ctypes.byref(limits),
+                                            ctypes.sizeof(limits)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    if not kernel32.AssignProcessToJobObject(wintypes.HANDLE(job), wintypes.HANDLE(kernel32.GetCurrentProcess())):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return job

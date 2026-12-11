@@ -1,4 +1,4 @@
-"""Panorama por pista en el estado de la mezcla: persistencia, valores inválidos y panorama de cada archivo."""
+"""Per-track pan in the mix state: persistence, invalid values and pan of each file."""
 import pytest
 
 from zapada.audio.mix_state import (

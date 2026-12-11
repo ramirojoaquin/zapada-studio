@@ -1,34 +1,34 @@
-"""Notas y curva de altura de un seguidor de tono (SwiftF0, TRN-02) a partir de sus cuadros.
+"""Notes and pitch curve of a pitch tracker (SwiftF0, TRN-02) from its frames.
 
-El seguidor da por cuadro una altura (Hz), una confianza (0 a 1, con voz desde 0,5) y un nivel (dB); la segmentación
-de SwiftF0 (`segment_notes`) parte esos cuadros en notas con inicio, final y altura. Acá se pasa eso a los eventos
-crudos del motor (`pitch`, `start`, `end`, `amplitude`, los mismos que da Basic Pitch) y a la curva de `pitch_curve`
-de las voces (docs/formats.md). También la banda de búsqueda: el rango de la ficha con medio semitono de margen.
+The tracker gives per frame a pitch (Hz), a confidence (0 to 1, with voice from 0.5) and a level (dB); SwiftF0's
+segmentation (`segment_notes`) splits those frames into notes with onset, end and pitch. Here that is turned into the
+engine's raw events (`pitch`, `start`, `end`, `amplitude`, the same ones Basic Pitch gives) and into the voices'
+`pitch_curve` curve (docs/formats.md). Also the search band: the sheet's range with half a semitone of margin.
 
-Solo usa numpy: lo importa el motor de altura (extra `pitch`) y lo prueba la app.
+It only uses numpy: the pitch engine (extra `pitch`) imports it and the app tests it.
 """
 from __future__ import annotations
 
 import numpy as np
 
-# Margen de la banda de búsqueda a cada lado del rango de la ficha: medio semitono (una nota desafinada entra).
+# Margin of the search band on each side of the sheet's range: half a semitone (an out-of-tune note gets in).
 RANGE_MARGIN_SEMITONES = 0.5
-# Confianza desde la que un cuadro tiene voz: la calibración de SwiftF0.
+# Confidence from which a frame has voice: SwiftF0's calibration.
 VOICED_CONFIDENCE = 0.5
-# Confianza desde la que un cuadro entra en una nota al segmentar. SwiftF0 la calibra en 0,5 (VOICED_CONFIDENCE), pero
-# en una pista separada y suave la altura sale bien con confianza de 0,3 a 0,6 (el violonchelo de una obra de
-# rock a -38 dBFS) y la segmentación la descarta: ver docs/app.md, "Cobertura de las notas".
+# Confidence from which a frame enters a note when segmenting. SwiftF0 calibrates it at 0.5 (VOICED_CONFIDENCE), but
+# in a separated, soft track the pitch comes out fine with a confidence of 0.3 to 0.6 (the cello of a rock work at -38
+# dBFS) and the segmentation discards it: see docs/app.md, "Note coverage".
 NOTE_VOICING_THRESHOLD = 0.3
-# La intensidad de una nota sale de su cuadro más fuerte comparado con el más fuerte de la pista: 40 dB por debajo
-# (o más) es la intensidad mínima, como en la escala habitual de velocity MIDI.
+# A note's intensity comes from its strongest frame compared with the track's strongest: 40 dB below (or more) is the
+# minimum intensity, as on the usual MIDI velocity scale.
 DYNAMIC_RANGE_DB = 40.0
 MIN_AMPLITUDE = 1 / 127
 CONFIDENCE_EPSILON = 1e-4
 DECIMALS = 2
-# Pico al que se lleva la pista antes de SwiftF0. La confianza del modelo depende del nivel de entrada (no la
-# compuerta de silencio, que no cambia nada): una unidad curada de Otros llega baja (los Vientos de una obra de funk,
-# pico de -20 dBFS) y cada 3 o 4 dB de ganancia suman cuadros con voz sin perder precisión. Con el pico en -1 dBFS
-# toda pista entra al mismo nivel: ver docs/app.md, "Vientos y violín de una obra de funk".
+# Peak the track is brought to before SwiftF0. The model's confidence depends on the input level (not the silence gate,
+# which changes nothing): a curated unit of Others arrives low (the Winds of a funk work, peak at -20 dBFS) and every 3
+# or 4 dB of gain adds frames with voice without losing precision. With the peak at -1 dBFS every track enters at the
+# same level: see docs/app.md, "Winds and violin of a funk work".
 INPUT_PEAK = 10 ** (-1 / 20)
 
 
@@ -41,14 +41,14 @@ def hz_to_midi(hz: np.ndarray | float) -> np.ndarray:
 
 
 def search_band(low: int | None, high: int | None, model_low_hz: float, model_high_hz: float) -> tuple[float, float]:
-    """La banda en Hz donde se busca la altura: el rango de la ficha (MIDI) con el margen, dentro del del modelo."""
+    """The band in Hz where the pitch is searched: the sheet's range (MIDI) with the margin, within the model's."""
     floor = model_low_hz if low is None else max(model_low_hz, midi_to_hz(low - RANGE_MARGIN_SEMITONES))
     ceiling = model_high_hz if high is None else min(model_high_hz, midi_to_hz(high + RANGE_MARGIN_SEMITONES))
     return floor, ceiling
 
 
 def normalize_peak(audio: np.ndarray, peak: float = INPUT_PEAK) -> np.ndarray:
-    """La pista con su pico en `peak`. Una pista muda (pico 0) queda igual: no hay nada que llevar arriba."""
+    """The track with its peak at `peak`. A silent track (peak 0) stays the same: there is nothing to bring up."""
     loudest = float(np.max(np.abs(audio))) if len(audio) else 0.0
     if loudest <= 0.0:
         return audio
@@ -56,8 +56,8 @@ def normalize_peak(audio: np.ndarray, peak: float = INPUT_PEAK) -> np.ndarray:
 
 
 def shift_voicing(confidence: np.ndarray, threshold: float = NOTE_VOICING_THRESHOLD) -> np.ndarray:
-    """La confianza corrida para que `threshold` quede en 0,5, donde la segmentación de SwiftF0 decide si un cuadro
-    tiene voz: se resta el logit del umbral al de cada cuadro. Un cuadro sin confianza (0) sigue en 0."""
+    """The confidence shifted so `threshold` ends up at 0.5, where SwiftF0's segmentation decides whether a frame has
+    voice: the threshold's logit is subtracted from each frame's. A frame without confidence (0) stays at 0."""
     clipped = np.clip(np.asarray(confidence, dtype=np.float64), CONFIDENCE_EPSILON, 1 - CONFIDENCE_EPSILON)
     logit = np.log(clipped / (1 - clipped)) - np.log(threshold / (1 - threshold))
     return np.where(np.asarray(confidence) > 0, 1 / (1 + np.exp(-logit)), 0.0)
@@ -65,7 +65,7 @@ def shift_voicing(confidence: np.ndarray, threshold: float = NOTE_VOICING_THRESH
 
 def notes_to_events(notes: list[tuple[float, float, float]], timestamps: np.ndarray,
                     loudness_db: np.ndarray) -> list[dict]:
-    """Notas (inicio, final, altura en Hz) a eventos con la altura MIDI más cercana y la amplitud de su nivel."""
+    """Notes (onset, end, pitch in Hz) to events with the nearest MIDI pitch and the amplitude of their level."""
     if not notes:
         return []
     peaks = []
@@ -84,8 +84,8 @@ def notes_to_events(notes: list[tuple[float, float, float]], timestamps: np.ndar
 
 def build_frame_curve(timestamps: np.ndarray, pitch_hz: np.ndarray, confidence: np.ndarray, frame_period: float,
                       threshold: float = VOICED_CONFIDENCE) -> dict:
-    """La curva de `pitch_curve` con un punto por cuadro (`step` es el período de cuadro del seguidor): la altura
-    MIDI con decimales, `None` sin voz."""
+    """The `pitch_curve` curve with one point per frame (`step` is the tracker's frame period): the MIDI pitch with
+    decimals, `None` without voice."""
     step = round(float(frame_period), 4)
     if len(timestamps) == 0:
         return {"start": 0.0, "step": step, "midi": []}

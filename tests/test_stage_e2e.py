@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 import shutil
 import stat
 import sys
@@ -20,18 +21,20 @@ from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent, QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
+from ui_clicks import click
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
@@ -43,13 +46,17 @@ BASS_NOTES = [{"pitch": pitch, "start": 0.5 + index, "end": 1.3 + index, "veloci
 # Position of each button in the header (VIS-08): video, Viewer, Split and sidebar.
 HEADER = {"video": 0, "viewer": 1, "split": 2, "sidebar": 3}
 FAKE_ENGINE = '''#!{python}
-"""motor simulado: anuncia el paso, avanza a la mitad y espera el archivo `release` para escribir las notas."""
+"""Fake engine: announces the step, goes halfway and waits for the `release` file to write the notes."""
 import shutil
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, {source!r})
+from zapada.runtime.processes import exit_with_parent
+
+# A crashed test worker never cancels its jobs: the engine ends with it instead of waiting for `release`.
+exit_with_parent({parent})
 from zapada.progress import PlannedStep, ProgressReporter
 
 arguments = sys.argv[1:]
@@ -62,15 +69,9 @@ sys.stdout.flush()
 release = Path({release!r})
 while not release.exists():
     time.sleep(0.05)
-shutil.copy({notes!r}, root / "Transcripcion" / "midi" / f"track-{{track}}.notes.json")
+shutil.copy({notes!r}, root / "Transcription" / "midi" / f"track-{{track}}.notes.json")
 reporter.done("transcribe-track")
 '''
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)
@@ -88,8 +89,8 @@ def engine(tmp_path, monkeypatch) -> Path:
     notes = tmp_path / "bass.notes.json"
     write_notes_file(notes, "track-bass", BASS_NOTES, [])
     script = tmp_path / "fake_engine.py"
-    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
-                                         notes=str(notes)), encoding="utf-8")
+    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), parent=os.getpid(),
+                                         release=str(release), notes=str(notes)), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release
@@ -113,12 +114,12 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_bass_notes: bool = False) -> Path:
-    """A work separated into tracks (without the flac files): obra.json, stems.json and the notes of the separated
+    """A work separated into tracks (without the flac files): work.json, stems.json and the notes of the separated
     piano."""
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "stems").mkdir()
-    (transcription / "obra.json").write_text(json.dumps({"title": "Banda", "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": "Banda", "duration": 10.0}), encoding="utf-8")
     shutil.copy(FIXTURES / "band-stems.json", transcription / "stems" / "stems.json")
     write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", PIANO_NOTES, [])
     if has_bass_notes:
@@ -151,12 +152,6 @@ def open_work_in_part(qtbot, window, root: Path, track: str | None = None) -> No
         qtbot.waitUntil(lambda: bool(view.multitrack.view.headers), timeout=15000)
         headers = view.multitrack.view.headers
         open_lane_part(qtbot, window, track or ("piano" if "piano" in headers else next(iter(headers))))
-
-
-def click(widget: QWidget, position: QPoint | None = None) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
 
 
 def click_menu_action(qtbot, menu, action) -> None:
@@ -240,7 +235,7 @@ def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, wi
     QTest.mouseRelease(handle, LEFT, Qt.KeyboardModifier.NoModifier, start + QPoint(0, 120))
     top, bottom = stage.split_sizes()
     assert top > bottom
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
     qtbot.waitUntil(lambda: read_view_file(view_file).split_sizes == (top, bottom), timeout=3000)
     click(bar(window, "staff").close_button)
     assert stage.shown_viewers() == ("piano",)
@@ -352,7 +347,7 @@ def test_the_tablature_reads_the_bass_and_the_viewers_come_back_on_reopening(qtb
     assert view.tablature_instrument_id == "ukulele" and combo.currentData() == "ukulele"
     QApplication.sendEvent(combo, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
     assert view.tablature_instrument_id == "" and combo.currentData() == "bass-4-string"
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).tablature_instrument == ""
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).tablature_instrument == ""
     combo.setCurrentIndex(combo.findData("ukulele"))
     combo.activated.emit(combo.currentIndex())
     view.close_work()

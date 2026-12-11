@@ -1,11 +1,11 @@
-"""Paso `clean-audio` (COMP-21): limpia el audio original de la obra sin IA (zumbido de red de 50 o 60 Hz con sus
-armónicos, ruido de fondo y clics) y lo escribe aparte, en `Transcripcion/audio-clean.flac`, con lo medido en
-`Transcripcion/audio-clean.json`. Nunca toca `audio.wav`: el original queda siempre y la limpieza se descarta
-borrando los 2 archivos nuevos. Contrato en docs/formats.md ("Limpieza de audio").
+"""`clean-audio` step (COMP-21): cleans the work's original audio without AI (50 or 60 Hz mains hum with its harmonics,
+background noise and clicks) and writes it separately, in `Transcription/audio-clean.flac`, with what was measured in
+`Transcription/audio-clean.json`. It never touches `audio.wav`: the original always stays and the cleaning is discarded
+by deleting the 2 new files. Contract in docs/formats.md ("Audio cleanup").
 
-Se corre a pedido, no forma parte de "Completar lo que falta".
+It runs on request and is not part of "Complete missing steps".
 
-Uso: python -m zapada.works.clean_audio <carpeta-obra> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60]
+Usage: python -m zapada.works.clean_audio <work-folder> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60]
     [--amount 0-1]
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def has_clean_audio(paths: WorkPaths) -> bool:
 
 
 def discard_clean_audio(paths: WorkPaths) -> bool:
-    """Borra el audio limpio y su informe (el original no se toca); dice si había algo."""
+    """Deletes the clean audio and its report (the original is not touched); says whether there was anything."""
     found = False
     for path in (paths.clean_audio_file, paths.clean_audio_report_file):
         if path.is_file():
@@ -46,7 +46,7 @@ def discard_clean_audio(paths: WorkPaths) -> bool:
 
 
 def read_clean_report(paths: WorkPaths) -> dict | None:
-    """El informe de la última limpieza, o None si no hay o no se puede leer."""
+    """The report of the last cleaning, or None if there is none or it cannot be read."""
     try:
         return json.loads(paths.clean_audio_report_file.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -63,8 +63,8 @@ def report_payload(options: CleanOptions, report: CleanReport, seconds: float) -
 
 
 def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: ProgressReporter) -> CleanReport:
-    """Limpia `audio.wav` y escribe el resultado y su informe. El archivo se arma como `.part` y se renombra al
-    final."""
+    """Cleans `audio.wav` and writes the result and its report. The file is built as a `.part` and renamed at the
+    end."""
     import soundfile
 
     if not paths.audio_file.is_file():
@@ -88,28 +88,29 @@ def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: Progress
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=CLEAN_AUDIO_STAGE,
-                                     description="Limpia el audio original sin IA en un archivo aparte")
+                                     description="Cleans the original audio without AI into a separate file")
     parser.add_argument("work_root", type=Path)
-    parser.add_argument("--no-hum", action="store_true", help="no quita el zumbido de red")
-    parser.add_argument("--no-noise", action="store_true", help="no baja el ruido de fondo")
-    parser.add_argument("--no-clicks", action="store_true", help="no quita los clics")
+    parser.add_argument("--no-hum", action="store_true", help="does not remove the mains hum")
+    parser.add_argument("--no-noise", action="store_true", help="does not lower the background noise")
+    parser.add_argument("--no-clicks", action="store_true", help="does not remove the clicks")
     parser.add_argument("--mains", type=float, choices=MAINS_CHOICES, default=0.0,
-                        help="frecuencia de la red; sin esto se detecta")
-    parser.add_argument("--amount", type=float, default=DEFAULT_NOISE_REDUCTION, help="cuánto ruido bajar, de 0 a 1")
+                        help="mains frequency; detected without it")
+    parser.add_argument("--amount", type=float, default=DEFAULT_NOISE_REDUCTION,
+                        help="how much noise to lower, from 0 to 1")
     return parser
 
 
 def options_from_arguments(arguments: list[str] | None = None) -> tuple[Path, CleanOptions]:
     parsed = build_parser().parse_args(arguments)
     if not 0.0 <= parsed.amount <= 1.0:
-        build_parser().error("--amount va de 0 a 1")
+        build_parser().error("--amount goes from 0 to 1")
     return parsed.work_root, CleanOptions(
         is_hum_removed=not parsed.no_hum, is_noise_reduced=not parsed.no_noise, are_clicks_removed=not parsed.no_clicks,
         mains_hz=parsed.mains, noise_reduction=parsed.amount)
 
 
 def build_arguments(options: CleanOptions, work_root: Path) -> list[str]:
-    """Argumentos del CLI para encolar la limpieza (la inversa de `options_from_arguments`)."""
+    """CLI arguments to queue the cleaning (the inverse of `options_from_arguments`)."""
     arguments = [CLEAN_AUDIO_STAGE, str(work_root), "--amount", repr(float(options.noise_reduction))]
     if not options.is_hum_removed:
         arguments.append("--no-hum")

@@ -75,10 +75,10 @@ def read_anchors(sources: ScoreSources, measure_count: int) -> tuple[SyncAnchor,
     try:
         saved = read_sync_file(sources.sync)
     except ScoreSyncError as error:
-        logger.warning("No se pudo leer la sincronía de %s: %s", sources.sync, error)
+        logger.warning("Could not read the sync of %s: %s", sources.sync, error)
         return ()
     if saved.measure_count != measure_count:
-        logger.warning("La sincronía de %s es de una partitura de %d compases y esta tiene %d: se ignora",
+        logger.warning("The sync of %s belongs to a score of %d bars and this one has %d: ignoring it",
                        sources.sync, saved.measure_count, measure_count)
         return ()
     return saved.anchors
@@ -101,7 +101,7 @@ def read_minimum_figure(sources: ScoreSources | None) -> float:
     try:
         return minimum_figure_seconds(read_tempo_grid(sources.tempo).beats)
     except ScoreTimingError as error:
-        logger.warning("No se pudo leer el tempo de %s para el pentagrama fijo: %s", sources.tempo, error)
+        logger.warning("Could not read the tempo of %s for the fixed staff: %s", sources.tempo, error)
         return DEFAULT_MINIMUM_FIGURE_SECONDS
 
 
@@ -113,7 +113,7 @@ def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
     notes = [note for note in read_notes_file(path)[0] if note.get("score_id")]
     known = {note_id for entry in timemap for note_id in entry.get("on", ())}
     if not notes or any(note["score_id"] not in known for note in notes):
-        logger.warning("Las notas de %s no coinciden con la partitura grabada: la pauta sigue el mapa de tiempos", path)
+        logger.warning("The notes of %s do not match the saved score: the staff follows the tempo map", path)
         return None
     return notes
 
@@ -135,7 +135,7 @@ def read_part_rows(path: Path | None) -> list[PartRow]:
         return [PartRow(str(row.get("name") or row.get("track")), tuple(int(index) for index in row.get("parts", ())))
                 for row in rows]
     except (OSError, ValueError, TypeError, AttributeError) as error:
-        logger.warning("No se pudo leer %s: %s", path, error)
+        logger.warning("Could not read %s: %s", path, error)
         return []
 
 
@@ -150,5 +150,5 @@ def load_score(sources: ScoreSources, layout: str, transpose: int, ink: str,
         return LoadedScore(engraved, build_timing(engraved.timemap, base_clock, notes, anchors), base_clock, notes,
                            anchors)
     except CodedError as error:
-        logger.error("No se pudo preparar la partitura %s: %s", sources.musicxml, error)
+        logger.error("Could not prepare the score %s: %s", sources.musicxml, error)
         return error.info

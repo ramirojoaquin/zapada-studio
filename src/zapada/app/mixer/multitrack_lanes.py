@@ -1,6 +1,6 @@
 """The drawing of each lane of the multitrack view by its instrument family: the waveform, the notes (voice with its
 curve and syllables, the 2 hands, melodic roll, guitar strums, drum rows), the state of a lane without notes with its
-button, the Yo toco lane and the strip of an open part."""
+button, the Play along lane and the strip of an open part."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -133,7 +133,7 @@ def mine_badge_text(guide_percent: int | None) -> str:
 
 
 class LanePaintingMixin:
-    """El dibujo de los carriles de MultitrackCanvas."""
+    """The drawing of the MultitrackCanvas lanes."""
 
     def _add_lane(self, batch: QuadBatch, lane: LaneContent, position: int, rect: QRectF, now: float) -> None:
         is_mine = lane.track == self.mine_track and not self.is_strip

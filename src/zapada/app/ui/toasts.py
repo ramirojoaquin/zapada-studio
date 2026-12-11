@@ -1,6 +1,6 @@
-"""Avisos no bloqueantes (toasts) apilados abajo a la derecha de un área sin controles (la que da la ventana: el
-escenario con una obra abierta, así no tapan el transporte, la barra lateral ni el panel de trabajos); se van solos con
-un fundido."""
+"""Non-blocking notices (toasts) stacked at the bottom right of an area without controls (the one the window
+provides: the stage when a work is open, so they do not cover the transport, the sidebar or the jobs panel); they
+go away on their own with a fade."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -24,8 +24,8 @@ MAX_TOASTS = 4
 
 
 class Toast(QFrame):
-    """Un aviso (un texto fijo, o una función que lo arma en el idioma vigente y lo rehace al cambiarlo); con
-    `action_text` suma un botón (por ejemplo, ver el detalle de un trabajo que falló)."""
+    """A notice (a fixed text, or a function that builds it in the current language and rebuilds it when it changes);
+    with `action_text` it adds a button (for example, to see the detail of a failed job)."""
 
     def __init__(self, text: Text, kind: str, parent: QWidget, action_text: str = "",
                  on_action: Callable[[], None] | None = None) -> None:
@@ -82,7 +82,7 @@ class Toast(QFrame):
         self._timer.start()
 
     def keep_open(self) -> None:
-        """El aviso no se cierra solo (un proceso en curso): lo cierra quien lo creó con `dismiss`."""
+        """The notice does not close by itself (a process in progress): whoever created it closes it with `dismiss`."""
         self._timer.stop()
         self._is_kept_open = True
 
@@ -107,9 +107,9 @@ class Toast(QFrame):
 
 
 class ToastHost(QWidget):
-    """Capa transparente sobre la ventana que solo ocupa el lugar de los avisos, apilados abajo a la derecha del área
-    que da `window.toast_area()` (en coordenadas de la ventana) o, si la ventana no la tiene, de toda la ventana. La
-    capa no guarda referencias a la ventana ni a lo que sigue (así la ventana se libera apenas se cierra)."""
+    """Transparent layer over the window that only takes the place of the notices, stacked at the bottom right of the
+    area given by `window.toast_area()` (in window coordinates) or, if the window has none, of the whole window.
+    The layer keeps no references to the window or to what follows (so the window is freed as soon as it closes)."""
 
     REPOSITION_EVENTS = (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.Hide)
 
@@ -123,8 +123,7 @@ class ToastHost(QWidget):
         self.follow(window)
 
     def follow(self, widget: QWidget) -> None:
-        """Reacomoda los avisos cuando `widget` cambia de tamaño, se mueve, aparece o se oculta (lo que mueve el
-        área)."""
+        """Relayouts the notices when `widget` resizes, moves, appears or hides (what moves the area)."""
         widget.installEventFilter(self)
         self.reposition()
 
@@ -158,7 +157,7 @@ class ToastHost(QWidget):
         self.raise_()
 
     def eventFilter(self, watched, event) -> bool:
-        """Solo llegan eventos de los widgets que se siguen (`follow` instala el filtro)."""
+        """Only events from the widgets being followed arrive (`follow` installs the filter)."""
         if event.type() in self.REPOSITION_EVENTS:
             self.reposition()
         return False

@@ -177,7 +177,7 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
 
 
 def available_parts(work_root: Path, mode: str | None = None) -> list[Part]:
-    """The parts of the work for the Part menu; `mode` replaces the one in obra.json (to know the parts the work would
+    """The parts of the work for the Part menu; `mode` replaces the one in work.json (to know the parts the work would
     have in another mode). Raises CodedError if tracks.json or curation.json are broken."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)

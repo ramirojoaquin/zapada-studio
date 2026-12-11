@@ -47,12 +47,12 @@ def test_closing_the_pool_leaves_no_worker_alive():
             os.kill(process.pid, 0)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="select y SIGKILL sobre tuberías son de POSIX")
+@pytest.mark.skipif(sys.platform == "win32", reason="select and SIGKILL on pipes are POSIX only")
 def test_if_the_app_dies_suddenly_its_workers_and_the_tracker_die():
     parent = subprocess.Popen([sys.executable, "-c", ABRUPT_PARENT_CODE], stdout=subprocess.PIPE, text=True)
     try:
         ready, _, _ = select.select([parent.stdout], [], [], 60)
-        assert ready, "la app de prueba no arrancó el pool a tiempo"
+        assert ready, "the test app did not start the pool in time"
         info = json.loads(parent.stdout.readline())
         pids = info["workers"] + [info["tracker"]]
         os.kill(parent.pid, signal.SIGKILL)

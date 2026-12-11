@@ -1,5 +1,5 @@
-"""Los nombres que vienen de los datos (catálogo, cabezas de la curación, afinaciones, dudas) tienen todos su nombre en
-inglés y su traducción terminada al español, que es el nombre guardado en los datos."""
+"""The names that come from the data (catalog, curation heads, tunings, doubts) all have their English name and their
+finished Spanish translation, which is the name saved in the data."""
 from __future__ import annotations
 
 import pytest
@@ -22,13 +22,13 @@ def translate(source: str) -> str:
     return data_names.QCoreApplication.translate(data_names.CONTEXT, source)
 
 
-def test_cada_ficha_del_catalogo_tiene_nombre_en_ingles_y_su_traduccion_es_el_nombre_guardado():
+def test_each_catalog_profile_has_an_english_name_and_its_translation_is_the_stored_name():
     instruments = load_catalog().instruments
     assert instruments
     ids = {item.id for item in instruments}
     missing = sorted(ids - set(data_names.INSTRUMENT_NAMES))
-    assert not missing, f"fichas sin nombre en inglés en data_names.INSTRUMENT_NAMES: {missing}"
-    assert not set(data_names.INSTRUMENT_NAMES) - ids, "ids que ya no están en el catálogo"
+    assert not missing, f"entries without an English name in data_names.INSTRUMENT_NAMES: {missing}"
+    assert not set(data_names.INSTRUMENT_NAMES) - ids, "ids that are no longer in the catalog"
     for item in instruments:
         assert data_names.instrument_name(item.id, item.name) == data_names.INSTRUMENT_NAMES[item.id]
     install_language("es")
@@ -36,7 +36,7 @@ def test_cada_ficha_del_catalogo_tiene_nombre_en_ingles_y_su_traduccion_es_el_no
     assert names == [item.name for item in instruments]
 
 
-def test_cada_cabeza_de_la_curacion_tiene_nombre_en_ingles_y_su_traduccion_es_el_nombre_guardado():
+def test_each_curation_head_has_an_english_name_and_its_translation_is_the_stored_name():
     assert set(data_names.HEAD_NAMES) == set(TAXONOMY)
     assert all(data_names.head_name(head).isascii() for head in TAXONOMY)
     assert data_names.head_name("wind") == "Winds" and data_names.head_name("brass") == "Brass"
@@ -45,15 +45,15 @@ def test_cada_cabeza_de_la_curacion_tiene_nombre_en_ingles_y_su_traduccion_es_el
     assert names == {head: entry.name for head, entry in TAXONOMY.items()}
 
 
-def test_la_voz_bajo_y_la_cabeza_bajo_no_se_confunden():
-    """Las dos se llaman "Bajo" en español: se buscan por id, no por nombre."""
+def test_the_bass_voice_and_the_bass_head_are_not_confused():
+    """Both are called "Bajo" in Spanish: they are looked up by id, not by name."""
     install_language("es")
     assert data_names.instrument_name("bass", "Bajo") == "Bajo" and data_names.head_name("bass") == "Bajo"
     install_language("en")
     assert data_names.instrument_name("bass", "Bajo") != "Bajo" and data_names.head_name("bass") != "Bajo"
 
 
-def test_cada_afinacion_tiene_nombre_en_ingles_y_traduccion():
+def test_each_tuning_has_an_english_name_and_a_translation():
     stored = {tuning.name for item in load_catalog().instruments for tuning in item.tunings}
     assert stored <= set(data_names.TUNING_NAMES), stored - set(data_names.TUNING_NAMES)
     assert data_names.tuning_name("Estándar") == "Standard"
@@ -61,7 +61,7 @@ def test_cada_afinacion_tiene_nombre_en_ingles_y_traduccion():
     assert all(data_names.tuning_name(name) == name for name in stored)
 
 
-def test_cada_duda_y_cada_candidato_tienen_nombre_en_ingles_y_traduccion():
+def test_each_doubt_and_each_candidate_have_an_english_name_and_a_translation():
     assert set(data_names.DOUBT_NAMES) == set(AMBIGUOUS) == set(data_names.DOUBT_QUESTIONS)
     candidates = {name for entry in AMBIGUOUS.values() for name in entry["candidates"]}
     assert all(data_names.candidate_name(name).isascii() for name in candidates)
@@ -73,7 +73,7 @@ def test_cada_duda_y_cada_candidato_tienen_nombre_en_ingles_y_traduccion():
     assert all(data_names.candidate_name(name) == name for name in candidates)
 
 
-def test_la_pregunta_se_arma_con_datos_en_el_idioma_vigente():
+def test_the_question_is_built_with_data_in_the_current_language():
     def unit(question):
         return CuratedUnit(key="other/x", name="x", head=question.head, family="generic", file="x.flac", parent="other",
                            level_db=-5.0, is_doubtful=True, question=question)
@@ -98,7 +98,7 @@ def test_la_pregunta_se_arma_con_datos_en_el_idioma_vigente():
     assert data_names.unit_question(mixed).endswith("cabezas de otras familias: Órgano, Clave.")
 
 
-def test_los_candidatos_que_son_nombres_de_cabezas_se_traducen():
+def test_the_candidates_that_are_head_names_are_translated():
     install_language("en")
     assert data_names.candidate_name("Órgano") == "Organ"
     install_language("es")

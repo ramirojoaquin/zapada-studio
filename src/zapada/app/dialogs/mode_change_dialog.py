@@ -62,7 +62,7 @@ def plan_summary(paths: WorkPaths, plan: pipeline.ModeChangePlan) -> str:
     if plan.replaced_edits:
         edits = html.escape(", ".join(edit_name(paths, path) for path in plan.replaced_edits))
         lines.append(translate("ModeChange", "<b>Lost:</b> {edits} no longer match the new results (a copy stays in "
-                                             "backups).").format(edits=edits))
+                                             "backups).", None, len(plan.replaced_edits)).format(edits=edits))
     else:
         lines.append(translate("ModeChange", "<b>Lost:</b> nothing, your corrections of notes, hands, lyrics, markers "
                                              "and annotations stay."))

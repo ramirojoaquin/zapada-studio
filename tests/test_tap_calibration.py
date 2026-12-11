@@ -1,4 +1,4 @@
-"""Calibración de la latencia con toques (COMP-06) sin interfaz: toques sintéticos de desfase conocido."""
+"""Latency calibration with taps (COMP-06) without an interface: synthetic taps of known offset."""
 from __future__ import annotations
 
 import numpy as np
@@ -55,7 +55,7 @@ def test_taps_before_the_click_are_implausible():
 
 
 class FakeOutput:
-    """Toca todo el tren de una vez, con un reloj que corre bloque a bloque desde `start_at`."""
+    """Plays the whole train at once, with a clock that runs block by block from `start_at`."""
 
     start_at = 100.0
 

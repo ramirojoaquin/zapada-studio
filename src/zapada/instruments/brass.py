@@ -1,11 +1,11 @@
-"""Metales (VIS-15, VIS-20): pistones y vara por serie de armónicos. Lógica pura.
+"""Brass (VIS-15, VIS-20): valves and slide by harmonic series. Pure logic.
 
-El tubo abierto suena sus armónicos. La ficha da el segundo armónico abierto (harmonic_base). Cada pistón o posición de
-vara baja la altura en semitonos. Para una nota se buscan las combinaciones y el número de armónico que la dan dentro de
-la tolerancia. El primer armónico (la nota de pedal) cuenta: en tubas y bombardinos el cuarto pistón lo baja a la
-región grave. El corno doble tiene un gatillo (trigger_base): con el gatillo el mismo juego de pistones suena la serie
-de la otra tonalidad. Los semitonos de los pistones (2, 1, 3 y 5) son la convención de la práctica; a revisar con un
-músico.
+The open tube sounds its harmonics. The sheet gives the second open harmonic (harmonic_base). Each valve or slide
+position lowers the pitch by semitones. For a note, the combinations and the harmonic number that give it within the
+tolerance are searched. The first harmonic (the pedal note) counts: on tubas and euphoniums the fourth valve lowers
+it into the low register. The double horn has a trigger (trigger_base): with the trigger the same set of valves
+sounds the series of the other key. The valve semitones (2, 1, 3 and 5) are the practice convention; to be reviewed
+with a musician.
 """
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ import math
 from dataclasses import dataclass
 from itertools import combinations
 
-VALVE_LOWERING_SEMITONES = (2, 1, 3, 5)  # pistones 1, 2, 3 y 4
+VALVE_LOWERING_SEMITONES = (2, 1, 3, 5)  # valves 1, 2, 3 and 4
 SLIDE_POSITIONS = 7
-MIN_PARTIAL = 1  # el primer armónico es la nota de pedal
+MIN_PARTIAL = 1  # the first harmonic is the pedal note
 MAX_PARTIAL = 16
 TOLERANCE_SEMITONES = 0.5
 THIRD_VALVE_ALONE = (3,)
@@ -23,9 +23,9 @@ THIRD_VALVE_ALONE = (3,)
 
 @dataclass(frozen=True)
 class BrassFingering:
-    """Pistones presionados (1 a 4, vacío = al aire) o posición de vara, y el armónico que suena.
+    """Valves pressed (1 to 4, empty = open) or slide position, and the harmonic that sounds.
 
-    trigger es True cuando el corno doble usa el gatillo (la serie de la otra tonalidad).
+    trigger is True when the double horn uses the trigger (the series of the other key).
     """
 
     valves: tuple[int, ...]
@@ -37,7 +37,7 @@ class BrassFingering:
 
 @dataclass(frozen=True)
 class _Setting:
-    """Un ajuste del instrumento: pistones o vara, su bajada, la base de su serie y si usa el gatillo."""
+    """An instrument setting: valves or slide, its lowering, the base of its series and whether it uses the trigger."""
 
     valves: tuple[int, ...]
     slide_position: int | None
@@ -47,12 +47,12 @@ class _Setting:
 
 
 def _partial_midi(harmonic_base: int, partial: int, lowering: int) -> float:
-    """Altura (MIDI, con decimales) del armónico `partial` con esa bajada. El segundo armónico es la base."""
+    """Pitch (MIDI, with decimals) of the harmonic `partial` with that lowering. The second harmonic is the base."""
     return harmonic_base + 12 * math.log2(partial / 2) - lowering
 
 
 def _fingerings_for_settings(midi: int, settings: list[_Setting]) -> tuple[BrassFingering, ...]:
-    """Combina cada ajuste con cada armónico, y deja los que caen en la tolerancia."""
+    """Combines each setting with each harmonic, and keeps those that fall within the tolerance."""
     found = []
     for setting in settings:
         for partial in range(MIN_PARTIAL, MAX_PARTIAL + 1):
@@ -76,9 +76,9 @@ def piston_fingerings(
     valves: int,
     trigger_base: int | None = None,
 ) -> tuple[BrassFingering, ...]:
-    """Combinaciones de pistones que dan la nota, la más sencilla primero (menos pistones, armónico más bajo).
+    """Valve combinations that give the note, the simplest first (fewer valves, lower harmonic).
 
-    Con trigger_base (corno doble) se suman los ajustes con el gatillo, sobre la serie de esa tonalidad.
+    With trigger_base (double horn) the settings with the trigger are added, over the series of that key.
     """
     settings = []
     for count in range(valves + 1):
@@ -101,15 +101,15 @@ def piston_fingerings(
 
 
 def _piston_simplicity(fingering: BrassFingering) -> tuple:
-    """Menos pistones y armónico más bajo primero. El 3 solo suena bajo: la práctica toca 1-2 y deja el 3 de
-    alterna, así que cuenta como 2 pistones y pierde el empate con 1-2."""
+    """Fewer valves and lower harmonic first. The 3 only sounds low: in practice players use 1-2 and leave the 3 as an
+    alternate, so it counts as 2 valves and loses the tie with 1-2."""
     is_third_alone = fingering.valves == THIRD_VALVE_ALONE
     return (len(fingering.valves) + int(is_third_alone), is_third_alone, fingering.partial,
             abs(fingering.error_semitones))
 
 
 def slide_fingerings(sounding_midi: int, harmonic_base: int) -> tuple[BrassFingering, ...]:
-    """Posiciones de la vara que dan la nota, la más cercana a la primera posición primero."""
+    """Slide positions that give the note, the closest to first position first."""
     settings = [
         _Setting(valves=(), slide_position=position, lowering=position - 1, harmonic_base=harmonic_base)
         for position in range(1, SLIDE_POSITIONS + 1)

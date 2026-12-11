@@ -1,5 +1,5 @@
-"""Íconos propios de instrumentos: cada SVG es válido y no está vacío, la lista de ids coincide con el catálogo,
-el color del tema llega al dibujo y el respaldo de familia funciona."""
+"""Own instrument icons: each SVG is valid and not empty, the list of ids matches the catalog,
+the theme color reaches the drawing and the family fallback works."""
 from __future__ import annotations
 
 import re
@@ -12,7 +12,7 @@ from PySide6.QtSvg import QSvgRenderer
 from zapada.app.ui import theme
 from zapada.app.ui.instrument_icons import FAMILY_ICON_DIR, INSTRUMENT_ICON_DIR, instrument_icon, instrument_icon_path
 
-# Ids del catálogo (docs/spec, VIS-02): 75 instrumentos, 3 de ellos visores genéricos.
+# Catalog ids (docs/spec, VIS-02): 75 instruments, 3 of them generic viewers.
 INSTRUMENT_IDS = (
     "piano", "organ", "synthesizer", "harpsichord", "melodica", "piano-accordion", "stradella-accordion",
     "button-accordion", "bandoneon", "harp",

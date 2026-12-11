@@ -130,7 +130,7 @@ class PipelineRunner(QObject):
                            stages=tuple(self.remaining_plan(root).steps))
 
     def separate_task(self, root: Path, title: str) -> TaskRequest:
-        """The "Separate instruments" action: the work becomes a band (obra.json records it) and the separation, the
+        """The "Separate instruments" action: the work becomes a band (work.json records it) and the separation, the
         transcription of the separated piano and the score are queued."""
         def enqueue() -> list[Job]:
             paths = WorkPaths(root)
@@ -144,7 +144,7 @@ class PipelineRunner(QObject):
                            stages=tuple(pipeline.separation_steps(is_lyrics_wanted)))
 
     def mode_change_task(self, root: Path, title: str, mode: str) -> TaskRequest:
-        """"Change the mode" of an imported work: obra.json records the new mode as the user's and the steps that
+        """"Change the mode" of an imported work: work.json records the new mode as the user's and the steps that
         depend on the mode are queued (pipeline.plan_mode_change, read again when queuing, with the mode already
         recorded). The separation is not redone."""
         def enqueue() -> list[Job]:
@@ -170,7 +170,7 @@ class PipelineRunner(QObject):
                           label: str = IMPORT_WORK_LABEL) -> JobGroup:
         """The pipeline in order even with steps done (redone ones are copied to backups/ first). `stages` queues only
         those steps (the import first queues the ones that only need the audio); `title` is the work's while
-        obra.json does not exist yet."""
+        work.json does not exist yet."""
         document = pipeline.read_work_document(WorkPaths(root))
         if not document and title:
             document = {"title": title}

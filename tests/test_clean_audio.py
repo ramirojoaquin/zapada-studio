@@ -1,4 +1,4 @@
-"""Limpieza de audio sin IA con señales sintéticas: zumbido de 50 y 60 Hz, clics, ruido y la señal útil (COMP-21)."""
+"""Audio cleaning without AI with synthetic signals: 50 and 60 Hz hum, clicks, noise and the useful signal (COMP-21)."""
 from __future__ import annotations
 
 import numpy as np
@@ -25,8 +25,8 @@ def tone(frequency: float, amplitude: float, seconds: float = SECONDS) -> np.nda
 
 
 def melody() -> np.ndarray:
-    """Una señal útil sin saltos: notas de 0,4 s con envolvente y 0,1 s de silencio entre ellas, lejos de los 50 y
-    60 Hz y de sus armónicos (de 330 a 1200 Hz)."""
+    """A useful signal without jumps: 0.4 s notes with an envelope and 0.1 s of silence between them, far from 50 and
+    60 Hz and their harmonics (from 330 to 1200 Hz)."""
     notes = []
     for frequency in (330.0, 440.0, 523.25, 659.25, 880.0, 1174.66) * 2:
         envelope = np.hanning(int(RATE * 0.4))

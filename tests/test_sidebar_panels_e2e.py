@@ -3,10 +3,11 @@ the metronome and the wait mode in sight without scrolling, a single switch styl
 section and the exports together, and the blocks with their fix."""
 from __future__ import annotations
 
+import pytest
 from PySide6.QtCore import QPoint, QTimer
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 from test_practice_e2e import right_click
-from test_stage_e2e import click, make_band_work, open_work, process_pool, window  # noqa: F401
+from test_stage_e2e import click, make_band_work, open_work, window  # noqa: F401
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.ui.controls import ToggleSwitch
@@ -15,6 +16,8 @@ from zapada.app.work.annotations_panel import AnnotationDialog, AnnotationsPanel
 from zapada.app.work.lyrics_source import LyricsSourceSection
 from zapada.lyrics.sources import SOURCE_LRCLIB, SOURCE_WHISPER
 from zapada.works.annotations import Annotation
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 WINDOW_WIDTH, WINDOW_HEIGHT = 1500, 900
 

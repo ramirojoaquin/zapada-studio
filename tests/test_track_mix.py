@@ -1,4 +1,4 @@
-"""Mezcla de pistas: lectura sincronizada, rampa de los cambios, picos y niveles para los vúmetros."""
+"""Track mix: synchronized reading, ramp of the changes, peaks and levels for the meters."""
 from pathlib import Path
 
 import numpy as np

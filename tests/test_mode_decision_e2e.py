@@ -1,6 +1,6 @@
-"""Cuadro de decisión del modo detectado (IMP-04) y el diálogo de importación (IMP-05, IMP-11), con clics reales en la
-ventana principal offscreen. La cola no arranca procesos: cada trabajo se da por terminado a mano. "Escuchar 10 s" suena
-con mpv a la salida nula."""
+"""Decision box of the detected mode (IMP-04) and the import dialog (IMP-05, IMP-11), with real clicks in the
+offscreen main window. The queue starts no processes: each job is finished by hand. "Listen 10 s" sounds
+with mpv on the null output."""
 from __future__ import annotations
 
 import json
@@ -23,7 +23,6 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
-from zapada.app.work import work_loader
 from zapada.works import library, pipeline
 from zapada.works.modes import (
     CHOSEN_BY_DETECTION,
@@ -37,14 +36,10 @@ from zapada.works.modes import (
 )
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 AUDIO_SECONDS = 30.0
 SAMPLE_RATE = 22050
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture
@@ -65,7 +60,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def write_tone(path: Path) -> None:
-    """30 s de una senoidal de 440 Hz en WAV de 16 bits: lo que fetch dejaría en audio.wav."""
+    """30 s of a 440 Hz sine in 16-bit WAV: what fetch would leave in audio.wav."""
     frames = b"".join(struct.pack("<h", round(8000 * math.sin(2 * math.pi * 440 * index / SAMPLE_RATE)))
                       for index in range(int(AUDIO_SECONDS * SAMPLE_RATE)))
     with wave.open(str(path), "wb") as output:
@@ -107,7 +102,7 @@ def click(button) -> None:
 
 @pytest.fixture
 def detected_import(window, monkeypatch):
-    """Una importación con "Detectarlo automáticamente" elegido con clics, con el fetch terminado."""
+    """An import with "Detect automatically" chosen with clicks, with the fetch finished."""
     session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
     finish_fetch(window, session)
     return session, window.tasks.dialogs[session]
@@ -174,7 +169,7 @@ def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, d
     clock.now += 3600
     qtbot.wait(500)
     assert session.mode_question == ModeQuestion.CHOOSING
-    assert "separate-stems" not in stages(session), "la cuenta no sigue cuando pidió cambiar"
+    assert "separate-stems" not in stages(session), "the countdown stops when a change was asked for"
     click(decision.mode_buttons[MODE_ORCHESTRA])
     assert not decision.isVisible() and not panel.isVisible()
     # Piano solo and orchestra transcribe the mix and are separated too (every mode separates).
@@ -208,7 +203,7 @@ def test_in_the_background_a_safe_detection_continues_by_itself(qtbot, window, d
     progress.close()
     finish_detection(window, session, SAFE_BAND)
     qtbot.wait(300)
-    assert not progress.isVisible(), "una detección segura no trae la ventana al frente"
+    assert not progress.isVisible(), "a confident detection does not bring the window to the front"
     assert session.mode_question == ModeQuestion.COUNTDOWN
     clock.now += 11
     qtbot.waitUntil(lambda: "separate-stems" in stages(session), timeout=2000)
@@ -248,7 +243,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert panel.message.text() == ("It is not clear whether it is a band or an orchestra. "
                                     "It is waiting for your decision.")
     analyze = next(job for job in session.jobs if job.stage == "analyze")
-    assert analyze.is_active, "el análisis, común a banda y orquesta, ya está en la cola"
+    assert analyze.is_active, "the analysis, common to band and orchestra, is already queued"
     # Band and orchestra both separate: the separation runs meanwhile, the transcription waits for the mode.
     assert "separate-stems" in stages(session) and "transcribe-audio" not in stages(session)
     qtbot.wait(400)
@@ -273,7 +268,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert preview.is_playing
     click(decision.change_button)
     click(decision.mode_buttons[MODE_BAND])
-    assert not preview.is_playing, "elegir el modo frena la escucha"
+    assert not preview.is_playing, "choosing the mode stops the preview"
     assert not panel.isVisible()
     assert stages(session)[-2:] == ["separate-stems", "curate-stems"] and "transcribe-audio" not in stages(session)
     stored = stored_mode(session)

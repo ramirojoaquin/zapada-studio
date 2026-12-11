@@ -1,5 +1,5 @@
-"""Escenas de los visores de digitación (F9b): un cuadro fuera de pantalla con tiempo dado y notas conocidas,
-determinista, y qué se marca en cada diagrama (llaves, pistones, posición de vara, agujero, botón y fuelle)."""
+"""Scenes of the fingering viewers (F9b): an off-screen frame with a given time and known notes,
+deterministic, and what is marked in each diagram (keys, valves, slide position, hole, button and bellows)."""
 from types import SimpleNamespace
 
 import numpy as np
@@ -66,14 +66,15 @@ def scene_for(viewer: str, instrument_id: str, line, pitch_mode: str = PITCH_WRI
 
 
 def diagram_rect(scene: OffscreenFingering) -> QRectF:
-    """El rectángulo del diagrama en el panel que la escena ya dibujó (el panel queda arriba del carril, y el alto
-    del carril lo decide la escena según su tipo)."""
+    """The rectangle of the diagram in the panel that the scene already drew (the panel stays above the lane, and the
+    height
+    of the lane is decided by the scene according to its type)."""
     return panel_rects(scene.layout()[0][0])[1]
 
 
 def is_tinted(color: QColor, target: QColor) -> bool:
-    """El tono del color buscado, con al menos 2/3 de su saturación: el borde aclarado de un botón encendido entra
-    y los botones apagados, grises, no."""
+    """The hue of the sought color, with at least 2/3 of its saturation: the lightened border of a lit button counts
+    and the turned-off, gray buttons do not."""
     return abs(color.hue() - target.hue()) < 12 and color.saturation() > target.saturation() * 2 / 3
 
 
@@ -94,7 +95,7 @@ def test_the_frame_depends_only_on_time_and_does_not_move_the_clock():
 
 
 def test_the_alto_sax_marks_the_keys_of_the_fingering():
-    """C#4 real en el saxo alto es Bb4 escrito: primer dedo y bis apretados, el resto no."""
+    """Real C#4 on the alto sax is written Bb4: first finger and bis pressed, the rest not."""
     instrument = CATALOG.get("alto-sax")
     line = build_woodwind_line(*melody("C#4"), instrument)
     pressed = line.steps[0].fingering.keys
@@ -111,7 +112,7 @@ def test_the_alto_sax_marks_the_keys_of_the_fingering():
 
 
 def test_what_the_table_does_not_cover_invents_no_keys():
-    """El D6 del oboe está fuera de la tabla: ninguna llave marcada y el aviso en rojo."""
+    """The oboe D6 is outside the table: no key marked and the notice in red."""
     instrument = CATALOG.get("oboe")
     line = build_woodwind_line(*melody("D6"), instrument)
     assert line.steps[0].fingering is None and line.uncovered == 1
@@ -131,7 +132,7 @@ def test_a_doubtful_note_says_so():
 
 
 def test_the_trumpet_presses_valves_1_and_3():
-    """C4 real en la trompeta en Sib es D4 escrito: pistones 1 y 3 abajo, el 2 arriba."""
+    """Real C4 on the Bb trumpet is written D4: valves 1 and 3 down, 2 up."""
     instrument = CATALOG.get("trumpet-bb")
     line = build_brass_line(*melody("C4"), instrument)
     assert line.steps[0].fingering.valves == (1, 3)
@@ -157,7 +158,7 @@ def test_the_trombone_marks_the_slide_position():
 
 
 def test_the_harmonica_marks_the_hole_and_the_direction():
-    """G4 en la diatónica en C es -2 (aspirar el agujero 2)."""
+    """G4 on the diatonic in C is -2 (draw hole 2)."""
     instrument = CATALOG.get("diatonic-harmonica")
     line = build_harmonica_line(*melody("G4"), instrument, "C")
     option = line.steps[0].option
@@ -206,7 +207,7 @@ def test_the_viewers_build_the_line_with_the_options_and_notify():
                             "velocity": 90, "hand": "R"} for index, name in enumerate(("C#4", "E4", "G4", "D6"))])
     viewers.apply(WOODWIND_VIEWER, notes, "oboe", 0, theme.ACCENT)
     assert viewers.context(WOODWIND_VIEWER).instrument.id == "oboe"
-    assert viewers.notice(WOODWIND_VIEWER) == "1 notes without a fingering"
+    assert viewers.notice(WOODWIND_VIEWER) == "1 note without a fingering"
     viewers.set_option(WOODWIND_VIEWER, OPTION_INSTRUMENT, "tenor-sax")
     viewers.apply(WOODWIND_VIEWER, notes, "oboe", 0, theme.ACCENT)
     assert viewers.context(WOODWIND_VIEWER).instrument.id == "tenor-sax"
@@ -222,8 +223,8 @@ def test_the_viewers_build_the_line_with_the_options_and_notify():
 
 
 def test_a_section_in_lines_stacks_one_panel_and_one_lane_per_line():
-    """La trompeta 1 (C4 real, pistones 1 y 3) arriba y la 2 (A3 real, otros pistones) abajo:
-    cada fila marca los pistones de su propia nota."""
+    """Trumpet 1 (real C4, valves 1 and 3) on top and 2 (real A3, other valves) below:
+    each row marks the valves of its own note."""
     instrument = CATALOG.get("trumpet-bb")
     top, bottom = build_brass_line(*melody("C4"), instrument), build_brass_line(*melody("A3"), instrument)
     context = PanelContext(VALVES_VIEWER, instrument, PITCH_WRITTEN, "C", theme.ACCENT.rgba())
@@ -244,15 +245,15 @@ def test_a_section_in_lines_stacks_one_panel_and_one_lane_per_line():
 
 
 class _ImageSink:
-    """Un renderer que solo recibe las imágenes de los textos."""
+    """A renderer that only receives the images of the texts."""
 
     def set_image(self, key, image, version) -> None:
         pass
 
 
 def test_the_chip_lane_does_not_paint_outside_its_rectangle():
-    """Con líneas apiladas, a la izquierda del carril están los paneles: una nota larga que empezó antes del borde
-    deja su ficha y su estela dentro del carril."""
+    """With stacked lines, the panels are to the left of the lane: a long note that started before the edge
+    leaves its tab and its trail inside the lane."""
     lane = ChipLane("valves")
     lane.set_notes(LaneNotes((LaneRow("Trompeta 1"), LaneRow("Trompeta 2")), np.array([0, 1], dtype=np.int32),
                              np.array([0.0, 9.5]), np.array([12.0, 10.5]), ("1-2", "0"),

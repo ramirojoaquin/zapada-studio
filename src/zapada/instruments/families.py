@@ -1,7 +1,7 @@
-"""Algoritmo de cada familia: qué calcula el visor para cada nota de una parte. Un solo punto de entrada por familia.
+"""Algorithm of each family: what the viewer computes for each note of a part. A single entry point per family.
 
-Cada algoritmo recibe la ficha y los eventos (listas de notas MIDI en altura real que suenan juntas) y devuelve, por
-evento, una tupla con el resultado de cada nota. Agregar un instrumento a una familia no cambia nada aquí.
+Each algorithm receives the sheet and the events (lists of MIDI notes at real pitch that sound together) and
+returns, per event, a tuple with the result of each note. Adding an instrument to a family changes nothing here.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def _keyboard(instrument: Instrument, events: Events) -> tuple:
 
 def _fit_each_note(instrument: Instrument, events: Events) -> tuple:
     if not instrument.is_pitched:
-        raise ValueError(f"{instrument.id} no tiene altura: no se puede ajustar a un rango")
+        raise ValueError(f"{instrument.id} has no pitch: it cannot be fitted to a range")
     return tuple(tuple(fit_to_range(midi, instrument.range_low, instrument.range_high) for midi in event)
                  for event in events)
 
@@ -41,7 +41,7 @@ def _bowed(instrument: Instrument, events: Events) -> tuple:
 
 
 def _woodwind(instrument: Instrument, events: Events) -> tuple:
-    """Por nota: altura real, nota escrita, ajuste al rango y digitaciones de la nota ya ajustada."""
+    """Per note: real pitch, written note, range adjustment and fingerings of the already adjusted note."""
     results = []
     for event in events:
         notes = []

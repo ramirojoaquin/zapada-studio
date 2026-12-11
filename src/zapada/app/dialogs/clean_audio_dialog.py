@@ -1,7 +1,7 @@
-"""Diálogo Limpiar audio (COMP-21): quita el zumbido de red, el ruido de fondo y los clics del audio original, sin IA,
-en un archivo aparte (el original no se toca). Después deja escuchar 10 s del centro con A (original) y B (limpio) y
-descartar la limpieza. La vista de obra encola el trabajo `clean-audio` (zapada.works.clean_audio) y avisa cuando
-termina con `refresh()`."""
+"""Clean audio dialog (COMP-21): removes mains hum, background noise and clicks from the original audio, without AI,
+into a separate file (the original is untouched). Then it lets the user listen to 10 s from the middle with A
+(original) and B (clean) and discard the cleanup. The work view queues the `clean-audio` job
+(zapada.works.clean_audio) and reports when it finishes with `refresh()`."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -22,7 +22,7 @@ SIDE_ORIGINAL, SIDE_CLEAN = "original", "clean"
 
 
 class CleanAudioDialog(QDialog):
-    """`clean_requested` trae lo elegido; la vista de obra encola el trabajo y llama a `set_is_running`."""
+    """`clean_requested` carries the choices; the work view queues the job and calls `set_is_running`."""
 
     clean_requested = Signal(object)
     discarded = Signal()
@@ -126,7 +126,7 @@ class CleanAudioDialog(QDialog):
         self.refresh()
 
     def refresh(self) -> None:
-        """Vuelve a leer el disco: botones, estado, medición y A/B según haya o no una limpieza hecha."""
+        """Reads the disk again: buttons, status, measurement and A/B depending on whether a cleanup exists."""
         has_result = self.has_result()
         self.clean_button.setEnabled(self.can_clean())
         self.clean_button.setText(translate("CleanAudioDialog", "Clean again") if has_result
@@ -191,7 +191,7 @@ class CleanAudioDialog(QDialog):
             self.preview.play(self.side_file(), float(report["seconds"]))
 
     def _on_side_changed(self, _side: str) -> None:
-        """Cambiar de A a B (o al revés) mientras suena sigue con el mismo tramo, ahora del otro audio."""
+        """Switching from A to B (or back) while playing continues with the same span, now from the other audio."""
         if self.preview.is_playing:
             self._listen()
 
@@ -204,7 +204,7 @@ class CleanAudioDialog(QDialog):
             error=detail))
 
     def discard(self) -> None:
-        """Borra la limpieza y su informe; el original queda."""
+        """Deletes the cleanup and its report; the original stays."""
         self.preview.stop()
         if discard_clean_audio(self.paths):
             self.discarded.emit()

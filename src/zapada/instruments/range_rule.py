@@ -1,4 +1,5 @@
-"""Regla de rango (VIS-06): si una nota no entra en el rango del visor, se muestra en la octava que entra y se avisa."""
+"""Range rule (VIS-06): if a note does not fit the viewer's range, it is shown in the octave that fits and a notice is
+given."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,14 +9,14 @@ OCTAVE_SEMITONES = 12
 
 
 class RangeAdjustment(Enum):
-    IN_RANGE = "en_rango"
-    OCTAVES_SHIFTED = "octava_corrida"
-    NO_FIT = "sin_octava_que_entre"
+    IN_RANGE = "in-range"
+    OCTAVES_SHIFTED = "octaves-shifted"
+    NO_FIT = "no-fit"
 
 
 @dataclass(frozen=True)
 class RangeFit:
-    """midi: nota a mostrar. octaves: octavas corridas (positivo = arriba). Con NO_FIT la nota queda igual."""
+    """midi: the note to show. octaves: octaves shifted (positive = up). With NO_FIT the note stays as it was."""
 
     midi: int
     adjustment: RangeAdjustment
@@ -23,9 +24,9 @@ class RangeFit:
 
 
 def fit_to_range(midi: int, low: int, high: int) -> RangeFit:
-    """Corre la nota por octavas hasta que entre en [low, high]. Si ninguna octava entra, devuelve NO_FIT."""
+    """Shifts the note by octaves until it fits in [low, high]. If no octave fits, it returns NO_FIT."""
     if low > high:
-        raise ValueError("el rango es invertido: low mayor que high")
+        raise ValueError("the range is inverted: low is higher than high")
     if low <= midi <= high:
         return RangeFit(midi=midi, adjustment=RangeAdjustment.IN_RANGE, octaves=0)
     octaves = -(-(low - midi) // OCTAVE_SEMITONES) if midi < low else -((midi - high) // OCTAVE_SEMITONES)

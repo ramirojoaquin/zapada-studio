@@ -1,13 +1,13 @@
-"""Cuerdas frotadas (VIS-19): posición de la mano y dedo para cada nota. Lógica pura.
+"""Bowed strings (VIS-19): hand position and finger for each note. Pure logic.
 
-Modelo por semitonos: en la 1.ª posición el 1.º, 2.º, 3.º y 4.º dedo caen a 2, 4, 5 y 7 semitonos de la cuerda al aire
-(la escala de sol en la cuerda de sol, las cintas guía), y cada dedo también medio tono más abajo o más arriba
-(`FINGER_REACH`), como el do natural en la cuerda de la. Cada posición sube la mano dos semitonos. Es una aproximación
-de tocabilidad; a revisar con un músico.
+Semitone model: in 1st position the 1st, 2nd, 3rd and 4th fingers fall 2, 4, 5 and 7 semitones from the open string
+(the G scale on the G string, the guide tapes), and each finger also a half step lower or higher (`FINGER_REACH`),
+like the C natural on the A string. Each position moves the hand up two semitones. It is an approximation of
+playability; to be reviewed with a musician.
 
-La elección es un camino de menor costo sobre toda la melodía (programación dinámica, igual que las cuerdas con
-trastes): cada nota tiene sus posiciones posibles, y el costo suma el uso de cada posición, el cambio de posición de la
-mano y el cambio de cuerda. Una cuerda al aire no mueve la mano, así que no cuenta para el cambio de posición.
+The choice is a lowest-cost path over the whole melody (dynamic programming, like fretted strings): each note has
+its possible positions, and the cost adds the use of each position, the hand's position change and the string
+change. An open string does not move the hand, so it does not count for the position change.
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from zapada.instruments.viterbi import cheapest_path
 
 FINGER_SEMITONES = {1: 2, 2: 4, 3: 5, 4: 7}
-# Cada dedo también se apoya medio tono más abajo o más arriba de su cinta (el 2.º "bajo" del do en la cuerda de la,
-# el 3.º "alto" del sol# en la de re): semitonos que alcanza cada dedo en la 1.ª posición.
+# Each finger also rests a half step lower or higher than its tape (the 2nd "low" for the C on the A string, the 3rd
+# "high" for the G# on the D string): semitones each finger reaches in 1st position.
 FINGER_REACH = {1: (1, 2), 2: (3, 4), 3: (5, 6), 4: (7,)}
 POSITIONS = (1, 2, 3, 4, 5, 6, 7)
 POSITION_SHIFT_SEMITONES = 2
@@ -29,7 +29,7 @@ POSITION_USE_COST = 0.1
 
 @dataclass(frozen=True)
 class BowedPosition:
-    """Cuerda (índice en la ficha), posición (0 = al aire) y dedo (0 = al aire)."""
+    """String (index in the sheet), position (0 = open) and finger (0 = open)."""
 
     string: int
     position: int
@@ -41,7 +41,7 @@ class BowedPosition:
 
 
 def bowed_options(midi: int, open_strings: Sequence[int]) -> tuple[BowedPosition, ...]:
-    """Todas las combinaciones de cuerda, posición y dedo que dan la nota."""
+    """All the combinations of string, position and finger that give the note."""
     options = []
     for string_index, open_midi in enumerate(open_strings):
         offset = midi - open_midi
@@ -58,7 +58,7 @@ def bowed_options(midi: int, open_strings: Sequence[int]) -> tuple[BowedPosition
 
 
 def highest_bowed_note(open_strings: Sequence[int]) -> int:
-    """La nota más aguda que da el modelo: el dedo 4 en la última posición de la cuerda más aguda."""
+    """The highest note the model gives: finger 4 in the last position of the highest string."""
     return max(open_strings) + FINGER_SEMITONES[4] + POSITION_SHIFT_SEMITONES * (POSITIONS[-1] - 1)
 
 
@@ -77,11 +77,11 @@ def _transition_cost(previous: BowedPosition, current: BowedPosition) -> float:
 
 def assign_bowed(midis: Sequence[int], open_strings: Sequence[int],
                  fixed_position: int = 0) -> tuple[tuple[BowedPosition, ...], ...]:
-    """Para cada nota, las posiciones posibles ordenadas: la primera es la elegida por el camino de menor costo.
+    """For each note, the possible positions in order: the first one is the one chosen by the lowest-cost path.
 
-    El resto son alternativas, ordenadas por lo que cuestan desde la nota anterior elegida. Con `fixed_position`
-    (Posición del visor) solo se eligen esa posición y las cuerdas al aire, salvo en las notas que no entran ahí.
-    Lanza ValueError si una nota no se puede tocar en esas cuerdas.
+    The rest are alternatives, sorted by what they cost from the previous chosen note. With `fixed_position` (the
+    viewer's Position) only that position and the open strings are chosen, except for the notes that do not fit there.
+    Raises ValueError if a note cannot be played on those strings.
     """
     states = []
     for midi in midis:
@@ -90,7 +90,7 @@ def assign_bowed(midis: Sequence[int], open_strings: Sequence[int],
             options = tuple(option for option in options
                             if option.open or option.position == fixed_position) or options
         if not options:
-            raise ValueError(f"la nota {midi} no se puede tocar en estas cuerdas al aire {tuple(open_strings)}")
+            raise ValueError(f"the note {midi} cannot be played on these open strings {tuple(open_strings)}")
         states.append(options)
     if not states:
         return ()

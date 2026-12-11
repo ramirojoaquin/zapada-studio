@@ -1,19 +1,20 @@
-"""Visores de cuerdas con clics reales sobre la ventana entera (F9a: VIS-10, VIS-13, VIS-19, VIS-21, VIS-24): elegir
-la parte en el menú Parte, el visor en el menú Visor (el nativo primero), ver las notas puestas en las cuerdas y
-cambiar sus opciones desde la barra (con clic derecho para volver a la de omisión); las opciones vuelven al reabrir
-la obra.
+"""String viewers with real clicks on the whole window (F9a: VIS-10, VIS-13, VIS-19, VIS-21, VIS-24): choosing
+the part in the Part menu, the viewer in the Viewer menu (the native one first), seeing the notes placed on the strings
+and
+changing their options from the bar (with a right click to go back to the default); the options come back on reopening
+the work.
 
-Usa la ventana y la obra sintética de banda de test_stage_e2e (reproductor de la mezcla simulado: nada abre un
-dispositivo de sonido)."""
+It uses the window and the synthetic band work of test_stage_e2e (simulated mix player: nothing opens a
+sound device)."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QContextMenuEvent
+import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox
-from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
+from PySide6.QtWidgets import QComboBox
+from test_stage_e2e import (  # noqa: F401
     BASS_NOTES,
     HEADER,
     bar,
@@ -24,9 +25,9 @@ from test_stage_e2e import (  # noqa: F401 (fixtures de la ventana)
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
     window,
 )
+from ui_clicks import right_click
 
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.instruments.catalog import load_catalog
@@ -34,7 +35,9 @@ from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.works.work import WorkPaths
 
-# La menor y do mayor abiertos, rasgueados 2 veces cada uno.
+pytestmark = pytest.mark.usefixtures("process_pool")
+
+# A minor and C major open, strummed 2 times each.
 GUITAR_CHORDS = [[45, 52, 57, 60, 64], [48, 52, 55, 60, 64]]
 GUITAR_NOTES = [{"pitch": pitch, "start": 0.5 + 0.5 * stroke, "end": 0.9 + 0.5 * stroke, "velocity": 90, "hand": None}
                 for stroke, chord in enumerate([GUITAR_CHORDS[0]] * 2 + [GUITAR_CHORDS[1]] * 2) for pitch in chord]
@@ -42,7 +45,7 @@ GUITAR_NOTES = [{"pitch": pitch, "start": 0.5 + 0.5 * stroke, "end": 0.9 + 0.5 *
 
 def make_strings_work(root: Path) -> Path:
     make_band_work(root, has_bass_notes=True)
-    write_notes_file(root / "Transcripcion" / "midi" / "track-guitar.notes.json", "track-guitar", GUITAR_NOTES, [])
+    write_notes_file(root / "Transcription" / "midi" / "track-guitar.notes.json", "track-guitar", GUITAR_NOTES, [])
     return root
 
 
@@ -53,7 +56,8 @@ def choose_viewer(qtbot, window, viewer: str, current: str) -> None:
 
 
 def choose_in_combo(combo: QComboBox, data: str) -> None:
-    """Abre la lista con un clic y baja con las flechas hasta la opción (como en la tablatura de test_stage_e2e)."""
+    """Opens the list with a click and goes down with the arrows to the option (as in the tablature of
+    test_stage_e2e)."""
     click(combo)
     popup = combo.view()
     assert popup.isVisible()
@@ -72,10 +76,6 @@ def choose_index(combo: QComboBox, index: int) -> None:
     for _ in range(abs(steps)):
         QTest.keyClick(popup, key)
     QTest.keyClick(popup, Qt.Key.Key_Return)
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def sounding_pitches(widget) -> list[int]:
@@ -101,7 +101,7 @@ def test_the_bass_shows_in_its_viewer_with_note_finger_and_chord(qtbot, window, 
     qtbot.waitUntil(lambda: len(widget.scene.notes) == len(BASS_NOTES), timeout=15000)
     assert widget.isVisible() and widget.scene.tuning == (28, 33, 38, 43)
     assert sounding_pitches(widget) == [note["pitch"] for note in BASS_NOTES]
-    # La armonía del bajo es la fuente principal de la obra (el piano separado).
+    # The bass harmony is the main source of the work (the separated piano).
     assert len(widget.scene.harmony) == 2
     view.controller.set_transpose(2)
     assert sounding_pitches(widget) == [note["pitch"] + 2 for note in BASS_NOTES]
@@ -110,7 +110,7 @@ def test_the_bass_shows_in_its_viewer_with_note_finger_and_chord(qtbot, window, 
     assert not options.capo_combo.isVisible() and options.tuning_combo.isVisible()
     click(options.labels_control.button("notes"))
     assert widget.labels == "notes"
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["bass-4-string"]["labels"] == "notes"
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["bass-4-string"]["labels"] == "notes"
     right_click(options.labels_control)
     assert widget.labels == "fingers" and options.labels_control.current() == "fingers"
 
@@ -128,7 +128,7 @@ def test_the_guitar_with_capo_and_compact_returns_on_reopening(qtbot, window, tm
     widget = stage.strings.canvases["guitar"]
     qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
     notes = widget.scene.notes
-    # El la menor abierto: x02210 con los dedos 2, 3 y 1.
+    # A minor open: x02210 with fingers 2, 3 and 1.
     first = list(notes.event_notes(0))
     assert [(int(notes.strings[i]), int(notes.frets[i]), int(notes.fingers[i])) for i in first] == [
         (1, 0, 0), (2, 2, 2), (3, 2, 3), (4, 1, 1), (5, 0, 0)]
@@ -136,7 +136,7 @@ def test_the_guitar_with_capo_and_compact_returns_on_reopening(qtbot, window, tm
     assert options.instrument_combo.currentData() == "guitar"
     choose_index(options.capo_combo, 2)
     assert widget.scene.capo == 2
-    # Con cejilla en el 2 las cuerdas al aire suenan en el traste 2: nada queda por debajo.
+    # With a capo on 2 the open strings sound on fret 2: nothing is left below.
     assert int(widget.scene.notes.frets.min()) >= 2
     assert sounding_pitches(widget) == [note["pitch"] for note in GUITAR_NOTES]
     choose_in_combo(options.tuning_combo, "Drop D")
@@ -161,8 +161,8 @@ def test_the_ukulele_strums_the_chords_and_reads_on_another_instrument(qtbot, wi
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
     choose_viewer(qtbot, window, "ukulele", "piano")
-    # Con una parte abierta la ruta y la X ocupan la barra del visor: con la barra lateral abierta las últimas opciones
-    # del ukelele pasan al menú Más (test_layout_fit_e2e); se cierra para usarlas en la barra.
+    # With a part open the route and the X take up the viewer bar: with the sidebar open the last options
+    # of the ukulele go to the More menu (test_layout_fit_e2e); it is closed to use them in the bar.
     sidebar = view.sidebar
     if not sidebar.is_collapsed():
         click(sidebar._buttons[sidebar.current_page()])
@@ -178,7 +178,7 @@ def test_the_ukulele_strums_the_chords_and_reads_on_another_instrument(qtbot, wi
     assert widget.scene.strums.is_down.all()
     click(options.lane_control.button("tablature"))
     assert widget.lane == "tablature" and not options.pattern_combo.isEnabled()
-    # VIS-24: la mandolina y el charango usan este visor con su ficha.
+    # VIS-24: the mandolin and the charango use this viewer with their profile.
     choose_in_combo(options.instrument_combo, "charango")
     assert widget.scene.tuning == load_catalog().get("charango").strings
     assert all(widget.scene.tuning[string] + fret == pitch for string, fret, pitch in
@@ -205,14 +205,14 @@ def test_the_violin_reads_the_bass_with_position_and_finger_and_reports_the_octa
     choose_index(options.position_combo, 3)
     assert view.strings.settings_of("violin").position == 3
     assert options.position_combo.currentIndex() == 3 and options.position_combo.currentText() == "3rd position"
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["violin"]["instrument"] == "cello"
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["violin"]["instrument"] == "cello"
 
 
 def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, window, tmp_path):
     root = make_strings_work(tmp_path / "banda")
     paths = WorkPaths(root)
     paths.analysis_dir.mkdir(parents=True, exist_ok=True)
-    # C, Am, F y G: la F es de cejilla; con el traste 5 quedan G, Em, C y D, todas abiertas.
+    # C, Am, F and G: the F needs a barre; with fret 5 they become G, Em, C and D, all open.
     progression = [("C", 0, ""), ("Am", 9, "m"), ("F", 5, ""), ("G", 7, "")]
     segments = [ChordSegment(index * 5.0, index * 5.0 + 5.0, symbol, root_class, None, suffix)
                 for index, (symbol, root_class, suffix) in enumerate(progression)]
@@ -231,6 +231,6 @@ def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, w
     assert "G Em C D" in options.suggest_capo_button.toolTip()
     click(options.suggest_capo_button)
     assert widget.scene.capo == 5 and options.capo_combo.currentIndex() == 5
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).chord_capo == 5
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).chord_capo == 5
     right_click(options.suggest_capo_button)
     assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0

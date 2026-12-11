@@ -1,4 +1,4 @@
-"""Hoja de estilos del tema oscuro: el indicador de las casillas y de los botones de opción se ve también sin tildar."""
+"""Dark theme style sheet: the indicator of the check boxes and radio buttons is also visible when unchecked."""
 from __future__ import annotations
 
 import re
@@ -13,12 +13,12 @@ from zapada.app.ui import style_sheet as style_sheet_module
 
 
 def rule_body(style_sheet: str, selector: str) -> str:
-    """El cuerpo de la primera regla cuya lista de selectores incluye `selector`."""
+    """The body of the first rule whose selector list includes `selector`."""
     without_comments = re.sub(r"/\*.*?\*/", "", style_sheet, flags=re.DOTALL)
     for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", without_comments):
         if selector in (part.strip() for part in selectors.split(",")):
             return body
-    raise AssertionError(f"La hoja de estilos no define {selector}")
+    raise AssertionError(f"The style sheet does not define {selector}")
 
 
 @pytest.mark.parametrize("widget", ["QCheckBox", "QRadioButton"])
@@ -41,7 +41,7 @@ def test_checked_indicator_images_exist(widget, mark):
 
 @pytest.mark.parametrize("widget_class", [QCheckBox, QRadioButton])
 def test_unchecked_indicator_is_visible_on_dialog(qtbot, qapp, widget_class):
-    """Sobre la superficie del diálogo, el borde del indicador sin tildar se distingue del fondo."""
+    """On the dialog surface, the border of the unchecked indicator is distinguishable from the background."""
     previous = qapp.styleSheet()
     qapp.setStyleSheet(style_sheet_module.build_style_sheet())
     try:

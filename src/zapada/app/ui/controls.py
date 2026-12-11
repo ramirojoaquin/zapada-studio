@@ -1,5 +1,5 @@
-"""Controles propios del diseño: botones de icono, chips, combos que no se recortan, play redondo, segmentado,
-stepper, velocidad en línea, volumen, indicador de trabajos con contador, etiqueta con elipsis e interruptor."""
+"""Custom controls of the design: icon buttons, chips, combos that do not clip, round play, segmented, stepper,
+inline speed, volume, job indicator with counter, elided label and switch."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
@@ -69,7 +69,7 @@ def small_button(text: Text, icon_name: str = "", variant: str = "") -> QPushBut
 
 
 class IconButton(QToolButton):
-    """Botón de icono cuadrado sin foco de teclado (Espacio y las flechas quedan para el reproductor)."""
+    """Square icon button without keyboard focus (Space and the arrows are left for the player)."""
 
     def __init__(self, icon_name: str = "", tooltip: Text = "", is_checkable: bool = False,
                  size: int = theme.ICON_BUTTON_SIZE, parent: QWidget | None = None) -> None:
@@ -85,8 +85,8 @@ class IconButton(QToolButton):
 
 
 class PanelCloseButton(IconButton):
-    """X para ocultar el panel donde está: va arriba a la derecha de cada panel y hace lo mismo que su botón del
-    encabezado. El tooltip lleva el atajo de esa acción."""
+    """X to hide the panel it is in: it sits at the top right of each panel and does the same as its header button.
+    The tooltip carries that action's shortcut."""
 
     SIZE = 28
 
@@ -101,8 +101,8 @@ class PanelCloseButton(IconButton):
 
 
 class RestorePartButton(QToolButton):
-    """Franja chica y discreta en el borde donde estaba una parte del escenario que se cerró con su X: un clic la
-    vuelve a mostrar. El tooltip lleva el atajo de esa acción."""
+    """Small, discreet strip at the edge where a stage part that was closed with its X used to be: a click shows it
+    again. The tooltip carries that action's shortcut."""
 
     HEIGHT = 26
 
@@ -127,8 +127,7 @@ class RestorePartButton(QToolButton):
 
 
 class PanelTitleBar(QFrame):
-    """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la
-    derecha."""
+    """Title bar of a panel that does not come with one (the jobs dock): title on the left and the X on the right."""
 
     def __init__(self, title: Text, close_button: PanelCloseButton, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -145,13 +144,13 @@ class PanelTitleBar(QFrame):
 
 
 class CompactToolButton(QToolButton):
-    """Botón de herramienta que en una barra compacta puede mostrar solo su ícono: el texto que deja de verse pasa
-    a la primera línea de su tooltip."""
+    """Tool button that in a compact bar can show only its icon: the text that is no longer visible moves to the
+    first line of its tooltip."""
 
     _full_style: Qt.ToolButtonStyle | None = None
 
     def set_icon_only(self, is_icon_only: bool) -> None:
-        """Solo el ícono, o vuelve a como estaba; un botón sin ícono conserva su texto."""
+        """Icon only, or back to how it was; a button without an icon keeps its text."""
         if is_icon_only and not self.icon().isNull() and self._full_style is None:
             self._full_style = self.toolButtonStyle()
             self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
@@ -174,7 +173,7 @@ class CompactToolButton(QToolButton):
         return hint
 
     def shown_tooltip(self) -> str:
-        """El tooltip que ve la persona: con el texto del botón arriba cuando solo se ve el ícono."""
+        """The tooltip the user sees: with the button text on top when only the icon is visible."""
         if self.is_icon_only() and self.text():
             return "\n".join(text for text in (self.text(), self.toolTip()) if text)
         return self.toolTip()
@@ -187,8 +186,9 @@ class CompactToolButton(QToolButton):
 
 
 class FittedComboBox(QComboBox):
-    """Combo tan ancho como su opción más larga que nunca se angosta: la opción elegida se lee entera siempre (en una
-    barra que no entra, la barra se compacta o manda el combo al menú Más). Sin foco de teclado, como los botones."""
+    """Combo as wide as its longest option that never narrows: the chosen option is always read in full (in a bar
+    that does not fit, the bar compacts or sends the combo to the More menu). Without keyboard focus, like the
+    buttons."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -196,13 +196,13 @@ class FittedComboBox(QComboBox):
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
     def minimumSizeHint(self) -> QSize:
-        # El mínimo de QComboBox no se recalcula al cambiar la fuente (el tema la cambia al pulir el widget) y queda
-        # más angosto que el texto: el mínimo es el tamaño que pide.
+        # The QComboBox minimum is not recomputed when the font changes (the theme changes it when polishing the widget)
+        # and ends up narrower than the text: the minimum is the size it asks for.
         return self.sizeHint()
 
 
 class ChipButton(CompactToolButton):
-    """Botón con texto (y opcionalmente icono) con aspecto de chip; checked se pinta en acento."""
+    """Button with text (and optionally an icon) styled as a chip; checked is painted in the accent color."""
 
     def __init__(self, text: Text = "", icon_name: str = "", tooltip: Text = "", is_checkable: bool = False,
                  parent: QWidget | None = None) -> None:
@@ -221,7 +221,7 @@ class ChipButton(CompactToolButton):
 
 
 class PlayButton(QAbstractButton):
-    """Play y pausa redondo en acento, dibujado a mano."""
+    """Round play and pause in the accent color, drawn by hand."""
 
     DIAMETER = 44
 
@@ -271,7 +271,7 @@ class PlayButton(QAbstractButton):
 
 
 class SegmentedControl(QFrame):
-    """Opciones excluyentes en una cápsula; emite la clave elegida."""
+    """Mutually exclusive options in a capsule; emits the chosen key."""
 
     selected = Signal(str)
 
@@ -326,7 +326,7 @@ class SegmentedControl(QFrame):
         return button
 
     def set_dropdown(self, is_dropdown: bool) -> None:
-        """En una barra angosta las opciones pasan a un solo botón con la opción actual y un menú con las demás."""
+        """In a narrow bar the options become a single button with the current option and a menu with the rest."""
         for button in self._buttons.values():
             button.setVisible(not is_dropdown)
         self.dropdown.setVisible(is_dropdown)
@@ -343,7 +343,7 @@ class SegmentedControl(QFrame):
         return self._buttons[key]
 
     def set_icon_only(self, is_icon_only: bool) -> None:
-        """En una barra compacta, las opciones con ícono muestran solo el ícono (el texto pasa al tooltip)."""
+        """In a compact bar, options with an icon show only the icon (the text moves to the tooltip)."""
         for button in self._buttons.values():
             button.set_icon_only(is_icon_only)
 
@@ -357,7 +357,7 @@ class SegmentedControl(QFrame):
             self._refresh_dropdown()
 
     def clear_selection(self) -> None:
-        """Ninguna opción marcada (el estado ya no coincide con ninguna)."""
+        """No option checked (the state no longer matches any)."""
         checked = self._group.checkedButton()
         if checked is not None:
             self._group.setExclusive(False)
@@ -366,7 +366,7 @@ class SegmentedControl(QFrame):
             self._refresh_dropdown()
 
     def choose(self, key: str) -> None:
-        """Elige la opción como si el usuario la hubiera pulsado: marca el botón y emite selected."""
+        """Picks the option as if the user had pressed it: checks the button and emits selected."""
         self.set_current(key)
         self.selected.emit(key)
 
@@ -376,7 +376,7 @@ class SegmentedControl(QFrame):
 
 
 class Stepper(QFrame):
-    """[-] valor [+]; emite +1 o -1 y quien lo usa decide el valor."""
+    """[-] value [+]; emits +1 or -1 and the caller decides the value."""
 
     step_requested = Signal(int)
 
@@ -411,7 +411,7 @@ class Stepper(QFrame):
 
 
 class SpeedControl(QFrame):
-    """Velocidad siempre visible: [-] deslizador valor [+]; clic en el valor vuelve a 100 %."""
+    """Always-visible speed: [-] slider value [+]; a click on the value goes back to 100 %."""
 
     speed_requested = Signal(int)
 
@@ -420,7 +420,7 @@ class SpeedControl(QFrame):
         self.setObjectName("Stepper")
         self.locked_tooltip: Text = ""
         self.is_locked = False
-        # Las partes del control con su tooltip; el propio control no va en la lista (se mencionaría a sí mismo).
+        # The parts of the control with their tooltip; the control itself is not in the list (it would mention itself).
         self._tooltip = tooltip
         self._tooltips: list[tuple[QWidget, Text]] = []
         bind_call(self, lambda: self._show_tooltip(self, self._tooltip))
@@ -462,7 +462,7 @@ class SpeedControl(QFrame):
         self.slider.valueChanged.connect(self._on_slider)
 
     def _bind_tooltip(self, widget: QWidget, tooltip: Text) -> None:
-        """Tooltip de una parte del control; con la velocidad bloqueada todas dicen quién la gobierna."""
+        """Tooltip of a part of the control; with the speed locked, all of them say who governs it."""
         self._tooltips.append((widget, tooltip))
         bind_call(widget, lambda: self._show_tooltip(widget, tooltip))
 
@@ -470,7 +470,7 @@ class SpeedControl(QFrame):
         widget.setToolTip(resolve_text(self.locked_tooltip if self.is_locked else tooltip))
 
     def set_locked(self, is_locked: bool, tooltip: Text = "") -> None:
-        """Bloquea la velocidad: sigue mostrándose pero no se puede mover; el tooltip dice quién la gobierna."""
+        """Locks the speed: it is still shown but cannot be moved; the tooltip says who governs it."""
         self.is_locked = is_locked
         self.locked_tooltip = tooltip
         self.setEnabled(not is_locked)
@@ -501,7 +501,7 @@ class SpeedControl(QFrame):
         self.plus_button.setEnabled(percent < MAX_SPEED_PERCENT)
 
     def set_density(self, density: int) -> None:
-        """0 completo; 1 deslizador corto y sin ícono; 2 solo [-] valor [+] para barras muy angostas."""
+        """0 full; 1 short slider without icon; 2 only [-] value [+] for very narrow bars."""
         self.slider.setFixedWidth(SPEED_SLIDER_COMPACT_WIDTH if density >= 1 else SPEED_SLIDER_WIDTH)
         self.slider.setVisible(density < 2)
         self.icon_label.setVisible(density < 1)
@@ -547,9 +547,9 @@ class VolumeControl(QWidget):
 
 
 class BadgeButton(IconButton):
-    """Botón de icono con un contador (trabajos activos), un punto de estado y, opcionalmente, un anillo de
-    progreso alrededor del icono. El anillo se repinta solo cuando su arco cambia de grado: nunca se anima solo,
-    para no forzar cuadros de la ventana entera (docs/app.md, Rendimiento)."""
+    """Icon button with a counter (active jobs), a status dot and, optionally, a progress ring around the icon. The
+    ring is repainted only when its arc changes by a degree: it never animates on its own, so as not to force
+    frames of the whole window (docs/app.md, Performance)."""
 
     RING_STEPS = 360
 
@@ -567,7 +567,7 @@ class BadgeButton(IconButton):
         self.update()
 
     def set_progress(self, fraction: float | None) -> None:
-        """fraction None saca el anillo; 0 deja solo la pista."""
+        """fraction None removes the ring; 0 leaves only the track."""
         step = None if fraction is None else round(max(0.0, min(1.0, fraction)) * self.RING_STEPS)
         if step == self.ring_step:
             return
@@ -608,7 +608,7 @@ class BadgeButton(IconButton):
 
 
 class ElidedLabel(QLabel):
-    """Etiqueta de una línea que recorta con elipsis en vez de empujar el layout."""
+    """Single-line label that elides with an ellipsis instead of pushing the layout."""
 
     def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
         super().__init__(text, parent)
@@ -625,7 +625,7 @@ class ElidedLabel(QLabel):
 
 
 class ToggleSwitch(QAbstractButton):
-    """Interruptor redondeado: apagado gris, prendido en acento."""
+    """Rounded switch: gray when off, accent color when on."""
 
     WIDTH = 34
     HEIGHT = 18

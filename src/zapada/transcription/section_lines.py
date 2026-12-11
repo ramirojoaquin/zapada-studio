@@ -1,18 +1,18 @@
-"""Reparto de las notas de una sección (coro, trompetas, cuerdas...) en líneas: Coro 1, Coro 2... Lógica pura.
+"""Split of a section's notes (choir, trumpets, strings...) into lines: Choir 1, Choir 2... Pure logic.
 
-Una sección es una pista con varias voces del mismo timbre. Sus notas se reparten en líneas por registro y
-continuidad, como zapada.transcription.hands reparte las del piano entre las manos, pero con N líneas y la 1 la más
-aguda:
+A section is a track with several voices of the same timbre. Its notes are split into lines by register and
+continuity, as zapada.transcription.hands splits the piano's between the hands, but with N lines and line 1 the
+highest:
 
-- `count_lines`: cuántas líneas tiene la sección. Es la menor cantidad k tal que el tiempo con más de k notas a la
-  vez no llega a LINE_OVERFLOW_SHARE del tiempo con notas, entre 1 y MAX_LINES.
-- `split_lines`: recorre los ataques en orden (los que caen a menos de hands.ONSET_TOLERANCE forman un acorde) y elige
-  para cada acorde la asignación de menor costo: el salto desde la última nota de cada línea, la distancia a su
-  registro (los cuantiles de altura de toda la sección), ocupar una línea que todavía suena, cruzar una línea vecina
-  que suena y meter 2 notas en la misma línea (divisi). Dentro de un acorde las líneas nunca se cruzan: la nota más
-  aguda va a la línea de número menor.
+- `count_lines`: how many lines the section has. It is the smallest number k such that the time with more than k notes
+  at once does not reach LINE_OVERFLOW_SHARE of the time with notes, between 1 and MAX_LINES.
+- `split_lines`: walks the attacks in order (those within hands.ONSET_TOLERANCE form a chord) and for each chord chooses
+  the lowest-cost assignment: the jump from each line's last note, the distance to its register (the pitch quantiles
+  of the whole section), occupying a line that is still sounding, crossing a neighboring line that sounds and putting 2
+  notes in the same line (divisi). Within a chord the lines never cross: the highest note goes to the lowest-numbered
+  line.
 
-Medido en docs/app.md ("Secciones: líneas"), con los coros y las trompetas de una obra con coros.
+Measured in docs/app.md ("Sections: lines"), with the choirs and trumpets of a work with choirs.
 """
 from __future__ import annotations
 
@@ -22,26 +22,27 @@ from zapada.transcription.basic_pitch_notes import OVERTONE_SEMITONES
 from zapada.transcription.hands import group_by_onset
 
 MAX_LINES = 4
-# El tiempo con más voces que las líneas elegidas que se tolera (se escribe en divisi dentro de una línea).
+# The time with more voices than the chosen lines that is tolerated (written as divisi within a line).
 LINE_OVERFLOW_SHARE = 0.05
-# Una sección de verdad tiene 2 voces o más durante al menos esta parte del tiempo con notas.
+# A real section has 2 voices or more for at least this share of the time with notes.
 SECTION_SHARE = 0.25
 GRID_SECONDS = 0.05
-# Pesos del costo de cada asignación, en semitonos equivalentes.
+# Weights of each assignment's cost, in equivalent semitones.
 LEAP_WEIGHT = 1.0
 REGISTER_WEIGHT = 0.35
 BUSY_COST = 10.0
 CROSSING_WEIGHT = 2.0
 DIVISI_COST = 9.0
-# Una línea que calla más que esto vuelve a su registro: su última nota pesa menos.
+# A line that is silent longer than this goes back to its register: its last note weighs less.
 REST_SECONDS = 2.0
 OVERLAP_TOLERANCE = 0.04
 
 
 def count_voices(sounding: list[tuple[int, int]]) -> int:
-    """Las voces entre las notas (altura, intensidad) que suenan juntas: de la más fuerte a la más suave, sin contar
-    las que caen a 1 semitono de otra ya contada ni un armónico (zapada.transcription.basic_pitch_notes) arriba de una
-    más fuerte, la misma regla que zapada.transcription.section_polyphony.frame_voices aplica a la salida del modelo."""
+    """The voices among the notes (pitch, intensity) sounding together: from the strongest to the softest, not
+    counting those within 1 semitone of one already counted nor a harmonic (zapada.transcription.basic_pitch_notes)
+    above a stronger one, the same rule zapada.transcription.section_polyphony.frame_voices applies to the model's
+    output."""
     kept: list[int] = []
     for pitch, _ in sorted(sounding, key=lambda pair: -pair[1]):
         if any(abs(pitch - other) <= 1 or pitch - other in OVERTONE_SEMITONES for other in kept):
@@ -51,7 +52,7 @@ def count_voices(sounding: list[tuple[int, int]]) -> int:
 
 
 def count_simultaneous(notes: list[dict]) -> list[int]:
-    """Cuántas voces suenan a la vez en cada paso de GRID_SECONDS (`count_voices`)."""
+    """How many voices sound at once in each GRID_SECONDS step (`count_voices`)."""
     if not notes:
         return []
     steps = int(max(note["end"] for note in notes) / GRID_SECONDS) + 2
@@ -65,7 +66,7 @@ def count_simultaneous(notes: list[dict]) -> list[int]:
 
 
 def measure_voices(notes: list[dict]) -> dict[str, float]:
-    """La parte del tiempo con notas que tiene 1, 2, 3, 4 y 5 o más notas a la vez."""
+    """The share of time with notes that has 1, 2, 3, 4 and 5 or more notes at once."""
     active = [count for count in count_simultaneous(notes) if count > 0]
     if not active:
         return {}
@@ -74,7 +75,7 @@ def measure_voices(notes: list[dict]) -> dict[str, float]:
 
 
 def count_lines(notes: list[dict]) -> int:
-    """Las líneas de la sección: 1 si casi nunca hay 2 notas a la vez (no es una sección)."""
+    """The section's lines: 1 if there are almost never 2 notes at once (it is not a section)."""
     active = [count for count in count_simultaneous(notes) if count > 0]
     if not active:
         return 1
@@ -87,7 +88,7 @@ def count_lines(notes: list[dict]) -> int:
 
 
 def line_centers(notes: list[dict], line_count: int) -> list[float]:
-    """El registro de cada línea: los cuantiles de altura de la sección, de la más aguda a la más grave."""
+    """The register of each line: the section's pitch quantiles, from the highest to the lowest."""
     pitches = sorted(note["pitch"] for note in notes)
     centers = []
     for line in range(line_count):
@@ -97,7 +98,7 @@ def line_centers(notes: list[dict], line_count: int) -> list[float]:
 
 
 def split_lines(notes: list[dict], line_count: int) -> list[int]:
-    """El número de línea (1 la más aguda) de cada nota, en el orden dado."""
+    """The line number (1 the highest) of each note, in the given order."""
     if not notes:
         return []
     if line_count <= 1:

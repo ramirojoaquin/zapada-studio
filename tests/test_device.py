@@ -1,4 +1,4 @@
-"""Procesador de los motores: preferencia, hilos de CPU y elección entre GPU y CPU."""
+"""Processor of the engines: preference, CPU threads and choice between GPU and CPU."""
 import io
 import json
 import os
@@ -13,18 +13,18 @@ from zapada.progress import PREFIX, ProgressReporter, ProtocolError, parse_line
 from zapada.runtime import device
 
 
-def test_la_preferencia_invalida_o_ausente_es_auto():
+def test_an_invalid_or_missing_preference_is_auto():
     assert device.read_preference({}) == "auto"
     assert device.read_preference({device.DEVICE_ENV: "cpu"}) == "cpu"
     assert device.read_preference({device.DEVICE_ENV: "tpu"}) == "auto"
 
 
 @pytest.mark.parametrize("cores, expected", [(1, 1), (2, 1), (4, 3), (6, 5), (8, 7), (12, 8), (64, 8)])
-def test_hilos_de_cpu_son_los_nucleos_fisicos_menos_uno_con_tope(cores, expected):
+def test_cpu_threads_are_the_physical_cores_minus_one_with_a_cap(cores, expected):
     assert device.cpu_thread_count(cores) == expected
 
 
-def test_nucleos_fisicos_son_los_de_psutil_sin_pasar_de_los_cpu_disponibles(monkeypatch):
+def test_physical_cores_come_from_psutil_without_exceeding_the_available_cpus(monkeypatch):
     monkeypatch.setattr(device, "available_cpus", lambda: [0, 1, 2, 3])
     monkeypatch.setattr(device.psutil, "cpu_count", lambda logical: 2)
     assert device.physical_core_count() == 2
@@ -32,23 +32,23 @@ def test_nucleos_fisicos_son_los_de_psutil_sin_pasar_de_los_cpu_disponibles(monk
     assert device.physical_core_count() == 1
 
 
-def test_sin_dato_de_nucleos_fisicos_se_cuentan_los_cpu_disponibles(monkeypatch):
+def test_without_physical_core_data_the_available_cpus_are_counted(monkeypatch):
     monkeypatch.setattr(device, "available_cpus", lambda: [0, 1, 2])
     monkeypatch.setattr(device.psutil, "cpu_count", lambda logical: None)
     assert device.physical_core_count() == 3
 
 
-def test_sin_afinidad_de_cpu_se_usan_todos_los_logicos(monkeypatch):
+def test_without_cpu_affinity_all_the_logical_ones_are_used(monkeypatch):
     class WithoutAffinity:
         def cpu_affinity(self):
-            raise AttributeError("macOS no informa la afinidad")
+            raise AttributeError("macOS does not report the affinity")
 
     monkeypatch.setattr(device.psutil, "Process", WithoutAffinity)
     monkeypatch.setattr(os, "cpu_count", lambda: 4)
     assert device.available_cpus() == [0, 1, 2, 3]
 
 
-def test_el_controlador_de_nvidia_se_decide_solo_por_nvidia_smi(monkeypatch):
+def test_the_nvidia_driver_is_decided_only_by_nvidia_smi(monkeypatch):
     monkeypatch.setattr(device.shutil, "which", lambda name: "/usr/bin/nvidia-smi")
     assert device.has_nvidia_driver()
     monkeypatch.setattr(device.shutil, "which", lambda name: None)
@@ -67,7 +67,7 @@ class FakeProcess:
         return value
 
 
-def test_bajar_la_prioridad_en_posix_suma_el_nice(monkeypatch):
+def test_lowering_the_priority_on_posix_adds_the_nice(monkeypatch):
     process = FakeProcess()
     monkeypatch.setattr(device.sys, "platform", "linux")
     monkeypatch.setattr(device.psutil, "Process", lambda: process)
@@ -75,7 +75,7 @@ def test_bajar_la_prioridad_en_posix_suma_el_nice(monkeypatch):
     assert process.priorities == [device.CPU_NICENESS]
 
 
-def test_bajar_la_prioridad_en_windows_usa_la_clase_below_normal(monkeypatch):
+def test_lowering_the_priority_on_windows_uses_the_below_normal_class(monkeypatch):
     process = FakeProcess()
     monkeypatch.setattr(device.sys, "platform", "win32")
     monkeypatch.setattr(device.psutil, "Process", lambda: process)
@@ -84,20 +84,20 @@ def test_bajar_la_prioridad_en_windows_usa_la_clase_below_normal(monkeypatch):
     assert process.priorities == [16384]
 
 
-def test_resuelve_a_cpu_si_se_pide_o_no_hay_gpu():
+def test_resolves_to_cpu_if_requested_or_there_is_no_gpu():
     assert device.resolves_to_cpu("cpu", True)
     assert device.resolves_to_cpu("auto", False)
     assert not device.resolves_to_cpu("auto", True)
 
 
-def test_select_device_usa_la_gpu_si_hay_y_no_se_pidio_cpu(monkeypatch):
+def test_select_device_uses_the_gpu_if_there_is_one_and_cpu_was_not_requested(monkeypatch):
     monkeypatch.delenv(device.DEVICE_ENV, raising=False)
     torch = FakeTorch("cuda")
     assert device.select_device(torch) == "cuda"
     assert torch.threads == 0
 
 
-def test_select_device_en_cpu_fija_los_hilos_y_baja_la_prioridad(monkeypatch):
+def test_select_device_on_cpu_sets_the_threads_and_lowers_the_priority(monkeypatch):
     monkeypatch.setenv(device.DEVICE_ENV, "cpu")
     monkeypatch.setattr(device, "physical_core_count", lambda: 6)
     niceness = []
@@ -108,13 +108,13 @@ def test_select_device_en_cpu_fija_los_hilos_y_baja_la_prioridad(monkeypatch):
     assert niceness == [device.CPU_NICENESS]
 
 
-def test_sin_gpu_la_preferencia_auto_cae_en_cpu(monkeypatch):
+def test_without_a_gpu_the_auto_preference_falls_back_to_cpu(monkeypatch):
     monkeypatch.setenv(device.DEVICE_ENV, "auto")
     monkeypatch.setattr(os, "nice", lambda increment: 0)
     assert device.select_device(FakeTorch("cpu")) == "cpu"
 
 
-def test_el_reporter_emite_el_procesador_y_rechaza_uno_desconocido():
+def test_the_reporter_emits_the_processor_and_rejects_an_unknown_one():
     stream = io.StringIO()
     reporter = ProgressReporter(stream)
     reporter.device("transcribe", "cpu")
@@ -126,7 +126,7 @@ def test_el_reporter_emite_el_procesador_y_rechaza_uno_desconocido():
         parse_line(PREFIX + '{"event": "device", "step": "transcribe", "device": "tpu"}')
 
 
-def test_la_preferencia_se_guarda_y_un_valor_invalido_vuelve_a_auto(tmp_path):
+def test_the_preference_is_saved_and_an_invalid_value_goes_back_to_auto(tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     assert settings.transcription_device == "auto"
     settings.transcription_device = "cpu"
@@ -135,7 +135,7 @@ def test_la_preferencia_se_guarda_y_un_valor_invalido_vuelve_a_auto(tmp_path):
     assert settings.transcription_device == "auto"
 
 
-def test_el_dialogo_guarda_el_procesador(qapp, tmp_path):
+def test_the_dialog_saves_the_processor(qapp, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     dialog = SettingsDialog(settings)
     assert dialog.device_combo.currentData() == "auto"
@@ -148,7 +148,7 @@ def test_el_dialogo_guarda_el_procesador(qapp, tmp_path):
 @pytest.mark.parametrize("backend, expected_backend, expected_device", [
     ("cuda", "cuda", "cuda"), ("rocm", "rocm", "cuda"), ("xpu", "xpu", "xpu"), ("mps", "mps", "mps"),
     ("cpu", "cpu", "cpu")])
-def test_detecta_el_backend_de_cada_torch_y_elige_su_dispositivo(monkeypatch, backend, expected_backend,
+def test_detects_the_backend_of_each_torch_and_picks_its_device(monkeypatch, backend, expected_backend,
                                                                  expected_device):
     monkeypatch.delenv(device.DEVICE_ENV, raising=False)
     monkeypatch.setattr(device, "physical_core_count", lambda: 4)
@@ -162,17 +162,17 @@ def test_detecta_el_backend_de_cada_torch_y_elige_su_dispositivo(monkeypatch, ba
 @pytest.mark.parametrize("preference, backend, expected", [
     ("auto", "xpu", "xpu"), ("cpu", "xpu", "cpu"), ("xpu", "xpu", "xpu"), ("xpu", "cuda", "cpu"),
     ("cuda", "rocm", "rocm"), ("rocm", "cuda", "cuda"), ("mps", "cpu", "cpu"), ("auto", "cpu", "cpu")])
-def test_un_backend_fijado_a_mano_vale_si_torch_lo_ve_y_si_no_cae_en_cpu(preference, backend, expected):
+def test_a_backend_set_by_hand_counts_if_torch_sees_it_and_otherwise_falls_back_to_cpu(preference, backend, expected):
     assert device.resolve_backend(preference, FakeTorch(backend)) == expected
 
 
-def test_la_variable_de_entorno_acepta_los_backends_y_ignora_lo_demas():
+def test_the_environment_variable_accepts_the_backends_and_ignores_the_rest():
     for value in ("auto", "cpu", "cuda", "rocm", "xpu", "mps"):
         assert device.read_preference({device.DEVICE_ENV: value}) == value
     assert device.read_preference({device.DEVICE_ENV: "directml"}) == "auto"
 
 
-def test_ajustes_ofrece_auto_y_cpu_y_el_entorno_fija_un_backend_solo_si_ajustes_esta_en_auto():
+def test_settings_offer_auto_and_cpu_and_the_environment_pins_a_backend_only_if_settings_is_auto():
     assert device.SETTING_CHOICES == ("auto", "cpu")
     assert device.merge_preference("auto", {device.DEVICE_ENV: "xpu"}) == "xpu"
     assert device.merge_preference("cpu", {device.DEVICE_ENV: "xpu"}) == "cpu"
@@ -182,11 +182,11 @@ def test_ajustes_ofrece_auto_y_cpu_y_el_entorno_fija_un_backend_solo_si_ajustes_
 @pytest.mark.parametrize("version, expected", [
     ("2.14.1+cu126", "cuda"), ("2.14.1+rocm7.14", "rocm"), ("2.14.1+xpu", "xpu"), ("2.14.1+cpu", "cpu"),
     ("2.14.1", None), (None, None)])
-def test_el_backend_de_un_torch_instalado_sale_del_sufijo_de_su_version(version, expected):
+def test_the_backend_of_an_installed_torch_comes_from_its_version_suffix(version, expected):
     assert device.backend_of_build(version) == expected
 
 
-def test_la_app_detecta_la_gpu_sin_torch_segun_el_torch_instalado_y_la_maquina(monkeypatch):
+def test_the_app_detects_the_gpu_without_torch_from_the_installed_torch_and_the_machine(monkeypatch):
     monkeypatch.setattr(device, "has_nvidia_driver", lambda: True)
     monkeypatch.setattr(device, "has_amd_gpu", lambda: False)
     monkeypatch.setattr(device, "has_intel_gpu", lambda: True)
@@ -199,7 +199,7 @@ def test_la_app_detecta_la_gpu_sin_torch_segun_el_torch_instalado_y_la_maquina(m
     assert device.has_gpu_driver("2.14.1")
 
 
-def test_sin_sufijo_en_linux_la_gpu_de_nvidia_decide(monkeypatch):
+def test_without_a_suffix_on_linux_the_nvidia_gpu_decides(monkeypatch):
     monkeypatch.setattr(device, "is_apple_silicon", lambda: False)
     monkeypatch.setattr(device, "has_nvidia_driver", lambda: False)
     assert device.installed_backend("2.14.1") is None
@@ -212,7 +212,7 @@ def tool_output(outputs: dict[str, str | None]):
     return lambda command: outputs.get(command[0])
 
 
-def test_el_nombre_de_la_gpu_de_cada_marca_sale_de_su_herramienta(monkeypatch):
+def test_the_gpu_name_of_each_brand_comes_from_its_tool(monkeypatch):
     nvidia = "NVIDIA GeForce GPU NVIDIA de 8 GB, 595.71\n"
     amd = json.dumps({"card0": {"Card Series": "AMD Radeon RX 7900 XTX"}, "system": {"Driver version": "6.12"}})
     intel = json.dumps({"device_list": [{"device_name": "Intel(R) Arc(TM) A770", "driver_version": "1.3"}]})
@@ -227,7 +227,7 @@ def test_el_nombre_de_la_gpu_de_cada_marca_sale_de_su_herramienta(monkeypatch):
     assert device.read_gpu("2.14.1+cpu") is None
 
 
-def test_sin_herramienta_de_amd_o_intel_se_informa_el_backend_sin_nombre_si_hay_gpu(monkeypatch):
+def test_without_an_amd_or_intel_tool_the_backend_is_reported_without_a_name_if_there_is_a_gpu(monkeypatch):
     monkeypatch.setattr(device, "run_tool", lambda command: None)
     monkeypatch.setattr(device, "has_amd_gpu", lambda: True)
     monkeypatch.setattr(device, "has_intel_gpu", lambda: False)
@@ -236,7 +236,7 @@ def test_sin_herramienta_de_amd_o_intel_se_informa_el_backend_sin_nombre_si_hay_
     assert device.read_gpu("2.14.1+xpu") is None
 
 
-def test_el_pico_y_la_caja_de_memoria_salen_del_modulo_de_torch_de_cada_dispositivo():
+def test_the_peak_and_the_memory_box_come_from_the_torch_module_of_each_device():
     torch = FakeTorch("xpu")
     assert device.peak_memory_mb(torch, "xpu") == 3.0
     assert device.peak_memory_mb(torch, "cpu") == 0.0

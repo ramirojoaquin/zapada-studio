@@ -15,33 +15,20 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QRadioButton, QWidget
 
 from zapada.app.dialogs.mode_change_dialog import ModeChangeDialog, plan_summary
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
-from zapada.app.work import work_loader
 from zapada.separation import stem_curation, stems
 from zapada.works import pipeline
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_PIANO_SOLO, ModeChoice, mode_value
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 SECONDS = 2.0
 LEFT = Qt.MouseButton.LeftButton
 NOTES = {"version": 1, "source": "audio", "pedal": [],
          "notes": [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64,
                     "hand": None} for index in range(6)]}
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_piano_work(root) -> WorkPaths:

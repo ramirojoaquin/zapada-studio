@@ -24,8 +24,8 @@ class ImportQuality:
     def detail(self) -> str:
         """One line with the three numbers, for the detail of the import step."""
         return QCoreApplication.translate(
-            "ImportQuality", "Optical reading: {measures} measures repaired, {tuplets} tuplets inferred, "
-                             "{notes} notes cut").format(
+            "ImportQuality", "Optical reading: measures repaired {measures}, tuplets inferred {tuplets}, "
+                             "notes cut {notes}").format(
             measures=self.measures_repaired, tuplets=self.tuplets_inferred, notes=self.notes_cut)
 
     def warning(self) -> str:
@@ -34,7 +34,7 @@ class ImportQuality:
         if self.notes_cut == 0:
             return ""
         return QCoreApplication.translate(
-            "ImportQuality", "The optical reading cut {count} notes; check the score.").format(count=self.notes_cut)
+            "ImportQuality", "The optical reading cut %n notes; check the score.", None, self.notes_cut)
 
 
 def read_quality(paths: WorkPaths) -> ImportQuality | None:

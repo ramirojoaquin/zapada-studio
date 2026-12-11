@@ -1,11 +1,11 @@
-"""Proceso del piano en vivo: el sintetizador, el planificador y la salida de audio corren en un proceso propio, con su
-propio GIL. En el mismo proceso que la interfaz, el callback de audio esperaba el GIL detrás del repintado de Qt (hasta
-40 ms con bloques de 5,3 ms) y vaciaba el buffer. Sin Qt.
+"""Live piano process: the synthesizer, the scheduler and the audio output run in their own process, with their own GIL.
+In the same process as the interface, the audio callback waited for the GIL behind Qt's repainting (up to 40 ms with
+5.3 ms blocks) and emptied the buffer. Without Qt.
 
-La app manda órdenes por un Pipe de multiprocessing (tuplas: estado del reloj, eventos, transposición, loop, volumen,
-abrir y cerrar la salida) y recibe respuestas (listo, falló, salida abierta o cerrada). El reloj llega como el mismo
-ClockState inmutable de la app: está en tiempo monotónico del sistema, que es el mismo en los dos procesos, así la
-compensación de latencia no cambia. Si la app muere, el proceso lo nota por el Pipe cerrado o por os.getppid()."""
+The app sends orders through a multiprocessing Pipe (tuples: clock state, events, transposition, loop, volume, open and
+close the output) and receives replies (ready, failed, output opened or closed). The clock arrives as the app's same
+immutable ClockState: it is in the system's monotonic time, which is the same in both processes, so the latency
+compensation does not change. If the app dies, the process notices through the closed Pipe or through os.getppid()."""
 from __future__ import annotations
 
 import logging
@@ -24,13 +24,13 @@ from zapada.runtime.resource_budget import read_peak_resident_mb
 
 logger = logging.getLogger(__name__)
 
-# Cuadros de cada muestra que quedan en memoria (el resto se lee del disco mientras suena): 8192 a 48 kHz son 170 ms,
-# de sobra para que el hilo de lectura de sfizz llegue con el FLAC siguiente.
+# Frames of each sample kept in memory (the rest is read from disk while it sounds): 8192 at 48 kHz is 170 ms, plenty
+# for sfizz's reading thread to reach the next FLAC.
 PRELOAD_FRAMES = 8192
 
 
 def load_sfizz_synth() -> SfizzSynth:
-    """Crea el sintetizador y carga el piano abierto; lanza CodedError con el motivo si falta algo."""
+    """Creates the synthesizer and loads the open piano; raises CodedError with the reason if something is missing."""
     library_path = find_libsfizz()
     if library_path is None:
         raise CodedError("live-piano-library-missing")
@@ -44,7 +44,7 @@ def load_sfizz_synth() -> SfizzSynth:
 
 
 class MirroredClock:
-    """Copia del reloj de la app dentro del proceso del piano: el último ClockState y la duración recibidos."""
+    """Copy of the app's clock inside the piano process: the last ClockState and duration received."""
 
     def __init__(self) -> None:
         self.duration = 0.0
@@ -59,7 +59,7 @@ class MirroredClock:
 
 
 class PianoHost:
-    """Aplica las órdenes de la app al motor y a la salida; devuelve la respuesta de las que la tienen."""
+    """Applies the app's orders to the engine and the output; returns the reply of those that have one."""
 
     def __init__(self, synth, output_factory: Callable[..., SoundDeviceOutput]) -> None:
         self.synth = synth
@@ -87,13 +87,14 @@ class PianoHost:
         elif name == "close":
             return self._close_output()
         else:
-            raise ValueError(f"Orden desconocida para el piano en vivo: {name}")
+            raise ValueError(f"Unknown command for the live piano: {name}")
         return None
 
     def _open_output(self) -> tuple:
         if self.output is not None:
             return ("opened", self.output.latency, self.output.scheduling)
-        # Lo que quedó sonando al cerrar la salida no sigue al volver: se arranca de cero en la posición actual.
+        # What was left sounding when the output closed does not continue on return: it starts from zero at the
+        # current position.
         self.engine.post_events(self._events)
         output = self._output_factory(self.engine.render, SAMPLE_RATE, BLOCK_FRAMES)
         try:
@@ -117,8 +118,8 @@ class PianoHost:
 
 def serve_piano(connection: Connection, parent_pid: int, synth_loader: Callable[[], object],
                 output_factory: Callable[..., SoundDeviceOutput]) -> None:
-    """Carga el piano, avisa si quedó listo o por qué no, y atiende órdenes hasta "shutdown", el cierre del Pipe o la
-    muerte de la app. Corre en el proceso del piano (y en un hilo en las pruebas)."""
+    """Loads the piano, reports whether it is ready or why not, and handles orders until "shutdown", the Pipe closing
+    or the app's death. It runs in the piano process (and in a thread in the tests)."""
     began = time.perf_counter()
     resident_before = read_peak_resident_mb()
     try:
@@ -142,6 +143,6 @@ def serve_piano(connection: Connection, parent_pid: int, synth_loader: Callable[
 
 
 def run_piano_process(connection: Connection, parent_pid: int) -> None:
-    """Punto de entrada del proceso del piano (multiprocessing "spawn")."""
+    """Entry point of the piano process (multiprocessing "spawn")."""
     limit_realtime_cpu()
     serve_piano(connection, parent_pid, load_sfizz_synth, SoundDeviceOutput)

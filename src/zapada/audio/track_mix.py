@@ -1,8 +1,8 @@
-"""Mezcla de pistas separadas: lectura de cada pista, suma en el mismo instante y nivel de cada una para los vúmetros.
-Las ganancias (volumen, M, S, Yo toco) salen de `mix_state.source_gains`.
+"""Mix of separated tracks: reading each track, adding them at the same instant and each one's level for the meters. The
+gains (volume, M, S, Play along) come from `mix_state.source_gains`.
 
-Sin Qt. Todas las pistas se leen con el mismo índice de muestra, así que una búsqueda las mueve juntas. El cambio de
-ganancia se rampa en unos milisegundos para que un M, un S o un volumen no haga clic."""
+Without Qt. All the tracks are read with the same sample index, so a seek moves them together. The gain change is ramped
+over a few milliseconds so an M, an S or a volume does not click."""
 from __future__ import annotations
 
 import math
@@ -14,18 +14,18 @@ from zapada.audio.equalizer import EqualizerBank
 from zapada.audio.mix_state import base_term
 from zapada.errors import CodedError
 
-# Rampa de los cambios de ganancia: corta para que el cambio se oiga al instante, larga para no hacer clic.
+# Ramp of the gain changes: short so the change is heard instantly, long so it does not click.
 GAIN_RAMP_SECONDS = 0.01
-# Cuadros que cada pista decodifica de una vez. Leer bloques de 512 con un seek por llamada costaba unas 2,3 % de un
-# núcleo por pista (medido con 14 pistas); con este búfer la lectura secuencial no vuelve a decodificar.
+# Frames each track decodes at once. Reading 512-blocks with one seek per call cost about 2.3 % of a core per track
+# (measured with 14 tracks); with this buffer sequential reading does not decode again.
 READ_CHUNK_FRAMES = 16384
 
 
 class StemSource:
-    """Una pista FLAC o WAV leída por bloques. Pasa del final con silencio; la frecuencia debe ser la de la mezcla.
+    """A FLAC or WAV track read in blocks. It goes past the end with silence; the rate must be the mix's.
 
-    `stagger_frames` acorta el primer bloque tras un salto: con un desfase distinto por pista, cada una decodifica su
-    bloque siguiente en un callback distinto en lugar de todas en el mismo."""
+    `stagger_frames` shortens the first block after a jump: with a different offset per track, each one decodes its next
+    block in a different callback instead of all in the same one."""
 
     def __init__(self, name: str, path: Path, expected_sample_rate: int, stagger_frames: int = 0) -> None:
         import soundfile
@@ -46,8 +46,8 @@ class StemSource:
         self._buffer_end = 0
 
     def read(self, start_frame: int, frame_count: int) -> np.ndarray:
-        """Bloque (2, n) float32 desde start_frame; si la pista es mono, lo duplica a estéreo. Lo que cae fuera
-        del archivo sale en silencio."""
+        """(2, n) float32 block from start_frame; if the track is mono, it duplicates it to stereo. What falls outside
+        the file comes out as silence."""
         out = np.zeros((2, frame_count), dtype=np.float32)
         if start_frame < 0 or start_frame >= self.frames or frame_count <= 0:
             return out
@@ -79,7 +79,7 @@ class StemSource:
 
 
 def open_sources(stem_paths: dict[str, str], sample_rate: int) -> dict[str, StemSource]:
-    """Abre todas las pistas o ninguna: si una falla, cierra las que ya abrió y propaga el error."""
+    """Opens all the tracks or none: if one fails, it closes those already opened and propagates the error."""
     sources: dict[str, StemSource] = {}
     try:
         for index, (name, path) in enumerate(stem_paths.items()):
@@ -93,12 +93,12 @@ def open_sources(stem_paths: dict[str, str], sample_rate: int) -> dict[str, Stem
 
 
 def pan_gains(pan: float, is_mono: bool) -> tuple[float, float]:
-    """Ganancia de (izquierda, derecha) de una pista con panorama `pan` de -1 (izquierda) a 1 (derecha).
+    """(left, right) gain of a track with pan `pan` from -1 (left) to 1 (right).
 
-    Pista mono: ley de potencia constante (L = raíz de 2 por coseno, R = raíz de 2 por seno, con ángulo de 0 a 90
-    grados); la potencia L al cuadrado más R al cuadrado vale 2 en todo el recorrido, y en el centro ambos canales
-    valen 1, así que un panorama en 0 no cambia la mezcla. Pista estéreo: balance, el canal del lado contrario baja
-    con el coseno y el del mismo lado queda en 1."""
+    Mono track: constant power law (L = root of 2 times cosine, R = root of 2 times sine, with an angle from 0 to 90
+    degrees); the power L squared plus R squared is 2 along the whole travel, and at the center both channels are 1,
+    so a pan at 0 does not change the mix. Stereo track: balance, the opposite side's channel goes down with the
+    cosine and the same side's stays at 1."""
     pan = max(-1.0, min(1.0, pan))
     if is_mono:
         angle = (pan + 1.0) * math.pi / 4.0
@@ -108,7 +108,7 @@ def pan_gains(pan: float, is_mono: bool) -> tuple[float, float]:
 
 
 def _terms(sources: dict[str, StemSource]) -> list[tuple[str, StemSource, bool]]:
-    """Los términos de la mezcla: cada fuente y, aparte, el que resta la base de una fuente curada (`base_term`)."""
+    """The mix's terms: each source and, apart, the one that subtracts a curated source's base (`base_term`)."""
     return [term for name, source in sources.items()
             for term in ((name, source, False), (base_term(name), source, True))]
 
@@ -118,14 +118,14 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
                  peaks: dict[str, tuple[float, float]] | None = None, meter_gains: dict[str, float] | None = None,
                  pans: dict[str, float] | None = None, previous_pans: dict[str, float] | None = None,
                  equalizers: EqualizerBank | None = None) -> np.ndarray:
-    """Suma de las pistas en [start_frame, start_frame + frame_count). Si hay ganancias o panoramas anteriores, cada
-    canal de cada pista se rampa del valor anterior al nuevo en ramp_frames muestras y el resto del bloque queda en el
-    nuevo. Una ganancia negativa resta la pista (una unidad curada que se calla dentro de Otros). `pans` es el
-    panorama de cada pista (`pan_gains`); sin él, o en 0, la pista suena centrada. Con `peaks`, guarda ahí el pico de
-    cada canal (izquierdo, derecho) de cada pista que se lee, el máximo entre lo que tenía y este bloque, ya con
-    su ganancia y su panorama o, si está en `meter_gains`, con la ganancia con que se oye (la de una unidad curada,
-    que suena por diferencia). Con `equalizers`, cada pista se ecualiza apenas se lee (antes de los picos, la ganancia y
-    el panorama), con el mismo código en la mezcla en vivo, el proxy y la exportación."""
+    """Sum of the tracks in [start_frame, start_frame + frame_count). If there are previous gains or pans, each
+    channel of each track is ramped from the previous value to the new one over ramp_frames samples and the rest of
+    the block stays at the new one. A negative gain subtracts the track (a curated unit that goes quiet inside
+    Others). `pans` is each track's pan (`pan_gains`); without it, or at 0, the track sounds centered. With `peaks`,
+    it stores there the peak of each channel (left, right) of each track that is read, the maximum between what it had
+    and this block, already with its gain and pan or, if it is in `meter_gains`, with the gain it is heard with (that
+    of a curated unit, which sounds by difference). With `equalizers`, each track is equalized as soon as it is read
+    (before the peaks, the gain and the pan), with the same code in the live mix, the proxy and the export."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
     # One work buffer for the whole block, whatever the number of tracks: each track is scaled into it and added.
     scaled = np.empty((2, frame_count), dtype=np.float32)
@@ -175,8 +175,8 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
 
 def track_levels(source_peaks: dict[str, tuple[float, float]],
                  children_of: dict[str, list[str]]) -> dict[str, tuple[float, float]]:
-    """Nivel de cada pista para los vúmetros, de 0 a 1 por canal (izquierdo, derecho): el pico de su archivo, y para
-    una madre que suena por sus hijas, el mayor de ellas en cada canal."""
+    """Level of each track for the meters, from 0 to 1 per channel (left, right): the peak of its file, and for a
+    mother that sounds through its daughters, the greatest of them in each channel."""
     levels = {name: (min(1.0, left), min(1.0, right)) for name, (left, right) in source_peaks.items()}
     for parent, children in children_of.items():
         if levels.get(parent, (0.0, 0.0)) == (0.0, 0.0):

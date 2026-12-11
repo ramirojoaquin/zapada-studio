@@ -1,10 +1,9 @@
-"""Clic y cuenta previa sin Qt: la grilla de pulsos de la obra y el sintetizador que los suma a la salida del mezclador.
+"""Click and count-in without Qt: the work's beat grid and the synthesizer that adds them to the mixer's output.
 
-La grilla está en segundos de la obra (no de la salida), así que un cambio de tempo de la obra o de la velocidad de
-reproducción no la desplaza: el clic de cada bloque se ubica por la posición y la velocidad que informa el pipeline.
-Corre en el proceso del mezclador (zapada.audio.mix_host), dentro del callback de audio: solo numpy, sin bloquear, y
-sin reservar memoria por bloque (el búfer de trabajo crece solo si llega un bloque más largo que todos los
-anteriores)."""
+The grid is in work seconds (not output seconds), so a change in the work's tempo or in the playback speed does not
+shift it: each block's click is placed by the position and speed the pipeline reports. It runs in the mixer's process
+(zapada.audio.mix_host), inside the audio callback: only numpy, without blocking, and without allocating memory per
+block (the working buffer only grows if a block longer than all the previous ones arrives)."""
 from __future__ import annotations
 
 import itertools
@@ -30,18 +29,18 @@ MAX_COUNT_IN_BARS = 2
 
 @dataclass(frozen=True)
 class ClickSettings:
-    """Ajustes del clic y de la cuenta previa; por omisión todo apagado."""
+    """Click and count-in settings; everything off by default."""
 
     is_enabled: bool = False
     volume_percent: int = DEFAULT_CLICK_VOLUME_PERCENT
     is_muted: bool = False
     count_in_bars: int = 0
-    bpm: float | None = None  # None: la grilla sale de los compases de la obra
+    bpm: float | None = None  # None: the grid comes from the work's bars
 
 
 @dataclass(frozen=True)
 class ClickGrid:
-    """Pulsos de la obra en segundos, ordenados; `is_accent` marca el primer tiempo de cada compás."""
+    """The work's beats in seconds, sorted; `is_accent` marks the first beat of each bar."""
 
     times: np.ndarray
     is_accent: np.ndarray
@@ -50,7 +49,7 @@ class ClickGrid:
         return len(self.times)
 
     def beat_seconds_at(self, seconds: float) -> float:
-        """Duración de un pulso en la obra (segundos) en la posición dada: la del pulso que sigue, o la del último."""
+        """Duration of a beat in the work (seconds) at the given position: that of the next beat, or the last one's."""
         if len(self.times) < 2:
             return FALLBACK_BEAT_SECONDS
         index = int(np.searchsorted(self.times, seconds, side="right"))
@@ -58,7 +57,8 @@ class ClickGrid:
         return max(1e-3, float(self.times[index] - self.times[index - 1]))
 
     def measure_beats_at(self, seconds: float) -> int:
-        """Pulsos del compás que contiene `seconds` (o el más cercano con acento); 4 si la grilla no los distingue."""
+        """Beats of the bar that contains `seconds` (or the nearest one with an accent); 4 if the grid does not tell
+        them apart."""
         accents = np.flatnonzero(self.is_accent)
         if len(accents) < 2:
             return DEFAULT_BEATS_PER_MEASURE
@@ -68,7 +68,7 @@ class ClickGrid:
         return int(accents[position] - accents[position - 1])
 
     def beats_between(self, start: float, end: float) -> tuple[np.ndarray, np.ndarray]:
-        """Tiempos y acentos de los pulsos en [start, end)."""
+        """Times and accents of the beats in [start, end)."""
         low = int(np.searchsorted(self.times, start, side="left"))
         high = int(np.searchsorted(self.times, end, side="left"))
         return self.times[low:high], self.is_accent[low:high]
@@ -76,7 +76,7 @@ class ClickGrid:
 
 def grid_from_bpm(bpm: float, duration: float, offset: float = 0.0,
                   beats_per_measure: int = DEFAULT_BEATS_PER_MEASURE) -> ClickGrid:
-    """Grilla de tempo fijo: un pulso cada 60/bpm desde `offset` hasta el final de la obra."""
+    """Fixed-tempo grid: one beat every 60/bpm from `offset` to the end of the work."""
     interval = 60.0 / min(MAX_BPM, max(MIN_BPM, bpm))
     count = max(1, int((duration - offset) / interval) + 1)
     times = offset + interval * np.arange(count)
@@ -85,8 +85,8 @@ def grid_from_bpm(bpm: float, duration: float, offset: float = 0.0,
 
 def grid_from_downbeats(downbeats: list[float], duration: float,
                         beats_per_measure: int = DEFAULT_BEATS_PER_MEASURE) -> ClickGrid | None:
-    """Grilla de los primeros tiempos marcados a mano: cada compás se reparte en partes iguales y, tras el último,
-    sigue con el largo del anterior. Con menos de 2 compases no hay tempo que seguir."""
+    """Grid of the downbeats marked by hand: each bar is split into equal parts and, after the last one, it continues
+    with the previous one's length. With fewer than 2 bars there is no tempo to follow."""
     ordered = sorted(downbeats)
     if len(ordered) < 2:
         return None
@@ -102,8 +102,8 @@ def grid_from_downbeats(downbeats: list[float], duration: float,
 
 
 def read_tempo_grid_file(path: Path) -> ClickGrid | None:
-    """Grilla de `score/<fuente>.tempo.json` (pulsos y compases detectados); None si el archivo no existe o no trae
-    pulsos. Un archivo que no se entiende lanza `tempo-map-unreadable`."""
+    """Grid of `score/<source>.tempo.json` (detected beats and bars); None if the file does not exist or carries no
+    beats. A file that is not understood raises `tempo-map-unreadable`."""
     if not path.is_file():
         return None
     try:
@@ -121,8 +121,8 @@ def read_tempo_grid_file(path: Path) -> ClickGrid | None:
 
 def build_click_grid(bpm: float | None, downbeats: list[float], tempo_paths: list[Path],
                      duration: float) -> ClickGrid | None:
-    """La grilla del clic: el tempo fijo que pidió la persona; si no, los compases marcados a mano; si no, el mapa de
-    tempo de la obra. None cuando la obra no tiene de dónde sacar el pulso."""
+    """The click's grid: the fixed tempo the person asked for; otherwise the bars marked by hand; otherwise the work's
+    tempo map. None when the work has nowhere to get the beat from."""
     if bpm:
         return grid_from_bpm(bpm, duration)
     manual = grid_from_downbeats(downbeats, duration)
@@ -136,7 +136,7 @@ def build_click_grid(bpm: float | None, downbeats: list[float], tempo_paths: lis
 
 
 def synthesize_click(sample_rate: int, frequency: float) -> np.ndarray:
-    """Un golpe corto: seno con caída exponencial y un ataque de 1 ms para que no haga chasquido."""
+    """A short hit: sine with exponential decay and a 1 ms attack so it does not pop."""
     frames = int(CLICK_SECONDS * sample_rate)
     moments = np.arange(frames) / sample_rate
     envelope = np.exp(-moments * 5.0 / CLICK_SECONDS)
@@ -146,8 +146,8 @@ def synthesize_click(sample_rate: int, frequency: float) -> np.ndarray:
 
 
 class ClickTrack:
-    """Suma el clic a un bloque de salida y toca la cuenta previa. Los golpes que no terminan dentro del bloque siguen
-    en el próximo."""
+    """Adds the click to an output block and plays the count-in. Hits that do not end within the block continue in the
+    next."""
 
     def __init__(self, sample_rate: int) -> None:
         self.sample_rate = sample_rate
@@ -161,7 +161,7 @@ class ClickTrack:
         self._tail = np.zeros(max(len(self._accent), len(self._beat)), dtype=np.float32)
         self._tail_frames = 0
         self._work = np.zeros(0, dtype=np.float32)
-        self._count_in: tuple[int, int, int] | None = None  # (pulsos, cuadros por pulso, pulsos por compás)
+        self._count_in: tuple[int, int, int] | None = None  # (beats, frames per beat, beats per bar)
         self._count_in_frame = 0
 
     def set_grid(self, grid: ClickGrid | None) -> None:
@@ -171,15 +171,15 @@ class ClickTrack:
         self._loop = (start, end) if start is not None and end is not None and end > start else None
 
     def reset(self) -> None:
-        """Corta lo que sonaba (un salto o la pausa)."""
+        """Cuts what was sounding (a jump or the pause)."""
         self._tail_frames = 0
 
     def is_counting_in(self) -> bool:
         return self._count_in is not None
 
     def start_count_in(self, bars: int, position: float, speed: float) -> bool:
-        """Arma `bars` compases de cuenta previa con el tempo que tiene la obra en `position`, a la velocidad de
-        reproducción. Devuelve False si no hay grilla de dónde sacar el pulso (no hay cuenta)."""
+        """Builds `bars` bars of count-in with the tempo the work has at `position`, at the playback speed. Returns
+        False if there is no grid to get the beat from (there is no count)."""
         if self._grid is None or len(self._grid) == 0 or bars <= 0:
             return False
         per_measure = self._grid.measure_beats_at(position)
@@ -193,8 +193,8 @@ class ClickTrack:
         self.reset()
 
     def render_count_in(self, out: np.ndarray, start: int) -> int:
-        """Toca la cuenta previa en `out` desde el cuadro `start` y devuelve cuántos cuadros ocupó; al terminar la
-        cuenta deja de estar activa y la salida sigue con la reproducción en el cuadro siguiente."""
+        """Plays the count-in into `out` from frame `start` and returns how many frames it took; when the count ends
+        it stops being active and the output continues with the playback at the next frame."""
         if self._count_in is None:
             return 0
         beats, frames_per_beat, per_measure = self._count_in
@@ -217,9 +217,9 @@ class ClickTrack:
         return self._grid.beat_seconds_at(seconds) if self._grid is not None else FALLBACK_BEAT_SECONDS
 
     def render(self, out: np.ndarray, position: float, speed: float, start: int = 0) -> None:
-        """Suma a `out` (canales x cuadros) los pulsos de la obra que caen en el bloque desde el cuadro `start`: el
-        bloque empieza en `position` (segundos de la obra) y avanza `speed` segundos de la obra por segundo de salida.
-        El loop A-B del pipeline vuelve de B a A dentro del bloque."""
+        """Adds to `out` (channels x frames) the work's beats that fall in the block from frame `start`: the block
+        starts at `position` (work seconds) and advances `speed` work seconds per output second. The pipeline's A-B
+        loop returns from B to A within the block."""
         if not self.is_enabled or self.gain <= 0.0 or self._grid is None:
             self.reset()
             return
@@ -248,7 +248,7 @@ class ClickTrack:
 
     def _clicks_in_block(self, frames: int, position: float, speed: float, start: int) -> list[tuple[int, bool]]:
         span = frames * speed / self.sample_rate
-        segments: list[tuple[float, float, float]] = []  # (inicio en la obra, fin en la obra, desfase en cuadros)
+        segments: list[tuple[float, float, float]] = []  # (start in the work, end in the work, offset in frames)
         if self._loop is not None and self._loop[0] <= position < self._loop[1] < position + span:
             first = self._loop[1] - position
             segments.append((position, self._loop[1], 0.0))

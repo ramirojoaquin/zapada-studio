@@ -82,7 +82,7 @@ QToolTip {{
     padding: 5px 8px; font-size: {small}px;
 }}
 
-/* Superficies de la vista */
+/* View surfaces */
 #HeaderBar {{ background: {bg}; border-bottom: 1px solid {border}; }}
 #TransportBar {{ background: {surface}; border-top: 1px solid {border}; }}
 #TransportBar[overlay="true"] {{ background: {overlay}; border: 1px solid {border_strong}; border-radius: 12px; }}
@@ -105,7 +105,7 @@ QLabel#StatisticsMessage[tone="danger"] {{ color: {danger}; }}
 #Toast {{ background: {hover}; border: 1px solid {border_strong}; border-radius: 10px; }}
 #EmptyState {{ background: transparent; }}
 
-/* Texto */
+/* Text */
 QLabel#Title {{ font-size: {title}px; font-weight: 600; }}
 QLabel#SectionTitle {{ font-size: {small}px; font-weight: 600; color: {muted}; }}
 QLabel#PanelTitle {{ font-size: {title}px; font-weight: 600; }}
@@ -114,7 +114,7 @@ QLabel#Caption {{ color: {muted}; font-size: {caption}px; }}
 QLabel#Time {{ color: {text}; }}
 QLabel#Error {{ color: {danger}; }}
 
-/* Botones de texto */
+/* Text buttons */
 QPushButton {{
     background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px;
     padding: 7px 14px; color: {text}; font-weight: 500;
@@ -139,7 +139,7 @@ QPushButton[variant="danger-solid"] {{ background: {danger}; color: {on_accent};
 QPushButton[variant="danger-solid"]:hover {{ background: {danger_hover}; border-color: {danger_hover}; }}
 QPushButton[variant="danger-solid"]:focus {{ border: 2px solid {text}; }}
 
-/* Botones de icono */
+/* Icon buttons */
 QToolButton {{
     background: transparent; border: 1px solid transparent; border-radius: {radius}px; padding: 5px; color: {muted};
 }}
@@ -157,7 +157,7 @@ QToolButton#RecordTake:checked {{ background: {danger_soft}; border-color: {dang
 QToolButton[chip="true"][blocked="true"] {{ background: transparent; border-color: {border}; color: {faint}; }}
 QToolButton[chip="true"][blocked="true"]:hover {{ background: {hover}; color: {muted}; }}
 
-/* Chip partido: el chip y su flecha en una sola forma */
+/* Split chip: the chip and its arrow in a single shape */
 #SplitChip {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
 #SplitChip[on="true"] {{ background: {accent_soft}; border-color: {accent_text}; }}
 #SplitChip QToolButton, #SplitChip QToolButton[chip="true"], #SplitChip QToolButton[chip="true"]:checked {{
@@ -177,7 +177,7 @@ QToolButton#CrumbLink:hover {{ background: {hover}; color: {text}; }}
 #ActivityRail QToolButton {{ border-radius: {radius}px; padding: 8px; }}
 #ActivityRail QToolButton:checked {{ background: {accent_soft}; }}
 
-/* Control segmentado */
+/* Segmented control */
 #Segmented {{ background: {bg}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
 #Segmented QToolButton {{
     border: none; border-radius: {radius_small}px; padding: 4px 10px; color: {muted}; font-weight: 500;
@@ -190,7 +190,7 @@ QToolButton#CrumbLink:hover {{ background: {hover}; color: {text}; }}
 #Segmented[size="large"] {{ border: 1px solid {border}; }}
 #Segmented[size="large"] QToolButton {{ min-height: 26px; max-height: 26px; padding: 0 12px; font-size: {size}px; }}
 
-/* Vista Notes del visor de partitura: el acorde anotado y la tonalidad */
+/* Notes view of the score viewer: the annotated chord and the key */
 #ScoreView[layout="notes"], #NotesView {{ background: {surface}; }}
 QPushButton#UseSuggestedKey {{
     padding: 0 12px; border-radius: {radius_small}px; font-size: {size}px; font-weight: 500;
@@ -222,7 +222,7 @@ QLabel#SuggestedTag {{
 #Stepper {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
 #Stepper QToolButton {{ border-radius: {radius_small}px; padding: 3px; }}
 
-/* Campos */
+/* Fields */
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
     background: {bg}; border: 1px solid {border_strong}; border-radius: {radius}px; padding: 6px 10px;
     selection-background-color: {accent}; selection-color: {on_accent};
@@ -260,7 +260,7 @@ QDoubleSpinBox::down-button:pressed {{ background: {pressed}; }}
 QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url({spin_up}); width: 10px; height: 10px; }}
 QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url({spin_down}); width: 10px; height: 10px; }}
 
-/* Listas */
+/* Lists */
 QListWidget, QListView, QTreeView {{ background: transparent; border: none; outline: none; }}
 QListWidget::item, QListView::item {{ padding: 8px 10px; border-radius: {radius_small}px; color: {text}; }}
 QListWidget::item:hover, QListView::item:hover {{ background: {hover}; }}
@@ -268,7 +268,7 @@ QListWidget::item:selected, QListView::item:selected {{ background: {accent_soft
 QListView#PaletteList::item {{ padding: 0; }}
 QTextBrowser {{ background: {surface}; border: none; }}
 
-/* Deslizadores */
+/* Sliders */
 QSlider::groove:horizontal {{ height: 4px; background: {pressed}; border-radius: 2px; }}
 QSlider::sub-page:horizontal {{ background: {accent}; border-radius: 2px; }}
 QSlider::handle:horizontal {{
@@ -278,7 +278,7 @@ QSlider::handle:horizontal:hover {{ background: {accent_hover}; }}
 QSlider::groove:horizontal:disabled {{ background: {raised}; }}
 QSlider::sub-page:horizontal:disabled {{ background: {faint}; }}
 
-/* Barras de desplazamiento finas */
+/* Thin scroll bars */
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px; }}
 QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 2px; }}
 QScrollBar::handle {{ background: {pressed}; border-radius: 3px; min-height: 28px; min-width: 28px; }}
@@ -287,7 +287,7 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
     width: 0; height: 0; background: transparent;
 }}
 
-/* Splitter, menús, progreso, casillas */
+/* Splitter, menus, progress, checkboxes */
 QSplitter::handle {{ background: {bg}; }}
 QSplitter::handle:vertical {{ height: 5px; }}
 QSplitter::handle:hover {{ background: {accent_soft}; }}
@@ -301,8 +301,8 @@ QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-hei
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}
 QCheckBox:focus, QRadioButton:focus {{ color: {accent_text}; }}
-/* El indicador lleva su borde en todos los estados (sin tildar se ve sobre el fondo oscuro); tildado conserva la
-   tilde o el punto claro de siempre, sin relleno. */
+/* The indicator keeps its border in every state (unchecked it stands out on the dark background); checked it keeps
+   the usual light tick or dot, with no fill. */
 QCheckBox::indicator, QRadioButton::indicator, QListView::indicator {{
     width: 14px; height: 14px; background: {bg}; border: 1px solid {faint};
 }}
@@ -320,7 +320,7 @@ QRadioButton::indicator:checked:disabled {{ image: url({dot_disabled}); }}
 #PanelTitleBar {{ background: {surface}; border-top: 1px solid {border}; }}
 QStatusBar {{ background: {bg}; color: {muted}; }}
 
-/* Panel de trabajos: los pasos de la obra */
+/* Jobs panel: the steps of the work */
 #JobsPanel {{ background: {bg}; }}
 QLabel#JobTitle {{ font-weight: 600; }}
 QLabel#StepError {{ color: {danger}; font-size: {small}px; }}
@@ -353,7 +353,7 @@ QLabel#StageLabel[tone="not-applicable"] {{ color: {faint}; font-weight: 500; }}
 QLabel#StageStatus {{ color: {muted}; font-size: {small}px; }}
 #ConfirmStrip {{ background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px; }}
 QLabel#ConfirmText {{ font-size: {small}px; }}
-/* Diálogo de progreso de una importación */
+/* Import progress dialog */
 QScrollArea#TaskScroll, QWidget#TaskRows {{ background: transparent; border: none; }}
 QLabel#TaskTitle {{ font-size: {title}px; font-weight: 600; }}
 #TaskRow {{ border-radius: {radius_small}px; }}
@@ -380,7 +380,7 @@ QLabel#TaskStatus[tone="danger"] {{ color: {danger}; }}
 QLabel#TaskStatus[tone="success"] {{ color: {success}; }}
 QFormLayout QLabel {{ color: {muted}; }}
 
-/* Panel Pistas (mezclador) y Yo toco */
+/* Tracks panel (mixer) and I play */
 #TrackRow {{ border: 1px solid transparent; border-radius: {radius_small}px; }}
 #TrackRow:hover {{ background: {raised}; }}
 #TrackRow[mine="true"] {{ background: {accent_faint}; border-color: {accent_line}; }}
@@ -401,7 +401,7 @@ QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {acce
 QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
 QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; }}
 
-/* Vista multipista: cabeceras de los carriles */
+/* Multitrack view: lane headers */
 #LaneHeader {{ background: {surface}; border-bottom: 1px solid {border}; border-right: 1px solid {border}; }}
 #LaneHeader[selected="true"] {{ background: {raised}; }}
 #LaneHeader[mine="true"] {{ background: {accent_faint}; }}
@@ -414,7 +414,7 @@ QLabel#LaneName[dimmed="true"] {{ color: {faint}; }}
 QLabel#LaneInstrument {{ color: {muted}; font-size: {caption}px; }}
 QLabel#LaneMine {{ color: {muted}; font-size: {caption}px; }}
 QToolButton#LaneOpen {{ padding: 0 6px; font-size: {caption}px; }}
-/* Mezclador acoplado */
+/* Docked mixer */
 #MixerDock {{ background: {surface}; }}
 #MixerBar {{ background: {surface}; border-bottom: 1px solid {border}; }}
 #MixerStrips {{ background: {surface}; }}

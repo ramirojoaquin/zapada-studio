@@ -1,4 +1,4 @@
-"""El documento analysis/structure.json (contrato en docs/formats.md): las secciones de la canción."""
+"""The analysis/structure.json document (contract in docs/formats.md): the song's sections."""
 from __future__ import annotations
 
 import json
@@ -16,8 +16,8 @@ REPLACE_EDITED_ARGUMENT = "--replace-edited"
 
 @dataclass(frozen=True)
 class Section:
-    """Una sección: `label` es un id de `labeling.LABELS` o un nombre libre puesto a mano; `group` es la letra de su
-    música (A, B...) y `number`, su aparición entre las del mismo nombre (estrofa 1, estrofa 2...; 0 si es única)."""
+    """A section: `label` is an id from `labeling.LABELS` or a free name set by hand; `group` is the letter of its music
+    (A, B...) and `number`, its occurrence among those with the same name (verse 1, verse 2...; 0 if unique)."""
 
     start: float
     end: float
@@ -42,7 +42,7 @@ def group_letter(index: int) -> str:
 
 
 def number_sections(sections: list[Section]) -> list[Section]:
-    """Rehace `number`: la aparición de cada nombre, de 1; 0 si el nombre aparece una sola vez."""
+    """Recomputes `number`: the occurrence of each name, from 1; 0 if the name appears only once."""
     totals = Counter(section.label for section in sections)
     seen: Counter[str] = Counter()
     numbered = []
@@ -53,7 +53,8 @@ def number_sections(sections: list[Section]) -> list[Section]:
 
 
 def is_structure_edited(path: Path) -> bool:
-    """Si el usuario corrigió las secciones a mano: rehacerlas las pisaría. Un archivo ilegible no está protegido."""
+    """Whether the user corrected the sections by hand: redoing them would overwrite that. An unreadable file is not
+    protected."""
     try:
         return path.is_file() and json.loads(path.read_text(encoding="utf-8")).get("is_edited") is True
     except (OSError, ValueError, AttributeError):
@@ -80,7 +81,7 @@ def read_structure_file(path: Path) -> StructureDocument:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") != STRUCTURE_VERSION:
-            raise CodedError("structure-unreadable", f"versión {payload.get('version')}", path=str(path))
+            raise CodedError("structure-unreadable", f"version {payload.get('version')}", path=str(path))
         sections = [Section(float(entry["start"]), float(entry["end"]), str(entry["label"]), str(entry["group"]),
                             int(entry["number"])) for entry in payload["sections"]]
         return StructureDocument(payload.get("is_edited") is True, sections)

@@ -1,10 +1,11 @@
-"""Chequeos de diseño para las pruebas de ventana: textos recortados y controles que no entran.
+"""Layout checks for the window tests: clipped texts and controls that do not fit.
 
-Un texto está recortado cuando el ancho que pide su fuente es mayor que el que el widget le da: una QLabel de una línea
-más angosta que su texto (Qt la corta o, en `ElidedLabel`, le pone elipsis), una QLabel con salto de línea más baja
-que el alto que pide su ancho, un combo más angosto que lo que pide su texto actual, y un botón con texto más angosto
-que su tamaño sugerido (Qt lo elide al medio, "Altu...real"). Además, el contenido de una lista con desplazamiento
-solo vertical no puede ser más ancho que su vista: lo que sobra queda cortado a la derecha sin barra para verlo."""
+A text is clipped when the width its font asks for is greater than the one the widget gives it: a one-line QLabel
+narrower than its text (Qt cuts it or, in `ElidedLabel`, adds an ellipsis), a wrapping QLabel shorter
+than the height its width asks for, a combo narrower than what its current text asks for, and a button with text
+narrower
+than its suggested size (Qt elides it in the middle, "Altu...real"). In addition, the content of a vertical-only
+scrolling list cannot be wider than its view: what is left over is cut off on the right with no bar to see it."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -25,7 +26,7 @@ from PySide6.QtWidgets import (
 
 @dataclass(frozen=True)
 class CutText:
-    """Un texto que no entra: el widget, su texto y el ancho (o el alto) que pide contra el que tiene."""
+    """A text that does not fit: the widget, its text and the width (or height) it asks for against the one it has."""
 
     widget: QWidget
     text: str
@@ -54,7 +55,7 @@ def label_cut(label: QLabel) -> CutText | None:
 
 
 def combo_cut(combo: QComboBox) -> CutText | None:
-    """Lo que el combo pide para mostrar entero su texto actual (con el ícono, si tiene) contra su ancho."""
+    """What the combo asks for to show its current text in full (with the icon, if it has one) against its width."""
     text = combo.currentText()
     if not text or combo.isEditable():
         return None
@@ -76,13 +77,13 @@ def button_cut(button: QAbstractButton) -> CutText | None:
         return None
     needed = button.sizeHint().width()
     if isinstance(button, QToolButton):
-        # QToolButton.sizeHint suma el ancho de 2 espacios de aire alrededor del texto, que no hacen falta para leerlo.
+        # QToolButton.sizeHint adds the width of 2 spaces of air around the text, which are not needed to read it.
         needed -= 2 * QFontMetrics(button.font()).horizontalAdvance(" ")
     return CutText(button, text, needed, button.width()) if needed > button.width() else None
 
 
 def find_cut_texts(top: QWidget) -> list[CutText]:
-    """Los textos visibles de `top` que no entran en su widget."""
+    """The visible texts of `top` that do not fit in their widget."""
     found = []
     for widget in top.findChildren(QWidget):
         if not widget.isVisibleTo(top) or not widget.isVisible() or widget.width() <= 0:
@@ -101,7 +102,8 @@ def find_cut_texts(top: QWidget) -> list[CutText]:
 
 
 def find_clipped_scroll_contents(top: QWidget) -> list[CutText]:
-    """Las listas visibles sin barra horizontal cuyo contenido es más ancho que su vista (se corta a la derecha)."""
+    """The visible lists without a horizontal bar whose content is wider than their view (it is cut off on the
+    right)."""
     found = []
     for area in top.findChildren(QScrollArea):
         content = area.widget()

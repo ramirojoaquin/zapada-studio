@@ -1,17 +1,18 @@
-"""La letra de la obra (`lyrics.json`, docs/formats.md) lista para los visores de karaoke y de voz (LYR-06, VIS-17):
-versos con sílabas que siempre tienen inicio y fin.
+"""The work's lyrics (`lyrics.json`, docs/formats.md) ready for the karaoke and voice viewers (LYR-06, VIS-17): verses
+with syllables that always have a start and an end.
 
-`lyrics.json` puede traer tiempos en `null`: una letra por versos (`alignment: verse`) no tiene tiempo por palabra, y
-una palabra o un verso pueden quedar sin ninguno. Acá se completan así:
+`lyrics.json` can carry `null` times: lyrics by verses (`alignment: verse`) have no time per word, and a word or a
+verse can be left with none. Here they are completed like this:
 
-- un verso sin tiempo toma el fin del verso anterior y el inicio del siguiente (o 0 y `UNTIMED_LINE_SECONDS`);
-- las sílabas sin tiempo de un tramo se reparten, por cantidad de letras, el lapso entre la sílaba anterior con tiempo
-  (o el inicio del verso) y la siguiente (o el fin del verso);
-- una sílaba sin fin dura hasta la siguiente, como mucho `FILL_MAX_SECONDS` (la regla de `lyrics.json`).
+- a verse without a time takes the end of the previous verse and the start of the next one (or 0 and
+  `UNTIMED_LINE_SECONDS`);
+- the syllables without a time in a stretch share, by letter count, the span between the previous syllable with a
+  time (or the start of the verse) and the next one (or the end of the verse);
+- a syllable without an end lasts until the next one, at most `FILL_MAX_SECONDS` (the `lyrics.json` rule).
 
-Después, una sola regla arma las líneas que se muestran (karaoke, visor de voz, multipista y exportación de video
-leen todos por `build_lyric_lines`): une los versos diminutos con su vecino y parte las líneas demasiado largas
-(docs/formats.md, "Letra"). `lyrics.json` no se toca.
+Then a single rule builds the lines that are shown (karaoke, voice viewer, multitrack and video export all read
+through `build_lyric_lines`): it merges tiny verses with their neighbor and splits lines that are too long
+(docs/formats.md, "Lyrics"). `lyrics.json` is not touched.
 """
 from __future__ import annotations
 
@@ -24,9 +25,9 @@ from zapada.lyrics.document import FILL_MAX_SECONDS
 
 UNTIMED_LINE_SECONDS = 3.0
 MIN_SYLLABLE_SECONDS = 0.05
-# Regla de líneas (docs/formats.md): un verso de hasta TINY_LINE_WORDS palabras o de menos de TINY_LINE_SECONDS se une
-# al vecino si el hueco es menor a JOIN_GAP_SECONDS; una línea de más de LONG_LINE_WORDS palabras, o de más de
-# LONG_LINE_SECONDS con al menos LONG_LINE_MIN_WORDS_BY_TIME palabras, se parte.
+# Line rule (docs/formats.md): a verse of up to TINY_LINE_WORDS words or shorter than TINY_LINE_SECONDS is merged with
+# its neighbor if the gap is smaller than JOIN_GAP_SECONDS; a line of more than LONG_LINE_WORDS words, or longer than
+# LONG_LINE_SECONDS with at least LONG_LINE_MIN_WORDS_BY_TIME words, is split.
 TINY_LINE_WORDS = 2
 TINY_LINE_SECONDS = 0.6
 JOIN_GAP_SECONDS = 0.35
@@ -41,8 +42,8 @@ CLOSING_CHARACTERS = "\"'”’»)]"
 
 @dataclass(frozen=True)
 class TimedSyllable:
-    """Una sílaba con su tiempo. `is_word_start` dice si empieza palabra (lleva un espacio antes, salvo al principio
-    del verso); `is_interpolated`, si su tiempo no salió de la alineación."""
+    """A syllable with its time. `is_word_start` says whether it starts a word (it has a space before it, except at the
+    start of the verse); `is_interpolated`, whether its time did not come from the alignment."""
 
     text: str
     start: float
@@ -81,9 +82,9 @@ def _join(first: LyricLine, second: LyricLine) -> LyricLine:
 
 
 def _merge_tiny_lines(lines: list[LyricLine]) -> list[LyricLine]:
-    """Une cada verso diminuto con el vecino con el que tiene menos hueco (si es menor a `JOIN_GAP_SECONDS`). No pasa
-    por encima de un cierre de oración: un verso que termina en punto no se une al siguiente, ni uno se une a un
-    anterior que terminó en punto."""
+    """Merges each tiny verse with the neighbor it has the smaller gap to (if smaller than `JOIN_GAP_SECONDS`). It does
+    not cross a sentence end: a verse that ends in a period is not merged with the next, nor is one merged with a
+    previous one that ended in a period."""
     lines = list(lines)
     index = 0
     while index < len(lines):
@@ -118,9 +119,9 @@ def _is_too_long(line: LyricLine) -> bool:
 
 
 def _split_index(line: LyricLine) -> int | None:
-    """Dónde cortar una línea larga (índice de la primera sílaba de la segunda mitad): en la coma o el punto más
-    central si deja `MIN_PIECE_WORDS` palabras de cada lado; si no, en el hueco más grande entre palabras que deje
-    al menos un tercio de las palabras de cada lado (el más central si empatan)."""
+    """Where to cut a long line (index of the first syllable of the second half): at the most central comma or period
+    if it leaves `MIN_PIECE_WORDS` words on each side; otherwise, at the biggest gap between words that leaves at
+    least a third of the words on each side (the most central one if they tie)."""
     starts = [index for index, syllable in enumerate(line.syllables) if syllable.is_word_start and index]
     words_before = {index: sum(1 for syllable in line.syllables[:index] if syllable.is_word_start) for index in starts}
     total = _word_count(line)
@@ -149,7 +150,7 @@ def _split_long_line(line: LyricLine) -> list[LyricLine]:
 
 
 def arrange_lines(lines: list[LyricLine]) -> list[LyricLine]:
-    """La regla única de las líneas a mostrar: primero se unen los versos diminutos, después se parten los largos."""
+    """The single rule for the lines to show: tiny verses are merged first, then the long ones are split."""
     return [piece for line in _merge_tiny_lines(lines) for piece in _split_long_line(line)]
 
 
@@ -158,7 +159,7 @@ def _number(value) -> float | None:
 
 
 def _raw_syllables(verse: dict) -> list[dict]:
-    """Las sílabas del verso con su palabra marcada (las que tienen texto)."""
+    """The verse's syllables with their word marked (those that have text)."""
     syllables = []
     for word in verse.get("words", []):
         for index, syllable in enumerate(word.get("syllables", [])):
@@ -182,7 +183,7 @@ def _line_span(verse: dict, syllables: list[dict]) -> tuple[float | None, float 
 
 
 def _fill_untimed_runs(syllables: list[dict], line_start: float, line_end: float) -> None:
-    """Reparte por letras el lapso de cada tramo de sílabas sin inicio entre sus vecinas con tiempo."""
+    """Spreads by letters the span of each stretch of syllables without a start among their neighbors with a time."""
     index = 0
     while index < len(syllables):
         if syllables[index]["start"] is not None:
@@ -219,15 +220,15 @@ def _close_ends(syllables: list[dict], line_end: float) -> None:
 
 
 def build_lyric_lines(document: dict) -> list[LyricLine]:
-    """Los versos de `lyrics.json` con todos sus tiempos completos, en orden de inicio. Un verso sin sílabas no
-    se muestra."""
+    """The verses of `lyrics.json` with all their times completed, in start order. A verse without syllables is not
+    shown."""
     verses = document.get("verses")
     if not isinstance(verses, list):
-        raise ValueError("lyrics.json no tiene la lista verses")
+        raise ValueError("lyrics.json has no verses list")
     raw_lines = []
     for verse in verses:
         if not isinstance(verse, dict):
-            raise ValueError("un verso de lyrics.json no es un objeto")
+            raise ValueError("a verse of lyrics.json is not an object")
         syllables = _raw_syllables(verse)
         if syllables:
             raw_lines.append((*_line_span(verse, syllables), syllables))
@@ -248,7 +249,7 @@ def build_lyric_lines(document: dict) -> list[LyricLine]:
 
 
 def read_lyric_lines(path: Path) -> list[LyricLine]:
-    """La letra de la obra; una lista vacía si todavía no se transcribió."""
+    """The work's lyrics; an empty list if they have not been transcribed yet."""
     if not path.is_file():
         return []
     try:
@@ -261,7 +262,7 @@ def read_lyric_lines(path: Path) -> list[LyricLine]:
 
 
 def current_line_index(lines: list[LyricLine], seconds: float) -> int:
-    """La última línea que ya empezó (-1 antes de la primera)."""
+    """The last line that has already started (-1 before the first)."""
     current = -1
     for index, line in enumerate(lines):
         if line.start <= seconds:
@@ -272,7 +273,8 @@ def current_line_index(lines: list[LyricLine], seconds: float) -> int:
 
 
 def syllable_fill(syllable: TimedSyllable, seconds: float) -> float:
-    """Cuánto de la sílaba ya se cantó, de 0 a 1 (se pinta hasta su fin, que es la sílaba siguiente o 1,5 s)."""
+    """How much of the syllable has already been sung, from 0 to 1 (it is painted until its end, which is the next
+    syllable or 1.5 s)."""
     if seconds <= syllable.start:
         return 0.0
     if seconds >= syllable.end:

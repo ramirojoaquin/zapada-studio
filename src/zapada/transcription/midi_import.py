@@ -1,5 +1,5 @@
-"""Importa un .mid cualquiera como fuente de notas de una obra: lo lee con su mapa de tempos real y lo guarda en el
-formato del contrato (docs/formats.md): `midi/midi.notes.json` y `midi/midi.mid` (PPQ 480, 120 BPM)."""
+"""Imports any .mid as a work's note source: reads it with its real tempo map and saves it in the contract format
+(docs/formats.md): `midi/midi.notes.json` and `midi/midi.mid` (PPQ 480, 120 BPM)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -22,14 +22,14 @@ DRUM_CHANNEL = 9
 
 
 class MidiImportError(CodedError):
-    """El .mid no se pudo leer o no tiene notas de piano (la app arma el mensaje desde el código)."""
+    """The .mid could not be read or has no piano notes (the app builds the message from the code)."""
 
 
 def read_general_midi(path: Path) -> tuple[list[dict], list[dict], float]:
-    """(notas, pedal, duración en segundos) de un .mid de cualquier tipo, tempo variable incluido.
+    """(notes, pedal, duration in seconds) of a .mid of any kind, variable tempo included.
 
-    Se descartan la percusión (canal 10) y las notas fuera del rango del piano (21 a 108). Las notas que nunca
-    se sueltan terminan al final del archivo."""
+    Percussion (channel 10) and notes outside the piano range (21 to 108) are discarded. Notes that are never released
+    end at the end of the file."""
     try:
         midi = mido.MidiFile(str(path))
         messages = list(midi)
@@ -68,7 +68,7 @@ def read_general_midi(path: Path) -> tuple[list[dict], list[dict], float]:
 
 
 def import_midi_notes(source: Path, midi_dir: Path) -> float:
-    """Escribe midi.notes.json y midi.mid en `midi_dir`; devuelve la duración del archivo en segundos."""
+    """Writes midi.notes.json and midi.mid in `midi_dir`; returns the file's duration in seconds."""
     notes, pedal, duration = read_general_midi(source)
     write_notes_file(midi_dir / f"{MIDI_SOURCE}.notes.json", MIDI_SOURCE, notes, pedal)
     write_midi_file(midi_dir / f"{MIDI_SOURCE}.mid", apply_saved_hands(midi_dir / f"{MIDI_SOURCE}.notes.json", notes),

@@ -1,4 +1,4 @@
-"""Assembles the folder of the installed app (the layout of docs/formats.md, "Motor de IA de la app instalada"):
+"""Assembles the folder of the installed app (the layout of docs/formats.md, "AI engine of the installed app"):
 the embedded Python with the base packages in its site-packages, the code, uv, the native libraries and programs, the
 General MIDI soundfont and the AI engine manifests. The packaging of each system (AppImage, .app, MSI) wraps it.
 

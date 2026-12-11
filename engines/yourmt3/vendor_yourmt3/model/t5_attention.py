@@ -11,12 +11,13 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Atención de T5 con la caché de claves y valores en tuplas, copiada de transformers 4.45.
+"""T5 attention with the key and value cache in tuples, copied from transformers 4.45.
 
-t5mod.py arma su propio bloque y su propio bucle de decodificación sobre esa caché. Desde transformers 4.5x la atención de T5
-usa objetos Cache y `cache_position` y devuelve otras salidas, así que el bloque de YourMT3 ya no encaja con ella. Esta copia
-hace las mismas cuentas que la versión para la que se escribió el vendorizado (mismos nombres de parámetros, mismos pesos),
-y deja a YourMT3 correr con transformers 4.57, el que usa el resto de los motores en el entorno único."""
+t5mod.py builds its own block and its own decoding loop on top of that cache. Since transformers 4.5x, T5
+attention uses Cache objects and `cache_position` and returns different outputs, so the YourMT3 block no longer
+fits with it. This copy does the same computations as the version the vendored code was written for (same
+parameter names, same weights), and lets YourMT3 run with transformers 4.57, the one the rest of the engines use
+in the single environment."""
 import math
 
 import torch

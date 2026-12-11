@@ -3,7 +3,7 @@
 - **Bar**: "All parts" with the number of tracks, the double click hint, "Lane height" (40 to 140 px, right click
   goes back to 56), the time zoom with the visible seconds and "Follow playhead".
 - **Header of each lane** (290 px, 2 lines): color, icon, name, instrument and Open; below M, S, volume with its
-  meter and the "Yo toco" switch (exclusive among lanes). Below 50 px of height it becomes 1 line without volume. The
+  meter and the "Play along" switch (exclusive among lanes). Below 50 px of height it becomes 1 line without volume. The
   multitrack is the mixer: M, S and volume come from here, over the same mix state.
 - **Strip**: with a part open the view shrinks to a thin row per lane (no bar or controls) and a click on a row
   switches part.
@@ -549,7 +549,7 @@ class MultitrackView(QWidget):
 
     def _retranslate(self) -> None:
         self.title_label.setText(translate("Multitrack", "All parts"))
-        self.count_label.setText(translate("Multitrack", "{count} tracks").format(count=len(self.canvas.lanes)))
+        self.count_label.setText(translate("Multitrack", "%n tracks", None, len(self.canvas.lanes)))
         self._refresh_labels()
 
     # Datos -----------------------------------------------------------------------------------------------------

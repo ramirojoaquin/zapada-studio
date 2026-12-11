@@ -1,7 +1,7 @@
-# Disposición del bandoneón bisonoro de 142 voces (Rheinische 38/33). Botón por botón.
-# Fuentes: Omar Caccia, layout del 142 (CC BY 4.0), comprobado con Krapovickas 2012 y Heveling; ver docs/instruments.md.
-# x e y son posiciones dibujadas (origen en el botón más a la izquierda y arriba de cada mano); column y row cuentan el dibujo.
-# Notas en notación científica (C4 = do central). open = nota abriendo el fuelle, close = nota cerrando.
+# Layout of the 142-voice bisonoric bandoneon (Rheinische 38/33). Button by button.
+# Sources: Omar Caccia, layout of the 142 (CC BY 4.0), checked against Krapovickas 2012 and Heveling; see docs/instruments.md.
+# x and y are drawn positions (origin at the leftmost and top button of each hand); column and row count the drawing.
+# Notes in scientific notation (C4 = middle C). open = note opening the bellows, close = note closing them.
 
 [[button]]
 hand = "right"

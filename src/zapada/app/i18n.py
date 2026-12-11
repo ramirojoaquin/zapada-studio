@@ -1,5 +1,7 @@
 """Interface language: English in the code, every other language from its compiled i18n/zapada_<code>.qm
-(zapada-studio update-translations). The languages on offer are the .qm files that exist, discovered when asked."""
+(zapada-studio update-translations, which compiles only the finished catalogs). The languages on offer are the .qm
+files that exist, discovered when asked. English has a catalog too, zapada_en.qm, with only the plural texts: the
+source says "%n works" and the English catalog gives "1 work" its singular."""
 from __future__ import annotations
 
 import logging
@@ -14,15 +16,19 @@ logger = logging.getLogger(__name__)
 TRANSLATIONS_DIR = Path(__file__).resolve().parent / "i18n"
 DEFAULT_LANGUAGE = "en"
 SYSTEM_LANGUAGE = "system"
-# Qt names a bare code after its default region ("American English", "español de España"); these two read better plain.
-PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español"}
+# Qt names a bare code after its default region ("American English", "español de España") and both Portuguese with
+# names that do not say which is which ("português", "português europeu"); "Indonesia" is the country, not the language.
+PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español", "pt_BR": "Português (Brasil)", "pt_PT": "Português (Portugal)",
+                      "id": "Bahasa Indonesia"}
 
 _installed: list[QTranslator] = []
+# The language whose translators are installed ("en" before the first install, when nothing translates yet).
+installed_language = DEFAULT_LANGUAGE
 
 
 class LanguageNotifier(QObject):
-    """Avisa una sola vez por cambio de idioma, con los traductores ya instalados: cada pieza de la interfaz
-    vuelve a pedir sus textos (ver live_text.py)."""
+    """Notifies once per language change, with the translators already installed: each piece of the interface asks
+    for its texts again (see live_text.py)."""
 
     changed = Signal()
 
@@ -35,8 +41,10 @@ def translation_file(language: str) -> Path:
 
 
 def compiled_languages() -> list[str]:
-    """Codes of the languages with a compiled translation, in the order of their native names."""
-    codes = [path.stem.removeprefix("zapada_") for path in TRANSLATIONS_DIR.glob("zapada_*.qm")]
+    """Codes of the languages with a compiled translation, in the order of their native names (English, the
+    source language, is not one of them although it has its plural catalog)."""
+    codes = [code for path in TRANSLATIONS_DIR.glob("zapada_*.qm")
+             if (code := path.stem.removeprefix("zapada_")) != DEFAULT_LANGUAGE]
     return sorted(codes, key=lambda code: language_name(code).casefold())
 
 
@@ -91,8 +99,9 @@ def install_language(language: str) -> bool:
 
 
 def _settle_windows() -> None:
-    """Con los textos ya en el idioma nuevo, cada ventana visible se reacomoda enseguida (compact_bar.settle_layouts).
-    Los widgets se importan acá para que el idioma se pueda instalar sin interfaz (sin QApplication no hay ventanas)."""
+    """With the texts already in the new language, each visible window relayouts right away
+    (compact_bar.settle_layouts). The widgets are imported here so the language can be installed without an
+    interface (without a QApplication there are no windows)."""
     from PySide6.QtWidgets import QApplication
 
     from zapada.app.ui.compact_bar import settle_layouts
@@ -113,13 +122,17 @@ def _swap_translators(language: str) -> bool:
     if not is_default and language not in compiled_languages():
         return False
     new_translators: list[QTranslator] = []
-    if not is_default:
-        own = QTranslator(application)
-        if not own.load(str(translation_file(language))):
-            logger.error("Could not load the translation %s", translation_file(language))
-            own.deleteLater()
-            return False
+    own = QTranslator(application)
+    if own.load(str(translation_file(language))):
         new_translators.append(own)
+    else:
+        own.deleteLater()
+        if not is_default:
+            logger.error("Could not load the translation %s", translation_file(language))
+            return False
+        # Without its plural catalog English still works: a count of 1 reads "1 works".
+        logger.warning("Could not load the English plural forms %s", translation_file(language))
+    if not is_default:
         qt_base = QTranslator(application)
         if qt_base.load(QLocale(language), "qtbase", "_", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
             new_translators.append(qt_base)
@@ -132,5 +145,7 @@ def _swap_translators(language: str) -> bool:
     for translator in new_translators:
         application.installTranslator(translator)
         _installed.append(translator)
+    global installed_language
+    installed_language = language
     QLocale.setDefault(QLocale(QLocale.Language.English if is_default else language))
     return True

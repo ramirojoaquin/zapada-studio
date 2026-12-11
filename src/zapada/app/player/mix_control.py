@@ -191,7 +191,7 @@ class MixControlMixin:
         self.listening_changed.emit()
 
     def part_render_tracks(self) -> tuple[str, ...]:
-        """Las pistas cuyo audio MIDI tiene el mezclador."""
+        """The tracks whose MIDI audio the mixer has."""
         return tuple(self._part_renders)
 
     def is_part_midi_wanted(self) -> bool:
@@ -222,7 +222,7 @@ class MixControlMixin:
         self._prune_missing_tracks(self._mix_state)
 
     def _prune_missing_tracks(self, state: MixState) -> None:
-        """Forgets the settings of the tracks the work no longer has, and the Yo toco part if it was one of them."""
+        """Forgets the settings of the tracks the work no longer has, and the Play along part if it was one of them."""
         present = set(self.known_track_ids())
         state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
         if state.your_part.track not in (None, *present):
@@ -308,7 +308,7 @@ class MixControlMixin:
         return (*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines)
 
     def known_track_ids(self) -> tuple[str, ...]:
-        """The mixer tracks and the recorded takes: everything that can have its M, S and volume in obra.json."""
+        """The mixer tracks and the recorded takes: everything that can have its M, S and volume in work.json."""
         return (*self.mix_track_ids(), *self._take_files)
 
     def _gain_names(self) -> tuple[str, ...]:
@@ -398,14 +398,14 @@ class MixControlMixin:
         self._change_mix(apply_preset(self._mix_state, preset))
 
     def set_play_along(self, is_enabled: bool) -> None:
-        """El switch Yo toco."""
+        """The I play switch."""
         state = self._mix_state.copy()
         state.is_your_part_enabled = is_enabled
         self._change_mix(state)
 
     def set_my_part(self, track_id: str | None, instrument: str | None = None) -> None:
-        """The Yo toco part. `instrument` is the catalog instrument chosen when it is not the track itself (a sax that
-        sounds inside `other`); it does not change the sound, it is kept to name the part."""
+        """The Play along part. `instrument` is the catalog instrument chosen when it is not the track itself (a sax
+        that sounds inside `other`); it does not change the sound, it is kept to name the part."""
         if track_id is not None:
             self._check_track(track_id)
         state = self._mix_state.copy()
@@ -511,7 +511,7 @@ class MixControlMixin:
         return self._mix_history.can_redo()
 
     def undo_mix(self) -> bool:
-        """Undoes the last mixer change (M, S, volumes, shortcuts, Yo toco). False with nothing to undo."""
+        """Undoes the last mixer change (M, S, volumes, shortcuts, Play along). False with nothing to undo."""
         return self._restore_mix(self._mix_history.undo(self._mix_state))
 
     def redo_mix(self) -> bool:
@@ -519,7 +519,7 @@ class MixControlMixin:
 
     def _restore_mix(self, state: MixState | None) -> bool:
         """Goes back to a state of the history. The tracks the work no longer has (a curated unit the user removed
-        later) are forgotten, and the Yo toco part too if it was one of them."""
+        later) are forgotten, and the Play along part too if it was one of them."""
         if state is None:
             return False
         self._prune_missing_tracks(state)
@@ -583,14 +583,14 @@ class MixControlMixin:
                  for name, gain in source_gains(state, self._gain_names(), self._curated_mix).items()}
         for track, gain in part_gains(state, self._gain_names(), self._sent_part_renders, self._curated_mix).items():
             gains[part_term(track)] = gain * midi_share
-        # Yo toco on a line that is not clean: the sister lines sound in MIDI instead of the section's recording.
+        # Play along on a line that is not clean: the sister lines sound in MIDI instead of the section's recording.
         for track, gain in line_fallback_gains(state, self._gain_names(), self._curated_mix).items():
             if track in self._sent_part_renders:
                 gains[part_term(track)] = gains.get(part_term(track), 0.0) + gain * recorded_share
         return gains
 
     def needs_line_fallback(self) -> bool:
-        """Yo toco chose a line that is not clean: its sister lines need their MIDI audio."""
+        """Play along chose a line that is not clean: its sister lines need their MIDI audio."""
         return bool(line_fallback_gains(self._mix_state, self._gain_names(), self._curated_mix))
 
     def _mixer_meter_gains(self, state: MixState | None = None) -> dict[str, float]:
@@ -783,4 +783,4 @@ class MixControlMixin:
         self.sync_corrections += 1
         target = mix_seconds + (time.monotonic() - stamp) * self.clock.speed
         logger.info("Video %.0f ms off the mix: mpv jumps to %.3f s", drift * 1000, target)
-        self._run_async(QT_TRANSLATE_NOOP("Player", "seek"), "seek", str(target), "absolute+exact")
+        self._run_async(QT_TRANSLATE_NOOP("Player", "Could not seek: {error}"), "seek", str(target), "absolute+exact")

@@ -22,7 +22,8 @@ from zapada.errors import CodedError, run_cli
 from zapada.project import read_description
 from zapada.runtime import addons, engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file
-from zapada.runtime.translation_languages import TRANSLATION_TARGETS
+from zapada.runtime.translation_catalog import count_unfinished
+from zapada.runtime.translation_languages import CATALOG_TARGETS, ENGLISH_CODE
 
 DOWNLOAD_CONNECTIONS = 16
 PROGRESS_STEP_PERCENT = 10
@@ -45,17 +46,19 @@ SFIZZ_FILE = ModelFile(
 SFIZZ_COMMON_OPTIONS = ("-DCMAKE_BUILD_TYPE=Release", "-DSFIZZ_JACK=OFF", "-DSFIZZ_LV2=OFF", "-DSFIZZ_VST=OFF",
                         "-DSFIZZ_PUREDATA=OFF", "-DSFIZZ_TESTS=OFF")
 SFIZZ_WINDOWS_STEP = (
-    "En Windows sfizz no se compila desde acá: bajá el instalador oficial de "
+    "On Windows sfizz is not built from here: download the official installer from "
     "https://github.com/sfztools/sfizz/releases, "
-    "dejá sfizz_render.exe en la carpeta de programas y sfizz.dll en la de bibliotecas (ver docs/formats.md, "
-    "Ubicaciones; o apuntá ZAPADA_LIBSFIZZ a la DLL).")
+    "put sfizz_render.exe in the programs folder and sfizz.dll in the libraries folder (see docs/formats.md, "
+    "Locations and configuration; or point ZAPADA_LIBSFIZZ to the DLL).")
 
 DESKTOP_ENTRY = """[Desktop Entry]
 Type=Application
 Name=Zapada Studio
-GenericName=Práctica musical
+GenericName=Music practice
+GenericName[es]=Práctica musical
 Comment={description}
-Keywords=música;tema;oído;transcripción;partitura;piano;guitarra;letra;metrónomo;práctica;
+Keywords=music;song;ear;transcription;score;piano;guitar;lyrics;metronome;practice;
+Keywords[es]=música;tema;oído;transcripción;partitura;piano;guitarra;letra;metrónomo;práctica;
 Exec={command}
 Icon=zapada
 Terminal=false
@@ -132,7 +135,7 @@ def extract_piano(archive: Path, piano_directory: Path) -> None:
 def install_salamander(root: Path) -> Path:
     piano_directory = root / SALAMANDER_FOLDER
     if (piano_directory / SALAMANDER_SFZ).is_file():
-        say(f"Piano ya instalado en {piano_directory}")
+        say(f"Piano already installed in {piano_directory}")
         return piano_directory
     with tempfile.TemporaryDirectory(dir=root, prefix=".download-salamander.") as work:
         archive = download(SALAMANDER_FILE, Path(work))
@@ -164,7 +167,7 @@ def build_sfizz(work: Path, build_options: Sequence[str], target: str | None) ->
 def install_sfizz_render(root: Path) -> Path:
     destination = locations.bin_dir() / executable_name("sfizz_render")
     if destination.is_file():
-        say(f"sfizz_render ya instalado en {destination.parent}")
+        say(f"sfizz_render already installed in {destination.parent}")
         return destination
     with tempfile.TemporaryDirectory(dir=root, prefix=".build-sfizz.") as work:
         build = build_sfizz(Path(work), ("-DSFIZZ_RENDER=ON", "-DSFIZZ_SHARED=OFF"), None)
@@ -180,13 +183,13 @@ def install_libsfizz(root: Path) -> Path:
 
     destination = libsfizz_candidates()[0]
     if destination.is_file():
-        say(f"libsfizz ya instalada en {destination.parent}")
+        say(f"libsfizz already installed in {destination.parent}")
         return destination
     with tempfile.TemporaryDirectory(dir=root, prefix=".build-libsfizz.") as work:
         build = build_sfizz(Path(work), ("-DSFIZZ_RENDER=OFF", "-DSFIZZ_SHARED=ON"), "sfizz_shared")
         built = sorted(path for path in (build / "library" / "lib").glob("libsfizz*") if not path.is_symlink())
         if not built:
-            raise InstallError(f"la compilación no dejó libsfizz en {build}")
+            raise InstallError(f"the build left no libsfizz in {build}")
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(built[0], destination)
     return destination
@@ -205,7 +208,7 @@ def install_piano_sound(root: Path | None = None) -> int:
         say(f"Piano listo: {piano / SALAMANDER_SFZ}")
         return 0
     if shutil.which("cmake") is None:
-        say("Falta cmake (y un compilador de C++) para compilar sfizz: instalalo y volvé a correr este comando.")
+        say("cmake (and a C++ compiler) is needed to build sfizz: install it and run this command again.")
         return 1
     renderer = install_sfizz_render(root)
     library = install_libsfizz(root)
@@ -259,7 +262,7 @@ def install_desktop() -> int:
     """Installs the Zapada Studio launcher in the applications menu. Linux only: on Windows and macOS the installer
     brings its own shortcut."""
     if not sys.platform.startswith("linux"):
-        say(f"install-desktop no aplica en {sys.platform}: el acceso al menú lo trae el empaquetado de cada sistema.")
+        say(f"install-desktop does not apply on {sys.platform}: the package of each system brings the menu entry.")
         return 0
     say(f"Instalado: {write_desktop_entry()}")
     return 0
@@ -287,20 +290,36 @@ def translation_sources(application_directory: Path) -> list[Path]:
     return [*sources, extra]
 
 
+def linguist_tool(name: str) -> str:
+    """A Qt Linguist tool (pyside6-lupdate, pyside6-lrelease) from the running environment, else from the PATH."""
+    return shutil.which(name, path=str(Path(sys.executable).parent)) or name
+
+
 def update_translations(translations_directory: Path | None = None,
-                        targets: Mapping[str, str] = TRANSLATION_TARGETS) -> int:
-    """Extracts the interface texts (English) to one zapada_<code>.ts per language and compiles each to .qm. After
-    editing texts, the new translations have to be completed in each .ts."""
+                        targets: Mapping[str, str] = CATALOG_TARGETS) -> int:
+    """Extracts the interface texts (English) to one zapada_<code>.ts per language and compiles the finished ones.
+    The English catalog gets only the plural texts (lupdate -pluralonly), for their singular.
+
+    A language is offered in the app only with no unfinished text (the app discovers languages from the .qm files),
+    so a catalog with texts left to translate gets no .qm and loses the one it had; the rest of the interface would
+    otherwise show up in English. `scripts/translations.py` exports the unfinished texts and imports their
+    translations."""
     application_directory = engines.SOURCE_DIR / "zapada" / "app"
     directory = translations_directory or application_directory / "i18n"
-    scripts = Path(sys.executable).parent
-    lupdate, lrelease = (shutil.which(name, path=str(scripts)) or name
-                         for name in ("pyside6-lupdate", "pyside6-lrelease"))
+    lupdate, lrelease = linguist_tool("pyside6-lupdate"), linguist_tool("pyside6-lrelease")
     sources = translation_sources(application_directory)
     for code, target_language in targets.items():
         translations = directory / f"zapada_{code}.ts"
-        run_tool([lupdate, "-no-obsolete", "-target-language", target_language, *sources, "-ts", translations])
-        run_tool([lrelease, translations, "-qm", translations.with_suffix(".qm")])
+        compiled = translations.with_suffix(".qm")
+        only_plurals = ["-pluralonly"] if code == ENGLISH_CODE else []
+        run_tool([lupdate, "-no-obsolete", *only_plurals, "-target-language", target_language, *sources, "-ts",
+                  translations])
+        unfinished = count_unfinished(translations)
+        if unfinished:
+            compiled.unlink(missing_ok=True)
+            say(f"{code}: {unfinished} texts left to translate, not offered in the app until they are done")
+        else:
+            run_tool([lrelease, translations, "-qm", compiled])
     return 0
 
 
@@ -312,7 +331,7 @@ def run_installer(install: Callable[[], int]) -> int:
     except InstallError as error:
         print(f"Error: {error}", file=sys.stderr)
     except subprocess.CalledProcessError as error:
-        print(f"Error: falló `{' '.join(map(str, error.cmd))}` (código {error.returncode})", file=sys.stderr)
+        print(f"Error: `{' '.join(map(str, error.cmd))}` failed (code {error.returncode})", file=sys.stderr)
     return 1
 
 

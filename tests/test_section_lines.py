@@ -1,4 +1,4 @@
-"""Reparto de una sección en líneas (zapada.transcription.section_lines)."""
+"""Splitting a section into lines (zapada.transcription.section_lines)."""
 from zapada.transcription.section_lines import count_lines, count_voices, measure_voices, split_lines
 
 

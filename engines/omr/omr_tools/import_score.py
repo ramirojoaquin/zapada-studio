@@ -174,9 +174,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="import-score", description="Score (image, PDF or digital notation) to "
                                      "MusicXML, MIDI, notes.json and PDF")
     parser.add_argument("score", type=Path, help="Score file")
-    parser.add_argument("output_dir", type=Path, help="Output folder (or the Transcripcion folder of a work)")
+    parser.add_argument("output_dir", type=Path, help="Output folder (or the Transcription folder of a work)")
     parser.add_argument("--work-folder", action="store_true",
-                        help="the output folder is the Transcripcion of a work even if it has no obra.json yet")
+                        help="the output folder is the Transcription of a work even if it has no work.json yet")
     arguments = parser.parse_args()
     if not arguments.score.is_file():
         print(f"The score does not exist: {arguments.score}", file=sys.stderr)

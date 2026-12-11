@@ -1,4 +1,4 @@
-"""Letra elegida y corregida a mano (COMP-16 y COMP-17): ventanas de alineación, documentos y edición con deshacer."""
+"""Lyrics chosen and corrected by hand (COMP-16 and COMP-17): alignment windows, documents and editing with undo."""
 import copy
 
 import pytest

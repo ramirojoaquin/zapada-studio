@@ -1,5 +1,5 @@
 """Language of the lyrics in the Work panel with real clicks (decision 5, LYR-08): on a band work with lyrics detected
-in Spanish, choosing another language saves it in obra.json and leaves the lyrics stage outdated in the jobs panel;
+in Spanish, choosing another language saves it in work.json and leaves the lyrics stage outdated in the jobs panel;
 going back to the detected language leaves it done, and the right click goes back to "Detect automatically".
 
 The player of the mix is a double (tests/mix_player_double.py): nothing opens a sound device."""
@@ -12,15 +12,15 @@ from pathlib import Path
 import pytest
 from mix_player_double import FakeMixPlayer
 from mix_work import make_mix_work, write_tone
-from PySide6.QtCore import QPoint, QSettings, Qt
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QWidget
+from ui_clicks import click
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
 from zapada.app.work.lyrics_language import LANGUAGE_NAMES, has_word_alignment, language_name, ordered_languages
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.align_models import ALIGN_MODELS
@@ -29,21 +29,10 @@ from zapada.lyrics.language import WHISPER_LANGUAGES
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
 LEFT = Qt.MouseButton.LeftButton
 SECONDS = 4.0
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture
@@ -72,12 +61,6 @@ def make_band_work_with_spanish_lyrics(root: Path) -> WorkPaths:
     write_lyrics_document(paths.lyrics_file, build_lyrics_document(
         [word], header, "jonatasgrosman/wav2vec2-large-xlsr-53-spanish"))
     return paths
-
-
-def click(widget: QWidget, position: QPoint | None = None) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
 
 
 def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:

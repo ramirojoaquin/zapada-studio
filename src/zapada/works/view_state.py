@@ -1,4 +1,4 @@
-"""Ajustes de vista por obra (Transcripcion/view.json): alineación del teclado, cascada y paneles (docs/formats.md)."""
+"""Per-work view settings (Transcription/view.json): keyboard alignment, waterfall and panels (docs/formats.md)."""
 from __future__ import annotations
 
 import json
@@ -13,14 +13,14 @@ from zapada.score.harmony import CHORD_STYLES, find_key
 FORMAT_VERSION = 1
 VIEW_FILE_NAME = "view.json"
 ROLL_MODES = ("scroll", "falling")
-# Versiones anteriores tenían la partitura como tercer modo del rollo; hoy es un panel aparte.
+# Earlier versions had the score as the third roll mode; today it is a separate panel.
 LEGACY_SCORE_ROLL_MODE = "score"
 DEFAULT_ROLL_MODE = "scroll"
-# Paneles del escenario que se muestran u ocultan; la partitura empieza oculta.
+# Stage panels that are shown or hidden; the score starts hidden.
 CHORD_SOURCES = ("audio", "notes")
 DEFAULT_CHORD_SOURCE = "audio"
 DEFAULT_CHORD_STYLE = "names"
-# Vistas del visor de partitura: el pentagrama fijo (por omisión) y las dos de partitura entera.
+# Views of the score viewer: the fixed staff (default) and the two full-score ones.
 SCORE_LAYOUTS = ("notes", "pages", "strip")
 DEFAULT_SCORE_LAYOUT = "notes"
 DEFAULT_PARTS_VISIBLE = {"video": True, "keyboard": True, "roll": True, "score": False}
@@ -31,21 +31,21 @@ DEFAULT_STATISTICS_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
-# Visores del escenario (VIS-03, VIS-04, VIS-25): "piano" es el teclado con el rollo o la cascada; "staff", "roll" y
-# "tablature" son los visores genéricos (sus fichas en el catálogo). Los de cuerdas (F9a, string_viewer) tienen el id de
-# su ficha: guitarra, bajo, ukelele (y cuerdas pulsadas chicas) y cuerdas frotadas. Los de digitación (F9b,
-# fingering_lines) leen la parte en una ficha de su familia: "woodwind" (llaves), "valves" (pistones), "slide" (vara),
-# "harmonica", "bandoneon" y "button-accordion". "drum-kit" es la batería (VIS-16), "voice" la voz (VIS-17) y "karaoke"
-# la letra de la obra (LYR-06), de F9c.
+# Stage viewers (VIS-03, VIS-04, VIS-25): "piano" is the keyboard with the roll or the waterfall; "staff", "roll" and
+# "tablature" are the generic viewers (their sheets in the catalog). The string ones (F9a, string_viewer) have their
+# sheet's id: guitar, bass, ukulele (and small plucked strings) and bowed strings. The fingering ones (F9b,
+# fingering_lines) read the part in a sheet of their family: "woodwind" (keys), "valves" (pistons), "slide" (slide),
+# "harmonica", "bandoneon" and "button-accordion". "drum-kit" is the drums (VIS-16), "voice" the voice (VIS-17) and
+# "karaoke" the work's lyrics (LYR-06), from F9c.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
            "bandoneon", "button-accordion", "drum-kit", "voice",
            "karaoke")
 MAX_STAGE_SLOTS = 2
-# Proporción entre el visor de arriba y el de abajo cuando el escenario está dividido (VIS-07).
+# Ratio between the top and the bottom viewer when the stage is split (VIS-07).
 DEFAULT_SPLIT_SIZES = (1, 1)
-# Alturas que se recuerdan en los ajustes de la app por modo del rollo: video, visores y, dentro del visor de piano,
-# las dos partes en el orden del modo (scroll: teclado y notas; falling: notas y teclado).
+# Heights remembered in the app settings per roll mode: video, viewers and, within the piano viewer, the two parts in
+# the mode's order (scroll: keyboard and notes; falling: notes and keyboard).
 STAGE_SIZE_COUNT = 4
 
 
@@ -54,25 +54,25 @@ STRUM_LANE, TABLATURE_LANE = "strum", "tablature"
 STRING_LANES = (STRUM_LANE, TABLATURE_LANE)
 STRUM_PATTERNS = ("suggested", "down", "alternate")
 MAX_CAPO_FRET = 12
-CAPO_VIEWERS = ("guitar", "ukulele")  # los visores que usan la cejilla de la obra
+CAPO_VIEWERS = ("guitar", "ukulele")  # the viewers that use the work's capo
 MAX_POSITION = 12
 
 
 class ViewStateError(CodedError):
-    """view.json no se pudo leer, no es válido o no se pudo guardar."""
+    """view.json could not be read, is not valid or could not be saved."""
 
 
 def clamp_lookahead(seconds: float) -> float:
     return max(MIN_LOOKAHEAD_SECONDS, min(MAX_LOOKAHEAD_SECONDS, float(seconds)))
 
-# Modo de teclado de las versiones que alineaban con la calibración del video, que ya no existe.
+# Keyboard mode of versions that aligned with the video calibration, which no longer exists.
 LEGACY_ALIGNED_MODE = "aligned"
 
 
 @dataclass(frozen=True)
 class StageSlot:
-    """Un lugar del escenario: qué visor muestra y de qué parte (la pista de `parts.Part.track`; vacío es la parte
-    del usuario, la de Yo toco o, sin ella, la de piano)."""
+    """A stage place: which viewer it shows and of which part (the `parts.Part.track` track; empty is the user's part,
+    that of Play along or, without it, the piano one)."""
 
     viewer: str
     part: str = ""
@@ -81,30 +81,30 @@ class StageSlot:
 DEFAULT_STAGE_SLOTS = (StageSlot("piano"),)
 
 
-# Opciones por visor (`stage.viewer_options` de view.json): un objeto por visor con solo las opciones que difieren
-# de su valor por omisión. Las de los visores de digitación son textos (`fingering_lines.OPTION_*`); las de los de
-# cuerdas, las de `StringViewerSettings` con el tipo de cada una; las de la batería, la voz y el pentagrama, las de
-# `SONG_VIEWER_OPTIONS`. F9a las guardaba aparte, en `stage.string_viewers`, y F9c en `stage.options`, con el mismo
-# formato de un objeto por visor: se siguen leyendo de ahí y se vuelven a guardar en `viewer_options`.
+# Options per viewer (`stage.viewer_options` of view.json): an object per viewer with only the options that differ from
+# their default. Those of the fingering viewers are texts (`fingering_lines.OPTION_*`); those of the string ones, those
+# of `StringViewerSettings` with the type of each; those of the drums, voice and staff, those of `SONG_VIEWER_OPTIONS`.
+# F9a saved them separately, in `stage.string_viewers`, and F9c in `stage.options`, with the same format of one object
+# per viewer: they are still read from there and saved again in `viewer_options`.
 ViewerOptions = dict[str, dict[str, str | int | bool | list[str]]]
 LEGACY_STRING_VIEWERS_KEY = "string_viewers"
 LEGACY_SONG_OPTIONS_KEY = "options"
-# Opción "notes" de los visores con una línea de tiempo (R12): cómo se dibujan las notas que pasan por el cabezal.
-# Vacío es la representación propia del visor (la de omisión); "scroll" y "falling" son el rollo horizontal y la
-# cascada del visor de piano, con su propio eje de alturas, en lugar del carril de tiempo. La batería no tiene
-# alturas: su "scroll" es el de siempre y "falling" deja caer sus piezas como columnas hacia el kit.
+# "notes" option of the viewers with a timeline (R12): how the notes passing the playhead are drawn. Empty is the
+# viewer's own representation (the default); "scroll" and "falling" are the piano viewer's horizontal roll and
+# waterfall, with their own pitch axis, instead of the time lane. The drums have no pitches: their "scroll" is the usual
+# one and "falling" drops their pieces as columns toward the kit.
 NOTES_OPTION = "notes"
 NOTES_OWN = ""
 NOTES_MODES = ROLL_MODES
 NOTES_VIEWERS = ("roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
                  "button-accordion", "drum-kit", "voice")
-# Opciones de los visores de batería y voz y del pentagrama (F9c), con su valor por omisión: la batería en carriles
-# (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran y si se ve el dibujo del kit (`kit`); la letra y la
-# curva de la voz original en el visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
+# Options of the drums, voice and staff viewers (F9c), with their default value: drums in lanes (`lanes`) or staff
+# (`staff`) and the lanes that are not shown and whether the kit drawing is seen (`kit`); the lyrics and the original
+# voice curve in the voice viewer; the staff in written (`written`) or real (`concert`) pitch.
 DRUM_LAYOUTS = ("lanes", "staff")
 STAFF_PITCHES = ("written", "concert")
-# Qué ve el visor de voz: el rollo, el karaoke o los dos juntos. Vacío es el de omisión, que depende de la obra: los
-# dos si tiene letra y el rollo si no (`resolve_voice_mode`).
+# What the voice viewer shows: the roll, the karaoke or both together. Empty is the default, which depends on the work:
+# both if it has lyrics and the roll if not (`resolve_voice_mode`).
 VOICE_MODES = ("roll", "karaoke", "both")
 VOICE_MODE_AUTOMATIC = ""
 SONG_VIEWER_OPTIONS: dict[str, dict[str, str | bool | tuple[str, ...]]] = {
@@ -117,7 +117,8 @@ SONG_OPTION_CHOICES = {("drum-kit", "layout"): DRUM_LAYOUTS, ("staff", "pitch"):
 
 
 def resolve_voice_mode(mode: str, has_lyrics: bool) -> str:
-    """El modo del visor de voz que se ve: el elegido o, sin elegir, los dos con letra y el rollo sin ella."""
+    """The voice viewer mode that is seen: the chosen one or, if not chosen, both with lyrics and the roll without
+    them."""
     if mode != VOICE_MODE_AUTOMATIC:
         return mode
     return "both" if has_lyrics else "roll"
@@ -125,9 +126,9 @@ def resolve_voice_mode(mode: str, has_lyrics: bool) -> str:
 
 @dataclass(frozen=True)
 class StringViewerSettings:
-    """Opciones de un visor de cuerdas (docs/formats.md, `stage.viewer_options`). `instrument` y `tuning` vacíos son
-    la ficha de la parte y su primera afinación; `position` 0 es automática; `lane` vacío es el de omisión del visor
-    (rasgueo en el ukelele, tablatura en los demás)."""
+    """Options of a string viewer (docs/formats.md, `stage.viewer_options`). Empty `instrument` and `tuning` are the
+    part's sheet and its first tuning; `position` 0 is automatic; empty `lane` is the viewer's default (strum on the
+    ukulele, tablature on the others)."""
 
     instrument: str = ""
     tuning: str = ""
@@ -139,14 +140,14 @@ class StringViewerSettings:
     is_compact: bool = False
 
 
-# Nombre de cada opción de cuerdas en view.json y su campo en `StringViewerSettings`.
+# Name of each string option in view.json and its field in `StringViewerSettings`.
 STRING_OPTION_FIELDS = {"instrument": "instrument", "tuning": "tuning", "capo": "capo", "position": "position",
                         "labels": "labels", "lane": "lane", "pattern": "pattern", "compact": "is_compact"}
 
 
 def string_viewer_settings(viewer: str, options: dict, field_path: str = "stage.viewer_options"
                            ) -> StringViewerSettings:
-    """Las opciones de un visor de cuerdas leídas de su objeto de view.json (las que faltan, por omisión)."""
+    """The options of a string viewer read from its view.json object (missing ones, by default)."""
     defaults = StringViewerSettings()
     values = {}
     for name, field_name in STRING_OPTION_FIELDS.items():
@@ -167,22 +168,22 @@ def string_viewer_settings(viewer: str, options: dict, field_path: str = "stage.
 
 
 def string_viewer_options(settings: StringViewerSettings) -> dict[str, str | int | bool]:
-    """El objeto de view.json de las opciones de un visor de cuerdas: solo las que no son las de omisión."""
+    """The view.json object of a string viewer's options: only those that are not the default."""
     defaults = StringViewerSettings()
     return {name: getattr(settings, field_name) for name, field_name in STRING_OPTION_FIELDS.items()
             if getattr(settings, field_name) != getattr(defaults, field_name)}
 
 
 def song_viewer_option(options: ViewerOptions, viewer: str, name: str) -> str | bool | tuple[str, ...]:
-    """Una opción de la batería, la voz o el pentagrama: la guardada o, si no hay, la de omisión."""
+    """An option of the drums, voice or staff: the saved one or, if there is none, the default."""
     value = options.get(viewer, {}).get(name, SONG_VIEWER_OPTIONS[viewer][name])
     return tuple(value) if isinstance(value, list) else value
 
 
 def song_viewer_options(viewer: str, options: dict, field_path: str = "stage.viewer_options"
                         ) -> dict[str, str | bool | list[str]]:
-    """Valida las opciones de la batería, la voz o el pentagrama y deja solo las que difieren de la de omisión. Un
-    nombre desconocido se ignora, como en los de cuerdas."""
+    """Validates the drums, voice or staff options and keeps only those that differ from the default. An unknown name is
+    ignored, as in the string ones."""
     defaults = SONG_VIEWER_OPTIONS[viewer]
     kept: dict[str, str | bool | list[str]] = {}
     for name, value in options.items():
@@ -205,7 +206,7 @@ def song_viewer_options(viewer: str, options: dict, field_path: str = "stage.vie
 
 
 def merge_viewer_options(*groups: ViewerOptions) -> ViewerOptions:
-    """Junta las opciones de las familias de visores: cada visor con las opciones de todas."""
+    """Gathers the options of the viewer families: each viewer with the options of all."""
     merged: ViewerOptions = {}
     for group in groups:
         for viewer, values in group.items():
@@ -214,12 +215,12 @@ def merge_viewer_options(*groups: ViewerOptions) -> ViewerOptions:
 
 
 def viewer_notes_mode(options: ViewerOptions, viewer: str) -> str:
-    """Cómo dibuja las notas el visor: `NOTES_OWN` (su representación) o uno de `NOTES_MODES`."""
+    """How the viewer draws the notes: `NOTES_OWN` (its representation) or one of `NOTES_MODES`."""
     return str(options.get(viewer, {}).get(NOTES_OPTION, NOTES_OWN))
 
 
 def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]) -> ViewerOptions:
-    """Valida las opciones por visor de `field_path` y las deja sin las de omisión."""
+    """Validates the per-viewer options of `field_path` and leaves them without the defaults."""
     if not isinstance(raw, dict):
         raise ViewStateError("view-field-invalid", field=field_path, value=repr(raw))
     parsed: ViewerOptions = {}
@@ -241,7 +242,7 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
         elif not all(isinstance(value, str) for value in options.values()):
             raise ViewStateError("view-field-invalid", field=f"{field_path}.{viewer}", value=repr(options))
         else:
-            # En los de digitación, un texto vacío es el valor por omisión.
+            # In the fingering ones, an empty text is the default value.
             options = {name: value for name, value in options.items() if value}
         if notes_mode:
             options = {**options, NOTES_OPTION: notes_mode}
@@ -251,8 +252,8 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
 
 
 def legacy_stage_slots(panels: dict[str, bool]) -> tuple[StageSlot, ...]:
-    """Los visores de un view.json sin `stage`: la partitura arriba si se veía y el piano si se veía el teclado o
-    las notas, como el escenario de antes."""
+    """The viewers of a view.json without `stage`: the score on top if it was seen and the piano if the keyboard or the
+    notes were seen, like the earlier stage."""
     slots = []
     if panels.get("score", DEFAULT_PARTS_VISIBLE["score"]):
         slots.append(StageSlot("staff"))
@@ -289,7 +290,7 @@ def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int]
                                                 f"stage.{LEGACY_SONG_OPTIONS_KEY}", tuple(SONG_VIEWER_OPTIONS))
     raw_options = stage.get("viewer_options", {})
     viewer_options = _parse_viewer_options(raw_options, "stage.viewer_options", VIEWERS)
-    # Un visor que está en `viewer_options` gana aunque ahí tenga solo las de omisión.
+    # A viewer that is in `viewer_options` wins even if it only has the defaults there.
     legacy = {viewer: options for viewer, options in {**legacy_options, **legacy_song_options}.items()
               if viewer not in raw_options}
     return tuple(slots), (split_sizes[0], split_sizes[1]), tablature_instrument, {**legacy, **viewer_options}
@@ -313,7 +314,7 @@ def _parse_chords(document: dict, defaults: ViewSettings, viewer_options: Viewer
         if not isinstance(capo, int) or isinstance(capo, bool) or not 0 <= capo <= MAX_CAPO_FRET:
             raise ViewStateError("view-field-invalid", field="chords.capo", value=repr(capo))
     else:
-        # Un view.json anterior guardaba la cejilla en cada visor de cuerdas: la de la guitarra o el ukelele.
+        # An earlier view.json saved the capo in each string viewer: the guitar's or the ukulele's.
         capo = max((viewer_options.get(viewer, {}).get("capo", 0) for viewer in CAPO_VIEWERS), default=0)
     return source, style, is_simplified, int(capo)
 
@@ -329,20 +330,20 @@ class ViewSettings:
     is_statistics_visible: bool = DEFAULT_STATISTICS_VISIBLE
     panels: dict[str, bool] = field(default_factory=dict)
     score_layout: str = DEFAULT_SCORE_LAYOUT
-    staff_key: str = ""  # Key.label() de la tonalidad del pentagrama fijo; vacío es sin tonalidad
-    chord_source: str = DEFAULT_CHORD_SOURCE  # de dónde salen los acordes de la vista Notes: "audio" o "notes"
-    chord_style: str = DEFAULT_CHORD_STYLE  # cómo se escriben: "names", "degrees" o "both"
-    is_chord_simplified: bool = False  # solo la tríada de cada acorde
-    chord_capo: int = 0  # una cejilla por obra: la de la hoja de acordes, la guitarra y el ukelele; 0, sin cejilla
+    staff_key: str = ""  # Key.label() of the fixed staff's key; empty is no key
+    chord_source: str = DEFAULT_CHORD_SOURCE  # where the Notes view's chords come from: "audio" or "notes"
+    chord_style: str = DEFAULT_CHORD_STYLE  # how they are written: "names", "degrees" or "both"
+    is_chord_simplified: bool = False  # only the triad of each chord
+    chord_capo: int = 0  # one capo per work: the chord sheet's, the guitar's and the ukulele's; 0, no capo
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
-    tablature_instrument: str = ""  # ficha con la que lee la tablatura; vacío, la de la parte (o la guitarra)
-    # Opciones de cada visor (las de cuerdas, digitación, batería, voz y pentagrama); sin entrada, las de omisión.
+    tablature_instrument: str = ""  # sheet the tablature reads with; empty, the part's (or the guitar's)
+    # Options of each viewer (the string, fingering, drums, voice and staff ones); without an entry, the defaults.
     viewer_options: ViewerOptions = field(default_factory=dict)
-    # La parte abierta desde la multipista (su pista); vacío, todas las partes (MTK-05).
+    # The part opened from the multitrack (its track); empty, all parts (MTK-05).
     open_part_track: str = ""
-    # El mezclador acoplado bajo la multipista: abierto, su alto en píxeles (0, el de omisión) y si ocupa
-    # toda el área de trabajo.
+    # The mixer docked under the multitrack: open, its height in pixels (0, the default) and whether it takes
+    # the whole work area.
     is_mixer_open: bool = False
     mixer_height: int = 0
     is_mixer_maximized: bool = False
@@ -458,7 +459,7 @@ def build_view_document(settings: ViewSettings) -> dict:
 
 
 def read_view_file(path: Path) -> ViewSettings:
-    """Lee view.json; un archivo que no existe son los ajustes por omisión."""
+    """Reads view.json; a file that does not exist is the default settings."""
     if not path.is_file():
         return ViewSettings()
     try:
@@ -471,7 +472,7 @@ def read_view_file(path: Path) -> ViewSettings:
 
 
 def write_view_file(path: Path, settings: ViewSettings) -> None:
-    """Escritura atómica: archivo temporal en la misma carpeta y rename (igual que markers.json)."""
+    """Atomic write: temporary file in the same folder and rename (like markers.json)."""
     try:
         write_json_atomically(path, build_view_document(settings))
     except OSError as error:

@@ -1,5 +1,5 @@
-"""Opciones del cuadro de obra nueva en el pipeline: video o solo audio y letra opcional (obra.json
-`is_video_wanted` y `is_lyrics_wanted`), lo que se encola y el fetch de solo audio sobre un video local."""
+"""Options of the new work dialog in the pipeline: video or audio only and optional lyrics (work.json
+`is_video_wanted` and `is_lyrics_wanted`), what is queued and the audio-only fetch on a local video."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ from zapada.works.media import MediaKind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.work import WorkPaths
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 def make_paths(root: Path, document: dict | None = None) -> WorkPaths:

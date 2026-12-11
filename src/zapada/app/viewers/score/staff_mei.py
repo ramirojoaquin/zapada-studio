@@ -218,8 +218,8 @@ def render_staff(notes: Sequence[StaffNote], key: Key | None, ink: str, padding:
         trimmed = min(width, max(x for x, _y in heads.values()) + head_width + TRAILING_SPACE)
         cropped = crop_svg_width(svg, trimmed)
         if cropped is None:
-            logger.warning("El SVG del pentagrama fijo no tiene un viewBox legible en la raíz; queda sin recortar "
-                           "(notas %s, ancho %.1f)", sorted(heads), width)
+            logger.warning("The SVG of the fixed staff has no readable viewBox at its root; it stays uncropped "
+                           "(notes %s, width %.1f)", sorted(heads), width)
         else:
             svg, width = cropped, trimmed
     drawing = StaffDrawing(svg, width, height, heads, head_width, find_signature_right(raw, factor))

@@ -1,9 +1,9 @@
 """Lyrics of the lead vocals with WhisperX large-v3. Contract in docs/formats.md.
 
 Usage: transcribe_lyrics.py <work-folder> [--provided | --realign-verse N]
-It reads the lead_vocals track of Transcripcion/stems and `lyrics_language` of obra.json (if missing, Whisper detects
+It reads the lead_vocals track of Transcription/stems and `lyrics_language` of work.json (if missing, Whisper detects
 the language), transcribes, aligns by characters with the free model of the language (zapada.lyrics.align_models;
-without a model, the lyrics come out by verses with Whisper's timing) and writes Transcripcion/lyrics/lyrics.json. It
+without a model, the lyrics come out by verses with Whisper's timing) and writes Transcription/lyrics/lyrics.json. It
 loads each model once and frees Whisper before loading the alignment one.
 
 With `--provided` it does not transcribe: it aligns the lyrics the user chose (lyrics/provided.json: LRCLIB, pasted

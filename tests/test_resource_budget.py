@@ -1,4 +1,4 @@
-"""Presupuesto de recursos: qué entra a la vez según la VRAM, la RAM y los núcleos libres (simulados)."""
+"""Resource budget: what enters at the same time according to the VRAM, the RAM and the free cores (simulated)."""
 import json
 import sys
 from collections.abc import Callable
@@ -29,24 +29,24 @@ def gpu_step(name: str, age: float = 100.0) -> RunningStep:
     return RunningStep(budget.step_cost(name, True, False), True, age)
 
 
-def test_el_primer_paso_de_su_recurso_siempre_arranca_aunque_no_haya_memoria():
+def test_the_first_step_of_its_resource_always_starts_even_without_memory():
     cost = budget.step_cost("separate-vocals", True, False)
     assert has_room(cost, True, [], machine(free_vram_mb=100, free_ram_mb=100), AUTO, False)
 
 
-def test_dos_pasos_de_ia_entran_si_la_vram_libre_alcanza():
+def test_two_ai_steps_fit_if_the_free_vram_is_enough():
     cost = budget.step_cost("transcribe-audio", True, False)
     assert has_room(cost, True, [gpu_step("separate-stems")], machine(), AUTO, False)
 
 
-def test_no_entra_si_la_vram_libre_no_alcanza_con_el_margen():
+def test_it_does_not_start_if_the_free_vram_does_not_cover_the_margin():
     cost = budget.step_cost("transcribe-audio", True, False)
     free = cost.vram_mb + budget.VRAM_MARGIN_MB - 1
     assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=free), AUTO, False)
     assert has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=free + 1), AUTO, False)
 
 
-def test_un_paso_recien_arrancado_reserva_su_vram_y_uno_viejo_ya_esta_en_la_lectura():
+def test_a_just_started_step_reserves_its_vram_and_an_old_one_is_already_in_the_reading():
     cost = budget.step_cost("transcribe-audio", True, False)
     free = cost.vram_mb + budget.VRAM_MARGIN_MB + 100
     young = [gpu_step("separate-stems", age=1.0)]
@@ -55,32 +55,32 @@ def test_un_paso_recien_arrancado_reserva_su_vram_y_uno_viejo_ya_esta_en_la_lect
     assert has_room(cost, True, old, machine(free_vram_mb=free), AUTO, False)
 
 
-def test_sin_lectura_de_vram_no_se_suma_un_segundo_paso_de_ia():
+def test_without_a_vram_reading_a_second_ai_step_is_not_added():
     cost = budget.step_cost("transcribe-audio", True, False)
     assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=None), AUTO, False)
 
 
-def test_la_ram_libre_tambien_limita():
+def test_the_free_ram_also_limits():
     cost = budget.step_cost("lyrics", True, False)
     free_ram = cost.ram_mb + budget.RAM_MARGIN_MB - 1
     assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_ram_mb=free_ram), AUTO, False)
 
 
-def test_los_pasos_de_cpu_se_limitan_por_nucleos_fisicos():
+def test_the_cpu_steps_are_limited_by_physical_cores():
     cost = budget.step_cost("analyze", False, False)
     running = [RunningStep(cost, False, 100.0)] * 2
     assert has_room(cost, False, running, machine(physical_cores=12), AUTO, False)
     assert not has_room(cost, False, running, machine(physical_cores=11), AUTO, False)
 
 
-def test_un_paso_de_ia_en_cpu_pide_hilos_y_ram_no_vram():
+def test_an_ai_step_on_cpu_asks_for_threads_and_ram_not_vram():
     cost = budget.step_cost("transcribe-audio", True, True)
     assert cost.vram_mb == 0
     assert cost.cores >= 1
     assert cost.ram_mb > 0
 
 
-def test_manual_usa_cupos_fijos_y_ni_mira_la_maquina():
+def test_manual_uses_fixed_quotas_and_does_not_even_look_at_the_machine():
     setting = ParallelSetting(MANUAL, gpu_jobs=2, cpu_jobs=3)
     cost = budget.step_cost("transcribe-audio", True, False)
     nothing = machine(free_vram_mb=0, free_ram_mb=0)
@@ -91,13 +91,13 @@ def test_manual_usa_cupos_fijos_y_ni_mira_la_maquina():
     assert not has_room(cpu, False, [RunningStep(cpu, False, 1.0)] * 3, nothing, setting, False)
 
 
-def test_manual_baja_a_1_de_cpu_con_una_transcripcion_en_cpu():
+def test_manual_drops_to_1_cpu_with_a_transcription_on_cpu():
     setting = ParallelSetting(MANUAL, gpu_jobs=1, cpu_jobs=3)
     cpu = budget.step_cost("analyze", False, False)
     assert not has_room(cpu, False, [RunningStep(cpu, False, 1.0)], machine(), setting, True)
 
 
-def test_lee_la_ram_disponible_de_psutil(monkeypatch):
+def test_reads_the_available_ram_from_psutil(monkeypatch):
     class Memory:
         available = 2048 << 20
 
@@ -105,7 +105,7 @@ def test_lee_la_ram_disponible_de_psutil(monkeypatch):
     assert read_available_ram_mb() == 2048
 
 
-def test_el_arbol_de_procesos_incluye_los_descendientes(monkeypatch):
+def test_the_process_tree_includes_the_descendants(monkeypatch):
     class Child:
         def __init__(self, pid: int) -> None:
             self.pid = pid
@@ -122,7 +122,7 @@ def test_el_arbol_de_procesos_incluye_los_descendientes(monkeypatch):
     assert budget.read_process_tree(10) == {10, 11, 12}
 
 
-def test_un_proceso_que_ya_no_existe_no_suma_memoria_ni_hijos(monkeypatch):
+def test_a_process_that_no_longer_exists_adds_no_memory_or_children(monkeypatch):
     def gone(pid: int):
         raise budget.psutil.NoSuchProcess(pid)
 
@@ -136,7 +136,7 @@ def test_un_proceso_que_ya_no_existe_no_suma_memoria_ni_hijos(monkeypatch):
     ("linux", None, 2048, 2),
     ("darwin", None, 5 << 20, 5),
 ])
-def test_el_pico_de_ram_se_lee_segun_la_plataforma(monkeypatch, platform, peak_wset, max_rss, expected):
+def test_the_ram_peak_is_read_according_to_the_platform(monkeypatch, platform, peak_wset, max_rss, expected):
     class Info:
         pass
 
@@ -159,7 +159,7 @@ def test_el_pico_de_ram_se_lee_segun_la_plataforma(monkeypatch, platform, peak_w
     assert budget.read_peak_resident_mb() == expected
 
 
-def test_sin_resource_el_pico_es_la_memoria_residente(monkeypatch):
+def test_without_resource_the_peak_is_the_resident_memory(monkeypatch):
     class Info:
         rss = 64 << 20
 
@@ -175,13 +175,13 @@ def test_sin_resource_el_pico_es_la_memoria_residente(monkeypatch):
     assert budget.read_peak_resident_mb() == 64
 
 
-def test_todo_paso_de_ia_de_la_cola_tiene_costo_medido():
+def test_every_ai_step_in_the_queue_has_a_measured_cost():
     for stage in ("detect-mode", "separate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
                   "transcribe-audio", "transcribe-piano-stem", "transcribe-tracks", "transcribe-track"):
         assert budget.vram_needed_mb(stage) > 0
 
 
-def test_las_partes_de_cpu_siguen_a_los_nucleos_y_a_la_ram_libre():
+def test_the_cpu_parts_follow_the_cores_and_the_free_ram():
     base = budget.step_cost("transcribe-tracks", True, False).ram_mb
     assert budget.pick_track_parts(budget.Machine(8000, 32000, 24), base) == budget.MAX_TRACK_PARTS
     assert budget.pick_track_parts(budget.Machine(8000, 32000, 12), base) == 3
@@ -192,19 +192,19 @@ def test_las_partes_de_cpu_siguen_a_los_nucleos_y_a_la_ram_libre():
 
 
 @pytest.mark.parametrize("backend, expected", [("cuda", (6144, 8192)), ("rocm", (6144, 8192)), ("xpu", (10240, 16384))])
-def test_un_proceso_con_torch_lee_la_vram_libre_y_total_de_torch_en_cada_backend(monkeypatch, backend, expected):
+def test_a_process_with_torch_reads_the_free_and_total_vram_from_torch_on_each_backend(monkeypatch, backend, expected):
     monkeypatch.setitem(sys.modules, "torch", FakeTorch(backend))
     assert budget.read_vram_mb() == expected
     assert budget.read_free_vram_mb() == expected[0]
 
 
 @pytest.mark.parametrize("backend", ["mps", "cpu"])
-def test_con_torch_en_apple_o_en_cpu_no_hay_lectura_de_vram(monkeypatch, backend):
+def test_with_torch_on_apple_or_cpu_there_is_no_vram_reading(monkeypatch, backend):
     monkeypatch.setitem(sys.modules, "torch", FakeTorch(backend))
     assert budget.read_vram_mb() is None
 
 
-def test_la_app_sin_torch_usa_nvidia_smi_en_nvidia_y_rocm_smi_en_amd(monkeypatch):
+def test_the_app_without_torch_uses_nvidia_smi_on_nvidia_and_rocm_smi_on_amd(monkeypatch):
     monkeypatch.delitem(sys.modules, "torch", raising=False)
     monkeypatch.setattr(budget, "read_nvidia_vram_mb", lambda: (7000, 8192))
     monkeypatch.setattr(budget, "read_amd_vram_mb", lambda: (20000, 24576))
@@ -214,7 +214,7 @@ def test_la_app_sin_torch_usa_nvidia_smi_en_nvidia_y_rocm_smi_en_amd(monkeypatch
     assert budget.read_vram_mb() == (20000, 24576)
 
 
-def test_la_app_sin_herramienta_de_vram_en_intel_no_tiene_lectura_y_el_presupuesto_es_conservador(monkeypatch):
+def test_the_app_without_a_vram_tool_on_intel_has_no_reading_and_the_budget_is_conservative(monkeypatch):
     monkeypatch.delitem(sys.modules, "torch", raising=False)
     monkeypatch.setattr(budget.device, "installed_backend", lambda: "xpu")
     assert budget.read_vram_mb() is None
@@ -223,7 +223,7 @@ def test_la_app_sin_herramienta_de_vram_en_intel_no_tiene_lectura_y_el_presupues
     assert has_room(cost, True, [], machine(free_vram_mb=None), AUTO, False)
 
 
-def test_un_motor_sin_torch_cargado_lo_importa_si_la_herramienta_no_responde(monkeypatch):
+def test_an_engine_without_torch_loaded_imports_it_if_the_tool_does_not_respond(monkeypatch):
     monkeypatch.setattr(budget.device, "installed_backend", lambda: "xpu")
     monkeypatch.delitem(sys.modules, "torch", raising=False)
     imported = []
@@ -240,14 +240,14 @@ def test_un_motor_sin_torch_cargado_lo_importa_si_la_herramienta_no_responde(mon
     assert imported == ["torch"]
 
 
-def test_rocm_smi_informa_bytes_totales_y_usados(monkeypatch):
+def test_rocm_smi_reports_total_and_used_bytes(monkeypatch):
     report = {"card0": {"VRAM Total Memory (B)": str(24 << 30), "VRAM Total Used Memory (B)": str(4 << 30)}}
     result = type("Result", (), {"stdout": json.dumps(report)})
     monkeypatch.setattr(budget.subprocess, "run", lambda *arguments, **keywords: result)
     assert budget.read_amd_vram_mb() == (20480, 24576)
 
 
-def test_sin_rocm_smi_la_lectura_de_vram_de_amd_es_none(monkeypatch):
+def test_without_rocm_smi_the_amd_vram_reading_is_none(monkeypatch):
     def missing(*_arguments, **_keywords):
         raise FileNotFoundError("rocm-smi")
 
