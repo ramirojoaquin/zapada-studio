@@ -147,7 +147,7 @@ note = "E3"
 register = 1
 keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-b"]
 alternate = true
-label = "Mi con meñique derecho"
+label = "E with the right little finger"
 
 [[fingering]]
 note = "F3"
@@ -159,8 +159,8 @@ note = "F3"
 register = 1
 keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-c"]
 alternate = true
-label = "Fa con meñique izquierdo"
-doubt = "No todos los clarinetes Boehm tienen Fa/Do para el meñique izquierdo."
+label = "F with the left little finger"
+doubt = "Not every Boehm clarinet has the F/C key for the left little finger."
 
 [[fingering]]
 note = "F#3"
@@ -191,7 +191,7 @@ keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
 note = "B3"
 register = 1
 keys = ["thumb", "lh1", "lh2", "lh3", "rh2"]
-doubt = "Horquilla con el medio derecho; algunas tablas dan una llave lateral."
+doubt = "Forked with the right middle finger; some tables give a side key."
 
 [[fingering]]
 note = "C4"
@@ -202,7 +202,7 @@ keys = ["thumb", "lh1", "lh2", "lh3"]
 note = "C#4"
 register = 1
 keys = ["thumb", "lh1", "lh2", "lh3", "c-sharp-g-sharp"]
-doubt = "La llave Do#/Sol# cambia de lugar según el modelo."
+doubt = "The C#/G# key sits in a different place depending on the model."
 
 [[fingering]]
 note = "D4"
@@ -219,7 +219,7 @@ note = "Eb4"
 register = 1
 keys = ["thumb", "lh1", "sliver"]
 alternate = true
-label = "Mib de horquilla"
+label = "Forked Eb"
 
 [[fingering]]
 note = "E4"
@@ -261,8 +261,8 @@ note = "Bb4"
 register = 1
 keys = ["a-key", "side-1", "side-2"]
 alternate = true
-label = "Sib de garganta con laterales"
-doubt = "Qué llaves laterales se suman cambia según la escuela."
+label = "Throat Bb with side keys"
+doubt = "Which side keys are added depends on the school."
 
 [[fingering]]
 note = "B4"
@@ -274,7 +274,7 @@ note = "B4"
 register = 2
 keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-b"]
 alternate = true
-label = "Mi con meñique derecho"
+label = "E with the right little finger"
 
 [[fingering]]
 note = "C5"
@@ -286,8 +286,8 @@ note = "C5"
 register = 2
 keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-c"]
 alternate = true
-label = "Fa con meñique izquierdo"
-doubt = "No todos los clarinetes Boehm tienen Fa/Do para el meñique izquierdo."
+label = "F with the left little finger"
+doubt = "Not every Boehm clarinet has the F/C key for the left little finger."
 
 [[fingering]]
 note = "C#5"
@@ -318,7 +318,7 @@ keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1"]
 note = "F#5"
 register = 2
 keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh2"]
-doubt = "Horquilla con el medio derecho; algunas tablas dan una llave lateral."
+doubt = "Forked with the right middle finger; some tables give a side key."
 
 [[fingering]]
 note = "G5"
@@ -329,7 +329,7 @@ keys = ["register", "thumb", "lh1", "lh2", "lh3"]
 note = "Ab5"
 register = 2
 keys = ["register", "thumb", "lh1", "lh2", "lh3", "c-sharp-g-sharp"]
-doubt = "La llave Do#/Sol# cambia de lugar según el modelo."
+doubt = "The C#/G# key sits in a different place depending on the model."
 
 [[fingering]]
 note = "A5"
@@ -346,7 +346,7 @@ note = "Bb5"
 register = 2
 keys = ["register", "thumb", "lh1", "sliver"]
 alternate = true
-label = "Mib de horquilla"
+label = "Forked Eb"
 
 [[fingering]]
 note = "B5"

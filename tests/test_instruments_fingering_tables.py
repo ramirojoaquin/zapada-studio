@@ -141,7 +141,7 @@ def test_clarinet_has_side_key_alternates():
 
 def test_flute_b_flat_with_its_three_common_fingerings():
     labels = [fingering.label for fingering in load_fingering_table("flute").fingerings_for(parse_note("Bb4"))]
-    assert labels == ["", "Sib 1 y 1", "Sib de palanca"]
+    assert labels == ["", "Bb one and one", "Lever Bb"]
 
 
 def test_flute_the_second_octave_from_e_to_c_sharp_is_played_by_overblowing():

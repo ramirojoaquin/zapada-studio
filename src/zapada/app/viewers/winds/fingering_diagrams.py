@@ -17,7 +17,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 
 from zapada.app.ui import theme
-from zapada.app.ui.data_names import instrument_name
+from zapada.app.ui.data_names import fingering_text, instrument_name
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
@@ -177,13 +177,13 @@ def _woodwind_lines(context: PanelContext, step: WoodwindStep) -> StepLines:
         warnings.append((translate("FingeringViewers", "Not in the fingering table: no fingering shown"),
                          UNCOVERED_COLOR.rgba()))
     else:
-        fingering = step.fingering.label or translate("FingeringViewers", "Register {register}").format(
+        fingering = fingering_text(step.fingering.label) or translate("FingeringViewers", "Register {register}").format(
             register=step.fingering.register)
         if step.alternates:
             fingering += "  " + translate("FingeringViewers", "(%n alternates)", None, step.alternates)
         if step.fingering.is_doubtful:
             warnings.append((translate("FingeringViewers", "In doubt: {reason}").format(
-                reason=step.fingering.doubt), DOUBT_COLOR.rgba()))
+                reason=fingering_text(step.fingering.doubt)), DOUBT_COLOR.rgba()))
     return note, other, fingering, warnings
 
 

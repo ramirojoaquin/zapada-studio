@@ -129,7 +129,7 @@ keys = ["thumb", "lh2"]
 note = "C#5"
 register = 1
 keys = ["lh1", "lh2"]
-doubt = "Do#5: algunas tablas suman índice y medio derechos para afinar."
+doubt = "Some tables add the right index and middle fingers to tune it."
 
 [[fingering]]
 note = "D5"
@@ -140,7 +140,7 @@ keys = ["lh2"]
 note = "Eb5"
 register = 2
 keys = ["lh2", "lh3", "rh1", "rh2", "rh3"]
-doubt = "Mib5: a confirmar si se agrega el meñique derecho."
+doubt = "Whether the right little finger is added is still to be confirmed."
 
 [[fingering]]
 note = "E5"
@@ -183,7 +183,7 @@ note = "Bb5"
 register = 3
 keys = ["lh1", "lh2", "rh1", "rh2", "rh3"]
 half = ["thumb"]
-doubt = "Sib5: digitación de horquilla aguda, a confirmar."
+doubt = "High forked fingering, still to be confirmed."
 
 [[fingering]]
 note = "B5"
@@ -202,11 +202,11 @@ note = "C#6"
 register = 3
 keys = ["lh1", "lh3", "rh1", "rh3", "rh4"]
 half = ["thumb"]
-doubt = "Do#6: digitación del extremo agudo, a confirmar."
+doubt = "Fingering at the top of the range, still to be confirmed."
 
 [[fingering]]
 note = "D6"
 register = 3
 keys = ["lh1", "lh3", "rh1", "rh3"]
 half = ["thumb"]
-doubt = "Re6: digitación del extremo agudo, a confirmar."
+doubt = "Fingering at the top of the range, still to be confirmed."

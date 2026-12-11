@@ -213,14 +213,14 @@ note = "Bb4"
 register = 1
 keys = ["lh1", "rh1"]
 alternate = true
-label = "Sib 1 y 1"
+label = "Bb one and one"
 
 [[fingering]]
 note = "Bb4"
 register = 1
 keys = ["lh1", "side-b-flat"]
 alternate = true
-label = "Sib lateral"
+label = "Side Bb"
 
 [[fingering]]
 note = "B4"
@@ -237,7 +237,7 @@ note = "C5"
 register = 1
 keys = ["lh1", "side-c"]
 alternate = true
-label = "Do lateral"
+label = "Side C"
 
 [[fingering]]
 note = "C#5"
@@ -294,14 +294,14 @@ note = "Bb5"
 register = 2
 keys = ["octave", "lh1", "rh1"]
 alternate = true
-label = "Sib 1 y 1"
+label = "Bb one and one"
 
 [[fingering]]
 note = "Bb5"
 register = 2
 keys = ["octave", "lh1", "side-b-flat"]
 alternate = true
-label = "Sib lateral"
+label = "Side Bb"
 
 [[fingering]]
 note = "B5"
@@ -318,7 +318,7 @@ note = "C6"
 register = 2
 keys = ["octave", "lh1", "side-c"]
 alternate = true
-label = "Do lateral"
+label = "Side C"
 
 [[fingering]]
 note = "C#6"
@@ -349,4 +349,4 @@ keys = ["octave", "palm-d", "palm-eb", "palm-f"]
 note = "F#6"
 register = 3
 keys = ["octave", "palm-d", "palm-eb", "palm-f", "high-f-sharp"]
-doubt = "Algunos modelos piden además el Mi lateral; muchos sopranos no tienen llave de Fa# agudo."
+doubt = "Some models also need the side E key; many sopranos have no high F# key."

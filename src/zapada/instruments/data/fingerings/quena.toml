@@ -111,7 +111,7 @@ note = "F5"
 register = 1
 keys = ["thumb"]
 half = ["lh1"]
-doubt = "Fa5: también se hace en horquilla (pulgar, medio y anular izquierdos)."
+doubt = "It is also played forked (left thumb, middle and ring fingers)."
 
 [[fingering]]
 note = "F#5"
@@ -122,7 +122,7 @@ keys = ["thumb"]
 note = "G5"
 register = 1
 keys = []
-doubt = "Sol5: muchos quenistas usan la digitación de Sol4 soplando más fuerte."
+doubt = "Many quena players use the G4 fingering and blow harder."
 
 [[fingering]]
 note = "Ab5"
@@ -178,7 +178,7 @@ note = "F6"
 register = 2
 keys = ["thumb"]
 half = ["lh1"]
-doubt = "Fa5: también se hace en horquilla (pulgar, medio y anular izquierdos)."
+doubt = "It is also played forked (left thumb, middle and ring fingers)."
 
 [[fingering]]
 note = "F#6"
@@ -189,17 +189,17 @@ keys = ["thumb"]
 note = "G6"
 register = 3
 keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
-doubt = "Sol6: registro agudo (cuarto armónico de Sol4), a confirmar."
+doubt = "High register (fourth harmonic of G4), still to be confirmed."
 
 [[fingering]]
 note = "G#6"
 register = 3
 keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
 half = ["rh3"]
-doubt = "Sol#6: registro agudo (cuarto armónico de Sol#4), a confirmar."
+doubt = "High register (fourth harmonic of G#4), still to be confirmed."
 
 [[fingering]]
 note = "A6"
 register = 3
 keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
-doubt = "La6: registro agudo (cuarto armónico de La4), a confirmar."
+doubt = "High register (fourth harmonic of A4), still to be confirmed."

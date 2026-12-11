@@ -135,25 +135,25 @@ y = 188
 note = "Bb1"
 register = 1
 keys = ["whisper", "low-b-flat", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
-doubt = "Qué llaves graves del pulgar izquierdo se mantienen juntas cambia según el fagot."
+doubt = "Which low left-thumb keys are held together depends on the bassoon."
 
 [[fingering]]
 note = "B1"
 register = 1
 keys = ["whisper", "low-b", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
-doubt = "Qué llaves graves del pulgar izquierdo se mantienen juntas cambia según el fagot."
+doubt = "Which low left-thumb keys are held together depends on the bassoon."
 
 [[fingering]]
 note = "C2"
 register = 1
 keys = ["whisper", "low-c", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
-doubt = "Qué llaves graves del pulgar izquierdo se mantienen juntas cambia según el fagot."
+doubt = "Which low left-thumb keys are held together depends on the bassoon."
 
 [[fingering]]
 note = "C#2"
 register = 1
 keys = ["whisper", "low-c", "c-sharp", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
-doubt = "Do#2: a confirmar con qué dedo va la llave de Do#."
+doubt = "Which finger plays the C# key is still to be confirmed."
 
 [[fingering]]
 note = "D2"
@@ -164,7 +164,7 @@ keys = ["whisper", "low-d", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "r
 note = "Eb2"
 register = 1
 keys = ["whisper", "low-d", "e-flat", "lh1", "lh2", "lh3", "rh-e", "rh1", "rh2", "rh3", "rh-f"]
-doubt = "Mib2: a confirmar con qué dedo va la llave de Mib."
+doubt = "Which finger plays the Eb key is still to be confirmed."
 
 [[fingering]]
 note = "E2"
@@ -215,7 +215,7 @@ keys = ["whisper", "lh1", "lh2", "lh3"]
 note = "C#3"
 register = 1
 keys = ["whisper", "c-sharp", "lh1", "lh2", "lh3"]
-doubt = "Do#3: a confirmar la llave y los dedos."
+doubt = "The key and the fingers are still to be confirmed."
 
 [[fingering]]
 note = "D3"
@@ -226,7 +226,7 @@ keys = ["whisper", "lh1", "lh2"]
 note = "Eb3"
 register = 1
 keys = ["whisper", "lh1", "lh2", "e-flat"]
-doubt = "Mib3: a confirmar la llave y los dedos."
+doubt = "The key and the fingers are still to be confirmed."
 
 [[fingering]]
 note = "E3"
@@ -237,7 +237,7 @@ keys = ["whisper", "lh1"]
 note = "F3"
 register = 1
 keys = ["whisper", "rh1", "rh2", "rh3", "rh-f"]
-doubt = "Fa3: mano izquierda abierta y la derecha tapada, a confirmar."
+doubt = "Left hand open and right hand covered, still to be confirmed."
 
 [[fingering]]
 note = "F#3"
@@ -261,34 +261,34 @@ half = ["lh1"]
 note = "A3"
 register = 2
 keys = ["flick-a", "lh1", "lh2", "lh3", "rh1", "rh2"]
-doubt = "La3: la llave de La agudo se toca al ataque; a confirmar."
+doubt = "The high A key is pressed at the attack; still to be confirmed."
 
 [[fingering]]
 note = "Bb3"
 register = 2
 keys = ["lh1", "lh2", "lh3", "rh-b-flat", "rh1"]
-doubt = "Sib3: a confirmar si suma llave al ataque."
+doubt = "Whether a key is added at the attack is still to be confirmed."
 
 [[fingering]]
 note = "B3"
 register = 2
 keys = ["lh1", "lh2", "lh3", "rh1"]
-doubt = "Si3: a confirmar si suma llave al ataque."
+doubt = "Whether a key is added at the attack is still to be confirmed."
 
 [[fingering]]
 note = "C4"
 register = 2
 keys = ["flick-c", "lh1", "lh2", "lh3"]
-doubt = "Do4: a confirmar la llave al ataque."
+doubt = "The key at the attack is still to be confirmed."
 
 [[fingering]]
 note = "C#4"
 register = 2
 keys = ["c-sharp", "lh1", "lh2"]
-doubt = "Do#4: a confirmar."
+doubt = "Still to be confirmed."
 
 [[fingering]]
 note = "D4"
 register = 2
 keys = ["flick-c", "lh1", "lh2"]
-doubt = "Re4: a confirmar la llave al ataque."
+doubt = "The key at the attack is still to be confirmed."
