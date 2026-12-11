@@ -223,8 +223,9 @@ class WorkActionsMixin(WorkViewHost):
             return
         title = translate("WorkView", "Tempo")
         if self.queue.has_active_jobs(self.paths.root):
-            QMessageBox.warning(
-                self, title, translate("WorkView", "This work has jobs in progress: wait for them to finish."))
+            # The message reads whole without its title, which macOS does not show.
+            QMessageBox.warning(self, title, translate(
+                "WorkView", "The tempo cannot change while this work has jobs in progress: wait for them to finish."))
             return
         source = pipeline.imported_score_source(self.paths)
         current = tempo_bpm(read_report(self.paths.score_report_file(source))) or 120.0
@@ -242,8 +243,9 @@ class WorkActionsMixin(WorkViewHost):
             return
         title = translate("WorkView", "Convert to project")
         if self.queue.has_active_jobs(self.paths.root):
-            QMessageBox.warning(
-                self, title, translate("WorkView", "This work has jobs in progress: wait for them to finish."))
+            QMessageBox.warning(self, title, translate(
+                "WorkView", "The work cannot become a project while it has jobs in progress: wait for them to "
+                            "finish."))
             return
         name, accepted = QInputDialog.getText(self, title, translate("WorkView", "Project name:"),
                                               text=self.work_title())
