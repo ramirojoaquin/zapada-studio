@@ -41,15 +41,19 @@ NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCO
 WORK_FILE_UNREADABLE = "work-file-unreadable"
 # Hexadecimal characters of the work path hash in the name of its Optimize proxies.
 WORK_PATH_HASH_LENGTH = 10
+# Characters of a work id that never go into the name of one of its proxies.
+UNSAFE_FILE_NAME_CHARACTERS = re.compile(r"[^A-Za-z0-9_.-]+")
 # The key of zapada.audio.mix_proxy.proxy_key: 12 hexadecimal characters.
 MIX_PROXY_KEY_PATTERN = "[0-9a-f]{12}"
 
 
 def mix_proxy_owner(root: Path, work_id: str) -> str:
-    """Prefix of a work's Optimize proxies: its id and a stable hash of the absolute path of its folder. Two works with
-    the same id (the same imported file name in different folders) never share proxies."""
+    """Prefix of a work's proxies (video and Optimize): its id, reduced to characters valid in a file name on every
+    system (a site's id may carry separators), and a stable hash of the absolute path of its folder. Two works with the
+    same id (the same imported file name in different folders) never share proxies."""
     digest = hashlib.sha1(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:WORK_PATH_HASH_LENGTH]
-    return f"{work_id}-{digest}"
+    safe_id = UNSAFE_FILE_NAME_CHARACTERS.sub("-", work_id).strip("-") or "work"
+    return f"{safe_id}-{digest}"
 
 
 def mix_proxy_path(root: Path, work_id: str, key: str) -> Path:

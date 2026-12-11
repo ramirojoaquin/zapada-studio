@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from mix_work import make_video
 from work_factory import create_work
 
 from zapada import progress
@@ -11,6 +12,7 @@ from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter, parse_line
 from zapada.works import fetch, media_convert, media_download
 from zapada.works.media_convert import FetchError
+from zapada.works.work import mix_proxy_owner
 
 
 def test_slugify_filename_removes_accents_and_symbols():
@@ -195,7 +197,8 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
     assert work["id"] == "Pieza-de-prueba"
     assert work["title"] == "Pieza de prueba"
     assert (work["width"], work["height"], work["fps"]) == (640, 360, 25.0)
-    assert work["proxy"] == str(tmp_path / "proxies" / "Pieza-de-prueba-720-intra.mp4")
+    owner = mix_proxy_owner(work_dir, "Pieza-de-prueba")
+    assert work["proxy"] == str(tmp_path / "proxies" / f"{owner}-720-intra.mp4")
     assert Path(work["proxy"]).is_file()
     assert paths.audio_file.stat().st_size > 100_000
     assert (paths.video_dir / "original.mkv").is_file()
@@ -212,6 +215,41 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
     assert sorted(skipped) == sorted(planned)
     assert [event["milestone"] for event in second if event["event"] == "ready"] == ["audio"]
     assert all(path.read_bytes() == content for path, content in checksums.items())
+
+
+def test_two_works_imported_from_files_with_the_same_name_get_their_own_proxy(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    durations = {}
+    for folder, seconds in (("a", 1), ("b", 2)):
+        source = tmp_path / folder / "song.mp4"
+        source.parent.mkdir()
+        make_video(source, seconds)
+        paths, _ = run_fetch(source, tmp_path / f"work-{folder}")
+        proxy = Path(json.loads(paths.work_file.read_text(encoding="utf-8"))["proxy"])
+        durations[proxy] = media_convert.summarize_probe(media_convert.probe_media(proxy))["duration"]
+
+    assert len(durations) == 2
+    assert sorted(round(duration) for duration in durations.values()) == [1, 2]
+
+
+def test_a_video_work_without_a_proxy_gets_a_new_one_when_fetch_runs_again(sample_clip, tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    paths, _ = run_fetch(sample_clip, tmp_path / "work")
+    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    Path(document["proxy"]).unlink()
+    paths.work_file.write_text(json.dumps({**document, "proxy": ""}), encoding="utf-8")
+    (paths.analysis_dir / "thumb.jpg").unlink()
+
+    run_fetch(sample_clip, paths.root)
+
+    proxy = Path(json.loads(paths.work_file.read_text(encoding="utf-8"))["proxy"])
+    assert proxy.is_file() and proxy.parent == tmp_path / "proxies"
+    assert (paths.analysis_dir / "thumb.jpg").is_file()
+
+
+def test_a_site_id_with_separators_makes_a_valid_proxy_name(tmp_path):
+    name = fetch.proxy_path_for(fetch.WorkPaths(tmp_path), "https://example.com/a b").name
+    assert name.startswith("https-example.com-a-b-") and "/" not in name
 
 
 def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):

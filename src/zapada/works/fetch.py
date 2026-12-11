@@ -62,6 +62,7 @@ from zapada.works.work import (
     WORK_FILE_UNREADABLE,
     WorkPaths,
     fold_pending_mode,
+    mix_proxy_owner,
     read_work_document,
     update_work_document,
 )
@@ -139,8 +140,10 @@ def slugify_filename(file_name: str) -> str:
     return slug
 
 
-def proxy_path_for(work_id: str) -> Path:
-    return locations.proxies_dir() / f"{work_id}-720-intra.mp4"
+def proxy_path_for(paths: WorkPaths, work_id: str) -> Path:
+    """The editing proxy of a work, named after its id and its folder (work.mix_proxy_owner): two works imported from
+    files with the same name never share it."""
+    return locations.proxies_dir() / f"{mix_proxy_owner(paths.root, work_id)}-720-intra.mp4"
 
 
 def info_file_for(paths: WorkPaths) -> Path:
@@ -365,7 +368,8 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
         fetch_audio_url_work(source, paths, identity, duration, force, reporter)
         return
     original = paths.video_dir / "original.mkv"
-    proxy = Path(existing_work["proxy"]) if existing_work else proxy_path_for(identity["id"])
+    declared_proxy = (existing_work or {}).get("proxy")
+    proxy = Path(declared_proxy) if declared_proxy else proxy_path_for(paths, identity["id"])
 
     original_ready = not should_run(original, force)
     if not original_ready:
@@ -397,6 +401,8 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
     else:
         reporter.skip("thumbnail")
     save_work_file(paths, identity, probe_summary, proxy, MediaKind.VIDEO, original, force, reporter)
+    if existing_work is not None and not declared_proxy:
+        update_work_document(paths, lambda document: document.update(proxy=str(proxy)))
 
 
 def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:
