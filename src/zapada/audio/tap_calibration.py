@@ -1,9 +1,9 @@
-"""Calibración de la latencia de entrada a mano, con toques (COMP-06). Sin Qt.
+"""Manual input latency calibration, with taps (COMP-06). Without Qt.
 
-La app da un clic regular y la persona toca junto con él (una tecla, una nota MIDI o un golpe al micrófono). Cada toque
-se empareja con el clic más cercano y su desfase es la latencia de esa entrada más lo que la persona se adelantó o se
-atrasó. Se descartan los primeros toques (todavía no agarró el pulso) y los desvíos atípicos, y la mediana del resto es
-la latencia, en el mismo campo (`input_latency_ms`) que usa la calibración por loopback.
+The app gives a regular click and the person taps along with it (a key, a MIDI note or a hit on the microphone). Each
+tap is paired with the nearest click and its offset is that input's latency plus how much the person ran ahead or
+behind. The first taps are discarded (they have not found the pulse yet) and so are the outlier deviations, and the
+median of the rest is the latency, in the same field (`input_latency_ms`) the loopback calibration uses.
 """
 from __future__ import annotations
 
@@ -23,17 +23,17 @@ CLICK_PERIOD_SECONDS = 0.5
 CLICK_COUNT = 14
 LEAD_SECONDS = 1.0
 TAIL_SECONDS = 0.5
-# Los primeros toques se descartan: la persona todavía está agarrando el pulso.
+# The first taps are discarded: the person is still finding the pulse.
 DISCARD_FIRST_TAPS = 2
-# Un toque es atípico si se aleja de la mediana más que esta cantidad de desvíos absolutos medianos, con un piso en
-# milisegundos para que un grupo muy parejo no descarte todo.
+# A tap is an outlier if it is further from the median than this many median absolute deviations, with a floor in
+# milliseconds so a very even group does not discard everything.
 OUTLIER_MAD_FACTOR = 3.0
 MIN_OUTLIER_MS = 25.0
-# Con menos toques válidos que estos la medición no es confiable.
+# With fewer valid taps than this the measurement is not reliable.
 MIN_TAPS = 5
-# Más de media separación entre clics se confunde con el clic siguiente.
+# More than half the spacing between clicks is confused with the next click.
 MAX_LATENCY_MS = CLICK_PERIOD_SECONDS * 1000.0 / 2
-# Golpe al micrófono: una muestra que supera este nivel y HIT_RATIO veces el ruido de fondo.
+# Hit on the microphone: a sample that exceeds this level and HIT_RATIO times the background noise.
 HIT_LEVEL = 0.05
 HIT_RATIO = 6.0
 HIT_REFRACTORY_SECONDS = 0.15
@@ -41,7 +41,7 @@ NOISE_SMOOTHING_BLOCKS = 8.0
 
 
 class TapCalibrationError(CodedError):
-    """La calibración con toques no pudo dar una latencia confiable."""
+    """The tap calibration could not give a reliable latency."""
 
 
 class ClickOutput(Protocol):
@@ -54,7 +54,7 @@ OutputFactory = Callable[[Callable[[np.ndarray, float], None], int, int], ClickO
 
 
 def pair_taps(click_times: list[float], tap_times: list[float]) -> list[float]:
-    """El desfase (s) de cada toque con el clic más cercano, en orden de toque."""
+    """The offset (s) of each tap from the nearest click, in tap order."""
     if not click_times:
         return []
     clicks = np.asarray(click_times)
@@ -62,9 +62,9 @@ def pair_taps(click_times: list[float], tap_times: list[float]) -> list[float]:
 
 
 def estimate_tap_latency_ms(click_times: list[float], tap_times: list[float]) -> float:
-    """La latencia (ms) como la mediana de los desfases, sin los primeros toques ni los atípicos. Lanza
-    `tap-latency-few-taps` si quedan pocos y `tap-latency-implausible` si el resultado es negativo (la persona tocó
-    antes del clic: no hay latencia que descontar) o mayor que MAX_LATENCY_MS."""
+    """The latency (ms) as the median of the offsets, without the first taps or the outliers. Raises
+    `tap-latency-few-taps` if too few remain and `tap-latency-implausible` if the result is negative (the person
+    tapped before the click: there is no latency to subtract) or greater than MAX_LATENCY_MS."""
     offsets_ms = [offset * MILLISECONDS for offset in pair_taps(click_times, tap_times)][DISCARD_FIRST_TAPS:]
     if len(offsets_ms) < MIN_TAPS:
         raise TapCalibrationError("tap-latency-few-taps",
@@ -82,8 +82,8 @@ def estimate_tap_latency_ms(click_times: list[float], tap_times: list[float]) ->
 
 
 class TapMetronome:
-    """El clic regular de la calibración. Toca CLICK_COUNT clics por la salida y anota en qué instante (reloj
-    `time.monotonic`) sale cada uno por el parlante, el mismo reloj con que se sellan los toques."""
+    """The calibration's regular click. It plays CLICK_COUNT clicks through the output and notes at which instant (clock
+    `time.monotonic`) each one leaves through the speaker, the same clock the taps are stamped with."""
 
     def __init__(self, output_factory: OutputFactory, period_seconds: float = CLICK_PERIOD_SECONDS,
                  click_count: int = CLICK_COUNT) -> None:
@@ -104,7 +104,7 @@ class TapMetronome:
         self._output.stop()
 
     def _render(self, output: np.ndarray, heard_at: float) -> None:
-        """Llena un bloque estéreo; `heard_at` es cuándo suena su primera muestra."""
+        """Fills a stereo block; `heard_at` is when its first sample sounds."""
         output[:] = 0.0
         frames = len(output)
         block = self._train[self._cursor:self._cursor + frames]
@@ -116,8 +116,8 @@ class TapMetronome:
 
 
 class MicrophoneHits:
-    """Convierte los bloques del micrófono en toques: sella cada golpe con `clock` menos lo que el bloque lleva de
-    antigüedad. Los bloques llegan del hilo de audio; `on_tap` se llama desde ese hilo."""
+    """Turns the microphone's blocks into taps: stamps each hit with `clock` minus the age the block carries. The
+    blocks arrive from the audio thread; `on_tap` is called from that thread."""
 
     def __init__(self, on_tap: Callable[[float], None], clock: Callable[[], float] = time.monotonic) -> None:
         self._on_tap = on_tap

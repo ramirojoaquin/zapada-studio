@@ -1,6 +1,6 @@
-"""Enlace ctypes con libsfizz (la biblioteca compartida de sfizz 1.2.3, compilada por `zapada-studio
-install-piano-sound`): el piano en tiempo real. Sin Qt: ctypes suelta el GIL mientras corre cada función de C, así
-cargar el SFZ o renderizar un bloque no frena a la interfaz."""
+"""ctypes binding with libsfizz (the shared library of sfizz 1.2.3, built by `zapada-studio install-piano-sound`): the
+real-time piano. Without Qt: ctypes releases the GIL while each C function runs, so loading the SFZ or rendering a block
+does not stall the interface."""
 from __future__ import annotations
 
 import ctypes
@@ -13,7 +13,7 @@ from zapada.errors import CodedError
 from zapada.runtime import locations
 
 LIBSFIZZ_ENV = "ZAPADA_LIBSFIZZ"
-# Nombre de la biblioteca compartida en cada plataforma (la instala `zapada-studio install-piano-sound`).
+# Name of the shared library on each platform (installed by `zapada-studio install-piano-sound`).
 LIBSFIZZ_NAMES = {"linux": ("libsfizz.so.1", "libsfizz.so"), "darwin": ("libsfizz.1.dylib", "libsfizz.dylib"),
                   "win32": ("sfizz.dll", "libsfizz.dll")}
 SUSTAIN_CONTROLLER = 64
@@ -25,8 +25,8 @@ FLOAT_POINTER = ctypes.POINTER(ctypes.c_float)
 
 def libsfizz_candidates(platform: str | None = None, bin_directory: Path | None = None,
                         lib_directory: Path | None = None) -> tuple[Path, ...]:
-    """Dónde la deja la instalación: la carpeta de bibliotecas de zapada.runtime.locations (y la de programas en
-    Windows, donde las DLL viven junto a los programas), con el nombre de la plataforma."""
+    """Where the installation leaves it: the libraries folder of zapada.runtime.locations (and the programs one on
+    Windows, where DLLs live next to the programs), with the platform's name."""
     platform = sys.platform if platform is None else platform
     bin_directory = locations.bin_dir() if bin_directory is None else bin_directory
     lib_directory = locations.lib_dir() if lib_directory is None else lib_directory
@@ -36,8 +36,8 @@ def libsfizz_candidates(platform: str | None = None, bin_directory: Path | None 
 
 
 def find_libsfizz(environ: dict[str, str] | None = None) -> Path | None:
-    """La biblioteca de ZAPADA_LIBSFIZZ si está definida; si no la de la instalación por defecto y, a falta de ella, la
-    que el sistema encuentre con ctypes.util.find_library."""
+    """The ZAPADA_LIBSFIZZ library if defined; otherwise the default installation's and, failing that, the one the
+    system finds with ctypes.util.find_library."""
     configured = (os.environ if environ is None else environ).get(LIBSFIZZ_ENV)
     candidates = (Path(configured).expanduser(),) if configured else libsfizz_candidates()
     installed = next((candidate for candidate in candidates if candidate.is_file()), None)
@@ -48,7 +48,7 @@ def find_libsfizz(environ: dict[str, str] | None = None) -> Path | None:
 
 
 def load_library(path: Path) -> ctypes.CDLL:
-    """Abre libsfizz y declara las firmas que usa la app; lanza CodedError si no se puede abrir."""
+    """Opens libsfizz and declares the signatures the app uses; raises CodedError if it cannot be opened."""
     try:
         library = ctypes.CDLL(str(path))
     except OSError as error:
@@ -76,8 +76,8 @@ def load_library(path: Path) -> ctypes.CDLL:
 
 
 class SfizzSynth:
-    """Un sintetizador sfizz. Las llamadas de control (configurar, cargar) van desde un hilo de control; las de
-    eventos y render, desde un solo hilo de audio, como pide la documentación de sfizz."""
+    """A sfizz synthesizer. The control calls (configure, load) come from a control thread; the event and render ones,
+    from a single audio thread, as sfizz's documentation asks."""
 
     def __init__(self, library: ctypes.CDLL, sample_rate: int, block_frames: int) -> None:
         self._library = library
@@ -88,7 +88,7 @@ class SfizzSynth:
         self.block_frames = block_frames
         library.sfizz_set_sample_rate(self._handle, float(sample_rate))
         library.sfizz_set_samples_per_block(self._handle, block_frames)
-        # Referencias directas: en el hilo de audio no se busca el atributo en la biblioteca en cada evento.
+        # Direct references: on the audio thread the attribute is not looked up in the library on every event.
         self._note_on = library.sfizz_send_note_on
         self._note_off = library.sfizz_send_note_off
         self._cc = library.sfizz_send_cc
@@ -114,7 +114,7 @@ class SfizzSynth:
         self._cc(self._handle, delay, controller, value)
 
     def render_block(self, channels: ctypes.Array, frames: int) -> None:
-        """Renderiza `frames` cuadros en los dos canales de `channels` (punteros a float preasignados)."""
+        """Renders `frames` frames into the two channels of `channels` (pointers to preallocated floats)."""
         self._render(self._handle, channels, 2, frames)
 
     def close(self) -> None:

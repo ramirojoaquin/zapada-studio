@@ -1,9 +1,9 @@
-"""Tomas (COMP-04): lo que el usuario graba con el micrófono mientras suena la obra. Sin Qt.
+"""Takes (COMP-04): what the user records with the microphone while the work plays. Without Qt.
 
-`TakeRecorder` junta los bloques de la entrada de audio y, a cada uno, en qué posición de la obra iba la reproducción.
-`align_capture` descuenta la latencia calibrada (COMP-06) y lleva la toma a la línea de tiempo de la obra, y
-`save_take` la guarda como un FLAC mono con el silencio de adelante, de modo que el mezclador la lee como cualquier
-otra pista (mismo cuadro cero que la obra). `takes.json` lista las tomas (docs/formats.md, "takes.json").
+`TakeRecorder` gathers the audio input's blocks and, for each one, the work position playback was at. `align_capture`
+subtracts the calibrated latency (COMP-06) and brings the take to the work's timeline, and `save_take` saves it as a
+mono FLAC with the silence in front, so the mixer reads it like any other track (same frame zero as the work).
+`takes.json` lists the takes (docs/formats.md, "takes.json").
 """
 from __future__ import annotations
 
@@ -30,13 +30,13 @@ TIMESTAMP_FORMAT = "%Y%m%d-%H%M%S"
 
 
 class TakesError(CodedError):
-    """takes.json o una toma no se pudo leer o escribir."""
+    """takes.json or a take could not be read or written."""
 
 
 @dataclass(frozen=True)
 class Take:
-    """Una toma: `file` es relativo a la carpeta de tomas y `start_seconds` dice dónde empieza el sonido en la obra
-    (el archivo ya trae ese silencio adelante)."""
+    """A take: `file` is relative to the takes folder and `start_seconds` says where the sound starts in the work (the
+    file already carries that silence in front)."""
 
     id: str
     name: str
@@ -46,7 +46,7 @@ class Take:
     duration_seconds: float
     latency_ms: float
     sample_rate: int
-    # El video de la cámara (opcional): archivo relativo a la carpeta de tomas y segundo de la obra en que empieza.
+    # The camera video (optional): file relative to the takes folder and the work second where it starts.
     video_file: str = ""
     video_start_seconds: float = 0.0
 
@@ -56,13 +56,13 @@ class Take:
 
     @property
     def term(self) -> str:
-        """El nombre con que la toma entra al mezclador (clave de su M, S y volumen)."""
+        """The name the take enters the mixer with (key of its M, S and volume)."""
         return take_term(self.id)
 
 
 @dataclass(frozen=True)
 class CapturedTake:
-    """Lo captado sin alinear: las muestras mono y la posición de la obra en que cayó la primera."""
+    """What was captured, unaligned: the mono samples and the work position where the first one fell."""
 
     samples: np.ndarray
     sample_rate: int
@@ -71,7 +71,7 @@ class CapturedTake:
 
 @dataclass(frozen=True)
 class CapturedVideo:
-    """El video grabado de una toma: el archivo temporal y la posición de la obra en que se pidió empezar."""
+    """A take's recorded video: the temporary file and the work position where it was asked to start."""
 
     path: Path
     position_seconds: float
@@ -90,18 +90,18 @@ def take_video_path(paths: WorkPaths, take: Take) -> Path:
 
 
 def take_videos(paths: WorkPaths, takes: list[Take]) -> dict[str, Path]:
-    """Video de cada toma que lo tiene y está en disco, por su nombre en el mezclador."""
+    """Video of each take that has one and is on disk, by its name in the mixer."""
     return {take.term: take_video_path(paths, take) for take in takes
             if take.has_video and take_video_path(paths, take).is_file()}
 
 
 def take_sources(paths: WorkPaths, takes: list[Take]) -> dict[str, Path]:
-    """Archivo de cada toma que está en disco, por su nombre en el mezclador."""
+    """File of each take that is on disk, by its name in the mixer."""
     return {take.term: take_path(paths, take) for take in takes if take_path(paths, take).is_file()}
 
 
 def new_take_id(created: datetime, takes: list[Take]) -> str:
-    """Id con la fecha y la hora de la grabación; si ya hay uno igual (2 tomas en el mismo segundo) suma un número."""
+    """Id with the recording's date and time; if one already exists (2 takes in the same second) it adds a number."""
     base = created.strftime(TIMESTAMP_FORMAT)
     taken = {take.id for take in takes}
     candidate, number = base, 1
@@ -112,15 +112,15 @@ def new_take_id(created: datetime, takes: list[Take]) -> str:
 
 
 def estimate_start_seconds(offsets: list[float]) -> float:
-    """Posición de la obra en que cayó la primera muestra, como la mediana de lo que dio cada bloque: la
-    reproducción llega a cada bloque con su propio retraso y la mediana lo descarta."""
+    """Work position where the first sample fell, as the median of what each block gave: playback reaches each block
+    with its own delay and the median discards it."""
     return median(offsets) if offsets else 0.0
 
 
 def align_capture(capture: CapturedTake, latency_seconds: float) -> tuple[np.ndarray, float]:
-    """Lleva la captura a la línea de tiempo de la obra. Lo que el músico toca en el segundo t de la obra vuelve por
-    el micrófono en t más la latencia (la de ida y vuelta que mide la calibración), así que se descartan esas
-    muestras del principio. Devuelve las muestras y el segundo de la obra en que empiezan (nunca negativo)."""
+    """Brings the capture to the work's timeline. What the musician plays at work second t comes back through the
+    microphone at t plus the latency (the round trip one the calibration measures), so those samples at the start are
+    discarded. Returns the samples and the work second where they start (never negative)."""
     drop = max(0, round(latency_seconds * capture.sample_rate))
     samples = capture.samples[drop:]
     start = capture.start_seconds
@@ -131,9 +131,9 @@ def align_capture(capture: CapturedTake, latency_seconds: float) -> tuple[np.nda
 
 
 def align_video_start(position_seconds: float, latency_seconds: float) -> float:
-    """El segundo de la obra en que empieza el video de la cámara. Como el audio, lo que la persona hace al compás del
-    segundo t de la obra llega a la imagen en t más la latencia de captura: el video se corre esa latencia hacia
-    adelante en la obra para que su imagen y su sonido queden a tiempo. Puede dar negativo (el export recorta)."""
+    """The work second where the camera video starts. Like the audio, what the person does in time with work second t
+    reaches the image at t plus the capture latency: the video is shifted forward in the work by that latency so its
+    image and its sound end up in time. It can come out negative (the export trims it)."""
     return position_seconds - max(0.0, latency_seconds)
 
 
@@ -163,7 +163,7 @@ def read_takes(paths: WorkPaths) -> list[Take]:
 
 
 def write_takes(paths: WorkPaths, takes: list[Take]) -> None:
-    """Escritura atómica: archivo temporal en la misma carpeta y rename."""
+    """Atomic write: a temporary file in the same folder and a rename."""
     path = paths.takes_file
     document = {"version": FORMAT_VERSION, "takes": [
         {"id": take.id, "name": take.name, "file": take.file, "created_at": take.created_at,
@@ -179,9 +179,9 @@ def write_takes(paths: WorkPaths, takes: list[Take]) -> None:
 
 def save_take(paths: WorkPaths, name: str, capture: CapturedTake, latency_ms: float, work_sample_rate: int,
               created: datetime, video: CapturedVideo | None = None) -> Take:
-    """Alinea la captura, la lleva a la frecuencia de la mezcla, la escribe con el silencio de adelante y la suma a
-    takes.json. Con `video`, lo mueve junto al audio (mismo id) y guarda su inicio alineado con la latencia. Lanza
-    `take-empty` si no quedó nada que guardar."""
+    """Aligns the capture, brings it to the mix's rate, writes it with the silence in front and adds it to takes.json.
+    With `video`, it moves it next to the audio (same id) and saves its start aligned with the latency. Raises
+    `take-empty` if nothing was left to save."""
     import soundfile
 
     samples, start_seconds = align_capture(capture, latency_ms / MILLISECONDS)
@@ -224,7 +224,7 @@ def rename_take(paths: WorkPaths, take_id: str, name: str) -> list[Take]:
 
 
 def delete_take(paths: WorkPaths, take_id: str) -> list[Take]:
-    """Saca la toma de takes.json y borra su archivo."""
+    """Removes the take from takes.json and deletes its file."""
     takes = read_takes(paths)
     doomed = next((take for take in takes if take.id == take_id), None)
     if doomed is None:
@@ -241,8 +241,8 @@ def delete_take(paths: WorkPaths, take_id: str) -> list[Take]:
 
 
 class TakeRecorder:
-    """Graba la entrada de audio mientras suena la obra. Los bloques llegan del hilo de audio; `work_position` devuelve
-    la posición de la obra en ese instante (el reloj de reproducción)."""
+    """Records the audio input while the work plays. The blocks arrive from the audio thread; `work_position` returns
+    the work position at that instant (the playback clock)."""
 
     def __init__(self, audio_input: AudioInput, work_position: Callable[[], float]) -> None:
         self.audio_input = audio_input
@@ -259,14 +259,14 @@ class TakeRecorder:
         return self._is_recording
 
     def start(self) -> None:
-        """Abre el micrófono y empieza a juntar. Si no abre, lanza el CodedError de la entrada."""
+        """Opens the microphone and starts gathering. If it does not open, it raises the input's CodedError."""
         with self._lock:
             self._blocks, self._offsets, self._frames = [], [], 0
         self.audio_input.subscribe(self._on_block)
         self._is_recording = True
 
     def stop(self) -> CapturedTake:
-        """Cierra el micrófono y entrega lo captado."""
+        """Closes the microphone and hands over what was captured."""
         self._is_recording = False
         self.audio_input.unsubscribe(self._on_block)
         with self._lock:

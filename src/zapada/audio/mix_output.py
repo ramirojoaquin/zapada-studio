@@ -1,14 +1,14 @@
-"""Salida de audio del mezclador: un callback que pide al pipeline (la mezcla en vivo o el proxy) los cuadros de cada
-bloque. Sin Qt: corre en el proceso del mezclador (zapada.audio.mix_host).
+"""The mixer's audio output: a callback that asks the pipeline (the live mix or the proxy) for each block's frames.
+Without Qt: it runs in the mixer process (zapada.audio.mix_host).
 
-El pipeline lo tocan dos hilos (las órdenes y el callback de audio), así que todo pasa por un candado. Lo que corta el
-sonido (un salto, la pausa, cambiar de pipeline) se aplica dentro del callback después de un fundido de salida corto,
-así no hace clic; si la salida no está sonando se aplica en el momento.
+The pipeline is touched by two threads (the orders and the audio callback), so everything goes through a lock. What
+cuts the sound (a jump, the pause, changing pipeline) is applied inside the callback after a short fade-out, so it does
+not click; if the output is not sounding it is applied immediately.
 
-Dispositivo: la variable de entorno ZAPADA_AUDIO_DEVICE elige la salida. Vacía, la salida por omisión del sistema;
-"null", ninguna (un hilo llama al callback al ritmo del reloj y el audio se descarta: lo usan las pruebas, que nunca
-mandan sonido a la placa); cualquier otro valor es el nombre de un dispositivo de PortAudio (por ejemplo un sink nulo
-propio, "zapada_null_f5a, PulseAudio", para medir sin sonar)."""
+Device: the ZAPADA_AUDIO_DEVICE environment variable chooses the output. Empty, the system's default output; "null",
+none (a thread calls the callback at the clock's pace and the audio is discarded: the tests use it, which never send
+sound to the sound card); any other value is the name of a PortAudio device (for example a null sink of our own,
+"zapada_null_f5a, PulseAudio", to measure without sounding)."""
 from __future__ import annotations
 
 import logging
@@ -38,8 +38,8 @@ class NullStatus:
 
 
 class NullStream:
-    """Salida sin dispositivo: un hilo llama al callback cada bloque, al ritmo del reloj monotónico, y descarta el
-    audio. Tiene la misma interfaz que sounddevice.OutputStream en lo que usa MixOutput."""
+    """Output without a device: a thread calls the callback every block, at the monotonic clock's pace, and discards the
+    audio. It has the same interface as sounddevice.OutputStream in what MixOutput uses."""
 
     is_device = False
 
@@ -77,7 +77,7 @@ class NullStream:
 
 
 def open_output_stream(**options):
-    """El flujo de salida que pide ZAPADA_AUDIO_DEVICE; lanza CodedError si el dispositivo no se puede abrir."""
+    """The output stream ZAPADA_AUDIO_DEVICE asks for; raises CodedError if the device cannot be opened."""
     device = os.environ.get(AUDIO_DEVICE_ENV, "")
     if device == NULL_AUDIO_DEVICE:
         return NullStream(**options)
@@ -106,7 +106,7 @@ class MixOutput:
         self._is_fading_out = False
         self._was_sounding = False
         self._pending: list[Callable[[], None]] = []
-        # El pipeline que todavía suena mientras se apaga, tras cambiar de pipeline con la salida sonando.
+        # The pipeline that is still sounding while it fades out, after changing pipeline with the output sounding.
         self._fading_pipeline = None
         self._retired: list = []
         self._gain = 1.0
@@ -114,8 +114,8 @@ class MixOutput:
         self.click = ClickTrack(pipeline.sample_rate)
         self._is_count_in_done = False
         self._master_peaks = np.zeros(OUTPUT_CHANNELS, dtype=np.float32)
-        # Ancla de lo que se oye: (muestra de la obra, instante monotónico en que suena, velocidad). La primera es la
-        # del arranque tras el último corte: antes de ese instante todavía no suena nada nuevo.
+        # Anchor of what is heard: (work sample, monotonic instant at which it sounds, speed). The first is the start
+        # after the last cut: before that instant nothing new is sounding yet.
         self._heard: tuple[float, float, float] | None = None
         self._first_heard: tuple[float, float] | None = None
         self.blocks = 0
@@ -133,9 +133,9 @@ class MixOutput:
         return self._stream is not None
 
     def start(self) -> None:
-        """Abre la salida y arranca el callback, con el hilo de audio en tiempo real si el sistema lo permite; lanza
-        CodedError si el dispositivo no se puede abrir."""
-        # Cada flujo nuevo corre su callback en un hilo nuevo: el id del anterior ya no existe.
+        """Opens the output and starts the callback, with the audio thread in real time if the system allows it; raises
+        CodedError if the device cannot be opened."""
+        # Each new stream runs its callback on a new thread: the previous id no longer exists.
         self._callback_thread_id = 0
         self._callback_started.clear()
         try:
@@ -169,7 +169,7 @@ class MixOutput:
             self._was_sounding = False
 
     def _retire_fading_pipeline(self) -> bool:
-        """Con el candado tomado. Devuelve si había uno."""
+        """With the lock held. Returns whether there was one."""
         if self._fading_pipeline is None:
             return False
         self._retired.append(self._fading_pipeline)
@@ -180,7 +180,7 @@ class MixOutput:
         return self._is_playing and not self._is_holding
 
     def _interrupt(self, action: Callable[[], None]) -> None:
-        """Aplica un cambio que corta lo que suena: con la salida sonando, en el próximo callback tras un fundido."""
+        """Applies a change that cuts what sounds: with the output sounding, on the next callback after a fade."""
         with self._lock:
             if self._stream is not None and self._was_sounding:
                 self._is_fading_out = True
@@ -189,7 +189,8 @@ class MixOutput:
                 action()
 
     def seek(self, frame: int, is_holding: bool = False) -> None:
-        """Salta; con `is_holding` queda callada en la nueva posición hasta `set_holding(False)` (espera al video)."""
+        """Jumps; with `is_holding` it stays silent at the new position until `set_holding(False)` (waits for the
+        video)."""
         def apply() -> None:
             self._pipeline.seek(frame)
             self._is_holding = is_holding
@@ -198,8 +199,8 @@ class MixOutput:
         self._interrupt(apply)
 
     def _resume(self, action: Callable[[], None]) -> None:
-        """Aplica un cambio que no corta el sonido; si hay cortes pendientes, después de ellos (el orden de las órdenes
-        se respeta: soltar la retención no puede quedar antes del salto que la puso)."""
+        """Applies a change that does not cut the sound; if there are pending cuts, after them (the order of the
+        orders is respected: releasing the hold cannot end up before the jump that set it)."""
         with self._lock:
             if self._pending:
                 self._pending.append(action)
@@ -223,9 +224,9 @@ class MixOutput:
         self.click.cancel_count_in()
 
     def begin_count_in(self, bars: int) -> None:
-        """Empieza a sonar con `bars` compases de cuenta previa: el clic marca el pulso de la obra a la velocidad
-        actual y, al terminar, la reproducción sigue sola (`take_count_in_done` lo avisa). Sin grilla de pulsos no hay
-        cuenta y la reproducción arranca en el acto."""
+        """Starts sounding with `bars` bars of count-in: the click marks the work's beat at the current speed and,
+        when it finishes, playback continues by itself (`take_count_in_done` reports it). Without a beat grid there is
+        no count and playback starts at once."""
         def apply() -> None:
             self._is_playing = True
             is_counting = self.click.start_count_in(
@@ -235,15 +236,15 @@ class MixOutput:
         self._resume(apply)
 
     def take_count_in_done(self) -> bool:
-        """Si terminó (o no hubo) la cuenta previa desde la última consulta."""
+        """Whether the count-in finished (or there was none) since the last query."""
         with self._lock:
             is_done, self._is_count_in_done = self._is_count_in_done, False
         return is_done
 
     def set_pipeline(self, pipeline) -> None:
-        """Cambia de pipeline (la mezcla en vivo o el proxy) en el acto: las órdenes que siguen ya van al nuevo. Con la
-        salida sonando, el anterior se apaga con el fundido del próximo bloque. Queda retirado hasta
-        `collect_retired`, que lo cierra fuera del hilo de audio."""
+        """Switches pipeline (the live mix or the proxy) at once: the orders that follow already go to the new one.
+        With the output sounding, the previous one is turned off with the next block's fade. It stays retired until
+        `collect_retired`, which closes it outside the audio thread."""
         with self._lock:
             previous, self._pipeline = self._pipeline, pipeline
             if self._stream is not None and self._was_sounding and self._fading_pipeline is None:
@@ -258,12 +259,12 @@ class MixOutput:
         return retired
 
     def set_master_gain(self, amplitude: float) -> None:
-        """Volumen general (amplitud); el cambio se rampa a lo largo del próximo bloque."""
+        """Overall volume (amplitude); the change is ramped over the next block."""
         with self._lock:
             self._target_gain = max(0.0, float(amplitude))
 
     def call(self, action: Callable) -> object:
-        """Ejecuta una orden sobre el pipeline (ganancias, velocidad, loop) con el candado del callback."""
+        """Runs an order on the pipeline (gains, speed, loop) with the callback's lock."""
         with self._lock:
             return action(self._pipeline)
 
@@ -272,15 +273,15 @@ class MixOutput:
             return self._pipeline.take_peaks()
 
     def take_master_peaks(self) -> tuple[float, float]:
-        """Pico de la salida por canal (izquierdo, derecho) desde la última lectura, para el vúmetro general."""
+        """Output peak per channel (left, right) since the last reading, for the overall meter."""
         with self._lock:
             left, right = (float(value) for value in self._master_peaks)
             self._master_peaks[:] = 0.0
         return left, right
 
     def media_frame(self, monotonic: float | None = None) -> float:
-        """Muestra de la obra que se oye en el instante `monotonic`: la del último bloque entregado, corrida por el
-        tiempo que falta para que ese bloque suene (lo que informa PortAudio) o el que pasó desde entonces."""
+        """Work sample that is heard at the instant `monotonic`: that of the last delivered block, shifted by the time
+        left before that block sounds (what PortAudio reports) or the time elapsed since then."""
         now = time.monotonic() if monotonic is None else monotonic
         with self._lock:
             if not self._was_sounding or self._heard is None:

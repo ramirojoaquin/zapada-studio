@@ -1,13 +1,12 @@
-"""Proxy de Optimizar (TRK-07): la mezcla de la configuración actual (ganancias de las pistas, velocidad, transposición
-y modo) renderizada a un archivo, para que reproducirla cueste lo que cuesta leer un archivo. Sin Qt.
+"""Optimizar proxy (TRK-07): the mix of the current configuration (track gains, speed, transposition and mode)
+rendered to a file, so playing it costs what reading a file costs. Without Qt.
 
-El archivo vive en la carpeta de proxies (`zapada.works.work.mix_proxy_path`), con el id de la obra y una clave de la
-configuración en el nombre: `<id>-mix-<clave>.flac`. La clave cambia con cualquier cosa que cambie el sonido (y con el
-manifiesto de las pistas), así un proxy nunca suena con otra configuración. El render usa el mismo pipeline que la
-mezcla en vivo (el mismo R3 y las mismas opciones) desde el principio de la obra; el resultado dura la obra dividida por
-la velocidad.
+The file lives in the proxies folder (`zapada.works.work.mix_proxy_path`), with the work's id and a configuration key
+in the name: `<id>-mix-<key>.flac`. The key changes with anything that changes the sound (and with the tracks'
+manifest), so a proxy never sounds with another configuration. The render uses the same pipeline as the live mix (the
+same R3 and the same options) from the start of the work; the result lasts the work's length divided by the speed.
 
-Uso (lo encola la app como trabajo de CPU): python -m zapada.audio.mix_proxy <carpeta-obra> --output <archivo>
+Usage (the app enqueues it as a CPU job): python -m zapada.audio.mix_proxy <work-folder> --output <file>
 --speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ... [--pan voces=-0.3 ...] [--eq bajo=<json> ...]"""
 from __future__ import annotations
 
@@ -46,9 +45,8 @@ GAIN_DIGITS = 4
 def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_coupled: bool,
               manifest_stamp: int, pans: dict[str, float] | None = None,
               eqs: dict[str, EqChain] | None = None) -> str:
-    """Clave de la configuración: ganancias (redondeadas), panoramas (solo los que no están al centro, así las claves
-    de las mezclas sin panorama no cambian), ecualizadores (solo los que no son planos), velocidad, transposición, modo
-    y la fecha del manifiesto."""
+    """Configuration key: gains (rounded), pans (only those not at center, so the keys of mixes without pan do not
+    change), equalizers (only those that are not flat), speed, transposition, mode and the manifest's date."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
                "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled,
                "stems": manifest_stamp}
@@ -63,7 +61,7 @@ def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_
 def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
                     gains: dict[str, float], pans: dict[str, float] | None = None,
                     eqs: dict[str, EqChain] | None = None) -> list[str]:
-    """Argumentos del CLI para encolar el render."""
+    """CLI arguments to enqueue the render."""
     return [MIX_PROXY_STAGE, str(work_root), "--output", str(output),
             *mix_arguments(speed, repr(float(pitch_semitones)), is_coupled, gains, pans, eqs)]
 
@@ -104,7 +102,7 @@ def add_mix_options(parser: argparse.ArgumentParser, *, is_export: bool) -> None
 
 
 def eq_arguments(eqs: dict[str, EqChain] | None) -> list[str]:
-    """Los `--eq pista=<json>` de cada pista con ecualizador (los usan el proxy y la exportación)."""
+    """The `--eq track=<json>` of each track with an equalizer (the proxy and the export use them)."""
     arguments: list[str] = []
     for name, chain in sorted((eqs or {}).items()):
         if chain:
@@ -114,10 +112,9 @@ def eq_arguments(eqs: dict[str, EqChain] | None) -> list[str]:
 
 def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: CuratedTracks | None,
                      line_files: dict[str, str] | None = None) -> dict[str, str]:
-    """Archivo de cada fuente de la mezcla: las pistas del manifiesto que están en disco y, si la obra tiene curación de
-    Otros, sus unidades y cabezas plegadas (las que suenan por diferencia, docs/formats.md), y las líneas de cada
-    sección (`line_files`, de section_split.line_files) cuya sección está. Lo usan la mezcla en vivo y el render del
-    proxy."""
+    """File of each source of the mix: the manifest's tracks that are on disk and, if the work has an Others curation,
+    its units and heads folded in (those that sound by difference, docs/formats.md), and the lines of each section
+    (`line_files`, from section_split.line_files) whose section is there. The live mix and the proxy render use it."""
     files = {stem.name: paths.stems_dir / stem.file for stem in manifest.stems}
     files = {name: path for name, path in files.items() if path.is_file()}
     if curated is not None and OTHERS_STEM in files:
@@ -128,7 +125,7 @@ def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: Curated
 
 
 def parse_gain(text: str) -> tuple[str, float]:
-    """Un `pista=valor` de --gain o de --pan."""
+    """A `track=value` of --gain or --pan."""
     name, separator, value = text.partition("=")
     if not separator or not name:
         raise argparse.ArgumentTypeError(f"valor inválido: {text!r} (se espera pista=valor)")
@@ -136,7 +133,7 @@ def parse_gain(text: str) -> tuple[str, float]:
 
 
 def parse_eq(text: str) -> tuple[str, EqChain]:
-    """Un `pista=<json>` de --eq."""
+    """A `track=<json>` of --eq."""
     name, separator, value = text.partition("=")
     if not separator or not name:
         raise argparse.ArgumentTypeError(f"valor inválido: {text!r} (se espera pista=json)")
@@ -149,7 +146,7 @@ def parse_eq(text: str) -> tuple[str, EqChain]:
 def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
                  gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None,
                  eqs: dict[str, EqChain] | None = None) -> None:
-    """Renderiza la mezcla a un temporal junto a `output` y lo renombra al terminar; un corte no deja nada a medias."""
+    """Renders the mix to a temporary next to `output` and renames it at the end; a cut leaves nothing half done."""
     import soundfile
 
     paths = WorkPaths(work_root)
@@ -172,10 +169,10 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
 
 def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: int,
                     report_seconds: Callable[[float], None]) -> None:
-    """Escribe en `target` (un soundfile abierto) el tramo de la obra de `start_frame` a `end_frame` a la velocidad
-    del pipeline: dura exactamente el tramo dividido por la velocidad (su cuadro p es la muestra start + p *
-    velocidad de la obra). `report_seconds` recibe la posición de la obra ya escrita, en segundos. Lo usan el proxy
-    de Optimizar y la exportación de video, así suenan igual."""
+    """Writes to `target` (an open soundfile) the stretch of the work from `start_frame` to `end_frame` at the
+    pipeline's speed: it lasts exactly the stretch divided by the speed (its frame p is the work's sample start + p *
+    speed). `report_seconds` receives the work position already written, in seconds. The Optimizar proxy and the video
+    export use it, so they sound the same."""
     pipeline.seek(start_frame)
     remaining = round((end_frame - start_frame) / pipeline.speed)
     while remaining > 0:

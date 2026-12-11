@@ -1,11 +1,11 @@
-"""Ecualizador de una pista del mezclador (COMP-18): pasa altos, graves y agudos de estante y una banda de medios con
-frecuencia, todos filtros IIR de 2º orden (biquads de las fórmulas de Robert Bristow-Johnson) sin retardo. Sin Qt.
+"""Equalizer of a mixer track (COMP-18): high-pass, low and high shelves and a mid band with frequency, all 2nd-order
+IIR filters (biquads from Robert Bristow-Johnson's formulas) without delay. Without Qt.
 
-Lo usan los 3 caminos de render de la mezcla con el mismo código (`track_mix.render_block`): la mezcla en vivo, el
-proxy de Optimizar y la exportación de video y de audio, así el ecualizador suena igual en los tres. Cada pista lleva
-su propio estado de filtro y una cadena de ajustes (`EqChain`): una hija o una unidad curada ecualiza con los de su
-madre y después con los suyos. Un cambio de ajustes se rampa con un cruce corto entre el filtro viejo y el nuevo, como
-la ganancia y el panorama, para que girar una perilla no haga clic."""
+The mix's 3 render paths use it with the same code (`track_mix.render_block`): the live mix, the Optimizar proxy and
+the video and audio export, so the equalizer sounds the same in all three. Each track carries its own filter state and
+a chain of settings (`EqChain`): a child or a curated unit equalizes with its mother's and then with its own. A change
+of settings is ramped with a short crossfade between the old and the new filter, like gain and pan, so turning a knob
+does not click."""
 from __future__ import annotations
 
 import json
@@ -17,27 +17,27 @@ from scipy.signal import sosfilt
 
 from zapada.errors import CodedError
 
-# Rango de las perillas: las bandas suben o bajan hasta 12 dB; los medios se mueven entre estas frecuencias.
+# Range of the knobs: the bands go up or down to 12 dB; the mids move between these frequencies.
 MAX_BAND_DB = 12.0
 MIN_MID_HZ = 200.0
 MAX_MID_HZ = 5000.0
 DEFAULT_MID_HZ = 1000.0
-# El pasa altos corta entre estas frecuencias; 0 lo apaga.
+# The high-pass cuts between these frequencies; 0 turns it off.
 MIN_HIGH_PASS_HZ = 20.0
 MAX_HIGH_PASS_HZ = 500.0
-# Frecuencias de cambio de los estantes y ancho de los medios.
+# Shelf crossover frequencies and mid width.
 LOW_SHELF_HZ = 150.0
 HIGH_SHELF_HZ = 5000.0
 MID_QUALITY = 0.9
 BUTTERWORTH_QUALITY = 1.0 / math.sqrt(2.0)
-# Cuánto cambia un ajuste por debajo del cual no se rehace el filtro (ruido del deslizador).
+# How much a setting changes below which the filter is not redone (slider noise).
 GAIN_EPSILON_DB = 1e-6
 
 
 @dataclass(frozen=True)
 class EqSettings:
-    """Los 5 ajustes de una pista: graves, medios y agudos en dB (0 es plano), frecuencia de los medios y corte del
-    pasa altos (0 lo apaga). El valor por omisión deja el sonido tal cual."""
+    """A track's 5 settings: low, mid and high in dB (0 is flat), mid frequency and the high-pass cutoff (0 turns it
+    off). The default leaves the sound as it is."""
 
     low_db: float = 0.0
     mid_db: float = 0.0
@@ -46,13 +46,12 @@ class EqSettings:
     high_pass_hz: float = 0.0
 
     def is_flat(self) -> bool:
-        """No cambia el sonido: sin ganancia en ninguna banda y sin pasa altos (la frecuencia de los medios no
-        cuenta)."""
+        """It does not change the sound: no gain in any band and no high-pass (the mid frequency does not count)."""
         return (abs(self.low_db) < GAIN_EPSILON_DB and abs(self.mid_db) < GAIN_EPSILON_DB
                 and abs(self.high_db) < GAIN_EPSILON_DB and self.high_pass_hz <= 0.0)
 
     def validated(self, field_name: str = "eq") -> EqSettings:
-        """Los mismos ajustes si están en rango; fuera de rango es un error explícito, no se corrige en silencio."""
+        """The same settings if they are in range; out of range is an explicit error, not silently corrected."""
         for name, value, low, high in (("low", self.low_db, -MAX_BAND_DB, MAX_BAND_DB),
                                        ("mid", self.mid_db, -MAX_BAND_DB, MAX_BAND_DB),
                                        ("high", self.high_db, -MAX_BAND_DB, MAX_BAND_DB),
@@ -67,18 +66,18 @@ class EqSettings:
 
 
 FLAT_EQ = EqSettings()
-# Lo que se aplica a una pista: los ajustes de sus madres y los suyos, sin los planos.
+# What is applied to a track: its mothers' settings and its own, without the flat ones.
 EqChain = tuple[EqSettings, ...]
 
 
 def eq_payload(settings: EqSettings) -> dict[str, float]:
-    """Los ajustes como se guardan en obra.json y viajan por el CLI."""
+    """The settings as they are saved in obra.json and travel through the CLI."""
     return {"low": settings.low_db, "mid": settings.mid_db, "mid_hz": settings.mid_hz, "high": settings.high_db,
             "high_pass": settings.high_pass_hz}
 
 
 def read_eq_payload(raw: object, field_name: str = "eq") -> EqSettings:
-    """Los ajustes de un `eq` guardado; lo que falte vale el valor por omisión."""
+    """The settings of a saved `eq`; whatever is missing is the default."""
     if not isinstance(raw, dict):
         raise CodedError("mix-state-invalid", f"{field_name} no es un objeto")
     return EqSettings(low_db=raw.get("low", 0.0), mid_db=raw.get("mid", 0.0), mid_hz=raw.get("mid_hz", DEFAULT_MID_HZ),
@@ -86,12 +85,12 @@ def read_eq_payload(raw: object, field_name: str = "eq") -> EqSettings:
 
 
 def chain_to_text(chain: EqChain) -> str:
-    """La cadena en una línea de JSON para el argumento `--eq pista=<json>` del CLI."""
+    """The chain on one JSON line for the CLI's `--eq track=<json>` argument."""
     return json.dumps([eq_payload(settings) for settings in chain], separators=(",", ":"), sort_keys=True)
 
 
 def chain_from_text(text: str) -> EqChain:
-    """La inversa de `chain_to_text`; un texto que no es una cadena válida es un error explícito."""
+    """The inverse of `chain_to_text`; a text that is not a valid chain is an explicit error."""
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError as error:
@@ -102,11 +101,11 @@ def chain_from_text(text: str) -> EqChain:
 
 
 def non_flat(*settings: EqSettings) -> EqChain:
-    """La cadena con los ajustes dados, sin los planos."""
+    """The chain with the given settings, without the flat ones."""
     return tuple(entry for entry in settings if not entry.is_flat())
 
 
-# Diseño de los filtros ---------------------------------------------------------------------------------------------
+# Filter design ---------------------------------------------------------------------------------------------
 
 
 def _shelf(sample_rate: int, frequency: float, gain_db: float, is_high: bool) -> np.ndarray:
@@ -134,7 +133,7 @@ def _shelf(sample_rate: int, frequency: float, gain_db: float, is_high: bool) ->
 
 
 def _peak(sample_rate: int, frequency: float, gain_db: float) -> np.ndarray:
-    """Campana de los medios (RBJ)."""
+    """Mid bell (RBJ)."""
     amplitude = 10.0 ** (gain_db / 40.0)
     omega = 2.0 * math.pi * frequency / sample_rate
     alpha = math.sin(omega) / (2.0 * MID_QUALITY)
@@ -145,7 +144,7 @@ def _peak(sample_rate: int, frequency: float, gain_db: float) -> np.ndarray:
 
 
 def _high_pass(sample_rate: int, frequency: float) -> np.ndarray:
-    """Pasa altos de 2º orden (Butterworth, 12 dB por octava)."""
+    """2nd-order high-pass (Butterworth, 12 dB per octave)."""
     omega = 2.0 * math.pi * frequency / sample_rate
     alpha = math.sin(omega) / (2.0 * BUTTERWORTH_QUALITY)
     cosine = math.cos(omega)
@@ -155,7 +154,7 @@ def _high_pass(sample_rate: int, frequency: float) -> np.ndarray:
 
 
 def design_sections(settings: EqSettings, sample_rate: int) -> dict[str, np.ndarray]:
-    """Las secciones de 2º orden (filas SOS) de una pista, por banda; las bandas planas no tienen sección."""
+    """A track's 2nd-order sections (SOS rows), per band; flat bands have no section."""
     nyquist_limit = sample_rate * 0.45
     sections: dict[str, np.ndarray] = {}
     if settings.high_pass_hz > 0.0:
@@ -175,7 +174,7 @@ StageKey = tuple[int, str]
 
 
 class _Filter:
-    """Una cadena diseñada con el estado (2 cuadros de retardo por canal) de cada sección."""
+    """A designed chain with the state (2 frames of delay per channel) of each section."""
 
     def __init__(self, chain: EqChain, sample_rate: int) -> None:
         self.chain = chain
@@ -186,7 +185,7 @@ class _Filter:
         self.state = {key: np.zeros((2, 2)) for key in self.sections}
 
     def inherit_state(self, other: _Filter) -> None:
-        """Toma el estado de las secciones que `other` también tiene: un cambio de ajuste no corta la señal."""
+        """Takes the state of the sections `other` also has: a settings change does not cut the signal."""
         for key in self.state.keys() & other.state.keys():
             self.state[key] = other.state[key].copy()
 
@@ -201,7 +200,7 @@ class _Filter:
             value[:] = 0.0
 
     def run(self, block: np.ndarray) -> np.ndarray:
-        """El bloque (2, n) float32 filtrado, con el estado que sigue al del bloque anterior."""
+        """The filtered (2, n) float32 block, with the state that follows from the previous block's."""
         if not self.sections:
             return block
         keys = list(self.sections)
@@ -221,17 +220,17 @@ class _TrackEqualizer:
 
 
 class EqualizerBank:
-    """El ecualizador de cada fuente de una mezcla (por el mismo nombre que su ganancia): ajustes, estado de los filtros
-    y rampa de los cambios. Cada fuente se procesa por bloques consecutivos; si un bloque no empieza donde terminó el
-    anterior (un salto, el loop, una pista que estuvo callada) el filtro arranca de cero."""
+    """The equalizer of each source of a mix (by the same name as its gain): settings, filter state and ramp of the
+    changes. Each source is processed in consecutive blocks; if a block does not start where the previous one ended (a
+    jump, the loop, a track that was silent) the filter starts from zero."""
 
     def __init__(self, sample_rate: int) -> None:
         self.sample_rate = sample_rate
         self._tracks: dict[str, _TrackEqualizer] = {}
 
     def set_chains(self, chains: dict[str, EqChain] | None, is_ramped: bool = False) -> None:
-        """Los ajustes de cada fuente (las que no están, o con la cadena vacía, quedan planas). Con `is_ramped`, el
-        próximo bloque de cada fuente que cambió cruza del filtro viejo al nuevo."""
+        """The settings of each source (those not there, or with an empty chain, stay flat). With `is_ramped`, the
+        next block of each source that changed crosses from the old filter to the new one."""
         wanted = {name: chain for name, chain in (chains or {}).items() if chain}
         for name in list(self._tracks):
             if name not in wanted:
@@ -252,13 +251,14 @@ class EqualizerBank:
             existing.filter = fresh
 
     def _retire(self, name: str) -> None:
-        """La fuente ya no tiene ajustes: queda un filtro plano que cruza desde el viejo y después se borra."""
+        """The source no longer has settings: a flat filter remains that crosses from the old one and is then
+        deleted."""
         existing = self._tracks[name]
         existing.previous = existing.filter.clone()
         existing.filter = _Filter((), self.sample_rate)
 
     def process(self, name: str, block: np.ndarray, start_frame: int, ramp_frames: int = 0) -> np.ndarray:
-        """El bloque de la fuente ecualizado; el que no tiene ajustes vuelve igual."""
+        """The source's equalized block; one without settings comes back unchanged."""
         track = self._tracks.get(name)
         if track is None:
             return block

@@ -1,8 +1,8 @@
-"""Afinador (COMP-02): la altura de lo que entra por el micrófono como nota y desvío en cents, sin Qt.
+"""Tuner (COMP-02): the pitch of what comes in through the microphone as a note and deviation in cents, without Qt.
 
-SwiftF0 (MIT, en CPU) da la altura gruesa y si hay un sonido con altura; sus cuadros de 16 ms se equivocan hasta unos
-10 cents con un tono puro, así que la altura se afina sobre el audio a su frecuencia original con el pico del espectro
-(ventana Hann, relleno con ceros e interpolación de la magnitud), que en un tono limpio queda a menos de 1 cent.
+SwiftF0 (MIT, on CPU) gives the coarse pitch and whether there is a pitched sound; its 16 ms frames are off by up to
+about 10 cents with a pure tone, so the pitch is refined on the audio at its original frequency with the spectrum's peak
+(Hann window, zero padding and magnitude interpolation), which on a clean tone ends up within 1 cent.
 """
 from __future__ import annotations
 
@@ -15,24 +15,24 @@ STANDARD_REFERENCE_HZ = 440.0
 MIDI_A4 = 69
 CENTS_PER_SEMITONE = 100.0
 SEMITONES_PER_OCTAVE = 12
-# Ventana de audio que se analiza: 0,25 s alcanzan para unas 20 vueltas de un mi grave de guitarra (82 Hz).
+# Audio window that is analyzed: 0.25 s is enough for about 20 cycles of a guitar's low E (82 Hz).
 ANALYSIS_SECONDS = 0.25
-# Por debajo de este nivel (dBFS, RMS de la ventana) no hay nada que afinar: silencio o ruido de fondo.
+# Below this level (dBFS, the window's RMS) there is nothing to tune: silence or background noise.
 MIN_LEVEL_DB = -55.0
-# Confianza de SwiftF0 desde la que la ventana tiene un sonido con altura. Un tono puro grave (82 Hz) llega a 0,45,
-# por debajo del 0,5 de su calibración de voz.
+# SwiftF0 confidence from which the window has a pitched sound. A low pure tone (82 Hz) reaches 0.45, below the 0.5 of
+# its voice calibration.
 MIN_CONFIDENCE = 0.3
-# Parciales que se miran para afinar la altura y qué tan lejos del que cuenta la altura gruesa se busca su pico.
+# Partials that are looked at to refine the pitch and how far from the one the coarse pitch counts its peak is searched.
 PARTIAL_COUNT = 4
 PEAK_SEARCH_CENTS = 70.0
-# Relleno con ceros de la ventana antes de la FFT (potencia de 2 por encima de 8 veces el largo).
+# Zero padding of the window before the FFT (a power of 2 above 8 times the length).
 ZERO_PADDING_FACTOR = 8
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
 @dataclass(frozen=True, slots=True)
 class PitchReading:
-    """La nota más cercana (MIDI), cuántos cents se desvía (-50 a +50) y la frecuencia medida."""
+    """The nearest note (MIDI), how many cents it deviates (-50 to +50) and the measured frequency."""
 
     midi_note: int
     cents: float
@@ -49,7 +49,7 @@ def midi_to_frequency(midi_note: float, reference_hz: float = STANDARD_REFERENCE
 
 
 def nearest_note(frequency_hz: float, reference_hz: float = STANDARD_REFERENCE_HZ) -> tuple[int, float]:
-    """La nota cromática más cercana y el desvío en cents (positivo: la frecuencia está alta)."""
+    """The nearest chromatic note and the deviation in cents (positive: the frequency is high)."""
     midi = frequency_to_midi(frequency_hz, reference_hz)
     note = round(midi)
     return note, (midi - note) * CENTS_PER_SEMITONE
@@ -57,14 +57,14 @@ def nearest_note(frequency_hz: float, reference_hz: float = STANDARD_REFERENCE_H
 
 def nearest_target(frequency_hz: float, targets: tuple[int, ...],
                    reference_hz: float = STANDARD_REFERENCE_HZ) -> tuple[int, float]:
-    """De las notas dadas (las cuerdas al aire), la más cercana en cents y el desvío respecto de ella."""
+    """Of the given notes (the open strings), the nearest in cents and the deviation from it."""
     midi = frequency_to_midi(frequency_hz, reference_hz)
     note = min(targets, key=lambda candidate: abs(midi - candidate))
     return note, (midi - note) * CENTS_PER_SEMITONE
 
 
 def note_name(midi_note: int) -> str:
-    """Nombre en notación inglesa con octava científica: 69 es A4, 60 es C4."""
+    """Name in English notation with scientific octave: 69 is A4, 60 is C4."""
     return f"{NOTE_NAMES[midi_note % SEMITONES_PER_OCTAVE]}{midi_note // SEMITONES_PER_OCTAVE - 1}"
 
 
@@ -74,9 +74,9 @@ def level_db(window: np.ndarray) -> float:
 
 
 def refine_frequency(window: np.ndarray, sample_rate: int, coarse_hz: float) -> float:
-    """Frecuencia fundamental con precisión de una fracción de cent a partir de la altura gruesa: se toma el parcial
-    más fuerte entre los primeros (cerca de donde caería según `coarse_hz`), se le interpola el pico y se divide por
-    su número de orden."""
+    """Fundamental frequency with a fraction-of-a-cent precision from the coarse pitch: the strongest partial among
+    the first ones is taken (near where it would fall according to `coarse_hz`), its peak is interpolated and it is
+    divided by its order number."""
     length = len(window)
     spectrum = np.abs(np.fft.rfft(window * np.hanning(length), n=padded_length(length)))
     bin_hz = sample_rate / ((len(spectrum) - 1) * 2)
@@ -101,23 +101,23 @@ def padded_length(length: int) -> int:
 
 
 def _interpolated_peak(spectrum: np.ndarray, peak: int) -> float:
-    """Posición fraccionaria del pico: parábola por los logaritmos de la magnitud de 3 bins (la ventana Hann rellenada
-    con ceros se parece a una gaussiana en el logaritmo)."""
+    """Fractional position of the peak: a parabola through the logarithms of the magnitude of 3 bins (the zero-padded
+    Hann window looks like a Gaussian in the logarithm)."""
     left, center, right = (math.log(max(float(spectrum[peak + step]), 1e-30)) for step in (-1, 0, 1))
     curvature = left - 2.0 * center + right
     return peak if curvature == 0.0 else peak + 0.5 * (left - right) / curvature
 
 
 class PitchDetector:
-    """Altura de una ventana de audio mono. Carga SwiftF0 la primera vez que hace falta (un solo hilo de ONNX Runtime:
-    el afinador no tiene que quitarle CPU a la reproducción)."""
+    """Pitch of a mono audio window. It loads SwiftF0 the first time it is needed (a single ONNX Runtime thread: the
+    tuner must not take CPU from playback)."""
 
     def __init__(self) -> None:
         self._model = None
 
     def detect(self, window: np.ndarray, sample_rate: int, reference_hz: float = STANDARD_REFERENCE_HZ
                ) -> PitchReading | None:
-        """La lectura de la ventana, o None si es silencio o no tiene un sonido con altura."""
+        """The window's reading, or None if it is silence or has no pitched sound."""
         level = level_db(window)
         if level < MIN_LEVEL_DB:
             return None

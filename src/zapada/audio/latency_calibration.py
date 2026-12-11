@@ -1,6 +1,6 @@
-"""Calibración de la latencia de entrada (COMP-06): cuánto tarda en volver por el micrófono un sonido que sale por los
-parlantes. Se reproduce un tren de clics (barridos cortos), se graba a la vez y se busca cada clic en la grabación por
-correlación cruzada con interpolación de la muestra; el resultado es la mediana de los retardos medidos.
+"""Input latency calibration (COMP-06): how long a sound that goes out through the speakers takes to come back through
+the microphone. A train of clicks (short sweeps) is played, recorded at the same time and each click is searched for
+in the recording by cross-correlation with sample interpolation; the result is the median of the measured delays.
 """
 from __future__ import annotations
 
@@ -19,20 +19,20 @@ CLICK_START_HZ = 1_000.0
 CLICK_END_HZ = 8_000.0
 CLICK_AMPLITUDE = 0.8
 CLICK_SPACING_SECONDS = 0.4
-# Silencio antes del primer clic y después del último: deja lugar para el retardo que se mide.
+# Silence before the first click and after the last: it leaves room for the delay being measured.
 LEAD_SECONDS = 0.3
 TAIL_SECONDS = 0.7
-# Retardo máximo que se busca (s; menor que el espacio entre clics, para no tomar el siguiente) y pico mínimo de la
-# correlación, relativo al ruido, para dar un clic por oído.
+# Maximum delay searched for (s; less than the spacing between clicks, so as not to take the next one) and minimum
+# correlation peak, relative to the noise, to count a click as heard.
 MAX_DELAY_SECONDS = 0.3
 MIN_PEAK_RATIO = 8.0
-# Con menos clics oídos que estos la medición no es confiable.
+# With fewer clicks heard than this the measurement is not reliable.
 MIN_HEARD_CLICKS = 3
 MILLISECONDS = 1000.0
 
 
 def make_click(sample_rate: int = SAMPLE_RATE) -> np.ndarray:
-    """Un barrido de 1 a 8 kHz de 10 ms con ventana Hann: de banda ancha, así su correlación tiene un pico angosto."""
+    """A 1 to 8 kHz sweep of 10 ms with a Hann window: wideband, so its correlation has a narrow peak."""
     count = int(sample_rate * CLICK_SECONDS)
     time = np.arange(count) / sample_rate
     sweep_rate = (CLICK_END_HZ - CLICK_START_HZ) / CLICK_SECONDS
@@ -53,7 +53,7 @@ def make_click_train(sample_rate: int = SAMPLE_RATE, spacing_seconds: float = CL
 
 
 def measure_click_delay(recorded: np.ndarray, click: np.ndarray, expected_start: int, sample_rate: int) -> float | None:
-    """Retardo (muestras, fraccionario) del clic que se esperaba en `expected_start`, o None si no se oye."""
+    """Delay (samples, fractional) of the click expected at `expected_start`, or None if it is not heard."""
     window_end = min(len(recorded), expected_start + int(MAX_DELAY_SECONDS * sample_rate) + len(click))
     window = recorded[expected_start:window_end].astype(np.float64)
     if len(window) < len(click):
@@ -76,8 +76,8 @@ def _parabolic_offset(correlation: np.ndarray, peak: int) -> float:
 
 
 def measure_latency_ms(recorded: np.ndarray, sample_rate: int = SAMPLE_RATE) -> float:
-    """Retardo de la entrada en milisegundos a partir de la grabación del tren de clics. Lanza CodedError
-    `latency-not-heard` si el micrófono no captó los clics."""
+    """Input delay in milliseconds from the recording of the click train. Raises CodedError `latency-not-heard` if the
+    microphone did not pick up the clicks."""
     click = make_click(sample_rate)
     _, starts = make_click_train(sample_rate)
     delays = [delay for start in starts
@@ -88,8 +88,8 @@ def measure_latency_ms(recorded: np.ndarray, sample_rate: int = SAMPLE_RATE) -> 
 
 
 def calibrate_input_latency(audio_input: AudioInput) -> float:
-    """Reproduce el tren de clics por la salida, lo graba por el dispositivo de entrada elegido y devuelve la latencia
-    en milisegundos."""
+    """Plays the click train through the output, records it through the chosen input device and returns the latency in
+    milliseconds."""
     train, _ = make_click_train()
     recorded = audio_input.record_loopback(train, SAMPLE_RATE)
     return measure_latency_ms(recorded)

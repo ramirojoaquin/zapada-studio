@@ -1,8 +1,8 @@
-"""Limpieza de audio sin IA (COMP-21): zumbido de red de 50 o 60 Hz con sus armónicos, ruido de fondo con una compuerta
-espectral (noisereduce, MIT) y clics. Es procesamiento de señal puro (numpy y scipy), sin Qt ni archivos: el paso
-`clean-audio` (zapada.works.clean_audio) lo corre y escribe la salida aparte, sin tocar nunca el original.
+"""Audio cleaning without AI (COMP-21): 50 or 60 Hz mains hum with its harmonics, background noise with a spectral gate
+(noisereduce, MIT) and clicks. It is pure signal processing (numpy and scipy), without Qt or files: the `clean-audio`
+step (zapada.works.clean_audio) runs it and writes the output separately, never touching the original.
 
-El audio es (muestras, canales) en float32. Cada etapa se puede apagar con `CleanOptions`."""
+The audio is (samples, channels) in float32. Each stage can be turned off with `CleanOptions`."""
 from __future__ import annotations
 
 import logging
@@ -16,32 +16,33 @@ from scipy.ndimage import binary_dilation
 logger = logging.getLogger(__name__)
 
 MAINS_FREQUENCIES = (50.0, 60.0)
-# Cuánto sobresale el zumbido de lo que lo rodea (dB) para tomarlo como zumbido y no como música.
+# How much the hum stands out from its surroundings (dB) to take it as hum and not as music.
 HUM_DETECTION_DB = 12.0
 HUM_NOTCH_Q = 40.0
 MAX_HUM_HARMONICS = 8
 HUM_WINDOW_SECONDS = 4.0
-# Compuerta espectral: cuánto del ruido estimado se resta (1 = todo) y el piso de la máscara.
+# Spectral gate: how much of the estimated noise is subtracted (1 = all) and the mask floor.
 DEFAULT_NOISE_REDUCTION = 0.85
-# Clics: un residuo (cada muestra contra el promedio de sus vecinas) más de CLICK_THRESHOLD veces la desviación robusta
-# del residuo, en tramos de a lo sumo CLICK_MAX_SECONDS (más largo ya es parte de la música, como el ataque de un
-# platillo).
+# Clicks: a residual (each sample against the average of its neighbors) more than CLICK_THRESHOLD times the residual's
+# robust deviation, in stretches of at most CLICK_MAX_SECONDS (longer is already part of the music, like a cymbal's
+# attack).
 CLICK_THRESHOLD = 12.0
 CLICK_MAX_SECONDS = 0.002
-# Piso absoluto (fracción de la escala completa): en señales muy lisas la desviación robusta es 0 y todo sería un clic.
+# Absolute floor (fraction of full scale): in very smooth signals the robust deviation is 0 and everything would be a
+# click.
 CLICK_MIN_LEVEL = 0.05
 CLICK_MARGIN_SAMPLES = 2
-# Perfil de ruido: el 10 % de cuadros de 50 ms más calmos.
+# Noise profile: the calmest 10 % of 50 ms frames.
 NOISE_PROFILE_FRACTION = 0.1
 NOISE_FRAME_SECONDS = 0.05
-# Suavizado de la máscara en frecuencia: el de fábrica (500 Hz) se come las notas sueltas de una música poco densa.
+# Smoothing of the mask in frequency: the factory one (500 Hz) eats the isolated notes of sparse music.
 NOISE_SMOOTH_HZ = 100
 LEVEL_FLOOR_DB = -120.0
 
 
 @dataclass(frozen=True)
 class CleanOptions:
-    """Qué se limpia y cuánto. `mains_hz` en 0 detecta si hay zumbido y de cuál red es."""
+    """What is cleaned and how much. `mains_hz` at 0 detects whether there is hum and from which mains."""
 
     is_hum_removed: bool = True
     is_noise_reduced: bool = True
@@ -52,8 +53,8 @@ class CleanOptions:
 
 @dataclass(frozen=True)
 class CleanReport:
-    """Lo que se hizo y lo que se midió, antes y después (en dB; el piso de ruido es el nivel de los tramos más
-    calmos)."""
+    """What was done and what was measured, before and after (in dB; the noise floor is the level of the calmest
+    stretches)."""
 
     hum_hz: float
     hum_before_db: float
@@ -68,7 +69,7 @@ def to_db(value: float) -> float:
 
 
 def noise_floor_db(audio: np.ndarray, rate: int, frame_seconds: float = NOISE_FRAME_SECONDS) -> float:
-    """El nivel (RMS, dB) de los tramos más calmos: el décimo percentil de la energía por cuadro."""
+    """The level (RMS, dB) of the calmest stretches: the tenth percentile of the energy per frame."""
     mono = audio.mean(axis=1)
     size = max(int(rate * frame_seconds), 1)
     frames = len(mono) // size
@@ -94,7 +95,7 @@ def measure_spectrum(audio: np.ndarray, rate: int) -> Spectrum:
 
 
 def band_level_db(spectrum: Spectrum, frequency: float, half_width_hz: float = 1.0) -> float:
-    """El nivel (dB) de una banda angosta alrededor de `frequency`."""
+    """The level (dB) of a narrow band around `frequency`."""
     freqs, power = spectrum.frequencies, spectrum.power
     selected = (freqs >= frequency - half_width_hz) & (freqs <= frequency + half_width_hz)
     if not selected.any():
@@ -103,7 +104,7 @@ def band_level_db(spectrum: Spectrum, frequency: float, half_width_hz: float = 1
 
 
 def hum_prominence_db(spectrum: Spectrum, frequency: float) -> float:
-    """Cuánto sobresale la banda de `frequency` (dB) de las bandas vecinas, de 4 a 12 Hz a cada lado."""
+    """How much the `frequency` band stands out (dB) from the neighboring bands, 4 to 12 Hz on each side."""
     freqs, power = spectrum.frequencies, spectrum.power
     distance = np.abs(freqs - frequency)
     center = distance <= max(1.0, freqs[1] - freqs[0])
@@ -114,7 +115,7 @@ def hum_prominence_db(spectrum: Spectrum, frequency: float) -> float:
 
 
 def detect_mains(spectrum: Spectrum) -> float:
-    """50 o 60 Hz si alguno sobresale con claridad de su entorno; 0 si no hay zumbido."""
+    """50 or 60 Hz if one clearly stands out from its surroundings; 0 if there is no hum."""
     best, best_db = 0.0, HUM_DETECTION_DB
     for frequency in MAINS_FREQUENCIES:
         prominence = hum_prominence_db(spectrum, frequency)
@@ -124,7 +125,7 @@ def detect_mains(spectrum: Spectrum) -> float:
 
 
 def remove_hum(audio: np.ndarray, rate: int, mains_hz: float) -> np.ndarray:
-    """Filtros de muesca (fase cero) en la frecuencia de red y en cada armónico por debajo de Nyquist."""
+    """Notch filters (zero phase) at the mains frequency and at each harmonic below Nyquist."""
     cleaned = audio.astype(np.float64)
     nyquist = rate / 2
     for harmonic in range(1, MAX_HUM_HARMONICS + 1):
@@ -137,8 +138,7 @@ def remove_hum(audio: np.ndarray, rate: int, mains_hz: float) -> np.ndarray:
 
 
 def find_click_mask(channel: np.ndarray, rate: int) -> np.ndarray:
-    """Las muestras de los clics de un canal: picos del residuo contra sus vecinas, cortos y bien por encima del
-    ruido."""
+    """The samples of a channel's clicks: residual peaks against their neighbors, short and well above the noise."""
     residual = np.zeros(len(channel))
     residual[1:-1] = channel[1:-1] - (channel[:-2] + channel[2:]) / 2
     deviation = float(np.median(np.abs(residual))) / 0.6745
@@ -153,7 +153,8 @@ def find_click_mask(channel: np.ndarray, rate: int) -> np.ndarray:
 
 
 def remove_clicks(audio: np.ndarray, rate: int) -> tuple[np.ndarray, int]:
-    """Repara cada clic con una recta entre las muestras sanas de los costados; devuelve el audio y cuántos clics."""
+    """Repairs each click with a straight line between the healthy samples on its sides; returns the audio and how many
+    clicks."""
     cleaned = audio.copy()
     count = 0
     for index in range(audio.shape[1]):
@@ -167,7 +168,8 @@ def remove_clicks(audio: np.ndarray, rate: int) -> tuple[np.ndarray, int]:
 
 
 def quietest_segment(channel: np.ndarray, rate: int, fraction: float = NOISE_PROFILE_FRACTION) -> np.ndarray:
-    """Los cuadros más calmos del canal, juntos: el ruido de fondo sin la música (el perfil que pide la compuerta)."""
+    """The calmest frames of the channel, together: the background noise without the music (the profile the gate asks
+    for)."""
     size = max(int(rate * NOISE_FRAME_SECONDS), 1)
     frames = len(channel) // size
     if frames < 4:
@@ -179,9 +181,9 @@ def quietest_segment(channel: np.ndarray, rate: int, fraction: float = NOISE_PRO
 
 
 def reduce_noise(audio: np.ndarray, rate: int, amount: float = DEFAULT_NOISE_REDUCTION) -> np.ndarray:
-    """Compuerta espectral (noisereduce) por canal. El perfil del ruido sale de los tramos más calmos de la propia
-    señal, así una nota sostenida no se toma por ruido; sin tramos calmos, el perfil es la señal entera y la
-    compuerta es más agresiva con lo estable."""
+    """Spectral gate (noisereduce) per channel. The noise profile comes from the calmest stretches of the signal
+    itself, so a sustained note is not taken for noise; without calm stretches, the profile is the whole signal and
+    the gate is more aggressive with what is stable."""
     import noisereduce
 
     channels = [noisereduce.reduce_noise(y=audio[:, index], sr=rate, y_noise=quietest_segment(audio[:, index], rate),
@@ -193,9 +195,9 @@ def reduce_noise(audio: np.ndarray, rate: int, amount: float = DEFAULT_NOISE_RED
 
 def clean_audio(audio: np.ndarray, rate: int, options: CleanOptions,
                 report_progress: Callable[[float], None] | None = None) -> tuple[np.ndarray, CleanReport]:
-    """Aplica las etapas elegidas (zumbido, clics y ruido, en ese orden) y mide el antes y el después.
+    """Applies the chosen stages (hum, clicks and noise, in that order) and measures the before and the after.
 
-    `report_progress(fraction)` avisa el avance de 0 a 1."""
+    `report_progress(fraction)` reports progress from 0 to 1."""
     def advance(fraction: float) -> None:
         if report_progress is not None:
             report_progress(fraction)

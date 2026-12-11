@@ -1,14 +1,13 @@
-"""Pipeline del mezclador: suma las pistas en la posición de entrada y la pasa por UNA etapa de tempo y altura.
+"""Mixer pipeline: adds the tracks at the input position and passes them through ONE tempo and pitch stage.
 
-En el modo independiente la etapa es una instancia de Rubber Band R3 (velocidad y transposición por separado); en el
-acoplado es un remuestreo con soxr (la velocidad arrastra la altura, como en un tocadiscos), sin ningún R3. Sin Qt ni
-dispositivo: `read` devuelve bloques estéreo float32 y la salida de audio (audio/mix_output.py) los pide desde su
-callback.
+In independent mode the stage is a Rubber Band R3 instance (speed and transposition separately); in coupled mode it is
+a soxr resampling (speed drags the pitch, as on a turntable), without any R3. Without Qt or a device: `read` returns
+float32 stereo blocks and the audio output (audio/mix_output.py) asks for them from its callback.
 
-La posición de medio (la muestra de la obra que corresponde al próximo cuadro que se entrega) sale de un ancla: la
-posición al último salto o cambio de velocidad más lo entregado desde entonces por la velocidad. Al saltar se reinicia
-la etapa y se descarta su retardo de arranque, así la salida queda alineada con la muestra pedida. El loop A-B se
-resuelve en la entrada (la etapa no se reinicia al volver a A, así el loop no corta) y en la posición de medio."""
+The media position (the work sample that corresponds to the next frame delivered) comes from an anchor: the position at
+the last jump or speed change plus what has been delivered since then times the speed. On a jump the stage is reset
+and its startup delay is discarded, so the output is aligned with the requested sample. The A-B loop is resolved at the
+input (the stage is not reset on returning to A, so the loop does not cut) and in the media position."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -37,12 +36,12 @@ def pitch_scale(semitones: float) -> float:
 
 
 def mix_speed(user_speed: float, pitch_semitones: float, is_coupled: bool) -> float:
-    """Velocidad real de la mezcla: la del usuario, o la que sale de la transposición en el modo acoplado."""
+    """Real speed of the mix: the user's, or the one that comes from the transposition in coupled mode."""
     return pitch_scale(pitch_semitones) if is_coupled else clamp_speed(user_speed)
 
 
 def apply_fade_in(block: np.ndarray, frames_left: int, fade_frames: int) -> int:
-    """Rampa de entrada tras un salto: aplica lo que queda de la rampa al bloque y devuelve lo que sigue quedando."""
+    """Input ramp after a jump: applies what is left of the ramp to the block and returns what is still left."""
     if frames_left <= 0:
         return 0
     count = min(frames_left, block.shape[1])
@@ -52,7 +51,7 @@ def apply_fade_in(block: np.ndarray, frames_left: int, fade_frames: int) -> int:
 
 
 class StretchStage:
-    """Rubber Band R3 en tiempo real con las opciones del modo independiente."""
+    """Real-time Rubber Band R3 with the independent mode's options."""
 
     def __init__(self, sample_rate: int, speed: float, pitch_semitones: float) -> None:
         self._stretcher = RealtimeStretcher(sample_rate, CHANNELS, 1.0 / speed, pitch_scale(pitch_semitones),
@@ -61,7 +60,7 @@ class StretchStage:
         self.restart()
 
     def restart(self) -> None:
-        """Arranque limpio: el silencio de entrada que recomienda la biblioteca y el descarte de su retardo."""
+        """Clean start: the input silence the library recommends and the discarding of its delay."""
         self._stretcher.reset()
         pad = self._stretcher.preferred_start_pad_frames()
         while pad > 0:
@@ -104,7 +103,7 @@ class StretchStage:
 
 
 class ResampleStage:
-    """Modo acoplado: remuestreo con soxr de calidad muy alta; sin estirar, la altura sigue a la velocidad."""
+    """Coupled mode: soxr resampling of very high quality; without stretching, the pitch follows the speed."""
 
     def __init__(self, sample_rate: int, speed: float) -> None:
         self._sample_rate = sample_rate
@@ -140,7 +139,7 @@ class ResampleStage:
 
 
 class MixPipeline:
-    """Mezcla y estira de forma continua; el tiempo de medio sale de las muestras que se entregaron."""
+    """Mixes and stretches continuously; the media time comes from the samples that were delivered."""
 
     def __init__(self, sources: dict[str, StemSource], sample_rate: int, total_frames: int,
                  speed: float = 1.0, pitch_semitones: float = 0, is_coupled: bool = False,
@@ -152,7 +151,7 @@ class MixPipeline:
         self.user_speed = clamp_speed(speed)
         self.pitch_semitones = pitch_semitones
         self.is_coupled = is_coupled
-        # Las ganancias iniciales valen desde la primera muestra, sin rampa.
+        # The initial gains apply from the first sample, without a ramp.
         self.gains = {name: 1.0 if gains is None and name in sources else float((gains or {}).get(name, 0.0))
                       for name in self._term_names(sources, gains)}
         self.meter_gains = dict(meter_gains or {})
@@ -176,7 +175,7 @@ class MixPipeline:
 
     @property
     def speed(self) -> float:
-        """Velocidad real de la mezcla: la del usuario, o la que sale de la transposición en el modo acoplado."""
+        """Real speed of the mix: the user's, or the one that comes from the transposition in coupled mode."""
         return mix_speed(self.user_speed, self.pitch_semitones, self.is_coupled)
 
     def _build_stage(self) -> StretchStage | ResampleStage:
@@ -191,14 +190,14 @@ class MixPipeline:
 
     @staticmethod
     def _term_names(sources: dict[str, StemSource], gains: dict[str, float] | None) -> list[str]:
-        """Las fuentes y, solo si la mezcla las trae, sus términos de base (`base_term`)."""
+        """The sources and, only if the mix brings them, their base terms (`base_term`)."""
         return [*sources, *(base_term(name) for name in sources if gains is not None and base_term(name) in gains)]
 
     def set_gains(self, gains: dict[str, float], meter_gains: dict[str, float] | None = None,
                   pans: dict[str, float] | None = None, eqs: dict[str, EqChain] | None = None) -> None:
-        """Ganancias efectivas de cada pista (de mix_state.source_gains), para los vúmetros de las unidades curadas la
-        ganancia con que se oyen (mix_state.meter_gains), el panorama (mix_state.source_pans) y el ecualizador
-        (mix_state.source_eqs) de cada pista. Se rampan en el próximo bloque."""
+        """Effective gains of each track (from mix_state.source_gains), for the curated units' meters the gain they
+        are heard with (mix_state.meter_gains), the pan (mix_state.source_pans) and the equalizer
+        (mix_state.source_eqs) of each track. They are ramped on the next block."""
         self._previous_gains = dict(self.gains)
         self._previous_pans = dict(self.pans)
         self.gains = {name: float(gains.get(name, 0.0)) for name in self._term_names(self.sources, gains)}
@@ -207,8 +206,8 @@ class MixPipeline:
         self.equalizers.set_chains(eqs, is_ramped=True)
 
     def set_audio(self, speed: float, pitch_semitones: float, is_coupled: bool) -> None:
-        """Velocidad, transposición y modo. En el independiente el R3 cambia en vivo; pasar de un modo al otro, o
-        cambiar la velocidad del acoplado, rehace la etapa desde la posición actual (con la rampa de entrada)."""
+        """Speed, transposition and mode. In independent mode the R3 changes live; going from one mode to the other,
+        or changing the coupled speed, rebuilds the stage from the current position (with the input ramp)."""
         position = self.media_frame()
         is_rebuilt = is_coupled != self.is_coupled or (is_coupled and pitch_semitones != self.pitch_semitones)
         self.user_speed = clamp_speed(speed)
@@ -226,8 +225,8 @@ class MixPipeline:
         self.set_audio(speed, self.pitch_semitones, self.is_coupled)
 
     def set_loop(self, start_frame: int | None, end_frame: int | None) -> None:
-        """Loop A-B en muestras de la obra (None lo quita). Como en mpv, vuelve a A solo si la reproducción está antes
-        de B; si la entrada ya pasó B (lo que está dentro del estirador), vuelve a A desde ya."""
+        """A-B loop in work samples (None removes it). As in mpv, it returns to A only if playback is before B; if the
+        input already passed B (what is inside the stretcher), it returns to A right away."""
         position = self.media_frame()
         bounds = None
         if start_frame is not None and end_frame is not None:
@@ -246,8 +245,8 @@ class MixPipeline:
         self._anchor_output = self._delivered_frames
 
     def seek(self, frame: int) -> None:
-        """Búsqueda: todas las pistas saltan a la misma muestra y la etapa arranca de nuevo (sin resto del tramo
-        viejo)."""
+        """Seek: all the tracks jump to the same sample and the stage starts anew (without leftovers from the old
+        stretch)."""
         self._input_frame = max(0, min(frame, self.total_frames))
         self._delivered_frames = 0
         self._reanchor(float(self._input_frame))
@@ -257,7 +256,7 @@ class MixPipeline:
         self._fade_frames_left = self._fade_frames
 
     def media_frame(self) -> float:
-        """Muestra de la obra que corresponde al próximo cuadro que se entrega."""
+        """Work sample that corresponds to the next frame delivered."""
         position = self._anchor_media + (self._delivered_frames - self._anchor_output) * self.speed
         if self._is_loop_armed and position >= self._loop[1]:
             start, end = self._loop
@@ -265,7 +264,7 @@ class MixPipeline:
         return min(float(self.total_frames), position)
 
     def take_peaks(self) -> dict[str, tuple[float, float]]:
-        """Pico de cada pista, por canal (izquierdo, derecho), desde la última lectura (para los vúmetros)."""
+        """Peak of each track, per channel (left, right), since the last reading (for the meters)."""
         peaks, self._peaks = self._peaks, {}
         return peaks
 
@@ -284,7 +283,7 @@ class MixPipeline:
             self._input_frame = self._loop[0]
 
     def read(self, frame_count: int) -> np.ndarray:
-        """Próximos `frame_count` cuadros estéreo (2, n) float32; al final de la obra, silencio."""
+        """Next `frame_count` stereo (2, n) float32 frames; at the end of the work, silence."""
         while self._stage.available() < frame_count and not self._is_flushed:
             if self._input_frame >= self.total_frames:
                 self._stage.feed(np.zeros((CHANNELS, 0), dtype=np.float32), is_final=True)
@@ -300,13 +299,13 @@ class MixPipeline:
         return out
 
     def is_finished(self) -> bool:
-        """Ya salió todo: la entrada llegó al final y la etapa no tiene nada más."""
+        """Everything already came out: the input reached the end and the stage has nothing more."""
         return self._is_flushed and self._stage.available() == 0
 
 
 class ProxyPipeline:
-    """Reproduce el proxy de Optimizar: la mezcla ya estirada a `proxy_speed`, así que el costo es leer un archivo. El
-    cuadro p del proxy es la muestra p * proxy_speed de la obra; el loop A-B se resuelve en esa escala."""
+    """Plays the Optimizar proxy: the mix already stretched to `proxy_speed`, so the cost is reading a file. The
+    proxy's frame p is the work's sample p * proxy_speed; the A-B loop is resolved at that scale."""
 
     def __init__(self, path: Path, sample_rate: int, total_frames: int, proxy_speed: float) -> None:
         self._source = StemSource("proxy", path, sample_rate)

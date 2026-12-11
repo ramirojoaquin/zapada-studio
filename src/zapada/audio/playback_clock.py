@@ -1,4 +1,4 @@
-"""Reloj de reproducción: interpola entre las lecturas de time-pos de mpv con un reloj monotónico."""
+"""Playback clock: interpolates between mpv's time-pos readings with a monotonic clock."""
 from __future__ import annotations
 
 import time
@@ -11,8 +11,8 @@ CORRECTION_GAIN = 0.35
 
 @dataclass(frozen=True, slots=True)
 class ClockState:
-    """Ancla del reloj: la posición `anchor_time` valía en el instante monotónico `anchor_stamp`. Es inmutable y se
-    reemplaza entera, así el hilo de audio del piano en vivo la lee sin candados y nunca ve una mezcla de dos."""
+    """Clock anchor: the position `anchor_time` was worth at the monotonic instant `anchor_stamp`. It is immutable and
+    is replaced whole, so the live piano's audio thread reads it without locks and never sees a mix of two."""
 
     anchor_time: float = 0.0
     anchor_stamp: float = 0.0
@@ -20,24 +20,23 @@ class ClockState:
     is_playing: bool = False
 
     def position(self, monotonic: float) -> float:
-        """Posición sin recortar a la duración en el instante `monotonic`."""
+        """Position without clipping to the duration at the instant `monotonic`."""
         if not self.is_playing:
             return self.anchor_time
         return self.anchor_time + (monotonic - self.anchor_stamp) * self.speed
 
 
 class PlaybackClock:
-    """Estima la posición del video en cualquier instante, considerando la velocidad.
+    """Estimates the video's position at any instant, taking the speed into account.
 
-    mpv informa time-pos a la frecuencia de cuadros (25 por segundo); para dibujar a 60 por
-    segundo se avanza con el reloj monotónico y cada lectura nueva corrige suavemente el
-    desvío (o salta si es grande, por ejemplo tras un seek).
+    mpv reports time-pos at the frame rate (25 per second); to draw at 60 per second it advances with the monotonic
+    clock and each new reading smoothly corrects the drift (or jumps if it is large, for example after a seek).
     """
 
     def __init__(self, duration: float = 0.0) -> None:
         self._duration = duration
         self._state = ClockState()
-        # Recibe cada estado nuevo y la duración (el piano en vivo se los pasa a su proceso).
+        # Receives each new state and the duration (the live piano passes them to its process).
         self.listener: Callable[[ClockState, float], None] | None = None
 
     @property
@@ -69,7 +68,7 @@ class PlaybackClock:
         self._notify()
 
     def observe(self, observed_time: float, monotonic: float | None = None) -> None:
-        """Incorpora una lectura de time-pos de mpv."""
+        """Takes in a time-pos reading from mpv."""
         stamp = time.monotonic() if monotonic is None else monotonic
         state = self._state
         current = self.now(stamp)
@@ -81,7 +80,7 @@ class PlaybackClock:
         self._replace(anchor, stamp, state.speed, state.is_playing)
 
     def jump(self, position: float, monotonic: float | None = None) -> None:
-        """Salto explícito (seek del usuario): sin suavizado."""
+        """Explicit jump (the user's seek): without smoothing."""
         state = self._state
         self._replace(position, time.monotonic() if monotonic is None else monotonic, state.speed, state.is_playing)
 
