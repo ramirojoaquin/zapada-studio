@@ -9,7 +9,7 @@ from zapada.app.ui import theme
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 TOKENS_DIRECTORY = REPOSITORY / "assets" / "brand" / "tokens"
-TOKENS = json.loads((TOKENS_DIRECTORY / "tokens.json").read_text())
+TOKENS = json.loads((TOKENS_DIRECTORY / "tokens.json").read_text(encoding="utf-8"))
 
 BASE_COLORS_FROM_APP = {
     ("graphite", "950"): theme.BACKGROUND, ("graphite", "900"): theme.SURFACE,
@@ -73,7 +73,7 @@ def test_the_track_and_family_colors_are_those_of_the_app():
 
 def test_tokens_css_is_up_to_date_with_tokens_json():
     rendered = load_build_script().render_tokens_css(TOKENS)
-    assert (TOKENS_DIRECTORY / "tokens.css").read_text() == rendered
+    assert (TOKENS_DIRECTORY / "tokens.css").read_text(encoding="utf-8") == rendered
 
 
 @pytest.mark.parametrize("theme_name", ["dark", "light"])
