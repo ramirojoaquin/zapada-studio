@@ -43,6 +43,7 @@ from zapada.app.work.stage import PIANO_PARTS, Stage
 from zapada.errors import CodedError, ErrorInfo
 from zapada.works.parts import Part, available_parts, mix_part
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
+from zapada.works.stages import TRACK_LYRICS_STAGE
 from zapada.works.view_state import MAX_STAGE_SLOTS, StageSlot
 from zapada.works.work import WorkPaths
 
@@ -369,6 +370,19 @@ class StageSlots(QObject):
         else:
             self.stage_task_requested.emit(part.stage)
         self.message_posted.emit(self.tr("Transcribing {part}: follow it in the Jobs panel").format(
+            part=part_name(part)))
+
+    def transcribe_lyrics(self, term: str) -> None:
+        """"Transcribe lyrics" of a recorded track: queues the lyrics of the take that sounds, written next to it."""
+        part = self.find_part(term)
+        if part is None or self.work_root is None:
+            return
+        if self.queue.active_track_job(self.work_root, term, TRACK_LYRICS_STAGE) is not None:
+            self.message_posted.emit(self.tr("The lyrics of {part} are already being transcribed: follow it in the "
+                                             "Jobs panel").format(part=part_name(part)))
+            return
+        self.queue.enqueue_track_lyrics(self.work_root, term, part_name(part), self.work_title())
+        self.message_posted.emit(self.tr("Transcribing the lyrics of {part}: follow it in the Jobs panel").format(
             part=part_name(part)))
 
     # Barras.

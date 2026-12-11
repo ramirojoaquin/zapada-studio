@@ -32,6 +32,7 @@ from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_ic
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, read_pitch_curve
 from zapada.app.work.stage_slots import StageSlots
 from zapada.audio.mix_state import MixState, PartMode
+from zapada.audio.takes import TakesDocument, is_recorded_track, read_takes_document, take_lyrics_path
 from zapada.audio.track_peaks import TrackPeaks, level_at, load_track_peaks
 from zapada.audio.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
 from zapada.chords.document import ChordsDocument, chord_spans_on_moments, document_key, restyle_chords
@@ -95,7 +96,7 @@ def audio_stamp(audio_file: Path | None) -> tuple | None:
 
 def lyrics_track(lanes: Sequence[Lane]) -> str:
     """The lane that carries the lyrics: the lead vocals, otherwise the vocals, otherwise the first voice lane."""
-    voices = [lane.track for lane in lanes if lane.drawing == DRAWING_VOICE]
+    voices = [lane.track for lane in lanes if lane.drawing == DRAWING_VOICE and not is_recorded_track(lane.track)]
     for track in (LEAD_VOCALS_STEM, "vocals"):
         if track in voices:
             return track
@@ -112,11 +113,28 @@ def _read_layer(paths: WorkPaths, lane: Lane, layer: str, read, *arguments):
         return None
 
 
+def read_take_syllables(paths: WorkPaths, lane: Lane, takes: TakesDocument) -> list[LyricSyllable]:
+    """The syllables of a recorded lane: the lyrics file of the take that sounds (none if it was not transcribed, or
+    if another version sounds now)."""
+    track = takes.track_of_term(lane.track)
+    take = None if track is None else takes.active_take(track)
+    if take is None or not take_lyrics_path(paths, take).is_file():
+        return []
+    lines = _read_layer(paths, lane, "the lyrics", read_lyric_lines, take_lyrics_path(paths, take))
+    return build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
+
+
 def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneNotesData]:
     """Runs in the background: the notes of each lane that has them (with the drum hits, the voice curve and lyrics and
     the guitar strums). A lane with a broken file stays without notes and it is logged."""
     loaded: dict[str, LaneNotesData] = {}
     lyrics_lane = lyrics_track(lanes)
+    takes = TakesDocument()
+    if any(is_recorded_track(lane.track) for lane in lanes):
+        try:
+            takes = read_takes_document(paths)
+        except CodedError as error:
+            logger.error("Work %s: could not read the recorded takes for the lanes: %s", paths.root, error)
     for lane in lanes:
         data = LaneNotesData()
         if lane.has_notes:
@@ -134,7 +152,9 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
                     data.pitch_curve = _read_layer(paths, lane, "the pitch curve", read_pitch_curve, notes_path)
                 elif lane.drawing == DRAWING_GUITAR:
                     data.strums = find_strums(data.notes.starts, data.notes.ends, data.notes.pitches)
-        if lane.track == lyrics_lane:
+        if is_recorded_track(lane.track):
+            data.syllables = read_take_syllables(paths, lane, takes)
+        elif lane.track == lyrics_lane:
             lines = _read_layer(paths, lane, "the lyrics", read_lyric_lines, paths.lyrics_file)
             data.syllables = build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
         loaded[lane.track] = data

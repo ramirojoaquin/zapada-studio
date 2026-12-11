@@ -30,6 +30,8 @@ class RecordedLaneInfo:
     versions: tuple[RecordedVersion, ...]
     active_take: str
     file: Path | None
+    # The instrument chosen for the track is a voice: it can be transcribed into lyrics.
+    is_voice: bool = False
 
 
 @dataclass(frozen=True)

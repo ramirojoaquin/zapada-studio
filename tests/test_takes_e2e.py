@@ -401,13 +401,15 @@ def cancel_jobs(qtbot, window) -> None:
     qtbot.waitUntil(lambda: not window.queue.has_active_jobs(), timeout=20000)
 
 
-def add_recordable_track(qtbot, window, name: str, instrument_index: int) -> None:
-    """Clicks "+ Recordable track" in the multitrack bar and fills the dialog it opens."""
+def add_recordable_track(qtbot, window, name: str, instrument_index: int, instrument_id: str = "") -> None:
+    """Clicks "+ Recordable track" in the multitrack bar and fills the dialog it opens (the instrument by its id when
+    given, otherwise by its place in the list)."""
     def fill() -> None:
         dialog = QApplication.activeModalWidget()
         assert dialog is not None and dialog.objectName() == "RecordableTrackDialog", dialog
         replace_text(dialog.name_edit, name)
-        dialog.instrument_combo.setCurrentIndex(instrument_index)
+        dialog.instrument_combo.setCurrentIndex(
+            dialog.instrument_combo.findData(instrument_id) if instrument_id else instrument_index)
         click(dialog.buttons.button(QDialogButtonBox.StandardButton.Ok))
 
     button = window.work_view.multitrack.view.add_track_button
@@ -521,3 +523,48 @@ def test_the_menu_of_a_recorded_track_sets_the_instrument_transcribes_and_remove
     qtbot.waitUntil(lambda: not view.takes.takes().tracks, timeout=5000)
     assert not read_takes(view.paths) and track.term not in view.multitrack.view.headers
     assert not view.recording_bar.rows
+
+
+def lyrics_jobs(window) -> list:
+    return [job for job in window.queue.jobs if job.arguments[0] == "lyrics"]
+
+
+def test_the_menu_offers_lyrics_for_a_voice_track_only_and_queues_the_lyrics_of_that_track(
+        qtbot, window, backend, tmp_path):
+    view = open_ready_work(qtbot, window, tmp_path)
+    add_recordable_track(qtbot, window, "Guitar", 0, "guitar")
+    add_recordable_track(qtbot, window, "Singer", 0, "tenor")
+    guitar, singer = view.takes.takes().tracks
+    menu = open_track_menu(window, guitar.term)
+    assert [action.text() for action in menu.actions()].count("Transcribe lyrics") == 0
+    menu.close()
+    # Without a take there is nothing to transcribe yet: the entry shows disabled.
+    menu = open_track_menu(window, singer.term)
+    assert not menu_action(menu, "Transcribe lyrics").isEnabled()
+    menu.close()
+    assert view.takes.armed_term() == singer.term
+    record_a_take(qtbot, window, backend)
+    menu = open_track_menu(window, singer.term)
+    assert menu_action(menu, "Transcribe lyrics").isEnabled()
+    click_menu_action(menu, "Transcribe lyrics")
+    qtbot.waitUntil(lambda: len(lyrics_jobs(window)) == 1, timeout=5000)
+    job = lyrics_jobs(window)[0]
+    assert job.arguments[2:] == ["--track", singer.term] and job.stage == "lyrics-track"
+    assert "--replace-edited" not in job.arguments
+    cancel_jobs(qtbot, window)
+
+
+@pytest.mark.parametrize("instrument, expected_lyrics_jobs", [("tenor", 1), ("guitar", 0)])
+def test_the_toast_transcribes_the_notes_and_also_the_lyrics_of_a_voice_track(
+        qtbot, window, backend, tmp_path, instrument, expected_lyrics_jobs):
+    view = open_ready_work(qtbot, window, tmp_path)
+    add_recordable_track(qtbot, window, "Track", 0, instrument)
+    track = view.takes.takes().tracks[0]
+    record_a_take(qtbot, window, backend)
+    toast = window.toasts.toasts()[-1]
+    jobs_before = len(window.queue.jobs)
+    click(toast.action_buttons[1])
+    qtbot.waitUntil(lambda: len(window.queue.jobs) == jobs_before + 1 + expected_lyrics_jobs, timeout=5000)
+    assert len(lyrics_jobs(window)) == expected_lyrics_jobs
+    assert all(job.arguments[2:] == ["--track", track.term] for job in lyrics_jobs(window))
+    cancel_jobs(qtbot, window)

@@ -20,6 +20,7 @@ class RecordedMenuActions:
     instrument where it applies)."""
 
     transcribe: Callable[[str], None]
+    transcribe_lyrics: Callable[[str], None]
     set_instrument: Callable[[str, str], None]
     choose_take: Callable[[str, str], None]
     delete_take: Callable[[str, str], None]
@@ -36,6 +37,10 @@ def build_recorded_menu(info: RecordedLaneInfo, actions: RecordedMenuActions, pa
     transcribe = menu.addAction(translate("Recording", "Transcribe notes"))
     transcribe.setEnabled(info.file is not None)
     transcribe.triggered.connect(lambda: actions.transcribe(term))
+    if info.is_voice:
+        lyrics = menu.addAction(translate("Recording", "Transcribe lyrics"))
+        lyrics.setEnabled(info.file is not None)
+        lyrics.triggered.connect(lambda: actions.transcribe_lyrics(term))
     _add_instrument_menu(menu, info, actions)
     menu.addSeparator()
     _add_versions(menu, info, actions)

@@ -19,6 +19,8 @@ from zapada.app.player.controller import PlayerController
 from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.song_viewers import VOICE_FAMILY
+from zapada.app.viewers.viewer_catalog import find_instrument
 from zapada.app.viewers.viewer_menus import part_color
 from zapada.app.work.stage_slots import StageSlots
 from zapada.app.work.takes_session import TakesSession
@@ -26,6 +28,12 @@ from zapada.audio.takes import track_id_of
 
 # The live waveform and the elapsed time of a recording are redrawn about 30 times a second.
 RECORDING_REDRAW_MILLISECONDS = 33
+
+
+def is_voice_instrument(instrument_id: str) -> bool:
+    """The instrument chosen for a track is a voice (the only kind whose recording can be transcribed into lyrics)."""
+    instrument = find_instrument(instrument_id) if instrument_id else None
+    return instrument is not None and instrument.family == VOICE_FAMILY
 
 
 class RecordedTracksController(QObject):
@@ -53,7 +61,8 @@ class RecordedTracksController(QObject):
         self._timer.setInterval(RECORDING_REDRAW_MILLISECONDS)
         self._timer.timeout.connect(self._update_recording)
         self._menu_actions = RecordedMenuActions(
-            transcribe=self._transcribe, set_instrument=self._set_instrument, choose_take=self._choose_take,
+            transcribe=self._transcribe, transcribe_lyrics=self._transcribe_lyrics,
+            set_instrument=self._set_instrument, choose_take=self._choose_take,
             delete_take=self._delete_take, show_folder=self._show_folder, rename=self._rename, remove=self._remove)
         self._connect(request_recording)
 
@@ -103,7 +112,8 @@ class RecordedTracksController(QObject):
             versions = tuple(RecordedVersion(take.id, take.name, take.start_seconds, take.end_seconds)
                              for take in document.takes_of(track.id))
             infos[track.term] = RecordedLaneInfo(track.term, track.id, track.name, track.instrument, versions,
-                                                 track.active_take, self.takes.sounding_file(track.id))
+                                                 track.active_take, self.takes.sounding_file(track.id),
+                                                 is_voice=is_voice_instrument(track.instrument))
         return infos
 
     def _show_tracks(self) -> None:
@@ -167,7 +177,7 @@ class RecordedTracksController(QObject):
         term = self.takes.armed_term()
         actions: Sequence[tuple[str, Callable[[], None]]] = (
             (translate("Recording", "Show in folder"), lambda: self._open_folder(file_path)),
-            (translate("Recording", "Transcribe"), lambda: self._transcribe(term)),
+            (translate("Recording", "Transcribe"), lambda: self._transcribe_all(term)),
         )
         self.notice_posted.emit(translate("Recording", "Saved in {track}").format(track=track_name), "success",
                                 list(actions))
@@ -187,6 +197,16 @@ class RecordedTracksController(QObject):
 
     def _transcribe(self, term: str) -> None:
         self.stage_slots.transcribe(term)
+
+    def _transcribe_lyrics(self, term: str) -> None:
+        self.stage_slots.transcribe_lyrics(term)
+
+    def _transcribe_all(self, term: str) -> None:
+        """The toast's Transcribe: the notes of the track and, if it is a voice, its lyrics too."""
+        self._transcribe(term)
+        info = self.infos.get(term)
+        if info is not None and info.is_voice:
+            self._transcribe_lyrics(term)
 
     def _set_instrument(self, term: str, instrument: str) -> None:
         self.takes.set_instrument(track_id_of(term), instrument)

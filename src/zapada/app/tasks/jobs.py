@@ -49,7 +49,13 @@ from zapada.works.pipeline import (
     find_stage,
     prerequisite_stages,
 )
-from zapada.works.stages import FETCH_STAGE, TRACK_ANALYSIS_STAGE, TRACK_TRANSCRIPTION_STAGE
+from zapada.works.stages import (
+    FETCH_STAGE,
+    LYRICS_STAGE,
+    TRACK_ANALYSIS_STAGE,
+    TRACK_LYRICS_STAGE,
+    TRACK_TRANSCRIPTION_STAGE,
+)
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -584,6 +590,13 @@ class JobQueue(QObject):
         return self.enqueue(label, track_analysis_arguments(work_root, track), work_root, TRACK_ANALYSIS_STAGE,
                             work_title=work_title)
 
+    def enqueue_track_lyrics(self, work_root: Path, term: str, part_name: str, work_title: str = "") -> Job:
+        """Queues the lyrics of a recorded track (`term` is `take-<id>`): the lyrics command with `--track`. Nothing is
+        backed up: it writes the file of the take, never the lyrics of the work."""
+        label = translate("Jobs", "Transcribe the lyrics: {part}").format(part=part_name)
+        return self.enqueue(label, [LYRICS_STAGE, str(work_root), "--track", term], work_root, TRACK_LYRICS_STAGE,
+                            work_title=work_title)
+
     def active_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:
         """The queued or running job of that per-track step (transcribing it, by default) for that track of the work,
         if any."""
@@ -636,7 +649,7 @@ class JobQueue(QObject):
         (track_notes.ENGINE_RESOURCES)."""
         if job.stage == TRACK_TRANSCRIPTION_STAGE:
             return transcription_resource(job.arguments)
-        stage = STAGES_BY_ID.get(job.stage)
+        stage = STAGES_BY_ID.get(LYRICS_STAGE if job.stage == TRACK_LYRICS_STAGE else job.stage)
         return stage.resource if stage is not None else Resource.CPU
 
     def _is_cpu_transcription(self, job: Job, preference: str) -> bool:
