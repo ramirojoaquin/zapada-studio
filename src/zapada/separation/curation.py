@@ -1,26 +1,34 @@
-"""Curado de pistas: del resultado crudo del modelo Mega de 53 cabezas a la lista corta que ve un músico.
+"""Track curation: from the raw output of the 53 head Mega model to the short list a musician sees.
 
-Funciones puras (sin leer archivos). Las matrices de bandas son potencia por fotograma y banda, con forma
-(fotogramas, bandas). Portado del prototipo de curación con los mismos umbrales (docs/formats.md,
-sección de curación de otros).
+Pure functions (no file reading). Band matrices are power per frame and band, shaped (frames, bands). Ported from the
+curation prototype with the same thresholds (docs/formats.md, section on the curation of other).
 """
 from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from zapada.separation.stem_curation import Thresholds
-from zapada.separation.stems import SILENCE_DBFS
+from zapada.separation.stems import OTHERS_STEM, SILENCE_DBFS
+
+# Similarity of each pair of heads, in both orders.
+SimilarityMatrix = dict[tuple[str, str], float]
 
 HOP_SECONDS = 0.1
 BAND_COUNT = 40
 BAND_LOW_HZ = 50.0
 BAND_HIGH_HZ = 16000.0
 WINDOW_SAMPLES = 8192
+# Ceiling of a folded track: if the sum peaks above it, the whole track is lowered (gain_db) so it does not clip.
+FOLD_CEILING = 0.98
+CURATION_VERSION = 3
+# Versions still read: 2 has only the curation of "other" (written before curate-stems existed).
+READABLE_CURATION_VERSIONS = (2, CURATION_VERSION)
+CURATION_FILE_NAME = "curation.json"
 
 FAMILY_NAMES = {
     "keyboard": "Teclados",
@@ -37,21 +45,22 @@ FAMILY_NAMES = {
 
 @dataclass(frozen=True)
 class Entry:
-    """Una cabeza del modelo en la taxonomía de la app."""
+    """A model head in the app's taxonomy."""
 
     name: str
-    catalog: str | None  # nombre exacto en catalog.py, o None si el catálogo no tiene ficha
-    family: str  # id de familia del catálogo
+    catalog: str | None  # exact name in catalog.py, or None without a catalog entry
+    family: str  # catalog family id
     parent: str | None
     is_family: bool = False
-    group: str = ""  # grupo físico para detectar mezclas (por defecto, la familia)
+    group: str = ""  # physical group to detect mixes (the family by default)
 
 
-def _entry(name, catalog, family, parent=None, is_family=False, group=""):
+def _entry(name: str, catalog: str | None, family: str, parent: str | None = None, is_family: bool = False,
+           group: str = "") -> Entry:
     return Entry(name, catalog, family, parent, is_family, group or family)
 
 
-# cabeza -> Entry. Las cabezas de familia agrupan a sus hijas; la mezcla dentro de un mismo árbol no es dudosa.
+# head -> Entry. Family heads group their children; a mix inside the same tree is not doubtful.
 TAXONOMY: dict[str, Entry] = {
     "strings": _entry("Cuerdas", None, "bowed", None, True, "strings"),
     "bowed_strings": _entry("Cuerdas frotadas", None, "bowed", "strings", True),
@@ -108,7 +117,7 @@ TAXONOMY: dict[str, Entry] = {
     "back-vocal": _entry("Coros", "Coros", "voice", "vocal"),
 }
 
-# Stem ya separado por BS-Roformer SW -> cabezas de Mega que ese stem ya cubre (no se piden sobre "Otros").
+# Stem already separated by BS-Roformer SW -> Mega heads that stem already covers (not asked for on "Other").
 SEPARATED_COVERS: dict[str, list[str]] = {
     "bass": ["bass", "double-bass"],
     "piano": ["piano", "digital-piano"],
@@ -117,7 +126,7 @@ SEPARATED_COVERS: dict[str, list[str]] = {
     "drums": ["drums", "kick", "snare", "hh", "toms"],
 }
 
-# Cabezas cuyo nombre no alcanza para saber qué instrumento es: se pregunta al usuario o queda dudoso.
+# Heads whose name is not enough to know the instrument: the user is asked, or the track stays doubtful.
 AMBIGUOUS: dict[str, dict] = {
     "accordion": {
         "name": "Acordeón o bandoneón (dudoso)",
@@ -154,23 +163,23 @@ AMBIGUOUS: dict[str, dict] = {
 
 @dataclass
 class Head:
-    """Una cabeza ya medida: lo que sale de leer su wav y su nivel."""
+    """A measured head: what reading its wav and its level gives."""
 
-    key: str  # "pase/cabeza"
+    key: str  # "pass/head"
     head: str
     stem: str
-    level_db: float  # relativo a la entrada del pase
-    input_level_db: float  # nivel absoluto de la entrada del pase
+    level_db: float  # relative to the input of the pass
+    input_level_db: float  # absolute level of the input of the pass
     band: np.ndarray | None = None
     rms_db: np.ndarray | None = None
     active_seconds: float | None = None
     active_pct: float | None = None
 
 
-# ---------------------------------------------------------------- señal
+# ---------------------------------------------------------------- signal
 
 def frame_features(signal: np.ndarray, sample_rate: int) -> tuple[np.ndarray, np.ndarray]:
-    """Nivel RMS en dB por bloque de 0.1 s y potencia por banda logarítmica, de una señal mono."""
+    """RMS level in dB per 0.1 s block and power per logarithmic band, of a mono signal."""
     hop = round(sample_rate * HOP_SECONDS)
     frames = (len(signal) - WINDOW_SAMPLES) // hop + 1
     index = np.arange(WINDOW_SAMPLES)[None, :] + hop * np.arange(frames)[:, None]
@@ -184,29 +193,29 @@ def frame_features(signal: np.ndarray, sample_rate: int) -> tuple[np.ndarray, np
 
 
 def active_stats(rms_db: np.ndarray, floor_db: float) -> tuple[float, float]:
-    """Segundos y porcentaje del tema con nivel por encima del piso."""
+    """Seconds and percentage of the song with a level above the floor."""
     active = rms_db > floor_db
     return float(active.sum() * HOP_SECONDS), float(active.mean() * 100)
 
 
-def empty_reason(head: Head, th: Thresholds) -> str | None:
-    """Motivo por el que la cabeza está vacía, o None si tiene contenido."""
-    if head.level_db < th.empty_level_db:
-        return f"nivel {head.level_db:.1f} dB bajo la entrada (mínimo {th.empty_level_db:.0f} dB)"
-    if head.active_pct is not None and head.active_pct < th.empty_active_pct:
-        return f"activa solo {head.active_seconds:.0f} s ({head.active_pct:.1f}% del tema, mínimo {th.empty_active_pct:.0f}%)"
+def empty_reason(head: Head, thresholds: Thresholds) -> str | None:
+    """Why the head is empty, or None if it has content."""
+    if head.level_db < thresholds.empty_level_db:
+        return f"nivel {head.level_db:.1f} dB bajo la entrada (mínimo {thresholds.empty_level_db:.0f} dB)"
+    if head.active_pct is not None and head.active_pct < thresholds.empty_active_pct:
+        return f"activa solo {head.active_seconds:.0f} s ({head.active_pct:.1f}% del tema, mínimo {thresholds.empty_active_pct:.0f}%)"
     return None
 
 
 def band_similarity(first: np.ndarray, second: np.ndarray) -> float:
-    """Coseno entre las envolventes de magnitud por banda a lo largo del tiempo (1 = misma señal, aunque suene más bajo)."""
+    """Cosine between the magnitude envelopes per band over time (1 = the same signal, even if quieter)."""
     frames = min(len(first), len(second))
-    a, b = np.sqrt(first[:frames]), np.sqrt(second[:frames])
-    denominator = np.sqrt((a * a).sum() * (b * b).sum())
-    return float((a * b).sum() / denominator) if denominator > 0 else 0.0
+    first_magnitude, second_magnitude = np.sqrt(first[:frames]), np.sqrt(second[:frames])
+    denominator = np.sqrt((first_magnitude ** 2).sum() * (second_magnitude ** 2).sum())
+    return float((first_magnitude * second_magnitude).sum() / denominator) if denominator > 0 else 0.0
 
 
-def similarity_matrix(keys: list[str], bands: dict[str, np.ndarray]) -> dict[tuple[str, str], float]:
+def similarity_matrix(keys: list[str], bands: dict[str, np.ndarray]) -> SimilarityMatrix:
     matrix = {}
     for i, first in enumerate(keys):
         for second in keys[i + 1:]:
@@ -215,18 +224,18 @@ def similarity_matrix(keys: list[str], bands: dict[str, np.ndarray]) -> dict[tup
     return matrix
 
 
-def pair_similarity(matrix: dict[tuple[str, str], float], first: str, second: str) -> float:
+def pair_similarity(matrix: SimilarityMatrix, first: str, second: str) -> float:
     return 1.0 if first == second else matrix[(first, second)]
 
 
-def cluster_by_similarity(keys: list[str], matrix: dict[tuple[str, str], float], threshold: float) -> list[list[str]]:
-    """Agrupamiento jerárquico de enlace promedio: junta de a pares mientras la similitud media supere el umbral."""
+def cluster_by_similarity(keys: list[str], matrix: SimilarityMatrix, threshold: float) -> list[list[str]]:
+    """Average linkage hierarchical clustering: merges pairs while the mean similarity reaches the threshold."""
     clusters = [[key] for key in keys]
     while len(clusters) > 1:
         best, best_pair = threshold, None
         for i, first in enumerate(clusters):
             for j in range(i + 1, len(clusters)):
-                mean = np.mean([pair_similarity(matrix, a, b) for a in first for b in clusters[j]])
+                mean = np.mean([pair_similarity(matrix, left, right) for left in first for right in clusters[j]])
                 if mean >= best:
                     best, best_pair = mean, (i, j)
         if best_pair is None:
@@ -237,7 +246,7 @@ def cluster_by_similarity(keys: list[str], matrix: dict[tuple[str, str], float],
     return clusters
 
 
-# ---------------------------------------------------------------- taxonomía
+# ---------------------------------------------------------------- taxonomy
 
 def ancestors(head: str) -> list[str]:
     chain = []
@@ -260,8 +269,9 @@ def is_related(first: str, second: str) -> bool:
     return first == second or is_descendant(first, second) or is_descendant(second, first)
 
 
-def name_cluster(members: list[str], heads: dict[str, Head], matrix: dict[tuple[str, str], float]) -> str:
-    """Cabeza más específica que explica el grupo: una no familiar con mayor similitud media; si no, la familia más profunda."""
+def name_cluster(members: list[str], heads: dict[str, Head], matrix: SimilarityMatrix) -> str:
+    """The most specific head that explains the group: a non family head with the highest mean similarity; otherwise
+    the deepest family."""
     specific = [key for key in members if not TAXONOMY[heads[key].head].is_family]
     if specific:
         def score(key):
@@ -275,20 +285,20 @@ QUESTION_AMBIGUOUS = "ambiguous-head"
 QUESTION_INDISTINGUISHABLE = "indistinguishable-head"
 QUESTION_TEXT = "text"
 
-# Frases que escribían las curaciones anteriores (la pregunta guardada como oración en español): solo sirven para
-# reconocerlas al leer un curation.json viejo y pasarlas a datos.
+# Sentences older curations wrote (the question kept as a Spanish sentence): only used to recognize them when
+# reading an old curation.json and turn them into data.
 _LEGACY_MIXED_SUFFIX = re.compile(r" El mismo sonido lo detectaron cabezas de otras familias: (.+)\.$")
 _LEGACY_INDISTINGUISHABLE = re.compile(r"^El modelo no distingue (.+) de otros instrumentos\. ¿Cuál es\?$")
 
 
 @dataclass(frozen=True)
 class DoubtQuestion:
-    """La pregunta de una pista dudosa como dato, no como oración: la interfaz arma la frase en su idioma.
+    """The question of a doubtful track as data, not as a sentence: the interface builds the sentence in its language.
 
-    `kind` es QUESTION_AMBIGUOUS (la cabeza `head` está en AMBIGUOUS y su pregunta es la de la tabla),
-    QUESTION_INDISTINGUISHABLE (el modelo no distingue `head` de otros instrumentos) o QUESTION_TEXT (una oración
-    guardada que no se reconoció: se muestra tal cual en `text`). `mixed_with` son las cabezas de otras familias que
-    detectaron el mismo sonido."""
+    `kind` is QUESTION_AMBIGUOUS (the head `head` is in AMBIGUOUS and its question is the table's),
+    QUESTION_INDISTINGUISHABLE (the model cannot tell `head` from other instruments) or QUESTION_TEXT (a stored
+    sentence that was not recognized: shown as is in `text`). `mixed_with` are the heads of other families that
+    detected the same sound."""
 
     kind: str
     head: str = ""
@@ -302,8 +312,8 @@ class DoubtQuestion:
 
 
 def parse_question(raw: dict | str | None) -> DoubtQuestion | None:
-    """La pregunta de un curation.json: el formato de datos, o la oración en español de los archivos anteriores (se
-    reconoce por sus frases conocidas; si no se reconoce queda como texto). None si no hay pregunta."""
+    """The question of a curation.json: the data format, or the Spanish sentence of older files (recognized by its
+    known phrases; one not recognized stays as text). None without a question."""
     if not raw:
         return None
     if isinstance(raw, dict):
@@ -333,8 +343,8 @@ def parse_question(raw: dict | str | None) -> DoubtQuestion | None:
 
 
 def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head]) -> dict | None:
-    """Pregunta al usuario si la cabeza es ambigua o si el grupo mezcla instrumentos de familias distintas. La
-    pregunta es un DoubtQuestion; los candidatos y el nombre guardado siguen en español."""
+    """Asks the user when the head is ambiguous or the group mixes instruments of different families. The question is
+    a DoubtQuestion; the candidates and the stored name stay in Spanish."""
     name_head = heads[name_key].head
     others = [heads[key].head for key in members if key != name_key]
     mixed = [head for head in others if not is_related(head, name_head) and TAXONOMY[head].group != TAXONOMY[name_head].group
@@ -357,10 +367,10 @@ def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head]) -> d
             "mixed_with": mixed}
 
 
-# ---------------------------------------------------------------- subdivisión
+# ---------------------------------------------------------------- subdivision
 
 def explained_ratio(parent: np.ndarray, children: list[np.ndarray]) -> float:
-    """Parte de la energía del padre que la suma de los hijos cubre (1 menos el residual positivo)."""
+    """Share of the parent's energy the sum of the children covers (1 minus the positive residual)."""
     frames = min(len(parent), *(len(child) for child in children))
     parent = parent[:frames]
     covered = sum(child[:frames] for child in children)
@@ -373,27 +383,27 @@ def energy_share(parent: np.ndarray, child: np.ndarray) -> float:
 
 
 def containment(weak: np.ndarray, strong: np.ndarray) -> float:
-    """Parte de la energía de la cabeza débil que cae en celdas (tiempo, banda) donde la fuerte suena igual o más.
+    """Share of the weak head's energy that falls in cells (time, band) where the strong one sounds as loud or louder.
 
-    Es asimétrica: una filtración (sombra) de X queda casi toda dentro de X, pero X no queda dentro de ella.
+    It is asymmetric: a leak (shadow) of X lies almost entirely inside X, but X does not lie inside it.
     """
     frames = min(len(weak), len(strong))
     return float(np.minimum(weak[:frames], strong[:frames]).sum() / weak[:frames].sum())
 
 
-def find_shadow(key: str, heads: dict[str, Head], th: Thresholds,
+def find_shadow(key: str, heads: dict[str, Head], thresholds: Thresholds,
                 related: Callable[[str, str], bool] | None = None) -> dict | None:
-    """Cabeza más fuerte del mismo stem, sin parentesco taxonómico, de la que esta es filtración; None si no hay.
+    """The louder head of the same stem, with no taxonomic kinship, this one is a leak of; None if there is none.
     `related` says which heads are kin (the taxonomy by default; the SW tracks are only kin of themselves)."""
     related = related or is_related
     weak = heads[key]
     best = None
     for other_key, other in heads.items():
         gap = other.level_db - weak.level_db
-        if other.stem != weak.stem or gap < th.shadow_gap_db or related(weak.head, other.head):
+        if other.stem != weak.stem or gap < thresholds.shadow_gap_db or related(weak.head, other.head):
             continue
         value = containment(weak.band, other.band)
-        if value >= th.shadow_containment and (best is None or value > best["containment"]):
+        if value >= thresholds.shadow_containment and (best is None or value > best["containment"]):
             best = {"of": other_key, "containment": value, "gap_db": gap, "similarity": band_similarity(weak.band, other.band)}
     return best
 
@@ -411,15 +421,15 @@ def is_same_track(first: str, second: str) -> bool:
     return first == second
 
 
-def curate_stems(heads: dict[str, Head], th: Thresholds, leak_ceiling_db: float) -> list[dict]:
-    """The SW tracks that go to Discarded, with the rules of the Mega heads on their own scale (`th`, from
+def curate_stems(heads: dict[str, Head], thresholds: Thresholds, leak_ceiling_db: float) -> list[dict]:
+    """The SW tracks that go to Discarded, with the rules of the Mega heads on their own scale (`thresholds`, from
     stem_curation.stem_thresholds_for): empty (level or activity below the thresholds, relative to the mix) or, below
     `leak_ceiling_db`, a leak of a louder track. `heads` are the SW tracks as heads of the "mix" pass. There is no
     fusion by similarity nor families: the 6 tracks are always different instruments."""
     discarded = []
     candidates = {}
     for key, head in heads.items():
-        reason = empty_reason(head, th)
+        reason = empty_reason(head, thresholds)
         if reason:
             discarded.append({"key": key, "head": head.head, "stem": head.stem, "kind": "empty", "reason": reason,
                               "level_db": head.level_db})
@@ -428,7 +438,7 @@ def curate_stems(heads: dict[str, Head], th: Thresholds, leak_ceiling_db: float)
     for key, head in candidates.items():
         if head.level_db >= leak_ceiling_db:
             continue
-        shadow = find_shadow(key, candidates, th, is_same_track)
+        shadow = find_shadow(key, candidates, thresholds, is_same_track)
         if shadow:
             discarded.append({"key": key, "head": head.head, "stem": head.stem, "kind": "leak",
                               "level_db": head.level_db, "of": shadow["of"],
@@ -446,17 +456,17 @@ class Cluster:
     aliases: list[dict] = field(default_factory=list)
 
 
-def propose_subdivision(family: Head, family_band: np.ndarray, candidates: list[tuple[str, np.ndarray]], th: Thresholds) -> dict:
-    """Decide si una familia se muestra como una pista o subdividida.
+def propose_subdivision(family: Head, family_band: np.ndarray, candidates: list[tuple[str, np.ndarray]], thresholds: Thresholds) -> dict:
+    """Decides whether a family is shown as one track or subdivided.
 
-    candidates son (clave, banda) de los grupos hijos distintos entre sí. Cuentan los que aportan al menos
-    child_min_share de la energía de la familia; se subdivide con 2 o más que expliquen al menos explained_min.
+    `candidates` are (key, band) of the child groups, distinct from each other. Those that carry at least
+    child_min_share of the family's energy count; it is subdivided with 2 or more that explain at least explained_min.
     """
     shares = {key: energy_share(family_band, band) for key, band in candidates}
-    significant = [(key, band) for key, band in candidates if shares[key] >= th.child_min_share]
-    minor = [key for key, _ in candidates if shares[key] < th.child_min_share]
+    significant = [(key, band) for key, band in candidates if shares[key] >= thresholds.child_min_share]
+    minor = [key for key, _ in candidates if shares[key] < thresholds.child_min_share]
     explained = explained_ratio(family_band, [band for _, band in significant]) if significant else 0.0
-    suggested = "children" if len(significant) >= 2 and explained >= th.explained_min else "family"
+    suggested = "children" if len(significant) >= 2 and explained >= thresholds.explained_min else "family"
     return {
         "suggested": suggested,
         "significant": [key for key, _ in significant],
@@ -489,7 +499,7 @@ def track_dict(cluster: Cluster, heads: dict[str, Head], doubt: dict | None) -> 
     }
 
 
-def build_aliases(members: list[str], name_key: str, heads: dict[str, Head], matrix: dict[tuple[str, str], float]) -> list[dict]:
+def build_aliases(members: list[str], name_key: str, heads: dict[str, Head], matrix: SimilarityMatrix) -> list[dict]:
     return [
         {"key": key, "head": heads[key].head, "stem": heads[key].stem, "name": TAXONOMY[heads[key].head].name,
          "similarity": pair_similarity(matrix, name_key, key), "level_db": heads[key].level_db}
@@ -497,57 +507,99 @@ def build_aliases(members: list[str], name_key: str, heads: dict[str, Head], mat
     ]
 
 
-def iterate_tracks(units: list[dict]):
+def iterate_tracks(units: list[dict]) -> Iterator[dict]:
     for unit in units:
         yield unit["track"]
         yield from unit.get("children", [])
 
 
-def fold_dict(members: list[str], twins: list[str], pool: dict[str, Head], matrix: dict[tuple[str, str], float], covered: dict[str, dict]) -> dict:
-    """Contenido de "other" que pertenece a un instrumento con stem propio: se suma a ese stem.
+def fold_dict(members: list[str], twins: list[str], pool: dict[str, Head], matrix: SimilarityMatrix,
+              covered: dict[str, dict]) -> dict:
+    """Content of "other" that belongs to an instrument with its own stem: it is added to that stem.
 
-    Los alias (cabezas con el mismo sonido, como guitar y electric-guitar) se suman una sola vez: se elige la cabeza
-    cubierta más fuerte y las demás quedan anotadas como alias.
+    Aliases (heads with the same sound, such as guitar and electric-guitar) are added only once: the loudest covered
+    head is chosen and the others are recorded as aliases.
     """
     representative = max(twins, key=lambda key: pool[key].level_db)
     head = pool[representative]
     stem = covered[head.head]["stem"]
-    return {"key": representative, "head": head.head, "stem": head.stem, "target": stem, "sw_level_db": covered[head.head]["level_db"],
-            "level_db": head.level_db, "active_seconds": head.active_seconds, "active_pct": head.active_pct,
+    return {"key": representative, "head": head.head, "stem": head.stem, "target": stem,
+            "sw_level_db": covered[head.head]["level_db"], "level_db": head.level_db,
+            "active_seconds": head.active_seconds, "active_pct": head.active_pct,
             "aliases": build_aliases(members, representative, pool, matrix)}
 
 
-def curate(heads: dict[str, Head], th: Thresholds = Thresholds(), covered: dict[str, dict] | None = None) -> dict:
-    """Lista de unidades (pista o familia con hijas), cabezas descartadas con su motivo y contenido a plegar en stems de SW.
+def discarded_head(key: str, head: Head, kind: str, reason: str, **details: object) -> dict:
+    """A discarded head as curation.json keeps it: its key, head, stem, level, kind and the reason shown."""
+    return {"key": key, "head": head.head, "stem": head.stem, "kind": kind, "reason": reason,
+            "level_db": head.level_db, **details}
 
-    covered son las cabezas que un stem de SW audible ya cubre. Las de "other" que no están vacías no se muestran como
-    pista nueva: se pliegan en ese stem (folds), una sola vez por grupo de alias.
+
+def curate(heads: dict[str, Head], thresholds: Thresholds = Thresholds(),
+           covered: dict[str, dict] | None = None) -> dict:
+    """The list of units (a track, or a family with its children), the discarded heads with their reason and the
+    content to fold into the SW stems.
+
+    `covered` are the heads that an audible SW stem already covers. The ones of "other" that are not empty are not
+    shown as a new track: they are folded into that stem (folds), once per group of aliases.
     """
-    covered = covered or {}
-    discarded = []
-    kept, references = {}, {}
-    for key, head in heads.items():
-        reason = empty_reason(head, th)
-        if reason:
-            discarded.append({"key": key, "head": head.head, "stem": head.stem, "kind": "empty", "reason": reason, "level_db": head.level_db})
-        elif head.stem == "other" and head.head in covered:
-            references[key] = head
-        else:
-            kept[key] = head
-    for key in list(kept):
-        shadow = find_shadow(key, kept, th)
-        if shadow:
-            discarded.append({"key": key, "head": kept[key].head, "stem": kept[key].stem, "kind": "leak", "level_db": kept[key].level_db,
-                              "reason": f"filtración de {TAXONOMY[kept[shadow['of']].head].name}: contención {shadow['containment']:.2f}, {shadow['gap_db']:.1f} dB más baja, similitud {shadow['similarity']:.2f}",
-                              "of": shadow["of"], **{k: shadow[k] for k in ("containment", "gap_db", "similarity")}})
-    leaks = {d["key"] for d in discarded if d["kind"] == "leak"}
-    kept = {key: head for key, head in kept.items() if key not in leaks}
+    discarded: list[dict] = []
+    kept, references = split_empty_heads(heads, covered or {}, thresholds, discarded)
+    kept = drop_leaks(kept, thresholds, discarded)
     pool = {**kept, **references}
     order = sorted(pool, key=lambda key: -pool[key].level_db)
     matrix = similarity_matrix(order, {key: pool[key].band for key in order})
+    clusters, folds = group_heads(order, pool, kept, references, matrix, covered or {}, thresholds)
+    units = build_units(clusters, kept, matrix, discarded, thresholds)
+    discard_redundant_aliases(units, discarded)
+    mark_same_instrument(units)
+    units.sort(key=lambda unit: -unit["track"]["level_db"])
+    return {"units": units, "discarded": discarded, "folds": folds, "thresholds": thresholds.__dict__}
+
+
+def split_empty_heads(heads: dict[str, Head], covered: dict[str, dict], thresholds: Thresholds,
+                      discarded: list[dict]) -> tuple[dict[str, Head], dict[str, Head]]:
+    """Discards the empty heads and splits the rest into the kept ones and the references: heads of "other" that a SW
+    stem already covers, which only decide what is folded into it."""
+    kept: dict[str, Head] = {}
+    references: dict[str, Head] = {}
+    for key, head in heads.items():
+        reason = empty_reason(head, thresholds)
+        if reason:
+            discarded.append(discarded_head(key, head, "empty", reason))
+        elif head.stem == OTHERS_STEM and head.head in covered:
+            references[key] = head
+        else:
+            kept[key] = head
+    return kept, references
+
+
+def drop_leaks(kept: dict[str, Head], thresholds: Thresholds, discarded: list[dict]) -> dict[str, Head]:
+    """Discards each kept head that is a leak (shadow) of a louder unrelated head of its stem; every head is judged
+    against all the kept ones, leaks included."""
+    leaks = set()
+    for key, head in kept.items():
+        shadow = find_shadow(key, kept, thresholds)
+        if shadow:
+            leaks.add(key)
+            reason = (f"filtración de {TAXONOMY[kept[shadow['of']].head].name}: contención "
+                      f"{shadow['containment']:.2f}, {shadow['gap_db']:.1f} dB más baja, similitud "
+                      f"{shadow['similarity']:.2f}")
+            discarded.append(discarded_head(key, head, "leak", reason, of=shadow["of"],
+                                            **{name: shadow[name] for name in ("containment", "gap_db", "similarity")}))
+    return {key: head for key, head in kept.items() if key not in leaks}
+
+
+def group_heads(order: list[str], pool: dict[str, Head], kept: dict[str, Head], references: dict[str, Head],
+                matrix: SimilarityMatrix, covered: dict[str, dict],
+                thresholds: Thresholds) -> tuple[list[Cluster], list[dict]]:
+    """Groups the heads of each stem by similarity: a group with a covered head is folded into its SW stem, any other
+    becomes a cluster named by its most specific head."""
     clusters, folds = [], []
-    groups = [members for stem in sorted({pool[key].stem for key in order})
-              for members in cluster_by_similarity([key for key in order if pool[key].stem == stem], matrix, th.cluster_similarity)]
+    stems = sorted({pool[key].stem for key in order})
+    groups = [members for stem in stems
+              for members in cluster_by_similarity([key for key in order if pool[key].stem == stem], matrix,
+                                                   thresholds.cluster_similarity)]
     for members in groups:
         twins = [key for key in members if key in references]
         if twins:
@@ -557,85 +609,103 @@ def curate(heads: dict[str, Head], th: Thresholds = Thresholds(), covered: dict[
         families = [key for key in members if TAXONOMY[kept[key].head].is_family]
         family_key = max(families, key=lambda key: kept[key].level_db) if families else None
         clusters.append(Cluster(members, name_key, family_key, build_aliases(members, name_key, kept, matrix)))
-    units, absorbed = [], set()
-    for cluster in sorted(clusters, key=lambda c: (depth(kept[c.family_key].head) if c.family_key else 99)):
+    return clusters, folds
+
+
+def build_units(clusters: list[Cluster], kept: dict[str, Head], matrix: SimilarityMatrix, discarded: list[dict],
+                thresholds: Thresholds) -> list[dict]:
+    """One unit per cluster, the broadest families first: a family may absorb the clusters of its descendants."""
+    units: list[dict] = []
+    absorbed: set[int] = set()
+    unrooted_depth = 99
+    for cluster in sorted(clusters, key=lambda each: depth(kept[each.family_key].head) if each.family_key
+                          else unrooted_depth):
         if id(cluster) in absorbed:
             continue
         track = track_dict(cluster, kept, assess_doubt(cluster.members, cluster.name_key, kept))
         if cluster.family_key is None:
             units.append({"kind": "track", "track": track})
         else:
-            units.append(_family_unit(cluster, clusters, absorbed, kept, matrix, track, discarded, th))
+            units.append(family_unit(cluster, clusters, absorbed, kept, matrix, track, discarded, thresholds))
+    return units
+
+
+def discard_redundant_aliases(units: list[dict], discarded: list[dict]) -> None:
+    """An alias of a shown track that is not shown itself goes to the discarded heads as redundant."""
     shown = {track["key"] for track in iterate_tracks(units)}
     for track in iterate_tracks(units):
         for alias in track["aliases"]:
             if alias["key"] not in shown:
                 shown.add(alias["key"])
-                discarded.append({"key": alias["key"], "head": alias["head"], "stem": alias["stem"], "kind": "redundant",
+                discarded.append({"key": alias["key"], "head": alias["head"], "stem": alias["stem"],
+                                  "kind": "redundant",
                                   "reason": f"redundante con {track['name']} a similitud {alias['similarity']:.2f}",
-                                  "into": track["key"], "similarity": alias["similarity"], "level_db": alias["level_db"]})
-    mark_same_instrument(units)
-    units.sort(key=lambda unit: -unit["track"]["level_db"])
-    return {"units": units, "discarded": discarded, "folds": folds, "thresholds": th.__dict__}
+                                  "into": track["key"], "similarity": alias["similarity"],
+                                  "level_db": alias["level_db"]})
 
 
 def mark_same_instrument(units: list[dict]) -> None:
-    """Un mismo instrumento en stems distintos (el bajo en la pista de bajo y su resto en Otros) no se fusiona por similitud; se avisa."""
+    """The same instrument in different stems (the bass in the bass track and its remainder in Other) is not merged by
+    similarity; it is flagged."""
     tracks = list(iterate_tracks(units))
     for track in tracks:
-        track["also_in"] = sorted({other["stem"] for other in tracks if other["head"] == track["head"] and other["stem"] != track["stem"]})
+        track["also_in"] = sorted({other["stem"] for other in tracks
+                                   if other["head"] == track["head"] and other["stem"] != track["stem"]})
 
 
-def _family_unit(cluster, clusters, absorbed, kept, matrix, specific_track, discarded, th) -> dict:
+def family_unit(cluster: Cluster, clusters: list[Cluster], absorbed: set[int], kept: dict[str, Head],
+                matrix: SimilarityMatrix, specific_track: dict, discarded: list[dict], thresholds: Thresholds) -> dict:
+    """The unit of a cluster with a family head: the family as one track, subdivided into the clusters of its
+    descendants that carry enough of its energy, or the specific track alone with the family as its alternative."""
     family = kept[cluster.family_key]
     family_name = TAXONOMY[family.head].name
-    self_specific = not TAXONOMY[kept[cluster.name_key].head].is_family
+    is_self_specific = not TAXONOMY[kept[cluster.name_key].head].is_family
     family_cluster = Cluster(cluster.members, cluster.family_key, cluster.family_key,
                              build_aliases(cluster.members, cluster.family_key, kept, matrix))
     family_track = track_dict(family_cluster, kept, assess_doubt(cluster.members, cluster.family_key, kept))
-    others = [other for other in clusters if other is not cluster and id(other) not in absorbed
-              and kept[other.name_key].stem == family.stem and is_descendant(kept[other.name_key].head, family.head)]
-    candidates = ([(cluster.name_key, kept[cluster.name_key].band)] if self_specific else []) + [(o.name_key, kept[o.name_key].band) for o in others]
+    descendants = [other for other in clusters if other is not cluster and id(other) not in absorbed
+                   and kept[other.name_key].stem == family.stem
+                   and is_descendant(kept[other.name_key].head, family.head)]
+    candidates = (([(cluster.name_key, kept[cluster.name_key].band)] if is_self_specific else [])
+                  + [(other.name_key, kept[other.name_key].band) for other in descendants])
     if not candidates:
         return {"kind": "track", "track": family_track}
-    verdict = propose_subdivision(family, family.band, candidates, th)
-    by_name = {cluster.name_key: cluster, **{o.name_key: o for o in others}}
+    verdict = propose_subdivision(family, family.band, candidates, thresholds)
+    by_name = {cluster.name_key: cluster, **{other.name_key: other for other in descendants}}
     for key in verdict["minor"]:
         if key != cluster.name_key:
             absorbed.add(id(by_name[key]))
-            discarded.append({"key": key, "head": kept[key].head, "stem": kept[key].stem, "kind": "minor",
-                              "reason": f"aporta solo {verdict['shares'][key] * 100:.1f}% de la energía de {family_name}", "level_db": kept[key].level_db})
+            reason = f"aporta solo {verdict['shares'][key] * 100:.1f}% de la energía de {family_name}"
+            discarded.append(discarded_head(key, kept[key], "minor", reason))
     children = []
     for key in verdict["significant"]:
         child = by_name[key]
         absorbed.add(id(child))
-        children.append(specific_track if key == cluster.name_key else track_dict(child, kept, assess_doubt(child.members, child.name_key, kept)))
+        children.append(specific_track if key == cluster.name_key
+                        else track_dict(child, kept, assess_doubt(child.members, child.name_key, kept)))
     subdivision = {"family": family_name, "explained": verdict["explained"], "shares": verdict["shares"]}
-    if len(children) == 1 and self_specific and verdict["significant"][0] == cluster.name_key:
+    if len(children) == 1 and is_self_specific and verdict["significant"][0] == cluster.name_key:
         specific_track["alternative_family"] = family_name
         return {"kind": "track", "track": specific_track, "subdivision": subdivision}
     if not children:
         return {"kind": "track", "track": family_track}
-    return {"kind": "family", "track": family_track, "children": children, "suggested": verdict["suggested"], "subdivision": subdivision}
-
-
-# Techo de la pista plegada: si la suma pasa de este pico se baja entera (gain_db) para no recortar.
-FOLD_CEILING = 0.98
+    return {"kind": "family", "track": family_track, "children": children, "suggested": verdict["suggested"],
+            "subdivision": subdivision}
 
 
 def signal_level_db(signal: np.ndarray) -> float:
-    """Nivel RMS de una señal (todas las muestras y canales) en dBFS; SILENCE_DBFS si es silencio del todo."""
+    """RMS level of a signal (all samples and channels) in dBFS; SILENCE_DBFS if it is fully silent."""
     energy = float(np.mean(np.square(signal, dtype=np.float64)))
     return round(10 * math.log10(energy), 2) if energy > 0 else SILENCE_DBFS
 
 
 def fold_into(base: np.ndarray, added: list[np.ndarray]) -> tuple[np.ndarray, dict]:
-    """Suma a una pista SW las cabezas plegadas (MEGA-07); señales con forma (muestras, canales).
+    """Adds the folded heads to a SW track (MEGA-07); signals shaped (samples, channels).
 
-    Devuelve la pista sumada, lista para escribir, y sus niveles: `before_db` y `after_db` son el nivel de la pista antes
-    y después de sumar, `delta_db` la ganancia sumada que muestra la app (lo que aporta "otros", la misma medida que
-    results/curated.json) y `gain_db` la baja aplicada después a toda la pista para no recortar (0 si no hizo falta).
-    La baja no entra en `delta_db`: es volumen de la pista escrita, no contenido."""
+    Returns the summed track, ready to write, and its levels: `before_db` and `after_db` are the track's level before
+    and after the sum, `delta_db` the added gain the app shows (what "other" brings, the same measure as
+    results/curated.json) and `gain_db` the cut applied afterwards to the whole track so it does not clip (0 if none
+    was needed). The cut is not part of `delta_db`: it is volume of the written track, not content."""
     summed = base.copy()
     for signal in added:
         length = min(len(summed), len(signal))
@@ -647,9 +717,3 @@ def fold_into(base: np.ndarray, added: list[np.ndarray]) -> tuple[np.ndarray, di
         summed *= np.float32(10 ** (gain_db / 20))
     return summed, {"before_db": before_db, "after_db": after_db, "delta_db": round(after_db - before_db, 2),
                     "gain_db": gain_db}
-
-
-CURATION_VERSION = 3
-# Versions still read: 2 has only the curation of "other" (written before curate-stems existed).
-READABLE_CURATION_VERSIONS = (2, CURATION_VERSION)
-CURATION_FILE_NAME = "curation.json"
