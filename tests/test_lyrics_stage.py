@@ -1,5 +1,11 @@
-"""La etapa lyrics en el pipeline: su lugar en el orden, cuándo no aplica y con qué motivo, y su estado en disco."""
+"""The lyrics stage in the pipeline: its place in the order, when it does not apply and why, its state on disk, and
+the engine skipping it when it was queued before the lead vocals turned out silent."""
 import json
+
+import pytest
+from test_engine_devices import load_engine_module
+
+from zapada.progress import parse_line
 
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works import pipeline
@@ -84,3 +90,22 @@ def test_lyrics_output_is_backed_up_when_redone(tmp_path):
     impact = pipeline.redo_impact(paths, "lyrics")
     assert impact.replaced_without_backup == ()
     assert impact.backed_up == ()
+
+
+@pytest.fixture
+def lyrics_engine(monkeypatch):
+    return load_engine_module(monkeypatch, "lyrics/transcribe_lyrics.py", "lyrics_stage_under_test")
+
+
+@pytest.mark.parametrize("lead_vocals", [{"lead_vocals_dbfs": -53.0}, {"with_lead_vocals": False}],
+                         ids=["silent", "missing"])
+def test_the_engine_skips_every_step_and_writes_nothing_when_the_lyrics_do_not_apply(lyrics_engine, tmp_path, capsys,
+                                                                                     lead_vocals):
+    paths = make_band_work(tmp_path, **lead_vocals)
+    assert lyrics_engine.run_lyrics(paths.root, False) == 0
+    events = [event for event in map(parse_line, capsys.readouterr().out.splitlines()) if event is not None]
+    assert events[0]["event"] == "plan"
+    assert [(event["event"], event["step"]) for event in events[1:]] == [
+        ("skip", planned.id) for planned in lyrics_engine.LYRICS_PLAN]
+    assert not paths.lyrics_file.exists()
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.NOT_APPLICABLE

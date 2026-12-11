@@ -57,7 +57,10 @@ from zapada.runtime.device import (
 )
 from zapada.runtime.resource_budget import read_free_vram_mb, vram_needed_mb
 from zapada.separation import stems
-from zapada.works.work import load_work
+from zapada.works import pipeline
+from zapada.works.media import work_kind
+from zapada.works.stages import LYRICS_STAGE
+from zapada.works.work import WorkPaths, load_work
 
 MODEL_NAME = "large-v3"
 COMPUTE_TYPE = "int8_float16"
@@ -166,6 +169,20 @@ def load_lead_vocals(paths):
     return whisperx.load_audio(str(stem_file))
 
 
+def skip_if_not_applicable(paths: WorkPaths, document: dict, reporter: ProgressReporter) -> bool:
+    """The import queues the lyrics together with separate-vocals, before anyone knows whether the lead vocals have
+    sound. When the stage runs it asks the planner's own rule (`pipeline.not_applicable_reason`): if the lead vocals
+    came out silent or missing, or the vocals were discarded, every step is skipped and the job ends well. The app
+    then derives "not applicable" with its reason from the disk, as it does for a stage it never queued."""
+    reason = pipeline.not_applicable_reason(paths, LYRICS_STAGE, work_kind(document))
+    if not reason:
+        return False
+    for planned in LYRICS_PLAN:
+        reporter.skip(planned.id)
+    print(f"Lyrics do not apply to this work: {reason}", file=sys.stderr)
+    return True
+
+
 def run_aligned_text(work_dir: Path, is_replacing_allowed: bool) -> int:
     """Aligns the chosen lyrics (lyrics/provided.json) without transcribing and writes lyrics.json."""
     paths, document = load_work(work_dir)
@@ -231,13 +248,16 @@ def run_realign_verse(work_dir: Path, verse_index: int) -> int:
 
 
 def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
-    """Transcribes the lead vocals with Whisper, aligns the words and writes lyrics.json."""
+    """Transcribes the lead vocals with Whisper, aligns the words and writes lyrics.json. If the stage does not apply
+    to the work it skips every step and writes nothing (see `skip_if_not_applicable`)."""
     paths, document = load_work(work_dir)
+    reporter = ProgressReporter()
+    reporter.plan(LYRICS_PLAN)
+    if skip_if_not_applicable(paths, document, reporter):
+        return 0
     ensure_edited_lyrics_can_be_replaced(paths.lyrics_file, is_replacing_allowed)
     audio = load_lead_vocals(paths)
     fixed_language = read_fixed_language(document)
-    reporter = ProgressReporter()
-    reporter.plan(LYRICS_PLAN)
     align_device, transcribe_device, compute_type = plan_devices(torch)
     is_transcribing_on_gpu = transcribe_device == CUDA
     with reporter.step("check-memory"):

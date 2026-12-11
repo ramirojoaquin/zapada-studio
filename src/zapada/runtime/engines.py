@@ -348,7 +348,9 @@ def run_lyrics(arguments: Sequence[str]) -> int:
     if parse_lyrics_arguments(arguments) is None:
         return EXIT_FAILURE
     work_root = Path(arguments[0]).resolve()
-    if not require_file(WorkPaths(work_root).stem_file("lead_vocals"), "separate-vocals"):
+    # Only the separation is required here: whether there are lead vocals to read (or the stage does not apply) is
+    # decided by the engine with the planner's rule.
+    if not require_file(WorkPaths(work_root).stems_manifest_file, "separate-stems"):
         return EXIT_FAILURE
     environment = model_environment()
     environment["HF_HUB_OFFLINE"] = "1"
