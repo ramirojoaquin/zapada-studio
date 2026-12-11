@@ -1,0 +1,14 @@
+{
+ "_comment": "Reducido a mano con la forma de la ficha de yt-dlp para Bandcamp (la grabación real no se pudo bajar)",
+ "id": "3217049273",
+ "title": "Largo",
+ "artist": "Ejemplo Cuarteto",
+ "track": "Largo",
+ "album": "Cuatro estaciones",
+ "uploader": "Ejemplo Cuarteto",
+ "thumbnail": "https://f4.bcbits.com/img/a0000000000_10.jpg",
+ "duration": 312.0,
+ "webpage_url": "https://ejemplo.bandcamp.com/track/largo",
+ "extractor": "Bandcamp",
+ "extractor_key": "Bandcamp"
+}

@@ -1,0 +1,39 @@
+{
+ "id": "abc123XYZ_0",
+ "title": "J.S. Bach - Prelude in C Major",
+ "fulltitle": "J.S. Bach - Prelude in C Major",
+ "uploader": "Canal de ejemplo",
+ "uploader_id": "@CanalDeEjemplo",
+ "channel": "Canal de ejemplo",
+ "channel_id": "UCabc123XYZ_0abc123XYZ_0",
+ "thumbnail": "https://i.ytimg.com/vi_webp/abc123XYZ_0/maxresdefault.webp",
+ "duration": 165,
+ "webpage_url": "https://www.youtube.com/watch?v=abc123XYZ_0",
+ "original_url": "https://www.youtube.com/watch?v=abc123XYZ_0",
+ "extractor": "youtube",
+ "extractor_key": "Youtube",
+ "upload_date": "20181203",
+ "categories": [
+  "Music"
+ ],
+ "tags": [
+  "bach",
+  "prelude in c major",
+  "piano",
+  "canal de ejemplo"
+ ],
+ "_type": "video",
+ "description": "J.S. Bach - Prelude in C Major\nUna descripción de ejemplo para las pruebas.\n♫ Más en https://example.com",
+ "thumbnails": [
+  {
+   "url": "https://i.ytimg.com/vi/abc123XYZ_0/3.jpg",
+   "preference": -37,
+   "id": "0"
+  },
+  {
+   "url": "https://i.ytimg.com/vi_webp/abc123XYZ_0/3.webp",
+   "preference": -36,
+   "id": "1"
+  }
+ ]
+}

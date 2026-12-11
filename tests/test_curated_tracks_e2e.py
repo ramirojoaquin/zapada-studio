@@ -1,0 +1,239 @@
+"""Curated Others tracks end to end: the main window with the real player (mpv with ao=null) and the
+mixer in its process with the null output (conftest.py), over a band work with a curation.json like the one of
+a band work (tests/curated_work.py).
+
+With real clicks: expand Others, M, S and volume of a unit, fold and unfold Winds, recover the discarded
+viola and listen to it in the mixer, answer the question of the doubtful one, confirm what was
+found, return to Others what was folded into Guitar, choose a unit as my part, and check that
+everything
+stays saved in work.json and in curation.json when the work is reopened."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from curated_work import read_decisions, write_curation
+from mix_work import make_mix_work
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+from test_mix_integration_e2e import TONES, assert_saved, open_band_work, open_tracks_panel, play
+from test_mix_ui_e2e import click, drag_slider, right_click
+
+from zapada.app import main_window
+from zapada.app.i18n import install_language
+from zapada.app.settings import AppSettings
+from zapada.app.ui.data_names import unit_name
+from zapada.audio.mix_state import MixState, PartMode
+from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
+WORK_ID = "banda-curada"
+SECONDS = 20.0
+UNITS = ("other/wind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
+
+
+@pytest.fixture
+def curated_work(tmp_path, monkeypatch) -> Path:
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    paths = make_mix_work(tmp_path / "banda", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True)
+    write_curation(paths, SECONDS)
+    return paths.root
+
+
+@pytest.fixture
+def window(qtbot, tmp_path):
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1600, 1000)
+    window.show()
+    yield window
+    window.work_view.mix.popover.hide()
+    window.work_view.shutdown()
+
+
+def controller(window):
+    return window.work_view.controller
+
+
+def panel(window):
+    return window.work_view.mix.panel
+
+
+def rows(window):
+    return panel(window).rows
+
+
+def lane(window, track: str):
+    """The lane header: M, S and volume of the tracks with a lane live there, not in the panel row."""
+    return window.work_view.multitrack.view.headers[track]
+
+
+def gains(window) -> dict[str, float]:
+    return controller(window)._source_gains()
+
+
+def choose_menu_action(qtbot, window, track: str, text: str) -> None:
+    """Opens the row menu with one click and chooses the action with another, like a person."""
+    click(rows(window)[track].options_button)
+    menu = panel(window).options_menu
+    qtbot.waitUntil(menu.isVisible, timeout=2000)
+    action = next(action for action in menu.actions() if action.text() == text)
+    QTest.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                     menu.actionGeometry(action).center())
+
+
+def wait_for_level(qtbot, window, track: str) -> None:
+    qtbot.waitUntil(lambda: rows(window)[track].volume.meter.level > 0, timeout=5000)
+
+
+def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtbot, window, curated_work):
+    root = curated_work
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    assert set(UNITS) <= set(rows(window))
+    assert rows(window)["other"].detail_label.text() == "4 instruments"
+    assert rows(window)["guitar"].detail_label.text() == "+1.1 dB from Other"
+    assert not rows(window)["other/saxophone"].isVisible()
+
+    # Others opens on its units; Winds comes unfolded.
+    click(rows(window)["other"].expand_button)
+    assert all(rows(window)[unit].isVisible() for unit in UNITS)
+    assert rows(window)["other/organ"].name_label.text() == "Organ"
+    assert rows(window)["other/organ"].detail_label.text() == "Not confirmed"
+    assert controller(window).mix_state().expanded == ["other"]
+    play(qtbot, window)
+
+    # M of a unit: Others sounds minus the sax.
+    click(lane(window, "other/saxophone").mute_button)
+    assert controller(window).mix_state().tracks["other/saxophone"].is_muted
+    assert gains(window)["other"] == 1.0 and gains(window)["other/saxophone"] == -1.0
+    qtbot.waitUntil(lambda: controller(window).is_mix_sounding, timeout=5000)
+
+    # S of a unit: only it sounds and its meter (and the one of its parents) moves.
+    click(lane(window, "other/trumpet").solo_button)
+    assert gains(window)["other/trumpet"] == 1.0 and gains(window)["other"] == 0.0
+    wait_for_level(qtbot, window, "other/trumpet")
+    wait_for_level(qtbot, window, "other")
+    right_click(lane(window, "other/trumpet").solo_button)
+    assert not controller(window).mix_state().tracks.get("other/trumpet", MixState().settings("x")).is_soloed
+
+    # Volume of a unit.
+    drag_slider(lane(window, "other/organ").volume.slider, 40)
+    volume = controller(window).mix_state().tracks["other/organ"].volume_percent
+    assert abs(volume - 40) <= 2 and gains(window)["other/organ"] == pytest.approx(volume / 100 - 1.0)
+
+    # The Winds arrow only folds or unfolds its rows: the sound and the saved state do not change.
+    before = controller(window).mix_state()
+    click(rows(window)["other/wind"].expand_button)
+    assert not rows(window)["other/saxophone"].isVisible() and gains(window)["other/saxophone"] == -1.0
+    assert controller(window).mix_state() == before
+    click(rows(window)["other/wind"].expand_button)
+    assert rows(window)["other/saxophone"].isVisible() and gains(window)["other/saxophone"] == -1.0
+    state = assert_saved(qtbot, window, root)
+    assert state == before
+
+    # the discarded viola is recovered from the tracks view and heard in the mixer.
+    section = panel(window).curation_section
+    click(section.discarded_toggle)
+    assert not section.discarded_rows["other/bells"].recover_button.isEnabled()
+    click(section.discarded_rows["other/viola"].recover_button)
+    assert [(item["key"], item["action"]) for item in read_decisions(root)] == [("other/viola", "recover")]
+    assert "other/viola" in rows(window) and "other/viola" not in section.discarded_rows
+    assert "other/viola" in section.cards
+    assert rows(window)["other/viola"].detail_label.text() == "Doubtful: see below"
+    click(lane(window, "other/viola").solo_button)
+    assert gains(window)["other/viola"] == 1.0
+    wait_for_level(qtbot, window, "other/viola")
+    click(lane(window, "other/viola").solo_button)
+
+    # the question of the doubtful one is answered in the panel; the unit takes that name and its profile.
+    click(section.cards["other/accordion"].buttons["Bandoneón"])
+    assert rows(window)["other/accordion"].name_label.text() == "Bandoneon"
+    assert "other/accordion" not in section.cards
+    answer = next(item for item in read_decisions(root) if item["action"] == "answer")
+    assert answer["choice"] == "Bandoneón" and answer["instrument"] == "bandoneon"
+
+    # confirming what was found removes the notice.
+    choose_menu_action(qtbot, window, "other/organ", "Confirm: it is Organ")
+    assert rows(window)["other/organ"].detail_label.text() == ""
+
+    # Return to Others the electric guitar folded into Guitar.
+    choose_menu_action(qtbot, window, "guitar", "Return Electric guitar to Other")
+    assert rows(window)["guitar"].detail_label.text() == ""
+    assert "other/electric-guitar" not in gains(window)
+
+    # Play along on a unit, with the instrument it suggests.
+    popover = window.work_view.mix.popover
+    click(window.work_view.mix.control.part_button)
+    click(popover.option("track:other/trumpet"))
+    popover.hide()
+    click(window.work_view.mix.control.switch)
+    state = controller(window).mix_state()
+    assert state.your_part.track == "other/trumpet" and state.your_part.instrument == "trumpet-bb"
+    assert state.is_your_part_enabled and state.your_part.mode == PartMode.MUTED
+    assert window.work_view.mix.control.part_button.text() == "Trumpet: muted"
+    assert rows(window)["other/trumpet"].detail_label.text() == "Muted: you play it"
+    assert gains(window)["other/trumpet"] == -1.0 and gains(window)["other/wind"] == 0.0
+    state = assert_saved(qtbot, window, root)
+
+    # On reopening, the mixer state and the decisions on the curation are still there.
+    window.show_library()
+    open_band_work(qtbot, window, root)
+    assert controller(window).mix_state() == state
+    open_tracks_panel(window)
+    assert rows(window)["other/accordion"].name_label.text() == "Bandoneon"
+    assert rows(window)["other/viola"].isVisible() and rows(window)["other/organ"].detail_label.text() == ""
+    assert rows(window)["other/saxophone"].isVisible() and lane(window, "other/saxophone").mute_button.isChecked()
+    assert lane(window, "other/organ").volume.slider.value() == state.tracks["other/organ"].volume_percent
+    assert window.work_view.mix.control.part_button.text() == "Trumpet: muted"
+    assert {item["action"] for item in read_decisions(root)} == {"recover", "answer", "confirm", "unfold"}
+    assert WorkPaths(root).curation_file.is_file()
+
+
+def test_removing_a_unit_moves_it_to_discarded_and_keeps_its_sound_in_other(qtbot, window, curated_work):
+    open_band_work(qtbot, window, curated_work)
+    open_tracks_panel(window)
+    click(rows(window)["other"].expand_button)
+    click(lane(window, "other/saxophone").mute_button)
+    choose_menu_action(qtbot, window, "other/saxophone", "Remove: leave it inside Winds")
+    assert "other/saxophone" not in rows(window)
+    assert "other/saxophone" not in controller(window).mix_state().tracks
+    assert "other/saxophone" not in gains(window) and controller(window).is_original_active()
+    row = panel(window).curation_section.discarded_rows["other/saxophone"]
+    assert row.detail_label.text() == "You removed it: it sounds inside Other"
+    click(panel(window).curation_section.discarded_toggle)
+    click(row.recover_button)
+    assert rows(window)["other/saxophone"].isVisible()
+    assert [(item["key"], item["action"]) for item in read_decisions(curated_work)] == [("other/saxophone", "recover")]
+
+
+def test_the_lanes_of_the_units_recovered_from_others_use_unit_name_and_follow_the_language(
+        qtbot, window, curated_work):
+    """Each Others instrument with a lane is named as in the Tracks panel (`unit_name`), in the header and in the
+    Part menu, and changes with the language without reopening the work."""
+    open_band_work(qtbot, window, curated_work)
+    view = window.work_view
+    qtbot.waitUntil(lambda: any(track.startswith("other/") for track in view.multitrack.view.headers), timeout=15000)
+    curated = controller(window).curated_tracks()
+    tracks = [track for track in view.multitrack.view.headers if track.startswith("other/")]
+    assert tracks
+    menu = view.stage_slots.part_menu
+
+    def assert_names() -> set[str]:
+        view.stage_slots.part_menu.set_rows(view.stage_slots.part_rows(None))
+        names = set()
+        for track in tracks:
+            expected = unit_name(curated.unit(track))
+            assert lane(window, track).name_label.text() == expected, track
+            assert menu.rows[track].name_label.text() == expected, track
+            names.add(expected)
+        return names
+
+    english = assert_names()
+    install_language("es")
+    QApplication.processEvents()
+    spanish = assert_names()
+    assert spanish != english

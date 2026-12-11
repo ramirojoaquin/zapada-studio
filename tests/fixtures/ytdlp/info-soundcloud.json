@@ -1,0 +1,235 @@
+{
+ "uploader": "Artista de ejemplo",
+ "uploader_id": "183",
+ "uploader_url": "https://soundcloud.com/artista-ejemplo",
+ "timestamp": 1190472346,
+ "title": "Obra de ejemplo",
+ "track": "Obra de ejemplo",
+ "description": "Una obra de ejemplo para las pruebas.",
+ "duration": 213.886,
+ "webpage_url": "https://soundcloud.com/artista-ejemplo/obra-ejemplo",
+ "license": "all-rights-reserved",
+ "view_count": 976666,
+ "like_count": 2626,
+ "comment_count": 403,
+ "repost_count": 414,
+ "release_timestamp": 1054512000,
+ "modified_timestamp": 1657536958,
+ "genres": [
+  "Electronic"
+ ],
+ "tags": [
+  "downtempo"
+ ],
+ "artists": [
+  "Artista de ejemplo"
+ ],
+ "id": "293",
+ "thumbnails": [
+  {
+   "id": "mini",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-mini.jpg",
+   "width": 16,
+   "height": 16,
+   "resolution": "16x16"
+  },
+  {
+   "id": "tiny",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-tiny.jpg",
+   "width": 20,
+   "height": 20,
+   "resolution": "20x20"
+  },
+  {
+   "id": "small",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-small.jpg",
+   "width": 32,
+   "height": 32,
+   "resolution": "32x32"
+  },
+  {
+   "id": "badge",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-badge.jpg",
+   "width": 47,
+   "height": 47,
+   "resolution": "47x47"
+  },
+  {
+   "id": "t67x67",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-t67x67.jpg",
+   "width": 67,
+   "height": 67,
+   "resolution": "67x67"
+  },
+  {
+   "id": "large",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-large.jpg",
+   "width": 100,
+   "height": 100,
+   "resolution": "100x100"
+  },
+  {
+   "id": "t300x300",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-t300x300.jpg",
+   "width": 300,
+   "height": 300,
+   "resolution": "300x300"
+  },
+  {
+   "id": "crop",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-crop.jpg",
+   "width": 400,
+   "height": 400,
+   "resolution": "400x400"
+  },
+  {
+   "id": "t500x500",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-t500x500.jpg",
+   "width": 500,
+   "height": 500,
+   "resolution": "500x500"
+  },
+  {
+   "id": "original",
+   "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-original.jpg",
+   "preference": 10
+  }
+ ],
+ "formats": [
+  {
+   "format_id": "hls_aac_96k",
+   "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_96k/f5da7ef8-a128-4514-8fa8-e178ceea2814/playlist.m3u8?expires=1796757850&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wbGF5YmFjay5tZWRpYS1zdHJlYW1pbmcuc291bmRjbG91ZC5jbG91ZC9jV0hOZXJPTGxrVXEvYWFjXzk2ay9mNWRhN2VmOC1hMTI4LTQ1MTQtOGZhOC1lMTc4Y2VlYTI4MTQvcGxheWxpc3QubTN1OD9leHBpcmVzPTE3OTY3NTc4NTAiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTY3NTA3NzB9fX1dfQ__&Signature=Ma0Jsw2z-uQNRcbDhOFcjQDh54HS0-18sjEMalvJzPuR261s97mmG3yXKVNcN71yWWriZwuum1yrlt5qLq-0J~H0fF5Gj2iRtZorOMv~DwHH~6ak-zZcQ3450-Or5TBZAs8AL~Pt9oyZWyrw2fP3cjxzGnHodvHiNMYxkkHL18XofmbDXfiHHfoG2a0wPukcAFBy19rI08OhDS6XQvw7qg9uqeBDmc0S2q-cIAyJRcgTBdnpp2kOjpNPu0cP9j1LBdvZUOO5TD-YcfFJutGjBfvn7yhpkcTuYLwUsJZovwvt7AJkNhau0o2KgqHPygCHX0IDf9MqK~FHSZBVMWIKxw__&Key-Pair-Id=K34606QXLEIRF3",
+   "ext": "m4a",
+   "acodec": "mp4a.40.2",
+   "vcodec": "none",
+   "abr": 96,
+   "protocol": "m3u8_native",
+   "container": "m4a_dash",
+   "quality": -1,
+   "format_note": null,
+   "preference": null,
+   "audio_ext": "m4a",
+   "video_ext": "none",
+   "vbr": 0,
+   "tbr": 96,
+   "resolution": "audio only",
+   "aspect_ratio": null,
+   "filesize_approx": 2566632,
+   "http_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-us,en;q=0.5",
+    "Sec-Fetch-Mode": "navigate"
+   },
+   "format": "hls_aac_96k - audio only"
+  },
+  {
+   "format_id": "hls_aac_160k",
+   "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_160k/fa250033-f3ae-45f5-a97d-5f743bced495/playlist.m3u8?expires=1796757850&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wbGF5YmFjay5tZWRpYS1zdHJlYW1pbmcuc291bmRjbG91ZC5jbG91ZC9jV0hOZXJPTGxrVXEvYWFjXzE2MGsvZmEyNTAwMzMtZjNhZS00NWY1LWE5N2QtNWY3NDNiY2VkNDk1L3BsYXlsaXN0Lm0zdTg~ZXhwaXJlcz0xNzk2NzU3ODUwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk2NzUwNzcwfX19XX0_&Signature=v~E4slBkUAZwzWcUisW-74VL90mZHqgHDxv3IPzPuQX~WWkT05Lp~~91d5veQLLkpEZLVnhftdu75aYKRNSd~klNt72DEG--W9AVF~HoV2r7YGXZgJaZICZayKyax1K4xJ14419tEU4YRK~YmvQVYgphAdfnog2FFaRqEAHEiqZ6dgl4sn98XtE154t-Lr~t9RUYca0icHQO5hX0p0lmo~SUZ~Zm3GOH~OhYPDwG2dbwMkEqurt7J-JzU4P1~jKGtDTigdlJrsfEKdz1dAOwIpv4YnAdrfl2PO-cgH8AxX0wox6jCLewKki9DewOHhdjwbn-koStDuf1HCYZ9cqlsw__&Key-Pair-Id=K34606QXLEIRF3",
+   "ext": "m4a",
+   "acodec": "mp4a.40.2",
+   "vcodec": "none",
+   "abr": 160,
+   "protocol": "m3u8_native",
+   "container": "m4a_dash",
+   "quality": 0,
+   "format_note": null,
+   "preference": null,
+   "audio_ext": "m4a",
+   "video_ext": "none",
+   "vbr": 0,
+   "tbr": 160,
+   "resolution": "audio only",
+   "aspect_ratio": null,
+   "filesize_approx": 4277720,
+   "http_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-us,en;q=0.5",
+    "Sec-Fetch-Mode": "navigate"
+   },
+   "format": "hls_aac_160k - audio only"
+  }
+ ],
+ "original_url": "https://soundcloud.com/artista-ejemplo/obra-ejemplo",
+ "webpage_url_basename": "obra-ejemplo",
+ "webpage_url_domain": "soundcloud.com",
+ "extractor": "soundcloud",
+ "extractor_key": "Soundcloud",
+ "playlist": null,
+ "playlist_index": null,
+ "thumbnail": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-original.jpg",
+ "display_id": "293",
+ "fulltitle": "Obra de ejemplo",
+ "duration_string": "3:33",
+ "upload_date": "20070922",
+ "release_date": "20030602",
+ "modified_date": "20220711",
+ "release_year": 2003,
+ "artist": "Artista de ejemplo",
+ "genre": "Electronic",
+ "requested_subtitles": null,
+ "_has_drm": null,
+ "epoch": 1796750437,
+ "requested_downloads": [
+  {
+   "format_id": "hls_aac_160k",
+   "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_160k/fa250033-f3ae-45f5-a97d-5f743bced495/playlist.m3u8?expires=1796757850&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wbGF5YmFjay5tZWRpYS1zdHJlYW1pbmcuc291bmRjbG91ZC5jbG91ZC9jV0hOZXJPTGxrVXEvYWFjXzE2MGsvZmEyNTAwMzMtZjNhZS00NWY1LWE5N2QtNWY3NDNiY2VkNDk1L3BsYXlsaXN0Lm0zdTg~ZXhwaXJlcz0xNzk2NzU3ODUwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk2NzUwNzcwfX19XX0_&Signature=v~E4slBkUAZwzWcUisW-74VL90mZHqgHDxv3IPzPuQX~WWkT05Lp~~91d5veQLLkpEZLVnhftdu75aYKRNSd~klNt72DEG--W9AVF~HoV2r7YGXZgJaZICZayKyax1K4xJ14419tEU4YRK~YmvQVYgphAdfnog2FFaRqEAHEiqZ6dgl4sn98XtE154t-Lr~t9RUYca0icHQO5hX0p0lmo~SUZ~Zm3GOH~OhYPDwG2dbwMkEqurt7J-JzU4P1~jKGtDTigdlJrsfEKdz1dAOwIpv4YnAdrfl2PO-cgH8AxX0wox6jCLewKki9DewOHhdjwbn-koStDuf1HCYZ9cqlsw__&Key-Pair-Id=K34606QXLEIRF3",
+   "ext": "m4a",
+   "acodec": "mp4a.40.2",
+   "vcodec": "none",
+   "abr": 160,
+   "protocol": "m3u8_native",
+   "container": "m4a_dash",
+   "quality": 0,
+   "audio_ext": "m4a",
+   "video_ext": "none",
+   "vbr": 0,
+   "tbr": 160,
+   "resolution": "audio only",
+   "filesize_approx": 4277720,
+   "http_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-us,en;q=0.5",
+    "Sec-Fetch-Mode": "navigate"
+   },
+   "format": "hls_aac_160k - audio only",
+   "_filename": "Obra de ejemplo [293].m4a",
+   "filename": "Obra de ejemplo [293].m4a",
+   "__write_download_archive": false
+  }
+ ],
+ "format_id": "hls_aac_160k",
+ "url": "https://playback.media-streaming.soundcloud.cloud/cWHNerOLlkUq/aac_160k/fa250033-f3ae-45f5-a97d-5f743bced495/playlist.m3u8?expires=1796757850&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wbGF5YmFjay5tZWRpYS1zdHJlYW1pbmcuc291bmRjbG91ZC5jbG91ZC9jV0hOZXJPTGxrVXEvYWFjXzE2MGsvZmEyNTAwMzMtZjNhZS00NWY1LWE5N2QtNWY3NDNiY2VkNDk1L3BsYXlsaXN0Lm0zdTg~ZXhwaXJlcz0xNzk2NzU3ODUwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk2NzUwNzcwfX19XX0_&Signature=v~E4slBkUAZwzWcUisW-74VL90mZHqgHDxv3IPzPuQX~WWkT05Lp~~91d5veQLLkpEZLVnhftdu75aYKRNSd~klNt72DEG--W9AVF~HoV2r7YGXZgJaZICZayKyax1K4xJ14419tEU4YRK~YmvQVYgphAdfnog2FFaRqEAHEiqZ6dgl4sn98XtE154t-Lr~t9RUYca0icHQO5hX0p0lmo~SUZ~Zm3GOH~OhYPDwG2dbwMkEqurt7J-JzU4P1~jKGtDTigdlJrsfEKdz1dAOwIpv4YnAdrfl2PO-cgH8AxX0wox6jCLewKki9DewOHhdjwbn-koStDuf1HCYZ9cqlsw__&Key-Pair-Id=K34606QXLEIRF3",
+ "ext": "m4a",
+ "acodec": "mp4a.40.2",
+ "vcodec": "none",
+ "abr": 160,
+ "protocol": "m3u8_native",
+ "container": "m4a_dash",
+ "quality": 0,
+ "format_note": null,
+ "preference": null,
+ "audio_ext": "m4a",
+ "video_ext": "none",
+ "vbr": 0,
+ "tbr": 160,
+ "resolution": "audio only",
+ "aspect_ratio": null,
+ "filesize_approx": 4277720,
+ "http_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-us,en;q=0.5",
+  "Sec-Fetch-Mode": "navigate"
+ },
+ "format": "hls_aac_160k - audio only",
+ "_type": "video",
+ "_version": {
+  "version": "2026.12.06",
+  "current_git_head": null,
+  "release_git_head": "7912b5ffb83f2ec6781f7945c295edd493522224",
+  "repository": "yt-dlp/yt-dlp"
+ }
+}

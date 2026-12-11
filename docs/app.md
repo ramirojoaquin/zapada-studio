@@ -1,0 +1,1857 @@
+# Zapada Studio desktop app
+
+It opens with `zapada-studio app` (or from the applications menu, see the end). It is a native app (PySide6) with mpv embedded through libmpv: no browser or server. The embedded mpv does not load your configuration or scripts (uosc): the controls are the app's.
+
+The measurements in this document (times, coverage, notes) were made on the author's recordings, which are not in the repository: "a band work", "a rock work", "a tango work" or "a funk work" names the kind of recording, not a file that can be opened. The automated tests use only generated data.
+
+## Your content, your responsibility
+
+Zapada Studio does not host or distribute music. Everything you import (a YouTube video, a Spotify song, a file from your computer or any other source) is downloaded or read on your machine at your request, and the works it creates stay in your library folder. You are responsible for having the rights to the audio, video and scores you import and for how you use what the app produces from them.
+
+## Language and settings
+
+The interface is in English by default. In **Settings** (`Ctrl+,`, gear button at the top right) another language is chosen (English or one of the 31 translations of `zapada.runtime.translation_languages`) and applied at once, without restarting: each piece of the interface rebuilds its texts with `i18n.install_language` (signal `notifier.changed`, see `live_text.py`), so the open work, the playback, the views and the running jobs are not touched. The language is saved in the key `interface/language`: QSettings writes lowercase keys without a group as `[%General]` and reads them as `General/...`, which is why a `general/...` key did not survive another process. The global settings are saved with QSettings (organization `zapada`, in `~/.config/zapada/zapada.ini`):
+
+- **Updates**: "Look for a new version once a day" (key `updates/check`, on by default). The installed app asks for `latest.json` of the latest release once a day and offers it with a notice when it is newer; turned off, no request is made. The `ZAPADA_NO_UPDATE_CHECK` variable (any value) turns it off for the installation and disables the checkbox, for distributions and machines without network.
+- **Library folder**: folder where the projects (`Projects`) and the quick works (`Quick`) live; by default `Documents/Zapada Studio`. A read-only field with the "Choose..." button opens the system's folder picker; below it the real paths of projects and quick works are shown, and that the works that already exist are not moved. Right click goes back to the default one. It is saved in `config.toml` (`[paths] library`, see docs/formats.md, "Locations and configuration"); if `ZAPADA_LIBRARY_DIR` is set, the picker is disabled. The same action is in the command palette ("Choose the library folder"). On saving, the library is listed again.
+- **Language**: "System" (follows the system language) plus English and each language with its compiled `zapada_<code>.qm` in `src/zapada/app/i18n/`, with its native name and sorted by it. Right-to-left languages (ar, he, fa, ur) mirror the windows, but the musical canvases (roll, score, strings, winds, drums, keyboard, timeline) stay left to right (`app/ui/layout_direction.py`). `zapada-studio update-translations` generates and compiles a `.ts` per code of `runtime/translation_languages.py`.
+- **Theme**: Follow the system (the default), Dark or Light (key `interface/theme`, values `system`, `dark` and `light`). It changes live, without restarting; Cancel reverts it and right click goes back to Follow the system. The command palette has the action "Theme: dark, light or follow the system", which moves to the next one and remembers it. See "Light and dark theme".
+- **Default notes source**: the best available (audio, notation, omr, midi, in that order) or a fixed one.
+- **Falling notes lookahead**: seconds of upcoming notes in the falling notes view, for works that have not saved their own yet.
+- **Transcription processor**: Automatic (GPU if available), the default, or CPU only (key `processing/device`, values `auto` and `cpu`; `ZAPADA_DEVICE` from the environment also accepts `cuda`, `rocm`, `xpu` and `mps`). The app passes it to every engine process in the environment variable `ZAPADA_DEVICE`, in a single place (`JobQueue._start`). See "Transcription without an NVIDIA GPU" at the end.
+- **Parallel jobs**: Automatic (based on the machine), the default, or Manual with fixed slots for AI jobs (1 by default) and CPU jobs (3) at once (keys `processing/parallel_mode`, `processing/manual_gpu_jobs`, `processing/manual_cpu_jobs`). The palette has the action "Automatic parallel jobs". See "Parallel queue" and "Resources per step".
+- **Colors**: Standard (the usual one, the default) or Colorblind (Okabe-Ito), the palette of data colors (hands, tracks, instrument families, compare, wait mode hits and errors) designed for protanopia, deuteranopia and tritanopia (key `interface/color_palette`, values `standard` and `colorblind`). It changes live, without restarting, in every viewer, the statistics bar, the Tracks panel, the multitrack and the docked mixer; Cancel reverts it and right click goes back to Standard. The command palette has the action "Colorblind palette" (checked when it is active). See "Colorblind palette".
+- **Microphone** and **Input latency** (`audio/input_device`, `audio/input_latency_ms`): the microphone of the tuner and of the calibration (by default the system's) and the measured delay between sounding and being heard. They only appear if the machine has an audio input. The "Calibrate" button plays 6 clicks, records them through the same path and saves the median of the delay (right click on the row: back to "Not calibrated"). If at least 3 clicks are not heard it gives a notice instead of saving 0.
+- **Keyboard in fullscreen**: hidden, over the keys of the video, floating panel (the default) or below the video. In fullscreen the transport bar always shows the "Piano: …" chip with the current option and a menu to change it; the floating panel has an always visible header with the drag handle, the align-with-the-video button, the reset one and the hide one, and it resizes from edges and corners; its keys take the whole width and height below the header, without a frame or margins, so at full width they reach both edges of the screen. In that bar the speed always keeps the slider with - and +; with little width the other controls are compacted first.
+
+Settings is grouped into GENERAL, LIBRARY, NOTES AND VIEW, TRANSCRIPTION AND JOBS, MIDI KEYBOARD and MICROPHONE AND LATENCY; the MIDI keyboard and output and the channel of the lights are there too. Also remembered, per work, are the position, its own speed and whether pitch and tempo are coupled (restored when it opens), and globally the size of the parts of the view (one per notes mode), whether the sidebar is folded and which panel it had open.
+
+Translations: the texts are in English in the code (`tr()`); each language lives in its `src/zapada/app/i18n/zapada_<code>.ts` and is compiled to `.qm` with `zapada-studio update-translations` (pyside6-lupdate and pyside6-lrelease). `zapada_en.ts` holds only the plural texts (`%n works`), for the English singular. When adding or changing a text: run the script, translate the new text in every language with `scripts/translations.py` (export, import) and check that `status` shows 0 unfinished (see CONTRIBUTING.md, "Translations"). The texts of `keyboard.py` and `falling_roll.py` (context `Visualization`) are extracted from `i18n/visualization_strings.py`.
+
+## Library (home screen)
+
+Grid of cards with the projects of `<projects>/*/Transcription/work.json` and the quick works of `<quick>/*` (folders of docs/formats.md, "Locations and configuration"). Each card shows a thumbnail of the video (a frame at 20 % of the work, generated with ffmpeg in the background and cached in `Transcription/analysis/thumb.jpg`), the duration, the kind and the available note sources. In a score work the thumbnail is the top of the first page (title and first systems), cropped to the card's proportion (`library.THUMBNAIL_WIDTH` x `THUMBNAIL_HEIGHT`, 480 x 273) on a white background: a PDF is rasterized with PDFium (`pypdfium2`), an image is read as is (first frame) and digital notation is engraved with Verovio from its MusicXML (`src/zapada/app/library/score_thumbnail.py`). The library builds it in background threads when it loads, for each score work that does not have it yet (the one just imported too); if it fails, it is logged. Double click or Enter opens a work; `Ctrl+F` goes to the search, which filters by title and source.
+
+- **New work** (`Ctrl+N`, from a URL): it accepts any site yt-dlp supports (YouTube, Vimeo, SoundCloud...) and Spotify songs (`open.spotify.com/track/...` or `spotify:track:...`; albums and playlists are rejected). It asks for the URL, an optional name (if left empty the video's title is used) and whether it is a project (in the projects folder) or quick. It downloads the video with progress in the jobs panel (and in a provisional card of the library) and queues only the pipeline as a group: transcribe the audio and analyze as soon as the audio is ready (while the video keeps downloading). Note transcription from videos with falling notes was removed on 2026-11-28 (commit c71bdb7). See "Progress dialog of an import".
+- **Open local file**: the same, from a video, audio, MIDI or score file (PDF, image, MusicXML, MuseScore, MEI, ABC or Humdrum).
+- **Drag and drop**: a web link dropped on the library opens the URL dialog; a video, audio, MIDI or score file, the local file one.
+- Without works (or without search results) an empty state with what to do is shown.
+- **Progress on the cards**: while a work has running jobs, its card shows a thin bar at the foot of the thumbnail and the percentage in the detail line ("working 55%"); an import appears as a provisional card ("Importing · 31%") until the work exists, and opening it only says it is still being imported.
+- **Menu of a card**: a three-dot button (`ph.dots-three-vertical`, at the top right of the thumbnail, visible on hover and on the chosen card) or right click opens the same menu (`LibraryView.build_card_menu`). Entries, in order: "Open"; "Show import progress" (only while importing); "Show steps" (opens the jobs panel with that work's steps); "Edit..."; "Recreate..."; separator; "Show in folder"; "Export score..." (PDF, MusicXML and MIDI submenu); "Copy source link" (only if the source is a web URL); separator; "Delete..." (in red). What does not apply stays disabled with a tooltip that says why (work being imported, job running on the work, no transcribed notes).
+- **Edit...**: dialog with the title (written to `work.json` with `library.rename_work`).
+- **Recreate...**: after confirming, it imports again from the original source (the URL or the local file of `source_url` in `work.json`) and runs the whole pipeline again with the progress dialog. Before that it saves a copy of the previous results in `Transcription/backups/<date>-<step>` (the same code as "Redo"). If the source no longer exists, it explains it and touches nothing.
+- **Show in folder** opens the work folder with the file manager; **Export score...** (PDF, MusicXML and MIDI submenu) asks where to save; the MIDI copies that of the default notes source of the settings if it exists, and otherwise the best available.
+- **Deleting a work** ("Delete..." or the `Delete` key on the chosen card): it asks for confirmation with the name of the work (the destructive button uses the theme's `danger-solid` variant and the focus stays on Cancel) and sends everything to the **system trash** with `QFile.moveToTrash`, it never deletes permanently. What a work owns (`library.owned_paths`): its whole folder if it only has `Video/`, `Transcription/` and `Partitura/` (what Zapada Studio creates, whether project or quick); if the folder keeps something else, only those three subfolders, and the rest stays in place. Added to that is the proxy in the proxies folder that `work.json` declares, and only if it is in that folder (the thumbnails, the spectrogram and the other caches live inside `Transcription/`). Then the remembered settings of the work (`works/<key>/*`) and `session/last_work` if it pointed to it are deleted. If the work has running jobs, it refuses with a message; if it is open in the player, it first goes back to the library. If the trash fails, an error notice says so and nothing else is touched (the proxy is moved last and, if it fails, it is only logged). The library is read again and the card disappears.
+
+## Audio, MIDI and score works
+
+A work without video (`kind` audio, midi or score, see `docs/formats.md`) opens the same way: the audio or the generated MIDI plays, and the piano roll, the falling notes, the spectrogram and the keyboard work. Instead of the video a plain background with "Audio only: this work has no video" is shown (the video widget stays underneath so that mpv loads the audio); closing the video and fullscreen keep working. The library card uses an icon (notes or piano) instead of the thumbnail; a score work has its own thumbnail (see above). A score work takes its notes from the file (`notation` or `omr` source) and its audio is rendered with the open piano (section "Piano sound"). In the jobs panel, the stages that do not apply appear as "n/a" with their reason. A MIDI without generated audio (FluidSynth or a soundfont is missing) shows its notes and says how to install it.
+
+## Work view
+
+At the top, the header: back to the library, the title of the work with its chips and the Play along switch (see "Tracks and Play along"), video (`Ctrl+1`), Viewer (`Ctrl+6`, opens the Viewer menu of the top viewer), Split (`Ctrl+7`, 2 viewers at once), sidebar (`Ctrl+4`), fullscreen (`F11`), jobs (`Ctrl+J`, with the number running and a progress ring; see Jobs panel), command palette (`Ctrl+K`), settings and About (information icon, no shortcut).
+
+In the center, the stage: the video on top and below it up to 2 viewers (see "Stage and viewers"). The piano viewer has the keyboard and the notes in a vertical splitter (each part can be hidden and the size is remembered):
+
+- **Scroll view**: video, horizontal 88-key keyboard and a piano roll that scrolls.
+- **Falling view**: video, notes that fall towards the keyboard and the keyboard below. The marked bars (or, if there are none, the score's tempo map) are drawn as lines. `Ctrl+wheel` on the notes or the "Lookahead" slider change how many seconds of the future are seen; each work saves its own.
+- **Correcting the hand of the notes**: the automatic hand split is sometimes wrong, and it is corrected by hand in the first source (the one painted by hands), both in the roll and in the waterfall.
+  - Selecting: a click on a note chooses it; `Shift+click` adds or removes one; dragging with `Ctrl` draws a rectangle (time by pitch) that replaces the selection, and with `Shift` extends it; `Esc`, the button of the bar or a click on an empty spot clears it. Dragging without a key still scrubs through time, and in the roll a click on an empty spot still jumps to that instant (a click on a note chooses it, it no longer jumps). The chosen notes are drawn lighter and with a white border.
+  - Changing the hand: `1` left, `2` right, `X` swaps (`L` is already the loop). Also with a right click on a note ("Move to left hand", "Move to right hand", "Swap hands") and with the "Left", "Right" and "Swap" buttons of the selection bar, which floats at the top center of the roll (over the notes, so as not to widen the toolbar) and only appears while there is a selection, and says how many notes there are and how many belong to each hand. `Ctrl+Z` undoes and `Ctrl+Shift+Z` (or `Ctrl+Y`) redoes, up to 200 changes per source and while the source stays open. `Ctrl+Z` is a single one for the work: it undoes the last change of the session, whether of hands or of the mixer (see "Undo in the mixer").
+  - Each change is saved at once in `Transcription/midi/<source>.hands.json` (format in `docs/formats.md`), applied again when the work reopens or the hands are split again, and also when transcribing again as long as the note is still there. The keyboard, the waterfall and the source's `.mid` (track 2 = left) always use the corrected hands; the `.mid` keeps its date, because moving a note to the other hand does not change the sound and the audio already rendered is still valid.
+- The keyboard lights up the notes that sound with the color of each hand and shows the pedal. Its menu (three-dot button or right click) chooses the width: full or manual alignment ("Align keyboard": the handles are dragged until it matches the video; "Reset alignment" goes back to the full width).
+
+Notes and spectrogram are independent layers: both can be seen, only one or neither. The toolbar of the notes has the source (audio, omr, midi), comparing two sources with two colors, the **Notes** switch (shows or hides the notes of the roll in both views without losing the chosen source; the keyboard keeps lighting what sounds; with notes and spectrogram off only the grid remains), the CQT spectrogram with its opacity (in both views) and, in a work with separated tracks, which audio it comes from (see "Spectrogram of a track"), the Scroll/Falling selector, the lookahead (only in Falling) and the zoom (only in Scroll). At the foot of the notes panel, below the roll and across the whole width, there is a **statistics bar** (`notes_statistics.py`): chosen source, number of notes, split by hand with colored dots (Left, Right and, if there are any, No hand), pitch range (for example "A1 to C7") and duration; with Compare active it adds the second source in compact form. The status messages of the notes ("Loading notes...", "No notes yet...", "Could not load the notes.", the last one in red) go in the same place, on the left, and the toolbar no longer shows any. It is computed with the numpy arrays of the notes cache and recomputed when the source or the layers change or when `WorkView.refresh_statistics()` is called (the entry point for when the hands change). It is hidden with the "Statistics bar" checkbox of the three-dot menu of the notes panel (right click on the button shows it again) and saved per work.
+
+**Transposition**: the transport stepper (`Up`, `Down`, `Ctrl+0`) shifts everything shown the same way as the audio. `PlayerController.set_transpose` emits `transpose_changed` and `WorkView._on_transpose_changed` distributes it as a display offset (`set_transpose` of each widget), without rebuilding arrays or analyzing again:
+
+- Notes of the roll (`build_roll_notes`, row = pitch + n) and of the waterfall (`build_note_quads` with `transposed_key_index`), with both sources when comparing. Notes that go outside the 88 keys are discarded without an error.
+- Lit keys of the keyboard, the keyboard over the video, the floating one and the one to the left of the roll (`KeyboardScene._lit_keys`, the compare marker and `PianoRollWidget._keyboard_image`).
+- Spectrogram: in the roll, `SpectrogramTiles.placements(..., semitone_offset)` shifts the tile's rectangle n semitones and clips it to the area; in the waterfall, `bin_columns(..., semitone_offset)` reads the columns of the keys n semitones higher, and the bins that leave the keyboard have no width.
+- The statistics bar shows the transposed range (`compute_statistics(..., transpose)`).
+- The selection and the hand correction use the same drawn rectangles, so the click lands on what is seen, and what is saved keeps the original pitch: the notes, `<source>.hands.json` (keyed by original pitch), the `.mid` and "Export MIDI...". Opening another work sets the transposition back to 0.
+- Every listening mode (Original, MIDI and Both) goes through mpv's `pitch` property, which changes the pitch after the `lavfi-complex` mix and the added track (measured with `ao=pcm`: 440 Hz with +2 gives 494 Hz in all three), so the rendered MIDI is not generated again: the WAV in `Transcription/midi` stays at the original pitch.
+
+The spin boxes (`QSpinBox` and `QDoubleSpinBox`, for example the lookahead in Settings) share the global style sheet of `theme.py` with combos and text fields: same padding, height, border, hover and focus, with their own up and down buttons; their arrows are PNG files that `theme_images.py` draws with the theme's color in the cache folder.
+
+The keyboard mode, the manual alignment, the lookahead, the notes view, the visible parts, the statistics bar (`roll.statistics_visible`) and the viewers of the stage with their part and their proportion (`stage`) are saved per work in `Transcription/view.json`.
+
+At the bottom, the transport: progress bar with markers, loops and bars (on hover it shows the time), playback buttons, time with tabular figures, speed always visible (minus, slider from 25 % to 150 % in steps of 5 %, the value and plus; a click on the value goes back to 100 %; the pitch is preserved), transposition by semitone with minus and plus buttons and, next to it, the link button that couples pitch and tempo (see "Pitch and tempo"), loop A, B and remove, what is heard (Original, MIDI, Both) and volume with mute. Between the transposition and the loop go the chips for fine tuning, Metronome, Count-in, Record and Tuner (see "Consistency of the interface").
+
+On the right, the foldable (animated) sidebar with a column of icons for its panels: Tracks, Markers, Annotations, Loops, Practice, Audio and Work. Tracks only appears in works with more than one track (see "Tracks and Play along"). Tracks is the section open by default (new work and first time); if the person chose another section or folded the bar, what they did by hand is respected (`AppSettings.has_sidebar_page`), and what the app moves on its own (a work that comes to have several tracks) does not count as a choice.
+
+- **Bars (downbeat)**: with the video playing, at any speed, `B` marks the first beat of each bar at the current position; `Shift+B` undoes the last one and `Ctrl+Shift+B` (or "Clear bars" in the Markers panel) deletes them all, with confirmation. They are drawn as faint violet marks on the progress bar and the panel shows how many there are. They are saved in `markers.json` (field `downbeats`) and the score reads them when it is generated.
+- **A-B loop**: one key marks A, the next B, the next removes it. Loops are saved with a name (Loops panel).
+- **Progressive practice**: Practice panel. On the current loop, it starts at a low speed and goes up one step every N repetitions until 100 %, with a lap counter.
+- **Listening to the transcription**: MIDI or Both in the transport renders the MIDI of the chosen source with the open piano (see "Piano sound") to `Transcription/midi/<source>.wav` (reused as long as the MIDI does not change). The Audio panel has the Both balance.
+- **Work** (panel): run each step of the pipeline (the same jobs as the jobs panel, with a copy before redoing), import a score (the same formats as the file dialog), change its tempo with "Tempo..." (only in score works) and, in quick works, "Convert to project..." (asks for the name and moves the folder to the library's projects folder; it never overwrites an existing one).
+
+Markers and loops are saved in `Transcription/markers.json` (atomic write). If the file changes from outside, the app reloads it.
+
+Notices appear as notifications at the bottom right that go away on their own (they stay while the mouse is over them).
+### Stage and viewers
+
+The stage (`stage.py`) shows the video on top and below it up to 2 viewers. Each viewer has its bar: "Part in Viewer" (2 buttons, `Bass in Tablature`), the viewer's notice, its options, "Back to my part" (only if it shows a part other than the user's), Split and the X. `stage_slots.py` (`StageSlots`) decides which viewer and which part each place shows; the catalog of viewers, without an interface, is in `viewer_catalog.py` and the menus in `viewer_menus.py`.
+
+- **Viewers**: Piano (the keyboard with the roll or the waterfall, with its usual bar: Source, Compare, Notes, Spectrogram, Lookahead and Scroll or Falling), Staff (the staff, see "Score view"), Roll (a roll of any part, with zoom), Tablature (string lanes with the fret of each note, with the instrument it is read with and zoom), the string and fingering ones (below), Drums (the drums), Voice (the voice) and Karaoke (the lyrics). The Viewer menu first lists the part's native one ("(its own viewer)", by the data entry or the instrument family: keyboards, mallets and symphonic timpani in Piano, guitars in Guitar, basses in Bass, ukuleles and other small plucked strings in Ukulele, bowed strings in Bowed strings, woodwinds in Keys, brass in Valves or Slide, harmonicas in Harmonica, the bandoneon in Bandoneon, voices and choir in Voice, the drums in Drums, the other unpitched percussion and the rest in Roll) and then, under "Read in another instrument", the others. A viewer that does not suit the part (the drums in Piano, Staff, Tablature, Voice or the string and fingering ones; a pitched part in Drums, "this part has no drum hits to read here") or that is already in the other place comes out disabled with its reason. Choosing a part the viewer cannot show moves to its native viewer; if the viewer suits it, it stays (the voice chosen in Piano stays in Piano until Voice is chosen).
+- **Drums** (`drum_viewer.py`): the hits of the drums part run from right to left towards the playhead, in 6 lanes (Crash, Ride, Hi-hat, Toms, Snare, Kick; each GM note goes to its piece with `instruments.percussion.piece_for_gm_note`) or, with "Staff", on a drum staff (percussion clef, cross note heads for cymbals and hi-hat, ledger lines). The size and the opacity follow the velocity; ghost notes (velocity under 45) are a ring; the open hi-hat carries a small ring on top; each tom carries its number (1 is the highest of the work). At the top, a ruler counts "1 & 2 & 3 & 4 &" from the bars of the work (if there are none, no ruler) and keeps it after the last one. The column of labels stays on top: what already passed hides underneath. Options in the bar: Lanes or Staff, "Kit", "Pieces" (a menu with a checkbox per piece and "All pieces") and zoom (wheel or magnifiers, from 1.5 to 16 s); a click on the viewer seeks to that moment. They are saved per work (`stage.viewer_options`, see docs/formats.md). **Kit** (`drum_kit.py`): on the left, with the lanes or the staff running towards it (like the piano keyboard in Scroll), the vector drawing of the drum kit from the front (kick, snare, as many toms as the work detected with their number, hi-hat, ride and crash) with QPainter. Each piece lights up at the instant of its hit with a brightness that comes from the velocity (from 25 % to 100 %) and fades linearly: 0.18 s kick and snare, 0.22 s toms, 0.15 s closed hi-hat, 0.40 s open hi-hat (which also opens the gap between its 2 cymbals), 0.30 s ride and 0.45 s crash. The pieces hidden in "Pieces" are shown off and dimmed. The "Kit" switch (action "Show or hide the drum kit" in the palette, `stage.viewer_options.drum-kit.kit`, visible by default; right click makes it visible again) shows or hides the drawing and the lanes take its place. The exported video draws it the same way (`OffscreenDrums`). The drawing is an image that is redone only if the lighting (quantized in 8 steps), the hidden pieces, the color or the size change; at rest it is not repainted.
+- **Voice** (`voice_viewer.py`, `voice_panel.py`): on the left, a vertical keyboard aligned with the rows of the grid (white keys full width, black ones shorter; the C labeled on its key and all the naturals if the row is tall) that lights up, with the part's color, the keys of the notes that sound; next to it, the notes of the voice as bars on the pitch grid, with the note that sounds highlighted and those already passed dimmed. Outside the range of the instrument (tenor, soprano, choir) the grid darkens and a light blue band marks the range on the left; if the part does not fit, it is shifted whole by the octaves that leave the most notes inside and the bar says so ("Octave shift +1: the part does not fit this voice"). The original pitch curve (`pitch_curve` of the `.notes.json`, see docs/formats.md) is drawn as a dotted line with its gaps. Each syllable of the lyrics goes over its bar (the current one in the accent color); one that does not fall on any bar goes in a band at the bottom. Options: a "Roll", "Karaoke" and "Both" selector, "Lyrics", "Original curve", "My voice" (the microphone pitch over the bars, see "Microphone in practice"; off when opening and not saved) and zoom; they are saved per work (`stage.viewer_options`). The selector chooses what is shown: the roll with its keyboard, only the karaoke (the same `karaoke.py` component as the Karaoke viewer, with the app's settings) or both, the karaoke on the right with 38 % of the width and an adjustable splitter (going back to Both restores the proportion). By default, Both if the work has lyrics and Roll if not (right click on the selector goes back to that; so do the 3 palette actions "Voice viewer: ..."). Without lyrics, Karaoke and Both leave the usual notice in the bar ("No lyrics yet: transcribe them from the Jobs panel"). With only the karaoke, Lyrics, Original curve and the zoom are disabled. The exported video respects the mode (`SplitFrame` in the viewer engine).
+- **Karaoke** (`karaoke.py`): the lyrics of `lyrics.json` in several lines, with the current one centered, bigger, and filled syllable by syllable (within a syllable it advances from left to right with time). When the line changes the text moves up with a 0.5 s transition and the lines that come in or go out fade. The empty times of the stanzas without alignment per syllable are spread by number of letters (`lyrics.timeline.py`). The lines are not the verses as they are: a single rule (`lyrics.timeline.arrange_lines`, docs/formats.md, "Lyrics") joins the tiny verses with their neighbor and splits the lines that are too long, the same in the karaoke, the voice viewer, the multitrack and the exported video. It works for any part (it shows the lyrics of the work) and is shown or hidden with `Ctrl+9` or the palette. The settings button of its bar (and "Karaoke settings" in the palette) opens a non-modal dialog with lines before and after the current one (0 to 3 and 0 to 4), size of the current line and of the others, and 5 colors (what was already sung, what is left to sing, lines already sung, upcoming lines and background); each change is seen at once, saved in the app settings (`karaoke/...`, not per work), each control returns to factory with a right click and "Reset" returns everything. Without lyrics, the bar says "No lyrics yet: transcribe them from the Jobs panel".
+- **Part menu**: the parts of `parts.available_parts` (a single one, "Full mix", in a work that is not separated; in a separated work also the curated units of Other, such as Sax, Trumpet, Organ or the Winds family, with their name, after Other), each one with the icon of its suggested instrument, the instrument, whether it has notes ("Has notes", "No notes yet", "Transcribing..." or the reason it cannot) and "Transcribe" if it has no notes and it can (if it is already being transcribed, the status bar says so). "Transcribe" queues `transcribe-track` of that track with its instrument (the piano and the mix run their usual step); the job is shown in the jobs panel with its progress, its log and Cancel, and when it ends the menu and the viewer update on their own. A viewer with a part without notes says so in its bar.
+- **My part**: a place without a chosen part shows the user's, the Play along one or, without it, the piano (or the mix). If Play along changes track, those viewers follow it. "Back to my part" (`back_to_my_part` in the palette) goes back to it. The notes button of a track in the Tracks panel opens it on top in its native viewer.
+- **Split**: the Split button of the header or of a viewer's bar (`Ctrl+7`) adds a second viewer below, with the same part (the staff next to the piano); with 2, it closes the bottom one. Each viewer has its X. The proportion between the 2 is dragged and saved per work (`stage.split_sizes`) even if one is closed.
+- **Header**: Video, Viewer, Split and sidebar. Keyboard (`Ctrl+2`), Notes (`Ctrl+3`) and Staff (`Ctrl+5`) stay in the palette and with their shortcuts: without the piano on the stage, Keyboard or Notes add it with that part alone, and hiding the last part of the piano removes it from the stage.
+- **Showing again what was closed with its X**: every part closed with its X comes back with a visible click. (1) The Viewer menu lists under "Parts on the stage" Video and, if the menu belongs to the piano viewer, Keyboard and Notes, checkable and with their shortcut (`ViewerMenu.part_toggled`, which `StageSlots` forwards to `WorkView.toggle_part`, the same logic as the X and the shortcut). (2) On the stage itself, a small, discreet band (`RestorePartButton`, icon and tooltip with the header's shortcut) appears at the edge where the hidden part was: "Show the video" above the video, "Show the keyboard" and "Show the notes" at the edge of the keyboard or the notes inside the piano viewer (top or bottom depending on Scroll or Falling), and "Show a viewer" at the bottom when the last viewer was closed (opens the Viewer menu). The bands are outside the piano's splitter, so they do not change the saved heights; they are not offered in fullscreen nor for the video of a work without video. The state is still saved in `view.json` (`panels`).
+- **Out of range**: the tablature puts each note on the most comfortable string and fret (`instruments.fretted.assign_frets`, in stretches of up to 48 attacks) and what does not fit the instrument is shifted by an octave and the bar says so ("Octave shift +1: ..."); of a chord with more notes than strings the highest ones stay. The instrument it is read with is chosen in the bar and saved per work (`stage.tablature_instrument`).
+- **Fingering viewers** (the woodwinds and brass): Keys (woodwind keys), Valves (valves), Slide (trombone slide), Harmonica and Bandoneon. On top, a panel with the big note and the fingering diagram; below, a lane with the upcoming notes (the fingering of each one in a label; click to go to that moment, wheel for zoom). The line of each viewer comes from the melody of the part (the highest note of each attack) with the data entries and fingering algorithms of the instrument catalog (`fingering_lines.py`, without an interface): the woodwind's fingering table, `piston_fingerings` and `slide_fingerings` (with 1-2 before 3 alone), `harmonica_options` (without bending or slide first and then the hole closest to the previous one) and `assign_bandoneon`. What the table does not cover (the oboe and the English horn from C#6, the bassoon from Eb4, the altissimo) comes out as "Not in the fingering table" with a "?" over the diagram, without marked keys; a doubtful fingering is shown hatched and with its reason. The bandoneon lights the suggested button of each note that sounds with the color of the bellows direction (green opening, violet closing), the alternatives in the same direction faint with a solid line and those in the other direction dotted with "↔"; the bellows in the middle opens or closes. The harmonica writes blow `4`, draw `-4`, each semitone of bending with `'` and the slide of the chromatic with `<` (provisional until the sign convention is decided).
+- **Button viewers**: Bandoneon and Button accordion. Their bottom lane is a button tablature and not the label lane of the other viewers. It is built as a separate, replaceable component, the time lane (`time_lane.py`): it receives the notes already resolved (`LaneNotes`: row, start, end, label and color of each one), the time window and the rectangle, draws into the frame's batch (`paint(batch, renderer, rect, now, window_seconds, ratio)`), returns the time of an `x` (`time_at_x`, for the click that seeks) and gives its preferred height; it knows nothing about buttons, so a later version can swap it for the piano roll without touching the viewer. What feeds it is `button_tablature.py`.
+  - Bandoneon: 4 rows (right hand on top, left below, opening and closing, with the colors of the bellows) and on each bar the button number, with the duration as length. **Numbering**: there is no established numeric numbering of the bandoneon; Fiorio's writing (bandoneonist.ch) is on a staff and the diatonic "push/pull" tablature of other bellows instruments only gives the bellows direction. So the numbering of Caccia's layout (`data/layouts/bandoneon_142.toml`) per hand is followed, and the row gives the bellows.
+  - Button accordion: System C or System B, 3 or 5 rows. One row per row of buttons (it is unisonoric: opening and closing give the same note) and the number of the button within its row, from 1 at the lowest. Each column goes up a minor third: the button of row `r` and column `c` sounds `53 + 3c + offset[system][r]` with offsets C `(0,1,2,3,4)` and B `(2,1,0,5,4)`; rows 4 and 5 repeat rows 1 and 2 one column higher. With 3 rows, each note has 1 button; with 5, 1 or 2 (the repeated ones come out as "(also row N)"), not "3 or more". The range is from F3 to A#6. The button is chosen by minimum-cost path (Viterbi, `assign_buttons`) with the distance between the hand's buttons. Sources of the layout: Wikipedia "Chromatic button accordion" (systems C and B, 3 rows plus 2 repeated), Dan Lindgren (on that same page), Nydana (CBA-C against CBA-B) and Ian Henry (keyboardion). **Unconfirmed** with an accordionist (`musician_review`): which note falls exactly on each button of each row and the direction of the rows of system B.
+  - Bar options: System C | B and 3 | 5 rows (only the accordion), Written or Concert, and Rings on both. All per work in `stage.viewer_options` (`system`, `rows`, `rings`), with a right click that returns them to their value (C, 5 rows, no rings) and actions in the command palette, without a shortcut (View group): "Button viewers: rings over the buttons", "Button accordion: system C", "Button accordion: system B", "Button accordion: 3 rows" and "Button accordion: 5 rows".
+  - Rings: a hollow ring in the color of the bellows (bandoneon) or of the part (accordion) surrounds the button and shrinks until it reaches its exact size at the attack; with a chord there is one ring per button. It starts 1.5 s before (`RING_LEAD_SECONDS`): less than 1 s does not let the hand read and more than 2 s overlaps rings of neighboring notes in a fast melody; 1.5 s sits in the middle (a design criterion, not measured with a musician: tune it by ear). The ring starts at 3.2 times the button with the opacity growing from 0.2 to 1. It is a precomputed image scaled per frame (the shaders are already compiled).
+  - Offscreen (`OffscreenFingering`) they draw the same way for the exported video.
+  - **Options** (in the bar, per work in `stage.viewer_options`, right click goes back to the default): the entry it is read with, if the viewer reads more than one (in Keys the part's, or the sax suggested by register if the part is a sax or is not a woodwind); Written or Concert in Keys and Valves (big written note and the real one small, or the other way around); the key of the harmonica ("Auto (C)" is the one suggested by the notes).
+  - **Bar notice**: the suggestion with "calculated, may have errors" (the sax or the key of the harmonica), the shifted octave (the tablature rule) and how many notes were left without a fingering.
+  - **Drawing**: the panel is painted with QPainter only once per step and size (cache of 48) and uploaded as a texture; the lane is rectangles of the same batch. `OffscreenFingering` is the offscreen scene of each one.
+- **Transposition**: Roll, Tablature, Staff, Voice and the string and fingering viewers shift the same way as the piano (Voice readjusts the octave with the transposed pitch); the drums and the karaoke have no pitch.
+- **Written pitch**: with a part of a transposing instrument (saxes, clarinet, trumpet, horn; guitar, bass and the tenor voice, which sound an octave below what is written), the staff bar has "Written" (the default, the notes as the player reads them: shifted by what the instrument's entry asks, `-transposition`) and "Concert" (as they sound). With an instrument that sounds as written, the 2 options stay disabled ("This instrument sounds as written"). It adds to the work's transposition and is saved per work (`stage.viewer_options`, `staff.pitch`).
+- **Drawing**: Roll, Tablature, Drums, Voice and Karaoke are `RhiCanvas` like the piano roll, with a single batch of rectangles per frame. The texts go in an atlas (`TextAtlas`); since the atlas can grow in the middle of a frame, each scene first asks for the entries it is going to use and then draws.
+- **Viewer engine** (`viewer_engine.py`): each scene (keyboard, waterfall, roll, tablature, strings, fingering, drums, voice, karaoke) is also drawn offscreen, without a window and given a time, with QPainter on a `QImage` (`OffscreenKeyboard`, `OffscreenFallingRoll`, `OffscreenPianoRoll`, `OffscreenTablature`, `OffscreenStringViewer`, `OffscreenFingering`, `OffscreenDrums`, `OffscreenVoice`, `OffscreenKaraoke`, each with its own clock; `render_frame` and `render_stage_frame` stack the viewers with the splitter's proportion). It is the input of the video exporter. The fixed staff (Notes) has its offscreen frame in `staff_frame.OffscreenStaff`: a hidden notes view of its own that is resized, set to the requested time, finishes its pending layout and is drawn with `QWidget.render` (the same time gives the same image). Pages and Strip do not have an offscreen frame yet: in the video the staff always comes out in Notes.
+- **Scrolling scene** (`scrolling_scene.py`): Drums and Voice share the time window with the playhead at 22 %, the zoom with the wheel and the click to seek.
+- **String viewers** (`string_viewer.py`, `string_viewer_controls.py`; the notes on the strings, `zapada/instruments/string_notes.py` and `tablature.py`): Guitar, Bass, Ukulele and Bowed strings. Each one is a scene of the engine (`StringViewerWidget` on screen, `OffscreenStringViewer` offscreen) with 3 areas: the horizontal neck (lowest string at the bottom, frets with their markers; on the bowed ones, without frets, the guide tapes of the 1st position and the band of the hand position), a panel on the right and a time lane below. On the neck what sounds is filled with its finger; each open string has its chip with the name to the left of the nut (always visible, with the chosen tuning), which fills and lights the string up to the nut when that string sounds open; what comes next, dotted and faint; all the frets are numbered and, if what sounds asks for frets beyond 15 with an open string between them, the neck is lengthened so as not to lose the nut; and with 1 or 2 notes sounding, faint, the other places that give the same note.
+  - **Guitar**: panel with the chord that sounds (its name, its quality and its diagram with fingers, open and muted strings) and the next one; tablature lane with the chord names. **Bass**: panel with the note, its string, fret and finger and its function in the chord of the work's harmony (the main source, as in Compare). **Ukulele**: like the guitar, with the strumming lane (down and up arrows taken from the attacks, with the stroke that sounds lit and the suggested pattern in the panel) or the tablature one. **Bowed**: panel with the note, its string and finger and the position; lane with string and finger of each note.
+  - **Fingering**: frets with `assign_frets` (Viterbi) within an area of the neck when a position is chosen; one finger per fret from the hand position (`hand_positions`, `event_fingers`, with a barre of finger 1 with more than 4 fretted notes). The bowed ones use `assign_bowed` with the semitones each finger reaches (`FINGER_REACH`). Violin, viola, cello and double bass use for now the same finger distances as the violin.
+  - **Viewer menu**: the native one comes from the entry (`viewer_catalog.string_viewer_of`): bowed strings in Bowed strings, fretted ones with the lowest string at E1 or lower in Bass, those with 6 strings or more in Guitar and the rest (ukulele, mandolin, charango) in Ukulele. Any pitched part can be read in any of the 4.
+  - **Options** (viewer bar, each one returns to the default with a right click): instrument of the family it is read with (7- and 12-string guitar, 5- and 6-string basses, fretless, mandolin, charango and the others with an entry), tuning of the entry, capo (guitar and ukulele), position, what each dot says (finger, note or degree in the chord), strumming lane and pattern (ukulele) and compact. They are saved per work in `stage.viewer_options`, like those of the fingering viewers (see `formats.md`).
+  - **Compact**: only the neck, without panel or lane; also with "Compact string viewers: only the neck" in the palette; a viewer shorter than 250 px becomes compact on its own.
+  - **Transposition and octave**: the notes shift with the transposition; what does not fit the instrument is shifted by an octave and the bar says so, as in Tablature.
+- **Extension point of the viewers**: each new family viewer adds its id to `view_state.VIEWERS`, its entry in `viewer_catalog.NATIVE_VIEWER_BY_FAMILY` (or per entry in `family_viewer_of`, like the string and fingering ones) and its rule in `viewer_block_reason`, and its panel in `Stage`, with its widgets and options gathered like `StringViewers` and `FingeringViewers` (`canvases`, `option_widgets`, `options()`, `set_options()`, `options_changed`, `apply`, `repaint`; the drums, the voice and the karaoke have their widgets in `Stage.song_canvases` and their data and options in `SongViewers`, with the same `options()`, `set_options()`, `options_changed` and `repaint`) and its options in `stage.viewer_options`, and its frame builder in `video_frames.OFFSCREEN_VIEWERS` to export it to video; the Viewer menu, the saving per work and the engine take it from there.
+
+**Measurements** (12-core CPU (24 threads), 1 thread): the Drums kit with "a rock work" (2594 hits, 3 toms) at 1920 x 540 (2026-12-04, 8400 frames at 60 per second, with other processes running): the batch of a frame takes 2.4 ms without the kit and 6.8 to 8 ms with it; repainting the kit image (675 x 540) costs 5.7 to 7.3 ms and happens in 57 % of the frames of this work (there is almost always something falling), below the 16.7 ms of a frame. Building the tablature of 3000 notes takes 57 ms and is done only when notes, instrument or transposition change; the batch of a tablature frame, 2.4 ms. With a band work at 1920 x 1080 (2026-12-03, median of 230 frames): the batch of a Drums frame takes 1.9 ms in lanes and 2.3 ms on the staff, Voice 3.3 ms (with lyrics and curve) and Karaoke 0.75 ms, all below the 16.7 ms of a frame at 60 per second. Offscreen, a 1920 x 1080 frame takes 6 ms (Drums in lanes), 9 ms (Drums on the staff), 8.6 ms (Voice), 2.1 ms (Karaoke) and 1.2 ms the fixed staff (7.5 ms the first one, which engraves with Verovio). An offscreen 1920 x 1080 frame takes 9 to 80 ms depending on the viewer (the first one of each scene is the most expensive because it builds its fixed images), so a minute of video at 30 frames per second is 16 s to 2.4 min of CPU per viewer on 1 thread (the video export can spread the frames among processes).
+
+**Measurements of the fingering viewers** (12-core CPU (24 threads), 1 thread, offscreen at 1920 x 400): a frame with the same note as the previous one (only the lane) takes 0.8 to 1.3 ms in the 5 viewers; the first frame of a new note, which paints the panel, 4.3 to 6.2 ms (Keys 4.3 to 5.9, Valves 4.7 to 5.3, Slide 4.5, Harmonica 4.7 to 5.7, Bandoneon 6.2), within the 16.7 ms of 60 frames per second. Building the line of 3000 notes: Keys 10 ms, Valves and Slide 14 ms, Harmonica 13 ms, Bandoneon 80 ms, and the sax suggestion 13 ms; it is done only when notes, entry, options or transposition change.
+
+**Measurements of the string viewers** (12-core CPU (24 threads), 1 thread, a dense part of 3000 notes; scripts outside the repository): building the notes with their fingering takes 70 to 120 ms and is done only when notes, instrument, options or transposition change. The batch of a frame on screen at 1920 x 560: guitar 4.3 ms, ukulele 2.4 ms, bass 1.8 ms and violin 1.6 ms, within the 16.6 ms of 60 frames per second (the GPU does the drawing). Offscreen at 1920 x 1080: guitar 15.5 ms per frame, ukulele 8.6, bass 8.8 and violin 9.5 (the first one, 12 to 59 ms); at 1440 x 560, 4 to 8 ms and the compact one 2 ms.
+
+### Notes in each viewer: Scroll and Falling
+
+Every pitched viewer has the **Notes** option in its bar: the viewer's own (the usual representation, the default; its label names it, for example the tablature), Scroll (the horizontal piano roll) or Falling (the falling piano roll). It replaces only the time lane (`roll_lane.py`, `RollLane`); the neck, the keyboard, the fingering panel and the lyrics do not change. It is saved per work in `viewer_options` (`notes`), right click goes back to the viewer's own, the V key moves the focused viewer through its 3 modes and the palette has 3 actions ("Notes in the viewer's own representation", "Notes as a piano roll scrolling sideways" and "Notes as a piano roll falling"). A section with N lines (Trumpet 1 to 3) draws a single roll with N shades. The Drums in Falling have 1 column per piece falling towards their kit. The exported video draws the chosen mode (`video_frames.show_notes_mode`). The family that saves the choice is `notes_modes.py`.
+
+**Painting cost**: batch per frame (`paint_scene`, target 16.7 ms), median of 60 frames, 3000 notes in 40 s, 1920 x 560, offscreen:
+
+| Viewer | Scroll | Falling |
+|---|---|---|
+| Guitar | 4.04 ms | 5.28 ms |
+| Winds (valves) | 0.77 ms | 0.83 ms |
+| Drums | 14.21 ms | 8.87 ms |
+
+All under 16.7 ms. Peaks: the Drums in Scroll reached 19.7 ms and the first frame of the guitar 37.5 ms (building the geometry, once per work).
+
+### Multitrack view
+
+A work with more than 1 instrument opens in the multitrack (`multitrack_section.py`, `multitrack_view.py`, `multitrack_canvas.py` and the drawing of each lane in `multitrack_lanes.py`); one with 1 instrument opens in its viewer. There is one lane per track, in the order of the Tracks panel.
+
+- **Bar**: "All parts", the number of tracks, zoom in and out (also `Ctrl+wheel`, `+` and `-`), "Follow playhead" and the height of the lanes (40 to 140 px, 56 by default). Following the playhead moves the time window on every frame while it plays.
+- **Ruler**: bars (or seconds if the work has no bars) and the Chords and Sections rows, always visible; when empty they offer to read the chords or find the sections (see "Consistency of the interface"). Dragging on the ruler sets the A-B loop (emitted on release); a click jumps.
+- **Header** (290 px, or more if the name and the instrument of some lane do not fit: the column takes just the width needed so they are not cut): color, icon, name, instrument and Open; below, M, S, the volume with its meter and the "I play" switch (exclusive among lanes and in sync with the bar's). Under 50 px of height it becomes 1 line without volume. M, S and volume operate on the same mix state that the panel rows had before, with `Ctrl+Z`; a track that is not in the mix has its controls disabled.
+- **Drawing per family**: voice with roll, pitch curve and syllables; keyboards with the 2 hands; guitar with roll, chords and strums; bass, winds and strings with roll; drums in rows with dots. The lane the user plays is tinted and says "Muted: you play it".
+- **Without notes**: the waveform of the track and its state, with the button drawn in the lane: "Queued for transcription", "Transcribing... N %", "Could not transcribe" with "Retry", or "No notes yet" with "Transcribe" (on the tracks that can be transcribed).
+- **Waveform**: the peaks of each track (200 per second) are computed in a separate thread and stay in `peaks/<track>.npz` of the analysis. In a band work, 1 track takes 0.70 s and the 9, 2.03 s.
+- **Opening a part** (double click on the lane or Open): the multitrack stays as a strip of lanes on top and the stage shows the part in its family viewer. The viewer's bar says "All parts › Part in Viewer" (the part chip is still the Part menu, the viewer the Viewer menu) and Split keeps working. `Escape`, the X or "Multitrack: back to all the parts" go back to all the parts. The open part is saved per work in `view.json` (`stage.multitrack.open_part`); the height, the zoom and the following are not saved. The strip shows all its lanes if there is room; with little height (split viewer and jobs panel open) it shrinks down to 1 lane and the rest is reached by scrolling, without enlarging the window. Each row of the strip keeps M, S and a small volume (without a meter) that fit in the 15 px row: they are the same controls as the full lane (`LaneHeader.set_layout_mode`), emit the same signals and write the same mix (a single source of truth), with the same translated tooltips and the right click that resets them; a click on them does not change the part. Recovering or removing a unit of Other rebuilds the lanes and the Part menu. Notices are placed over the multitrack and the stage together.
+- **Measurements** (12-core CPU (24 threads), offscreen 1920 x 1080 window with a 1238 x 885 canvas, a 306 s band work playing and following the playhead): the batch of a frame with the 9 real lanes takes 6.30 ms median and 7.43 ms at the 95th percentile (257 frames, 12334 rectangles); with 10 lanes (one repeated), 6.48 ms and 7.11 ms, against a budget of 16.7 ms per frame at 60 per second. Before batching the bar lines and the chord cells and caching the width of each text, the same frame took 15.5 ms median and 21 ms at the 95th percentile.
+
+### Docked mixer
+
+A REAPER-style mixer below the multitrack (and below the stage with a part open), above the transport (`mixer_dock.py`, `mixer_controls.py`). It opens and closes with the "Mixer" chip of the multitrack bar, with the palette ("Show or hide the mixer") or with `Ctrl+Alt+M`; the splitter between the work and the mixer changes its height (minimum 230 px); the button of the mixer bar maximizes it (the work is hidden) and restores it, also from the palette. Open, height and maximized are saved in `view.json` (`mixer`).
+
+- **Strip per lane** (about 78 px, with horizontal scrolling): color bar, icon, name with a tooltip, horizontal pan (double click or right click centers it; "L 30", "C", "R 30"), vertical fader with a dB scale (double click or right click to 0 dB), stereo meter with peak hold and a clip light (a click turns it off), M, S, Play along and Open. They are the same controls as the lane and write the same mix (with `Ctrl+Z`): what moves in a strip moves in its lane and the other way around.
+- **Master strip** on the right: the player volume (the same slider as the transport, cubic curve) and the output meter.
+- **Lane header**: a thin stereo meter and a compact pan (the strip with a part open keeps M, S and the volume).
+- **Pan**: from -100 to 100 per track; constant power on a mono track and balance on a stereo one, with a ramp, in the live mix, the Optimize proxy and the exported video. The mono law uses the square root of 2 (a track in the center stays the same and sounds 3 dB louder at the extreme), the same as REAPER's default pan. A curated unit adds its pan to its parent's and sounds even if its gain does not exceed the parent's: if its pan differs from its base's, the file is read twice (its own term and, subtracted, the base's with the base's pan; key `base_term` in the gains and the pans).
+- **Meters**: the mixer reports the peak of each channel of each track and of the output about 30 times per second; they fall at 0.7 per second, hold the peak for 1.2 s and the zone (green, amber, red) is set at -12 and -3 dB. Paused, they go back to zero.
+- **Measured cost** (a 306 s band work playing with the mixer open, offscreen 1920 x 1080 window, the same method as the Multitrack view): measured with a band work, the mixer open and playing, offscreen (median / p95): with 9 lanes, the canvas batch 6.1 / 6.7 ms; with 10 lanes, 6.4 / 7.0 ms. Each level report (about 30 times per second) costs 0.10 ms (p95 0.12 ms) in the interface. Repainting the whole mixer costs 6.8 / 7.5 ms.
+
+### Score view
+
+It is the Staff viewer of the stage: it is chosen in the Viewer menu, shown or hidden with `Ctrl+5` or the palette ("Show or hide the staff") and closed with the X of its bar or its header; with Split it is seen next to the piano, so video, notes and staff can be seen at once. The video is not hidden if no viewer is left. It starts hidden. With a part of a track (Part menu) it shows the fixed staff of that part, with Pages and Strip disabled because it comes from transcribing audio. It shows the score engraved with Verovio, read only, synced with the playback. The notes view control has 2 options again (Scroll, Falling) and the toggle-view shortcut goes through those two; the notes, comparison, spectrogram, lookahead and zoom options of the roll are shown whenever the roll is shown. The score bar (Notes/Pages/Strip, previous and next page, zoom, in Notes the "Use <key>" button and the key selector, close) goes inside the panel's header.
+
+- **Three views**: a "Notes | Pages | Strip" control in the panel's header, with Notes first and by default. It is saved per work (`score_layout` in `view.json`). In Notes the pages, the zoom and the page buttons are hidden; Verovio does not load the whole score until Pages or Strip is chosen. If the saved view is disabled for the work, it opens in Notes without overwriting what was saved.
+- **When Pages and Strip apply** (`score_reliability.py`): a score work is reliable; a MIDI work only if the original MIDI is quantized (`midi_quantization.is_quantized`, cached per file; an error from `mido` is logged and counts as not reliable); audio and video are not. If it is not reliable, Pages and Strip stay disabled with their explanation: "Audio transcription does not give reliable measures, meter or key." or "This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.". The review notice of the optical reading stays as it was.
+- **Annotated chord (Notes)** (`notes_view.py`): 3 areas in a row separated by thin lines. On the left the huge chord symbol (104 px, 120 px if the panel is 500 px tall or more, 72 px if it is under 1400 px wide; it shrinks if it does not fit) with the quality below ("Dominant", "Major"). In the middle the fixed staff, as big as fits, with each note annotated on the right: a guide line in the color of the hand up to its name ("C#4") and its function in the chord ("R", "3", "5", "7", "9", "#11"); the annotations stack with at least 24 px between them. On the right 4 facts: Root, Bass, Position ("Root position", "First inversion") and Sounding ("1 played · 4 with pedal", "7 played"); one without a value (the root of an interval) is not shown. Without notes, "No notes" and "Play the work or your MIDI keyboard.", with the staff empty and without facts (never dashes). In a narrow panel everything is compacted (300 px label, 220 px facts, 24 px gaps).
+- **Fixed staff**: a grand staff (treble and bass, with a brace) without meter, bar lines, cursor or rhythm. Right hand on top and left hand below; a note without a hand goes by pitch (middle C and above, on top). The color is that of each hand, and the neutral ink if the hand is not known. It is a minimal MEI engraved with Verovio in the same process (about 3 ms the first time) and passed through `QSvgRenderer`, with an LRU cache per notes, sustained notes, key, ink and spacing (`staff_mei.py`, `static_staff.py`). Below there is always room for the "Ped." of the sustain pedal, which is drawn while it is pressed. The key signature is drawn and only the accidentals the key signature does not cover are written. It respects the transposition. No note is lost for being short (`sounding_notes.py`): each one lasts on the staff at least its minimum figure, a sixteenth note at the work's tempo (the median between beats of `score/<source>.tempo.json`, or 120 quarter notes per minute without a tempo map), so the staccato of a transcription (a band work: notes of 30 to 50 ms) is seen as the keyboard lights it. In an audio transcription notes with a very low known velocity (under 20) are ignored while others sound; if they are the only ones, they are shown, so the staff never says "No notes" with the keyboard lit. A 0.1 s tail is kept and it is only redrawn if the chord changes.
+- **Pedal notes**: with the sustain pedal pressed (`pedal` stretches of the main source, passed by `work_view.py`), the notes released since it was pressed keep sounding: they are drawn with the color of the hand mixed at 40 % with the background, their name in a muted tone and their function with a faint border, and they count for the chord (`find_held_notes`). In Chopin's Ballade No. 1 at 0:54.7 E4 sounds and the pedal holds A2, G3, A3 and C#4: the chord is A7.
+- **Key** (`key_picker.py`): the selector of the bar shows "Key" and the chosen one ("No key", "G major"), with a check mark if it is the one suggested by the work (tooltip "This is the key suggested by the work"). Next to it, the "Use G minor" button applies the suggested one; it only appears if there is a suggestion and it is not the chosen one. The suggested one is estimated once per load of the main source with `estimate_key` on the notes weighted by duration. The selector opens a 400 px grid: "No key", the "Suggested by the work" row with its "Use" button, and the 24 keys in 12 rows by key signature (the number of sharps or flats, the major and its relative minor), with the suggested one in the accent color and the label "Suggested". It is fully operable with the keyboard: arrows to move, Enter to choose, Escape to close without changing. Choosing one rewrites the staff and the chord at once and is saved per work (`staff_key`). With transposition, the key used to write is transposed too (`key_names.transpose_key`) and the saved one stays in terms of the work.
+- **Live MIDI keyboard**: with Notes visible and the wait mode off, the notes of the MIDI keyboard are seen on the staff, the chord and the facts (without a hand, neutral ink, without transposing). It uses only the input of the `MidiService`, which now counts who asked for it (`acquire_input` and `release_input`): the ports are opened with the first one and closed with the last one, and the output is only opened if the wait mode asks for it. The staff never sends anything to a MIDI output. With the wait mode active, the staff releases the input.
+- **Layout of the stage**: from top to bottom, the video and the viewers in the order of their places (see "Stage and viewers"). The viewers are saved per work in `view.json` (`stage`) and the heights per notes view in the settings (`layout/stage_scroll` and `layout/stage_falling`, 4 values: video, viewers and the 2 parts of the piano in the order of the view; hidden parts keep their height). An old `view.json` with `panels.score` or `roll.mode` "score" opens with the staff on top.
+- **Work only if it is visible**: with the panel hidden the score is not engraved and the cursor and highlights do not move; when it is shown it is engraved (if needed) and catches up with the playback.
+
+- **Layout**: "Pages" (pages of 1500 x 2100 units with previous and next page buttons) or "Strip" (a single continuous strip with horizontal scrolling). The SVG is engraved once per work, layout and transposition, in a background thread, and cut into tiles drawn on demand; the highlights, the cursor, the markers and the loop are items on top, so it is not engraved again while it plays. The zoom (buttons or Ctrl+wheel) scales the view.
+- **Sync**: `score_timing.py` turns Verovio's timemap into seconds of audio with `tempo.json` (bars and beats) or, if it does not exist, with the MIDI's tempo. In an imported score work (`omr` or `notation`) the notes that light up and those a click jumps to come from the entries with `score_id` of `notes.json`, that is, the same ones the piano roll draws; a tie without its own entry jumps to the bar. If the ids of `notes.json` are not in the score (an old file, another version of Verovio) it is noted in the log and the timemap is used as in the works built from the transcription. The cursor is a vertical bar over the current system; the notes that sound are highlighted with the colors of the hands (right hand on the top staff, left on the others). In "Pages" the page changes on its own when the cursor moves to another. In "Strip" the strip advances on its own and continuously: while it plays, the cursor stays fixed at the same fraction of the width as the playhead of the roll (`PLAYHEAD_FRACTION`, 22 %) and the strip scrolls under it on each clock frame, interpolating x between the note start points of the timemap (`interpolate_anchor` in `score_timing.py`), so it does not jump from note to note. Only the scroll bar moves, without engraving again. A jump or a drag of the timeline takes it to that position even when paused; while paused the user can scroll it by hand and on resuming it follows again. At the start and the end the strip stops at its edges (it does not leave half a screen blank like the roll).
+- **Click**: a click on a note takes the audio to the start of that note; on the rest of the bar, to the start of the bar.
+- **Syncing with the recording** (`score_sync.py`): the palette (Ctrl+K, "Score sync" group, only with Pages or Strip in view) has "Sync the score with the recording", "Mark the next measure as starting now", "Arm the sync from the detected beats", "Clear the sync anchors", "Undo the last anchor change" and "Redo the last anchor change". With the mode active a click on a bar no longer jumps: it sets an anchor (bar, instant of the playback), and the `D` key marks the bar after the last one tapped, so each bar can be tapped while it plays. Each anchor is shown as a bar at the start of its measure (faint if it came from the automatic build): it is dragged sideways (it does not cross its neighbors) and right click removes it. With the table empty the mode builds itself from the tempo map or the downbeats of `markers.json`. The undo shares the work's Ctrl+Z with the hands and the mixer. Each change redoes the score's time without engraving the SVG again (the cursor, the lit notes and the markers are repositioned at once) and is saved in `score/<source>.sync.json` (docs/formats.md).
+- **Cost of the sync** (a score of 200 bars and 17 pages, `tempo-changes` repeated, with the suite's tests running in parallel): tapping a bar, with the clock, the reframing of the cursor and the saving, takes 4.1 ms median (5.4 ms at the 95th percentile; the maximum, 45 ms, was the first pass); redoing the time with the whole table, 4.3 ms; a cursor frame, 0.45 ms. Memory: +1 MB (253 MB RAM peak with the score and 200 anchors) and the file weighs 14 KB. It runs on the CPU, without a GPU. With strong rubato (tempo between 60 and 140 per minute) building from the downbeats leaves the cursor at most 0.008 bars from its real position; without building (a single straight line of constant tempo over that recording with rubato) the error reaches 2.85 bars, and built over a truly constant tempo it is under 0.05 bars.
+- **Transposition**: the transport's transposition is passed to Verovio (option `transpose`), so the score is engraved again with the notes shifted.
+- **Markers and A-B loop**: drawn as lines and a band over the score.
+- **Without a score**: a message and the "Create score" button are shown, which queues the score step with the usual progress dialog and, when it finishes well, loads the viewer. If the engraving fails, the error comes out with a code (`score-render-failed`).
+- **Full score** (score-all): the score built by the `score` stage carries one part per transcribed instrument (`score_parts.py`, the engine in `engines/omr/omr_tools/full_score.py`), in score order, with clef, transposition and staff per family, the drums with their percussion clef and the lyrics of the voice (see `docs/formats.md`, "Full score"). A work without tracks is built as before, with the piano. In Pages and Strip the bar has an "All instruments / <instrument>" selector (visible with 2 or more parts, `ScoreView.part_selector`): choosing a part engraves only those `<part>` elements of the MusicXML (`score_engraving.select_parts`, the piano's brace is kept if its 2 staves remain) and right click goes back to all. The viewer's cache keeps each part separately. The export (MusicXML, PDF) is still the whole score.
+- **Cost of building the score** (a band work, 156 bars, engine + PDF with Verovio, measured with `/usr/bin/time -v zapada-studio score`, with another suite running on the machine): 1 part (`piano-stem`, 1146 notes) 3.0 s and 203 MB maximum RAM; 5 instruments (drums, voice, piano, guitar and bass; 6538 notes, a 33-page PDF) 9.4 s and 237 MB. It runs on the CPU, without a GPU.
+
+## Pitch and tempo: independent mode and coupled mode
+
+The link button next to the transposition chooses how pitch and tempo relate (`pitch_speed.py` keeps the logic of the modes and `PlayerController.set_coupled` applies it):
+
+- **Independent** (the default, the usual mode): the speed is the user's (25 % to 150 %) and the transposition changes only the pitch. mpv stretches with Rubber Band R3, the library's "finer" engine (filter `rubberband=engine=finer:pitch=quality:formant=shifted:transients=mixed:detector=compound:phase=laminar:window=standard`, with `audio-pitch-correction=yes`, `speed` = speed, `pitch` = 2^(semitones/12)). It was chosen in a blind test against scaletempo2 (mpv's stretcher until then), Rubber Band R2, Signalsmith Stretch and Bungee: R3 sounded much better to everyone. With the filter in the chain mpv does not insert scaletempo2 and passes the speed and the pitch to the filter (measured with `ao=pcm`: 80 % and +3 semitones give 523 Hz and 1.25 times the duration).
+- **Coupled** (like a record player): the transposition of one semitone per step, in the same usual range (-12 to +12), also governs the speed, which becomes 2^(semitones/12): -1 semitone is 94 %, +1 is 106 %, and the range goes from 50 % to 200 %. Nothing is stretched, so there are no stretching artifacts: the audio chain has no stretching filter, mpv uses `audio-pitch-correction=no`, `pitch` = 1.0 and resamples with soxr at maximum precision (`audio-swresample-o=resampler=soxr,precision=33`, set when mpv is created because it only acts when resampling is needed). The speed control shows the resulting percentage, stays disabled and its tooltip explains that it follows the transposition.
+
+What stays in sync: the visual clock runs at the exact speed (not the rounded one shown), so roll, waterfall, keyboard, A-B loops, wait mode and practice follow the same time; the transposition is seen in the keyboard and the roll as always, and the live piano plays the transposed notes at the clock's speed.
+
+Rules:
+- Changing mode does not reload or move the position: the filter chain is changed (`af set`, with or without `rubberband`) and `audio-pitch-correction`, `pitch` and `speed` are reassigned, and the clock changes speed from the current position (the measured output duration matches the expected one).
+- The filter chain is only touched when changing mode. Moving the speed or the transposition with Rubber Band in place redoes nothing and produces no clicks (measured with a continuous wave: 16 changes in 0.15 s and in 3 s, without discontinuities above the signal itself), so there is no need to delay or group those changes.
+- At 100 % and 0 semitones the filter stays in place, it is not skipped: Rubber Band is not transparent at ratio 1 (a residue of -23 dB against the original), but starting or cutting the filter in the middle of the signal does produce a click (measured: up to about 19 times the level of the clean signal on entering, 4 times on leaving), worse than leaving it in place. That is why mpv starts with the filter already there (`af` in `build_mpv_options`) and only the link button removes it or puts it back, with a possible click at that instant.
+- Measured cost of R3 on a 24-core desktop: about 46 ms of its own latency and about 10 times real time on 1 core (approx. 10 % of a core while playing). mpv corrects that latency: the audio comes out aligned with the original's time within 18 ms (test clicks at 80 %, 100 % and 150 %) and `time-pos` advances at the same rate and with the same offset relative to `audio-pts` as with scaletempo2, so roll, waterfall and visual clock (`playback_clock.py`) do not change.
+- On uncoupling, the user's own speed comes back (it is remembered meanwhile: the speed shortcuts in coupled mode do nothing, but they save the value).
+- Progressive practice needs its own speeds: starting it uncouples, and coupling with a practice running stops it.
+- The transposition is not remembered per work (it always opens at 0), so a coupled work opens coupled and at 100 %.
+- The engine (filter, resampling, mpv properties) is isolated in `apply_audio_settings` and the constants of `pitch_speed.py`: changing it does not touch the logic of the modes.
+
+## Fine tuning, tuner and input calibration
+
+**Fine tuning** (chip to the right of the transposition, `tuning_control.py`): it opens a panel with 2 steppers, **Cents** (-50 to +50) and **A =** (reference A, 415 to 466 Hz; 440 by default). Works are assumed to be at 440 Hz: bringing the audio to 432 or to 415 (baroque) or correcting an out-of-tune recording does not move the notes of the viewers, which keep moving by whole semitones. The total shift received by the mixer, mpv, the Optimize proxy and the video export is `transposition + (cents + 1200 * log2(A / 440)) / 100` semitones, in floating point (`PlayerController.pitch_shift_semitones`); the keyboard, the live piano and the score use only the whole transposition. The chip stays empty at the default values and, otherwise, says for example "+12¢ 432". It is saved per work (`works/<id>/fine_cents`, `works/<id>/reference_hz`). Right click on a stepper returns it to its value; on the chip, both (action "Reset fine tuning", `Ctrl+Shift+0`).
+
+**Tuner** (action "Tuner", `Ctrl+T`, `tuner_dialog.py`): it listens to the microphone chosen in Settings only while the window is visible and shows the closest note, the cents and a needle. With an instrument and a tuning (the instrument entries with tunable strings) it points to the closest string and lists them. It has its own reference A (415 to 466 Hz, right click: 440). The pitch comes from SwiftF0 (CPU, ONNX) on a 0.25 s window and is refined with an FFT with a Hann window and zero padding, a parabolic peak on the logarithm and harmonics 1 to 4: the error measured with sine waves at -30, 0 and +12 cents is under 2 cents (the tests require it at 4 pitches, from 82 to 1000 Hz). A reading is valid if the confidence is at least 0.3 and the level -55 dB or more.
+
+**Input latency calibration** (action "Calibrate the input latency", Settings): it plays 6 chirp-like clicks (10 ms, 1 to 8 kHz, every 0.4 s), records them and measures each delay by cross-correlation with parabolic interpolation of the sample; the result is the median. With a known injected delay (0, 23.4, 87.65 and 140 ms) the error is under 2 ms. It is the basis of the latency calibration (what comes in through the microphone is compensated with this value).
+
+**Manual calibration with taps** ("Tap..." button next to "Calibrate" in Settings and the palette action "Calibrate the input latency by tapping", `dialogs/tap_calibration_dialog.py`, logic without Qt in `audio/tap_calibration.py`): the app gives 14 regular clicks (one every 0.5 s, after 1 s of silence) and the person taps along with them with the space bar or the Tap button, a note on the MIDI keyboard or a knock on the microphone (the first peak above 0.05 and 6 times the background noise is detected, and stamped within the block). Each tap is paired with the closest click, the first 2 and the outliers (more than 3 median absolute deviations, with a 25 ms floor) are discarded and the median of the rest, in milliseconds, is the input latency: the same `audio/input_latency_ms` value of the wait mode, the evaluation and the takes. With fewer than 5 paired taps it gives a notice (`tap-latency-few-taps`); a negative result (tapped before the click) or one over 250 ms (half the spacing between clicks) is rejected (`tap-latency-implausible`). The instant of each click comes from the output's clock (`SoundDeviceOutput`, `time.monotonic` plus the DAC delay) and the taps use the same clock. Right click on the result leaves it at "Not measured"; on the Settings row it goes back to "Not calibrated". Measured cost: the click costs 3.5 us per block of 256 samples (0.07 % of a core) and the computation 0.05 ms; with a known offset of 0, 35, 87.65, 140 and 220 ms and 4 ms of jitter the median falls within 2 ms (`tests/test_tap_calibration.py`; e2e with real clicks and a fake input in `tests/test_tap_calibration_e2e.py`). Note: the human tap adds its own lead or lag (people usually tap about 20 ms before the click); it is an estimate, and the loopback calibration is still the exact one.
+
+Cost of the tuner, measured on a 24-core desktop with a 0.25 s window at 48 kHz and a single ONNX thread: 6.5 ms of CPU per reading (6.4 ms of CPU and 6.5 ms of wall clock), and it analyzes at most every 100 ms, that is 6.4 % of a core at 10 readings per second, only while the tuner is open. Closed, the audio input is stopped and costs nothing.
+
+Tests: `tests/test_audio_input.py` (detector, calibration, shared input) and `tests/test_tuning_e2e.py` (real clicks with a fake microphone, `tests/fake_audio_input.py`; no test opens a real microphone).
+
+## Microphone in practice
+
+Singing or playing a single-note instrument against the work, with the audio input of Settings (`audio_input.py`, a single one open: the tuner, the calibration, "My voice" and the wait mode share it). The analysis is `audio/voice_pitch.py` (without Qt) on the tuner's detector (`tuning.PitchDetector`): every 50 ms or more it measures the pitch of the last 0.25 s window.
+
+**My voice** (chip of the voice viewer, palette action "My voice: on or off", right click turns it off): it draws the microphone pitch as a thick line over the bars, green if it is within 50 cents of the bar that sounds, red if not, white where there is no bar. Each reading is placed where it was sung: the center of its window minus the calibrated latency (`audio/input_latency_ms`, which is the round trip), brought to the work's position with the player's speed. The pitch is drawn in the bar's octave (a man's voice sings the melody an octave lower and it counts the same). It is only drawn while it plays, with up to 60 s of trail; a jump back (loop, click on the timeline) starts a new trail. Only on the grid (Roll, Karaoke and Both); not on the Scroll or Falling piano roll. If the microphone cannot be opened, the chip turns off and the notice bar says why.
+
+Palette actions without a shortcut: "Wait mode with the microphone: on or off" and "My voice: on or off".
+
+**Wait mode with the microphone**: the Practice panel has "Advance with" with 3 options (right click goes back to "MIDI keyboard"; also the action "Wait mode with the microphone: on or off"). The MIDI keyboard keeps working in all of them.
+- "Microphone: voice or single-note instrument": it advances when the expected note is sung or played within 50 cents (regardless of the octave), held for 3 readings in a row (0.15 s) with a spread of up to 120 cents, so as not to count slides or vibrato. A long note counts only once; a silence or a change of more than 100 cents releases it. A held note that is not the expected one counts as an error. For one-voice parts (voice, winds, strings).
+- "Microphone: acoustic piano (experimental)": it detects by blocks whether the expected notes sound (the peak of the spectrum at each one exceeds 6 times the median of its band) and counts them as played when it sees them in 2 readings in a row. A harmonic of another note can be confused; that is why it is marked experimental.
+The hits and errors go to the same statistics as with MIDI (`WaitTracker`, unchanged). The microphone picks up the speakers: with speakers the practice gets confused, the panel recommends headphones. The readings are analyzed in a separate thread ("microphone-pitch"): the audio thread only queues blocks (the oldest are discarded if there are more than 40) and one signal per reading reaches the interface.
+
+Measured cost, on a 24-core desktop, 0.25 s window at 48 kHz, a single ONNX thread, blocks of 1024 samples: ~15 readings per second at 4.3 ms of CPU each = 6.6 % of a core with a voice with vibrato; piano detection by blocks (5 expected notes) 1.4 ms per reading = 2.8 % of a core. The model is loaded once (0.09 s) and stays loaded; memory goes up ~18 MB over a process with the libraries already loaded (90 MB). Latency of the analysis: the reading comes out ~0.13 s after the sound (half the window plus the step, 4 ms of computation), and it is subtracted when placing it in time; with the device latency calibrated the note falls within 0.08 s of where it was sung (`tests/test_voice_pitch.py`).
+
+Tests: `tests/test_voice_pitch.py` (generated melodies, sine waves and a synthetic voice with vibrato, in tune and out of tune: hits, deviation in cents, latency compensation, wait mode matching, piano by blocks), `tests/test_voice_viewer.py` (the My voice line) and `tests/test_microphone_practice_e2e.py` (real clicks with the fake microphone of `tests/fake_audio_input.py`). No test opens a real microphone.
+
+## Work modes and instrument separation
+
+On import (by URL or with a local file) the dialog asks "What is in the recording":
+
+- **Detect it for me** (the default): the `detect-mode` stage listens to 6 windows of 10 s with CLAP and, if it sees a piano, separates a short fragment to check how much of the sound is piano. It decides piano solo, band or orchestra (rule in docs/formats.md, "Mode of the work"). If it is unsure between band and orchestra it records band as a provisional value (`doubtful`) and the import asks (see below).
+- **Piano solo**: Transkun on the original audio, as before.
+- **Band**: Transkun transcribes only the separated piano (`piano-stem`) and each separated track has its notes and the lyrics.
+- **Orchestra (experimental)**: Transkun on the mix. It is a bridge until it has a treatment of its own; the dialog marks it that way.
+
+All 3 modes separate the same way (decision of 2026-12-10): BS-Roformer-SW, the curation of its 6 tracks, the karaoke and DrumSep where they apply and the Mega on "other". The mode only decides the transcription, the lyrics and the score: in piano solo and orchestra the notes per track and the lyrics stay "does not apply" (`mode-uses-mix`, `mode-no-lyrics`) and the mixer still shows the separated tracks. A piano or orchestra work from before this adds the separation stages to "Complete missing steps".
+
+The dialog offers "Quick, without a project" by default (right click on that option goes back to it). Below the options the dialog says that the mode can be changed later with "Change the mode..." of the Work panel, without separating again.
+
+**Changing the mode of an already imported work.** In the STEPS section of the Work panel, a video or audio work shows "Mode: <mode>" (or "Mode: not chosen yet" in a work from before the modes) and the "Change the mode..." button (swap icon). While the work has jobs in the queue the button stays disabled with the reason in the tooltip. It opens a dialog (`app/dialogs/mode_change_dialog.py`) with the 3 modes, the current one marked "(current)"; when another is chosen, the text says what is recomputed, what is kept (the separated tracks and their curation, which are not separated again, the markers, loops and annotations, and the results that still serve), what stops being done in that mode and which corrections are lost (the lyrics corrected by hand or the corrected hands of a notes source that is redone; if there are none it says so). "Change the mode" stays disabled until a different mode is chosen. On confirming, the mode is saved as the user's choice and only the stages that depend on the mode are queued (`pipeline.plan_mode_change`), in a "Change the mode" job with the usual progress dialog; the redone outputs go to `backups/` first. Example: from piano solo to band the lyrics, the notes of each track and the score are queued, and the notes of the whole audio are kept; from band to piano solo, the notes of the audio (if missing) and the score, and the notes per track and the lyrics stop being shown but stay on disk. A work that is not separated (from before the decision of 2026-12-10) adds the separation first.
+
+**Result of the detection in the progress dialog.** State in `ImportSession.mode_question` (`countdown`, `doubtful`, `choosing`). The import starts the detection and the separation as soon as `audio.wav` is ready (it does not wait for the video); the detected mode is saved in an auxiliary file (`Transcription/mode.pending.json`, docs/formats.md) that the fetch folds into `work.json` when it writes it.
+- **Confident detection: a 10 s countdown.** No dialog opens. The band of the progress dialog (`mode_decision_panel.py`) says "Detected: <mode>. It continues by itself in N s." and offers "Continue now" (goes on with the detected mode) and "Change the mode" (stops the countdown and opens the choice). After 10 s without touching anything it goes on by itself with the detected mode (`chosen_by: detection`). The countdown uses the queue's clock, so the tests do not wait 10 real seconds. With the window closed the countdown goes on and does not bring the window to the front.
+- **Doubtful detection or "Change the mode": decision dialog** (`mode_decision_dialog.py`, modal). It shows a clear title ("I am not sure about the mode" or "Mode detected"), the mode, why (`detection_reason`, with the CLAP scores and, if there was one, how much of the sound the piano carries) and what that mode does (`mode_effect`). "Continue with <mode>" (the default, Enter) goes on with the detected mode (if it was doubtful it becomes the user's choice, `chosen_by: user`); "Change the mode" shows the 3 modes with what each one does, and choosing one is saved as the user's choice and queues what follows; "Back" returns to the first page. The doubtful one offers "Listen 10 s" and meanwhile runs what serves the possible modes (`pipeline.shared_steps`; between band and orchestra only `analyze`). With the window in the background it comes back to the front with the dialog open.
+- **Escape or the X do not decide**: the import keeps waiting and the band shows "Decide the mode", which reopens the dialog (in the choice if the user had asked to change). The pending decision is not lost.
+- **Full list of steps from the start.** Before the mode is known the list shows, besides Detect and Analyze, "Transcribe the notes" and "Generate score" as pending (`TaskSession.expected_stages`, `pipeline.announced_steps`). When the mode is decided, the announcement is replaced by the real steps (band: separate tracks, vocals, lyrics, drums, other and transcribe the tracks; piano or orchestra: transcribe and generate), the "N of M" count adjusts and the overall bar does not go back (`ImportSession.overall_fraction`). The rows keep their design.
+- The work does not become a project while it waits (`has_follow_up`). If the app closes while it waits, the work keeps the detected mode and "Complete missing steps" goes on with that mode.
+- "Listen 10 s" (`audio_preview.py`) plays the 10 s from the middle of `audio.wav` with its own mpv without video. It goes out through the system output; with the offscreen platform or `ZAPADA_AUDIO_DEVICE=null` it uses `ao=null`, so the tests never make sound. Choosing a mode or closing the dialog stops the listening. The "Listen 10 s" button lives inside the dialog.
+- A retry of a failed detection waits again for its result.
+
+**Order in band**: `fetch`, `detect-mode`, `separate-stems`, `curate-stems`, `separate-vocals`, `lyrics` (as soon as there are lead vocals), `separate-drums`, `separate-others` (with the curation of "other"), `transcribe-tracks` and `score`. Hard rule: no stage that reads notes starts before the whole separation finishes (the 5 stages of `pipeline.SEPARATION_STAGES` are in the `requires` of `transcribe-tracks`, `transcribe-piano-stem` and `transcribe-track`, and the queue makes them wait with `prerequisite_stages`). Why:
+- Separating and transcribing with Transkun compete for the same 8 GB GPU; in series no stage waits for memory or fails with `separation-low-memory`.
+- The notes are read only once and from the final track: the guitar or the piano with what the curation of "other" folds into them, and "other" already split into units (sax, organ, winds), each with its data entry.
+- The lyrics come out as soon as `separate-vocals` leaves the lead vocals, without waiting for the drums or the Mega: it is the first thing that can be seen (karaoke) and it uses the GPU for a short while.
+- The score stays last because it needs the notes of all the parts.
+
+The `separate-stems` stage uses BS-Roformer-SW on the whole audio (vocals, drums, bass, guitar, piano and other) and leaves the 6 tracks in `Transcription/stems/`. `separate-vocals` runs the karaoke model on the vocals (lead and backing) and `separate-drums` DrumSep on the drums (kick, snare, toms, hi-hat, ride and crash); each one adds its tracks to the same `stems.json`, skips the model if its input track is silent (it stays in `skipped_models`) and releases the model and its GPU memory at the end. They used to be a single stage, `refine-stems`: a work that already had it counts as done in both, and "Redo" and "Complete missing steps" treat them as ordinary stages. In a band work `transcribe-audio` stays "n/a" (the notes come from the separated tracks).
+
+**Transcribing the notes** (`transcribe-tracks`): a single stage reads all the parts of the Part menu with their family's engine (piano with Transkun, drums by hits, lead vocals and bass with SwiftF0, guitar, backing vocals and the rest with Basic Pitch; rules in docs/formats.md). In the import dialog and in the jobs panel it has one row per part with the name of the track, and while it runs the row says the instrument and the engine ("4-string bass · SwiftF0"); it unfolds into its steps. If a part fails, the others finish, that part's row turns red with its error and "Retry" queues the stage again, which skips the parts that already have notes. The separation rows say what they separate: the tracks of each stage and, in `separate-others`, the heads of each pass ("Sax, Organ, ... (pass 2 of 7)"), with the `subject` event of the progress protocol.
+
+**Curation of the 6 tracks** (`curate-stems`, CPU): as soon as `separate-stems` finishes, it measures the 6 tracks against the mix with the empty and leakage rules of the Mega heads, on its own scale (a threshold relative to the mix instead of the -50 dBFS of before; table in docs/formats.md, "Sensitivity and curating again") and sends to Discarded those that contribute nothing; if the drums stayed, EfficientAT decides whether they are a drum kit or orchestral percussion (rule in docs/formats.md). What it decides feeds what follows: discarded vocals do not go through the karaoke or the lyrics, discarded, percussion or doubtful drums do not go through DrumSep, and a discarded "other" does not go through the Mega. Measured with 4 min of synthetic audio (2026-12-10, CPU): 17 s in total with the loading of torch and the model, RAM peak 906 MB, within the cost of a CPU step of the queue (1500 MB, 4 cores); EfficientAT runs with 4 threads, those the queue reserves for it. Measured without listening on 10 works: the real SW tracks are between -4 and -24 dB from the mix and the clearly empty ones below -45 dB, so Normal only discards below -30 dB (or with almost no activity) and as leakage what is below -15 dB; a guitar at -15 dB that plays the whole song stays.
+
+The `separate-others` stage runs after `separate-drums` and `lyrics`: the 53-head Mega (BS-Roformer, fp16, passes of 8 to 27 heads depending on the free VRAM, see "Resources per step") on "other", and it writes its part of `curation.json` next to `stems.json`. If the curation discarded "other" it stays "does not apply" (`other-discarded`) and skips all its steps.
+
+Weights: no weight goes in the repository. The manifest `src/zapada/runtime/separation_models.json` is the single source of the 6 models (BS-Roformer-SW, BS-RoFormer Karaoke, MDX23C DrumSep, Mega 53, YourMT3 and EfficientAT `mn10_as`, 19.7 MB, MIT): file, URL, sha256, size, license and origin. The first time a stage needs a model, the `download-model` step downloads it to the `models` location (`<data>/models/separation` by default, see docs/formats.md, "Locations and configuration"; `ZAPADA_SEPARATOR_MODELS` or `config.toml` replace it and `ZAPADA_MEGA_MODELS` sets only the Mega's), with progress in bytes for the jobs panel. It downloads in 16 MiB chunks over 8 parallel connections to `<file>.part`, with 4 retries per chunk, resumes what was already downloaded if it is cut, verifies the sha256 of the whole file and only then renames it; a file that is already there and is not the official one is never overwritten (`model-hash`). The error codes (`model-missing`, `model-hash`, `model-download`, `model-no-space`) are in `docs/formats.md`.
+
+Origins: the Mega 53 comes from release v1.0.21 of ZFTurbo/Music-Source-Separation-Training (MIT). The karaoke comes first from `becruily/bs-roformer-karaoke` on Hugging Face. For BS-Roformer-SW and MDX23C DrumSep the original repositories of jarredou no longer answer (404): the only public copy is the `model-configs` release of nomadkaraoke/python-audio-separator (MIT repository, weights without a declared license), and the sha256 set in the manifest is that of the files used before. The permissions from the authors (jarredou, becruily) are pending.
+
+Measured (2026-12-03, empty cache, a 20 s clip of a tango work, GPU under the lock, real origin): `separate-stems` 23.8 s in total (separation 11.0 s; it downloaded BS-Roformer-SW, 699 MB, in about 13 s); `refine-stems` 17.1 s (it downloaded the karaoke, 204 MB, in about 3 s; the drums came out silent and DrumSep was not downloaded); `separate-others` 49.5 s (Mega 53, 1369 MB, in about 25 s, plus 24.4 s of inference). All passed the sha256 verification and the engine separated without errors.
+
+Memory: the first run reached 9.5 GB of RAM. Measured on a band work (306 s): the model built on the CPU with the 53 heads in fp32 took 4536 MB and a pass reached 8319 MB (the output accumulator of 53 tracks in fp32 and its counter of the same size). Now the checkpoint is read memory-mapped (`mmap`), the model is built directly on the GPU with only 8 heads and each pass copies its own from the map, and the counter is a single row: model loaded 827 MB, peak of a pass 2595 MB, peak of the whole stage 3190 MB. VRAM: peak of 2602 MB (before, between 3332 and 3841 MB), memory reserved by torch 1338 MB (before, 2400). Inference 237.4 s with the 53 heads.
+
+Full chain of a band work through `zapada-studio`, with the GPU lock (a band work, 306 s of audio, a copy; time inside the lock and RAM peak of each stage): `separate-stems` 65.1 s (3224 MB), `transcribe-piano-stem` 24.3 s (1939 MB), `score` 10.6 s (1777 MB), `refine-stems` 165.0 s (2451 MB), `lyrics` 25.5 s (3916 MB), `separate-others` 241.2 s (3191 MB, with the weights already downloaded). Total 531.7 s. Every progress line goes through the app's jobs model without errors, each step has its text and each stage ends at 100 %; the curation comes out with the same units (Organ, Sax, Trumpet, Winds) and discards as the prototype's, and the fold of the guitar gives +1.05 dB (prototype +1.08).
+
+New order measured with the app's queue (2026-12-03, 60 s of a band work, a copy, band, GPU under the lock, weights already downloaded, 8 GB GPU with 1678 MB already used by other processes): `separate-stems` 20.3 s (GPU peak +2708 MB), `separate-vocals` 27.8 s (+3513 MB), `lyrics` 26.3 s (+3138 MB), `separate-drums` 13.7 s (+2485 MB), `separate-others` 73.9 s (+2769 MB), `transcribe-tracks` 22.1 s for 7 parts (piano and guitar with Transkun on the GPU, one at a time, +1290 MB; lead vocals and bass with SwiftF0, backing vocals and the curated organ with Basic Pitch and the drums by hits, on the CPU, 3 side by side) and `score` 13.1 s. Since the clip lasts 1 minute, these are also the times per minute of audio: about 162 s of separation with the lyrics and 22 s of notes. The loading of each model goes inside its stage's time, because each stage loads its model once and releases it at the end; the GPU was at 96 to 100 % in every stage except in the CPU parts. The system RAM went up at most 3.9 GB over the startup level (a machine shared with other processes: an approximate figure). The queue started `transcribe-tracks` at 162.1 s, after `separate-others` (162.0 s), the last separation, finished; `transcribe-piano-stem` is no longer queued in band.
+
+**Separate instruments** (Work panel): it appears in works with a recording that do not have tracks yet. It switches the work to band and queues in the same order as the import (`pipeline.SEPARATION_STEPS`): the 4 separations with the lyrics after the vocals, the transcription of all the tracks and the score. It is not offered for a MIDI or score work.
+
+Measured on a 229.9 s song (a copy): detection 11 s (band, `many` 0.929); separation 180.5 s (mix 51.2 s, vocals 99.0 s, drums 24.4 s); VRAM peak 4107 MB over what other processes already used. The costs per step come from "Resources per step" and the queue compares them with the real free VRAM. The separated piano came out at -27.96 dBFS and Transkun got 578 notes against 486 from the mix.
+
+Measured RMS levels (dBFS): vocals -22.1, drums -26.4, bass -22.2, guitar -34.4, other -23.4, lead vocals -22.3, backing vocals -42.7, kick -29.5, snare -34.9, toms -31.9, hi-hat -46.8, ride -61.3, crash -57.6. The silence threshold, -50 dBFS, sits between the real continuous tracks (the lowest, -43) and the cymbals with isolated hits (below -57).
+
+Known limitations:
+- A band work with the piano discarded has no piano notes source: `transcribe-piano-stem` stays "n/a" (`piano-discarded`). On import nothing else is queued after the separation. With "Separate instruments" the transcription is queued in advance and ends "n/a" if there is no piano.
+- The separation uses the GPU (NVIDIA, AMD, Intel or Apple) if there is free VRAM (`separation-low-memory` if there is not); without a GPU, or with the processor set to CPU only, it runs on the CPU (see "Transcription without an NVIDIA GPU").
+- Orchestra is experimental.
+- A real SW track more than 30 dB below the mix, or a faint copy of another track below -15 dB, goes to Discarded in Normal; it is recovered from Discarded or by raising the Sensitivity.
+
+## Lyrics of the lead vocals (`lyrics` stage)
+
+In band mode, as soon as `separate-vocals` finishes (before the drums and the Mega), the `lyrics` stage transcribes the `lead_vocals` track with WhisperX large-v3 (`int8_float16`, GPU) and writes `Transcription/lyrics/lyrics.json` (format in docs/formats.md). It loads each model once per run: first Whisper, which is released from the GPU when it finishes transcribing, and then the language's alignment model. It does not apply (it stays "n/a" with its reason) if the work is not band, if there is no lead vocals track or if it is silent. Whisper is the default source and uses no lyrics service or network: `HF_HUB_OFFLINE=1` forces it to use only the models already downloaded. The network calls are the first use of each language, which downloads its alignment model (see below), and the LRCLIB search when you ask for it (see "Lyrics from another source and editing"); after that the stage runs without network.
+
+Whisper detects the language over 8 windows of 30 s spread across the song, adding their probabilities. A single window is not enough: in a band work, the first one (the intro, almost instrumental) gave English with 0.31 and the rest Spanish (between 0.33 and 0.87 each); the vote gives Spanish with confidence 0.577. If `work.json` brings `lyrics_language`, that language is used without detecting. Our own syllabification is for Spanish; the other languages keep each word as a single syllable.
+
+The lyrics are seen in the Karaoke viewer and over the bars of the Voice viewer (see "Stage and viewers"); if they are missing, the karaoke bar says so, and if they cannot be read, a floating notice gives the error (`lyrics-unreadable`).
+
+**Language of the lyrics in the Work panel** (`lyrics_language.py`): a selector with "Detect automatically", then the languages aligned word by word (the table of `zapada.lyrics.align_models`) and at the end the rest of Whisper's 100 languages (`zapada.lyrics.language.WHISPER_LANGUAGES`), marked "(verses only)". The names go in the interface language (table `LANGUAGE_NAMES`, translated in every catalog), each group in alphabetical order with `QCollator`. It appears in works with a recording except piano solo or orchestra ones. Choosing a language saves it in `work.json` (`pipeline.record_lyrics_language`; "Detect automatically" removes the key) and, if the lyrics already exist and were made in another language, the `lyrics` stage shows "Outdated: the lyrics language changed" in the jobs panel, with "Redo". Setting the same language Whisper detected does not make it out of date. Below the selector it says which language the current lyrics were made with ("Current lyrics: Spanish, detected (58 % sure)" or "set by hand") and, if they are out of date, that they have to be redone. Right click goes back to detecting.
+
+### Lyrics from another source and editing
+
+Whisper is still the default lyrics. If the work has lead vocals, the Work panel adds below the language the **LYRICS SOURCE** section (`work/lyrics_source.py`), with the current source ("Current lyrics: Whisper", "LRCLIB", pasted text or `.lrc` file, plus a mark if it was corrected by hand) and 5 actions, also in the command palette (Ctrl+K, "Lyrics" group):
+
+- **Search lyrics on LRCLIB...**: opens a dialog with the title and the artist of the work, editable. Only when Search is pressed does a query go to `https://lrclib.net/api/search` with those 2 pieces of data, nothing else. The User-Agent is `Zapada Studio/<version> (https://zapada.com.ar)`, without data about the user or the work. The results come with those of the duration closest to the work's first and say whether they bring times or only text; the address is changed with `ZAPADA_LRCLIB_URL` (the tests use a fake server).
+- **Paste lyrics...** and **Open .lrc file...**: one verse per line; the `[mm:ss.xx]` marks keep their times as a hint of the window where to align (`zapada.lyrics.sources`).
+- **Back to Whisper lyrics**: runs the `lyrics` stage again as always.
+- **Edit lyrics...**: opens the editor.
+
+Choosing a source leaves the text in `Transcription/lyrics/provided.json` and queues the `lyrics --provided` stage: the text is not transcribed, **it is aligned on this computer** with the language's alignment model against the `lead_vocals` track (which writes `lyrics.json` with its `source`; format in docs/formats.md). If no language is set and there are no earlier lyrics, it asks for the language, because the model is the language's. Text without times is aligned as a single segment over the whole vocals; so that the GPU memory does not depend on the duration, the audio goes to the model in 30 s windows (`zapada.lyrics.chunked_alignment`). Without this, a band work (306.5 s) ran out of memory on an 8 GB card.
+
+**Not overwriting what was corrected**: `lyrics.json` carries `is_edited` as soon as something is corrected. The question ("Replace the corrected lyrics?") is in a single place, `MainWindow.start_task`, through which every action that queues steps passes: each `TaskRequest` says in `stages` which steps it redoes from scratch and, if `lyrics` is among them and the lyrics were corrected, it asks before queuing (another source, back to Whisper, the Redo button of the jobs panel, the stage's button, running everything, "Separate instruments"). If the answer is no, nothing is queued and `lyrics.json` stays intact; if it is accepted, a copy stays in the work's backups folder. From the command line, the engine refuses with `lyrics-edited-protected` unless it is passed `--replace-edited` (the app adds it when queuing, already with the user's permission).
+
+**The editor** (`viewers/voice/lyrics_editor.py`, on the model without Qt of `zapada.lyrics.editing`): the list of verses with their editable text, and below a strip with the verses as bars. A whole verse, one of its edges or a word is dragged; Undo (button and Ctrl+Z) reverts the changes one by one; "Merge with next" and "Split at cursor" work on the verses; changing the text of a verse marks it with * (`needs_realign`) and **Realign verse** runs `lyrics --realign-verse N`: it puts only that verse back in time, in a window around where it is, without touching the others. Each change is saved at once in `lyrics.json` and the Karaoke and Voice viewers reread it. Reopening the work keeps what was corrected.
+
+Cost of aligning a given text, measured on 2026-12-08 with `zapada-studio lyrics --provided` on a copy of the vocals of a band work (306.5 s, 48 verses, the text of its Whisper lyrics pasted without times, Spanish): 13.8 s in total, 11.3 s of aligning the text, RAM peak 2.28 GB and about 2.1 GB of VRAM more than without the process (peak of the card 4189 MB with 2045 MB from other programs). The median difference of verse start against Whisper's lyrics is 0.012 s; one verse differs by 9.9 s (the doubtful stretch of a band work that already appears below). Aligning 1 verse with `--realign-verse` loads the same model, but over a window of a few seconds.
+
+### Alignment models per language
+
+WhisperX picks the alignment model of each language on its own, and several of those it brings by default cannot be used: torchaudio's VoxPopuli ASR for Spanish, French, German and Italian is CC BY-NC 4.0 (non-commercial; the torchaudio documentation of each `VOXPOPULI_ASR_BASE_10K_*` and the README of facebookresearch/voxpopuli say so); those for Hebrew (`imvladikon/wav2vec2-xls-r-300m-hebrew`), Hindi (`theainerd/Wav2Vec2-large-xlsr-hindi`) and Croatian (`classla/wav2vec2-xls-r-parlaspeech-hr`) declare no license; the Danish one (`saattrupdan/wav2vec2-xls-r-300m-ftspeech`) refers to the conditions of the Danish Parliament, and the Vietnamese one (`nguyenvulebinh/wav2vec2-base-vi-vlsp2020`) is CC BY-NC 4.0.
+
+That is why the stage does not use WhisperX's default models: it passes to `whisperx.load_align_model` the folder of the model chosen in a single table, `src/zapada/lyrics/align_models.py` (40 languages), with the Hugging Face repository, the fixed revision, the license and the sha256 and size of the weights. The licenses were verified on 2026-12-03 in the model card of each repository (`license` metadata of the Hugging Face API). Only Apache 2.0, MIT, CC BY 4.0 and CC0 go in (`ALLOWED_LICENSES`, in the same file; `tests/test_lyrics_align_models.py` guards it). Replacements:
+
+| Language | Before (WhisperX) | Now | License |
+|---|---|---|---|
+| Spanish, French, German, Italian | VoxPopuli ASR base 10k (CC BY-NC 4.0) | `jonatasgrosman/wav2vec2-large-xlsr-53-spanish`, `-french`, `-german`, `-italian` | Apache 2.0 |
+| English | torchaudio `WAV2VEC2_ASR_BASE_960H` (MIT) | `facebook/wav2vec2-base-960h`, the same model on Hugging Face, to have a single download mechanism | Apache 2.0 |
+| Danish | `saattrupdan/wav2vec2-xls-r-300m-ftspeech` (Danish Parliament) | `saattrupdan/wav2vec2-xls-r-300m-cv8-da` (Common Voice 8) | Apache 2.0 |
+| Hebrew | `imvladikon/wav2vec2-xls-r-300m-hebrew` (no license) | `imvladikon/wav2vec2-large-xlsr-53-hebrew` | Apache 2.0 |
+| Hindi | `theainerd/Wav2Vec2-large-xlsr-hindi` (no license) | `infinitejoy/wav2vec2-large-xls-r-300m-hindi` (Common Voice 7) | Apache 2.0 |
+| Vietnamese | `nguyenvulebinh/wav2vec2-base-vi-vlsp2020` (CC BY-NC 4.0) | `anuragshas/wav2vec2-large-xlsr-53-vietnamese` (Common Voice) | Apache 2.0 |
+| Ukrainian | `Yehor/wav2vec2-xls-r-300m-uk-with-small-lm` | `Yehor/w2v-xls-r-uk` (the same repository, renamed) | Apache 2.0 |
+| Croatian | `classla/wav2vec2-xls-r-parlaspeech-hr` (no license) | none: there is no Croatian wav2vec2 model with a free license (the VoxPopuli ones are CC BY-NC 4.0) | |
+
+The other 30 languages keep WhisperX's model, already verified: Apache 2.0 all except Turkish (`mpoyraz/wav2vec2-xls-r-300m-cv7-turkish`, CC BY 4.0, asks for attribution) and Swedish (`KBLab/wav2vec2-large-voxrex-swedish`, CC0). Galician (`ifrz/wav2vec2-large-xlsr-galician`) has the header of its card malformed: the line `license: apache-2.0` is in the body of the README. Norwegian (`no`, `nn`) uses models of 1 billion parameters (3.9 GB of weights): it needs about 5.3 GB of free GPU memory to align.
+
+A language that is not in the table (today Croatian, and any that Whisper detects without a free model) comes out by verses: each Whisper segment is cut into verses and its time is spread among them by number of letters; the words stay without a time (`alignment: verse` in `lyrics.json`). The jobs panel says so in the lyrics row ("Done ... · by verse", with the explanation on hover).
+
+Download: the first use of a language downloads from `https://huggingface.co/<repository>/resolve/<revision>/` the configuration, the vocabulary and the weights to `ZAPADA_ALIGN_MODELS` (by default the `models/align` folder of the app's data, one folder per model and revision), with the step "Download the model (first time only)". The weights are verified by sha256 while they download and again on each run before loading them (`lyrics-align-model-hash` if they do not match; `lyrics-align-model-download` if they could not be downloaded). The fixed revision makes the small files immutable. Spanish: 1.26 GB in 18.1 s; the verification of each run, 0.7 s.
+
+Credits (`credits.py` and `docs/licenses.md`): WhisperX and Whisper large-v3 (already in use), plus the alignment models of the table, each one with its author and license; the Turkish one requires attribution (CC BY 4.0, author `mpoyraz`). No VoxPopuli model remains in use.
+
+### Measurements
+
+Measured with `zapada-studio lyrics` (copies of the tracks, `flock` on the GPU; VRAM and RAM: peak of the process according to `nvidia-smi` and `VmHWM`). The first 2 rows are the first measurement; those of 2026-12-03 compare, on the same `lead_vocals` of a band work, the previous model (VoxPopuli) and the new one.
+
+| Work | Alignment | Audio | Whisper load | Detection and transcription | Alignment | Total time | VRAM peak | RAM peak |
+|---|---|---|---|---|---|---|---|---|
+| Band work | VoxPopuli | 306.5 s | 15.1 s | 7.4 s | 7.1 s | 32.5 s | about 3.7 GB | 3.78 GB |
+| Tango work | VoxPopuli | 203.1 s | 15.9 s | 4.1 s | 1.8 s | 25.1 s | about 3.3 GB | 3.66 GB |
+| Band work | VoxPopuli (before) | 306.5 s | 11.8 s | 6.9 s | 2.9 s | 24.2 s | 3566 MB | 3949 MB |
+| Band work | jonatasgrosman Spanish (3 runs) | 306.5 s | 9.0 to 9.9 s | 6.7 to 6.8 s | 3.9 to 4.2 s | 23.1 to 24.7 s | 3566 MB (2768 MB when aligning) | 3952 MB |
+| Band work with `lyrics_language: hr` | by verses | 306.5 s | 8.9 s | 4.9 s | does not run | 17.5 s | 3596 MB | 3952 MB |
+
+The new alignment includes releasing Whisper, verifying the weights (0.7 s) and loading 1.2 GB instead of 0.4 GB: 1 s more than VoxPopuli. The VRAM peak is still Whisper's; when aligning, the process reaches 2768 MB, which is why the alignment asks for the weights of its model plus 1600 MB free before loading it. Per minute of audio, without the loading: about 2.1 s in a band work (10.6 s of compute for 5.1 min). The stage needs 4000 MB of free GPU memory at the start (`lyrics-low-memory` if there is not).
+
+Comparison on a band work of VoxPopuli against the new model (the same Whisper transcription, 248 words with the same text; 2 runs of the new model give the same file):
+
+- Words with a time: 248 of 248 in both; syllables with the time of their letters: 534 in both.
+- Difference of word start: mean 0.109 s, median 0.040 s, maximum 5.507 s; 34 words differ by more than 0.1 s and 6 by more than 0.5 s. The 6 are between 130 s and 152 s ("¡Eh!", "¡Oh! ¡Vamos todos! ¿Quién viene?"), a stretch where both models hesitate: VoxPopuli stretches "¡Oh!" 5 s and "¿Quién" 5.3 s; the new one stretches "¡Hey!" 3.7 s and "viene?" 5.9 s, with a confidence of 0.01 to 0.2 on the words in the middle.
+- Mean confidence of the words: 0.761 with VoxPopuli and 0.831 with the new one (they are different models: it serves as a reference, not as proof).
+- Verses: 49 against 48, 40 the same. 3 cuts by a pause of 1.0 s change: "un farol sobre el mar, para todos es una fiesta," becomes one verse and "para ustedes cada noche," another; "cantamos al viento, cantamos a la lluvia." stays as 1 verse instead of 2.
+
+The new model is not worse in numbers: the same coverage and differences concentrated in a stretch doubtful for both. It remains to be checked by ear, like the verse cuts.
+
+Short verses without punctuation are joined to a neighbor (pause under 3 s): in a tango work, "Cuando" is joined to "las luces del puerto" (a 1.8 s pause). Pending by ear: the cuts by a 1.0 s pause and the number of verses of a band work (48).
+
+## Transcription per track (on-request stage `transcribe-track`)
+
+`zapada-studio transcribe-track <work> --track <track> --instrument <entry>` transcribes a separated track with the chosen instrument and writes `Transcription/midi/track-<track>.notes.json` plus its entry in `tracks.json` (format and rules in docs/formats.md). It does not run on its own: the Part menu and the notes button of the Tracks panel queue it (`JobQueue.enqueue_track_transcription`), which before starting copies the previous notes of that track to `backups/`. It requires the whole separation (the 4 stages). The notes of all the tracks together are produced by the `transcribe-tracks` stage of the pipeline (see "Work modes and instrument separation"). It also writes `track-<track>.mid` with the same notes (the drums on General MIDI channel 10).
+
+- **Entry of the part (`instrument_choice`)**: `tracks.json` saves whether the person chose the entry (`user`, kept when transcribing again) or it is the automatic suggestion (`suggested`, the Part menu uses the current suggestion, for example the curation's). An earlier entry, without the field, keeps its data entry, except the generic `roll` when there is already a specific suggested one, which wins (`parts.resolve_instrument`).
+- **Pitched instruments**: the engine of the entry's family, from a single table (`track_notes.ENGINE_BY_FAMILY`, chosen with the measurement of "Transcription quality per family"; detail in docs/formats.md). Notes outside the entry's range are discarded; monophonic instruments are left with a single voice and the voices add the continuous pitch curve. `tracks.json` saves the engine and its version (`engine`, `engine_version`).
+  - **Violin and viola** (`yourmt3`, since 2026-12-07): YourMT3 YPTF.MoE+Multi (noPS, Apache-2.0), in the single environment, on the GPU (queue slot, `ENGINE_RESOURCES`) or on the CPU if there is none. Its weights (561 MB) are downloaded on first use. Detail, measurement and limits in "YourMT3 on the bowed strings".
+  - **Voice, bass, brass, cello, double bass and saxes**: SwiftF0 0.3.0 (MIT) plus its segmentation into notes (`segment_notes`), with its 135 KB ONNX model that comes in the wheel (`model.onnx`, sha256 verified), on onnxruntime on the CPU in the `engines/pitch` environment (`swift_f0_notes.py`). It looks for the pitch only within the entry's range, with half a semitone of margin: that way it does not jump to an octave the instrument does not have. The track is read in 30 s windows with SwiftF0's streaming (it gives the same as passing it whole, checked frame by frame) to report the progress. The intensity of each note comes from its strongest frame against the strongest note of the track (40 dB range) and the voice curve is the pitch of each 16 ms frame with confidence from 0.5 (`zapada.transcription.pitch_tracking`). Notes come in from confidence 0.3 (`NOTE_VOICING_THRESHOLD`): before segmenting, the confidence is shifted so that 0.3 lands where SwiftF0 decides (0.5), because on a soft separated track the pitch comes out right with low confidence (see "Note coverage"). Before the model, the track is brought to a peak of -1 dBFS (`pitch_tracking.normalize_peak`): SwiftF0's confidence goes down with the input level and a separated track arrives low (see "Winds and violin of a funk work").
+  - **Guitar** (`guitar`, `guitar-7-string`, `guitar-12-string`, the `guitar` track of the separation or a curated unit with those entries): Basic Pitch plus the presence threshold, on the CPU. From 2026-12-03 to 2026-12-04 it went with Transkun, which won on the clean guitar of Guitar-TECHS but is a piano model: on the separated, distorted guitar of a rock work it covered 6.2 s of the 129.9 s in which it plays (see "Presence threshold"). The viewer still computes the string and fret of each note.
+  - **Woodwinds, harmonica and the rest** (plucked strings that are not guitar, keyboards, pitched percussion, choir, generic): Basic Pitch 0.4.0 with its ONNX model (`nmp.onnx`, sha256 verified) on onnxruntime on the CPU, in `engines/pitch` (without TensorFlow). In the woodwinds SwiftF0 puts the flute an octave lower, so they stay with Basic Pitch, except the saxes (`track_notes.ENGINE_BY_INSTRUMENT`), where SwiftF0 wins. The notes come from 2 passes over the same model output (`zapada.transcription.basic_pitch_notes`): the usual one, and the attacks one, which follows each note with an attack down to probability 0.15 (see "Note coverage of Basic Pitch").
+
+  Table of engines per family (`track_notes.ENGINE_BY_FAMILY`, the only place of the rule, with the entries that do not follow their family in `ENGINE_BY_INSTRUMENT`; what is not in the table goes with Basic Pitch):
+
+  | Transcription family | Entries | Engine | Why |
+  |---|---|---|---|
+  | `bowed` (`ENGINE_BY_FAMILY`) | violin, viola | YourMT3 | note F1 of 0.888 against 0.833 on URMP; only the single lines, the sections stay with Basic Pitch |
+  | `bowed`, cello and double bass (`ENGINE_BY_INSTRUMENT`) | cello, double bass | SwiftF0 | double bass: YourMT3 gives 0.669 against 0.852; cello: 0.761 against 0.732 on URMP, but on the soft cello of a funk work it covers 0.10 of what sounds (0.24 with the peak at -1 dBFS) against more than 0.8 for SwiftF0 |
+  | `voice` (monophonic), `bass`, `brass` | solo voices, basses, brass | SwiftF0 | it wins in the measurement per family (bass 0.816 against 0.693, voice 0.722 against 0.517); notes from confidence 0.3 |
+| `woodwind`, only the saxes (`ENGINE_BY_INSTRUMENT`) | soprano, alto, tenor and baritone sax | SwiftF0 | on URMP, note F1 of 0.895 against 0.772 for Basic Pitch |
+  | `guitar` | `guitar`, `guitar-7-string`, `guitar-12-string` | Basic Pitch plus the threshold | Transkun does not see the separated, distorted guitar (a rock work: 6.2 s of 129.9 s; Basic Pitch, 118.4 s) |
+  | `fretted` (the rest) | ukulele, mandolin, banjo, charango, cuatro, cavaquinho, bouzouki | Basic Pitch | they never went to Transkun |
+  | `keyboard`, pitched `percussion`, `woodwind`, `harmonica`, `generic`, choir | piano and keyboards of a separated track, harp, mallets, woodwinds | Basic Pitch | the piano uses Transkun only in its own stage (`piano-stem`), on the `piano` track |
+
+  No entry goes with Transkun in `transcribe-track` (`test_no_sheet_with_pitch_goes_to_the_piano_model` proves it). `engine_command` and the queue's GPU slot (`ENGINE_RESOURCES`) still know how to run it, for the test bench and in case a future measurement chooses it again.
+- **Drums**: our own hit detector (librosa, without models) on the 6 DrumSep tracks, with the intensity of each hit and General MIDI notes. It separates the open hi-hat from the closed one (if the band from 5 kHz falls less than 10 dB in 150 ms, it keeps sounding: open) and spreads the toms by the fundamental of each hit (the lowest peak within 10 dB of the strongest; the toms are the peaks of the histogram of those fundamentals, and one with less than 15 % of the hits is added to its neighbor).
+
+Measured with `zapada-studio transcribe-track` on a copy of a band work (306.5 s), all on the CPU (VRAM 0), with the machine shared (load 3), when every pitched track went with Basic Pitch (with today's engines, see "Real use" in "Transcription quality per family"):
+
+| Track | Entry | Total time | RAM peak | Notes | Out of range |
+|---|---|---|---|---|---|
+| bass | bass-4-string | 6.4 s | 659 MB | 1037 | 0 |
+| guitar | guitar | 6.4 s | 660 MB | 645 | 135 |
+| lead_vocals | tenor | 6.3 s | 659 MB | 653 | 53 |
+| drums | drum-kit | 17.0 s | 1.18 GB | 3057 | 0 |
+
+On the pitched tracks, about 0.5 s is the reading, between 1.1 and 1.4 s the inference and 1.4 s building the notes; the rest is starting the 2 processes. In total, about 1.2 s per minute of audio. The drums go almost entirely into reading the 6 tracks and looking for the hits of each one.
+
+Drums in a band work, hits per piece: kick 514, snare 767, hi-hat 1163 (899 closed and 264 open), ride 141, toms 472 (75 low, 263 mid and 134 high; with the previous rule 420 high came out), crash 0 (its track is at -59 dBFS and only brings the echo of the others; a track whose 90th percentile of level does not reach -40 dBFS gives no hits). The fundamentals of the toms of a band work gather near 61, 192, 255 and 413 Hz; the 255 Hz group (65 hits, 14 %) stays with the 192 one because there are 3 tom notes. The hits under 80 Hz do not fall together with the kick (1 of 54), so they are a floor tom and not echo. In the hi-hat of a band work the decay does not split into 2 clear groups as in the reference (it goes from -5 to 40 dB almost evenly): the 264 open ones are unconfirmed by ear. At 90.7 BPM, the share of hits that falls on the sixteenth-note grid is 0.99 on the kick, 0.94 on the snare, 0.96 on the hi-hat and 0.88 on the ride. The drums take 11.1 s with a peak of 1.18 GB (the 2 new rules add less than 1 s).
+
+Against a reference with known hits (`scripts/measure-drum-hits.py`: 32 bars at 112 BPM with 420 hits, 6 of them open hi-hat and fills of 3 toms, rendered piece by piece with FluidSynth, each piece on its track with echo of the others, 30 ms tolerance). FluidR3_GM has 3 different toms; the Black Pearl, Red Zeppelin and Blonde Bop kits have 4 pieces and use the same drum for 45 and 47, so there the right answer is 2 toms (45 and 50):
+
+| Bank | Echo between pieces | F1 | Toms with the right note (before, previous rule) | Open or closed hi-hat right |
+|---|---|---|---|---|
+| FluidR3_GM | -30 dB | 0.980 | 62 of 64 (16 of 64) | 168 of 168 |
+| FluidR3_GM | -24 dB | 0.949 | 62 of 64 (16 of 64) | 168 of 168 |
+| FluidR3_GM | -18 dB | 0.871 | 62 of 64 (16 of 64) | 164 of 168 |
+| Black Pearl | -30 to -18 dB | 0.919 to 0.876 | 64 of 64 | 168 of 168 |
+| Bank work with echo | -30 and -24 dB | 0.892 and 0.886 | 64 of 64 | 168 of 168 |
+| Bank work with echo | -18 dB | 0.807 | 23 of 64 | 168 of 168 |
+| Blonde Bop | -30 to -18 dB | 0.920 to 0.797 | 64 of 64, 62 of 62 and 59 of 62 | 168 of 168 |
+
+With the previous rule the open hi-hat always came out closed (162 of 168). A test bank with -18 dB of echo fails because the tom hits that fall with the kick take its fundamental (the kick's echo passes the 10 dB cut) and form a third group. The earlier reference (another one, with 48 of 64 toms) is no longer in the repository; this one stays in the script.
+
+The intensity follows the reference's (correlation 0.98 on kick, snare and hi-hat).
+
+Bass against the harmony (without listening): of the 63 bass notes that sound together with the separated piano (Transkun), 52 % fall on a pitch class of the piano's chord (at random it would be 14 %) and 41 % on the lowest note of the piano. Against the transcribed guitar, 329 comparable notes, 42 % in its chord (at random 14 %). The quality of the 4 tracks is unconfirmed by ear.
+
+Known limitations: the open hi-hat and the 3 toms of a band work are unconfirmed by ear; with a lot of kick echo (-18 dB) one of the 4 kits confuses the toms; there are 3 tom notes even if the kit has 4; the guitar loses 135 notes outside the entry's range (harmonics or echo of other tracks, unconfirmed).
+
+## Presence threshold
+
+The note engines found notes where the separated track does not sound: Basic Pitch normalizes each window, so on an almost silent track it reads the noise and the separation artifacts as notes, and the karaoke model leaves a ghost of the lead vocals in the backing vocals. In a rock work 321 of the 443 notes of the backing vocals were below -50 dBFS. `zapada.transcription.note_presence` cuts this in the `check-presence` step of `transcribe-track`, for every pitched track (curated units of Other and retranscriptions included), with 3 tests and all the numbers in that module (rules in docs/formats.md, "Notes per track"). It no longer discards but scores: these cuts are sensitivity 0 and the person can move them in the viewer (see "Sensitivity and engine of a part"):
+
+1. **Active stretches with a local threshold**: the highest of -60 dBFS, the local floor (10th percentile over 10 s) plus 10 dB without going past the local peak (8 s) minus 25 dB, and the local peak minus 35 dB; hysteresis of 6 dB, the mix within 30 dB, gaps of 0.25 s closed, minimum stretch of 0.12 s (voices, bowed strings, winds) or 0.08 s.
+2. **Bleed in the harmonic bands** of the note: the backing vocals against the lead vocals (15 dB) and each curated unit against Other (20 dB).
+3. **Noise per note**: its bands stand out 3 dB from the neighboring bins, the spectral flatness stays below -3 dB and the pitch stands out in 40 % of its frames.
+
+Why those numbers, measured on the notes from before the threshold of 2 works (a rock work, 4:31, and a band work, 5:06), taking as real notes those of the clean tracks (lead vocals, bass, piano, trumpet, guitar):
+
+- The absolute floor of -60 dBFS does almost all the work in these 2 works: it leaves 24 of 1729 notes below -50 dBFS in the dirty tracks. The term of the local floor capped at the peak minus 6 dB lost 109 real notes (77 above -40 dBFS): on a track that plays nonstop the 10th percentile is already music. With a 25 dB cap it loses 26 (3 above -40); with 20 dB, 29. The floor margin (6 to 15 dB) and the peak range (30 to 40 dB) change nothing in these works; they stay for the track with a high noise floor (the noise at -50 dBFS with the track at -15, a synthetic test).
+- Backing vocals against the voice: the real notes of the backing vocals sit between -1.5 and -13 dB from the voice; the echo, between -16 and -26 dB. Cut at 15 dB.
+- Curated units against Other: the parent contains the unit, so the ratio never goes above 0 dB. With 15 dB, 150 notes of Keys of a rock work went away (97 above -40 dBFS) and 28 of the 124 of the viola; with 20 dB (the unit has 1 % of the parent's energy in those bands) 70 and 6 go away. With 25 dB, 20 and 0.
+- Flatness: with -6 dB, 5 notes of the voice and 8 of the guitar of a rock work fell, and 10 and 10 in a band work (the voice and the distorted guitar have a wide spectrum); with -3 dB, none. White noise gives close to 0 dB.
+- The engine's confidence does not enter: Basic Pitch's notes in silence have more confidence (median intensity of 56 to 73) than the lowest 10 % of the real ones (43 to 65).
+
+Before and after per track (`zapada-studio transcribe-tracks <copy> --redo`; "in silence" are the notes whose level in their stretch is below -50 dBFS, measured apart from the threshold; discarded for silence, bleed and noise):
+
+| A rock work | Engine | Before | In silence | After | In silence | Discarded s/b/n |
+|---|---|---|---|---|---|---|
+| lead_vocals | SwiftF0 | 380 | 0 | 379 | 0 | 0/0/1 |
+| backing_vocals | Basic Pitch | 443 | 321 | 96 | 0 | 325/21/1 |
+| bass | SwiftF0 | 273 | 1 | 272 | 1 | 0/0/1 |
+| other/strings | Basic Pitch | 1215 | 401 | 802 | 1 | 404/0/9 |
+| other/cello | SwiftF0 | 55 | 0 | 54 | 0 | 0/1/0 |
+| other/violin | SwiftF0 | 123 | 21 | 103 | 6 | 15/5/0 |
+| other/viola | SwiftF0 | 124 | 5 | 114 | 2 | 4/6/0 |
+| other/ukulele | Basic Pitch | 698 | 283 | 358 | 0 | 284/54/2 |
+| other/keys | Basic Pitch | 1393 | 145 | 1170 | 3 | 149/70/4 |
+| other/organ | Basic Pitch | 1064 | 41 | 981 | 0 | 42/41/0 |
+| other/synth | Basic Pitch | 2241 | 176 | 2039 | 0 | 175/26/1 |
+| guitar | Transkun | 90 | 18 | 81 | 12 | 5/0/4 |
+
+| Band work | Engine | Before | In silence | After | In silence | Discarded s/b/n |
+|---|---|---|---|---|---|---|
+| bass | SwiftF0 | 795 | 0 | 795 | 0 | 0/0/0 |
+| lead_vocals | SwiftF0 | 453 | 1 | 449 | 0 | 1/0/3 |
+| backing_vocals | Basic Pitch | 767 | 123 | 643 | 1 | 124/0/0 |
+| other/wind | Basic Pitch | 839 | 75 | 763 | 0 | 76/0/0 |
+| other/trumpet | SwiftF0 | 338 | 2 | 332 | 1 | 6/0/0 |
+| other/saxophone | Basic Pitch | 396 | 24 | 354 | 0 | 42/1/0 |
+| other/organ | Basic Pitch | 546 | 114 | 329 | 0 | 179/5/33 |
+| guitar | Transkun | 332 | 0 | 323 | 0 | 3/0/6 |
+
+The piano of the piano stage (`piano-stem`, Transkun) does not go through the threshold: in a rock work it has 0 notes in silence and in a band work 11 outside the active stretches, all above -46 dBFS. It costs about 2 s per track (reading the audio at 22.05 kHz and its spectrum, about 100 MB for every 5 minutes).
+
+**Electric guitar**: in a rock work it sounds for 128.6 s (frames within 20 dB of its peak) and Transkun gets 90 notes from it covering 6.3 s; the threshold does not change that (81 notes, 6.3 s), because the problem is the engine: Transkun is a piano model and does not see the distorted guitar (normalizing the input does not help). Basic Pitch on the same track gives 559 notes, 484 inside the active stretches, covering 118.5 s. In a band work, with a cleaner guitar, Transkun covers 41.8 s of 97.1 s.
+
+Since 2026-12-04 the guitar goes with Basic Pitch plus the threshold (`zapada-studio transcribe-track <copy> --track guitar --instrument guitar`; "sounds" are 50 ms frames within 20 dB of the track's 99th percentile):
+
+| Guitar | Engine | Notes | Where it sounds | Covers | Out of range | Discarded s/b/n | Time |
+|---|---|---|---|---|---|---|---|
+| Rock work, before | Transkun | 81 | 64 | 6.2 s of 129.9 s | 15 | 5/0/4 | 21.4 s |
+| Rock work, after | Basic Pitch | 511 | 472 | 118.4 s of 129.9 s | 64 | 36/0/12 | 5.6 s |
+| Band work, before | Transkun | 323 | 289 | 42.0 s of 102.4 s | 18 | 3/0/6 | 22.6 s |
+| Band work, after | Basic Pitch | 614 | 603 | 86.0 s of 102.4 s | 135 | 30/0/1 | 6.5 s |
+
+It runs on the CPU, so it does not wait for the queue's GPU slot, and it takes a quarter of the time. What is paid: on the clean guitar of Guitar-TECHS Basic Pitch adds harmonics in the chords (precision 0.52 against 0.83 for Transkun, see below); the threshold removes the notes without harmonics of their own but not a harmonic that really sounds. The quality by ear is unconfirmed. No automated test of that coverage on real audio.
+
+## Sensitivity and engine of a part
+
+The presence threshold no longer discards: it scores each note (docs/formats.md, "Candidates per engine") and the person chooses in the part's viewer how many are shown and with which engine. It was asked for on 2026-12-05 to remove ghost notes without transcribing again and to try another engine.
+
+Decisions:
+
+- **The consumers do not change.** `track-<track>.notes.json` and its `.mid` are still the notes of the track that the viewer, the exported MIDI, the score, the multitrack and the statistics read. Next to them, one `track-<track>.<engine>.candidates.json` per transcribed engine. Changing the sensitivity or the engine rewrites the active one from the candidates, without models (`note_choices.apply_note_choice`, 60 ms on the synth of a rock work), and the app rereads as when a transcription finishes.
+- **A single slider, from -10 to 10.** Each test of the threshold (active stretches, bleed, noise) gives the highest strictness level at which the note passes; the note is shown with sensitivity `s` if its 3 levels reach `-s`. Each level moves its test a fixed step (1.5 dB the stretches, 1 dB the bleed, 0.5 dB the ratio with the neighbors and the flatness, 4 points the stable frames). Sensitivity 0 is the presence threshold cut: retranscribing the copy of a rock work gave the same notes, byte for byte, in the 13 tracks, and `tests/test_note_choices.py` requires it against the filter of before.
+- **The entry's range and a single voice go afterwards.** Notes outside the entry's range are not even saved as candidates (they do not come back with any sensitivity); in the monophonic ones, `reduce_to_one_voice` runs on what the slider leaves, as before.
+- **Engines.** When transcribing, the recommended one goes (`track_notes.transcription_engine`). In the Engine combo: SwiftF0 only in the monophonic entries, YourMT3 only in the bowed strings (with its name, `ENGINE_NAMES`), Basic Pitch and Transkun in all the pitched ones, the recommended one marked "(recommended)" and those still to transcribe "(transcribe)". The drums have no controls. Choosing one not yet transcribed queues `transcribe-track --engine <engine>` (with its progress and its cancellation in the jobs panel, Transkun in the GPU slot) and saves its candidates separately, with a backup of those of the same engine; choosing one already transcribed is instant. No transcription is deleted. Choosing another entry in the Part menu starts again (the candidates of another entry do not serve).
+- **The piano of the piano stage (`piano-stem`, Transkun) stays out of both things.** It has its own runner, it does not go through the threshold (see above: 0 notes in silence in a rock work) and its file is a source of the work with hands and pedal, not a part of `tracks.json`. Bringing it in would require scoring a file that today is not filtered: it does not fit without forcing the model.
+- **Earlier works.** An entry of `tracks.json` without candidates keeps working the same. The slider and the combo appear disabled with the notice "Transcribe the part again to adjust it" and the "Transcribe again" button, which queues the transcription of the track.
+- **Where they go.** In the bar of each viewer (except the karaoke), after the options it already had, without moving anything: with little width they move first to the More menu (the guitar, with its 4 combos, shows them there at 1600 px). A 1-line tooltip on each one. Right click: the sensitivity goes back to 0 and the engine to the recommended one. In the palette: "Part notes: more sensitive (more notes)", "Part notes: stricter (fewer notes)", "Part notes: default sensitivity" and "Part notes: choose the engine".
+- **Live.** While dragging, the viewer shows the notes of that value without touching the disk: the in-memory index of the part is replaced and the layers are rebuilt, with the intermediate values gathered every 30 ms. On release it is written. On the synth of a rock work (1857 notes with sensitivity 0) each step costs 35 to 43 ms measured in the app (choosing the notes 1.8 ms, splitting the hands about 25 ms, the rest building the layers), so the viewer follows the slider about 15 times per second without freezing the interface.
+
+Notes per sensitivity on the copy of a rock work, with the recommended engine:
+
+| Track | -10 | -5 | -2 | 0 | 2 | 5 | 10 |
+|---|---|---|---|---|---|---|---|
+| backing_vocals | 93 | 109 | 113 | 114 | 117 | 122 | 154 |
+| bass | 268 | 287 | 291 | 292 | 293 | 298 | 299 |
+| guitar | 268 | 451 | 503 | 513 | 529 | 535 | 546 |
+| lead_vocals | 330 | 405 | 424 | 429 | 435 | 437 | 439 |
+| other/cello | 113 | 132 | 139 | 143 | 143 | 144 | 144 |
+| other/keys | 532 | 900 | 1028 | 1063 | 1090 | 1117 | 1143 |
+| other/organ | 470 | 741 | 850 | 885 | 898 | 906 | 921 |
+| other/strings | 569 | 734 | 780 | 795 | 805 | 820 | 845 |
+| other/synth | 1439 | 1781 | 1844 | 1857 | 1858 | 1865 | 1881 |
+| other/ukulele | 219 | 355 | 396 | 409 | 422 | 443 | 490 |
+| other/viola | 59 | 108 | 162 | 184 | 190 | 200 | 206 |
+| other/violin | 61 | 100 | 119 | 130 | 145 | 155 | 167 |
+
+Retranscribing each track while saving its candidates took from 7.3 s for the bass to 12.9 s for the synth, on the CPU. No end-to-end automated test of those controls.
+
+## Note coverage (SwiftF0 with low confidence)
+
+The cello of a rock work (curated unit `other/cello`, about -38 dBFS) sounds for 84.1 s and its notes covered 40.7 s. Measured on copies of a rock work and a band work: "active" are the stretches of the presence threshold (`note_presence.find_active_frames`, the same yardstick as the threshold), "covers" is the active time with a note on top and "energy" is the share of the track's energy (60 Hz to 5 kHz, active frames) that falls in the harmonic bands of the notes that sound.
+
+**Cause, measured**: the cello is silent from 35 to 130 s (from -90 to -107 dB; that gap is right). From 20 to 35 s it plays a single-voice arpeggio (A3, B3, C#4, E4, F#4, G#4, notes of 0.27 s): SwiftF0 follows the exact pitch frame by frame, but with a confidence of 0.3 to 0.65 (median 0.4), and its segmentation (`segment_notes`) treats every frame below 0.5 as unvoiced. 4 notes remained from 20 to 35 s (covers 0.05, energy 0.08). It is not polyphony (Basic Pitch sees less than 1 note at a time there) nor the minimum note time: lowering `pitch_hold_ms` from 80 to 20 ms gives 3.7 s covered, and at 0 it splits the part into 284 pieces. Basic Pitch covers 0.85 of the cello, but with energy 0.69 (SwiftF0, 0.80 or more): it adds notes that do not belong to the instrument.
+
+**Fix**: a threshold of its own for the notes, `pitch_tracking.NOTE_VOICING_THRESHOLD = 0.3`, in the only place where SwiftF0 turns into notes (`swift_f0_notes.find_events`): the logit of the threshold is subtracted from the confidence of each frame, so 0.3 lands at 0.5 and SwiftF0's segmentation (which weights each frame with that logit) stays the same. The pitch curve of the voices stays at 0.5. 0.5, 0.4, 0.35, 0.3 and 0.25 were tried on the 8 SwiftF0 tracks of the 2 works: 0.3 raises the coverage and the energy in all of them, the voice and the bass included, with few extra discards by the presence threshold, and 0.25 adds almost nothing.
+
+| Track | Notes before | Notes after | Active | Covers before | Covers after | Energy before | Energy after | Discarded s/b/n after |
+|---|---|---|---|---|---|---|---|---|
+| Rock work `other/cello` | 54 | 143 | 84.1 s | 40.7 s (0.48) | 60.7 s (0.72) | 0.80 | 0.87 | 3/1/0 |
+| Rock work `other/violin` | 103 | 130 | 87.7 s | 68.0 s (0.78) | 77.8 s (0.89) | 0.86 | 0.90 | 37/7/0 |
+| Rock work `other/viola` | 114 | 184 | 100.5 s | 54.4 s (0.54) | 74.7 s (0.74) | 0.85 | 0.91 | 7/16/0 |
+| Rock work `lead_vocals` | 379 | 429 | 203.8 s | 147.2 s (0.72) | 169.3 s (0.83) | 0.69 | 0.73 | 0/0/10 |
+| Rock work `bass` | 272 | 292 | 189.3 s | 145.0 s (0.77) | 155.1 s (0.82) | 0.81 | 0.84 | 1/0/6 |
+| Band work `lead_vocals` | 449 | 470 | 188.9 s | 134.0 s (0.71) | 143.1 s (0.76) | 0.71 | 0.72 | 3/0/5 |
+| Band work `bass` | 795 | 783 | 274.6 s | 163.8 s (0.60) | 172.9 s (0.63) | 0.70 | 0.72 | 0/0/1 |
+| Band work `other/trumpet` | 332 | 333 | 82.6 s | 68.0 s (0.82) | 69.9 s (0.85) | 0.89 | 0.89 | 10/0/0 |
+
+In the cello's arpeggio (20 to 35 s) the coverage goes from 0.05 to more than 0.4 (measured on real audio, without an automated test); from 136 to 150 s it already covered 0.80. The Basic Pitch tracks did not change with this: in a rock work `backing_vocals` covered 0.44 and `other/ukulele` 0.56, and in a band work `other/organ` 0.23. Their cause and their fix are in "Note coverage of Basic Pitch".
+
+On the annotated sets (clean recordings, `scripts/bench-transcription.py`, the same code with 0.5 and with 0.3), note F1 per family: bass from 0.784 to 0.816, voice from 0.723 to 0.722, brass from 0.947 to 0.953 and bowed strings from 0.856 to 0.845 (viola from 0.873 to 0.851, violin from 0.885 to 0.876, cello from 0.743 to 0.740, double bass from 0.853 to 0.859). With 0.4: bass 0.797, voice 0.728, brass 0.950 and strings 0.850; with 0.35: 0.810, 0.722, 0.953 and 0.847. On the clean strings, with 0.3 some weak frames between slurred notes join 2 notes into one (the annotation's coverage goes down from 0.805 to 0.796): that is paid in exchange for not losing the separated, soft strings of a real work. Results in a working folder outside the repository.
+
+## Note coverage of Basic Pitch
+
+3 Basic Pitch tracks covered little of what sounds: the organ of a band work (`other/organ`, 0.23 of the active time), the backing vocals of a rock work (`backing_vocals`, 0.44) and its ukulele (`other/ukulele`, 0.56). Measured on copies of the 2 works with the same yardstick as "Note coverage" (active, covers and energy), plus the notes "in silence" (level of the track in the note's stretch below -50 dBFS, the measure of "Presence threshold"), which must not go up.
+
+**Causes, measured**:
+
+- **Organ of a band work**: it plays offbeat stabs of about 0.1 s. Basic Pitch sees the attack (note onset above 0.5), but the note probability of each sound of the chord stays between 0.2 and 0.43, and with the frame threshold of 0.3 the note is cut before it lasts 80 ms (the minimum length) and is lost. Lowering the frame threshold in the pass with melody builds notes in silence (with 0.2, 7 notes below -50 dBFS), and lowering it to 0.1 without melody fills the gaps between stabs. Besides, 55 % of the organ's active time is those gaps, which the presence threshold joins (it closes those up to 0.25 s): that is why the coverage cannot reach 1. In the strong frames (within 20 dB of the track's 99th percentile) it goes from 0.45 to 0.80.
+- **Backing vocals of a rock work**: 17.9 s of the 34.6 s active are the echo of the lead vocals in the backing vocals track (the same pitches, 16 to 29 dB lower); the presence threshold discards them well as bleed. Without that echo, Basic Pitch covered 0.81 and missed the tails of the sung notes, for the same cause as the organ. SwiftF0 does not serve: the choir is polyphonic and without the echo it covers 0.86 with energy 0.73 in a rock work and 0.77 with 0.51 in a band work, worse than Basic Pitch.
+- **Ukulele of a rock work**: besides the above, 117 notes that sound fell below the entry's range (C4), mostly A3, B3 and G3. They are not wrong octaves: their fundamental is stronger than their octave (median 4.6 dB) and only 53 of the 117 have the octave on top. They are played in the Linear tuning of the same entry (G3, C4, E4, A4), which the range did not cover.
+
+Adjusting the thresholds per family does not serve: the organ and the synth of a rock work (also keyboards) have notes in silence again with 0.2 or 0.25 with melody, and lose coverage without it.
+
+**Fix**: Basic Pitch builds the notes in 2 passes over the same model output (`zapada.transcription.basic_pitch_notes`, `NOTE_PASSES`, the only place of the rule; `engines/pitch/transcribe_pitch.find_events` uses it): the usual one (frame 0.3 with melody) and the attacks one (`ATTACK_FRAME_THRESHOLD = 0.15` without melody: it only follows further down the notes that an attack opened). From the attacks pass, the notes that the first one does not have and that fall a harmonic above (octave, 12th, 2 octaves, 17th or 19th, `OVERTONE_SEMITONES`) another stronger note sounding at the same time do not go in: on the clean guitar the attack lights up the harmonics and with 0.15 they came to last 80 ms. Then the events of the same pitch that overlap are joined into one (`merge_note_passes`, `join_overlapping_events`). It serves all the Basic Pitch families, so there are no parameters per family. The ukulele lowers its `range_low` from C4 to G3, the lowest string of its Linear tuning. On the 12 tracks, the frame at 0.25, 0.2, 0.15 and 0.1 with and without melody, the attacks pass alone and the union were tried: the union with 0.15 is the only one that raises the coverage and the energy in all of them without adding notes in silence. For the harmonics, a minimum intensity (0.25 to 0.4) for the notes that only the attacks pass builds was tried first: it gave back the guitar's precision, but the organ of a band work went down from 0.57 to 0.42 or less of coverage. The harmonics rule leaves the organ at 0.56.
+
+With `zapada-studio transcribe-track` on the copies, on the 12 Basic Pitch tracks of the 2 works (before: the code of main; discarded: silence, bleed and noise):
+
+| Track | Notes before | Notes after | Active | Covers before | Covers after | Energy before | Energy after | In silence before | In silence after | Discarded s/b/n after |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Rock work `backing_vocals` | 96 | 114 | 34.6 s | 15.1 s (0.44) | 18.2 s (0.52) | 0.71 | 0.80 | 0 | 0 | 408/24/3 |
+| Rock work `other/ukulele` | 358 | 409 | 86.7 s | 48.2 s (0.56) | 63.3 s (0.73) | 0.58 | 0.71 | 0 | 0 | 338/67/7 |
+| Rock work `other/strings` | 802 | 795 | 128.2 s | 121.9 s (0.95) | 126.4 s (0.99) | 0.92 | 0.94 | 1 | 1 | 398/0/17 |
+| Rock work `other/keys` | 1170 | 1063 | 209.6 s | 206.0 s (0.98) | 207.0 s (0.99) | 0.95 | 0.96 | 3 | 3 | 145/67/4 |
+| Rock work `guitar` | 511 | 503 | 141.6 s | 126.4 s (0.89) | 134.9 s (0.95) | 0.45 | 0.52 | 31 | 24 | 32/0/13 |
+| Rock work `other/organ` | 981 | 885 | 212.8 s | 208.3 s (0.98) | 209.6 s (0.98) | 0.95 | 0.96 | 0 | 0 | 43/35/2 |
+| Rock work `other/synth` | 2039 | 1857 | 196.4 s | 195.9 s (1.00) | 196.4 s (1.00) | 0.95 | 0.97 | 0 | 0 | 173/19/1 |
+| Band work `other/organ` | 329 | 735 | 130.5 s | 29.9 s (0.23) | 72.9 s (0.56) | 0.27 | 0.51 | 0 | 0 | 283/13/183 |
+| Band work `guitar` | 614 | 696 | 109.1 s | 90.9 s (0.83) | 99.5 s (0.91) | 0.73 | 0.78 | 7 | 6 | 77/0/5 |
+| Band work `backing_vocals` | 643 | 764 | 126.4 s | 99.8 s (0.79) | 113.7 s (0.90) | 0.78 | 0.84 | 1 | 1 | 138/0/7 |
+| Band work `other/wind` | 763 | 784 | 90.3 s | 83.8 s (0.93) | 87.7 s (0.97) | 0.84 | 0.88 | 0 | 0 | 108/0/0 |
+| Band work `other/saxophone` | 354 | 358 | 78.9 s | 70.9 s (0.90) | 74.9 s (0.95) | 0.77 | 0.78 | 0 | 0 | 46/1/0 |
+
+No note falls outside the active stretches, before or after. Where the notes go down (keys, organ and synth of a rock work) it is because of the union: 2 overlapping events of the same note become 1. The backing vocals of a rock work without the echo of the lead vocals cover 0.93 (they were 0.81). The harmonics rule lowers the ukulele's energy from 0.78 (the union without it) to 0.71 without changing its coverage. The ukulele covers 0.92 of its strong frames; 127 notes remain out of range. That coverage was measured on real audio, without an automated test.
+
+What is paid: on the organ of a band work the notes now cover 40 % of the weak frames (active and more than 20 dB below the 99th percentile) inside their active stretches (it was 7 %), because the attacks pass stretches some notes over the tail of the stab. The quality by ear is unconfirmed. The curation calls that unit "Ukelele (dudoso)" (doubtful ukulele), and the ukulele viewer uses the re-entrant tuning by default (G4 on top): with the notes from G3 to B3 it shifts the octave (+1) and says so.
+
+On the annotated sets (`scripts/bench-transcription.py --engine basic-pitch` on URMP, vocadito and Guitar-TECHS, the same code before and after), note F1 per family: guitar from 0.616 to 0.629 (precision from 0.514 to 0.525), woodwinds 0.842 the same, bowed strings from 0.823 to 0.824, brass from 0.876 to 0.874 and voice from 0.517 to 0.508. Without the harmonics rule the guitar went down to 0.543 (the scales with microphone from 0.850 to 0.699), which is why it is there. What goes down in every family except the guitar is the note with offset: the notes with an attack continue over the tail, longer than the annotation (woodwinds from 0.739 to 0.701, brass from 0.763 to 0.675, voice from 0.310 to 0.232). Results in a working folder outside the repository and `bench-harm.json`.
+
+## Winds and violin of a funk work
+
+In a copy of a funk work the Winds and the violin gave notes that did not match what sounds: by ear one note at a time was heard in the winds and the viewer showed many more, and the Sensitivity barely changed anything. Measured without listening against the heads (`Transcription/stems/heads/other/*.flac`): "hit rate" is the share of each note's time with the pitch that pyin (librosa, 23 ms frames) gives on the head, "covers" is the coverage of the active time of "Presence threshold" and "in silence" are the notes with the head below -50 dBFS.
+
+**Why the Winds went to the polyphonic roll**: the curation left the family head `wind` (Winds, -13.25 dB) as a single track, because all the specific heads were left empty by a little: the sax at -15.08 dB (the minimum is -15), the oboe at -17.85, the bassoon at -25.69, the clarinet at -33.53, the flute at -37.72 and the brass below -50. A family head has no data entry in the catalog (`TAXONOMY` with `catalog` None), so the unit had no entry and `parts.unit_part` gave it the fallback one, `roll` (generic, polyphonic, Basic Pitch). But a single line sounds: pyin gives voicing in 57.2 s, pitches from B2 to F#5 between the 5th and 95th percentiles (median Eb4), almost all in the register of the alto sax. Polyphonic Basic Pitch on a sax adds harmonics and stacked notes: 183 notes, 76 % of the time with 2 or more notes at once, hit rate 28 % (27 % in another octave), 31 notes in silence.
+
+**Why the Sensitivity did not clean them**: the presence score looks at whether the head sounds, whether it is bleed and whether it is noise; the roll's ghost notes fall where the sax does sound (78 % of its time voiced), so they score high. By score (the minimum of the 3 tests): the 122 notes of 8 or more hit 18 % of their time, the 34 below 0 hit 49 %. The score does not separate real notes from false ones in the roll, and it does not have to: the error is not one of presence but of mode.
+
+**Why SwiftF0 lost soft notes**: SwiftF0's confidence depends on the input level, not on its silence gate (removing it changes nothing). On the head of the Winds, raising the input gain: 23 notes without gain, 28 with 4 dB, 30 with 7, 36 with 10, 40 with 13 and 43 with 17, with the hit rate between 86 and 88 % and the pyin coverage from 36 to 47 %. The heads of a funk work arrive lower than the URMP recordings (median peak -16.6 dBFS) and than those of a rock work (-12 to -16): Winds -19.9, violin -15.2, viola -23.7, cello -23.9.
+
+**Fix**:
+
+- A wind family head (`wind`, `woodwind`, `brass`) that stays as a single track, without children, takes the entries of its strongest specific head among those measured in `heads` of curation.json (`curated_tracks._lead_instruments`): the Winds of a funk work become alto sax (with tenor, soprano and baritone to choose from), monophonic. A section with children (the Winds of a band work, with the trumpet and the sax as children) stays in the roll, and the strings do not enter the rule: a string section plays in chords (the Strings of a rock work, 795 notes).
+- The saxes go with SwiftF0 (`track_notes.ENGINE_BY_INSTRUMENT`): on URMP, note F1 of 0.895 against 0.772 for Basic Pitch (with SwiftF0 the clarinet gives 0.929 against 0.936, the bassoon 0.962 against 0.943 and the flute 0.519 against 0.788, so the other woodwinds stay with Basic Pitch).
+- SwiftF0 receives the track with its peak at -1 dBFS (`pitch_tracking.normalize_peak`, in `swift_f0_notes.read_audio`, which the test bench also uses).
+
+**Result in a funk work** (before and after, the same audio):
+
+| Track | Entry | Notes | Covers | In silence | Hit rate (pyin) | pyin coverage |
+|---|---|---|---|---|---|---|
+| `other/wind` | roll to alto sax | 183 to 22 | 0.99 to 0.93 | 31 to 2 | 28 % to 87 % | 44 % to 37 % |
+| `other/violin` | violin | 289 to 297 | 0.74 to 0.77 | 1 to 1 | 12 % to 12 % | 54 % to 55 % |
+| `other/viola` | viola | 188 to 228 | 0.60 to 0.74 | 3 to 5 | 28 % to 27 % | 36 % to 46 % |
+| `other/cello` | cello | 121 to 166 | 0.68 to 0.88 | 3 to 3 | 75 % to 70 % | 55 % to 70 % |
+
+In the Winds the pyin coverage goes down from 44 to 37 % because the roll covered almost everything with stacked notes; SwiftF0 gave 33 candidates (hit rate 87 %, coverage 41 %) and the default Sensitivity leaves 22: the 11 with a score below 0 hit 75 %, so raising the Sensitivity recovers real notes. With the sax entry the score does sort: the 14 notes of 8 or more hit 86 %.
+
+**The violin is a section**: the `violin` head brings the whole section, not a single violin. In its active stretches there are 3 or more salient pitches at once in 90 % of the frames (in 10 dB steps below the strongest), except a one-voice melody from 98 to 113 s; that is why pyin gives voicing in only 21.4 s and its hit rate (12 %) is no yardstick. With SwiftF0 each chord of the section was left as 1 single voice. It is fixed by measuring the polyphony of each head (see "String sections"): the violin and the viola of a funk work are sections and go to Basic Pitch with several voices, and the violin viewer plays the top line with its double stops.
+
+**A rock work does not get worse** (copy of r6, all its tracks): the SwiftF0 ones change because of the normalization, `lead_vocals` 429 to 433 notes (covers 0.83 the same), `bass` 292 to 299 (0.82 to 0.84), `other/cello` 143 to 157 (0.72 to 0.77), `other/violin` 130 to 134 (0.89 to 0.92, in silence 13 to 12), `other/viola` 184 to 192 (0.74 to 0.81, in silence 4 to 7). The others stay the same: `backing_vocals` 114 (0.52), `other/strings` 795 (0.99, roll), `other/ukulele` 409 (0.73), `other/keys` 1063 (0.99), `guitar` 513 (0.95), `other/organ` 885 (0.99), `other/synth` 1857 (1.00). A rock work has no winds and its entries do not change; in a band work the Winds unit is a family with children and stays in the roll, and its sax moves to SwiftF0.
+
+On the annotated sets (clean recordings that already arrive at level, `scripts/bench-transcription.py` with and without the normalization) the note F1 goes down a little in the SwiftF0 families: bass from 0.816 to 0.805, bowed strings from 0.845 to 0.833, brass from 0.953 to 0.951; the voice goes up from 0.722 to 0.726. That is paid, as with the 0.3 threshold, in exchange for not losing the notes of a separated, low track. Results in a working folder outside the repository (`app-before.json`, `app-normalized.json`, `swift-urmp-normalized.json`).
+
+`tests/test_curated_tracks.py` (the entry rule), `tests/test_transcription_engines.py` (the engine of the saxes) and `tests/test_pitch_tracking.py` (the same phrase at -40 dB gives the same notes) prove it. The measurement on real audio of winds and violin has no automated test.
+
+## String sections
+
+Measured case: the violin of a funk work is a section that plays several voices at once, and a monophonic SwiftF0 line is the wrong model. A curated head of bowed strings, woodwinds or brass with a monophonic entry (`track_notes.can_be_section`) is measured before transcribing: the engine runs Basic Pitch with `--section-check`, counts the voices per frame and decides.
+
+**The measurement** (`zapada.transcription.section_polyphony`): on Basic Pitch's "note" output, in the frames where the track sounds (within 35 dB of its strongest frame), it counts the local maxima above 0.3 that are neither neighbors (1 semitone) nor harmonics of a stronger one. The polyphony is the share of those frames with 2 voices or more. On the single tracks of URMP the 62 solo instruments give from 0.00 to 0.30 (the highest is the second violin of K515, with double stops) and the 13 sums of 2 to 5 instruments give from 0.56 to 0.91. The rule, `SECTION_POLYPHONY` = 0.45, sits halfway: from there the track is a section and goes to Basic Pitch with the presence threshold and the harmonics filter; below it stays with SwiftF0. The track's entry saves the mode, the polyphony and the recommended engine; if the person chooses SwiftF0 in the part's Engine, the track goes back to a single line.
+
+Polyphony measured on the real heads:
+
+| Work | Track | Polyphony | Engine |
+|---|---|---|---|
+| Funk work | `other/violin` | 0.604 | Basic Pitch (section) |
+| Funk work | `other/viola` | 0.686 | Basic Pitch (section) |
+| Funk work | `other/cello` | 0.379 | SwiftF0 |
+| Funk work | `other/wind` (alto sax) | 0.276 | SwiftF0 |
+| A rock work | `other/violin` | 0.725 | Basic Pitch (section) |
+| A rock work | `other/viola` | 0.426 | SwiftF0 (close to the threshold) |
+| A rock work | `other/cello` | 0.150 | SwiftF0 |
+
+**High harmonics**: in a section Basic Pitch also writes, softer, the 12th, the 2 octaves, the 17th and the 19th of the notes (an A6 over a D5), and the viewer took them as the melody. `drop_high_overtones` removes from the notes of a section those that fall 19, 24, 28 or 31 semitones above another stronger one sounding at the same time. The octave stays: in a section it is a real doubling, and removing it lowered the covered peaks of the violin of a rock work from 0.54 to 0.45. With the filter the violin of a funk work goes from 758 to 684 notes (covered peaks from 0.38 to 0.35, precision from 0.66 to 0.68) and that of a rock work from 361 to 338 (0.55 to 0.54, precision from 0.50 to 0.51); the viola does not change.
+
+**The viewer of the bowed strings** (`string_notes.build_bowed_notes`): a bow plays 1 or 2 strings, so from each attack the highest note is played (the top line). An attack whose highest note comes in while a higher note of the line is sounding is another voice, lower, and is not played; otherwise, the line continues and cuts the note that was sounding. Of the rest of the attack, the first note (from high to low) that falls on the next lower string, open or with the hand in the same position, goes as a double stop: it starts with the top one and lasts no longer than it. The others count as discarded. All the notes of an attack start at the first one, so that 2 attacks in a row do not merge into one. The fingerboard marks the 2 notes, the panel says "Double stop" with its note and its place, and the notes lane stacks the double stop below the note of the line.
+
+**Polyphonic measurement**: on the CQT of each head (semitones from C1 to B7, 23 ms per frame), the strong peaks are, in the frames where the head sounds, the local maxima within 15 dB of the strongest of the frame, without the harmonics of a stronger one. "Covered peaks" is the share of those peaks with a note sounding on their semitone; "precision", the share of note time on a strong peak; "octave", the share of note time 12 semitones from a peak without being on any. "Covers" and "in silence" are the same measures as "Winds and violin of a funk work"; the pyin hit rate and coverage go down by construction in a section, because pyin gives 1 single pitch per frame.
+
+| Work | Track | Notes | Covered peaks | Precision | Octave | Covers | In silence | Hit rate (pyin) | pyin coverage |
+|---|---|---|---|---|---|---|---|---|---|
+| Funk work | `other/violin` | 297 to 684 | 0.15 to 0.35 | 0.71 to 0.68 | 0.13 to 0.11 | 0.77 to 0.95 | 1 to 3 | 12 % to 6 % | 55 % to 65 % |
+| Funk work | `other/viola` | 228 to 436 | 0.21 to 0.56 | 0.77 to 0.74 | 0.12 to 0.06 | 0.74 to 0.98 | 5 to 14 | 27 % to 13 % | 46 % to 60 % |
+| Funk work | `other/cello` | 166 | 0.35 | 0.87 | 0.05 | 0.88 | 3 | 70 % | 70 % |
+| A rock work | `other/violin` | 134 to 338 | 0.23 to 0.54 | 0.54 to 0.51 | 0.23 | 0.92 to 0.98 | 12 to 42 | | |
+| A rock work | `other/viola` | 192 | 0.22 | 0.66 | 0.17 | 0.81 | 7 | | |
+| A rock work | `other/cello` | 157 | 0.20 | 0.68 | 0.14 | 0.77 | 0 | | |
+
+The notes in silence of the violin of a rock work go up from 12 to 42 in a low stretch from 40 to 52 s (about -55 dB, 33 dB below the head's peak) that the presence threshold already accepted with SwiftF0 (12 notes there before); their time among the 4 strongest semitones of the CQT is the same (0.46 before and 0.47 after), so they are notes of the section, not noise. The Sensitivity removes them without transcribing again.
+
+**A rock work does not get worse** (copy of the work, all its tracks, the same measures before and after): `lead_vocals` 433 (covers 0.83), `backing_vocals` 114 (0.52), `bass` 299 (0.84), `guitar` 513 (0.95), `other/strings` 795 (0.99), `other/viola` 192 (0.81), `other/cello` 157 (0.77), `other/ukulele` 409 (0.73), `other/keys` 1063 (0.99), `other/organ` 885 (0.99), `other/synth` 1857 (1.00), the same. Only `other/violin` changes, as the table says. In a funk work `lead_vocals` goes from 547 to 549 notes (covers 0.70 to 0.71) because of SwiftF0's non-determinism; the Winds (22, 0.93) and the cello stay the same.
+
+`tests/test_section_polyphony.py` (the measurement, the rule, who is measured and the harmonics filter), `tests/test_track_transcription.py` (the track that is a section goes to Basic Pitch and saves its polyphony), `tests/test_string_notes.py` and `tests/test_string_viewer.py` (the top line, the double stop and the lane) prove it. Copies measured in a working folder outside the repository against `after/`.
+
+## Sections: lines
+
+Measured case: the choir of a work with backing vocals is several voices of the same timbre and the person wants to play or sing a single one, Choir 1 (the highest), Choir 2 and so on; the trumpets are the same problem. The format is in docs/formats.md, "Lines of a section".
+
+**How it is split.** After transcribing a section (`section_split.is_section_instrument`), `section_lines.count_lines` counts the voices per instant with the active notes, without the high harmonics, and chooses how many lines there are. `section_lines.split_lines` assigns each note to a line by pitch, around the register of each one (`line_centers`, line 1 always on top). `zapada.transcription.line_audio` builds the audio of each line with a harmonic mask on the STFT of the section (a comb of harmonics per sounding note; each line takes the energy that its comb gives it) and what none explains stays in `rest.flac`. The conflict of a line is the share of its energy in bins that another line also claims with at least half its weight: there the mask splits blindly. With a conflict of up to `CLEAN_CONFLICT_SHARE` = 0.15 the line is clean.
+
+**Measurements** (full report outside the repository; synthetic SDR: a mix of known lines built with the same notes, separated and compared with each line):
+
+Backing vocals: 1213 notes (39 harmonics removed). Time with notes: 1 voice 52 %, 2 voices 30 %, 3 voices 15 %, 4 voices 3 %, so 3 lines. Mask: 43.6 s of CPU.
+
+| Line | Notes | Conflict | Synthetic SDR |
+|---|---|---|---|
+| Choir 1 | 358 | 0.157 (not clean) | 3.87 dB |
+| Choir 2 | 429 | 0.071 | 4.12 dB |
+| Choir 3 | 426 | 0.060 | 4.22 dB |
+
+Trumpets: 393 notes. Time with notes: 1 voice 51 %, 2 voices 39 %, 3 voices 10 %, so 3 lines, all 3 clean. Mask: 29.2 s.
+
+| Line | Conflict | Synthetic SDR |
+|---|---|---|
+| Trumpet 1 | 0.122 | 9.27 dB |
+| Trumpet 2 | 0.128 | 8.43 dB |
+| Trumpet 3 | 0.122 | 7.32 dB |
+
+The threshold comes from the median SDR per conflict band: from 0.15 the audio of the line drops and stops being useful for playing along.
+
+| Conflict | Backing vocals | Trumpets |
+|---|---|---|
+| 0 to 0.05 | 4.0 dB | 11.0 dB |
+| 0.05 to 0.10 | 3.3 dB | 8.7 dB |
+| 0.10 to 0.15 | 5.0 dB | 7.9 dB |
+| 0.15 to 0.20 | 2.4 dB | 6.1 dB |
+| 0.20 to 0.30 | 1.3 dB | 4.2 dB |
+| 0.30 to 1.00 | 1.3 dB | -0.3 dB |
+
+**Resources.** Splitting into lines is instant (0.013 s the backing vocals, 0.006 s the trumpets); the cost is the mask: about 75 s of CPU for the 2 sections, 3.8 GB of peak RAM, without GPU. It runs in the same step as the transcription of the section (`split-lines`), one section at a time, so it does not compete with the separation for the GPU.
+
+**How it sounds.** Each line is a child track under its section in the Tracks panel, with M, S, volume, pan and notes, like the pieces of the drums. The lines sound by difference: the section sounds whole and the mixer subtracts or adds the audio of each line according to its volume, so with everything at 100 % the original audio is heard. A clean line in Play along is muted on its own. A line that is not clean in Play along mutes (or guides) the whole section, and its sisters sound with their MIDI (`<line>#midi`), because its audio drags part of the one being played; while that fallback is needed, Optimize stays off.
+
+**Viewers.** With the section chosen in the Part menu, Valves stacks one row per line (the instrument panel on the left and its time lane on the right) and the voice viewer paints the lines on the same pitch grid, each one with a shade of the part's color (line 1, the highest, the lightest). Choosing a line in the Part menu gives the viewer of that line alone. The time lane is a component separate from the instrument panel (`FingeringPanel`), with a single interface in `time_lane.py`: `ChipLane` (the fingering charts of the winds, one row per line) and `TimeLane` (the tablature of the button viewers). It can later be changed for a piano roll in Scroll and Falling without touching the panel.
+
+**Missing.** Changing the sensitivity or the engine of the section from the Part menu does not split it again yet: only transcribing it again does. Splitting takes 30 to 45 s per section and has to go as a background job.
+
+`tests/test_section_lines.py`, `tests/test_section_split.py`, `tests/test_line_audio.py` (count, split, conflict and audio), `tests/test_fingering_viewers.py` and `tests/test_voice_viewer.py` (rows and shades) and `tests/test_section_lines_e2e.py` (with real clicks: Valves stacks and reads a line from the Part menu, the voice paints each line, and in Tracks each line has M and S and is chosen in Play along) prove it.
+
+## Transcription quality per family
+
+`scripts/bench-transcription.py` passes each annotated track through the same as `zapada-studio transcribe-track`: the engine of its entry according to the app's table (`track_notes.transcription_engine`; SwiftF0, Basic Pitch or Transkun, with the functions of `swift_f0_notes.py`, `transcribe_pitch.py` and `transcribe_events.py`, through `scripts/bench-pitch-worker.py`) and the rules of `zapada.transcription.track_transcription` (the entry's range and a single voice in the monophonic ones). `--engine basic-pitch`, `swift-f0` or `transkun` pass everything through a single engine, to compare. The entry is that of the recorded instrument; where several are possible (voice, sax, trumpet, trombone) the one that covers the most notes of the annotation goes, the one the user would choose. It measures with mir_eval 0.8.2 (`bench` group of `pyproject.toml`), average per track, onset tolerance 50 ms and pitch tolerance 50 cents:
+
+- **Onset**: F1 of the note onsets, without looking at the pitch.
+- **Note**: F1 of onset plus pitch. It is the measure of the note engine benchmark.
+- **Note with offset**: also the offset (20 % of the length or 50 ms).
+- **Without rules**: note F1 of the raw events of the engine, before the range and the single voice.
+
+The sets are used only to measure, they are never distributed. Downloaded to `<sets>/` (13 GB with the zips; sha256 of each file in `SHA256SUMS`):
+
+| Set | What it brings | License | Source |
+|---|---|---|---|
+| URMP | 44 chamber pieces recorded track by track (13 instruments of bowed strings, woodwinds and brass), notes annotated by hand. Only the separated tracks and their notes were downloaded (298 files, 2.4 GB) | CC0 1.0 (Dryad) | [Dryad](https://doi.org/10.5061/dryad.ng3r749); the official one asks for an account (Dryad) or a form (Rochester), so it was downloaded from the mirror [Eredis02/URMP](https://huggingface.co/datasets/Eredis02/URMP) with the sha256 of each file |
+| vocadito | 40 fragments of solo voice in 7 languages, notes from 2 annotators | CC BY 4.0 | [Zenodo 5578807](https://zenodo.org/records/5578807) |
+| IDMT-SMT-Bass-Single-Track | 17 lines of 4-string electric bass, with the string and fret of each note | CC BY-NC-ND 4.0, "for evaluation" | [Zenodo 7544099](https://zenodo.org/records/7544099) |
+| Guitar-TECHS | electric guitar by 3 performers: scales, single notes, chords, techniques and music; MIDI per string (Fishman Triple Play pickup), audio from the amplifier's microphone and from the direct input | CC BY 4.0 | [Zenodo 14963133](https://zenodo.org/records/14963133) |
+
+Each set goes in its folder with the name of `--datasets` (`urmp`, `vocadito`, `idmt-smt-bass-single-track`, `guitar-techs`). The zips of vocadito and IDMT are unzipped right there; those of Guitar-TECHS, in `guitar-techs/extracted/`, only the folders `midi/`, `audio/micamp/` and `audio/directinput/` (the video is not needed).
+
+Discarded: MIR-ST500 (voice) only brings YouTube links; MedleyDB brings pitch curves and not notes, and asks for access; FiloBass (jazz double bass) is only for non-commercial research and cannot be redistributed. **Harmonica: there is no public set with annotated notes.** The only one found (Lins and others, ICASSP 2019, diatonic harmonica) annotates pitches per frame and is not published for download; the harmonica stays unmeasured.
+
+Commands (2026-12-03, with the app's engines): the monophonic ones on the CPU (296 minutes of audio in 60 s) and the guitar with Transkun on the GPU, with the lock (13 min):
+
+```
+PYTHONPATH=src QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/bench-transcription.py \
+  <sets> <results>/app-engines.json \
+  --datasets urmp,vocadito,idmt-smt-bass-single-track
+PYTHONPATH=src QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/bench-transcription.py \
+  <sets> <results>/app-engines-guitar.json \
+  --datasets guitar-techs --match micamp --gpu-lock <lock>
+```
+
+The previous measurement, all with Basic Pitch (`--engine basic-pitch`, 898 minutes in 166 s), stayed in `basic-pitch.json` in the same folder.
+
+The tracks are clean recordings of a single instrument, not tracks separated by the app: the numbers are the engine's ceiling; on a separated track, with echo of the others, they will be lower (not measured).
+
+### Per family, with the app's engine
+
+| Family | Set | Engine | Tracks | Minutes | Annotated notes | Onset | Note | Precision | Coverage | Note with offset | Without rules | Note, Basic Pitch |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Bass | [IDMT-SMT-Bass-Single-Track](https://zenodo.org/records/7544099) | SwiftF0 | 17 | 5.9 | 948 | 0.821 | 0.816 | 0.861 | 0.781 | 0.640 | 0.816 | 0.693 |
+| Voice | [vocadito](https://zenodo.org/records/5578807) | SwiftF0 | 40 | 13.6 | 2237 | 0.831 | 0.722 | 0.804 | 0.661 | 0.596 | 0.722 | 0.517 |
+| Woodwinds | [URMP](https://doi.org/10.5061/dryad.ng3r749) | Basic Pitch | 48 | 82.7 | 8954 | 0.853 | 0.842 | 0.805 | 0.892 | 0.739 | 0.768 | 0.842 |
+| Brass | [URMP](https://doi.org/10.5061/dryad.ng3r749) | SwiftF0 | 40 | 77.4 | 7226 | 0.964 | 0.953 | 0.968 | 0.939 | 0.916 | 0.953 | 0.876 |
+| Bowed strings | [URMP](https://doi.org/10.5061/dryad.ng3r749) | SwiftF0 | 61 | 115.5 | 13301 | 0.856 | 0.845 | 0.910 | 0.796 | 0.694 | 0.845 | 0.823 |
+| Harmonica | no public set | Basic Pitch | 0 | | | | | | | | | |
+
+Since 2026-12-04 the SwiftF0 families are measured with notes from confidence 0.3 (see "Note coverage"; with 0.5 they were bass 0.784, voice 0.723, brass 0.947 and bowed strings 0.856). Precision and coverage are those of the note (onset plus pitch). "Note, Basic Pitch" is the previous measurement, with Basic Pitch in every family. In the voice, annotator 2 of vocadito measured against annotator 1 gives onset 0.817, note 0.740 and note with offset 0.642: it is the human ceiling of that set, and SwiftF0 is 0.017 below it. With SwiftF0 the app's rules change almost nothing (its notes are already in range and do not overlap); with Basic Pitch they raised the note in every family, above all in the bass (from 0.468 to 0.693), where it adds harmonics. The 4 families that moved to SwiftF0 give the same as the prototype of the comparison below (bass, brass and bowed strings the same; the voice 0.723 against 0.722), so none went back to Basic Pitch. The woodwinds row is from before the 2 passes of Basic Pitch ("Note coverage of Basic Pitch"): with them the note stays at 0.842 and the note with offset goes down from 0.739 to 0.701.
+
+### Per instrument
+
+| Family | Instrument | Set | Engine | Tracks | Minutes | Notes | Onset | Note | Note with offset | Note, Basic Pitch |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bass | Electric bass | IDMT | SwiftF0 | 17 | 5.9 | 948 | 0.821 | 0.816 | 0.640 | 0.693 |
+| Voice | Voice | vocadito | SwiftF0 | 40 | 13.6 | 2237 | 0.831 | 0.722 | 0.596 | 0.517 |
+| Woodwinds | Flute | URMP | Basic Pitch | 18 | 32.9 | 4114 | 0.812 | 0.789 | 0.628 | 0.789 |
+| Woodwinds | Oboe | URMP | Basic Pitch | 6 | 11.7 | 857 | 0.926 | 0.924 | 0.835 | 0.924 |
+| Woodwinds | Clarinet | URMP | Basic Pitch | 10 | 18.1 | 1827 | 0.936 | 0.936 | 0.893 | 0.936 |
+| Woodwinds | Bassoon | URMP | Basic Pitch | 3 | 4.2 | 245 | 0.939 | 0.934 | 0.900 | 0.934 |
+| Woodwinds | Sax | URMP | Basic Pitch | 11 | 15.8 | 1911 | 0.781 | 0.772 | 0.685 | 0.772 |
+| Brass | Trumpet | URMP | SwiftF0 | 22 | 41.1 | 4056 | 0.965 | 0.960 | 0.928 | 0.930 |
+| Brass | Horn | URMP | SwiftF0 | 5 | 10.2 | 844 | 0.968 | 0.959 | 0.930 | 0.875 |
+| Brass | Trombone | URMP | SwiftF0 | 8 | 17.2 | 1463 | 0.969 | 0.948 | 0.925 | 0.822 |
+| Brass | Tuba | URMP | SwiftF0 | 5 | 8.9 | 863 | 0.949 | 0.922 | 0.833 | 0.729 |
+| Bowed strings | Violin | URMP | SwiftF0 | 34 | 61.0 | 7606 | 0.883 | 0.876 | 0.724 | 0.869 |
+| Bowed strings | Viola | URMP | SwiftF0 | 13 | 26.1 | 2948 | 0.866 | 0.851 | 0.698 | 0.862 |
+| Bowed strings | Cello | URMP | SwiftF0 | 11 | 22.4 | 2341 | 0.761 | 0.740 | 0.573 | 0.662 |
+| Bowed strings | Double bass | URMP | SwiftF0 | 3 | 6.1 | 406 | 0.859 | 0.859 | 0.767 | 0.726 |
+
+What went up the most is what sounds low (tuba from 0.729 to 0.922, trombone from 0.822 to 0.948, double bass from 0.726 to 0.859, cello from 0.662 to 0.740: Basic Pitch put 129 notes of the cello an octave up) and the voice (from 0.517 to 0.722). The weakest now are the voice, the cello and the sax (0.772, with Basic Pitch).
+
+### Guitar on Guitar-TECHS
+
+Entry `guitar` (polyphonic: only the range). Each take is there twice, with the amplifier's microphone and with the direct input. First, with Basic Pitch (the guitar's previous engine):
+
+| Take | Signal | Tracks | Minutes | Notes | Onset | Note | Precision | Coverage | Note with offset |
+|---|---|---|---|---|---|---|---|---|---|
+| Scales | microphone | 24 | 63.9 | 7117 | 0.862 | 0.850 | 0.819 | 0.888 | 0.836 |
+| Scales | direct | 24 | 63.9 | 7117 | 0.836 | 0.820 | 0.767 | 0.885 | 0.811 |
+| Music | microphone | 12 | 8.0 | 1948 | 0.663 | 0.601 | 0.564 | 0.692 | 0.316 |
+| Music | direct | 12 | 8.0 | 1948 | 0.654 | 0.572 | 0.520 | 0.689 | 0.291 |
+| Chords | microphone | 56 | 152.4 | 8451 | 0.618 | 0.568 | 0.427 | 0.861 | 0.367 |
+| Chords | direct | 56 | 152.4 | 8451 | 0.620 | 0.570 | 0.431 | 0.864 | 0.383 |
+| Single notes | microphone | 2 | 18.4 | 279 | 0.724 | 0.712 | 0.575 | 0.947 | 0.511 |
+| Single notes | direct | 2 | 18.4 | 279 | 0.675 | 0.665 | 0.512 | 0.950 | 0.503 |
+| Techniques | microphone | 10 | 58.7 | 1139 | 0.444 | 0.390 | 0.296 | 0.616 | 0.213 |
+| Techniques | direct | 10 | 58.7 | 1139 | 0.437 | 0.362 | 0.266 | 0.606 | 0.213 |
+| All | | 208 | 602.8 | 37868 | 0.661 | 0.616 | 0.514 | 0.826 | 0.457 |
+
+One note at a time (scales) comes out well; with chords and in the music the precision falls to 0.43 and 0.56: Basic Pitch finds almost all the notes (coverage 0.86) but adds extra notes (harmonics and repetitions while the string keeps ringing). The techniques (bends, vibrato, harmonics, palm mute) stay at 0.39. The annotation also has noise: the Fishman pickup marks notes shorter than 50 ms on the attack (between 5 and 15 % in the scales and the chords of one performer) and some lower than the open string.
+
+**Transkun (the app's piano model) on the guitar: the guitar's engine since 2026-12-03.** Only the takes with microphone (104 tracks, 301.4 minutes), with the same range of the entry afterwards. With the app's path (`transcribe_events.py`, the second command above) it gave exactly the same as the baseline: on the GPU with the lock, 779 s, 2.6 s per minute of audio, 1 busy core, 2.2 GB of RAM and 4.5 s of model loading.
+
+| Take (microphone) | Note, Basic Pitch | Note, Transkun | Precision, Transkun | Coverage, Transkun | Note with offset, Transkun |
+|---|---|---|---|---|---|
+| Scales | 0.850 | 0.796 | 0.785 | 0.809 | 0.609 |
+| Music | 0.601 | 0.710 | 0.887 | 0.608 | 0.407 |
+| Chords | 0.568 | 0.865 | 0.882 | 0.853 | 0.674 |
+| Single notes | 0.712 | 0.863 | 0.850 | 0.875 | 0.486 |
+| Techniques | 0.390 | 0.431 | 0.556 | 0.383 | 0.139 |
+| All | 0.623 | 0.790 | 0.828 | 0.770 | 0.573 |
+
+Transkun serves for the guitar and is better than Basic Pitch where there is more than one note at a time (chords 0.865 against 0.568): it does not add harmonics (precision 0.83 against 0.52). It loses a little in the scales and in the music it misses notes (coverage 0.61). That is why the guitar moved to Transkun, at the cost of going through the GPU queue (see "Real use" below). The direct input was not measured with Transkun. On 2026-12-04 it went back to Basic Pitch plus the presence threshold: on the separated, distorted guitar of a real work Transkun finds almost no notes ("Presence threshold").
+
+### String and fret against what the performer played
+
+`build_tab_notes` (the same computation as the Tablature viewer and the guitar viewer) on the annotated notes, without transcription errors, compared with the annotated string (those that the pickup marks lower than the open string do not count). "Chosen Position" simulates that the user sets in Position the 4-fret zone with the most notes of the take; "lowest fret" is the naive rule of placing each note where the fret is lowest, to compare:
+
+| Set | Take | Notes compared | Right string (automatic) | With the chosen Position | Lowest fret |
+|---|---|---|---|---|---|
+| Guitar-TECHS | Scales | 7090 | 28 % | 40 % | 28 % |
+| Guitar-TECHS | Music | 1878 | 43 % | 62 % | 37 % |
+| Guitar-TECHS | Chords | 8261 | 36 % | 37 % | 28 % |
+| Guitar-TECHS | Single notes | 243 | 36 % | 36 % | 36 % |
+| Guitar-TECHS | Techniques | 979 | 31 % | 37 % | 30 % |
+| Guitar-TECHS | All (both signals) | 36902 | 33 % | 41 % | 29 % |
+| IDMT (4-string bass) | Bass lines | 940 | 69 % | 74 % | 68 % |
+
+The automatic fingering matches the performer in 1 of every 3 guitar notes, barely more than the naive rule: it prefers the low positions and the Guitar-TECHS performers play scales and chords along the neck. With the Position set by hand it reaches 62 % in the music. On the bass it matches in 69 %. What is missing to get closer is knowing the string by its timbre.
+
+### Comparison that chose the engine: SwiftF0 plus segmentation in the monophonic ones
+
+[SwiftF0](https://pypi.org/project/swift-f0/) 0.3.0 (MIT, 135 KB ONNX model that comes in the wheel) with its `segment_notes`, looking for the pitch within the entry's range and with the same app rules afterwards. It was first measured with a prototype in a separate environment, with all the monophonic entries (today: `--engine swift-f0`):
+
+| Family | Note, Basic Pitch | Note, SwiftF0 | Onset, SwiftF0 | Note with offset, SwiftF0 |
+|---|---|---|---|---|
+| Bass | 0.693 | 0.784 | 0.787 | 0.628 |
+| Voice | 0.517 | 0.722 | 0.830 | 0.602 |
+| Woodwinds | 0.842 | 0.774 | 0.845 | 0.694 |
+| Brass | 0.876 | 0.947 | 0.956 | 0.908 |
+| Bowed strings | 0.823 | 0.856 | 0.865 | 0.722 |
+
+SwiftF0 wins in 4 of the 5 families, and in the voice it stays close to the human ceiling (0.722 against 0.740). It loses in the woodwinds because of the flute (0.571 against 0.789): it puts 928 of the 4114 notes an octave lower (not counting the octave, 0.746), and the oboe goes down from 0.924 to 0.868. In a 1-thread process it takes 0.69 s per minute of audio against 1.74 s for Basic Pitch.
+Decision (2026-12-03, applied in `track_notes.ENGINE_BY_FAMILY`): SwiftF0 plus its segmentation in the voice, the bass, the brass and the bowed strings; Basic Pitch in the woodwinds until the flute's octave is fixed, and in the harmonica, which has no set to measure. Since 2026-12-05 the saxes go with SwiftF0 (`ENGINE_BY_INSTRUMENT`, see "Winds and violin of a funk work").
+
+### Real use: separated tracks of a band work and a tango work
+
+On a copy of the test library, with `zapada-studio transcribe-track` (the command that the app's job runs), first with the previous engine (main, Basic Pitch on everything) and then with that of each entry. Total time of the process (startup of the root environment, of the engine and writing included) and RAM peak from `/usr/bin/time -v`, with the machine shared (load 3 to 7).
+
+| Work | Track | Entry | Engine | Notes (before) | MIDI range (before) | Out of range (before) | Time (before) | RAM (before) |
+|---|---|---|---|---|---|---|---|---|
+| Band work (306.5 s) | bass | bass-4-string | SwiftF0 | 795 (1037) | 30 to 48 (29 to 62) | 0 (0) | 5.4 s (6.6 s) | 428 MB (657 MB) |
+| Band work | lead_vocals | tenor | SwiftF0 | 453 (653) | 48 to 72 (48 to 72) | 0 (53) | 5.2 s (6.0 s) | 428 MB (648 MB) |
+| Band work | guitar | guitar | Transkun, GPU | 332 (645) | 43 to 82 (43 to 83) | 18 (135) | 22.4 s (7.1 s) | 1.99 GB (648 MB) |
+| Band work | other/saxophone | alto-sax | Basic Pitch | 396 (396) | 52 to 80 | 180 (180) | 5.7 s (5.8 s) | 662 MB (648 MB) |
+| Band work | other/trumpet | trumpet-bb | SwiftF0 | 338 (317) | 60 to 77 (64 to 77) | 0 (113) | 5.1 s (5.5 s) | 426 MB (657 MB) |
+| Tango work | bass | bass-4-string | SwiftF0 | 323 (503) | 33 to 50 (28 to 61) | 0 (3) | 4.3 s (4.8 s) | 420 MB (559 MB) |
+| Tango work | lead_vocals | tenor | SwiftF0 | 138 (302) | 53 to 66 (52 to 67) | 0 (16) | 4.4 s (4.6 s) | 421 MB (561 MB) |
+
+The guitar of a tango work does not sound (-58.6 dBFS): it fails with `track-silent` with both engines, as it should.
+
+- **Octaves.** Counting the new notes that start within 50 ms of an old one: in the bass of a band work 575 fall on the same pitch and 46 an octave away (in a tango work, 251 and 5); in the trumpet, 267 and 7; in the voice, 321 and 0. Basic Pitch took the bass up to MIDI 62 and SwiftF0 leaves it between 30 and 48: the octave differences look like Basic Pitch harmonics and not octaves lost by SwiftF0 (unconfirmed by ear).
+- **Out of range.** SwiftF0 looks for the pitch only in the entry's range, so it discards nothing; Basic Pitch discarded 53 notes of the voice and 113 of the trumpet. Transkun leaves 18 guitar notes out of range (Basic Pitch, 135).
+- **Fewer notes, the same time covered.** In the voice SwiftF0 gives fewer notes but covers the same time (a band work: 135.0 s of notes against 134.7 s; the curve is voiced in 149 s against 120 s) and leaves far fewer notes shorter than 100 ms (26 against 78): it splits a single sung note less. In the bass of a band work it covers 164 s against 212 s: it may lose soft notes or notes covered by the echo of the drums (unconfirmed by ear). The guitar with Transkun has half the notes: Basic Pitch added harmonics and repetitions, as in the Guitar-TECHS measurement.
+- **Resources.** SwiftF0 transcribes a band work a little faster than Basic Pitch and with 230 MB less RAM (the model weighs 135 KB and loads in 0.3 s); the process goes almost entirely into starting the 2 environments. Transkun on the GPU: model 1.9 s, inference 16.6 s for the 306.5 s (3.2 s per minute of audio), peak of 939 MB of VRAM and 2 GB of RAM; it takes the queue's GPU slot, so it waits for a separation in progress. Each job loads its model only once.
+
+### Resources
+
+With the app's engines (2026-12-03, 12 processes of 1 thread, shared machine): Basic Pitch did the 48 woodwind tracks (82.7 min) in 17.6 s with 12.0 busy cores and 569 MB per process; SwiftF0, the 158 tracks of voice, bass, brass and bowed strings (212.5 min) in 39.1 s with 11.9 cores and 373 MB per process, with 0.5 s of model loading. Transkun runs 1 process at a time on the GPU (above).
+
+The scaling measurement, with Basic Pitch: each engine process loads the model once (3 to 5 s with the imports) and transcribes with 1 ONNX Runtime thread; the measurement spreads the tracks among processes, the longest first. Measured on the 149 URMP tracks (275.7 minutes of audio), with the machine shared:
+
+| Processes | Total time | Busy cores | Seconds per minute of audio | RAM per process |
+|---|---|---|---|---|
+| 1 (30 tracks) | 93.7 s for 53.6 min | 1.0 | 1.75 | 644 MB |
+| 6 | 86.8 s | 5.9 | 0.315 | 640 MB |
+| 12 | 52.9 s | 11.7 | 0.192 | 619 MB |
+| 18 | 49.8 s | 16.1 | 0.181 | 619 MB |
+| 23 | 50.3 s | 18.8 | 0.182 | 620 MB |
+
+Going from the 12 physical cores to the SMT threads does not speed things up: `--jobs` uses the physical cores by default (`zapada.runtime.device.physical_core_count`). The full run (414 tracks, 898 minutes) took 166 s with 12 processes, 11.6 busy cores and up to 850 MB per process (the 9-minute takes of Guitar-TECHS).
+
+## Export video
+
+"Video..." in the Export section of the Work panel (or `Ctrl+E`, or the palette) opens the dialog (`export_dialog.py`) with what the stage shows today: orientation (Horizontal 1920 x 1080 or Vertical 1080 x 1920), 30 or 60 frames per second, the top viewer and the bottom viewer with their part ("None" leaves a single one), the original video above the viewers (off by default; off with its reason if the work has no proxy nor original with video), the range (the whole work, or the A-B loop if there is one) and the destination (`<videos>/<work>.mp4`, with the system's videos folder; it does not accept the home folder itself, a folder, the root or a relative path). A line says which audio goes: the original recording or the current mix of tracks (Play along, volumes and mutes), with the speed, the transposition and whether they are coupled. Each control goes back to its value with right click. "Export" queues the `export-video` job, which is seen in the jobs panel with its progress by steps, its log and "Cancel" (`zapada-studio export-video <work> ...`, contract in docs/formats.md).
+
+- **Viewers**: the dialog takes the viewers of the catalog (`view_state.VIEWERS`) with the same rules as the Viewer menu (`viewer_block_reason`), without a fixed list, and all of them can be exported: `video_frames.OFFSCREEN_VIEWERS` is built from the catalog (`offscreen_builder`), with the string and fingering viewers per family (`STRING_VIEWERS`, `FINGERING_VIEWERS`, built with `build_string_scene` and `build_fingering` as on screen) and the rest with its builder in `VIEWER_BUILDERS`: piano, roll, tablature, the staff (`staff_frame.OffscreenStaff`, in Notes, with the chosen key and Written or Concert), the drums (`OffscreenDrums`, with Lanes or Staff, the hidden pieces and the ruler of the marked bars or of the tempo map), the voice (`OffscreenVoice`, with its original curve and the lyrics according to its options) and the karaoke (`OffscreenKaraoke`, with the work's lyrics and the look from the app's settings, which the dialog sends with `--karaoke`). The options come from view.json (`stage.viewer_options`). The drawing processes are `QApplication` (not `QGuiApplication`) because the staff is a hidden widget view. **Extension point of the viewers**: a new viewer of the catalog adds its frame builder (it receives the read notes and the part and returns a `ViewerFrame` of the engine) to `VIEWER_BUILDERS` or comes in by family in `offscreen_builder`; without a builder, `video_frames` does not import, so no viewer is left without export. The command line rejects an id that is not a viewer's with `export-viewer-unavailable`.
+- **Drawing**: the frames are drawn offscreen with the viewer engine, each one with its work time (`start + frame / fps x speed`), in processes of their own (spawn, `QT_QPA_PLATFORM=offscreen`), without touching the live view. The processes leave each BGRA frame in a shared buffer and the main process passes them in order through the pipe to ffmpeg: no PNG is written.
+- **Encoder**: `h264_nvenc` (preset p5, `-tune hq`, VBR with `-cq 21`) if a 0.2 s test works; otherwise libx264 (`veryfast`, CRF 20). BT.709 limited range color, yuv420p, High profile. The original video goes in a top band of 40 % of the height, scaled without distortion, with the speed of the export.
+- **Audio**: the same mix as Optimize (`MixPipeline` with Rubber Band R3, `mix_proxy.write_mix_range`), of the exact length of the video, in its own process and in parallel with the frames; at the end it is joined in AAC 192 kb/s. The duration of the MP4 is that of the range divided by the speed.
+
+**Measurements** (2026-12-03, 12-core CPU (24 threads), 8 GB NVIDIA GPU, 1080p, machine shared with other processes: load 3 to 4 on the 30 s work and 8 to 12 on a band work). RAM is the sum of the whole process tree; NVENC is the utilization of the card's encoder (`nvidia-smi`, every 0.5 s). The measurement scripts are not part of the repository.
+
+| Work and request | Encoder | Drawing processes | Total | Frames | Frames per second | CPU | RAM | NVENC (mean, peak) |
+|---|---|---|---|---|---|---|---|---|
+| 30 s, Piano + Tablature (bass) | NVENC | 1 | 8.1 s | 900 | 126 | 341 % | 955 MB | 44 %, 76 % |
+| 30 s, Piano + Tablature (bass) | NVENC | 2 | 7.2 s | 900 | 144 | 438 % | 1.2 GB | 50 %, 100 % |
+| 30 s, Piano + Tablature (bass) | NVENC | 3 | 7.2 s | 900 | 143 | 471 % | 1.5 GB | 48 %, 83 % |
+| 30 s, Piano + Tablature (bass) | libx264 | 3 | 7.8 s | 900 | 132 | 667 % | 1.8 GB | 0 |
+| Band work 306 s, Piano, karaoke without the piano | NVENC | 2 | 60.0 s | 9194 | 169 | 445 % | 1.3 GB | 64 %, 100 % |
+| Band work, same | NVENC | 3 | 59.7 s | 9194 | 170 | 453 % | 1.7 GB | 64 %, 100 % |
+| Band work, same | NVENC | 4 | 59.0 s | 9194 | 172 | 461 % | 2.0 GB | 64 %, 78 % |
+| Band work, same | libx264 | 3 | 67.3 s | 9194 | 149 | 727 % | 2.0 GB | 0 |
+| Band work at 0.8x | NVENC | 3 | 76.3 s | 11492 | 165 | 457 % | 1.7 GB | 64 %, 100 % |
+| Band work vertical at 60, Piano + Roll | NVENC | 3 | 114.4 s | 18387 | 169 | 520 % | 1.7 GB | 67 %, 85 % |
+
+Frames per second is frames over the drawing and encoding step. NVENC adds about 280 MiB of VRAM and less than 12 % of the rest of the card.
+
+Cost of each step on a band work with NVENC: preparing 0.15 s; audio alone 7.2 s at 1x and 17.4 s at 0.8x (19 sources), hidden behind the frames because it runs in parallel; drawing and encoding 54 s; joining 5 to 6 s (the AAC of the whole work). On the 30 s work: preparing 0.15 s, audio 0.3 s (1.9 s at 0.8x with transposition), frames 6.3 s (of which 1 to 2 s are starting the processes with Qt) and joining 0.5 s.
+
+Optimization: a 1080p frame costs 3 to 6 ms per viewer in 1 thread (the first of each scene, 65 ms), so 2 processes draw 300 to 600 frames per second; the measured ceiling of the BGRA pipe to ffmpeg with NVENC is 185 frames per second (193 if ffmpeg converts to yuv420p first, 181 with libx264 `veryfast`), and the export reaches 170, 92 % of that ceiling. With 2, 3 or 4 processes the time is the same, so by default there are 2 (`MAX_FRAME_WORKERS`, and never more than one process per 4 threads): 360 MB less than with 3. What limits is passing 8.3 MB per frame through the pipe and the color conversion inside ffmpeg, not the CPU nor the GPU. Estimate: a work of N seconds at 30 frames per second takes about N x 30 / 170 + 6 s (a band work, 5 min, in 1 min: 5 times faster than real time); at 60 frames per second, double.
+
+## Colorblind palette
+
+The data colors (those that say something: right and left hand, each track and instrument family, the Compare layer,
+hit and miss of the wait mode) live in `ui/color_palettes.py` as two named palettes: `standard`
+(the usual one) and `colorblind`, with the seven colors of Okabe and Ito (2008): orange E69F00, sky blue 56B4E9, bluish
+green 009E73, yellow F0E442, blue 0072B2, vermilion D55E00 and reddish purple CC79A7. What does not fit in those seven
+(backing vocals, the Other track and the generic ones) goes in a light pink and in grays separated by lightness.
+
+`theme.apply_palette(name)` writes the palette into the theme colors **in the same object** (`QColor.setRgb`): everything
+that kept the reference (tracks, families, hands, dimmed shades) changes without asking for it again, and it emits
+`theme.palette_notifier.changed`. `WorkView.refresh_palette` listens to that signal and redoes what copied the color: the
+keyboard's palette, the falling notes and the full-screen keyboards (it invalidates their drawing caches), the layers of the
+viewers and the tablature, the statistics bar, the bars of the viewers, the Tracks panel, the lanes of the
+multitrack and the strips of the docked mixer. It is chosen in Settings (it shows when chosen; Cancel reverts it; it is saved on
+Save) or with the "Colorblind palette" action of the command palette, which also remembers it. When the app starts,
+the saved one is applied.
+
+Decisions: (1) each palette has a variant for the dark theme and another for the light one (see "Light and dark theme");
+(2) `SUCCESS` and `DANGER` are also those of the notices, the playback cursor and the status icons: in the
+colorblind palette they become bluish green and vermilion in the whole interface, not only in the viewers.
+Test (`tests/test_color_palettes.py`): the Machado matrices (2009, severity 1.0) of protanopia, deuteranopia and
+tritanopia, implemented with NumPy, simulate each color; in each group that is seen together (hands and hits, tracks,
+drum pieces, families) every pair must have a ΔE76 of at least 12 in normal vision and in the 3 types, and each color
+must contrast at least 3:1 (WCAG for graphics) with the backgrounds #1a1613 and #14100d. The e2e (`tests/test_color_palette_e2e.py`)
+changes the palette with real keys and clicks on the window with a work open.
+
+## Light and dark theme
+
+The interface has two themes, dark (the usual one) and light, and the option of following the system, which is the default:
+"Follow the system" reads `QStyleHints.colorScheme()` and changes on its own when the system goes from light to dark
+(`colorSchemeChanged`); if the system says nothing, it stays dark.
+
+A single model: `THEME_TOKENS` in `ui/theme.py` has each token with its dark value and its light value (surfaces,
+texts, accent, the grid and the shadows of the viewers, the keyboard, the fingerboard, the drums, the lanes and the
+ruler of the multitrack, the chord cells and the sections). The light values come from `semantic.light` of
+`assets/brand/tokens/tokens.json`. Each viewer and each painter uses those objects (aliases, never copies), so
+`theme.apply_theme(choice)` changes each color **in the same object** (`QColor.setRgba`), sets the variant of the data palette
+that goes with the theme, rebuilds the Qt palette and the style sheet, repaints everything and emits
+`theme.palette_notifier.changed`, the same signal as the data palette: `WorkView.refresh_palette` redoes what copied
+a color. The style sheets of a widget of its own are bound with `theme.bind_style_sheet`, which rebuilds them with
+that signal; `theme.style_label` does the same. The header logo uses `zapada-studio-light.svg` in light and
+`zapada-studio-dark.svg` in dark; the window icon is always the mark.
+
+Data colors in light: the accent as a fill is still the brand's amber (with dark text on top), but as
+text, focus border or checked icon `ACCENT_TEXT` is used, the dark amber A16002 (in dark it is the same amber). The
+standard palette is darkened by lightness keeping the hue and the order among tracks, families and drum
+pieces (`color_palettes.light_variant`); the colorblind one uses a table adjusted by hand within 20 degrees of hue of
+each Okabe and Ito color (`COLORBLIND_LIGHT_COLORS`), because darkening each color separately brought pairs together in the
+simulations. What sounds gets darker in light instead of lighter.
+
+What does not change with the theme: the printed chord sheet and the PDF (white paper), the video export, the black
+background of the video, the karaoke style (the user chooses it), the keyboard over the video in full screen and the
+finger labels (they go on the colored note).
+
+Tests: `tests/test_theme_model.py` (complete token table, change in the same object, resolution of the system and contrast
+of text 4.5:1 and of graphics 3:1 in both themes), `tests/test_color_palettes.py` (each data color of both
+palettes against the light paper) and `tests/test_theme_e2e.py` (Settings, Light, Save and back to Dark with real
+clicks, and the viewers repainted without restarting).
+
+Cost (measured on a 24-core desktop with the band test work, 14 tracks): changing the palette with the work open takes 40 to 50 ms of CPU on the interface thread (almost all of it is rebuilding the rows of the Tracks panel and the lanes; the colors are about 40 writes to objects that already exist), without background work nor GPU. The RAM peak went up about 3 MB per change in the test. At startup the saved palette is applied in less than 1 ms.
+
+## Chord sheet
+
+A non-modal window with the lyrics of the work in verses and the chord written over the syllable where it changes. It opens with `Ctrl+Shift+C` or from the palette ("Show the chord sheet"), and stays open while practicing; closing the work closes it. It is built with what the work already has (`analysis/chords.json`, `analysis/structure.json`, `lyrics/lyrics.json` and the bar grid of `score/*.tempo.json`); it writes no files in the work folder, so `docs/formats.md` does not change.
+
+- **Placement** (`chords/sheet.py`, without Qt). A chord goes over the syllable that contains its change; if the change falls in a gap between syllables, over the next one. Several changes within a word each stay on their syllable; two or more within the same syllable are written together (`[C][G]`). The chord that was already sounding when the verse starts goes at the beginning. A gap without lyrics of 4 s or more with chords, and the whole work if there are no lyrics, come out as rows of 4 bars (`| C | C Am | F | G |`); without a beat grid the bars are a fixed 2 s. Each row stays in the section where it starts and never crosses the start of another.
+- **How they are written**: it follows the transposition of the work (the controller), the style (names, degrees or both) and Simplify, and it syncs with the note viewers and the multitrack view (changing one changes the others and it is saved in `view.json` as always). The capo belongs to the sheet (it is not saved): with the capo on fret N the chords come out as the shapes to play and the title says the real key. Right click on the capo selector, the style selector or Simplify goes back to the default value.
+- **It follows playback**: every 100 ms it highlights the verse that is sounding and, when it changes, brings it into view; it does nothing while the verse is the same.
+- **Export**: PDF (A4, 15 mm margin, black on white, a row of chords is not separated from the lyrics below it), plain text (chords over the lyrics with spaces), ChordPro (`{title}`, `{key}`, `{capo}`, `{start_of_verse/chorus/bridge: Name}`, `{comment}` for the other sections and `{start_of_grid}` for the bars) and Print with the system dialog. An error when writing is shown in the window, it is not propagated.
+- **Tests**: `tests/test_chord_sheet.py` (placement, sections, bars, ChordPro and text) and `tests/test_chord_sheet_e2e.py` (opening by action and palette, transposing, capo, style and Simplify with left and right click, highlighted verse, exporting PDF, text and ChordPro reading the files, cancelling, destination without permission, closing the work).
+
+**Measured cost** (`scripts/measure-chord-sheet.py`, a synthetic work of 306 s with 48 verses of 8 syllables, 153 chords and 153 bars, 900 x 700 window offscreen, median of 20 runs): building the sheet 2.6 ms (p95 3.9), laying out the rows 1.9 ms, painting a frame 2.9 ms (p95 7.7), plain text and ChordPro 0.55 ms each, exporting the PDF (107 rows, 15 KB) 71 ms (p95 81). Following playback costs nothing measurable while the verse does not change (a binary search every 100 ms). The whole measurement spent 0.39 s of CPU; the RAM goes up about 45 MB over the app without the window (peak 280 MB against 235 MB), almost all of it Qt widgets. No GPU, no background processes and no models: with the window closed the cost is zero.
+
+## Jobs panel
+
+Everything that runs in the background (importing, transcribing audio, analyzing, score, importing a score) is a job with its real progress bar. The commands report their progress with the progress protocol (`docs/formats.md`); when a step cannot know its total, its bar is an indeterminate sweep, never an invented fraction.
+
+**Opening and closing.** The jobs button of the header (or `Ctrl+J`, or the command palette) shows or hides the panel, at the bottom of the window. The button carries the number of jobs in progress, a ring with the overall progress and a red dot if something failed that has not been seen yet. Its title bar carries an X to close it, like every panel that can be hidden (video, keyboard, notes and sidebar have their own at the top right, with the tooltip "Hide ..." and the shortcut; it does the same as its switch in the header and does not appear in full screen; in the video it is shown next to the full screen button on hover). Whether the panel was left open and its height are remembered. Queuing a job does not open it: with the panel hidden the notice "Queued: ..." appears with the button "Show jobs". When a job finishes or fails with the panel hidden, a notice appears at the bottom right; the error notice brings "Show details", which opens the panel on that job with its log. With the panel in view there are no notices, because it is seen right there.
+
+**Indicator in the top bar.** While there are jobs queued or running, the header (that of the library and that of the work view, it is the same) shows to the left of the jobs button a compact pill with the short name of the job as a gerund ("Transcribing Winds"), the overall percentage, a thin bar and "+N" if more are waiting (`job_indicator.py`, names in `step_labels.py`). A click opens the jobs panel. When the job finishes it disappears; if it fails it stays red with the reason, next to an X to dismiss it, until it is dismissed or the panel is opened (if other jobs are running, it shows those and the failure waits until the queue empties). It uses the same progress as the panel (`Job.overall_fraction`) and updates through the signals of the queue, without a timer; the bar is only repainted when the whole percentage changes. 1-line tooltips and texts in Rioplatense Spanish and English.
+
+The panel is a single column, "Steps of this work" (`jobs_panel.py` and `pipeline_view.py`), on the open work or the one chosen with "Show steps" in the library. At the top it carries the title of the work and "Complete missing steps" (hidden if nothing is missing); the tooltip says which ones go or what prevents it, and it does not redo steps that are done or outdated. If other works have something running or queued, a strip "Also running: <work> · <step> 40%" lists them, and a click on one switches the panel to that work. Each step has a single name across the whole product (`step_labels.py`).
+
+Each row shows a status icon, the name of the step, a status line and an action button; the bar appears in the row only while the step runs. A click on the row unfolds it: substeps with their progress, the translated error if it failed, what the last run did and the full log with "Download log".
+
+The jobs that are requested from the open work and are not pipeline steps (today "Optimize the mix", the `mix-proxy` job of the Tracks panel, "Transcribe a part", the `transcribe-track` job of the Part menu, and "Export video", the `export-video` job of the Work panel) have their row at the end of the list (`pipeline.ON_DEMAND_STAGES`, the same list the queue uses to know what each one waits for): it appears when the queue had one of that work, with its progress, its log and "Cancel" while it runs; when it finishes it stays with its status ("Done ...", or "Failed: ..." with the log) and without a button, because it is requested again from where it was requested.
+
+| Status | Line of the row |
+| --- | --- |
+| Done | "Done <when> in <duration>" and the files it produced. |
+| Outdated | "Outdated: <file> changed after it". |
+| Not run | The output is missing; the "Run" button (disabled with the tooltip "Needs ... first" if a dependency is missing). |
+| Running or Queued | "Running 40%" with the bar, or "Queued"; "Cancel" button. |
+| Failed | "Failed: <error>" with "Retry" and the log. |
+
+Actions of each step:
+
+- **Run**: runs a step that is not done. Import score asks for the score file.
+- **Redo**: on a step that is done or outdated. Before queuing it, it shows in the same row what is replaced and asks to confirm. What is replaced is copied first to `Transcription/backups/<date>-<step>/`; when redoing the import, the video and the audio are downloaded again from the source without a copy.
+- **Cancel**: on a step queued or running.
+- **Complete missing steps**: queues in order the missing steps whose dependencies are done, in a single group. If a step of the group fails, those that depend on it are cancelled.
+
+Each action that queues (run, redo, complete, generate the score, import the PDF) opens the same progress dialog (see "Progress dialog").
+
+The dependencies live in a single place (`src/zapada/works/pipeline.py`): transcribing audio, analyzing, transcribing video and importing a score need the import; merging needs the audio and video notes; the score, any notes source.
+
+**Parallel queue** (`jobs.py`). The queue runs several jobs at once according to the resource each step uses (`pipeline.Resource`): in Manual mode up to the slots of Settings (1 for AI and 3 for CPU by default); in Automatic mode (`resource_budget.py`) the first job of each resource always starts and the next ones come in while the real free VRAM (`nvidia-smi`), the available RAM and the physical cores are enough for the measured cost of the step (table of "Resources per step"), reserving the cost of a step that just started for 45 s until its consumption shows up in the reading. Always respecting the dependencies. A job waits while there is an earlier one of the same step or of a step it depends on (or that depends on it) in the same work; jobs without a work run one at a time. Exception: transcribing audio and analyzing do not wait for a fetch that already announced the `audio` milestone (docs/formats.md). If that fetch fails after the milestone, the audio steps go on; if it fails before, those that depended on it are cancelled. Cancel, retry, redo and "Complete missing steps" work the same, job by job.
+
+**Grouped rows.** The panel and the import dialog show grouped steps (`step_groups.py`, with the texts in `step_labels.py`): "Download" (metadata, video, audio, audio-wav and merge; a bar of bytes of the two downloads together), "Prepare video" (proxy and thumbnail), "Read the file" for local files, "Transcribe audio", and "Analyze spectrogram". "Save the work" is internal and does not appear. In the panel each group unfolds with an arrow to see its steps; a step that fails leaves its error in the row of its group. Several groups can show as in progress at once.
+The Activity column and the "Clear finished" button no longer exist: the state of each work comes from the steps above and from its log.
+
+## Importing several works: YouTube search, playlists and queue
+
+**Search YouTube.** The "New work" dialog carries a search box (`import_search.ImportSearchPanel`; also the "Search YouTube to import" action of the palette, which opens the dialog with the cursor there). It runs `yt-dlp ytsearch10:<text> --flat-playlist --dump-json` (`works/media_listing.py`): without an account or an API key, and the only thing that leaves the machine is the typed text (no audio is uploaded anywhere). Each result shows a thumbnail (downloaded separately, only `http` and `https`, in the background), title, channel and duration, with a checkbox. A fixed notice says that whoever downloads is responsible for having the rights to what they download.
+
+**Playlists.** With the URL of a playlist or an album, "Show list" runs `yt-dlp --flat-playlist --dump-single-json --yes-playlist` and shows one row per song with its checkbox; "Select all" and "Select none" check or uncheck. SoundCloud playlists bring no title per song in this mode: it is taken from the URL. With one checkbox checked or more, "OK" creates one work for each (with a single one checked, the typed name rules; with several, each work is named after its title). The options of the dialog (mode, video, lyrics) apply to all of them.
+
+**Queue in series.** The chosen works are imported one whole after the other (`import_batch.ImportBatch`): download, process and, if needed, wait for the mode decision, before starting the next one. Steps are never batched per model across works: the job queue only sees the import in progress. The open work has priority: its jobs go first among those waiting (`JobQueue.set_priority_root`); what is already running is not interrupted. At the top of the jobs panel, a strip shows "Importing: X" and "Waiting: X" with "Cancel" on each row and "Cancel all" (the "Cancel the import queue" action in the palette); cancelling the import in progress goes on with the next one. What is waiting lives only in memory: when the app closes it is lost (what was already imported stays in the library).
+
+Known limits: if the mode detection is unsure, the dialog of that work opens on its own and the queue waits for the decision; if it is sure, the dialog counts 10 s and goes on by itself, but the import of the next work does not start until that one finishes.
+
+**Artist and cover.** The artist comes from the yt-dlp metadata (`artist`, or `artists`; the title is `track` if it exists) and is saved in `work.json` (docs/formats.md); the "Edit..." dialog of the card changes it. The card shows "Artist · type" and the library search also finds it. In an audio work brought from a URL, the thumbnail is the site's cover; if it cannot be downloaded, the import goes on without a cover.
+
+**Measured cost (a 24-core desktop on a residential connection).** A 10-result search takes 1.5 s and 60 MB of maximum memory; reading a SoundCloud playlist, 1.3 s and 57 MB (both include starting Python and importing yt-dlp; neither uses the GPU or leaves models loaded). The thumbnails download in parallel (one task per result, a few KB each). The queue adds no cost of its own: it runs one import at a time, so the GPU and RAM use is that of one import.
+
+## Full screen
+
+`F11`, double click on the video or the button that appears in the top right corner of the video on hover (it goes away by itself after 2.5 s still); `Esc` exits. The header, the sidebar, the notes and the jobs panel are hidden (it comes back on exit if it was open); the transport floats over the video and hides (together with the cursor) after 2.5 s without moving the mouse while it plays. At the right end of the transport, the keyboard button chooses where the keyboard goes (also from the command palette, and `K` moves to the next one), and it is remembered:
+
+- **Hidden**: no keyboard.
+- **Over the video keys**: only the lit keys, drawn in the bottom band of the video.
+- **Separate (floating)**: a separate translucent panel with a piano of its own that only lights keys, to see at the same time the keyboard of the video with the hands (fingering) intact. It starts centered above the keyboard of the video, at 60 % of the width. It is dragged from anywhere, resized from edges and corners, and snaps to the edges (at 0 px, without margin) and to the center of the screen; it can go from edge to edge and grow in height up to half its width. With the mouse over it the handle, back to the default place and close (which switches it to Hidden) appear. Position and size are saved as a fraction of the screen.
+- **Below the video**: the full keyboard below the video.
+
+All the shortcuts still work.
+
+## Right click to go back to the default value
+
+Right click on any control with a value returns it to its default value, by the same path as a change by the user (it is saved, the change is heard or seen). In compound controls it works anywhere, also on their buttons and their slider, and in the numeric boxes it replaces the copy and paste menu. Each tooltip ends with the line "Right click: reset to ...". The logic is in `reset_default.py`; the default values live where they already were (`player/controller.py`, `zapada/works/view_state.py`, `player/practice.py`).
+
+| Control | Goes back to |
+|---|---|
+| Colors (Settings) | Standard |
+| Speed (slider, buttons and value) | 100 % (the left click on the value still does the same) |
+| Transposition | 0 (like `Ctrl+0`) |
+| Volume | 100 % |
+| What is heard | Original |
+| Notes switch | visible |
+| Fingers (Piano viewer) | hidden |
+| Light up keys (Practice panel) | off |
+| Guide channel (Settings) | 1 |
+| Spectrogram opacity | 75 % |
+| Lookahead of the falling notes | that of Settings (4 s if not changed) |
+| Notes view | Scroll |
+| Notes statistics bar | visible |
+| Practice: starting speed, increase and repetitions | 50 %, 10 % and 3 |
+| Balance in "Both" | center (50 %) |
+| Fine tuning: cents and reference A (each stepper; on the chip, both) | 0 cents and A = 440 Hz |
+| Tuner: reference A | 440 Hz |
+| Settings: Input latency | not calibrated |
+| Settings: Falling notes lookahead | 4 s |
+| Settings: Parallel jobs and their manual slots | Automatic, 1 AI job and 3 CPU jobs |
+| Fingering viewers: entry | that of the part or the suggested one |
+| Fingering viewers: Written or Concert | Written |
+| Button accordion viewer: system and rows | C and 5 rows |
+| Button viewers: rings | off |
+| Harmonica viewer: key | the suggested one (Auto) |
+| String viewers: instrument and tuning | the part's entry (or the viewer's) and its first tuning |
+| String viewers: capo and position | no capo, automatic position |
+| String viewers: fingers, notes or intervals | fingers |
+| Ukulele viewer: lane and pattern | strumming, suggested pattern |
+| String viewers: compact | off |
+| Multitrack: height of the lanes | 56 px |
+| Multitrack: zoom in and out | the whole work |
+| Multitrack: Follow playhead | on |
+| Multitrack: M, S and volume of each lane | off and 100 % |
+| Multitrack: I play of each lane | off |
+| Export video: orientation, frames per second, viewers, video, range and destination | horizontal, 30, the stage viewers, off, whole work and `<videos>/<work>.mp4` |
+| Metronome strip: volume and M | 80 % and not muted |
+| Practice: count-in and fixed tempo of the click | Off and Auto (the tempo of the work) |
+| Wait mode: tolerance | 30 ms (also in a loop) |
+| Work panel: lyrics language | Detect automatically (removes `lyrics_language` from `work.json`) |
+| Work panel: state of the lyrics source | the Whisper lyrics (it asks first if there are corrections) |
+
+The time, the progress bar and the A and B points of the loop do not have it (there is no meaningful default value), and the floating panel of the keyboard and the keyboard strip keep their own right click menu.
+
+## Consistency of the interface (packages A to E)
+
+Changes of names, order and states of the controls, with the name the person sees in Spanish.
+### Transport and playing tools
+
+- **Playing tools in the transport** (`player/practice_tools.py`, connected in `work/work_practice_tools.py`): between the transposition and the loop there are 4 controls with their label: **Metronome** (split chip: the chip turns it on and the arrow opens fixed tempo, Auto by default, and volume; right click turns it off), **Count-in** (cycles off, 1 and 2 bars; right click turns it off), **Record** (red chip, with the elapsed time while it records; only if there is an audio input) and **Tuner** (needle icon; opens the tuner screen, `Ctrl+T`). The 4 never go to the "..." menu. With less width the transport compacts in order, each step only if the previous one is not enough: without the speed slider, Original/MIDI/Both in a drop-down menu, tuning only with the cents, without the 5 s jumps, labels to icon only from right to left (Tuner, Record, Count-in, which keeps its number, Metronome) and, only then, A/B and volume in a "..." menu. If something cannot be done, the control stays dim but clickable: the tooltip and a small window say why and offer the fix (without separated tracks, "Separate instruments"; without tempo, "Fixed tempo" at 120 bpm). The takes strip of the mixer uses the same record chip, is titled "Takes (N)" and shows the reason in one line when it is blocked.
+- **Recording at another speed or transposed**: the take stays in time only at 100 % without transposing, so the button, the palette and the shortcut ask whether to go back to 100 % without transposing and, if accepted, they return transposition, fine tuning and speed to their values and record.
+- The **fine tuning** marks its chip with the accent color and keeps its text (for example "+12¢ 432") whenever it is not the default, even in the compact levels.
+
+### Practice panel
+
+- Order by frequency of use: METRONOME AND COUNT-IN, PROGRESSIVE PRACTICE, wait mode, KEYBOARD WITH LIGHTS and PRACTICE HISTORY, without gaps. The metronome, the progressive practice and the wait mode button are seen at 1500x900 without scrolling.
+- A single switch style (the same as Play along): Metronome, Light up the keys and Include the audio in the package. Clicking the label also changes it; right click returns it to its value.
+- The count-in is a 3-option control (No, 1 bar, 2 bars). Right click turns it off.
+- If the metronome cannot sound, it says why and brings the button that fixes it: "Separate instruments" (without tracks) or the instruction to mark the bars (without tempo).
+- Without a MIDI output, the lights block says that the keys cannot light up and offers "Choose the MIDI output...", which opens the Settings.
+- Empty labels leave no gaps, and "Reset counts" only appears with the wait mode active.
+- The history is deleted with the trash icon of the title (it asks for confirmation).
+
+### Work panel and annotations
+
+- HARMONY section: "Read the chords from the audio" (it becomes "Read the chords again" if there are already some), "Find the sections" and "Chord sheet...".
+- EXPORT is a 2-column grid: Video, Audio, MIDI, MusicXML, DAWproject and Package; the "Include the audio" switch sits right below. AUDIO is left only with "Clean the audio...".
+- Lyrics: a row with "Edit lyrics..." and the "Other source" menu (LRCLIB, paste, open .lrc and back to Whisper). What cannot be done stays off with the reason in the tooltip.
+- The annotation dialog carries the title "Annotation at <position>" and the tooltip of "Add here" shows the shortcut.
+
+### Chord sheet, multitrack and score
+
+- The chord sheet carries a footer "Zapada Studio" in the PDF, in the print and in the plain text (not in ChordPro). The keys are written in the interface language ("C major") and without a capo it says "No capo". With the sheet empty, the "Read chords from audio" button queues the reading. "Suggest capo" works even without chords: it reads them from the audio and, when it finishes, sets the suggested capo.
+- The ruler of the multitrack always shows the Chords and Sections rows when the work has audio. Empty, each one brings a drawn button ("+ Read chords from audio", "+ Find the sections") and, while the job runs, it says "Reading chords... N %" or "Finding sections... N %".
+- The Chords label in the corner opens a menu: source (Audio or Notes), written as (Names, Degrees or Both), Simplify, Read again and Chord sheet. Right click goes back to audio, names and not simplified. The Sections label opens "Find again".
+- The annotations are read on the ruler: a mark of row height with the first words, a tooltip with the text and the author, and a translucent stretch for the ranges. Right click on the ruler: "Add an annotation here" (snapped to the bar).
+- In the score, the "Sync" chip (with Pages or Strip) turns on the sync mode; its menu has "Build from the beats", "Mark the next measure" and "Clear the anchors", and shows how many anchors there are. Right click on the chip turns it off. The bar compacts by levels (icons only, then zoom and key to the More menu) and does not widen the window.
+- In Notes, the chords' "Simplify" is a chip that turns on and off.
+
+### Dialogs, docked mixer, Settings, library and import
+
+- **Equalizer.** The EQ button of each track opens a small anchored window with the 5 knobs across, with their name and their value readable, and a "Flat" button. The EQ button stays highlighted while any band is not flat; right click on the button returns all of them to flat. It closes when clicking outside.
+- **Docked mixer.** It adds the columns "Metronome" (switch, M and volume, the same as in the Practice tab) and "Takes" (when the work has recorded takes).
+- **Track names.** Export audio, the mixer, the dialogs and the viewers show the catalog name ("Lead vocals", "Piano") and never the raw identifier (`piano-stem`).
+- **Export video and audio.** Wider, without cut texts; the full output path is in the tooltip. "Loop A-B" explains why it is off (mark a loop with L).
+- **Clean audio.** The disabled controls say "Clean the audio first".
+- **Lyrics.** Search on LRCLIB brings the title and the artist of the work (if there is no artist, the channel), shows a title and a help text, and the list only appears after searching. The lyrics editor says which work it belongs to.
+- **Calibrate the latency by playing.** "Use this value" saves the latency in the settings without going through Save in Settings.
+- **Tuner.** Title and microphone in use.
+- **Settings.** Grouped in GENERAL, LIBRARY, NOTES AND VIEW, TRANSCRIPTION AND JOBS, MIDI KEYBOARD and MICROPHONE AND LATENCY, with a minimum width so that no label is cut.
+- **New work.** A single field: "Search YouTube or paste a URL". A URL is used as is; a text is searched. On opening, the focus is in the field. A click anywhere on a results row checks it ("1 of 3 selected"). The Create button is enabled when there is a URL or checked results and, otherwise, it explains what is missing. The library button (Ctrl+N) is called "New work".
+- **Import queue.** Each row has its full name (tooltip), a button to cancel that import and, the one running, a bar with its percentage.
+- **Empty library.** It shows 2 buttons: "New work" and "Open local file".
+
+### Viewer chips and on-screen keyboard
+
+- **Fingers** (bar of the Piano viewer): without any note with a hand assigned the chip stays disabled and the tooltip explains why (select notes and press 1 for the left or 2 for the right); it is enabled only when hands are assigned.
+- **My voice** (voice viewer): with the notes in Scroll or Falling the chip looks off and the tooltip says that My voice is drawn over the bars; a click switches the viewer back to Bars and turns it on. With only Karaoke the tooltip asks to choose Roll or Both. It is the last chip to go to icon only when the bar narrows.
+- **Ped.** on the on-screen keyboard: while the sustain pedal (CC64) of the MIDI keyboard is pressed, a "Ped." label appears with the accent fill in the top band, to the right of the keyboards (on screen, floating and overlaid), outside the keys. It turns off if the MIDI input is closed or lost or the wait mode ends. Tests: `tests/test_ux_coherence_e2e.py`.
+
+## Keyboard shortcuts
+
+All the actions are in the command palette (`Ctrl+K`), with search; those that have no key are used from there or from their buttons. `F1` shows this table in the app. The tooltips of the buttons include the shortcut. In the library only the global ones work (Ctrl+N, Ctrl+O, F5, Ctrl+B, Ctrl+J, Ctrl+K, Ctrl+T, Ctrl+,, F1, Ctrl+Q); the arrows and Enter are kept for the grid.
+
+### Editing
+
+There is no menu bar: the Edit group lives in the palette (`Ctrl+K`) and in this table.
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Undo the last change (hands or mixer) | Undo | `Ctrl+Z` |
+| Redo | Redo | `Ctrl+Shift+Z` or `Ctrl+Y` |
+
+### Playback
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Play / pause | Play / pause | `Space` |
+| Back 5 s | Back 5 s | `Left` |
+| Forward 5 s | Forward 5 s | `Right` |
+| Back 1 s | Back 1 s | `Shift+Left` |
+| Forward 1 s | Forward 1 s | `Shift+Right` |
+| Back 30 s | Back 30 s | `Ctrl+Left` |
+| Forward 30 s | Forward 30 s | `Ctrl+Right` |
+| Previous frame | Previous frame | `,` |
+| Next frame | Next frame | `.` |
+| Speed 5% lower | Speed down 5% | `[` |
+| Speed 5% higher | Speed up 5% | `]` |
+| Speed 100% | Speed 100% | `\` |
+| Transpose up a semitone | Transpose up a semitone | `Up` |
+| Transpose down a semitone | Transpose down a semitone | `Down` |
+| Remove the transposition | Remove transposition | `Ctrl+0` |
+| Go to the start | Go to start | `Home` |
+| Go to the end | Go to end | `End` |
+| Listen: original, MIDI, both | Listen: original, MIDI, both | `A` |
+| Mute or unmute | Mute or unmute | `Ctrl+M` |
+| Reset fine tuning | Reset fine tuning | `Ctrl+Shift+0` |
+
+### Markers and loops
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Add marker here | Add marker here | `M` |
+| Add named marker | Add named marker | `Shift+M` |
+| Mark the first beat of a bar | Mark the first beat of a bar | `B` |
+| Undo the last marked bar | Undo the last marked bar | `Shift+B` |
+| Clear all marked bars | Clear all marked bars | `Ctrl+Shift+B` |
+| Mark the next measure of the score sync | Mark the next measure of the score sync | `D` |
+| Previous marker | Previous marker | `PgUp` |
+| Next marker | Next marker | `PgDown` |
+| Loop: set A, set B, clear | Loop: set A, set B, clear | `L` |
+| Save the current loop with a name | Save the current loop with a name | `Shift+L` |
+| Clear the current loop | Clear the current loop | `Ctrl+L` |
+| Add an annotation here | Add an annotation here | `Ctrl+Shift+M`, palette (Ctrl+K), button of the Annotations panel |
+
+### Practice
+
+The Practice group of the palette and of the shortcuts guide gathers the metronome, the count-in, the progressive practice, the wait mode, My voice, the key lights, the takes, the tuner and the calibrations. The piano fingers are in the View group.
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Metronome: on or off | Metronome: on or off | `Shift+K` |
+| Start or stop progressive practice | Start or stop progressive practice | `P` |
+| Start or stop wait mode | Start or stop wait mode | `W` |
+| Count-in: none, 1 or 2 bars | Count-in: none, 1 or 2 bars | `Ctrl+Shift+K` |
+| My voice: on or off | My voice: on or off | palette (Ctrl+K) |
+| Light the keys: on or off | Light the keys: on or off | palette (Ctrl+K) |
+| Record a take: start or stop | Record a take: start or stop | `Ctrl+R` |
+| Fingers on the piano: on or off | Fingers on the piano: on or off | palette (Ctrl+K) |
+| Tuner | Tuner | `Ctrl+T` |
+| Calibrate the input latency | Calibrate the input latency | palette (Ctrl+K) |
+| Calibrate the input latency by tapping | Calibrate the input latency by tapping | palette (Ctrl+K) |
+
+### Tracks and Play along
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Play along: on or off | Play along: on or off | `Y` |
+| Choose my part for Play along | Choose my part for Play along | palette (Ctrl+K) |
+| Mix: all tracks | Mix: all tracks | palette (Ctrl+K) |
+| Mix: without my part | Mix: without my part | palette (Ctrl+K) |
+| Mix: only my part | Mix: only my part | palette (Ctrl+K) |
+| Optimize the mix | Optimize the mix | palette (Ctrl+K) |
+| Undo the last mixer change | Undo the last mixer change | palette (Ctrl+K) |
+| Redo the mixer change | Redo the mixer change | palette (Ctrl+K) |
+
+Inside the Play along panel, `1` to `6` choose the track with that number and `Y` turns the switch on or off (outside the panel, `1` and `2` still move notes between hands).
+
+### View
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Show or hide the video | Show or hide the video | `Ctrl+1` |
+| Show or hide the keyboard | Show or hide the keyboard | `Ctrl+2` |
+| Show or hide the notes | Show or hide the notes | `Ctrl+3` |
+| Show or hide the sidebar | Show or hide the sidebar | `Ctrl+4` |
+| Show or hide the staff | Show or hide the staff | `Ctrl+5` |
+| Notes in the viewer's own representation | Notes in the viewer's own representation | palette (Ctrl+K) |
+| Notes as a piano roll scrolling sideways | Notes as a piano roll scrolling sideways | palette (Ctrl+K) |
+| Notes as a piano roll falling | Notes as a piano roll falling | palette (Ctrl+K) |
+| Choose the viewer | Choose the viewer | `Ctrl+6` |
+| Split the stage in 2 viewers | Split the stage in 2 viewers | `Ctrl+7` |
+| Choose the part to see | Choose the part to see | `Ctrl+8` |
+| Back to my part | Back to my part | palette (Ctrl+K) |
+| Multitrack: back to all the parts | Multitrack: back to all the parts | `Ctrl+Shift+8`, `Esc` with a part open, palette (Ctrl+K) |
+| Multitrack: open the selected part | Multitrack: open the selected part | `Ctrl+Shift+9`, palette (Ctrl+K) |
+| Multitrack: follow the playhead | Multitrack: follow the playhead | palette (Ctrl+K) |
+| Show or hide the mixer | Show or hide the mixer | `Ctrl+Alt+M`, Mixer button of the multitrack, palette (Ctrl+K) |
+| Mixer: maximize or restore | Mixer: maximize or restore | button of the mixer, palette (Ctrl+K) |
+| Multitrack: see the whole work | Multitrack: see the whole work | palette (Ctrl+K) |
+| Compact string viewers: only the neck | Compact string viewers: only the neck | palette (Ctrl+K) |
+| Part notes: more sensitive (more notes) | Part notes: more sensitive (more notes) | palette (Ctrl+K) |
+| Part notes: stricter (fewer notes) | Part notes: stricter (fewer notes) | palette (Ctrl+K) |
+| Part notes: default sensitivity | Part notes: default sensitivity | palette (Ctrl+K) |
+| Part notes: choose the engine | Part notes: choose the engine | palette (Ctrl+K) |
+| Show or hide the karaoke | Show or hide the karaoke | `Ctrl+9` |
+| Karaoke settings | Karaoke settings | palette (Ctrl+K) |
+| Voice viewer: roll with keyboard | Voice viewer: roll with keyboard | palette (Ctrl+K) |
+| Voice viewer: karaoke lyrics | Voice viewer: karaoke lyrics | palette (Ctrl+K) |
+| Voice viewer: roll and karaoke | Voice viewer: roll and karaoke | palette (Ctrl+K) |
+| Switch notes view: scroll or falling | Switch notes view: scroll or falling | `V` |
+| Fullscreen | Fullscreen | `F11` |
+| Exit fullscreen | Exit fullscreen | `Esc` |
+| Fullscreen keyboard: next placement | Fullscreen keyboard: next placement | `K` |
+| Fullscreen keyboard: hidden | Fullscreen keyboard: hidden | palette (Ctrl+K) |
+| Fullscreen keyboard: over the video keys | Fullscreen keyboard: over the video keys | palette (Ctrl+K) |
+| Fullscreen keyboard: separate, floating | Fullscreen keyboard: separate, floating | palette (Ctrl+K) |
+| Fullscreen keyboard: below the video | Fullscreen keyboard: below the video | palette (Ctrl+K) |
+| Keyboard width: full, manual | Keyboard width: full, manual | palette (Ctrl+K) |
+| Align the keyboard with the video | Align the keyboard with the video | palette (Ctrl+K) |
+| Reset keyboard alignment | Reset keyboard alignment | palette (Ctrl+K) |
+| Next note source | Next note source | `F` |
+| Compare two sources | Compare two sources | `C` |
+| Show or hide the notes in the roll | Show or hide the notes in the roll | `N` |
+| Show or hide the spectrogram | Show or hide the spectrogram | `S` |
+| Zoom in the notes or the lanes | Zoom in the notes or the lanes | `+` or `=` |
+| Zoom out the notes or the lanes | Zoom out the notes or the lanes | `-` |
+| Open or close the Tracks panel | Open or close the Tracks panel | `T` |
+| Open the Markers panel | Open the Markers panel | palette (Ctrl+K) |
+| Open the Loops panel | Open the Loops panel | palette (Ctrl+K) |
+| Open the Practice panel | Open the Practice panel | palette (Ctrl+K) |
+| Open the Audio panel | Open the Audio panel | palette (Ctrl+K) |
+| Open the Work panel | Open the Work panel | palette (Ctrl+K) |
+| Search lyrics on LRCLIB... | Search lyrics on LRCLIB... | palette (Ctrl+K), button of the Work panel |
+| Paste lyrics... | Paste lyrics... | palette (Ctrl+K), button of the Work panel |
+| Open .lrc file... | Open .lrc file... | palette (Ctrl+K), button of the Work panel |
+| Back to Whisper lyrics | Back to Whisper lyrics | palette (Ctrl+K), button of the Work panel |
+| Edit lyrics... | Edit lyrics... | palette (Ctrl+K), button of the Work panel |
+| Undo lyrics correction | Undo lyrics correction | palette (Ctrl+K) with the editor open; `Ctrl+Z` inside the editor |
+| Realign the selected verse | Realign the selected verse | palette (Ctrl+K) with the editor open |
+| Open the Annotations panel | Open the Annotations panel | palette (Ctrl+K) |
+| Export the MIDI of all the parts | Export the MIDI of all the parts | palette (Ctrl+K), button of the Work panel |
+| Export a DAWproject | Export a DAWproject | palette (Ctrl+K), button of the Work panel |
+| Export the work package | Export the work package | palette (Ctrl+K), button of the Work panel |
+| Import a work package | Import a work package | palette (Ctrl+K), button of the library |
+| Show or hide jobs | Show or hide jobs | `Ctrl+J` |
+
+### Harmony
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Chord sheet | Chord sheet | `Ctrl+Shift+C` |
+
+### Hands
+
+The keys of this section act on the selected notes (see "Correcting the hand of the notes").
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Move selected notes to the left hand | Move selected notes to the left hand | `1` |
+| Move selected notes to the right hand | Move selected notes to the right hand | `2` |
+| Swap the hands of the selected notes | Swap the hands of the selected notes | `X` |
+| Undo the last hand change | Undo the last hand change | palette (Ctrl+K); `Ctrl+Z` if it was the last change |
+| Redo the hand change | Redo the hand change | palette (Ctrl+K); `Ctrl+Shift+Z` if it was the last undone |
+| Clear the note selection | Clear the note selection | palette (Ctrl+K) |
+
+### Work
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Reload note sources | Reload note sources | `F5` |
+| Back to the library | Back to the library | `Ctrl+B` |
+| New work | New work | `Ctrl+N` |
+| Open local file | Open local file | `Ctrl+O` |
+| Search YouTube to import | Search YouTube to import | |
+| Cancel the import queue | Cancel the import queue | |
+| Export video | Export video | `Ctrl+E` |
+| Export audio | Export audio | `Ctrl+Shift+E` |
+| Clean the audio | Clean the audio | `Ctrl+Shift+L` |
+
+### App
+
+| Action | Name in the interface | Key |
+| --- | --- | --- |
+| Command palette | Command palette | `Ctrl+K` |
+| Settings | Settings | `Ctrl+,` |
+| Keyboard shortcuts | Keyboard shortcuts | `F1` |
+| About Zapada Studio | About Zapada Studio | palette (Ctrl+K) |
+| Automatic parallel jobs | Automatic parallel jobs | palette (Ctrl+K) |
+| Colorblind palette | Colorblind palette | palette (Ctrl+K) |
+| Theme: dark, light or follow the system | Theme: dark, light or follow the system | palette (Ctrl+K) |
+| Quit | Quit | `Ctrl+Q` |
+
+
+### Brand in the app
+
+`app/ui/brand.py` gathers the brand files (generated by `scripts/build-brand.py`; see `assets/brand/README.md`) and what the interface needs from them.
+
+- **Window icon**: `identify_application` (which `run` calls) does `setWindowIcon(app_icon())`, so the main window, the taskbar and every dialog inherit it. `app_icon()` adds the SVG and the PNGs from 16 to 512 px.
+- **Logo in the library**: with the library in view, the header shows the full logo, in its light or dark variant according to the theme (26 px high within the 52 of `HEADER_HEIGHT`, accessible name "Zapada Studio") instead of the text. With a work open the title of the work comes back, as always, and going back to the library brings back the logo.
+- **Empty library**: the brand's Z (`zapada-mark.svg`, 72 px) replaces the notes icon.
+- **Drawing cost**: `WordmarkLabel` draws the SVG with `QSvgRenderer` at the real pixels of the screen (density 1x or 2x) and keeps it in a cache per size and density. Measured offscreen with the 26 px logo: 0.6 ms the first time (1x and 2x) and 0.002 ms from the cache.
+- **Linux**: `install-desktop` installs the SVG and the PNGs in `hicolor/<px>x<px>/apps/zapada.png`; the launcher's `Icon=zapada` takes them by name.
+
+### About Zapada Studio
+
+Dialog `about_dialog.py` with the full logo (`zapada-studio-dark.svg` or `zapada-studio-light.svg` according to the theme, 48 px high, aligned left, accessible name "Zapada Studio"; it already carries the mark, so there is no separate icon), the version (metadata of the installed `zapada` package; if the app runs from the source code, that of `pyproject.toml`), "Created by Ramiro Gómez Massetti", "© 2026 Ramiro Gómez Massetti", the license (GPL-3.0-or-later, with a link to the GNU text), the notice that there is no warranty nor obligation of support (section 15 of the GPL) and the donations link to GitHub Sponsors (`https://github.com/sponsors/ramirojoaquin`). Below, the list "Built with open source software, models and data", with scrolling: each component, engine, model, lyrics alignment model, training dataset, sound, typeface, icon and data source of the data entries, with its link, its license and what it is used for, grouped by section. The data are in `credits.py` (without Qt; translatable texts with `QT_TRANSLATE_NOOP` in the `Credits` context); what could not be verified in the primary source carries "(unconfirmed)". The verification of each license, with its source, and the problematic licenses are in [licenses.md](licenses.md); `tests/test_credits.py` fails if an engine, a dependency or a model of `engines/` has no credit. If the screen is short, the list shrinks (minimum 160 px) instead of covering the Close button. It opens from the information button of the header, from the command palette (action `show_about`, without a key of its own) and from the "About Zapada Studio" button at the foot of the shortcuts dialog (`F1`). Its texts are rebuilt when the language changes (`live_text.py`). It shows the project's contact email (`zapada.project.CONTACT_EMAIL`), never personal data of the author.
+
+## Performance: GPU drawing and background work
+
+Playback runs at 60 frames per second because nothing heavy runs on the interface thread.
+
+**Spectrogram of a track.** With the Spectrogram chip on and the work separated, next to the opacity control a selector appears with "Mix" (the default) and each separated track in the order of the Tracks panel (the Mega units and the section lines included). Turning the chip off hides the selector; right click on it goes back to Mix. Choosing a track queues `analyze-track` for that track alone the first time (job "Spectrogram of <track>" in the jobs panel): while it is computed, the roll keeps showing the mix and a notice at the bottom left says "Computing the spectrogram of <track>. Meanwhile it shows the mix."; when it finishes, the tiles of the track replace those of the mix in Scroll and in Falling and the notice goes away. If it fails, the notice says why and that the track can be chosen again to retry (it does not retry by itself); if it is cancelled, it goes back to Mix. A track already computed is reused; if its audio changed (another separation or curation), it is computed again on its own while it is chosen. The choice is not saved: on opening the work the mix is shown. Format in docs/formats.md, "analysis/tracks/<track>/cqt.json".
+
+**Spectrogram in Falling.** It goes under the notes and the bar lines, with the same opacity and the same switch as in Scroll. The tiles are the same and share the cache; the shader reads them transposed (mode 5 of `quad.frag`): time runs vertically (the present at the bottom edge, the future on top, with the same lookahead as the notes) and each frequency bin is a rectangle in the column of its pitch. The edge of a bin is turned into x by interpolating between the centers of the keys (`bin_columns` in `spectrogram.py`), not by stretching the image, so it respects the width of white and black keys and the full, aligned and manual modes.
+
+**GPU drawing.** The video, the falling notes, the piano roll and the keyboards (below, over the video and floating) are `QRhiWidget` (`gpu.py`, class `RhiCanvas`): the whole window uses OpenGL through QRhi, also on Windows, because mpv's render API only exists for OpenGL and that way the video shares the context with the rest. Each frame builds a list of rectangles (`QuadBatch`) that a single instanced shader draws with rounded corners, gradients, images and masks (`shaders/quad.vert` and `quad.frag`, compiled to `.qsb` with `pyside6-qsb`). What does not change from one frame to the next (the keys at rest, the grid of the piano roll, the labels) is painted once with QPainter in an image and uploaded to the GPU only when it changes size, palette or place. mpv draws inside the same pass, without intermediate copies.
+
+Two details that matter at 4K: a common widget that repaints forces the whole window to be uploaded to the GPU, which is why the timeline only repaints when the playhead moves one pixel and the full screen bar hides completely when it fades; and mpv runs with `gpu-hwdec-interop=no` (decoding is already done in software), which avoids a pause of the interface at startup.
+
+The bars of the jobs follow the same rule: the determinate bar advances with a smooth animation but only repaints when its fill changes pixel, the ring of a step when it changes degree, and the indeterminate ones (sweep and spinning ring) move with a single 24 frames per second clock that runs only while something indeterminate is in view. The ring of the header and the bars of the library do not animate on their own: they change when the progress changes. With the panel hidden no clock of the panel runs.
+
+**Background work** (`workers.py`, `work_loader.py`, `note_sources.py`, `runtime/processes.py`). Opening a work shows the view right away, with "Loading notes..." in the bar of the piano roll, and the notes arrive later:
+
+- The notes sources and their tempo maps are read in separate processes (`ProcessPoolExecutor` with `spawn`, the same on Linux and Windows), because splitting the hands is pure Python and with the GIL a thread would slow the interface down. The processes are created when the app starts and return numpy arrays ready for the notes indexes.
+- The spectrogram tiles, the library's work search and its thumbnails are read in a `QThreadPool` of its own; the tile after the visible one is requested in advance.
+- The sizes leave room for the rest of the machine: a quarter of the cores for threads (up to 4) and an eighth for processes (up to 2).
+- Only the last request counts: if the work or the source is changed before the reading finishes, the old result is discarded and what had not started does not run.
+- The errors of the background processes arrive as code, parameters and raw detail (`zapada.errors`, table in docs/formats.md); the text is built only by `app/tasks/error_messages.py` in the current language and is rebuilt when the language changes (import dialog, jobs panel and notices). The tool's detail goes below, untranslated.
+- An error is never lost: it stays in the log with its context and is reported on screen (for example "Could not read the notes of audio: ...").
+- On closing, the app waits for what is running and shuts down the processes.
+
+**Garbage collection only on the interface thread** (`main_thread_gc.py`). Python's automatic collection runs on the thread that makes the allocation that crosses the threshold, and in the app there are Python threads that allocate all the time: mpv's events thread, those that read the responses of the mixer and of the live piano and the background `QThreadPool`. If a closed dialog or view is left as cyclic garbage with Qt objects inside and one of those threads frees that cycle, PySide defers the deletion to the main thread on objects that Qt already destroyed: segfault in `Shiboken::BindingManager::runDeletionInMainThread` (that is how the suite crashed). That is why `run()` turns off the automatic collection and a `QTimer` of the main thread checks the thresholds every 250 ms and collects the generation that Python would have reached (a burst of allocations between two rounds counts as the young collections it would have triggered). When startup finishes, `gc.freeze()` takes out of the full collection what lives for the whole run: with the window just opened and without a work (about 98000 tracked objects) a full collection goes from 22 ms to less than 0.1 ms.
+
+Besides, the work view and the main window leave no cycles: when deleted they are freed at once, on the main thread, without waiting for the collector. The lambdas connected to signals or passed to `bind_text` do not close cycles (Qt keeps them, and releases them when it destroys the object); the cycles are references that Python sees: an object that keeps in an attribute something that mentions its owner. The ones there were (measured with `gc.DEBUG_SAVEALL` and the strongly connected components of the garbage on closing), and how they were cut:
+
+- `lambda: self.tr(...)` kept in a child: the titles of the pages of the `Sidebar`, the state of `NotesStatisticsBar` and of `AudioPanel`, the tooltip of `SpeedControl` inside `TransportBar`, the detail of each `TrackRow` of `TracksPanel`. They are built with `live_text.translate("Context", ...)`, which does not mention the owner.
+- `WaitSession` kept `lambda: self._first_index` of `WorkView`: now it receives the notes with `set_notes()`.
+- `ScoreActions.parent_widget` (now `parent()`), `ThumbnailMaker.parent` of `LibraryView` and `OverlayKeyboard._host`, the video that keeps it in `overlays` (weak references). `SpeedControl` kept itself in its list of tooltips.
+- `MpvVideoWidget` wrapped a method of its own in mpv's `get_proc_address` pointer (now it is a standalone function), and python-mpv's `MPV` kept the observers of `PlayerController`, which keeps it: `shutdown()` releases them before terminating mpv. `JobQueue.device_preference` mentioned the window (now only the settings).
+- python-mpv raises libmpv's errors from `ErrorCode.raise_for_ec`, which keeps the exception in a local variable: the exception, its traceback and that frame form a cycle that retains the whole calling stack (finished frames keep their variables, `self` included). It happens several times when creating each `MPV` (its Python attributes first try an mpv property that does not exist) and every time an unavailable property is read, so the work view that created the player stayed alive until the next collection (the test of the view failed about 1 in 10 times: when no collection happened between opening and deleting it). `create_mpv` and the listening of `audio_preview.py` first call `install_cycle_free_mpv_errors()`, which sets `raise_mpv_error` as the error check of those libmpv functions: the same exceptions, raised without keeping them. python-mpv does not fix it: neither 1.0.8, the latest on PyPI, nor its main branch as of 2026-12-03.
+
+On closing only an internal cycle of python-mpv remains, without Qt objects. The main thread collector stays as a safety net: a new cycle with Qt objects waits for one round of the clock instead of crashing the app.
+
+## Applications menu
+
+`zapada-studio install-desktop` installs `zapada.desktop` and the icon (SVG and PNG from 16 to 512 px) in `~/.local/share` (only the launcher; it creates no services nor autostart).
+
+## Transcription without an NVIDIA GPU
+
+Zapada Studio works on computers without an NVIDIA GPU: the transcription (Transkun) and the beat tracking of the score (Beat This) run on the CPU with the same notes. The CPU is used when there is no GPU (`zapada.runtime.device.has_gpu_driver`; in the engine, what torch sees) or when Settings has **Transcription processor: CPU only**.
+
+**Backends (`src/zapada/runtime/device.py`, the only place that decides).** Five: `cuda` (NVIDIA), `rocm` (AMD, Linux), `xpu` (Intel Arc and Core Ultra with Arc, Linux and Windows), `mps` (Apple Silicon) and `cpu`. ROCm uses torch's `cuda` device and is told apart by `torch.version.hip`. `ZAPADA_DEVICE` accepts `auto` (the default: the one torch sees), `cpu`, `cuda`, `rocm`, `xpu` and `mps`; a requested backend that torch does not see gives `cpu` (`cuda` and `rocm` are interchangeable), and any other value counts as `auto`. Settings only offers Automatic and CPU only and sends `ZAPADA_DEVICE`; with Settings on Automatic, a `ZAPADA_DEVICE` from the environment (for example `xpu`) wins.
+
+**What runs on each backend.** Transkun, YourMT3, Beat This, the separation (audio-separator and the Mega) and the lyrics alignment use the backend's GPU. The Mega runs in fp16 on `cuda`, `rocm` and `xpu`, and in fp32 on `mps` and `cpu`. Whisper (CTranslate2, the lyrics engine) only runs on NVIDIA or on the CPU: on AMD, Intel and Apple it transcribes on the CPU (`int8` weights) and the wav2vec2 alignment goes to the GPU. audio-separator does not know `xpu`: the separation sets its device with `separator.torch_device`. The Mega's attention on ROCm lets torch choose the kernel (`vendor_msst/attend.py`).
+
+**GPU memory.** `resource_budget.py` reads the free and total VRAM from torch if the process already loaded it (the engines), or from `nvidia-smi` (NVIDIA) or `rocm-smi` (AMD) in the app, which does not import torch. Without a reading (Intel in the app, without a tool; Apple, which shares the memory with the system) the budget is conservative: the queue does not admit a second AI step while another is running. The VRAM per process (`read_gpu_memory_by_pid`) only exists on NVIDIA; on AMD and Intel it is 0 and the cost table of "Resources per step" rules. An engine on a GPU that does not report its memory fails with `separation-no-gpu` or `lyrics-no-gpu`, except on Apple.
+
+**What is tested and what is not.** On an 8 GB NVIDIA GPU CUDA and CPU were verified with the real engines. AMD and Intel were tested with a simulated torch (`tests/fake_torch.py`), with the `uv.lock` (`tests/test_uv_lock.py`) and with `uv sync --locked --dry-run` in CI; there is no AMD or Intel card at hand. On Windows with AMD the app runs on the CPU because PyTorch for ROCm is not published for that system.
+
+**Measured speed** (60 s of audio of a ballad work, 12-core CPU (24 threads), 8 GB NVIDIA GPU, with other processes using the machine; one measurement at a time):
+
+| Processor | Inference of 60 s of audio | Notes |
+| --- | --- | --- |
+| GPU (8 GB NVIDIA) | 5 to 7 s | 148 |
+| CPU, 4 threads | 40.9 s | 148 |
+| CPU, 8 threads | 27.2 s | 148 |
+| CPU, 12 threads | 28.2 s | 148 |
+| CPU, 24 threads | 47.6 s | 148 |
+
+CPU and GPU gave the same 148 notes, with 0 pitch differences and 0.1 ms of maximum difference in the onset. The CPU is about 4 to 5 times slower than the GPU on a 24-core desktop; on a machine with fewer cores, more.
+
+**CPU threads.** More than 8 threads do not speed up (12 ties and 24 is much worse because it competes with the rest of the system). The rule (`device.cpu_thread_count`) is the physical cores (without counting the SMT threads; they are read from `/sys/devices/system/cpu/cpuN/topology` for the CPUs the process can use) minus one, between 1 and 8: 12 physical cores use 8 threads, 4 use 3, 2 use 1. It is applied with `torch.set_num_threads` in Transkun and in Beat This. Besides, an AI process on the CPU lowers its priority with `os.nice(10)` (where the system allows it), so that the interface and the rest of the desktop do not run out of air.
+
+**Queue.** Transkun, whether on GPU or CPU, is the `GPU` resource of the queue: two transcriptions never run at once. If it is going to run on the CPU (`Job.is_cpu_transcription`), while it lasts the rest of the CPU steps go down from 3 to 1 at a time (`MAX_CPU_JOBS_BESIDE_CPU_TRANSCRIPTION`).
+**Visibility.** The engine reports the processor with the `device` event of the progress protocol (docs/formats.md); the step's detail, the group's row and the jobs panel show "on GPU" or "on CPU (slower)" next to the progress. When it finishes, the log brings the line `Transkun en cpu (8 hilos): ...` (Transkun on cpu, 8 threads).
+
+**Environments and sizes (measured on 2026-12-07).** There is a single Python environment for the app and all the engines (`uv sync --extra engines --extra cuda`, PyTorch 2.14 for CUDA 12.6 on Linux and Windows, from PyPI on macOS). It weighs 8.4 GB with CUDA. For a computer without an NVIDIA GPU: `uv sync --extra engines --extra cpu`, 3.8 GB with PyTorch 2.14+cpu. Each engine runs in a subprocess with the same `sys.executable`; only `ZAPADA_ENGINE_PYTHON` changes it. The app does not import torch at startup (`tests/test_unified_environment.py` covers it). Decisions: whisperx 3.8.6 is resolved with its torch pins relaxed (`[[tool.uv.dependency-metadata]]`), nltk stays at `<3.10` (3.10 rejects data folders with group write) and YourMT3 uses `model/t5_attention.py`, the T5 attention of transformers 4.45 with a cache in tuples, to run with transformers 4.57 without changing its output. The new PyTorch changes the numerics of the separation in the floating point noise; the differences against the baseline are attributed one by one in the regression tests.
+
+**All the steps on the CPU** (`ZAPADA_DEVICE=cpu`, the same 60 s excerpt of a band work, a copy; `scripts/measure-resources.py`). "Feasible" means that it finishes with the same result in a time a person would wait for a normal 4-minute work (the 4-minute column is 4 times the excerpt, a linear projection):
+
+| Step | GPU | CPU | Times slower | 4 min on CPU | Feasible on CPU |
+| --- | --- | --- | --- | --- | --- |
+| detect-mode | 9.7 s | 9.4 s | 1 (CLAP already runs on the CPU) | 38 s | Yes |
+| separate-stems | 19.4 s | 312.6 s | 16 | 21 min | Yes, slow |
+| separate-vocals + separate-drums (formerly refine-stems) | 39.2 s (27.6 + 11.6) | 691.5 s (measured together, with the old refine-stems stage) | 18 | 46 min | With reservations: it is the slowest step of the import |
+| separate-others | 68.2 s | 3122.9 s (52 min) | 46 | 3.5 h | No: more than 3 hours for a 4-minute work. The step is optional ("other" is the rest of the instruments); on the CPU it is better to skip it |
+| lyrics | 20.4 s | 114.9 s | 5.6 | 7.7 min | Yes (faster-whisper int8 on the CPU) |
+| transcribe-piano-stem, transcribe-audio, transcribe-track | 8.4 to 11.7 s | 30.9 to 33.6 s | 3 to 4 | 2 min | Yes |
+| score (Beat This) | 4.8 s | 6.0 s | 1.3 | 24 s | Yes |
+
+The full separation of a 4-minute work (detecting, separating the mix, vocals and drums, without `separate-others`) on the CPU takes more than an hour: it is possible, but it is better to leave it running; the queue keeps it in the background with low priority. On the CPU the engine needs no VRAM (`CUDA_VISIBLE_DEVICES=""`, fp32 in the Mega and compute type int8 in lyrics). The engines no longer raise the codes `separation-no-gpu` and `lyrics-no-gpu`.
+
+## YourMT3 on the bowed strings
+
+It was asked for on 2026-12-07 after measuring YourMT3 against the app's engines: it wins on the bowed strings and the woodwinds, ties on the brass and loses on the voice and the bass. It was integrated only where it wins and where the app already had a violin, a viola or a cello.
+
+- **Engine.** `yourmt3` (`track_notes.YOURMT3`), YPTF.MoE+Multi (noPS), the default model of the official Space (Apache-2.0 code vendored in `engines/yourmt3/vendor_yourmt3`, with its LICENSE and its README; the GitHub repository declares GPL-3.0, the Space and the model card Apache-2.0: see docs/licenses.md). The weights `yourmt3-moe-multi-nops.ckpt` (561544628 bytes, sha256 `ae38e415...473fc25`) are downloaded on first use by the same mechanism as the separation ones (`separation_models.json`, entry `yourmt3-moe-multi`, fixed commit). Windows of 2.048 s, batch of 8, fp32, model loaded once per process.
+- **What it gives.** Notes with pitch, onset and offset; neither probability nor intensity: the amplitude is constant (0.5) and the velocity comes out the same in all of them.
+- **Resource.** It goes in the queue's GPU slot (`ENGINE_RESOURCES`), with a cost of 1800 MB of VRAM and 3000 MB of RAM (`resource_budget`). Measured: VRAM peak 1.5 to 1.6 GB, model loading 5 s, 3.0 s per minute of audio on the GPU; without a GPU it runs on the CPU at 23.6 s per minute with 2.9 GB of RAM (8 times slower).
+- **Sensitivity.** The same as Transkun: without probabilities, the sensitivity comes from the presence tests on the audio (`note_presence.score_notes`), and its candidates go in their own file `track-<track>.yourmt3.candidates.json`. The Engine combo offers it as "YourMT3" and "(transcribe)" while it has not been run; choosing it queues `transcribe-track --engine yourmt3`.
+- **Sections.** YourMT3 barely separates voices: on the `violin` head of a funk work it gave 196 notes with a note polyphony of 0.113, and the measurement on the audio (Basic Pitch, `section_polyphony`) gives 0.604; Basic Pitch gives 684 notes. That is why a curated head of bowed strings is first measured with the Basic Pitch engine (the same check as always, `--section-check`): if it is a section, it stays with Basic Pitch and is split into lines as until now; if it is a single line, it goes with YourMT3. Asking for `--engine yourmt3` by hand skips the check and keeps the previous measurement. The tests are in `tests/test_track_transcription.py`.
+- **Double bass and cello.** They stay with SwiftF0. The double bass: YourMT3 gives 0.669 against 0.852. The cello won on URMP by a little (0.761 against 0.732), but the measurement on real audio, without an automated test (the soft cello of a funk work, which SwiftF0 covers with more than 0.8 of what sounds) gave 0.097 with YourMT3, 0.238 bringing the track to -1 dBFS as is done with SwiftF0: the model drops the soft notes of a separated track. With that the cello was left on SwiftF0; YourMT3 is still available in its Engine combo. The initial run that gave 35 active notes out of 95 was that cello.
+- **Real use** (`zapada-studio transcribe-track` on a copy of a funk work, GPU under the lock): `other/violin` measures a polyphony of 0.604, is a section and stays with Basic Pitch (684 notes, polyphonic mode). The cello (`other/cello`, polyphony 0.379, a single line) run with YourMT3: 95 notes from the model, 35 active after the threshold, 235.5 s of audio in 10.9 s of inference, model loaded in 2.6 s, GPU peak 1505 MB, 36.3 s of wall clock for the whole command.
+
+Note F1 (onset plus pitch, `scripts/bench-transcription.py` with the `yourmt3` engine) on the 61 bowed string tracks of URMP, separating the works YourMT3 saw in training from those it did not. The works it did not see are the 9 of the MT3 test set (`MT3_TEST_IDS`: 1, 2, 12, 13, 24, 25, 31, 38 and 39; URMP is part of its training and nothing more could be checked):
+
+| Works | Tracks | Today's engine (SwiftF0) | YourMT3 | YourMT3 with range and one voice |
+| --- | --- | --- | --- | --- |
+| Seen in training | 35 | 0.851 | 0.892 | 0.898 |
+| Not seen (`MT3_TEST_IDS`) | 26 | 0.809 | 0.883 | 0.886 |
+| All | 61 | 0.833 | 0.888 | 0.893 |
+
+| Instrument | Tracks seen / not seen | SwiftF0 seen / not seen | YourMT3 seen / not seen |
+| --- | --- | --- | --- |
+| Violin | 19 / 15 | 0.869 / 0.857 | 0.946 / 0.942 |
+| Viola | 8 / 5 | 0.863 / 0.785 | 0.895 / 0.911 |
+| Cello (stays with SwiftF0) | 7 / 4 | 0.776 / 0.653 | 0.771 / 0.745 |
+| Double bass | 1 / 2 | 0.914 / 0.822 | 0.704 / 0.652 |
+
+The advantage holds on the works it did not see (violin and viola); on the cello the improvement comes from the unseen works and the double bass gets worse, which is why they stay with SwiftF0. On the rest of the sets the model loses with the voice (vocadito 0.497 against 0.726) and with the electric bass (0.772 against 0.805), and it is not used there. The training notes of YourMT3 include datasets with a non-commercial license (MAESTRO, among others); it is the same open legal question of docs/licenses.md.
+
+## Resources per step
+
+Measured with `scripts/measure-resources.py` under the GPU lock, on copies of a whole song trimmed to 3, 5 and 8 min (180, 300 and 480 s). VRAM and RAM are the peak of the process and those it launched (`nvidia-smi` per pid and VmHWM), not of the whole card: the first batch subtracted the card's base VRAM and mixed in what the desktop and other processes did (it gave 4279 MB for `separate-others` and 2746 for `separate-stems`, figures that did not belong to the step). `resource_budget.GPU_STEP_COSTS` uses these values with a margin ("Cost in the queue" column). The queue also learns the real peak of each step on the machine in use (`observed-costs.json`, docs/formats.md) and admits with the larger of the table and what was observed.
+
+| Step (GPU), per process | VRAM 3 / 5 / 8 min | RAM 3 / 5 / 8 min | Time 3 / 5 / 8 min | Cost in the queue (VRAM / RAM) |
+| --- | --- | --- | --- | --- |
+| separate-stems | 2322 / 2322 / 2322 MB | 2638 / 3213 / 4060 MB | 46.9 / 70.0 / 110.5 s | 2600 / 4400 |
+| separate-vocals (karaoke) | 2938 / 2938 / 2938 MB | 1702 / 1948 / 2319 MB | 89.0 / 146.9 / 234.8 s | 3300 / 2600 |
+| separate-drums (DrumSep) | 1024 / 1024 / 1024 MB | 1797 / 2155 / 2701 MB | 27.4 / 38.8 / 57.5 s | 1300 / 3000 |
+| separate-others (8 heads per pass) | 1878 / 1878 / 1878 MB | 2466 / 3178 / 4212 MB | 160.5 / 245.5 / 383.0 s | 2200 / 4600 (+170 MB per extra head) |
+| detect-mode, lyrics, transcribe-* | 60 s excerpt (below), not measured whole | | | 3100 to 3800 / 2200 to 4500 |
+
+The VRAM of each step does not grow with the duration: it is constant from 3 to 8 min because the blocks go in one at a time and the result accumulates on the CPU. What grows is the RAM, almost linearly with the duration (for example `separate-others` 1.4 GB plus about 5.8 MB per second of audio). That is why the table carries the RAM of 8 min. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` is set by `zapada-studio` (the only place) against the fragmentation of PyTorch's cache.
+
+Cause of the import that crashed for lack of memory: it was not the cost of the table, but that the engine chose the heads per pass of the Mega with the free VRAM at startup, without discounting `separate-drums` just launched (which `nvidia-smi` did not show yet), and the Mega's process reached 3.57 GB. See "Who chooses the heads".
+
+Measurements of the 60 s excerpt of a band work (first batch, the card's VRAM minus the base: they serve as an order of magnitude and for the comparison between heads per pass; they are still the reference for the steps not measured whole):
+
+| Step (GPU) | Time (60 s) | VRAM peak | RAM peak | Cost in the queue (VRAM / RAM) |
+| --- | --- | --- | --- | --- |
+| detect-mode | 9.7 s | 4 MB (CLAP on the CPU) | 1351 MB | 3100 / 2400 (worst case, with SW) |
+| separate-stems | 19.4 s | 2656 MB | 2073 MB | 3100 / 2400 |
+| separate-vocals (karaoke) | 27.6 s | 3464 MB | 1441 MB | 4000 / 1800 |
+| separate-drums (DrumSep) | 11.6 s | 1290 MB | 1446 MB | 1600 / 1800 |
+| separate-others | 68.2 s | 2604 MB | 1774 MB | 3000 / 2200 |
+| lyrics | 20.4 s | 3328 MB | 3952 MB | 3800 / 4500 |
+| transcribe-tracks (all the parts of a band work, CPU in parallel) | 18.4 s | 1291 MB | 1953 MB | 1800 / 3000 (with YourMT3 on violin and viola: 1505 MB of GPU, 2.9 GB of RAM) |
+| transcribe-piano-stem | 11.7 s | 1279 MB | 1838 MB | 1600 / 2200 |
+| transcribe-audio | 8.4 s | 1289 MB | 1856 MB | 1600 / 2200 |
+| transcribe-track (guitar) | 8.6 s | 1393 MB | 1840 MB | 1600 / 2200 |
+| transcribe-track (violin and viola, YourMT3, fp32, batch 8) | 3.0 s per minute of audio, plus 5 s of model loading; on the CPU 23.6 s per minute | 1500 to 1600 MB | 2900 MB (CPU) | 1800 / 3000 |
+| score (Beat This) | 4.8 s | 372 MB | 1680 MB | (CPU step) |
+
+**Mega using the free VRAM.** Each pass of the Mega (BS-Roformer, 53 heads) repeats the trunk, so more heads per pass means fewer passes. `resource_budget.pick_mega_pass_size` chooses between 8 and 27 heads according to the VRAM it really has left (170 MB per extra head over the base 8; `ZAPADA_MEGA_PASS_SIZE` forces it, and Manual mode uses 8). Measured on the excerpt:
+
+| Heads per pass | Time | VRAM peak | RAM peak | Maximum sample difference against 8 |
+| --- | --- | --- | --- | --- |
+| 8 | 67.1 s | 2602 MB | 1777 MB | 0 |
+| 16 | 47.6 s | 4068 MB | 2101 MB | 0.0 (35 identical files) |
+| 27 | 33.7 s | 5759 MB | 2551 MB | 0.0 (35 identical files) |
+| 53 | out of memory | 6038 MB | | |
+
+**Parts of transcribe-tracks in parallel.** The parts with Transkun (GPU) go one at a time; the CPU ones run side by side: 3 in Manual mode (`ZAPADA_TRACK_PARTS`), and in Automatic `resource_budget.pick_track_parts` takes as many as fit in the physical cores (4 per part) and in the free RAM (600 MB per part over the base cost), between 1 and 6; the queue computes them when the step starts.
+`transcribe-audio` on the 300 s song: 1248 MB of VRAM, 1980 MB of RAM, 17.8 s (the table keeps 1600 and 2200, above what was measured). `lyrics` and `transcribe-piano-stem` were not measured on a whole song: `lyrics` requires `work.json`, which the working copies do not have; they keep the cost of the 60 s excerpt.
+
+Whole 180 s song, `separate-others` in Automatic mode (heads per pass chosen by the amount of free VRAM, without variables) against 8 fixed heads: 122.2 s and 2590 MB of VRAM of the process against 160.5 s and 1878 MB; the 14 flac files of `Transcription/stems` have a maximum absolute sample difference of 0.0 and `curation.json` is identical byte for byte.
+
+In Automatic mode end to end (`zapada-studio separate-others` without variables, under the lock, with 6 GB free): 39.1 s, 5140 MB of VRAM peak and output identical to that of 8 heads (35 files, maximum difference 0.0).
+
+**Who chooses the heads.** In Automatic mode the queue chooses the heads per pass when `separate-others` starts (`JobQueue._mega_pass_size`): the free VRAM read minus what the steps that just started reserved (45 s ramp, which `nvidia-smi` does not show yet), and it passes them to the engine in `ZAPADA_MEGA_PASS_SIZE`. Before, the engine took the free VRAM on its own at startup, without discounting `separate-drums` just launched, and the queue admitted it with the cost of 8 heads: added together they exceeded the card. The cost that the queue declares for the Mega is that of the heads it is going to use (`step_cost(..., pass_size)`: the table plus 170 MB per head over 8). The chunking of the audio (`chunk_size`, `num_overlap`, crossfade) does not change: the output is identical.
+
+**Out of memory and retry.** A step that exits for lack of GPU memory (exit code 75 and `fail` event with code `gpu-out-of-memory`, docs/formats.md) is not marked failed if it shared the card with another AI step: the queue queues it again and runs it alone (the only AI step running; the Mega with 8 heads), and records it in the log. While the retry waits, the AI steps that come behind do not overtake it (no starvation). If it also fails alone, the human message is shown ("The GPU ran out of memory...") with the raw text from torch in the detail, and the Retry button. Manual mode retries the same way.
+
+**Learning.** Every 1.5 s the queue measures the VRAM and RAM of each running AI step (per process, not of the whole machine) and, if the step finishes well, records the highest peak in `observed-costs.json`; `gpu_step_cost` takes the larger of the table and what was observed.
+
+With 27 heads the step goes 2 times faster with an identical result. Processing 2 chunks of audio in the same forward does not speed up (66.4 s, 4607 MB) and changes the result (1.1e-4); with 4 chunks memory runs out: it is not used.
+
+**DrumSep batch (`separate-drums`, measured when it was part of refine-stems).** With `batch_size` 1, 2, 4, 8 and 16: 36.5 / 35.2 / 34.7 / 34.7 / 34.8 s and 3530 / 3620 / 3464 / 5050 / 5369 MB. A gain of less than 5 % and a difference of 4.9e-4 in the samples with batch 4: it is not used. The Roformers (SW and karaoke) ignore `batch_size` in audio-separator, so they cannot be batched from our side.
+
+## Wait mode with a MIDI keyboard
+
+Practice with a real MIDI keyboard: playback advances to the next chord of the practiced hand, stops and waits until all its notes are played (in any order); then it goes on. It is activated in the Practice panel ("Start wait mode") or with `W`.
+
+**Hand.** Both, right or left (the hands come from the notes plus the corrections by hand). A chord is the notes of that hand that start within 50 ms. The original recording stays silent while the mode is active; the hand that is not practiced goes out as note on and note off through the chosen MIDI output and, without an output, it does not sound.
+
+**What is expected.** The pitch shown on screen, that is, that of the note plus the transposition. An extra note counts as an error and does not resume. It works inside an A-B loop (only the chords of the stretch count and on going back from B to A it relocates on its own) and together with the progressive speed practice. If the user jumps to another point, the cursor relocates; if they press play while it waits, it pauses again.
+
+**Ports (Settings).** "MIDI keyboard (input)" and "MIDI output (other hand)". The input in automatic chooses the only connected keyboard (it ignores "Midi Through", "RtMidi" and the clients without a name); with two or more one must be chosen. The output is never chosen on its own: by default it is "None". The ports open only while the mode is active; if the device is unplugged the error appears with its code (`midi-input-lost`, `midi-output-lost`) and, when it is plugged in again, it reconnects on its own (the list is checked every 1.5 s).
+
+**Feedback.** The keyboard lights the keys played right in the hit color (`theme.SUCCESS`) and the wrong ones in the error color (`theme.DANGER`); the missing notes of the chord pulse. The panel shows hits, errors and precision per hand, a summary at the end of the loop or the work and a button to reset the counts.
+
+**Code.** `midi_io.py` (ports and messages, without Qt, with an interchangeable backend), `app/work/wait_mode.py` (chords, waiting, comparison, counts and the other hand's playback, without Qt), `app/work/wait_session.py` (Qt adapter: rtmidi's notes arrive from another thread and are re-emitted on the interface thread) and `app/work/wait_panel.py` (controls). Library: python-rtmidi 1.5.8.
+
+### CC64 pedal of the keyboard
+
+The sustain pedal of the MIDI keyboard (CC64) is respected: with the pedal pressed (value 64 or more) the notes that are released keep sounding as effective notes for all the consumers (live staff, annotated chord, wait mode) and are released when it is lifted. `midi_io.py` resolves it with a `SustainTracker`, which also emits `PedalEvent` with the 0 to 127 value of the half pedal. Limit: the keyboard input does not sound through sfizz (only the work's piano does), so the half pedal value is exposed only through `pedal_changed`; there is no audible partial resonance.
+
+### Light up keys
+
+Option of the Practice panel ("Light the keys"), off by default, also with the palette action "Light the keys: on or off" (no shortcut). It sends through the chosen MIDI output the notes of the practiced hand (both if the chosen one is "Both") on a guide channel and turns them off when they end. It serves the keyboards that light the key they receive (it was tested with a backend double; the guide channel of Casio and Yamaha is not confirmed and that is why it is chosen in Settings, "Key lights channel", 1 to 16, by default 1).
+
+- Without a chosen output no port is opened and nothing is sent; the panel warns "No MIDI output chosen: pick one in Settings.".
+- The lights follow the work's clock (`key_lights.py`, `KeyLightScheduler`: it compares what must be on now with what is on and sends the difference), so with the wait mode the expected note stays lit while playback is stopped. With transposition they move with it. When the option is turned off, the channel is changed or the work is closed, "all notes off" (CC123) is sent on the channel that was used.
+- Right click on the button returns it to off.
+- Cost: one set comparison per clock tick (less than 0.1 ms), a few messages per note.
+
+### Fingers
+
+Option "Fingers" of the bar of the Piano viewer (off by default; right click turns it off; palette action "Fingers on the piano: on or off"; saved per work in `view.json`, `roll.fingering_visible`). It draws the suggested finger, from 1 (thumb) to 5, on the notes of Falling (at the bottom edge, where it is played), of Scroll (at the start of each note; only with notes colored by hand) and on the lit keys of the keyboard. Notes without a hand or in chords of more than 5 pitches carry no finger, and a note that measures less than 12 px high or 9 wide carries no number.
+
+Our own algorithm (`instruments/piano_fingering.py`) on the strings' Viterbi (`instruments/viterbi.py`): each hand separately, each chord is an event and its states are the assignments of distinct, ordered fingers; the left hand is computed mirrored. Costs: stretch beyond the comfortable and distance from rest, weak fingers, thumb and little finger on black keys, thumb passes and crossings, repeating a finger, change of position (almost free after a rest of 0.6 s or more). pianoplayer (MIT) was only a reference of what to measure; it is not a dependency. It is computed the first time the option is turned on and again if the hand of some note is corrected.
+
+Scales of known fingering in the tests: C major of 1 octave with the right gives 1-2-3-1-2-3-4-5 and with the left 5-4-3-2-1-3-2-1; the descent of the right 5-4-3-2-1-3-2-1.
+
+**Measured cost** (`piano_fingering.suggest_fingering`, single notes with random pitches between the two hands, on a 24-core desktop): 1,000 notes 24 ms, 5,000 notes 115 ms, 20,000 notes 508 ms (about 22 µs per note, linear); triads: 1,002 notes 23 ms and 5,001 notes 111 ms. A typical work (fewer than 5,000 notes) takes less than 120 ms, only once when turning it on; drawing a frame only looks up the array already computed.
+### Click, count-in and practice history
+
+**Metronome.** A "Metronome" strip at the end of the Tracks panel, the switch of the Practice panel and the chip of the transport (or `Shift+K`) turn on a metronome that sounds over the music. It is one more track of the mixer: it has its switch, M and volume (80 % by default, right click goes back to 80 %). It goes out through the same mixer process, so it needs the separated tracks, and it follows the tempo of the work: the beats are placed by the position in the work and not by a fixed tempo, so it respects the tempo changes, the playback speed (at 50 % the clicks are twice as far apart) and the A-B loop (on going back from B to A no click is lost or duplicated). The first beat of each bar sounds higher. It is off by default.
+
+**Where the beat comes from.** In this order: the fixed tempo of the Practice panel (if it is not Auto), the first beats marked by hand (`markers.json`, with 2 or more) and the tempo map of the score (`score/<source>.tempo.json`). Without any of them the strip stays off with a tooltip that explains it.
+
+**Count-in.** None (the default), 1 or 2 bars. When pressing play from a pause, mpv waits still while the mixer plays the clicks (with the tempo of the work at that point and at the chosen speed); when the count ends playback starts. There is no count-in when going back from B to A in a loop, nor when resuming the wait mode after a chord. With the click muted or at 0 % the count-in does not sound either.
+
+**Wait mode.** The chord counts as right if all its notes were played, none extra, and between the first and the last at most the tolerance passed (10 to 200 ms, 30 ms by default). The tolerance is chosen in the wait mode panel: with a loop active it is saved in that loop (`tolerance_ms` in `markers.json`) and without a loop, in the work. The panel shows the score per chord and the streak of chords in a row (and the best). The latency calibration of the keyboard belongs to another feature and is not touched.
+
+**History.** The Practice panel shows the total time and that of the week, the streak of consecutive days practiced and, per loop, the time, the maximum speed and the precision per chord. It is saved in `practice.json` every time the stretch changes (pause, another loop or another speed), every 30 s and when the work is closed. "Delete history" deletes it after a confirmation.
+
+**Limits.** The click and the count-in need the separated tracks and a known beat. A fixed tempo foreign to the work's misaligns the click with the music on purpose.
+
+**Measured cost** (`ClickTrack.render`, blocks of 256 frames at 48 kHz, 200 000 blocks in a row with the click on, machine with an average load of 5 to 7 from other processes): 11.5 us per block on average and 25 us at the 99th percentile, against 5333 us that each block lasts, that is 0.22 % of a core; an isolated peak of 4.3 ms happened once in 200 000 blocks (a context switch of the system, not of the code). The memory of the click is that of its samples generated once (a few KB); the memory growth of the process in the run was 3.8 MB, from the timing table of the test bench. The count-in adds the same 11 us per block and adds no latency to the output: the clicks go in the same callback of the mixer.
+
+## Tests
+
+`QT_QPA_PLATFORM=offscreen uv run pytest -q` (in parallel with pytest-xdist, 8 workers; `-n 0` runs it in series for debugging; the tests with GPU take a lock and run one at a time).
+
+The tests of the visualizations do not need a GPU: `tests/gpu_raster.py` rasterizes with numpy what each widget sends to the GPU.
+
+The garbage collection is the app's, only on the main thread (see "Garbage collection only on the interface thread"): `tests/conftest.py` installs it on the `QApplication` of pytest-qt, and its clock runs when a test waits for events. `tests/test_main_thread_gc.py` opens and closes the work view with the mixer and the live piano in threads while another thread forces collections (all of them land on the main thread; with the automatic collection they landed on the threads of the mixer, the piano and mpv), and verifies that the work view and the main window with a band work with video and the Tracks panel are freed when deleted without any collection (with the cycles of before they stayed alive).
+
+## Progress dialog of an import
+
+Every action that queues jobs (importing, running or redoing a step, completing what is missing, generating the score, importing the PDF of a score) opens a dialog that does not block the window, titled with the action and the name of the work (`task_progress.py`, with the logic in `task_session.py`; the import extends it in `import_session.py`).
+
+**Score in one click** (`score_actions.py`). The "Score" button of the work's bar and the "Export score..." submenu of the library card offer to see the score and export PDF, MusicXML or MIDI. If the score is missing or outdated it is generated on the spot with this same dialog, and when it finishes well the chosen action is done (opening the PDF or asking where to save). The score comes from the work's default notes source, not from the source selector. Exporting MIDI does not generate the score: it copies the notes of the default source.
+
+- It lists the groups of steps in order, from the fetch to the pipeline (one row per group, not per step). The rows come from the plan events of each job (there is no fixed list), so a new source with other steps appears on its own; the pipeline steps not yet queued show as pending.
+- Each row has its bar (determinate with speed and remaining time, or indeterminate) and a clear status: pending, in progress with percentage, "OK" in green, skipped, "Not run" or failed with the text of the error and a "Retry" button that queues only that step again and what depended on it.
+- Footer: while it runs, "Run in background" closes the dialog and the jobs go on. When it finishes, "Open work" (primary) opens the work in the player and closes the dialog, and "Close". If something fails, the footer says so and offers "Retry"; "Open work" is still available if the fetch finished. In an import without a name, the work becomes a project (with the title of the video) when no job of the import is left running or queued, because moving the folder earlier would leave the running steps without a work; until then "Open work" stays disabled.
+- Reopening: double click on the provisional card of the library, "Show import progress" in its menu, or the arrow button on the fetch card of the jobs panel.
+- All the texts follow the language change live (`live_text`).
+
+## Piano sound
+
+Every MIDI that the app turns into audio (the transcription, a MIDI work, a score) is rendered by `src/zapada/audio/soundfont.py`, the only place that decides what it sounds with: first the open piano and, if it is not installed, FluidSynth with the first General MIDI soundfont of `/usr/share/sounds/sf2`.
+
+- **Open piano**: Salamander Grand Piano V3 (Alexander Holm, Yamaha C5, SFZ, 16 velocity layers, FLAC 48 kHz 24 bit, release and string resonance samples, pedal by CC64), license CC-BY-3.0: it can be redistributed and used commercially crediting the author and with the derived work saying so (the credit is in the About dialog). It is rendered with `sfizz_render` 1.2.3 (BSD-2-Clause, polyphony 256, 48 kHz, resampling quality 3). Official source: <https://archive.org/details/SalamanderGrandPianoV3>; the file `SalamanderGrandPianoV3_48khz24bit.tar.bz2` (1.45 GB, sha1 `90dfa11fa1f812a1cd956f38e66bc82820c918aa` published by archive.org, our own sha256 `04a4442f2432d846f7a6aaf7156e83e06a84342f4d7475e6e070587b3b28ef21`).
+- **Installation**: `zapada-studio install-piano-sound` (idempotent) downloads the piano with 16 connections to `<sounds>/piano/salamander-grand-piano-v3/`, verifies the digests, and compiles `sfizz_render` from the official sources to `<data>/bin` and `libsfizz` (for the live piano) to `<data>/lib` (locations `bin` and `lib`). It needs aria2c, cmake, ninja and g++.
+- **Another instrument**: the environment variable `ZAPADA_PIANO_SFZ` points to another `.sfz`.
+- **Level**: after rendering, the WAV is normalized so that its peak sits at -1 dBFS (without clipping), both with the piano and with the soundfont.
+- **Discarded**: Piano in 162 (4.9 GB, the SFZ Instruments page does not show its license), Splendid Grand Piano (public domain, 77 MB, much less detail because of its size), Upright KW, Accurate-Salamander (derived from Salamander, 1.6 GB), Amethyst Imperial Grand (CC BY-ND samples, they cannot be modified) and the physical models (Pianoteq is commercial).
+
+### Live piano
+
+The MIDI is no longer heard as a rendered WAV that mpv stretches when the speed changes: the same open piano plays it in real time, with `libsfizz` 1.2.3 loaded through ctypes (`src/zapada/audio/sfizz_library.py`) and an audio output with a callback (`sounddevice` 0.5.6 on PortAudio, which on a typical Linux desktop goes out through ALSA and PipeWire; `src/zapada/audio/audio_output.py`). At 50 % the notes are twice as far apart and each one sounds with its usual timbre and pitch.
+
+- **Why live**: stretching the audio (what mpv does with a WAV) changes the attack and the tail of each note and sounds artificial at low speeds. Playing the notes at the speed of the clock does not alter any sample.
+- **Process of its own**: the synthesizer, the scheduler and the output run in a separate process (`src/zapada/audio/live_piano_host.py`, created with spawn), with its own GIL. In the same process as the interface, the audio callback waited for the GIL behind Qt's repaint: with a repaint at 60 fps the wait to enter the callback reached 30 to 40 ms (against 6 to 18 ms with the same load in another process) and the buffer emptied. The app sends it through a Pipe the state of the clock (each change, about 25 times per second during playback), the notes, the transposition, the loop, the volume and when to open or close the output. The clock travels as the same immutable object in the system's monotonic time, which holds the same in both processes. The process ends with the close order, with the Pipe closed or if `os.getppid()` stops being the app (checked every 0.5 s); if it dies on its own, the app goes back to the WAV with the notice `live-piano-process-ended`.
+- **Real time**: PortAudio's audio thread moves to `SCHED_FIFO` with priority 70 (below PipeWire's data thread, 88): directly if the user's `RLIMIT_RTPRIO` limit allows it (on a typical Linux desktop it is 95, through the audio group), otherwise it is asked of rtkit over D-Bus (`busctl`). Without either of them it goes on with normal priority and logs it. The process sets `RLIMIT_RTTIME` to 200 ms (rtkit asks for it and it cuts a hung audio thread). Without system configuration nor sudo.
+- **Loading**: the SFZ is read once per run, in the piano process, when the window is shown (about 0.3 s and 55 MB; with playback the memory goes up to about 330 MB because sfizz reads the rest of each sample from disk). Until it is ready, or if it fails, the app goes on with the rendered WAV and warns only once with the reason (codes `live-piano-*` in docs/formats.md).
+- **Sync**: the engine (`src/zapada/audio/live_piano.py`, without Qt) reads the state of the playback clock (an immutable object that is replaced whole, without locks) and in each block of 256 frames (5.3 ms at 48 kHz, PipeWire's quantum) it plays the events that fall in what that block is going to sound, each one at its exact sample. The position is computed for the instant the block is heard (the DAC time that PortAudio reports), so the output latency is compensated.
+- **Jumps, loops and pause**: a jump (back more than 50 ms or forward more than 250 ms) cuts what is sounding and continues from the new position with the pedal that corresponds; the end of an A-B loop is predicted and cut inside the block; the pause releases the notes and the pedal with their natural release. On pressing play, the notes between the clock's anchor and the first heard block sound at the start of that block instead of being lost.
+- **What is heard**: "MIDI" plays only the live piano and mpv stays silent (the video goes on at the chosen speed). "Both" mixes the original audio of mpv (stretched, there is no other way) with the piano according to the balance. A MIDI or score work has no recording: the live piano sounds in any mode, and if it has no `audio.wav` mpv plays a silence source of the work's duration to drive the clock.
+- **Volume**: mpv's volume is cubic; the piano uses the same curve and a fixed factor (+8 dB) that brings its peak close to that of the normalized WAV. The transposition shifts the sent notes (those sounding are released first).
+- **Measured** (machine with an average load of 70 to 86 from other processes): SFZ loading 0.3 s and 55 MB; the render costs 11 % of a core at 100 % and 2 % at 25 % (offline); block of 256 frames; with the piano in the interface process there were 66 buffer underruns in 60 s with a 50 ms buffer and 611 with "low". With its own process and real time, the "low" buffer (the output reports 10.7 ms) gives 0 underruns in 60 s at 100 % and at 25 %, with the app repainting at 60 fps, both with an average load of 4 to 14 and with 40; the callback takes at most 3 ms and enters with less than 1 ms of wait. The piano process takes about 30 MB plus the SFZ.
+- **Another libsfizz**: `ZAPADA_LIBSFIZZ` points to another copy of the library (by default `<data>/lib/libsfizz.so.1`).
+- **The WAV stays**: for exporting and as a fallback when `libsfizz` is missing, the piano is missing or the audio output cannot be opened.
+
+## Sound of each instrument
+
+In a separated work, "MIDI" and "Both" are no longer limited to the piano: each part that has notes (bass, drums, strings, winds, voices) is heard as MIDI with the sound of its data entry, in its mixer lane, with its M, S, volume and pan and with Play along the same as the recorded track.
+
+- **Single table**: `src/zapada/audio/instrument_sounds.py` decides what each entry of the catalog sounds with (`INSTRUMENT_SOUNDS`) and, for a generic entry (staff, tablature, roll), the family of its curated unit (`FAMILY_SOUNDS`); without an entry or family, the piano. Each sound has a General MIDI 1 program (MIDI Association numbering, from 1) and, if one was chosen, an SFZ relative to the sounds folder (`ZAPADA_SOUNDS_DIR`, by default the `sounds` folder of the app's data), in `<family>/<library>/<file>.sfz`. First the SFZ with `sfizz_render`; if it is not installed (or sfizz is missing), FluidSynth with the GM program and GeneralUser GS 2.0.3 (S. Christian Collins, its own license that allows using it for free in software projects, `gm/generaluser-gs/GeneralUser-GS.sf2` in the sounds folder), and if that one is not there either, FluidR3_GM (`fluid-soundfont-gm` 3.1, Frank Wen, MIT license according to `/usr/share/doc/fluid-soundfont-gm/copyright`). Installing a library is copying it into that folder and putting its path as the second argument of `gm()`; `tests/test_part_audio.py` tests it.
+- **Which library sounds for each entry** (measured with `tests/test_installed_sounds.py`, which renders notes across the whole range of each entry and requires 0 missing samples, audio on each note, the fundamental within 50 cents and that the 12 drum pieces the app uses sound). A note outside the sampled range of the library is brought inside by octaves; some libraries map the written pitch and not the sounding one, and the entry carries the measured offset (`note_offset`):
+
+| Entry | Library (license) |
+| --- | --- |
+| Piano | Salamander Grand Piano V3 (CC-BY-3.0), unchanged |
+| Violin, viola, cello, bowed strings family | VSCO 2 CE, ensembles and soloist with vibrato (CC0) |
+| Double bass | dsmolken double bass, bowed (CC0) |
+| Flute, quena, piccolo | VSCO 2 CE (piccolo an octave lower) (CC0) |
+| Recorder | VCSL Baroque Soprano Recorder (CC0) |
+| B-flat clarinet, oboe, bassoon | VSCO 2 CE (CC0) |
+| Soprano, alto, tenor and baritone saxes | MTG SoloSax, looped versions (CC-BY-4.0) |
+| B-flat and C trumpet, French horn and brass family, tenor and bass trombone, tuba | VSCO 2 CE (CC0) |
+| Diatonic and chromatic harmonicas | VSCO 2 CE, harmonica (CC0) |
+| Harp, harpsichord | VCSL Concert Harp and English Harpsichord (CC0); the VSCO harp has note 30 detuned by 130 cents |
+| Timpani, xylophone, marimba, vibraphone, glockenspiel | VSCO 2 CE and VCSL (CC0), with their octave offset |
+| Synthesizer | Caveman Cosmonaut, a single oscillator (CC0) |
+| Guitar, 7 and 12 string, mandolin, bouzouki | Shinyguitar, acoustic microphone (CC0) |
+| 4, 5 and 6 string bass | Black and Blue Basses, warm pluck, an octave up (CC0) |
+| Drums and all the percussion | Naked Drums GM (CC-BY-4.0); it lacks note 50, which is sent to 48 |
+| Organ, melodica, accordions, bandoneon, fretless bass, ukuleles, banjo, charango, cuatro, cavaquinho, bass clarinet, English horn, flugelhorn, euphonium, voices and choir | stay on General MIDI (GeneralUser GS): no open library chosen (design decision: voices, choir, organ, accordions and bandoneon sound better that way than with a poorly matched sample) |
+
+- **Drums**: the percussion entries (drums, and a percussion part without an entry) go to GM channel 10, the standard kit of the soundfont (in SFZ, Naked Drums). **Voices**: each register takes "Voice Oohs" (54) and the choir "Choir Aahs" (53): a sung melody is heard as a voice without lyrics. **Entries without a GM program**: the closest one (the quena and the melodica, flute and harmonica; the charango, the cuatro and the cavaquinho, nylon guitar).
+- **Render**: `src/zapada/audio/part_audio.py` (`zapada-studio render-parts <work>`, without Qt) builds the MIDI of the active notes of each lane (those left by the chosen Sensitivity and Engine) and renders it at the rate of the stems; the result is trimmed or padded to the length of the track and matched in RMS to the audio of that track (if it is almost silent, to -20 dBFS), with the peak limited to -1 dBFS. It stays in `midi/renders/` (docs/formats.md, "Renders of the parts").
+- **In the app**: on switching to MIDI or Both, `PartRenderer` (`src/zapada/app/player/part_render.py`) looks at the cache and, if a render is missing, runs `render-parts` in the background with the progress in the audio panel; if all are up to date it launches nothing. When the notes of a part change (a transcription finished, another Sensitivity or another Engine) it is requested again: only the parts whose key changed are rendered. A separated work without a piano source already sounds in MIDI with its parts.
+- **Mix**: each render enters the mixer as the source `<track>#midi` (`part_term`). Its gains come from `part_gains` (`src/zapada/audio/mix_state.py`) with the same rules of M, S, volume, parents and children and Play along as the recorded track, through the MIDI part of the balance; the recorded track, through the original part. In MIDI the recording stays at 0 and only the render sounds; in Both, the balance. The meters of each lane show the maximum of the two. Optimize works with the recorded tracks, so in MIDI or Both it explains that one must switch to Original. While the renders sound, the source label of the tracks panel says that each part with notes sounds in MIDI with the sound of its instrument.
+
+### Resources
+
+Measured on a 24-core desktop (average load of 8 to 11 from other processes, so the times are high and noisy) on a copy of a funk work (232 s, 12 parts with notes), before (everything on FluidSynth with FluidR3, except the piano) and after (this table of sounds):
+
+| Part | Before: s / RAM | After: sound | After: s / CPU s / RAM |
+| --- | --- | --- | --- |
+| lead_vocals, backing_vocals | 1.5 to 1.7 s / 172 MB | GM with GeneralUser GS | 1.5 s / 1.8 s / 66 MB |
+| drums | 2.9 s / 172 MB | Naked Drums (64 voices, quality 1) | 17.9 s / 18.4 s / 613 MB |
+| bass | 1.0 s / 173 MB | Black and Blue pluck | 1.5 s / 1.4 s / 324 MB |
+| guitar | 1.6 s / 173 MB | Shinyguitar | 2.6 s / 2.6 s / 459 MB |
+| piano | 19.7 s / 675 MB | Salamander (the same) | 19.6 s / 19.6 s / 681 MB |
+| other/violin, viola, cello | 1.2 to 1.4 s / 173 MB | VSCO 2 CE | 0.6 to 1.5 s / 52 to 124 MB |
+| other/synth | 2.4 s / 172 MB | Caveman Cosmonaut | 22.4 s / 21.9 s / 1539 MB |
+| other/percussion | 1.1 s / 173 MB | Naked Drums | 0.7 s / 116 MB |
+| other/wind | 0.9 s / 173 MB | MTG SoloSax (alto) | 0.4 s / 66 MB |
+| **In series** | 36.8 s, CPU 39.5 s, peak 675 MB | | 71.5 s, CPU 71.7 s, peak 1539 MB |
+| **Full `render-parts` (4 at a time)** | 20.0 s, 303 % of CPU, peak 846 MB | | 37.3 s, 281 % of CPU, peak 1576 MB |
+
+- **What it costs**: a large SFZ is paid for when loading it (the Caveman synthesizer reads 1.5 GB of samples: 22 s and 1.5 GB even if the part has 286 notes) and, in the drums, for the live voices (long cymbals): with 256 voices and quality 3 the drums took 44 s, with 64 voices and quality 1 they take 18 s and the difference between the two renders is -56 dB (inaudible). That configuration is that of the percussion entry (`polyphony` and `resampling_quality` of `InstrumentSound`); the rest uses the piano's (256 voices, quality 3), because in the synthesizer neither the quality nor the voices change the time (it is the loading).
+- **Decision**: the total of the work is dominated by the slowest part (the synthesizer, 22 s in series, and the piano, 20 s), so 4 at a time is still what pays off (`DEFAULT_WORKERS`), with the SFZs first so that the three heavy parts start together and the light ones go into the fourth slot. Since one part can take 1.5 GB, `RENDER_RAM_MB` (what is reserved per render) goes up from 1024 to 1600 MB: with little free RAM fewer parts are rendered at a time. The cost of more sound is double the total time (from 20 to 37 s on the loaded 24-core desktop) and double the RAM peak, in exchange for each instrument sounding like itself; `ZAPADA_RENDER_PARTS` changes it.
+- **Measured parallelism** (before the new sounds, on a band work of 232 s with 12 parts with notes): FluidSynth takes 0.85 to 2.5 s per part with 110 to 130 % of CPU and 172 MB; sfizz with the Salamander piano, 17 s with 97 % of CPU and 699 MB (a large SFZ costs about 10 times more than FluidSynth). The whole work: 1 at a time, 40.3 s (108 % of CPU, peak 707 MB); 4 at a time, 20.5 s (227 %); 6 at a time, 18.45 s (286 %, peak 937 MB); 4 at a time with the sampled ones first, 18.24 s. The total is dominated by the longest part, so more than 4 does not help. `pick_workers` never goes beyond 6 (`MAX_WORKERS`), the cores or the free RAM, and each render is its own sfizz or FluidSynth process (outside the GIL).
+- **Cache**: with everything up to date, 0.24 s (it only computes the keys). The 12 parts take about 90 MB in FLAC.
+
+## Recording yourself playing
+
+The "Takes" strip of the Tracks panel (`app/mixer/takes_strip.py`, logic in `app/work/takes_session.py` and `audio/takes.py`) has a record button (also in the palette) and one lane per take: editable name, M, S, volume, pan and delete with confirmation. Right click on M, S, the volume and the pan returns them to their value. If there is a camera connected, the strip has a "Camera" combo (by default "No camera"; right click goes back to it; it is locked while recording) and each take also saves the camera's video, with the start shifted by the same calibrated latency (the video arrives with its delay, so it is moved earlier in the work: `align_video_start`). If the camera does not open, it warns and the take is left with the audio alone. On recording it opens the microphone (`AudioInput`), starts playing the work if it was paused and on stopping saves the take aligned with the calibrated input latency (Settings or palette): the offset stays below 10 ms with a synthetic signal of known latency (`tests/test_takes.py`). Format in [formats.md](formats.md), "Recorded takes".
+
+- It only records at 100 % speed, without transposing and with the separated tracks loaded; otherwise, it warns why and does not open the microphone.
+- The takes sound in the mixer and go into the exported video (their audio in the mix, with their pan; they do not trim or lengthen the video). The Export video dialog has the "Camera" row: a checkbox "Show the camera video of the takes" (disabled if no take has video) and the corner of the inset (bottom right by default); right click returns them to off and to bottom right. The inset measures 30 % of the width of the frame.
+- The camera is recorded with an ffmpeg process (v4l2 on Linux, avfoundation on macOS; `FfmpegCameraBackend`), never with QtMultimedia: it brings its own FFmpeg and, loaded together with mpv's, the app crashes with a segmentation fault. The tests use a fake camera (`tests/fake_camera.py`) and never open a real one.
+
+### Resources
+
+Measured on a 24-core desktop (Python 3.12, a block of 512 samples at 48 kHz): gathering a block on the audio thread costs 1.9 µs (0.018 % of a core, without GPU). The blocks are kept in RAM in float32: 11.5 MB per recorded minute (41 MB for 3.5 minutes). Saving a 3-minute take (aligning, converting to 44.1 kHz and writing the FLAC) takes 0.27 s with white noise, the worst case for FLAC, and takes 13.7 MB; a played take takes less. Playback adds 1 mono track per take to the mixer. The camera inset in the export costs one more ffmpeg input and a scaling: 300 frames of 1920 x 1080 to libx264 took 2.47 s without the inset and 2.76 s with it (+12 %, measured with a 640 x 480 video at 30 fps). The camera recording is done by a separate ffmpeg (libx264 ultrafast) that writes to disk while the take lasts.
+
+## Tracks and Play along
+
+A work separated into instruments (with `Transcription/stems.json` and more than one track) has a mixer and Play along. A Piano solo work, or a band work without separation, does not have them: neither the Tracks section nor the switch appear, and their shortcuts warn "This work has a single track..." with the way to separate it.
+
+**The video loads even if it is not seen.** mpv does not open the media (nor its audio) until the video widget creates its render context, and that happens only when it is shown. If the saved view hides the video (`panels.video` false) or the multitrack hides the stage, the first play sounded mute until a part was opened. That is why `WorkView` keeps the frame and the stage in view (`Stage.set_awaiting_render_context`) until the media loads, and only then applies the chosen layout.
+
+**Header chips** (next to the title): "7 tracks" (or "1 track" in a work without separation; the tooltip says which ones): it counts the lanes of the multitrack, the parts that are seen (the same count as "All parts"), not the nodes of the track tree; `MultitrackSection` gives it with `WorkChips.set_lanes`, "Notes: piano, bass, ..." with the names of the parts that have transcribed notes and "Score" if the work has MusicXML. A click on the tracks opens the Tracks panel (or Work, to separate); on the notes it shows the roll; on the score it shows the staff.
+
+**Tracks panel** (sidebar, `T` opens and closes it):
+
+- At the top, 3 mix shortcuts: All, Without my part and Only my part. The one that describes the current state stays checked; if something is changed by hand, none. Without a chosen part, the last two open the Play along panel to choose it. Below it says whether the original recording sounds (with everything sounding) or the mix of the tracks.
+- One row per track, in the order Vocals, Drums, Bass, Guitar, Piano, Other (without those the curation sent to Discarded, which still sound in the original recording), with its color, its icon, the name, M (mute), S (solo), the volume (0 to 100 %) with the track's meter (with the multitrack, M, S and volume are in the header of each lane and the rows that have a lane only show the name and the notes; the help says "The mix of the tracks plays. M, S and volume of each track are in its lane.") and the notes button (`notes_button.py`). With notes, it opens the track on top in its native viewer. Without notes and if possible, it carries a + and transcribes it (it queues `transcribe-track` like "Transcribe" of the Part menu; the piano runs its usual step). While it runs, a ring around the icon shows the real progress of the job and the tooltip the percentage ("Transcribing: 42 %", or that it is waiting its turn). If it fails, the error icon and the reason in the tooltip, and a click tries again. If it cannot be transcribed (a silent track, the drums without their pieces, a unit without its file) it stays off with the reason; the drum pieces and Vocals with lead and backing are not parts and stay off with "No notes yet". The curated units of Other also have their button. Drums opens into its 6 pieces and Vocals into lead and backing (the arrow on the left); muting the parent leaves the children in dotted M (they are silent by inheritance) and muting a child lets the others sound. The track the user plays carries the label "I play" and says how it sounds.
+- **What was found in Other** (with `stems/curation.json`): Other opens into its curated units (Organ, Winds, ...) with the same parent and children logic as Drums and Vocals; a family (Winds in a band work) is one more parent, with Trumpet and Sax as tracks of their own (M, S, volume, pan, notes and Play along take effect from the first touch, with the same rules as Drums); its arrow only folds or unfolds the rows, it comes unfolded, does not change the sound and the fold lasts only for the session. The children always have their lane in the multitrack. `subdivision.explained` of the curation stays as data. Other says how many instruments were found and an SW track with a folded head, how much it adds from Other ("+1.1 dB from Other"). Each unit says "Not confirmed" until it is confirmed, "Doubtful: see below" if it is doubtful, "Recovered by you" or "Also in Bass". The three dots button of the row opens its options: "Confirm: it is Organ", "Remove: leave it inside Other" (it goes to discarded and its sound stays in Other) and, on an SW track, "Return Electric guitar to Other" or "Add ... back to Guitar".
+- Below the tracks, "QUESTIONS (n)": one card per doubtful unit with one button per candidate; the answer gives the unit that name, its icon and its data entry. "Discarded (n)" (closed by default) lists what the curation did not keep as a track, with the type and the level (the whole reason in the tooltip) and "Recover" on those that kept audio (those below -30 dB cannot be recovered and say so). All the decisions stay in `user_decisions` of `curation.json` (docs/formats.md) and the mixer switches sources live without cutting. The same decisions are in the command palette (`Ctrl+K`, group Tracks and Play along), each one with the name of the track: "Confirm: it is Organ", "Remove Organ: leave it inside Other", "Return Electric guitar to Other", "Accordion or bandoneon (doubtful): it is Bandoneon" and "Recover Viola" (`TracksPanel.curation_commands`, which also builds the menu of the row). They have no shortcut and are not in the shortcuts table: they depend on what the curation of the open work found.
+- **The 6 SW tracks are also curated** (`curate-stems`): the empty ones or leaks of another track are in "Discarded (n)" with the name of the row ("Piano") and its reason, and "Recover" (tooltip "Bring it back as a track of the mixer") returns them as a mixer row without cutting the sound. If EfficientAT hesitated between drums and percussion, "QUESTIONS" brings "Drum kit or percussion (doubtful)" with the buttons Drum kit and Orchestral percussion; answering Drum kit queues DrumSep in "Complete missing steps". The percussion is a single row, "Percussion", with the timpani icon and without pieces.
+- **Sensitivity**, on the same line as "Discarded (n)", to the right: a button with the current level ("Normal ▾") and a menu with Normal, High, Very high and Highest (the app's segmented control in its narrow form). The higher, the more faint tracks and instruments stay (and the more leaks). Changing it curates the work again in the background with the saved envelopes, without separating or loading models (seconds), respects what was recovered, removed and answered, saves the level in `curation.json` and the mixer switches its sources live; while it curates, the control stays disabled. It appears in every work with `curation.json`.
+- At the bottom, "Optimize": it renders the current mix so that playing it costs the same as a file. It shows "Optimizing...", "Optimized" and, if the mix is changed afterwards, it warns that the optimized file no longer matches and offers to do it again.
+- Right click: on M or S it turns them off, on the volume it returns it to 100 % and on the shortcuts it goes back to All.
+
+**Play along** (header): a switch, off by default (the work just opened sounds complete), and the part button ("Choose my part", "Piano: muted" or "Piano: guide 20 %"). Turning the switch on without a chosen part opens the panel to choose it. It is enabled only with at least 2 remaining tracks (not discarded), in any mode (`track_tree.can_play_along`): with only 1, the switch, the part button and the shortcuts Without my part and Only my part stay visible but disabled, with the reason in the tooltip ("Play along needs at least 2 tracks: ..."), and `Y` or the palette say it in a notice; on recovering a track or raising the Sensitivity it is enabled live. The Tracks panel stays in a separated work even if 1 track remains, to recover from Discarded. The panel has:
+
+- The tracks of the song, numbered (`1` to `6` choose them), and "Nothing, I just listen" to play none. The curated units of Other are also tracks: choosing Trumpet mutes or leaves as a guide only the trumpet and proposes the unit's instrument (`trumpet-bb`).
+- The 9 families of the instrument catalog with their count, which open into their instruments, and a search box (ignoring accents and case). Choosing an instrument without a track of its own turns off the track that contains it and says so ("... has no track of its own: it sounds inside Other"). While the instrument catalog is not in the app, the panel offers only the tracks.
+- "My part sounds": Muted or Low guide; the guide sounds at 20 % by default, with a slider from 5 to 50 % (right click goes back to 20 %).
+- "Open my notes in their viewer", disabled with the reason until the viewer engine exists.
+
+Everything is saved per work in the `mix` block of `work.json` (format in docs/formats.md), a moment after the last change and when closing the work. The player (`PlayerController`) owns the state of the mixer and its saving, including the open families and the instrument chosen without a track of its own: the interface (`mix_view.MixSection`) asks it for each change through the API below and redraws when it notifies. The tracks of the panel are those of the manifest the player could load (`track_names()`); if the saved part no longer exists, it is deleted. The meters receive `track_levels_changed` while the mix sounds; with the original sounding (All) or with the optimized file they stay at 0, because there are no levels per track. "Optimize" queues the `mix-proxy` job in the jobs panel (with its progress and its cancellation); if there is nothing to optimize (the original sounds) or the tracks are still loading, it says so and the button goes back to "Optimize". The tracks come from a single function, `track_tree.build_track_tree`, from `stems.json`; the curated units of Others are added there.
+
+### Undo in the mixer
+
+Each change of the mixer that moves the sound (M, S, a volume, an All, Without my part or Only my part shortcut, Play along and its part, guide mode or level) is an undo step. `Ctrl+Z` goes back to the state before the last step (M, S and volumes of all the tracks and Play along) and says "Mixer change undone"; `Ctrl+Shift+Z` or `Ctrl+Y` redo it. Dragging the same slider (a volume, the guide) within less than 1 s counts as a single step. The history belongs to the session: it keeps the last 100 steps (`mix_state.MIX_HISTORY_LIMIT`), it is not written to `work.json` and it is emptied when another work is opened. Opening or closing a family belongs to the view and does not count; neither does what a decision of the curation of Other drags along. If the step names a track the work no longer has (a unit removed afterwards), that track is forgotten.
+
+`Ctrl+Z` shares the order with the hands (`undo_order.UndoOrder`): it undoes the last thing done, whether a hand correction or a mixer change. From the palette, "Undo the last mixer change" and "Undo the last hand change" undo only that history. With nothing to undo, the status bar says "Nothing to undo".
+
+## Track mixer
+
+Measured on mpv 0.41.0 (FFmpeg 8.0.1) with `ao=null` or `ao=pcm` to a file, on 2026-12-02. Test work: a copy of the tracks of a band work with its `stems.json` v1 in a working folder outside the repository (RMS measured with ffmpeg astats).
+
+- **lavfi-complex graph with external tracks** (`audio-add` and `amix`): mpv accepts the graph and returns it when read. With one volume at 0 the output goes down to a single sine, so the mixing works.
+- **Live commands on the graph**: `af-command` on the lavfi-complex graph fails with code -12 (not supported). Only the `af` chain admits live commands, and that chain receives a single input stream, so it is not enough for N tracks.
+- **Rebuilding the graph to change a volume**: the call costs 0.09 to 0.15 ms in mpv.
+- **Dropout when rebuilding**: unconfirmed. The harness does not serve yet: `ao=pcm` does not go in real time (20 s of audio are consumed in 1 to 2 s of wall clock) and triggering the changes by `time-pos` hung. Until it is measured with real-time output it is not possible to decide between rebuilding the graph and an engine of our own.
+
+Status: the mix engine is still not chosen. The same measurement with real-time output is missing (null device, measured in the callback) and, if it is our own engine, the change latency and the offset after a seek.
+
+### Dropout when rebuilding the graph (measured in real time)
+
+Output to a PipeWire null sink of our own (`pactl load-module module-null-sink sink_name=zapada_null`, unloaded at the end), mpv with `ao=pulse` and `audio-device=pulse/zapada_null`, and the recording of the sink monitor with `parec` (float32, 48 kHz, stereo). Source: a 440 Hz sine (original) and a 220 Hz one (extra track), 15 s. Gain changes at 4, 7, 10 and 13 s rebuilding the `lavfi-complex` graph (`amix`). Analysis: per 50 ms window, fit of 440 and 220 Hz and residual.
+
+- Each change arrives at the right instant (the gain shows in the amplitudes).
+- Rebuilding the graph costs between 0.9 and 1.3 ms on mpv's control thread.
+- The base residual (without changes) is about 1e-5. With each rebuild a 50 ms window appears with a residual of 0.012 to 0.060 (over an amplitude of 0.088), 1.3 s after the change in all four times. The control does not have that pattern (its high windows are at the start and at the end).
+- Conclusion: rebuilding `lavfi-complex` cuts the audio audibly. mpv's graph is discarded for the live mix. `af-command` does not serve on that graph either (error -12).
+
+Decision: our own engine (b). The tracks are read in Python, summed in a single audio callback and go through a single Rubber Band R3 instance (the `librubberband` library through ctypes). mpv stops stretching the audio when the mix sounds (its audio stays silent and mpv keeps driving the video clock).
+
+### Mix connected to the player
+
+What sounds: with the mixer on "All" (all the tracks at their default value and Play along off or without a track) the original audio sounds through mpv, as always. Any other state sounds through our own engine: mpv stays silent (`mute`), without Rubber Band in its chain (empty `af`, without pitch correction, `pitch=1`) and only resamples at the speed to drive the video clock. There is always a single R3 working: mpv's with the original or the mixer's with the mix (in the coupled mode, neither: both resample). The Original mode replaces the original with the mix; with the live piano, Both too (the mix takes the place of the original with the balance); without the live piano, MIDI and Both go on through mpv with the original.
+
+Processes: the mixer runs in its own process (`zapada.audio.mix_host`, started with spawn by `app/track_mixer.TrackMixer` the first time a work with tracks opens), with its GIL and the audio thread in SCHED_FIFO, like the live piano. The app sends it orders through a Pipe and receives about 30 times per second the position being heard (seconds of the work with their monotonic instant) and the level of each track. `PlayerController` decides what sounds and when.
+
+Sync:
+- While the mix sounds, the app's clock follows the mix (its reports); in pause it follows mpv (frame by frame and jumps).
+- On resuming, the mix jumps to where the clock stayed and starts.
+- A jump with the mix sounding leaves it silent at the destination until mpv reports `playback-restart` (the new frame is already there); if it does not report within 1 s, it goes on anyway.
+- If the video is more than 80 ms away from the mix, mpv jumps to where the mix sounds (at most once per second).
+- After a jump the engine discards the R3's preamble (`get_preferred_start_pad` and `get_start_delay`): each sample comes out when the work's time says. Error measured with an impulse: 3 ms or less in the independent mode (speeds 0.8, 1 and 1.5, transpositions -5 and +3) and 0 in the coupled one (soxr).
+- The A-B loop is resolved inside the engine (the input goes back to A without restarting the R3) and in the work's time.
+- Going back from the mix to the original: mpv puts Rubber Band in its chain again with the audio muted and it is heard 150 ms later, while the mix fades out (the click of inserting the filter mid-signal stays covered; unconfirmed by ear).
+
+Optimize proxy: `start_optimize()` renders the current mix (gains, speed, transposition and mode) as the CPU job `mix-proxy` in the jobs panel, with progress and cancellation; when it finishes the mix continues from the proxy at the same point (`optimize_ready`). Any change of that configuration goes back to the live mix, cancels a render in progress that no longer serves and notifies with `optimize_invalidated`. If the proxy of that configuration already exists, it is used right away. File format in docs/formats.md.
+
+State per work: it is read from `work.json` (`mix` block) when the work opens and saved 300 ms after the last change (and when closing it).
+
+Measurements (2026-12-02):
+- Video-mix offset after 20 jumps (headless mpv with `ao=null`, all-intra video at 25 frames per second, mixer with null output): median 19 ms, maximum 35 ms, no drift correction needed. With the real card it is unconfirmed by ear.
+- CPU with the 14 tracks of a band work at 0.8x, all the children sounding (the worst case), output to a null sink of our own through PortAudio and PulseAudio with SCHED_FIFO 70, 20 s: the mixer process uses 8.4 % of a core live and 2.5 % playing the proxy; 0 buffer underruns in both.
+- CPU with the curated units (2026-12-03), a copy of a band work at 0.8x, the real mixer process (`run_mix_process`) with output to a null sink of our own (`zapada_null_f7`, unloaded at the end), 20 s from 30 s, with the machine shared (load 4 to 5): the tracks of `stems.json` alone, 7.6 % of a core; with the 5 curated sources added (Winds, Trumpet, Sax, Organ and the folded electric guitar, all with a volume different from their parent's, so the 5 are read: the worst case), 9.8 %. 0 buffer underruns in both; the longest callback, 12 and 29 ms (the first after the jump, as before). Measurement script outside the repository.
+- Callback (blocks of 512 frames, 11.6 ms): in steady state the median is 0.55 ms and the 99th percentile 1.8 ms. The first callback after a jump takes 19 to 39 ms (the R3's preamble and the first block of the 14 tracks); it falls inside the silence of the fade and gave no measured buffer underruns. Each track decodes its block of 16384 frames in a different callback (offset per track) so as not to add up the 14 reads in one.
+- Render of the proxy of the 306 s of the work at 0.8x (382 s of audio): 25.8 s of wall clock on one core.
+- PortAudio with PulseAudio reports latency 0 on the stream; the lead per callback (`outputBufferDacTime - currentTime`) is 5 to 10 ms and it is the one the heard position uses.
+
+Player API for the interface, in `PlayerController` (`app/player/controller.py`, with the track mix in `app/player/mix_control.py` and Optimize in `app/player/proxy_optimization.py`):
+- Signals: `mix_state_changed(object)` with the new `MixState`; `track_levels_changed(dict)` with the level from 0 to 1 of each track about 30 times per second while the mix sounds (all at 0 when pausing or going back to the original; with the proxy there are no levels per track and they arrive at 0); `optimize_ready()`; `optimize_invalidated()`; `optimize_stopped()` (the job finished without a proxy: it failed or was cancelled).
+- Mixer: `set_track_volume_percent(track_id, volume_percent)` (0 to 100), `set_track_pan_percent(track_id, pan_percent)` (-100 to 100), `set_track_muted(track_id, is_muted)`, `set_track_solo(track_id, is_solo)`, `apply_preset(MixPreset)`, `set_play_along(is_enabled)`, `set_my_part(track_id | None, instrument=None)` (`instrument`: the catalog instrument if it is not the track itself; it does not change the sound), `set_part_mode(PartMode)`, `set_guide_level(level)` (0.05 to 0.5), `set_expanded_tracks(track_ids)`. A track the work does not have is a `ValueError`.
+- Curation of Other: signal `curation_changed()` after each decision; `curated_tracks()` (the `CuratedTracks` read, or `None`), `mix_track_ids()` (the tracks of the manifest plus the curated units: those that accept M, S, volume and Play along), `record_curation(key, action, choice=None, instrument=None)` (it saves the decision in `curation.json`, reads it again and, if the set of files changed, sends the mixer the `sources` order, which rebuilds the mix live at the sounding position without closing the output). The `load`, `sources` and `gains` orders also carry the gain with which each unit is heard, for its meters.
+- Queries: `mix_state()`, `track_names()` (in the order of the manifest), `is_original_active()`, `is_mix_loaded()`, `is_optimized()`, `start_optimize() -> bool` (False if there is nothing to optimize).
+- Life cycle: `WorkView` calls `attach_job_queue(queue)`; `MixSection` calls `open_mix(paths, work_id)` when opening the work, `close_mix()` when closing it and `reload_mix_if_stems_changed()` after each finished job of the open work. The interface tests pass `WorkView` a double with the same API (`tests/mix_player_double.py`, through `mix_player_factory`).
+
+## Mix, audio export and cleaning
+
+- **Equalizer per track**: each strip of the mixer has an EQ button with 5 knobs (low and high shelves, mids with their frequency, high pass). Right click leaves each one flat. It sounds the same live, in the Optimize proxy and in the exported video and audio. Measured cost: 0.063 s of compute for each minute of a stereo track with the 5 bands active (about 1000 times faster than real time), without extra memory.
+- **Export audio**: Ctrl+Shift+E, EXPORT section of the Work panel or the palette. It chooses the mix and/or tracks, 24-bit WAV, FLAC or MP3, the whole work or the A-B loop, and runs as a queue job (`export-audio`). The exported mix uses the same computation that sounds.
+- **Clean audio**: Ctrl+Shift+L, AUDIO section or the palette. Without AI: a notch comb of 50 or 60 Hz with 8 harmonics, click repair and a spectral gate (noisereduce, MIT). The result goes separately (`Transcription/audio-clean.flac` and its report `audio-clean.json`) and the original is never touched; 10 s from the middle are heard with A/B and it is discarded with a button. Measured cost: 3.8 s for each minute of stereo audio at 44.1 kHz with the 3 options, and 790 MB of peak RAM on a 1-minute work (the peak grows with the duration: the whole audio is processed in memory).
+
+## Robustness of the mix and the viewers (2026-12-03)
+
+- **Mixer**: each `MixOutput.start()` and `SoundDeviceOutput.start()` forgets the id of the previous audio thread (each new stream has a new native thread) and only then asks for real time with the current thread; if the thread no longer exists, `make_thread_realtime` logs it and goes on with normal priority, it never brings the process down. If the mix process ends anyway, `TrackMixer` gives it up as lost and `PlayerController._on_mix_process_ended` restarts it with the current state (gains, solo, mute, position and speed), up to 3 times per minute; if it cannot, it warns in the interface.
+- **Viewers**: `RhiCanvas.paint_guarded` wraps the drawing of each frame. An error is logged only once (with the class, the size and `describe_state()`), the viewer stops drawing and shows "This viewer could not be drawn" until its data change (`clear_render_error`, which `set_string_scene` and being shown again call). In the string viewers, notes with a string outside the scene's tuning are a `StringSceneError` (before, an `IndexError` on each frame and a SEGV after 25 s), and a scene without a tuning yet draws nothing. `tests/test_viewers_sweep_e2e.py` goes with real clicks through each part with each viewer and draws the frame of all the viewers in view at several moments.
+
+## Report a problem
+
+Action `report_problem` ("Report a problem...", without a key of its own): it is in the command palette (`Ctrl+K`) and as a button at the foot of the shortcuts dialog (`F1`). It opens `problem_report_dialog.py`: description (required, from 10 to 5000 characters), optional email to reply to you (validated), the checkbox "Attach technical information" (checked) and the button "See what is sent", which shows the exact JSON of the diagnostics (it is built only once, so what is seen is what goes out). Sending validates the fields and sends the report in a worker thread (`LatestTask`), without freezing the interface; when it finishes it shows the report number. If it fails (no connection, captcha, report limit, server), it says the reason and offers "Open an issue on GitHub" (a new issue with prefilled title and body; the diagnostics go only if the URL does not get too long) and "Write to contacto@zapada.com.ar" (mailto). Neither opens by itself: only with the click.
+
+**What is sent** (logic in `zapada.problem_report`, without Qt): the description, the email if you gave it and, if the checkbox is checked, the diagnostics: app version, operating system and version, architecture, Python and PySide6 versions, backend, GPU name and driver if there is one (`nvidia-smi`, `rocm-smi`, `xpu-smi`, PowerShell on Windows or `sysctl` on Mac) and the installed PyTorch version and which engines are installed. The app does not keep a log on disk, so none is sent. Files or work names, environment variables or tokens are **never** sent; the user's home becomes `~` and their user name `<user>` in the whole diagnostics.
+
+**Where it goes**: to the project's receiver (`zapada.project.reports_url()`, by default `https://zapada.com.ar/api`; it is changed with `ZAPADA_REPORTS_URL`). `GET /challenge` brings an ALTCHA v2 challenge (PBKDF2/SHA-256) that the client solves with `hashlib` (`solve_challenge`: it tries each counter until `PBKDF2(nonce + counter uint32 big endian, salt, cost)` starts with `keyPrefix`) and `POST /reports` carries the report with the solved payload (JSON `{challenge, solution}` in base64, the one altcha-lib v2 verifies). Responses: 201 with the number, 400 or 413 rejected, 403 captcha, 429 limit, 5xx server. It uses `urllib` from the standard library, with a 20 s maximum time per request.
+
+Tests: `tests/test_problem_report.py` (unit, with the vectors of `tests/fixtures/altcha_v2_vectors.json` generated by altcha-lib 2.2.0, the version of the central captcha) and `tests/test_problem_report_e2e.py` (real clicks against a local HTTP server in a thread, with `QDesktopServices.openUrl` replaced). The tests never open a browser nor go out to the network.
+
+## Harmony and structure
+
+**Chords from the audio.** The `chords` stage reads the chords from the audio with NNLS Chroma and Chordino (Matthias Mauch), ported to NumPy in `zapada.chords` (11025 Hz, FFT 16384, hop 2048, Viterbi). It writes `analysis/chords.json`. In the Notes view, the chords panel has the button "Read chords from audio", the Source (audio or notes), the style (names, degrees or both) and "Simplify" (triads). Each option goes back to its default with right click and is saved in `view.json`. The multitrack draws the same chords and the guitar and ukulele viewers write them with the same style.
+
+**Suggested capo.** The "Suggest capo" button of the guitar and the ukulele chooses the fret that leaves the most chords of the song in open shapes and shows in its help which ones remain. It uses the chords from the audio; without `chords.json` it is disabled.
+
+**Structure.** The `structure` stage (which requires `chords`) gets sections by novelty on the chroma self-similarity, aligned to the bars, and labels them by repetition of the harmony and of the lyrics. The ruler of the multitrack shows the sections row: a click repeats the section, double click renames it and dragging a boundary moves it. What was corrected by hand stays marked and the app asks before redoing it. The command palette has the "Harmony" group.
+
+**Accuracy on GuitarSet (real music).** Measured with `scripts/evaluate-chords-guitarset.py` on the 180 accompaniment takes ("comp") of GuitarSet (CC BY 4.0, Zenodo 3371780; 91.4 min; mono microphone), against the instructed chords of the dataset and with the bars of its beat annotations. Both sources are measured through the app's path: the audio with the `chords` stage (ported Chordino) and the notes with `transcribe-audio` (Transkun) read the way the multitrack reads them. mir_eval metric weighted by duration, with the chords reduced to major or minor triad:
+
+| Source | Root | Triads | Mirex | Takes where it wins (triads) |
+|---|---|---|---|---|
+| Audio, ported Chordino | 66.3 % | 59.3 % | 60.2 % | 156 of 180 |
+| Notes, Transkun | 25.4 % | 23.8 % | 24.6 % | 24 of 180 |
+
+Unweighted (mean per take): audio 63.7 / 57.3 / 58.1 %, notes 25.0 / 23.5 / 24.2 %. That is why the audio is the default source. It is a single guitar: with several voices and drums the reading from the audio could be worse and it was not measured. By style (triads, audio against notes): Jazz 39.6 and 25.6 %, Funk 45.3 and 10.2 %, Bossa nova 51.7 and 23.5 %, Rock 69.5 and 26.0 %, Singer-songwriter 80.2 and 32.2 %.
+
+**Cost.** Chordino: 0.39 s of compute per minute of audio on GuitarSet (0.5 to 0.6 s on the synthetic bench). Notes: about 26 s per minute of audio with the model loading, on the GPU. Structure (`scripts/measure-structure-cost.py`, a synthetic song of 3.73 min): 2.15 s in total, 0.58 s per minute of audio, RAM peak 345 MB. The chords and the sections do not use the GPU.
+
+**Synthetic bench (before GuitarSet).** On 6 songs of 32 s with known chords (summed sines, `scripts/evaluate-chords.py`), the audio gets 100 % right and the notes 25.5 %; it does not count as a figure for real music. The section boundaries fall within 1 bar on synthetic songs; the structure was not measured with real music.
+
+## Exports, work package and annotations
+
+- **Work panel, EXPORT section**, next to Export video (the same place as the audio export, without another dialog): MIDI of all the parts, MusicXML (that of the score, `ScoreActions.export`), DAWproject and Export package (with the checkbox to include the audio and the tracks). Each button asks for the destination and queues an `export-work` job that is followed in the Jobs panel; the MusicXML runs in the app. The shortcuts are in the command palette (Export the MIDI, a DAWproject, the package; Import a package).
+- **Library, Import package**: it opens a `.zapada`, creates the work in the projects folder and shows it in the list. If the package brings no audio, it queues the `fetch` step with the saved URL. The import of the zip runs in a background thread (`MainWindow.package_import_task`, a `LatestTask`): the window keeps responding and a fixed notice "Importing the package..." stays until it finishes; then the work appears in the list. Only one package is imported at a time (another request warns and does nothing). A broken package shows the same dialog with its stable code error (`package-*`).
+- **Annotations**: Annotations panel of the sidebar (list, Add here, Edit, Delete; double click jumps to the instant) and a strip on the ruler of the multitrack where each note is a mark (a stretch is drawn as a bar). A click on the mark jumps to it and opens the dialog to edit it. Add here annotates the current position or the active loop. They are saved in `annotations.json` and travel in the package.
+- **Measured cost** (2026-12-08, a 24-core desktop, a synthetic 3-minute work at 44.1 kHz stereo with 2 separated tracks, original audio and `audio.wav`, made of noise, that is the worst case for FLAC and zip): MIDI of all the parts less than 0.01 s; DAWproject with the 2 tracks 0.08 s and 54.9 MB (it only copies the FLACs already made); package with audio 1.79 s and 114.2 MB; package without audio less than 0.01 s and a few KB; importing the package with audio 0.33 s. The cost is almost all disk and grows linearly with the audio; it does not use the GPU.
+- Tests: `tests/test_annotations.py`, `test_midi_export.py` (with music21), `test_daw_project.py` (against Bitwig's XSD with lxml), `test_package.py` (round trip with and without audio) and `tests/test_exports_package_e2e.py` (real clicks: annotate, edit from the ruler, export DAWproject and package, import into an empty library and see the annotation) and `tests/test_package_import_async_e2e.py` (real click on Import package with a slow import injected: the event loop keeps running and the work appears when it finishes; broken package with its error).
