@@ -5,8 +5,8 @@ import json
 
 import pytest
 import soundfile
+from synthetic_songs import SAMPLE_RATE, render_song, truth_boundaries
 
-from tests.synthetic_songs import SAMPLE_RATE, render_song, truth_boundaries
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
 from zapada.structure import analyze
