@@ -1410,708 +1410,928 @@
 <context>
     <name>DataNames</name>
     <message>
-        <location filename="../ui/data_names.py" line="21"/>
-        <location filename="../ui/data_names.py" line="102"/>
+        <location filename="../ui/data_names.py" line="22"/>
+        <location filename="../ui/data_names.py" line="103"/>
         <source>Violin</source>
         <translation>Keman</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="22"/>
-        <location filename="../ui/data_names.py" line="103"/>
+        <location filename="../ui/data_names.py" line="23"/>
+        <location filename="../ui/data_names.py" line="104"/>
         <source>Viola</source>
         <translation>Viyola</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="23"/>
-        <location filename="../ui/data_names.py" line="104"/>
+        <location filename="../ui/data_names.py" line="24"/>
+        <location filename="../ui/data_names.py" line="105"/>
         <source>Cello</source>
         <translation>Çello</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="24"/>
-        <location filename="../ui/data_names.py" line="105"/>
+        <location filename="../ui/data_names.py" line="25"/>
+        <location filename="../ui/data_names.py" line="106"/>
         <source>Double bass</source>
         <translation>Kontrbas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="25"/>
+        <location filename="../ui/data_names.py" line="26"/>
         <source>Trumpet in B flat</source>
         <translation>Si bemol trompet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="26"/>
+        <location filename="../ui/data_names.py" line="27"/>
         <source>Trumpet in C</source>
         <translation>Do trompet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="27"/>
+        <location filename="../ui/data_names.py" line="28"/>
         <source>Flugelhorn</source>
         <translation>Flügelhorn</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="28"/>
+        <location filename="../ui/data_names.py" line="29"/>
         <source>French horn in F</source>
         <translation>Fa kornosu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="29"/>
+        <location filename="../ui/data_names.py" line="30"/>
         <source>Tenor trombone</source>
         <translation>Tenor trombon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="30"/>
+        <location filename="../ui/data_names.py" line="31"/>
         <source>Bass trombone</source>
         <translation>Bas trombon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="31"/>
+        <location filename="../ui/data_names.py" line="32"/>
         <source>Euphonium</source>
         <translation>Eufonyum</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="32"/>
-        <location filename="../ui/data_names.py" line="135"/>
+        <location filename="../ui/data_names.py" line="33"/>
+        <location filename="../ui/data_names.py" line="136"/>
         <source>Tuba</source>
         <translation>Tuba</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="33"/>
+        <location filename="../ui/data_names.py" line="34"/>
         <source>Guitar</source>
         <translation>Gitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="34"/>
+        <location filename="../ui/data_names.py" line="35"/>
         <source>7-string guitar</source>
         <translation>7 telli gitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="35"/>
+        <location filename="../ui/data_names.py" line="36"/>
         <source>12-string guitar</source>
         <translation>12 telli gitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="36"/>
+        <location filename="../ui/data_names.py" line="37"/>
         <source>4-string bass</source>
         <translation>4 telli bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="37"/>
+        <location filename="../ui/data_names.py" line="38"/>
         <source>5-string bass</source>
         <translation>5 telli bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="38"/>
+        <location filename="../ui/data_names.py" line="39"/>
         <source>6-string bass</source>
         <translation>6 telli bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="39"/>
+        <location filename="../ui/data_names.py" line="40"/>
         <source>Fretless bass</source>
         <translation>Perdesiz bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="40"/>
-        <location filename="../ui/data_names.py" line="112"/>
+        <location filename="../ui/data_names.py" line="41"/>
+        <location filename="../ui/data_names.py" line="113"/>
         <source>Ukulele</source>
         <translation>Ukulele</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="41"/>
+        <location filename="../ui/data_names.py" line="42"/>
         <source>Baritone ukulele</source>
         <translation>Bariton ukulele</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="42"/>
-        <location filename="../ui/data_names.py" line="110"/>
+        <location filename="../ui/data_names.py" line="43"/>
+        <location filename="../ui/data_names.py" line="111"/>
         <source>Mandolin</source>
         <translation>Mandolin</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="43"/>
+        <location filename="../ui/data_names.py" line="44"/>
         <source>5-string banjo</source>
         <translation>5 telli banjo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="44"/>
+        <location filename="../ui/data_names.py" line="45"/>
         <source>Charango</source>
         <translation>Charango</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="45"/>
+        <location filename="../ui/data_names.py" line="46"/>
         <source>Venezuelan cuatro</source>
         <translation>Venezuela cuatrosu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="46"/>
+        <location filename="../ui/data_names.py" line="47"/>
         <source>Irish bouzouki</source>
         <translation>İrlanda buzukisi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="47"/>
+        <location filename="../ui/data_names.py" line="48"/>
         <source>Cavaquinho</source>
         <translation>Cavaquinho</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="48"/>
+        <location filename="../ui/data_names.py" line="49"/>
         <source>Staff</source>
         <translation>Porte</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="49"/>
+        <location filename="../ui/data_names.py" line="50"/>
         <source>Tablature</source>
         <translation>Tablatür</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="50"/>
+        <location filename="../ui/data_names.py" line="51"/>
         <source>Roll</source>
         <translation>Piyano rulosu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="51"/>
+        <location filename="../ui/data_names.py" line="52"/>
         <source>10-hole diatonic harmonica</source>
         <translation>10 delikli diyatonik mızıka</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="52"/>
+        <location filename="../ui/data_names.py" line="53"/>
         <source>12-hole chromatic harmonica</source>
         <translation>12 delikli kromatik mızıka</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="53"/>
+        <location filename="../ui/data_names.py" line="54"/>
         <source>16-hole chromatic harmonica</source>
         <translation>16 delikli kromatik mızıka</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="54"/>
-        <location filename="../ui/data_names.py" line="117"/>
+        <location filename="../ui/data_names.py" line="55"/>
+        <location filename="../ui/data_names.py" line="118"/>
         <source>Piano</source>
         <translation>Piyano</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="55"/>
-        <location filename="../ui/data_names.py" line="119"/>
+        <location filename="../ui/data_names.py" line="56"/>
+        <location filename="../ui/data_names.py" line="120"/>
         <source>Organ</source>
         <translation>Org</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="56"/>
-        <location filename="../ui/data_names.py" line="121"/>
+        <location filename="../ui/data_names.py" line="57"/>
+        <location filename="../ui/data_names.py" line="122"/>
         <source>Synthesizer</source>
         <translation>Sentezleyici</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="57"/>
-        <location filename="../ui/data_names.py" line="120"/>
+        <location filename="../ui/data_names.py" line="58"/>
+        <location filename="../ui/data_names.py" line="121"/>
         <source>Harpsichord</source>
         <translation>Klavsen</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="58"/>
+        <location filename="../ui/data_names.py" line="59"/>
         <source>Melodica</source>
         <translation>Melodika</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="59"/>
+        <location filename="../ui/data_names.py" line="60"/>
         <source>Accordion, piano side</source>
         <translation>Akordeon, piyano tarafı</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="60"/>
+        <location filename="../ui/data_names.py" line="61"/>
         <source>Accordion, Stradella bass</source>
         <translation>Akordeon, Stradella bası</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="61"/>
+        <location filename="../ui/data_names.py" line="62"/>
         <source>Button accordion</source>
         <translation>Düğmeli akordeon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="62"/>
+        <location filename="../ui/data_names.py" line="63"/>
         <source>Bandoneon</source>
         <translation>Bandoneon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="63"/>
-        <location filename="../ui/data_names.py" line="114"/>
+        <location filename="../ui/data_names.py" line="64"/>
+        <location filename="../ui/data_names.py" line="115"/>
         <source>Harp</source>
         <translation>Arp</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="64"/>
+        <location filename="../ui/data_names.py" line="65"/>
         <source>Drum kit</source>
         <translation>Bateri takımı</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="65"/>
-        <location filename="../ui/data_names.py" line="142"/>
+        <location filename="../ui/data_names.py" line="66"/>
+        <location filename="../ui/data_names.py" line="143"/>
         <source>Congas</source>
         <translation>Konga</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="66"/>
+        <location filename="../ui/data_names.py" line="67"/>
         <source>Bongos</source>
         <translation>Bongo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="67"/>
+        <location filename="../ui/data_names.py" line="68"/>
         <source>Timbales</source>
         <translation>Timbales</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="68"/>
+        <location filename="../ui/data_names.py" line="69"/>
         <source>Peruvian cajon</source>
         <translation>Peru cajonu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="69"/>
+        <location filename="../ui/data_names.py" line="70"/>
         <source>Bombo legüero</source>
         <translation>Bombo legüero</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="70"/>
+        <location filename="../ui/data_names.py" line="71"/>
         <source>Guiro, maracas, claves and cowbell</source>
         <translation>Güiro, marakas, claves ve çan</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="71"/>
-        <location filename="../ui/data_names.py" line="145"/>
+        <location filename="../ui/data_names.py" line="72"/>
+        <location filename="../ui/data_names.py" line="146"/>
         <source>Orchestral timpani</source>
         <translation>Orkestra timpanisi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="72"/>
+        <location filename="../ui/data_names.py" line="73"/>
         <source>Xylophone</source>
         <translation>Ksilofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="73"/>
-        <location filename="../ui/data_names.py" line="148"/>
+        <location filename="../ui/data_names.py" line="74"/>
+        <location filename="../ui/data_names.py" line="149"/>
         <source>Marimba</source>
         <translation>Marimba</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="74"/>
+        <location filename="../ui/data_names.py" line="75"/>
         <source>Vibraphone</source>
         <translation>Vibrafon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="75"/>
-        <location filename="../ui/data_names.py" line="147"/>
+        <location filename="../ui/data_names.py" line="76"/>
+        <location filename="../ui/data_names.py" line="148"/>
         <source>Glockenspiel</source>
         <translation>Glockenspiel</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="76"/>
+        <location filename="../ui/data_names.py" line="77"/>
         <source>Soprano</source>
         <translation>Soprano</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="77"/>
+        <location filename="../ui/data_names.py" line="78"/>
         <source>Mezzo-soprano</source>
         <translation>Mezzosoprano</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="78"/>
+        <location filename="../ui/data_names.py" line="79"/>
         <source>Contralto</source>
         <translation>Kontralto</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="79"/>
+        <location filename="../ui/data_names.py" line="80"/>
         <source>Tenor</source>
         <translation>Tenor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="80"/>
+        <location filename="../ui/data_names.py" line="81"/>
         <source>Baritone</source>
         <translation>Bariton</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="81"/>
+        <location filename="../ui/data_names.py" line="82"/>
         <source>Bass voice</source>
         <translation>Bas ses</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="82"/>
+        <location filename="../ui/data_names.py" line="83"/>
         <source>Choir</source>
         <translation>Koro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="83"/>
-        <location filename="../ui/data_names.py" line="126"/>
+        <location filename="../ui/data_names.py" line="84"/>
+        <location filename="../ui/data_names.py" line="127"/>
         <source>Flute</source>
         <translation>Flüt</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="84"/>
+        <location filename="../ui/data_names.py" line="85"/>
         <source>Piccolo</source>
         <translation>Piccolo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="85"/>
+        <location filename="../ui/data_names.py" line="86"/>
         <source>Soprano recorder</source>
         <translation>Soprano blokflüt</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="86"/>
+        <location filename="../ui/data_names.py" line="87"/>
         <source>Quena</source>
         <translation>Quena</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="87"/>
+        <location filename="../ui/data_names.py" line="88"/>
         <source>Clarinet in B flat</source>
         <translation>Si bemol klarnet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="88"/>
+        <location filename="../ui/data_names.py" line="89"/>
         <source>Bass clarinet</source>
         <translation>Bas klarnet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="89"/>
-        <location filename="../ui/data_names.py" line="128"/>
+        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="129"/>
         <source>Oboe</source>
         <translation>Obua</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="91"/>
         <source>English horn</source>
         <translation>İngiliz kornosu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="91"/>
-        <location filename="../ui/data_names.py" line="129"/>
+        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="130"/>
         <source>Bassoon</source>
         <translation>Fagot</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="93"/>
         <source>Soprano saxophone</source>
         <translation>Soprano saksofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="93"/>
+        <location filename="../ui/data_names.py" line="94"/>
         <source>Alto saxophone</source>
         <translation>Alto saksofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="94"/>
+        <location filename="../ui/data_names.py" line="95"/>
         <source>Tenor saxophone</source>
         <translation>Tenor saksofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="95"/>
+        <location filename="../ui/data_names.py" line="96"/>
         <source>Baritone saxophone</source>
         <translation>Bariton saksofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="100"/>
+        <location filename="../ui/data_names.py" line="101"/>
         <source>Strings</source>
         <translation>Yaylılar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="101"/>
+        <location filename="../ui/data_names.py" line="102"/>
         <source>Bowed strings</source>
         <translation>Yaylı çalgılar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="106"/>
+        <location filename="../ui/data_names.py" line="107"/>
         <source>Guitars</source>
         <translation>Gitarlar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="107"/>
+        <location filename="../ui/data_names.py" line="108"/>
         <source>Acoustic guitar</source>
         <translation>Akustik gitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="108"/>
+        <location filename="../ui/data_names.py" line="109"/>
         <source>Electric guitar</source>
         <translation>Elektro gitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="109"/>
+        <location filename="../ui/data_names.py" line="110"/>
         <source>Dobro</source>
         <translation>Dobro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="111"/>
+        <location filename="../ui/data_names.py" line="112"/>
         <source>Banjo</source>
         <translation>Banjo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="113"/>
+        <location filename="../ui/data_names.py" line="114"/>
         <source>Sitar</source>
         <translation>Sitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="115"/>
+        <location filename="../ui/data_names.py" line="116"/>
         <source>Bass</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="116"/>
+        <location filename="../ui/data_names.py" line="117"/>
         <source>Keyboards</source>
         <translation>Klavyeler</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="118"/>
+        <location filename="../ui/data_names.py" line="119"/>
         <source>Digital piano</source>
         <translation>Dijital piyano</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="122"/>
+        <location filename="../ui/data_names.py" line="123"/>
         <source>Accordion or bandoneon</source>
         <translation>Akordeon veya bandoneon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="123"/>
+        <location filename="../ui/data_names.py" line="124"/>
         <source>Harmonica</source>
         <translation>Mızıka</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="124"/>
+        <location filename="../ui/data_names.py" line="125"/>
         <source>Winds</source>
         <translation>Nefesliler</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="125"/>
+        <location filename="../ui/data_names.py" line="126"/>
         <source>Woodwinds</source>
         <translation>Tahta nefesliler</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="127"/>
+        <location filename="../ui/data_names.py" line="128"/>
         <source>Clarinet</source>
         <translation>Klarnet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="130"/>
+        <location filename="../ui/data_names.py" line="131"/>
         <source>Saxophone</source>
         <translation>Saksofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="131"/>
+        <location filename="../ui/data_names.py" line="132"/>
         <source>Brass</source>
         <translation>Bakır nefesliler</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="132"/>
+        <location filename="../ui/data_names.py" line="133"/>
         <source>Trumpet</source>
         <translation>Trompet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="133"/>
+        <location filename="../ui/data_names.py" line="134"/>
         <source>Trombone</source>
         <translation>Trombon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="134"/>
+        <location filename="../ui/data_names.py" line="135"/>
         <source>French horn</source>
         <translation>Korno</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="136"/>
+        <location filename="../ui/data_names.py" line="137"/>
         <source>Drums</source>
         <translation>Bateri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="137"/>
+        <location filename="../ui/data_names.py" line="138"/>
         <source>Kick</source>
         <translation>Kick</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="138"/>
+        <location filename="../ui/data_names.py" line="139"/>
         <source>Snare</source>
         <translation>Trampet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="139"/>
+        <location filename="../ui/data_names.py" line="140"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="140"/>
+        <location filename="../ui/data_names.py" line="141"/>
         <source>Toms</source>
         <translation>Tomlar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="141"/>
+        <location filename="../ui/data_names.py" line="142"/>
         <source>Percussion</source>
         <translation>Perküsyon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="143"/>
+        <location filename="../ui/data_names.py" line="144"/>
         <source>Tambourine</source>
         <translation>Tef</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="144"/>
+        <location filename="../ui/data_names.py" line="145"/>
         <source>Triangle</source>
         <translation>Triangle</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="146"/>
+        <location filename="../ui/data_names.py" line="147"/>
         <source>Bells</source>
         <translation>Çanlar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="149"/>
+        <location filename="../ui/data_names.py" line="150"/>
         <source>Wind chimes</source>
         <translation>Rüzgâr çanları</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="150"/>
+        <location filename="../ui/data_names.py" line="151"/>
         <source>Vocals</source>
         <translation>Vokal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="151"/>
+        <location filename="../ui/data_names.py" line="152"/>
         <source>Lead vocal</source>
         <translation>Ana vokal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="152"/>
+        <location filename="../ui/data_names.py" line="153"/>
         <source>Backing vocals</source>
         <translation>Geri vokaller</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="157"/>
+        <location filename="../ui/data_names.py" line="158"/>
         <source>Standard</source>
         <translation>Standart</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="158"/>
+        <location filename="../ui/data_names.py" line="159"/>
         <source>Drop D</source>
         <translation>Drop D</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="159"/>
+        <location filename="../ui/data_names.py" line="160"/>
         <source>Linear</source>
         <translation>Doğrusal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="160"/>
+        <location filename="../ui/data_names.py" line="161"/>
         <source>Fifths</source>
         <translation>Beşliler</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="161"/>
+        <location filename="../ui/data_names.py" line="162"/>
         <source>Re-entrant</source>
         <translation>Yeniden girişli</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="166"/>
+        <location filename="../ui/data_names.py" line="167"/>
         <source>Accordion or bandoneon (doubtful)</source>
         <translation>Akordeon veya bandoneon (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="167"/>
+        <location filename="../ui/data_names.py" line="168"/>
         <source>Bass or double bass (doubtful)</source>
         <translation>Bas veya kontrbas (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="168"/>
+        <location filename="../ui/data_names.py" line="169"/>
         <source>Harpsichord (doubtful)</source>
         <translation>Klavsen (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="169"/>
+        <location filename="../ui/data_names.py" line="170"/>
         <source>Viola or violin (doubtful)</source>
         <translation>Viyola veya keman (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="170"/>
+        <location filename="../ui/data_names.py" line="171"/>
         <source>Oboe or English horn (doubtful)</source>
         <translation>Obua veya İngiliz kornosu (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="171"/>
+        <location filename="../ui/data_names.py" line="172"/>
         <source>Harmonica or melodica (doubtful)</source>
         <translation>Mızıka veya melodika (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="174"/>
+        <location filename="../ui/data_names.py" line="175"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
         <translation>Bandoneon mu, akordeon mu, yoksa konsertina mı? Bandoneon sesleriyle birbirine benzerler.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="176"/>
+        <location filename="../ui/data_names.py" line="177"/>
         <source>Is it an electric bass or a double bass?</source>
         <translation>Elektro bas mı, kontrbas mı?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="177"/>
+        <location filename="../ui/data_names.py" line="178"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
         <translation>Klavsen mi, yoksa telleri tıngırdatılmış gibi ses çıkaran bir klavye mi (piyano, gitar veya arp)?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="179"/>
+        <location filename="../ui/data_names.py" line="180"/>
         <source>Is it a viola or a violin playing low?</source>
         <translation>Viyola mı, yoksa pest çalan bir keman mı?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="180"/>
+        <location filename="../ui/data_names.py" line="181"/>
         <source>Is it an oboe or an English horn?</source>
         <translation>Obua mı, İngiliz kornosu mu?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="181"/>
+        <location filename="../ui/data_names.py" line="182"/>
         <source>Is it a harmonica or a melodica?</source>
         <translation>Mızıka mı, melodika mı?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="184"/>
+        <location filename="../ui/data_names.py" line="185"/>
         <source>{name} (doubtful)</source>
         <translation>{name} (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="187"/>
+        <location filename="../ui/data_names.py" line="188"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
         <translation>Model {name} enstrümanını diğerlerinden ayırt edemiyor. Hangisi?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="189"/>
+        <location filename="../ui/data_names.py" line="190"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>Aynı ses diğer ailelerin başlıkları tarafından da algılandı: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="193"/>
+        <location filename="../ui/data_names.py" line="194"/>
         <source>Concertina</source>
         <translation>Konsertina</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="196"/>
+        <location filename="../ui/data_names.py" line="197"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>Bateri takımı veya perküsyon (şüpheli)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="197"/>
+        <location filename="../ui/data_names.py" line="198"/>
         <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
         <translation>Bateri pisti bir bateri takımı mı, yoksa orkestra perküsyonu mu (timpani, bas davul, zil)? Bateri takımı parçalarına ayrılır; perküsyon bütün kalır.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="230"/>
         <source>Separated piano</source>
         <translation>Ayrılmış piyano</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Audio</source>
         <translation>Ses</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Score (notation)</source>
         <translation>Partisyon (notasyon)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Score (OMR)</source>
         <translation>Partisyon (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>MIDI file</source>
         <translation>MIDI dosyası</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="306"/>
+        <source>E with the right little finger</source>
+        <translation>Sağ serçe parmakla E</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="307"/>
+        <source>F with the left little finger</source>
+        <translation>Sol serçe parmakla F</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="308"/>
+        <source>Forked Eb</source>
+        <translation>Çatal Eb</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="309"/>
+        <source>Throat Bb with side keys</source>
+        <translation>Yan anahtarlı boğaz Bb</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="310"/>
+        <source>Bb one and one</source>
+        <translation>Bir ve bir Bb</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="311"/>
+        <source>Lever Bb</source>
+        <translation>Kollu Bb</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="312"/>
+        <source>Left Eb</source>
+        <translation>Sol Eb</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="313"/>
+        <source>Forked F</source>
+        <translation>Çatal F</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="314"/>
+        <source>Left F</source>
+        <translation>Sol F</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="315"/>
+        <source>Side Bb</source>
+        <translation>Yan Bb</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="316"/>
+        <source>Side C</source>
+        <translation>Yan C</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="317"/>
+        <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
+        <translation>Pes Eb anahtarına modele göre sağ başparmakla ya da bir serçe parmakla basılır.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="319"/>
+        <source>Which low left-thumb keys are held together depends on the bassoon.</source>
+        <translation>Sol başparmağın hangi pes anahtarlarının birlikte tutulacağı fagota göre değişir.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="320"/>
+        <source>Which finger plays the C# key is still to be confirmed.</source>
+        <translation>C# anahtarına hangi parmakla basılacağı henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="321"/>
+        <source>Which finger plays the Eb key is still to be confirmed.</source>
+        <translation>Eb anahtarına hangi parmakla basılacağı henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="322"/>
+        <source>The key and the fingers are still to be confirmed.</source>
+        <translation>Anahtar ve parmaklar henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="323"/>
+        <source>Left hand open and right hand covered, still to be confirmed.</source>
+        <translation>Sol el açık, sağ el kapalı, henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="324"/>
+        <source>The high A key is pressed at the attack; still to be confirmed.</source>
+        <translation>Tiz A anahtarına atakta basılır; henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="325"/>
+        <source>Whether a key is added at the attack is still to be confirmed.</source>
+        <translation>Atakta bir anahtar eklenip eklenmediği henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="326"/>
+        <source>The key at the attack is still to be confirmed.</source>
+        <translation>Ataktaki anahtar henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="327"/>
+        <source>Still to be confirmed.</source>
+        <translation>Henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="328"/>
+        <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
+        <translation>Her Boehm klarnette sol serçe parmak için F/C anahtarı yoktur.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="329"/>
+        <source>Forked with the right middle finger; some tables give a side key.</source>
+        <translation>Sağ orta parmakla çatal; bazı tablolar bir yan anahtar verir.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="330"/>
+        <source>The C#/G# key sits in a different place depending on the model.</source>
+        <translation>C#/G# anahtarının yeri modele göre değişir.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="331"/>
+        <source>Which side keys are added depends on the school.</source>
+        <translation>Hangi yan anahtarların ekleneceği ekole göre değişir.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="332"/>
+        <source>Some tables give another left-hand combination.</source>
+        <translation>Bazı tablolar sol el için başka bir kombinasyon verir.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="333"/>
+        <source>The little finger goes to low C or to C# depending on the flute.</source>
+        <translation>Serçe parmak flüte göre pes C&apos;ye ya da C#&apos;ye gider.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="334"/>
+        <source>Fingering at the top of the range, still to be confirmed.</source>
+        <translation>Aralığın en tizindeki parmak pozisyonu, henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="335"/>
+        <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
+        <translation>Çatal F: F rezonans anahtarı varsa sağ Eb gerekmez.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="336"/>
+        <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
+        <translation>Sol F: sağ elin hangi parmaklarının indiği henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="337"/>
+        <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
+        <translation>Sağ yüzük parmağıyla mı yoksa sağ orta parmakla mı çalındığı henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="339"/>
+        <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
+        <translation>Bazı obualarda ayrı bir Bb anahtarı vardır; olağan parmak pozisyonu henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="340"/>
+        <source>Which left-hand fingers go down is still to be confirmed.</source>
+        <translation>Sol elin hangi parmaklarının indiği henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="341"/>
+        <source>Still to be confirmed; several oboes add resonance keys.</source>
+        <translation>Henüz doğrulanmadı; birçok obua rezonans anahtarları ekler.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="342"/>
+        <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
+        <translation>Pikolo B6: C ayağı olmadan serçe parmak Eb&apos;de kalır; tiz parmak pozisyonları modelden modele değişir.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="344"/>
+        <source>It is also played forked (left thumb, middle and ring fingers).</source>
+        <translation>Çatal olarak da çalınır (sol başparmak, orta ve yüzük parmağı).</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="345"/>
+        <source>Many quena players use the G4 fingering and blow harder.</source>
+        <translation>Birçok kena çalan G4 parmak pozisyonunu kullanıp daha güçlü üfler.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="346"/>
+        <source>High register (fourth harmonic of G4), still to be confirmed.</source>
+        <translation>Tiz bölge (G4&apos;ün dördüncü harmoniği), henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="347"/>
+        <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
+        <translation>Tiz bölge (G#4&apos;ün dördüncü harmoniği), henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="348"/>
+        <source>High register (fourth harmonic of A4), still to be confirmed.</source>
+        <translation>Tiz bölge (A4&apos;ün dördüncü harmoniği), henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="349"/>
+        <source>Some tables add the right index and middle fingers to tune it.</source>
+        <translation>Bazı tablolar akort için sağ işaret ve orta parmağı ekler.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="350"/>
+        <source>Whether the right little finger is added is still to be confirmed.</source>
+        <translation>Sağ serçe parmağın eklenip eklenmediği henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="351"/>
+        <source>High forked fingering, still to be confirmed.</source>
+        <translation>Tiz çatal parmak pozisyonu, henüz doğrulanmadı.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="352"/>
+        <source>Some models also need the side E key; many sopranos have no high F# key.</source>
+        <translation>Bazı modeller ayrıca yan E&apos;yi ister; birçok soprano saksafonda tiz F# anahtarı yoktur.</translation>
     </message>
 </context>
 <context>
@@ -3231,281 +3451,291 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="261"/>
+        <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
+        <translation>{path} içinde paketi içe aktarmak için yeterli disk alanı yok: {needed_mb} MB gerekli, {free_mb} MB boş</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="263"/>
+        <source>The package has too many files ({count}) and was not opened</source>
+        <translation>Pakette çok fazla dosya var ({count}) ve açılmadı</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>Could not read the work file {path}</source>
         <translation>{path} eser dosyası okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>{path} eserinde hem Transcripcion hem Transcription klasörü var: yalnızca birini tutun</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>Could not read the tempo map {path}</source>
         <translation>{path} tempo haritası okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun MIDI dosyasını yazamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Not run: a step it needs failed</source>
         <translation>Çalıştırılmadı: gereken bir adım başarısız oldu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not start {script}</source>
         <translation>{script} başlatılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>MIDI is not available on this computer</source>
         <translation>Bu bilgisayarda MIDI kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>&quot;{port}&quot; MIDI klavyesinin bağlantısı kesildi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>&quot;{port}&quot; MIDI klavyesi bağlı değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>&quot;{port}&quot; MIDI klavyesi açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>&quot;{port}&quot; MIDI çıkışının bağlantısı kesildi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>&quot;{port}&quot; MIDI çıkışı bağlı değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>&quot;{port}&quot; MIDI çıkışı açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Audio input is not available on this computer</source>
         <translation>Bu bilgisayarda ses girişi kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Could not open the microphone</source>
         <translation>Mikrofon açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofon kalibrasyon tıklamalarını almadı: ses düzeyini yükseltin veya yaklaştırın</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Düzenli vuruş çok az: her tıklamayla birlikte vurun ve yeniden deneyin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Vuruşlar tıklamadan önce veya çok sonra geldi: tam tıklamayla birlikte vurun</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>Bu eserin kayıtlı çekimleri okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>Kayıtlı çekimler uygulamanın daha yeni bir sürümüyle kaydedilmiş</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>Could not save the take</source>
         <translation>Çekim kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>Hiçbir şey kaydedilmedi: kayıt açıkken eşlik edin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>That take no longer exists</source>
         <translation>Bu çekim artık yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>Kayıt için eserin ayrılmış pistleri gerekir</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>Çekimin eserle uyumlu kalması için 100 % hızda ve aktarmadan kaydedin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>Kamera açılamadı: çekim yalnızca sesle kaydediliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>Kamera kaydı başarısız oldu: çekim yalnızca sesle kaydedildi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>None of the takes has a camera video to show</source>
         <translation>Hiçbir çekimde gösterilecek kamera videosu yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>Could not back up the previous results</source>
         <translation>Önceki sonuçların yedeği alınamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The work has no audio to transcribe</source>
         <translation>Eserde yazıya çevrilecek ses yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Eserde &quot;{track}&quot; adlı ayrılmış pist yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>&quot;{track}&quot; pisti sessiz: yazıya çevrilecek bir şey yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; kendi bölümünün bir satırı: bölüm yazıya çevrilirken o da çevrilir</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>&quot;{instrument}&quot; adında bir enstrüman yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>&quot;{instrument}&quot; enstrümanı &quot;{track}&quot; pistinden yazıya çevrilemez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Bateri takımı henüz parçalarına ayrılmadı: önce vokali ve bateriyi ayrıştırın</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Nota yazıya çevirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>{path} nota yazıya çevirme modeli bozuk veya beklenen model değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="311"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>{path} yazıya çevrilmiş bölümler listesi okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>{engine} motoru {instrument} enstrümanını yazıya çeviremez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>Bir bölümün kayıtlı yazıya çevirmeleri okunamadı: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>The step ended with an unexpected error</source>
         <translation>Adım beklenmeyen bir hatayla sona erdi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Video bilgisi okunamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Küçük resim alınamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube araması başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>Liste okunamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Dosya incelenemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Düzenleme videosu oluşturulamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Ses çıkarılamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Video ve ses birleştirilemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Video yeniden paketlenemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Video indirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Ses indirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The audio has decoding errors</source>
         <translation>Sesin kod çözme hataları var</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>The video has decoding errors</source>
         <translation>Videonun kod çözme hataları var</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>The step failed</source>
         <translation>Adım başarısız oldu</translation>
     </message>
@@ -4444,12 +4674,12 @@
         <translation>Program henüz bir şey yazmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="564"/>
+        <location filename="../tasks/jobs.py" line="573"/>
         <source>Transcribe the part: {part}</source>
         <translation>Bölümü yazıya çevir: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="574"/>
+        <location filename="../tasks/jobs.py" line="583"/>
         <source>Spectrogram of {part}</source>
         <translation>{part} spektrogramı</translation>
     </message>
@@ -6236,22 +6466,22 @@
         <translation>Zapada Studio uygulamalar menüsüne eklendi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="756"/>
+        <location filename="../main_window.py" line="759"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version} kullanıma hazır.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="757"/>
+        <location filename="../main_window.py" line="760"/>
         <source>Download</source>
         <translation>İndir</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="766"/>
         <source>Quit</source>
         <translation>Çık</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="766"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Sürmekte olan işler var. Çıkmak onları iptal eder. Yine de çıkılsın mı?</translation>
     </message>
@@ -8904,52 +9134,52 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="59"/>
+        <location filename="../dialogs/settings_dialog.py" line="60"/>
         <source>Automatic (GPU if available)</source>
         <translation>Otomatik (varsa GPU)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="60"/>
+        <location filename="../dialogs/settings_dialog.py" line="61"/>
         <source>CPU only</source>
         <translation>Yalnızca CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="63"/>
+        <location filename="../dialogs/settings_dialog.py" line="64"/>
         <source>Standard</source>
         <translation>Standart</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="64"/>
+        <location filename="../dialogs/settings_dialog.py" line="65"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Renk körlüğü (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="67"/>
+        <location filename="../dialogs/settings_dialog.py" line="68"/>
         <source>Follow the system</source>
         <translation>Sistemi izle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="68"/>
+        <location filename="../dialogs/settings_dialog.py" line="69"/>
         <source>Dark</source>
         <translation>Koyu</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="69"/>
+        <location filename="../dialogs/settings_dialog.py" line="70"/>
         <source>Light</source>
         <translation>Açık</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="72"/>
+        <location filename="../dialogs/settings_dialog.py" line="73"/>
         <source>Automatic (based on the machine)</source>
         <translation>Otomatik (makineye göre)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="73"/>
+        <location filename="../dialogs/settings_dialog.py" line="74"/>
         <source>Manual</source>
         <translation>Elle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="86"/>
+        <location filename="../dialogs/settings_dialog.py" line="87"/>
         <source>Best available</source>
         <translation>Mevcut en iyisi</translation>
     </message>
@@ -8977,138 +9207,148 @@
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="99"/>
-        <location filename="../dialogs/settings_dialog.py" line="138"/>
+        <location filename="../dialogs/settings_dialog.py" line="100"/>
+        <location filename="../dialogs/settings_dialog.py" line="143"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="102"/>
+        <location filename="../dialogs/settings_dialog.py" line="103"/>
         <source>System</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="123"/>
+        <location filename="../dialogs/settings_dialog.py" line="124"/>
         <source>Transcription processor</source>
         <translation>Yazıya çevirme işlemcisi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="142"/>
+        <location filename="../dialogs/settings_dialog.py" line="129"/>
+        <source>Look for a new version once a day</source>
+        <translation>Günde bir kez yeni sürüm ara</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="147"/>
         <source>GENERAL</source>
         <translation>GENEL</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="144"/>
+        <location filename="../dialogs/settings_dialog.py" line="149"/>
         <source>Language</source>
         <translation>Dil</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="144"/>
+        <location filename="../dialogs/settings_dialog.py" line="149"/>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="145"/>
+        <location filename="../dialogs/settings_dialog.py" line="150"/>
         <source>Colors</source>
         <translation>Renkler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="146"/>
+        <location filename="../dialogs/settings_dialog.py" line="150"/>
+        <source>Updates</source>
+        <translation>Güncellemeler</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="151"/>
         <source>LIBRARY</source>
         <translation>KÜTÜPHANE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="148"/>
+        <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>Library folder</source>
         <translation>Kütüphane klasörü</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="149"/>
+        <location filename="../dialogs/settings_dialog.py" line="154"/>
         <source>NOTES AND VIEW</source>
         <translation>NOTALAR VE GÖRÜNÜM</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="151"/>
+        <location filename="../dialogs/settings_dialog.py" line="156"/>
         <source>Default notes source</source>
         <translation>Varsayılan nota kaynağı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="152"/>
+        <location filename="../dialogs/settings_dialog.py" line="157"/>
         <source>Falling notes lookahead</source>
         <translation>Düşen notaların önceden görülmesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="153"/>
+        <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>Keyboard in fullscreen</source>
         <translation>Tam ekranda klavye</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="154"/>
+        <location filename="../dialogs/settings_dialog.py" line="159"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>YAZIYA ÇEVİRME VE İŞLER</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <location filename="../dialogs/settings_dialog.py" line="163"/>
         <source>MIDI KEYBOARD</source>
         <translation>MIDI KLAVYE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <location filename="../dialogs/settings_dialog.py" line="165"/>
         <source>MIDI keyboard (input)</source>
         <translation>MIDI klavye (giriş)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>MIDI output (other hand, key lights)</source>
         <translation>MIDI çıkışı (diğer el, tuş ışıkları)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Key lights channel</source>
         <translation>Tuş ışıkları kanalı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="169"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>MİKROFON VE GECİKME</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <location filename="../dialogs/settings_dialog.py" line="171"/>
         <source>Microphone (input)</source>
         <translation>Mikrofon (giriş)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="167"/>
+        <location filename="../dialogs/settings_dialog.py" line="172"/>
         <source>Input latency</source>
         <translation>Giriş gecikmesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="168"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
         <source>Lookahead is how many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Önceden görme, düşen görünümün gelecek notaların kaç saniyesini göstereceğidir. Değiştirdiğinizde her eser kendisininkini hatırlar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="230"/>
+        <location filename="../dialogs/settings_dialog.py" line="235"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Açık veya koyu arayüz. Sistemi izle, işletim sisteminin açık veya koyu kipiyle birlikte değişir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="246"/>
+        <location filename="../dialogs/settings_dialog.py" line="251"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Ellerin, pistlerin ve enstrümanların renkleri. Renk körlüğü paleti (Okabe-Ito) protanopi, döteranopi ve tritanopide de ayırt edilebilir kalır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="283"/>
+        <location filename="../dialogs/settings_dialog.py" line="288"/>
         <source>Choose...</source>
         <translation>Seç...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="295"/>
+        <location filename="../dialogs/settings_dialog.py" line="300"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>ZAPADA_LIBRARY_DIR ortam değişkeniyle belirlenir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="307"/>
+        <location filename="../dialogs/settings_dialog.py" line="312"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -9117,108 +9357,118 @@ Hızlı eserler: {quick}
 Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="329"/>
+        <location filename="../dialogs/settings_dialog.py" line="334"/>
         <source>Calibrate</source>
         <translation>Kalibre et</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="336"/>
+        <location filename="../dialogs/settings_dialog.py" line="341"/>
         <source>Calibrate by tapping...</source>
         <translation>Dokunarak kalibre et...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="337"/>
+        <location filename="../dialogs/settings_dialog.py" line="342"/>
         <source>Tap along with a regular click, with a key, the MIDI keyboard or the microphone, and use the median offset.</source>
         <translation>Düzenli bir tıklamaya bir tuşla, MIDI klavyeyle veya mikrofonla eşlik edin ve ortanca gecikmeyi kullanın.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="344"/>
+        <location filename="../dialogs/settings_dialog.py" line="349"/>
         <source>not calibrated</source>
         <translation>kalibre edilmedi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="349"/>
+        <location filename="../dialogs/settings_dialog.py" line="354"/>
         <source>System default</source>
         <translation>Sistem varsayılanı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="358"/>
-        <location filename="../dialogs/settings_dialog.py" line="449"/>
+        <location filename="../dialogs/settings_dialog.py" line="363"/>
+        <location filename="../dialogs/settings_dialog.py" line="454"/>
         <source>{port} (not connected)</source>
         <translation>{port} (bağlı değil)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="360"/>
+        <location filename="../dialogs/settings_dialog.py" line="365"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Akort aletinin dinlediği mikrofon.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="361"/>
+        <location filename="../dialogs/settings_dialog.py" line="366"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Hoparlörlerden birkaç tıklama çalar ve mikrofondan geri dönmelerinin ne kadar sürdüğünü ölçer.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="366"/>
+        <location filename="../dialogs/settings_dialog.py" line="371"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="368"/>
+        <location filename="../dialogs/settings_dialog.py" line="373"/>
         <source>Not calibrated</source>
         <translation>Kalibre edilmedi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="381"/>
+        <location filename="../dialogs/settings_dialog.py" line="386"/>
         <source>Measuring...</source>
         <translation>Ölçülüyor...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="439"/>
+        <location filename="../dialogs/settings_dialog.py" line="444"/>
         <source>Automatic (the only keyboard)</source>
         <translation>Otomatik (tek klavye)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="442"/>
+        <location filename="../dialogs/settings_dialog.py" line="447"/>
         <source>None</source>
         <translation>Yok</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="451"/>
+        <location filename="../dialogs/settings_dialog.py" line="456"/>
         <source>Your MIDI keyboard, used by the wait mode in the Practice panel.</source>
         <translation>Çalışma panelindeki bekleme kipinin kullandığı MIDI klavyeniz.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="452"/>
+        <location filename="../dialogs/settings_dialog.py" line="457"/>
         <source>Where the hand you are not practicing is played and where the key lights are sent, for example your digital piano. None sends nothing.</source>
         <translation>Çalışmadığınız elin çalındığı ve tuş ışıklarının gönderildiği yer, örneğin dijital piyanonuz. Yok seçeneği hiçbir şey göndermez.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="455"/>
+        <location filename="../dialogs/settings_dialog.py" line="460"/>
         <source>MIDI channel (1 to 16) on which your keyboard lights its keys. Check your keyboard manual: it depends on the brand and model.</source>
         <translation>Klavyenizin tuşlarını yaktığı MIDI kanalı (1 ile 16). Klavyenizin kılavuzuna bakın: markaya ve modele bağlıdır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="466"/>
+        <location filename="../dialogs/settings_dialog.py" line="471"/>
         <source>Parallel jobs</source>
         <translation>Paralel işler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="478"/>
+        <location filename="../dialogs/settings_dialog.py" line="483"/>
         <source>AI jobs at once (manual)</source>
         <translation>Aynı anda yapay zekâ işleri (elle)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="480"/>
+        <location filename="../dialogs/settings_dialog.py" line="485"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Aynı anda CPU işleri (elle)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="498"/>
+        <location filename="../dialogs/settings_dialog.py" line="503"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Otomatik, bu makinenin boş GPU belleği, RAM&apos;i ve çekirdekleri izin verdikçe aynı anda daha fazla iş başlatır ve diğer programların kullandığına dokunmaz. Elle, aşağıdaki sabit sayıları kullanır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="502"/>
+        <location filename="../dialogs/settings_dialog.py" line="508"/>
+        <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
+        <translation>Bu kurulum için ZAPADA_NO_UPDATE_CHECK değişkeniyle kapatıldı</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="509"/>
+        <source>The installed app asks the project&apos;s GitHub page for the latest release and offers it when it is newer. Nothing about you or your works is sent.</source>
+        <translation>Kurulu uygulama projenin GitHub sayfasına en son sürümü sorar ve daha yeniyse önerir. Sizinle ya da eserlerinizle ilgili hiçbir şey gönderilmez.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="513"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Yazıya çevirme, vuruş izleme, ayrıştırma ve sözler varsa GPU&apos;yu kullanır (NVIDIA, AMD, Intel veya Apple). Yalnızca CPU daha yavaştır ama her bilgisayarda çalışır.</translation>
     </message>
@@ -12448,67 +12698,77 @@ Yeniden denemek için tıklayın.</translation>
         <translation>Sesi ve stem&apos;leri pakete dahil eder. Onlar olmadan paket küçüktür ve Zapada Studio içe aktarırken sesi bağlantısından yeniden indirir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="515"/>
+        <location filename="../work/panels.py" line="505"/>
+        <source>Include my takes</source>
+        <translation>Çekimlerimi dahil et</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="506"/>
+        <source>Includes your microphone and camera takes and your practice history in the package. Leave it off to share the work with someone else</source>
+        <translation>Mikrofon ve kamera çekimlerinizi ve çalışma geçmişinizi pakete ekler. Eseri başka biriyle paylaşmak için kapalı bırakın</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="520"/>
         <source>AUDIO</source>
         <translation>SES</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="517"/>
+        <location filename="../work/panels.py" line="522"/>
         <source>Clean the audio...</source>
         <translation>Sesi temizle...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="518"/>
+        <location filename="../work/panels.py" line="523"/>
         <source>Takes out the mains hum, the background noise and the clicks of the original audio, without AI, in a separate file you can compare with the original</source>
         <translation>Özgün sesteki şebeke uğultusunu, arka plan gürültüsünü ve tıkırtıları yapay zekâ kullanmadan, özgün sesle karşılaştırabileceğiniz ayrı bir dosyada giderir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="551"/>
+        <location filename="../work/panels.py" line="556"/>
         <source>Runs in order: {steps}</source>
         <translation>Sırayla çalışır: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="554"/>
+        <location filename="../work/panels.py" line="559"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>Çalıştırılacak başka bir şey yok: eksik adımlar zaten İşler panelinde</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="557"/>
+        <location filename="../work/panels.py" line="562"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Şimdi hiçbir şey çalışamaz: {steps}, çalışamayan bir adımı bekliyor (İşler paneline bakın)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="561"/>
+        <location filename="../work/panels.py" line="566"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>Eksik bir şey yok: bu eserin tüm adımları tamamlandı</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="568"/>
+        <location filename="../work/panels.py" line="576"/>
         <source>Read the chords again</source>
         <translation>Akorları yeniden oku</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="568"/>
+        <location filename="../work/panels.py" line="576"/>
         <source>Read the chords from the audio</source>
         <translation>Akorları sesten oku</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="595"/>
+        <location filename="../work/panels.py" line="603"/>
         <source>Wait until the jobs of this work in the Jobs panel end</source>
         <translation>İşler panelinde bu eserin işlerinin bitmesini bekleyin</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="596"/>
+        <location filename="../work/panels.py" line="604"/>
         <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
         <translation>Piyano solo, grup veya orkestra: enstrümanları yeniden ayrıştırmadan notaların, sözlerin ve partisyonun nasıl yapıldığını değiştirir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="601"/>
+        <location filename="../work/panels.py" line="609"/>
         <source>Mode: {mode}</source>
         <translation>Kip: {mode}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="601"/>
+        <location filename="../work/panels.py" line="609"/>
         <source>Mode: not chosen yet</source>
         <translation>Kip: henüz seçilmedi</translation>
     </message>
@@ -12713,17 +12973,17 @@ Ayrıntılar: {detail}</translation>
         <translation>DAWproject (*.dawproject)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="129"/>
+        <location filename="../work/work_export.py" line="130"/>
         <source>Export work package</source>
         <translation>Eser paketini dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="130"/>
+        <location filename="../work/work_export.py" line="131"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada eser paketi (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="147"/>
+        <location filename="../work/work_export.py" line="151"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>{path} konumuna dışa aktarılıyor: İşler panelinden izleyin</translation>
     </message>

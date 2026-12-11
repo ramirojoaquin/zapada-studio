@@ -19,7 +19,7 @@ can be credited in the [CHANGELOG](CHANGELOG.md) if you want.
 ## Supported versions
 
 Only the latest release receives fixes. The installed app checks for new releases once a day and offers to download
-them.
+them; the check can be turned off in Settings, or for good with the `ZAPADA_NO_UPDATE_CHECK` environment variable.
 
 ## Scope
 

@@ -1,5 +1,6 @@
 """`.zapada` work package (COMP-30): round trip with and without audio, and the dangerous entries."""
 import json
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -7,8 +8,10 @@ import pytest
 from sample_work import SOURCE_URL, make_sample_work
 
 from zapada.files import is_lock_file
+from zapada.works import package as package_module
 from zapada.works.library import TRANSCRIPTION_DIR_NAME
 from zapada.works.package import PackageError, export_package, import_package
+from zapada.works.work import WorkPaths
 
 
 def tree(root: Path) -> dict[str, bytes]:
@@ -112,3 +115,96 @@ def test_an_odd_package_manifest_is_package_unreadable(tmp_path, manifest):
     with pytest.raises(PackageError) as caught:
         import_package(package, tmp_path / "library")
     assert caught.value.info.code == "package-unreadable"
+
+
+def test_the_chords_and_the_edited_sections_travel_and_the_analysis_caches_do_not(tmp_path):
+    original = make_sample_work(tmp_path / "source" / "Sample work")
+    original.analysis_dir.mkdir(parents=True)
+    original.structure_file.write_text(json.dumps({"version": 1, "is_edited": True, "sections": []}))
+    original.chords_file.write_text(json.dumps({"version": 1, "chords": []}))
+    (original.analysis_dir / "thumb.jpg").write_bytes(b"jpeg")
+    (original.analysis_dir / "peaks").mkdir()
+    (original.analysis_dir / "peaks" / "chords.json").write_text("{}")
+    package = tmp_path / "work.zapada"
+
+    export_package(original.root, package, include_audio=False)
+    imported = WorkPaths(import_package(package, tmp_path / "library").root)
+
+    assert json.loads(imported.structure_file.read_text())["is_edited"] is True
+    assert imported.chords_file.is_file()
+    assert sorted(path.name for path in imported.analysis_dir.iterdir()) == ["chords.json", "structure.json"]
+
+
+def make_takes(paths: WorkPaths) -> None:
+    paths.takes_dir.mkdir(parents=True)
+    (paths.takes_dir / "take-1.flac").write_bytes(b"microphone")
+    (paths.takes_dir / "take-1.mp4").write_bytes(b"camera")
+    paths.takes_file.write_text(json.dumps({"version": 1, "takes": []}))
+    paths.practice_file.write_text(json.dumps({"version": 1, "sessions": []}))
+
+
+@pytest.mark.parametrize("include_audio", [True, False])
+def test_the_takes_and_the_practice_history_stay_out_unless_asked_for(tmp_path, include_audio):
+    original = make_sample_work(tmp_path / "source" / "Sample work")
+    make_takes(original)
+    personal = {"Transcription/takes/take-1.flac", "Transcription/takes/take-1.mp4", "Transcription/takes.json",
+                "Transcription/practice.json"}
+
+    export_package(original.root, tmp_path / "shared.zapada", include_audio)
+    export_package(original.root, tmp_path / "mine.zapada", include_audio, include_takes=True)
+
+    with zipfile.ZipFile(tmp_path / "shared.zapada") as archive:
+        assert not personal & set(archive.namelist())
+    with zipfile.ZipFile(tmp_path / "mine.zapada") as archive:
+        assert personal <= set(archive.namelist())
+
+
+def test_a_local_source_never_leaves_the_machine_and_is_not_downloaded_on_import(tmp_path):
+    original = make_sample_work(tmp_path / "source" / "Sample work")
+    local = "file:///home/someone/Music/song.flac"
+    document = json.loads(original.work_file.read_text())
+    original.work_file.write_text(json.dumps({**document, "source_url": local}))
+    package = tmp_path / "work.zapada"
+
+    manifest = export_package(original.root, package, include_audio=False)
+
+    with zipfile.ZipFile(package) as archive:
+        assert "file://" not in "".join(archive.read(name).decode("utf-8", "replace") for name in archive.namelist()
+                                        if name.endswith(".json"))
+    assert manifest.source_url == ""
+    assert not import_package(package, tmp_path / "library").needs_audio_download
+
+
+def test_an_old_package_with_a_local_source_does_not_ask_to_download_it(tmp_path):
+    package = tmp_path / "old.zapada"
+    with zipfile.ZipFile(package, "w") as archive:
+        archive.writestr("package.json", json.dumps({"version": 1, "title": "Old", "source_url": "file:///x.flac"}))
+        archive.writestr("Transcription/work.json", "{}")
+    assert not import_package(package, tmp_path / "library").needs_audio_download
+
+
+def test_a_package_that_does_not_fit_on_the_disk_is_refused_before_writing(tmp_path, monkeypatch):
+    original = make_sample_work(tmp_path / "source" / "Sample work")
+    package = tmp_path / "work.zapada"
+    export_package(original.root, package)
+    monkeypatch.setattr(package_module.shutil, "disk_usage",
+                        lambda path: shutil._ntuple_diskusage(10**9, 10**9, package_module.FREE_SPACE_MARGIN_BYTES))
+
+    with pytest.raises(PackageError) as error:
+        import_package(package, tmp_path / "library")
+
+    assert error.value.info.code == "package-no-space"
+    assert not (tmp_path / "library").exists()
+
+
+def test_a_package_with_too_many_entries_is_refused(tmp_path, monkeypatch):
+    original = make_sample_work(tmp_path / "source" / "Sample work")
+    package = tmp_path / "work.zapada"
+    export_package(original.root, package)
+    monkeypatch.setattr(package_module, "MAX_ENTRIES", 2)
+
+    with pytest.raises(PackageError) as error:
+        import_package(package, tmp_path / "library")
+
+    assert error.value.info.code == "package-too-many-entries"
+    assert not (tmp_path / "library").exists()

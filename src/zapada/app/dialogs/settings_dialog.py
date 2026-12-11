@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -47,7 +48,7 @@ from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
 from zapada.audio.midi_io import AUTO_PORT, NO_PORT, list_ports, port_identity
 from zapada.errors import CodedError
-from zapada.runtime import device, locations, resource_budget
+from zapada.runtime import device, locations, resource_budget, updates
 from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS
 
 if TYPE_CHECKING:
@@ -125,6 +126,10 @@ class SettingsDialog(QDialog):
         bind_tooltip(self.device_combo, self._device_tooltip)
         self._build_parallel_controls()
         self._build_library_controls()
+        self.update_check = QCheckBox(self.tr("Look for a new version once a day"))
+        self.update_check.setChecked(settings.is_update_check_enabled and updates.is_update_check_allowed())
+        self.update_check.setEnabled(updates.is_update_check_allowed())
+        bind_tooltip(self.update_check, self._update_check_tooltip)
         self.midi_input_combo = QComboBox()
         self.midi_output_combo = QComboBox()
         self.midi_guide_spin = QSpinBox()
@@ -142,7 +147,7 @@ class SettingsDialog(QDialog):
         groups.addWidget(self._section_title(self.tr("GENERAL")))
         groups.addLayout(self._form_of((
             (self.tr("Language"), self.language_combo), (self.tr("Theme"), self.theme_combo),
-            (self.tr("Colors"), self.palette_combo))))
+            (self.tr("Colors"), self.palette_combo), (self.tr("Updates"), self.update_check))))
         groups.addWidget(self._section_title(self.tr("LIBRARY")))
         groups.addLayout(self._form_of((
             (self.tr("Library folder"), self.library_row), ("", self.library_caption))))
@@ -498,6 +503,12 @@ class SettingsDialog(QDialog):
         return self.tr("Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine "
                        "allow it, leaving alone what other programs use. Manual uses the fixed numbers below.")
 
+    def _update_check_tooltip(self) -> str:
+        if not updates.is_update_check_allowed():
+            return self.tr("Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable")
+        return self.tr("The installed app asks the project's GitHub page for the latest release and offers it when "
+                       "it is newer. Nothing about you or your works is sent.")
+
     def _device_tooltip(self) -> str:
         return self.tr("Transcription, beat tracking, separation and lyrics use the GPU when there is one "
                        "(NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.")
@@ -519,6 +530,8 @@ class SettingsDialog(QDialog):
         self.settings.midi_input = self.midi_input_combo.currentData()
         self.settings.midi_output = self.midi_output_combo.currentData()
         self.settings.midi_guide_channel = self.midi_guide_spin.value()
+        if self.update_check.isEnabled():
+            self.settings.is_update_check_enabled = self.update_check.isChecked()
         if self.audio_input is not None:
             self.settings.input_device = self.input_device_combo.currentData()
             self.settings.input_latency_ms = self.input_latency_ms

@@ -160,14 +160,14 @@ note = "Bb4"
 register = 1
 keys = ["thumb-b", "lh1", "rh1", "e-flat"]
 alternate = true
-label = "Sib 1 y 1"
+label = "Bb one and one"
 
 [[fingering]]
 note = "Bb4"
 register = 1
 keys = ["thumb-b", "lh1", "b-flat-lever", "e-flat"]
 alternate = true
-label = "Sib de palanca"
+label = "Lever Bb"
 
 [[fingering]]
 note = "B4"
@@ -234,14 +234,14 @@ note = "Bb5"
 register = 2
 keys = ["thumb-b", "lh1", "rh1", "e-flat"]
 alternate = true
-label = "Sib 1 y 1"
+label = "Bb one and one"
 
 [[fingering]]
 note = "Bb5"
 register = 2
 keys = ["thumb-b", "lh1", "b-flat-lever", "e-flat"]
 alternate = true
-label = "Sib de palanca"
+label = "Lever Bb"
 
 [[fingering]]
 note = "B5"
@@ -302,16 +302,16 @@ keys = ["thumb-b", "lh2", "rh1", "e-flat"]
 note = "Bb6"
 register = 3
 keys = ["thumb-b", "lh1", "rh1", "e-flat"]
-doubt = "Sib6: hay tablas que dan otra combinación de la mano izquierda."
+doubt = "Some tables give another left-hand combination."
 
 [[fingering]]
 note = "B6"
 register = 3
 keys = ["thumb-b", "lh1", "lh3", "rh2", "low-c"]
-doubt = "Si6: el meñique va al Do grave o al Do# según la flauta."
+doubt = "The little finger goes to low C or to C# depending on the flute."
 
 [[fingering]]
 note = "C7"
 register = 3
 keys = ["lh1", "lh3", "g-sharp", "rh1", "e-flat"]
-doubt = "Do7: digitación del extremo agudo, a confirmar."
+doubt = "Fingering at the top of the range, still to be confirmed."

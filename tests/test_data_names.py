@@ -103,3 +103,15 @@ def test_the_candidates_that_are_head_names_are_translated():
     assert data_names.candidate_name("Órgano") == "Organ"
     install_language("es")
     assert data_names.candidate_name("Órgano") == "Órgano"
+
+
+def test_every_label_and_doubt_of_the_fingering_tables_is_marked_for_translation():
+    from zapada.instruments.catalog import DATA_DIRECTORY, load_fingering_table
+    tables = [load_fingering_table(path.stem) for path in sorted((DATA_DIRECTORY / "fingerings").glob("*.toml"))]
+    texts = {text for table in tables for fingering in table.fingerings
+             for text in (fingering.label, fingering.doubt) if text}
+    assert texts
+    assert texts <= set(data_names.FINGERING_TEXTS), sorted(texts - set(data_names.FINGERING_TEXTS))
+    assert all(data_names.fingering_text(text) == text for text in texts)
+    install_language("es")
+    assert data_names.fingering_text("Forked F") == "Fa de horquilla"

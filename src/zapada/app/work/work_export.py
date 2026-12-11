@@ -123,14 +123,16 @@ class WorkExportMixin(WorkViewHost):
                           translate("WorkView", "DAWproject (*.dawproject)"))
 
     def export_package(self, is_audio_included: bool | None = None) -> None:
-        """The work as a `.zapada` package; without an explicit choice, with the audio if the Work panel says so."""
+        """The work as a `.zapada` package; without an explicit choice, with the audio if the Work panel says so. The
+        takes and the practice history go in only if the Work panel says so."""
         if is_audio_included is None:
             is_audio_included = self.actions_panel.is_audio_included()
         self._export_work(FORMAT_PACKAGE, PACKAGE_EXTENSION, translate("WorkView", "Export work package"),
-                          translate("WorkView", "Zapada work package (*.zapada)"), is_audio_included)
+                          translate("WorkView", "Zapada work package (*.zapada)"), is_audio_included,
+                          self.actions_panel.are_takes_included())
 
     def _export_work(self, export_format: str, extension: str, title: str, file_filter: str,
-                     is_audio_included: bool = True) -> None:
+                     is_audio_included: bool = True, are_takes_included: bool = False) -> None:
         if self.paths is None:
             return
         suggested = str(Path.home() / f"{library.sanitize_work_name(self.work_title())}{extension}")
@@ -143,6 +145,8 @@ class WorkExportMixin(WorkViewHost):
         arguments = ["export-work", str(self.paths.root), "--format", export_format, "--output", str(destination)]
         if not is_audio_included:
             arguments.append("--no-audio")
+        if are_takes_included:
+            arguments.append("--include-takes")
         self.queue.enqueue(title, arguments, self.paths.root, EXPORT_WORK_STAGE, work_title=self.work_title())
         self.message_posted.emit(translate("WorkView", "Exporting to {path}: follow it in the Jobs panel").format(
             path=destination))

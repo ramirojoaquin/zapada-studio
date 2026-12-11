@@ -747,7 +747,10 @@ class MainWindow(QMainWindow):
         return dialog
 
     def check_for_updates(self) -> None:
-        self.update_task.start(updates.check_for_update)
+        """Asks for the latest release, unless the setting or ZAPADA_NO_UPDATE_CHECK turned the check off; the daily
+        timer keeps running, so turning it on again needs no restart."""
+        if self.settings.is_update_check_enabled and updates.is_update_check_allowed():
+            self.update_task.start(updates.check_for_update)
 
     def _offer_update(self, update: updates.Update | None) -> None:
         if update is None:

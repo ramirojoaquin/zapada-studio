@@ -1,7 +1,7 @@
 #version 440
-// Modos: 0 forma sólida o en degradado, 1 a 3 máscara (canal rojo, verde o azul) teñida con el degradado,
-// 4 imagen premultiplicada con opacidad, 5 la misma imagen leída transpuesta (x de pantalla recorre las filas de la
-// textura, y de pantalla sus columnas).
+// Modes: 0 a solid or gradient shape, 1 to 3 a mask (red, green or blue channel) tinted with the gradient,
+// 4 a premultiplied image with opacity, 5 the same image read transposed (screen x walks the rows of the texture,
+// screen y its columns).
 layout(location = 0) in vec2 vPosition;
 layout(location = 1) in vec2 vUv;
 layout(location = 2) flat in vec4 vRect;

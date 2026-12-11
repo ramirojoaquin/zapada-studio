@@ -117,7 +117,7 @@ def test_update_rejects_unknown_unit_and_unstarted_step():
 
 
 def test_parse_line_ignores_plain_output_and_rejects_malformed_events():
-    assert parse_line("Listo: /tmp/obra") is None
+    assert parse_line("Done: /tmp/work") is None
     for payload in ("{no es json", json.dumps({"event": "nope"}), json.dumps({"event": "start"}),
                     json.dumps({"event": "plan", "steps": [{"weight": 1}]}),
                     json.dumps({"event": "progress", "step": "a", "done": 1, "unit": "litros"})):

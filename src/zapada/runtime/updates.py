@@ -8,6 +8,7 @@ Only the version and the address are read; nothing about the machine is sent. St
 from __future__ import annotations
 
 import json
+import os
 import platform as platform_module
 import re
 import sys
@@ -21,6 +22,9 @@ from zapada import project
 TIMEOUT_SECONDS = 15
 CHECK_INTERVAL_SECONDS = 24 * 60 * 60
 USER_AGENT = "zapada-studio-update-check"
+# Any value turns the release check off for good, whatever the setting says: for distributions that update the app
+# themselves and for machines without network.
+NO_UPDATE_CHECK_ENV = "ZAPADA_NO_UPDATE_CHECK"
 VERSION_PATTERN = re.compile(r"^v?(\d+(?:\.\d+)*)(.*)$")
 ASSET_KEYS = {("linux", "x86_64"): "linux-x86_64", ("win32", "AMD64"): "windows-x86_64",
               ("darwin", "arm64"): "macos-arm64"}
@@ -67,6 +71,11 @@ def find_update(current: str, document: dict, key: str) -> Update | None:
         return None
     page = document.get("page") or f"{project.RELEASES_URL}/tag/v{document['version']}"
     return Update(document["version"], page, asset["url"], int(asset.get("size") or 0))
+
+
+def is_update_check_allowed() -> bool:
+    """Whether this installation may look for releases at all (NO_UPDATE_CHECK_ENV is not set)."""
+    return not os.environ.get(NO_UPDATE_CHECK_ENV)
 
 
 def check_for_update(current: str | None = None, key: str | None = None,

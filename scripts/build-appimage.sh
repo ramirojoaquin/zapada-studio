@@ -19,7 +19,7 @@ APPDIR=$WORK/AppDir
 # ubuntu:22.04 pinned by digest (glibc 2.35).
 BUILD_IMAGE=ubuntu@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
 PYTHON=${PYTHON:-python3}
-VERSION=$("$PYTHON" -c "import tomllib; print(tomllib.load(open('$REPOSITORY/pyproject.toml', 'rb'))['project']['version'])")
+VERSION=$("$PYTHON" "$REPOSITORY/scripts/check-release-version.py")
 DESKTOP_ID=io.github.ramirojoaquin.ZapadaStudio
 
 mkdir -p "$WORK"

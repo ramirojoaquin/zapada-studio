@@ -21,4 +21,4 @@ y = 230
 note = "Eb3"
 register = 1
 keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b", "low-e-flat"]
-doubt = "La llave de Mib grave se toca con el pulgar derecho o con un meñique según el modelo."
+doubt = "The low Eb key is played with the right thumb or with a little finger, depending on the model."

@@ -4,13 +4,15 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from mix_work import make_video
 from work_factory import create_work
 
 from zapada import progress
 from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter, parse_line
-from zapada.works import fetch, media_convert, media_download
+from zapada.works import fetch, media_convert, media_download, media_listing
 from zapada.works.media_convert import FetchError
+from zapada.works.work import mix_proxy_owner
 
 
 def test_slugify_filename_removes_accents_and_symbols():
@@ -52,10 +54,25 @@ def test_download_command_uses_required_flags(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
     command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT,
                                                     Path("/t/video.%(ext)s"))
-    for flag in ("--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
+    for flag in ("--ignore-config", "--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
         assert flag in command
     assert command[command.index("--progress-template") + 1] == media_download.YT_DLP_PROGRESS_TEMPLATE
     assert command[-1] == "https://example.com/v"
+
+
+def test_no_yt_dlp_command_reads_the_user_configuration(monkeypatch, tmp_path):
+    calls = []
+
+    def capture(command, operation):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="{}", stderr="")
+
+    monkeypatch.setattr(media_download, "run_command", capture)
+    media_download.fetch_metadata("https://example.com/v")
+    media_download.list_search_candidates("song", 3)
+    commands = [*calls, media_download.build_download_command("https://example.com/v", "best", tmp_path / "x"),
+                media_listing.build_search_command("song", 3), media_listing.build_listing_command("https://a.b/l")]
+    assert all(command[1:5] == ["-m", "yt_dlp", "--ignore-config", "--no-update"] for command in commands)
 
 
 def test_yt_dlp_progress_line_uses_exact_total_then_estimate():
@@ -195,7 +212,8 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
     assert work["id"] == "Pieza-de-prueba"
     assert work["title"] == "Pieza de prueba"
     assert (work["width"], work["height"], work["fps"]) == (640, 360, 25.0)
-    assert work["proxy"] == str(tmp_path / "proxies" / "Pieza-de-prueba-720-intra.mp4")
+    owner = mix_proxy_owner(work_dir, "Pieza-de-prueba")
+    assert work["proxy"] == str(tmp_path / "proxies" / f"{owner}-720-intra.mp4")
     assert Path(work["proxy"]).is_file()
     assert paths.audio_file.stat().st_size > 100_000
     assert (paths.video_dir / "original.mkv").is_file()
@@ -212,6 +230,69 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
     assert sorted(skipped) == sorted(planned)
     assert [event["milestone"] for event in second if event["event"] == "ready"] == ["audio"]
     assert all(path.read_bytes() == content for path, content in checksums.items())
+
+
+def test_two_works_imported_from_files_with_the_same_name_get_their_own_proxy(tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    durations = {}
+    for folder, seconds in (("a", 1), ("b", 2)):
+        source = tmp_path / folder / "song.mp4"
+        source.parent.mkdir()
+        make_video(source, seconds)
+        paths, _ = run_fetch(source, tmp_path / f"work-{folder}")
+        proxy = Path(json.loads(paths.work_file.read_text(encoding="utf-8"))["proxy"])
+        durations[proxy] = media_convert.summarize_probe(media_convert.probe_media(proxy))["duration"]
+
+    assert len(durations) == 2
+    assert sorted(round(duration) for duration in durations.values()) == [1, 2]
+
+
+def test_a_video_work_without_a_proxy_gets_a_new_one_when_fetch_runs_again(sample_clip, tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    paths, _ = run_fetch(sample_clip, tmp_path / "work")
+    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    Path(document["proxy"]).unlink()
+    paths.work_file.write_text(json.dumps({**document, "proxy": ""}), encoding="utf-8")
+    (paths.analysis_dir / "thumb.jpg").unlink()
+
+    run_fetch(sample_clip, paths.root)
+
+    proxy = Path(json.loads(paths.work_file.read_text(encoding="utf-8"))["proxy"])
+    assert proxy.is_file() and proxy.parent == tmp_path / "proxies"
+    assert (paths.analysis_dir / "thumb.jpg").is_file()
+
+
+def test_a_site_id_with_separators_makes_a_valid_proxy_name(tmp_path):
+    name = fetch.proxy_path_for(fetch.WorkPaths(tmp_path), "https://example.com/a b").name
+    assert name.startswith("https-example.com-a-b-") and "/" not in name
+
+
+@pytest.mark.parametrize("is_score", [False, True])
+def test_redoing_an_import_keeps_the_original_until_the_new_copy_is_in_place(tmp_path, monkeypatch, is_score):
+    paths = fetch.WorkPaths(tmp_path / "work")
+    paths.video_dir.mkdir(parents=True)
+    previous = paths.video_dir / "original.flac"
+    previous.write_bytes(b"the original")
+    source = tmp_path / ("score.musicxml" if is_score else "song.wav")
+    if is_score:
+        source.write_text("<score-partwise/>")
+    else:
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", str(source)],
+                       check=True)
+
+    def fail_copy(*args):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(fetch.shutil, "copyfile", fail_copy)
+    reporter = ProgressReporter(io.StringIO())
+    with pytest.raises(OSError):
+        if is_score:
+            fetch.fetch_score_work(source, paths, None, True, None, reporter)
+        else:
+            fetch.fetch_audio_file_work(source, paths, None, True, None, reporter)
+
+    assert previous.read_bytes() == b"the original"
+    assert [path.name for path in paths.video_dir.iterdir()] == ["original.flac"]
 
 
 def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):
@@ -283,7 +364,7 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
     monkeypatch.setattr(fetch, "run_ffmpeg_checked", fake_ffmpeg)
     fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, reporter)
     assert order == ["audio-downloaded", "audio-wav", "video-downloaded", "merge"]
-    assert not (paths.video_dir / ".descarga").exists()
+    assert not (paths.video_dir / fetch.DOWNLOAD_DIR_NAME).exists()
 
 
 def test_a_url_import_fails_as_soon_as_one_download_fails(tmp_path, monkeypatch):
@@ -308,7 +389,7 @@ def test_a_url_import_fails_as_soon_as_one_download_fails(tmp_path, monkeypatch)
     assert caught.value.info.code == "command-failed" and caught.value.info.params["operation"] == "download-audio"
     events = [parse_line(line) for line in stream.getvalue().splitlines()]
     assert [event["step"] for event in events if event and event["event"] == "fail"] == ["download-audio"]
-    assert not (paths.video_dir / ".descarga").exists()
+    assert not (paths.video_dir / fetch.DOWNLOAD_DIR_NAME).exists()
 
 
 def test_plans_group_their_steps_and_have_no_verify_step():
@@ -343,3 +424,15 @@ def test_redoing_fetch_replaces_an_unreadable_work_json(tmp_path):
     fetch.save_work_file(paths, identity, summary, None, fetch.MediaKind.AUDIO, paths.video_dir / "original.flac",
                          True, ProgressReporter(io.StringIO()))
     assert json.loads(paths.work_file.read_text(encoding="utf-8"))["title"] == "Site title"
+
+
+def test_a_new_download_clears_what_an_interrupted_one_left_in_either_folder(tmp_path):
+    paths = fetch.WorkPaths(tmp_path / "work")
+    for name in (fetch.DOWNLOAD_DIR_NAME, fetch.LEGACY_DOWNLOAD_DIR_NAME):
+        (paths.video_dir / name).mkdir(parents=True)
+        (paths.video_dir / name / "video.part").write_bytes(b"half")
+
+    folder = fetch.fresh_download_dir(paths)
+
+    assert folder == paths.video_dir / ".download" and not folder.exists()
+    assert not (paths.video_dir / fetch.LEGACY_DOWNLOAD_DIR_NAME).exists()

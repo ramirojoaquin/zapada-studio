@@ -316,6 +316,15 @@ class AppSettings:
         self.store.setValue("midi/guide_channel", int(value))
 
     @property
+    def is_update_check_enabled(self) -> bool:
+        """The installed app looks for a new release once a day (on unless the person turns it off)."""
+        return self._flag("updates/check", default=True)
+
+    @is_update_check_enabled.setter
+    def is_update_check_enabled(self, value: bool) -> None:
+        self._set_flag("updates/check", value)
+
+    @property
     def is_jobs_visible(self) -> bool:
         return self._flag("view/jobs_visible")
 

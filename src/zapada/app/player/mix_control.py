@@ -50,7 +50,7 @@ from zapada.separation.stem_curation import SENSITIVITIES
 from zapada.separation.stems import StemsManifest, present_children, read_manifest_or_none
 from zapada.transcription.section_split import line_files, section_lines_of
 from zapada.transcription.track_notes import read_tracks_manifest
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, resolve_work_path
 
 logger = logging.getLogger(__name__)
 
@@ -243,7 +243,7 @@ class MixControlMixin:
                 files = line_files(manifest)
         present = {*self._stem_names, *self._curated_mix.parents}
         lines = {line: section for line, section in lines.items()
-                 if section in present and (self._mix_paths.root / files[line]).is_file()}
+                 if section in present and resolve_work_path(self._mix_paths.root, files[line]).is_file()}
         self._line_files = {line: files[line] for line in lines}
         self._curated_mix = replace(self._curated_mix, lines=lines, dirty_lines=dirty & lines.keys())
 

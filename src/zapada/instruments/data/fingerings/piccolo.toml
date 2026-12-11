@@ -16,4 +16,4 @@ drop_keys = ["low-c", "low-c-sharp"]
 note = "B6"
 register = 3
 keys = ["thumb-b", "lh1", "lh3", "rh2", "e-flat"]
-doubt = "Si6 del flautín: sin pie de Do el meñique queda en Mib; las digitaciones agudas cambian entre modelos."
+doubt = "Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models."

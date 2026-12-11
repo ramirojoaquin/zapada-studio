@@ -14,7 +14,7 @@ APP="$WORK/Zapada Studio.app"
 RESOURCES="$APP/Contents/Resources"
 PYTHON=${PYTHON:-python3}
 IDENTITY=${MACOS_SIGNING_IDENTITY:--}
-VERSION=$("$PYTHON" -c "import tomllib; print(tomllib.load(open('$REPOSITORY/pyproject.toml', 'rb'))['project']['version'])")
+VERSION=$("$PYTHON" "$REPOSITORY/scripts/check-release-version.py")
 
 brew install --quiet mpv rubberband fluid-synth ffmpeg dylibbundler create-dmg cmake ninja
 "$PYTHON" "$REPOSITORY/scripts/fetch-sources.py" "$SOURCES" --platform darwin
