@@ -159,7 +159,8 @@ def write_stem(path: Path, mono: np.ndarray) -> None:
 
 
 def test_a_bass_with_silence_and_separation_noise_keeps_only_the_notes_it_plays(tmp_path):
-    paths = make_work(tmp_path / "obra", {"bass": -20.0}, seconds=8.0)
+    # A guitar plays too: a bass alone would be a solo instrument, read from the mix.
+    paths = make_work(tmp_path / "obra", {"bass": -20.0, "guitar": -20.0}, seconds=8.0)
     # 1 s of silence, 3 s of A 1, 4 s of the noise that the separation of the other tracks leaves (-40 dBFS).
     bass = np.concatenate([silence(1.0, RATE), played(45, 3.0, -20.0, RATE), noise(4.0, -40.0, RATE)])
     write_stem(paths.stems_dir / "bass.flac", bass)

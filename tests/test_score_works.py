@@ -52,7 +52,7 @@ def test_only_images_and_pdf_are_optical_scores():
 
 
 def test_a_score_work_runs_only_analyze_and_cannot_transcribe_audio(tmp_path):
-    assert pipeline.pipeline_steps(MediaKind.SCORE) == ["analyze"]
+    assert pipeline.import_steps(MediaKind.SCORE) == ["analyze"]
     states = pipeline.derive_stage_states(WorkPaths(tmp_path), kind=MediaKind.SCORE)
     assert states["transcribe-audio"].reason == pipeline.REASON_SCORE_NOTES
     assert states["analyze"].reason == pipeline.REASON_SCORE_NO_AUDIO

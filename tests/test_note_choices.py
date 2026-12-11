@@ -223,7 +223,8 @@ def test_a_transkun_job_takes_the_gpu_slot_even_when_the_sheet_recommends_anothe
 # --------------------------------------------------------------------------
 
 def bass_work(tmp_path) -> WorkPaths:
-    paths = make_work(tmp_path / "obra", {"bass": -20.0}, seconds=8.0)
+    # A guitar plays too: a bass alone would be a solo instrument, read from the mix.
+    paths = make_work(tmp_path / "obra", {"bass": -20.0, "guitar": -20.0}, seconds=8.0)
     bass = np.concatenate([silence(1.0, RATE), played(45, 3.0, -20.0, RATE), noise(4.0, -40.0, RATE)])
     write_stem(paths.stems_dir / "bass.flac", bass)
     write_stem(paths.audio_file, bass + noise(8.0, -20.0, RATE, seed=3))
