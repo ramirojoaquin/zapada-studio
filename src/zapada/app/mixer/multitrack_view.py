@@ -145,9 +145,13 @@ class LaneHeader(QFrame):
         second_line.addWidget(self.mute_button)
         second_line.addWidget(self.solo_button)
         second_line.addWidget(self.arm_button)
-        second_line.addWidget(self.volume)
+        volume_column = QVBoxLayout()
+        volume_column.setContentsMargins(0, 0, 0, 0)
+        volume_column.setSpacing(2)
+        volume_column.addWidget(self.volume)
+        volume_column.addWidget(self.input_level)
+        second_line.addLayout(volume_column)
         second_line.addWidget(self.pan)
-        second_line.addWidget(self.input_level, 1)
         second_line.addStretch(1)
         second_line.addWidget(self.mine_switch)
         second_line.addWidget(self.mine_label)
@@ -196,6 +200,7 @@ class LaneHeader(QFrame):
         is_recorded = self.lane.recorded is not None
         self.arm_button.setVisible(is_recorded)
         self.arm_button.set_armed(self.lane.is_armed)
+        self._set_flag("armed", self.lane.is_armed)
         self.input_level.setVisible(is_recorded and self.lane.is_armed and self.volume.isVisibleTo(self)
                                     and not self.is_strip)
         if not self.lane.is_armed:
@@ -225,7 +230,7 @@ class LaneHeader(QFrame):
                   + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
                   + 5 * theme.SPACE_1)
         if self.lane.recorded is not None:
-            second += MUTE_SOLO_SIZE.width() + self.input_level.minimumWidth() + 2 * theme.SPACE_1
+            second = self.lines.itemAt(1).layout().minimumSize().width() + theme.SPACE_1
         return (COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
                 + max(first_line, second))
 
@@ -416,7 +421,7 @@ class MultitrackView(QWidget):
         self.hint_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.add_track_button = add_track_button()
         self.recording_banner = RecordingBanner()
-        height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
+        self.height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
         self.height_slider = QSlider(Qt.Orientation.Horizontal)
         self.height_slider.setRange(MIN_LANE_HEIGHT, MAX_LANE_HEIGHT)
         self.height_slider.setValue(DEFAULT_LANE_HEIGHT)
@@ -424,6 +429,8 @@ class MultitrackView(QWidget):
         self.height_slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         bind_tooltip(self.height_slider, lambda: translate("Multitrack", "Height of the lanes"))
         self.height_label = make_caption("")
+        for caption in (self.count_label, self.height_caption, self.height_label):
+            caption.setWordWrap(False)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus",
                                           lambda: translate("Multitrack", "Zoom out (Ctrl+wheel)"))
         self.zoom_label = make_caption("")
@@ -445,7 +452,7 @@ class MultitrackView(QWidget):
         layout.addWidget(self.recording_banner)
         layout.addWidget(self.hint_label, 1)
         layout.addWidget(self.add_track_button)
-        layout.addWidget(height_caption)
+        layout.addWidget(self.height_caption)
         layout.addWidget(self.height_slider)
         layout.addWidget(self.height_label)
         layout.addSpacing(theme.SPACE_2)
@@ -691,7 +698,9 @@ class MultitrackView(QWidget):
             if not was_recording:
                 self.recording_banner.start(track_name)
             self.recording_banner.set_elapsed(len(progress.peaks) * progress.block_seconds)
-        self.hint_label.setVisible(progress is None)
+        # The bar stays on one line: the banner takes the room of what is least needed while recording.
+        for widget in (self.hint_label, self.count_label, self.height_caption, self.height_label):
+            widget.setVisible(progress is None)
         self.canvas.update()
 
     def set_input_level(self, term: str, level: float) -> None:

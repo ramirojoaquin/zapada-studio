@@ -415,6 +415,7 @@ QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; 
 #LaneHeader[selected="true"] {{ background: {raised}; }}
 #LaneHeader[mine="true"] {{ background: {accent_faint}; }}
 #LaneHeader[open="true"] {{ background: {accent_soft}; }}
+#LaneHeader[armed="true"] {{ background: {danger_soft}; }}
 QLabel#LaneName {{ font-weight: 600; }}
 #LaneHeader[strip="true"] QLabel#LaneName {{ font-size: {caption}px; }}
 #MultitrackBar {{ background: {surface}; border-bottom: 1px solid {border}; }}

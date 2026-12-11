@@ -14,7 +14,7 @@ from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.mixer.recorded_lanes import RecordedLaneInfo, RecordedVersion, RecordingProgress
 from zapada.app.mixer.recorded_menu import RecordedMenuActions, build_recorded_menu
 from zapada.app.mixer.recording_bar import RecordingBar
-from zapada.app.mixer.recording_controls import RecordableTrackDialog
+from zapada.app.mixer.recording_controls import RecordableTrackDialog, format_elapsed
 from zapada.app.player.controller import PlayerController
 from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
@@ -147,6 +147,9 @@ class RecordedTracksController(QObject):
         info = self.infos.get(self._recording_term)
         name = info.name if info is not None else ""
         self.multitrack.view.set_recording(RecordingProgress(self._recording_term, start, block, peaks), name)
+        elapsed = format_elapsed(len(peaks) * block)
+        for bar in self.bars:
+            bar.set_elapsed(elapsed)
 
     def _on_camera_selected(self, camera_id: str) -> None:
         self.settings.take_camera_id = camera_id

@@ -31,6 +31,7 @@ class RecordChip(ChipButton):
         self._is_recording = False
         self._block_reason = ""
         self._elapsed_text = ""
+        self._stop_label = ""
         self._is_label_visible = True
         self._paint_icon(theme.DANGER)
         bind_call(self, self._refresh)
@@ -46,15 +47,24 @@ class RecordChip(ChipButton):
         self._block_reason = reason
         self._refresh()
 
+    def set_stop_label(self, text: str) -> None:
+        """A word shown before the time while recording ("Stop"), for chips that sit where nothing else says that a
+        click stops."""
+        self._stop_label = text
+        self._refresh()
+
     def set_elapsed_text(self, text: str) -> None:
         self._elapsed_text = text
         if self._is_recording:
-            self.setText(text)
+            self.setText(self._recording_text())
 
     def set_label_visible(self, is_visible: bool) -> None:
         """With little room only the red dot remains; while recording it always shows the time."""
         self._is_label_visible = is_visible
         self._refresh()
+
+    def _recording_text(self) -> str:
+        return " ".join(part for part in (self._stop_label, self._elapsed_text) if part)
 
     def _paint_icon(self, color) -> None:
         self.setIcon(icon("ph.record", color, color, color))
@@ -62,7 +72,7 @@ class RecordChip(ChipButton):
     def _refresh(self) -> None:
         is_blocked = bool(self._block_reason) and not self._is_recording
         if self._is_recording:
-            text = self._elapsed_text
+            text = self._recording_text()
         else:
             text = translate("RecordChip", "Record") if self._is_label_visible else ""
         self.setText(text)

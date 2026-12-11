@@ -461,10 +461,20 @@ def test_recording_shows_the_banner_the_red_lane_and_the_live_waveform_and_ends_
     assert banner.isVisible() and "Voz" in banner.message_label.text() and banner.elapsed_label.text() != "0:00"
     assert canvas.recording is not None and canvas.recording.term == track.term and canvas.recording.peaks.size > 0
     assert max(canvas.recording.peaks) > 0.2
+    # The armed header is tinted red, the bar stays on one line (its less needed texts hide) and the record button of
+    # the bar says Stop with the time.
+    assert section.view.headers[track.term].property("armed") is True
+    assert not section.view.count_label.isVisible() and not section.view.height_caption.isVisible()
+    assert view.recording_bar.record_button.text().startswith("Stop ")
     # Stop with the button of the banner.
     click(banner.stop_button)
     qtbot.waitUntil(lambda: not view.takes.is_recording() and len(read_takes(view.paths)) == 1, timeout=10000)
-    assert not banner.isVisible() and canvas.recording is None
+    assert not banner.isVisible() and canvas.recording is None and section.view.count_label.isVisible()
+    # One version, one text: the row of the Tracks panel shows the count, not the empty text, and no stale row stays.
+    row = view.recording_bar.rows[track.term]
+    assert "1 version" in row.detail_label.text() and "Nothing recorded" not in row.detail_label.text()
+    qtbot.waitUntil(lambda: len([child for child in view.recording_bar.findChildren(type(row))
+                                 if not child.isHidden()]) == 1, timeout=3000)
 
     # The toast says where it was saved and offers to show the folder and to transcribe it.
     toast = window.toasts.toasts()[-1]

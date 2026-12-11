@@ -111,6 +111,7 @@ class RecordingBar(QFrame):
         self.title_label.setObjectName("TrackDetail")
         self.add_button = add_track_button()
         self.record_button = RecordChip()
+        bind_call(self, lambda: self.record_button.set_stop_label(translate("Recording", "Stop")))
         self.reason_label = QLabel()
         self.reason_label.setObjectName("Muted")
         self.reason_label.setWordWrap(True)
@@ -189,6 +190,10 @@ class RecordingBar(QFrame):
         self.add_button.setEnabled(not is_recording)
         self.reason_label.setVisible(bool(self.reason_label.text()) and not is_recording)
 
+    def set_elapsed(self, text: str) -> None:
+        """The time of the recording in progress, shown on the record button next to "Stop"."""
+        self.record_button.set_elapsed_text(text)
+
     def set_tracks(self, tracks: list[tuple[RecordedLaneInfo, QColor]], armed_term: str) -> None:
         """One row per recorded track; the rows that stay the same are kept."""
         if not self.shows_tracks:
@@ -196,6 +201,7 @@ class RecordingBar(QFrame):
         if [(row.info, row.color) for row in self.rows.values()] != tracks:
             for row in self.rows.values():
                 self.rows_layout.removeWidget(row)
+                row.hide()
                 row.deleteLater()
             self.rows = {}
             for info, color in tracks:

@@ -20,18 +20,26 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.mixer.mixer_controls import ZONE_COLORS, ZONE_EDGES
 from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.track_visuals import family_label, load_catalog
 
-LEVEL_HEIGHT = 5
+LEVEL_HEIGHT = 7
+ARM_LEVEL_HEIGHT = 3
 LEVEL_MIN_WIDTH = 40
-# Above this peak the level shows as about to clip.
-LEVEL_HOT = 0.9
 PULSE_MILLISECONDS = 500
 BANNER_DOT_SIZE = 10
+
+
+def level_color(level: float) -> QColor:
+    """Green, amber near the top and red when it is about to clip, like the mixer meters."""
+    for zone, edge in enumerate(ZONE_EDGES[1:]):
+        if level <= edge:
+            return QColor(ZONE_COLORS[zone])
+    return QColor(ZONE_COLORS[-1])
 
 
 class ArmButton(QToolButton):
@@ -50,6 +58,26 @@ class ArmButton(QToolButton):
         bind_text(self, lambda: translate("Recording", "R", "record arm"))
         bind_tooltip(self, lambda: translate("Recording", "Arm this track: Record goes into it"))
         self.clicked.connect(self._on_clicked)
+        self._level = 0.0
+
+    def set_level(self, level: float) -> None:
+        """The input level, drawn as a thin bar along the bottom edge while the button is armed."""
+        level = min(1.0, max(0.0, level)) if self.isChecked() else 0.0
+        if level != self._level:
+            self._level = level
+            self.update()
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if self._level <= 0.0:
+            return
+        painter = QPainter(self)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(level_color(self._level))
+        inner = self.rect().adjusted(3, 0, -3, -2)
+        painter.drawRect(QRectF(inner.left(), inner.bottom() - ARM_LEVEL_HEIGHT + 1,
+                                inner.width() * self._level, ARM_LEVEL_HEIGHT))
+        painter.end()
 
     def _on_clicked(self) -> None:
         self.arm_requested.emit()
@@ -88,7 +116,7 @@ class InputLevelBar(QWidget):
         painter.setBrush(theme.BORDER_STRONG)
         painter.drawRoundedRect(QRectF(self.rect()), radius, radius)
         if self._level > 0.0:
-            painter.setBrush(QColor(theme.DANGER if self._level >= LEVEL_HOT else theme.SUCCESS))
+            painter.setBrush(level_color(self._level))
             painter.drawRoundedRect(QRectF(0, 0, self.width() * self._level, self.height()), radius, radius)
         painter.end()
 

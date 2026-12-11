@@ -31,7 +31,7 @@ from zapada.app.mixer.mixer_controls import (
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
 from zapada.app.mixer.recording_bar import RecordingBar
-from zapada.app.mixer.recording_controls import ArmButton, InputLevelBar
+from zapada.app.mixer.recording_controls import ArmButton
 from zapada.app.mixer.tracks_panel import make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
@@ -53,10 +53,12 @@ from zapada.audio.mix_state import VOLUME_DECIMALS
 
 STRIP_WIDTH = 78
 CLICK_COLUMN_WIDTH = 150
-RECORDING_COLUMN_WIDTH = 190
+RECORDING_COLUMN_WIDTH = 250
 MASTER_WIDTH = 92
 STRIP_ICON_SIZE = 16
 STRIP_BUTTON_SIZE = QSize(30, 22)
+# M, S and R of a recorded track share one row of the strip.
+ARMABLE_BUTTON_SIZE = QSize(22, 22)
 MIXER_MIN_HEIGHT = 230
 DEFAULT_MIXER_HEIGHT = 300
 
@@ -128,7 +130,6 @@ class ChannelStrip(QFrame):
         for button in (self.mute_button, self.solo_button):
             button.setFixedSize(STRIP_BUTTON_SIZE)
         self.arm_button = ArmButton(STRIP_BUTTON_SIZE)
-        self.input_level = InputLevelBar()
         self.eq_button = QToolButton()
         self.eq_button.setObjectName("StripEq")
         self.eq_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -155,6 +156,7 @@ class ChannelStrip(QFrame):
         buttons.setSpacing(2)
         buttons.addWidget(self.mute_button)
         buttons.addWidget(self.solo_button)
+        buttons.addWidget(self.arm_button)
         level = QHBoxLayout()
         level.setContentsMargins(0, 0, 0, 0)
         level.setSpacing(theme.SPACE_1)
@@ -170,13 +172,11 @@ class ChannelStrip(QFrame):
         layout.addWidget(self.pan)
         layout.addWidget(self.pan_label)
         layout.addLayout(buttons)
-        layout.addWidget(self.arm_button)
-        layout.addWidget(self.input_level)
         layout.addWidget(self.eq_button)
         layout.addLayout(level, 1)
         layout.addWidget(self.mine_button)
         layout.addWidget(self.open_button)
-        for widget in (self.pan, self.arm_button, self.mine_button, self.open_button):
+        for widget in (self.pan, self.mine_button, self.open_button):
             layout.setAlignment(widget, Qt.AlignmentFlag.AlignHCenter)
         layout.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, theme.SPACE_1)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.track, checked))
@@ -233,9 +233,10 @@ class ChannelStrip(QFrame):
         is_recorded = self.lane.recorded is not None
         self.arm_button.setVisible(is_recorded)
         self.arm_button.set_armed(self.lane.is_armed)
-        self.input_level.setVisible(is_recorded and self.lane.is_armed)
         if not self.lane.is_armed:
-            self.input_level.set_level(0.0)
+            self.arm_button.set_level(0.0)
+        for button in (self.mute_button, self.solo_button, self.arm_button):
+            button.setFixedSize(ARMABLE_BUTTON_SIZE if is_recorded else STRIP_BUTTON_SIZE)
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
         if self.lane.recorded is None:
@@ -539,7 +540,7 @@ class MixerDock(QFrame):
         """The level of the microphone in the strip of the armed recorded track."""
         strip = self.strips.get(term)
         if strip is not None:
-            strip.input_level.set_level(level)
+            strip.arm_button.set_level(level)
 
     def set_levels(self, levels: dict[str, tuple[float, float]]) -> None:
         for track, strip in self.strips.items():
