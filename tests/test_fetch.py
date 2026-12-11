@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -41,6 +42,12 @@ def test_parse_download_report_reads_last_report_line():
 
 def fake_which(found: dict):
     return lambda name: found.get(name)
+
+
+def set_home(monkeypatch, home: Path) -> None:
+    """The user's folder for Path.home(): HOME on POSIX, USERPROFILE on Windows."""
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
 
 
 def make_nvm_node(home: Path, version: str) -> Path:
@@ -104,23 +111,23 @@ def test_download_command_contains_resolved_js_runtime(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
     command = media_download.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT,
                                                     Path("/t/audio.%(ext)s"))
-    assert command[command.index("--js-runtimes") + 1] == "node:/opt/node/bin/node"
+    assert command[command.index("--js-runtimes") + 1] == f"node:{os.path.abspath('/opt/node/bin/node')}"
 
 
 def test_find_js_runtime_prefers_deno(monkeypatch):
     monkeypatch.setattr(
         media_download.shutil, "which", fake_which({"deno": "/opt/deno/bin/deno", "node": "/usr/bin/node"})
     )
-    assert media_download.find_js_runtime() == "deno:/opt/deno/bin/deno"
+    assert media_download.find_js_runtime() == f"deno:{os.path.abspath('/opt/deno/bin/deno')}"
 
 
 def test_find_js_runtime_takes_node_from_path(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/usr/bin/node"}))
-    assert media_download.find_js_runtime() == "node:/usr/bin/node"
+    assert media_download.find_js_runtime() == f"node:{os.path.abspath('/usr/bin/node')}"
 
 
 def test_find_js_runtime_falls_back_to_highest_nvm_version(monkeypatch, tmp_path):
-    monkeypatch.setenv("HOME", str(tmp_path))
+    set_home(monkeypatch, tmp_path)
     monkeypatch.setattr(media_download.shutil, "which", fake_which({}))
     make_nvm_node(tmp_path, "v24.21.0")
     expected = make_nvm_node(tmp_path, "v24.22.3")
@@ -129,7 +136,7 @@ def test_find_js_runtime_falls_back_to_highest_nvm_version(monkeypatch, tmp_path
 
 
 def test_find_js_runtime_compares_nvm_versions_numerically(monkeypatch, tmp_path):
-    monkeypatch.setenv("HOME", str(tmp_path))
+    set_home(monkeypatch, tmp_path)
     monkeypatch.setattr(media_download.shutil, "which", fake_which({}))
     make_nvm_node(tmp_path, "v9.11.0")
     expected = make_nvm_node(tmp_path, "v10.2.0")
@@ -137,7 +144,7 @@ def test_find_js_runtime_compares_nvm_versions_numerically(monkeypatch, tmp_path
 
 
 def test_find_js_runtime_raises_when_nothing_is_installed(monkeypatch, tmp_path):
-    monkeypatch.setenv("HOME", str(tmp_path))
+    set_home(monkeypatch, tmp_path)
     monkeypatch.setattr(media_download.shutil, "which", fake_which({}))
     with pytest.raises(FetchError) as caught:
         media_download.find_js_runtime()
