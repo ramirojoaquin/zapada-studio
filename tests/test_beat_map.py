@@ -1,8 +1,12 @@
 """The beat map: repair of tracker errors, smoothing, accents per section and bars marked by hand."""
 import json
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
 from zapada.audio.click import build_click_grid
 from zapada.errors import CodedError

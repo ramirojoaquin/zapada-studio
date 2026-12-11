@@ -106,6 +106,10 @@ STAGES: tuple[Stage, ...] = (
     Stage(SEPARATE_STEMS_STAGE, requires=(DETECT_MODE_STAGE,), weight=8, resource=Resource.GPU, needs_only_audio=True),
     Stage(TRANSCRIBE_AUDIO_STAGE, requires=(FETCH_STAGE,), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage(ANALYZE_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
+    # The beats of the audio (Beat This), the one beat source of the metronome and the score: early in the import, so
+    # the metronome follows the song from the start and the score reuses them (a work imported before it offers
+    # "Detect the beat").
+    Stage(BEATS_STAGE, requires=(FETCH_STAGE,), weight=1, resource=Resource.GPU, needs_only_audio=True),
     # Which SW tracks stay and whether the drums are a drum kit decide what the next separations run (CPU, seconds).
     Stage(CURATE_STEMS_STAGE, requires=(SEPARATE_STEMS_STAGE,), weight=1, needs_only_audio=True),
     Stage(SEPARATE_VOCALS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=10, resource=Resource.GPU,
@@ -128,10 +132,6 @@ STAGES: tuple[Stage, ...] = (
     # cheap and do not use the GPU, so they belong to "run what is missing" (the multitrack ruler also asks for them).
     Stage(CHORDS_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
     Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True),
-    # The beats of the audio (Beat This), the one beat source of the metronome and the score: the score step writes them
-    # when it has to track, so this step is only asked for by the person (the metronome's "Detect the beat").
-    Stage(BEATS_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=1, resource=Resource.GPU,
-          needs_only_audio=True),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # On-demand steps are requested from the open work, stay out of "run what is missing" and get a row at the end of the
