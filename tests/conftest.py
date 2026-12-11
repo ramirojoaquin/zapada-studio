@@ -74,7 +74,9 @@ def pytest_unconfigure(config: pytest.Config) -> None:
 
 import psutil
 from child_processes import stop_left_children
+from PySide6.QtCore import QLocale
 
+from zapada.app import i18n
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 from zapada.runtime.observed_costs import OBSERVED_COSTS_ENV
@@ -134,6 +136,16 @@ def restore_application_style_sheet(qapp):
         qapp.setStyleSheet(previous)
 
 
+@pytest.fixture(autouse=True)
+def restore_default_language(qapp):
+    """Every test ends in English with the English locale: a language one test installed (or the settings dialog
+    applied) and did not take back would translate, and format the numbers of, the texts asserted by the tests that
+    run after it in the same worker, which change from run to run with the xdist distribution."""
+    yield
+    if i18n._installed or QLocale().language() != QLocale.Language.English:
+        i18n.install_language(i18n.DEFAULT_LANGUAGE)
+
+
 @pytest.fixture
 def dark_theme(qapp):
     """The theme of the app (Fusion, dark palette, its font and style sheet) while the test lasts, as in
@@ -152,7 +164,9 @@ def dark_theme(qapp):
 @pytest.fixture(scope="session", autouse=True)
 def main_thread_collector(qapp):
     """The same collection policy as the app (main_window.run): cyclic garbage holding Qt objects is collected only
-    on the main thread, when a test waits for events."""
+    on the main thread, when a test waits for events. The worker also starts in English with the English locale, as
+    every test ends (restore_default_language), whatever the language of the machine."""
+    i18n.install_language(i18n.DEFAULT_LANGUAGE)
     return install_main_thread_collector(qapp)
 
 
