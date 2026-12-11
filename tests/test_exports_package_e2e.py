@@ -78,6 +78,7 @@ def wait_export(qtbot, window, root: Path, timeout: int = JOB_TIMEOUT_MS):
     job = window.queue.last_job(root, "export-work")
     qtbot.waitUntil(lambda: not job.is_active, timeout=timeout)
     assert job.status == JobStatus.DONE, (job.label, job.error, job.log[-2000:])
+    return job
 
 
 def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, window, band_work, tmp_path,
@@ -114,7 +115,8 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
     package = tmp_path / "salida" / "banda.zapada"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *args, **kwargs: (str(daw), "")))
     click(view.actions_panel.export_daw_button)
-    wait_export(qtbot, window, view.paths.root)
+    job = wait_export(qtbot, window, view.paths.root)
+    assert daw.is_file(), (job.arguments, job.log[-2000:])
     with zipfile.ZipFile(daw) as archive:
         assert {"project.xml", "metadata.xml"} <= set(archive.namelist())
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *args, **kwargs: (str(package), "")))

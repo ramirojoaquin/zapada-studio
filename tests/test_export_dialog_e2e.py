@@ -107,11 +107,12 @@ def open_dialog_from_work_panel(qtbot, window):
 
 
 def probe(path: Path) -> dict:
-    output = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+    result = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
                              "stream=codec_type,codec_name,width,height,r_frame_rate", "-show_entries",
                              "format=duration", "-of", "json", str(path)], capture_output=True, text=True,
-                            check=True).stdout
-    return json.loads(output)
+                            check=False)
+    assert result.returncode == 0, (path, path.exists() and path.stat().st_size, result.stderr)
+    return json.loads(result.stdout)
 
 
 def test_exporting_a_video_from_the_work_panel_until_done_in_the_jobs_panel(qtbot, window, tmp_path):

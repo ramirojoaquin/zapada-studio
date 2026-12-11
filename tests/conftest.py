@@ -1,4 +1,5 @@
 """Common test configuration."""
+import faulthandler
 import os
 import shutil
 import sys
@@ -66,6 +67,15 @@ tests_config_dir: str | None = None
 if "ZAPADA_CONFIG_DIR" not in os.environ:
     tests_config_dir = tempfile.mkdtemp(prefix="zapada-tests-config-")
     os.environ["ZAPADA_CONFIG_DIR"] = tests_config_dir
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_configure(config: pytest.Config) -> None:
+    """On Windows, faulthandler also dumps every thread on each exception that libmpv's LuaJIT raises and handles
+    itself, and that dump, taken while the other threads run, crashes the worker. Its crash handler is turned off
+    there (the app does not enable it); the dump of a hung test (`faulthandler_timeout`) does not depend on it."""
+    if sys.platform == "win32":
+        faulthandler.disable()
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:

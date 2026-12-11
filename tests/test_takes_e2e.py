@@ -226,9 +226,11 @@ def exported_channel(path: Path, channel: int, sample_rate: int = 44_100) -> np.
 
 def pixel_at(path: Path, seconds: float, x: int, y: int) -> tuple[int, int, int]:
     """The color (R, G, B) of a point of the frame closest to `seconds` of the exported MP4."""
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
-                          "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
-                         capture_output=True, check=True).stdout
+    result = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
+                             "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
+                            capture_output=True, check=False)
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    raw = result.stdout
     assert len(raw) == 3, f"no frame at {seconds}"
     return raw[0], raw[1], raw[2]
 
