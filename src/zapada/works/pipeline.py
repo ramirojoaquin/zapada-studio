@@ -664,8 +664,23 @@ def local_source(document: dict) -> Path | None:
     return Path(unquote(parsed.path)) if parsed.scheme == "file" else None
 
 
-def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool) -> list[str]:
-    """CLI arguments to run a step of the work. import-score needs the score file, which the app provides."""
+@dataclass(frozen=True)
+class ScoreDraftLabels:
+    """The texts a score draft writes, in the app's language: the composer line and the staff name of each keyboard
+    hand (`{part}` is the part's name). The score step receives them as options and writes English without them."""
+
+    composer: str
+    right_hand: str
+    left_hand: str
+
+    def to_arguments(self) -> list[str]:
+        return ["--composer", self.composer, "--right-hand", self.right_hand, "--left-hand", self.left_hand]
+
+
+def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool,
+                    score_labels: ScoreDraftLabels | None = None) -> list[str]:
+    """CLI arguments to run a step of the work. import-score needs the score file, which the app provides; the score
+    step takes the draft texts in the app's language from `score_labels`."""
     if stage == FETCH_STAGE:
         source = local_source(document)
         arguments = [FETCH_STAGE, str(source) if source else str(document["source_url"]), str(paths.root),
@@ -679,6 +694,8 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool)
         raise CodedError("score-file-required")
     if stage == TRACKS_TRANSCRIPTION_STAGE and is_redo:
         return [stage, str(paths.root), "--redo"]
+    if stage == SCORE_STAGE and score_labels is not None:
+        return [stage, str(paths.root), *score_labels.to_arguments()]
     return [stage, str(paths.root)]
 
 

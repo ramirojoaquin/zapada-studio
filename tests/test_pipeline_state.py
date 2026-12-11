@@ -105,6 +105,16 @@ def test_arguments_of_each_step(tmp_path):
     assert pipeline.stage_arguments("fetch", paths, local, False)[1] == str(tmp_path / "mi video.mp4")
 
 
+def test_the_score_step_carries_the_draft_texts_it_is_given(tmp_path):
+    paths = imported_work(tmp_path)
+    document = pipeline.read_work_document(paths)
+    labels = pipeline.ScoreDraftLabels("Borrador automático", "{part}, mano derecha", "{part}, mano izquierda")
+    assert pipeline.stage_arguments("score", paths, document, False, labels) == [
+        "score", str(paths.root), "--composer", "Borrador automático", "--right-hand", "{part}, mano derecha",
+        "--left-hand", "{part}, mano izquierda"]
+    assert pipeline.stage_arguments("score", paths, document, False) == ["score", str(paths.root)]
+
+
 def test_during_the_video_phase_the_audio_enables_the_steps_that_only_use_it(tmp_path):
     paths = WorkPaths(tmp_path)
     write_file(paths.audio_file, "wav", 1000)

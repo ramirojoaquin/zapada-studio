@@ -46,6 +46,13 @@ def make_backup_hook(paths: WorkPaths, stage: str):
     return back_up
 
 
+def score_draft_labels() -> pipeline.ScoreDraftLabels:
+    """The texts of a score draft in the app's language."""
+    return pipeline.ScoreDraftLabels(translate("ScoreDraft", "Automatic draft"),
+                                     translate("ScoreDraft", "{part}, right hand"),
+                                     translate("ScoreDraft", "{part}, left hand"))
+
+
 class PipelineRunner(QObject):
     def __init__(self, queue: JobQueue, settings: AppSettings, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -76,7 +83,8 @@ class PipelineRunner(QObject):
             arguments = [IMPORT_SCORE_STAGE, str(score_file), str(paths.transcription_dir)]
         else:
             is_redo = self._is_redo(paths, stage, work_kind(document))
-            arguments = pipeline.stage_arguments(stage, paths, document, is_redo) + list(extra_arguments)
+            arguments = pipeline.stage_arguments(stage, paths, document, is_redo,
+                                                 score_draft_labels()) + list(extra_arguments)
             if stage == LYRICS_STAGE and "--realign-verse" not in arguments:
                 arguments.append(REPLACE_EDITED_ARGUMENT)
             if stage == STRUCTURE_STAGE:
