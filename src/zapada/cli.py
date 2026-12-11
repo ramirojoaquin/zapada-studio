@@ -103,6 +103,9 @@ COMMANDS: dict[str, Command] = {
                                 "Sections of the song (novelty on the self-similarity per bar) in "
                                 "analysis/structure.json",
                                 "zapada.structure.analyze"),
+    "beats": Command("beats <work-folder>",
+                     "Beats and downbeats of the audio (Beat This, GPU) in analysis/beats.json",
+                     engines.run_beats),
     "import-score": Command("import-score <file> <output-folder>",
                             "Score (PDF, image or digital notation) to MusicXML and MIDI", engines.run_import_score),
     "set-tempo": module_command("set-tempo <work-folder> <quarter-notes-per-minute>",

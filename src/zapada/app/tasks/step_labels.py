@@ -25,6 +25,7 @@ STAGE_LABELS = {
     "analyze-track": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of a track"),
     "chords": QT_TRANSLATE_NOOP("Pipeline", "Read the chords from the audio"),
     "structure": QT_TRANSLATE_NOOP("Pipeline", "Find the song sections"),
+    "beats": QT_TRANSLATE_NOOP("Pipeline", "Detect the beat"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
     "separate-vocals": QT_TRANSLATE_NOOP("Pipeline", "Separate the lead and backing vocals"),
@@ -54,6 +55,7 @@ ACTIVE_STAGE_LABELS = {
     "analyze-track": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of a track"),
     "chords": QT_TRANSLATE_NOOP("ActiveJobs", "Reading the chords"),
     "structure": QT_TRANSLATE_NOOP("ActiveJobs", "Finding the song sections"),
+    "beats": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the beat"),
     "score": QT_TRANSLATE_NOOP("ActiveJobs", "Generating the score"),
     "import-score": QT_TRANSLATE_NOOP("ActiveJobs", "Importing the score"),
     "separate-vocals": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the vocals"),
@@ -143,6 +145,8 @@ STEP_LABELS = {
     "features": QT_TRANSLATE_NOOP("Steps", "Measure the sound of each bar"),
     "boundaries": QT_TRANSLATE_NOOP("Steps", "Find where the sections change"),
     "labels": QT_TRANSLATE_NOOP("Steps", "Name the sections by their repetitions"),
+    "track-beats": QT_TRANSLATE_NOOP("Steps", "Find the beats (Beat This)"),
+    "write-beats": QT_TRANSLATE_NOOP("Steps", "Save the beats"),
 }
 
 # Rows the user sees: the step groups each CLI declares in its plan (docs/formats.md, `group` field). Most groups are
@@ -154,7 +158,7 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
 }
 STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "analyze-track", "chords", "structure", "detect-mode", "separate-stems",
+    "transcribe-audio", "analyze", "analyze-track", "chords", "structure", "beats", "detect-mode", "separate-stems",
     "curate-stems", "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })

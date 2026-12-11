@@ -366,6 +366,14 @@ def run_import_score(arguments: Sequence[str]) -> int:
     return run_invocation(omr_invocation("import_score", arguments))
 
 
+def run_beats(arguments: Sequence[str]) -> int:
+    """beats: the beats and downbeats of audio.wav (Beat This) in analysis/beats.json."""
+    if not arguments:
+        print("Usage: beats <work-folder>", file=sys.stderr)
+        return EXIT_FAILURE
+    return run_invocation(omr_invocation("beats_cli", arguments))
+
+
 def run_score(arguments: Sequence[str]) -> int:
     """score: notes.json to a draft MusicXML and PDF."""
     if not arguments:

@@ -21,6 +21,7 @@ SCORE_STAGE = "score"
 IMPORT_SCORE_STAGE = "import-score"
 CHORDS_STAGE = "chords"
 STRUCTURE_STAGE = "structure"
+BEATS_STAGE = "beats"
 
 # On-demand steps, requested from the open work (the mixer's Optimize, the Part menu's Transcribe, the spectrogram of
 # one track, the exports).
