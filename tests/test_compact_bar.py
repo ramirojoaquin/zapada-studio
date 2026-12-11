@@ -2,10 +2,13 @@
 al probar niveles (antes se volvía a pedir en cada reacomodo, sin fin, y la ventana quedaba al 100 % de un núcleo)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, QSize
-from PySide6.QtWidgets import QHBoxLayout, QLabel
+import gc
 
-from zapada.app.ui.compact_bar import CompactBar
+from PySide6.QtCore import QCoreApplication, QSize
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget, QWidgetItem
+
+from zapada.app.ui.compact_bar import CompactBar, invalidate_nested
+from zapada.app.work.stage_bars import ViewerBar
 
 MEASURED_WIDTH = 50
 SETTLED_WIDTH = 80
@@ -52,3 +55,56 @@ def test_refresh_settles_instead_of_rearming_itself(qtbot) -> None:
         QCoreApplication.processEvents()
     assert bar.refresh_count == settled
     assert settled <= 3
+
+
+def live_widget_item_wrappers() -> int:
+    """Python wrappers of QWidgetItem still alive. PySide keeps the one `QLayout.itemAt` returns alive as long as the
+    layout's wrapper, and Qt deletes the item in C++ without telling Shiboken: each one is a stale address waiting to
+    be reused by another C++ object."""
+    gc.collect()
+    return sum(isinstance(candidate, QWidgetItem) for candidate in gc.get_objects())
+
+
+class CountingLayout(QHBoxLayout):
+    def __init__(self) -> None:
+        super().__init__()
+        self.invalidations = 0
+
+    def invalidate(self) -> None:
+        self.invalidations += 1
+        super().invalidate()
+
+
+def test_invalidating_the_nested_layouts_leaves_no_layout_item_wrappers(qtbot) -> None:
+    host = QWidget()
+    qtbot.addWidget(host)
+    row = QHBoxLayout(host)
+    nested, innermost = CountingLayout(), CountingLayout()
+    row.addWidget(QLabel("direct"))
+    row.addLayout(nested)
+    nested.addWidget(QLabel("nested"))
+    nested.addLayout(innermost)
+    innermost.addWidget(QLabel("innermost"))
+    before = live_widget_item_wrappers()
+    nested.invalidations = innermost.invalidations = 0
+    invalidate_nested(row)
+    assert nested.invalidations > 0 and innermost.invalidations > 0
+    assert live_widget_item_wrappers() == before
+
+
+def test_the_viewer_bar_registers_its_options_in_order_without_layout_item_wrappers(qtbot) -> None:
+    bar = ViewerBar()
+    qtbot.addWidget(bar)
+    options = QWidget()
+    row = QHBoxLayout(options)
+    buttons = [QPushButton(name) for name in ("first", "second", "third")]
+    buttons[1].setObjectName("Named")  # a control with an object name is still found
+    row.addWidget(buttons[1])
+    row.insertWidget(0, buttons[0])
+    row.addStretch()
+    row.addWidget(buttons[2])
+    before = live_widget_item_wrappers()
+    bar.add_options(options)
+    assert [slot.control for slot in bar.overflow_menu.slots[-3:]] == buttons
+    assert [slot.index for slot in bar.overflow_menu.slots[-3:]] == [0, 1, 3]
+    assert live_widget_item_wrappers() == before

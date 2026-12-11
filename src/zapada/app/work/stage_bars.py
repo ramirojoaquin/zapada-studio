@@ -407,10 +407,12 @@ class ViewerBar(CompactBar):
         """The options of the viewer: each control of its row can go to the More menu if the bar does not fit."""
         self.options_layout.addWidget(options)
         row = options.layout()
-        for index in range(row.count()):
-            control = row.itemAt(index).widget()
-            if control is not None:
-                self.overflow_menu.register(control, row)
+        # The controls are the widgets of the row in its order; `itemAt` would leave stale QWidgetItem wrappers
+        # behind (see compact_bar.invalidate_nested).
+        children = options.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly)
+        controls = [control for control in children if row.indexOf(control) >= 0]
+        for control in sorted(controls, key=row.indexOf):
+            self.overflow_menu.register(control, row)
 
     def compact_level_count(self) -> int:
         return VIEWER_BAR_TEXT_LEVELS + len(self.overflow_menu.slots) + 1
