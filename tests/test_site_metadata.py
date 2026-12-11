@@ -100,7 +100,7 @@ def test_a_failed_cover_download_does_not_fail_the_import(tmp_path, monkeypatch)
 
 
 def test_an_existing_thumbnail_is_not_downloaded_again(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "download_thumbnail_bytes", lambda url: pytest.fail("no debe bajar nada"))
+    monkeypatch.setattr(fetch, "download_thumbnail_bytes", lambda url: pytest.fail("must not download anything"))
     info_file = tmp_path / ".info.json"
     info_file.write_text((FIXTURES / "info-soundcloud.json").read_text(encoding="utf-8"), encoding="utf-8")
     target = tmp_path / "thumb.jpg"

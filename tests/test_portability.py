@@ -32,7 +32,7 @@ def test_libsfizz_prefers_the_variable_and_if_it_points_to_nothing_it_does_not_l
     library = tmp_path / "mi-sfizz.so"
     library.write_bytes(b"")
     assert sfizz_library.find_libsfizz({sfizz_library.LIBSFIZZ_ENV: str(library)}) == library
-    monkeypatch.setattr(sfizz_library.ctypes.util, "find_library", lambda name: pytest.fail("no debía buscar"))
+    monkeypatch.setattr(sfizz_library.ctypes.util, "find_library", lambda name: pytest.fail("must not search"))
     assert sfizz_library.find_libsfizz({sfizz_library.LIBSFIZZ_ENV: str(tmp_path / "falta.so")}) is None
 
 

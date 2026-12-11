@@ -38,7 +38,7 @@ def test_each_family_has_its_native_viewer():
     # VIS-24: the mallets on the keyboard; unpitched percussion that is not the drums, on the roll.
     assert native_viewer("marimba") == "piano" and native_viewer("glockenspiel") == "piano"
     assert native_viewer("congas") == "roll" and native_viewer("cajon") == "roll"
-    assert native_viewer("roll") == "roll" and native_viewer("instrumento-que-no-existe") == "roll"
+    assert native_viewer("roll") == "roll" and native_viewer("instrument-that-does-not-exist") == "roll"
     assert native_viewer("synthesizer") == "piano"
 
 

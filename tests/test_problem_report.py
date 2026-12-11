@@ -39,7 +39,7 @@ def test_an_unrecognized_challenge_is_a_captcha_error():
 
 
 def test_the_diagnostic_carries_no_personal_paths_or_environment_variables(monkeypatch):
-    monkeypatch.setenv("ZAPADA_SECRETO_DE_PRUEBA", "valor-que-no-debe-salir")
+    monkeypatch.setenv("ZAPADA_TEST_SECRET", "value-that-must-not-leak")
     monkeypatch.setattr(problem_report, "read_gpu",
                         lambda: {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"})
     diagnostics = problem_report.collect_diagnostics()
@@ -47,7 +47,7 @@ def test_the_diagnostic_carries_no_personal_paths_or_environment_variables(monke
     assert diagnostics["gpu"] == {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"}
     assert set(diagnostics["engines"]) == set(problem_report.ENGINES)
     text = json.dumps(diagnostics)
-    assert "valor-que-no-debe-salir" not in text
+    assert "value-that-must-not-leak" not in text
     assert str(Path.home()) not in text
 
 

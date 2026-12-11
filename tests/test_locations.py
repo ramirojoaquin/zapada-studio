@@ -61,7 +61,7 @@ def test_an_invalid_entry_of_the_file_is_ignored_with_a_warning(environment, tmp
 
 
 def test_an_unreadable_file_is_ignored_whole_with_a_warning(environment, caplog):
-    write_config(environment, "esto no es [toml")
+    write_config(environment, "this is not [toml")
     with caplog.at_level("WARNING"):
         assert locations.read_configured_paths(environment) == {}
     assert "ilegible" in caplog.text

@@ -64,7 +64,7 @@ def test_an_installed_piano_is_not_downloaded_again(tmp_path, monkeypatch, capsy
     folder = tmp_path / installers.SALAMANDER_FOLDER
     folder.mkdir()
     (folder / installers.SALAMANDER_SFZ).write_text("sfz", encoding="utf-8")
-    monkeypatch.setattr(installers, "download", lambda *arguments: pytest.fail("no debía bajar nada"))
+    monkeypatch.setattr(installers, "download", lambda *arguments: pytest.fail("must not download anything"))
     assert installers.install_salamander(tmp_path) == folder
     assert "ya instalado" in capsys.readouterr().out
 
@@ -72,7 +72,7 @@ def test_an_installed_piano_is_not_downloaded_again(tmp_path, monkeypatch, capsy
 def test_on_windows_it_only_downloads_the_piano_and_explains_the_manual_sfizz_step(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(installers, "install_salamander", lambda root: root / installers.SALAMANDER_FOLDER)
-    monkeypatch.setattr(installers, "build_sfizz", lambda *arguments: pytest.fail("no se compila en Windows"))
+    monkeypatch.setattr(installers, "build_sfizz", lambda *arguments: pytest.fail("nothing is built on Windows"))
     assert installers.install_piano_sound(tmp_path) == 0
     assert installers.SFIZZ_WINDOWS_STEP in capsys.readouterr().out
 

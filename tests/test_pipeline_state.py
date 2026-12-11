@@ -85,12 +85,12 @@ def test_redo_says_what_is_backed_up_and_what_is_not(tmp_path):
 
 def test_the_backup_keeps_the_relative_paths(tmp_path):
     paths = imported_work(tmp_path)
-    write_file(paths.notes_file("audio"), "notas viejas")
+    write_file(paths.notes_file("audio"), "old notes")
     write_file(paths.midi_file("audio"), "MThd viejo")
     destination = pipeline.backup_outputs(paths, "transcribe-audio", datetime(2026, 11, 27, 14, 32, 5))
     assert destination == paths.transcription_dir / "backups" / "20261127-143205-transcribe-audio"
     duplicate = destination / paths.notes_file("audio").relative_to(paths.root)
-    assert duplicate.read_text() == "notas viejas"
+    assert duplicate.read_text() == "old notes"
     assert (destination / paths.midi_file("audio").relative_to(paths.root)).read_text() == "MThd viejo"
     assert pipeline.backup_outputs(paths, "score") is None
 

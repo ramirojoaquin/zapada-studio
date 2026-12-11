@@ -158,7 +158,7 @@ def test_a_failed_conversion_leaves_no_temporary(tmp_path):
 
 def test_run_command_reports_missing_binary():
     with pytest.raises(FetchError):
-        media_convert.run_command(["no-existe-este-binario"], "prueba")
+        media_convert.run_command(["no-such-binary"], "test")
 
 
 def test_cli_returns_error_code_for_missing_source(tmp_path, capsys):

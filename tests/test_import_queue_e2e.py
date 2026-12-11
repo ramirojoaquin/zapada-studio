@@ -201,7 +201,7 @@ def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(
     other = make_mix_work(tmp_path / "other").root
     window.open_work(other)
     assert window.queue.priority_root == other
-    window.queue.enqueue("Otro paso", ["x"], other, "analyze")
+    window.queue.enqueue("Another step", ["x"], other, "analyze")
     assert window.queue._queue_order()[0].work_root == other
 
     first = window.tasks.sessions[0]

@@ -155,7 +155,7 @@ def test_refuses_while_a_job_of_that_work_runs(qtbot, window, tmp_path, monkeypa
     notices = []
     monkeypatch.setattr(QMessageBox, "information", lambda *args: notices.append(args[2]))
     monkeypatch.setattr(main_window, "confirm_work_deletion",
-                        lambda title, parent: pytest.fail("no debe pedir confirmación"))
+                        lambda title, parent: pytest.fail("must not ask for confirmation"))
     window.delete_work(root)
     assert len(notices) == 1 and "jobs in progress" in notices[0]
     assert root.is_dir()

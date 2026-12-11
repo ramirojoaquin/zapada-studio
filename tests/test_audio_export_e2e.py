@@ -78,7 +78,7 @@ def test_the_dialog_validates_what_is_chosen(qtbot, window, band_work):
     assert not dialog.export_button.isEnabled()
     tick(dialog.track_checks["bass"])
     assert dialog.export_button.isEnabled() and not dialog.error_label.isVisible()
-    replace_text(dialog.folder_edit, "relativa/carpeta")
+    replace_text(dialog.folder_edit, "relative/folder")
     assert "Choose the folder" in dialog.error_label.text() and not dialog.export_button.isEnabled()
     replace_text(dialog.folder_edit, str(MUSIC_DIR.parent))
     assert "not the home folder itself" in dialog.error_label.text()
@@ -94,7 +94,7 @@ def test_right_click_returns_each_control_to_its_default(qtbot, window, band_wor
     tick(dialog.mix_check)
     tick(dialog.track_checks["bass"])
     replace_text(dialog.name_edit, "otro")
-    replace_text(dialog.folder_edit, "/tmp/otra")
+    replace_text(dialog.folder_edit, "/tmp/other")
     for widget in (dialog.format, dialog.mix_check, dialog.track_checks["bass"], dialog.name_edit,
                    dialog.folder_edit):
         right_click(widget)
