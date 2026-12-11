@@ -178,9 +178,9 @@ def test_transcribe_audio_validates_the_arguments_and_requires_the_previous_step
     assert engines.run_transkun([str(tmp_path), "video"]) == engines.EXIT_FAILURE
     assert "Unknown source: video" in capsys.readouterr().err
     assert engines.run_transkun([str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio fetch" in capsys.readouterr().err
+    assert "run zapada-studio fetch first" in capsys.readouterr().err
     assert engines.run_transkun([str(tmp_path), "piano-stem"]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio separate-stems" in capsys.readouterr().err
+    assert "run zapada-studio separate-stems first" in capsys.readouterr().err
     assert engines.run_transkun_piano_stem([]) == engines.EXIT_FAILURE
 
 
@@ -216,9 +216,9 @@ def test_write_midi_reports_the_failure_with_its_code(tmp_path, capsys):
 def test_separation_requires_the_previous_steps(capsys, tmp_path):
     assert engines.run_separation("separate-stems", []) == engines.EXIT_FAILURE
     assert engines.run_separation("separate-stems", [str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio fetch" in capsys.readouterr().err
+    assert "run zapada-studio fetch first" in capsys.readouterr().err
     assert engines.run_separation("separate-drums", [str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio separate-stems" in capsys.readouterr().err
+    assert "run zapada-studio separate-stems first" in capsys.readouterr().err
 
 
 def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch):
@@ -234,7 +234,7 @@ def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch)
 def test_lyrics_and_import_score_validate_their_arguments(capsys, tmp_path):
     assert engines.run_lyrics([]) == engines.EXIT_FAILURE
     assert engines.run_lyrics([str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio separate-vocals" in capsys.readouterr().err
+    assert "run zapada-studio separate-vocals first" in capsys.readouterr().err
     assert engines.run_import_score(["solo-uno"]) == engines.EXIT_FAILURE
     assert engines.run_score([]) == engines.EXIT_FAILURE
 

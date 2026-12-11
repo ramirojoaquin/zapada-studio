@@ -106,7 +106,7 @@ def test_rejects_repeated_ids(tmp_path):
     _replace_in_family(data, "keyboard", 'id = "organ"', 'id = "piano"')
     _replace_in_family(data, "keyboard", 'icon = "assets/instruments/organ.svg"',
                        'icon = "assets/instruments/piano.svg"')
-    with pytest.raises(InstrumentDataError, match="repetidos"):
+    with pytest.raises(InstrumentDataError, match="repeated instrument ids"):
         load_catalog.__wrapped__(data)
 
 

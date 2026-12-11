@@ -39,7 +39,11 @@ def read_version() -> str:
 
 
 def read_description() -> str:
-    """Short description of the project (pyproject.toml's): the desktop launcher uses it."""
+    """Short description of the project (pyproject.toml's): the desktop launcher uses it. Running from a source
+    checkout, its own pyproject.toml wins: the metadata of an editable install keeps the description it had when it
+    was installed."""
+    if (PROJECT_ROOT / "pyproject.toml").is_file():
+        return read_pyproject_field("description")
     try:
         return metadata.metadata("zapada-studio")["Summary"]
     except metadata.PackageNotFoundError:

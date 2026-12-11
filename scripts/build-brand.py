@@ -203,7 +203,7 @@ def main():
         write_lockup("zapada-studio-light.svg", shapes, font, fontconfig_file, with_circle=True,
                      text_color=TEXT_ON_LIGHT)
     write_pngs()
-    print("Generated: assets/zapada.svg, assets/brand/*.svg, assets/brand/png/ y assets/brand/tokens/tokens.css")
+    print("Generated: assets/zapada.svg, assets/brand/*.svg, assets/brand/png/ and assets/brand/tokens/tokens.css")
 
 
 if __name__ == "__main__":

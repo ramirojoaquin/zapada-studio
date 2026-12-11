@@ -64,7 +64,7 @@ def test_an_unreadable_file_is_ignored_whole_with_a_warning(environment, caplog)
     write_config(environment, "this is not [toml")
     with caplog.at_level("WARNING"):
         assert locations.read_configured_paths(environment) == {}
-    assert "ilegible" in caplog.text
+    assert "Unreadable configuration" in caplog.text
 
 
 def test_without_a_file_the_settings_are_empty(environment):

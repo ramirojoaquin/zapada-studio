@@ -66,7 +66,7 @@ def test_an_installed_piano_is_not_downloaded_again(tmp_path, monkeypatch, capsy
     (folder / installers.SALAMANDER_SFZ).write_text("sfz", encoding="utf-8")
     monkeypatch.setattr(installers, "download", lambda *arguments: pytest.fail("must not download anything"))
     assert installers.install_salamander(tmp_path) == folder
-    assert "ya instalado" in capsys.readouterr().out
+    assert "already installed" in capsys.readouterr().out
 
 
 def test_on_windows_it_only_downloads_the_piano_and_explains_the_manual_sfizz_step(tmp_path, monkeypatch, capsys):
@@ -83,7 +83,7 @@ def test_without_cmake_on_linux_and_macos_it_asks_to_install_it(platform, tmp_pa
     monkeypatch.setattr(installers, "install_salamander", lambda root: root / installers.SALAMANDER_FOLDER)
     monkeypatch.setattr(installers.shutil, "which", lambda name, **keywords: None)
     assert installers.install_piano_sound(tmp_path) == 1
-    assert "Falta cmake" in capsys.readouterr().out
+    assert "cmake (and a C++ compiler) is needed" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("platform", ["win32", "darwin"])
@@ -91,7 +91,7 @@ def test_the_desktop_launcher_does_not_apply_outside_linux(platform, tmp_path, m
     monkeypatch.setattr(sys, "platform", platform)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     assert installers.install_desktop() == 0
-    assert "no aplica" in capsys.readouterr().out
+    assert "does not apply" in capsys.readouterr().out
     assert not list(tmp_path.iterdir())
 
 
