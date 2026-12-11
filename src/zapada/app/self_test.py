@@ -89,10 +89,20 @@ def check_portaudio() -> str:
     return f"{sounddevice.get_portaudio_version()[1]} {loaded}".strip()
 
 
+def run_checked(command: list[str]) -> subprocess.CompletedProcess[str]:
+    """Runs a program and, if it fails, raises with its exit code and the end of its error output (a missing
+    library, say), which a bare exit code would hide."""
+    result = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=TIMEOUT_SECONDS,
+                            check=False)
+    if result.returncode != 0:
+        output = (result.stderr or result.stdout).strip().splitlines()
+        raise RuntimeError(f"{Path(command[0]).name} exited with {result.returncode}: {output[-1] if output else ''}")
+    return result
+
+
 def run_program(name: str, *arguments: str) -> str:
     program = inside_bundle(shutil.which(name))
-    result = subprocess.run([program, *arguments], capture_output=True, text=True, timeout=TIMEOUT_SECONDS,
-                            check=True)
+    result = run_checked([program, *arguments])
     return (result.stdout or result.stderr).splitlines()[0] if (result.stdout or result.stderr) else program
 
 
@@ -113,7 +123,7 @@ def check_fluidsynth_render() -> str:
         song.save(midi_path)
         fluidsynth = inside_bundle(shutil.which("fluidsynth"))
         command = soundfont.build_fluidsynth_command(fluidsynth, soundfont_file, midi_path, wav_path)
-        subprocess.run(command, capture_output=True, timeout=TIMEOUT_SECONDS, check=True)
+        run_checked(command)
         size = wav_path.stat().st_size
     if size < 1000:
         raise RuntimeError(f"fluidsynth wrote {size} bytes")

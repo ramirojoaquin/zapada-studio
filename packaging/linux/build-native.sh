@@ -89,8 +89,12 @@ cp sfizz-1.2.3/build/library/bin/sfizz_render "$PREFIX/bin/"
 gcc -O2 -o "$OUT/AppRun" /packaging/launcher/launcher.c -I python/include/python3.12 -L python/lib -lpython3.12 \
     -Wl,-rpath,'$ORIGIN/python/lib'
 
-# The libraries the app loads, and everything they need that a desktop does not already have. The AppImage
-# excludelist (libc, libGL, libEGL, libX11, libasound, libfontconfig, libfreetype...) stays on the system.
+# The libraries the app loads, and everything they need that a desktop does not already have. What the AppImage
+# excludelist names (libc, libGL, libEGL, libX11, libasound, libfontconfig, libfreetype...) stays on the system: every
+# Linux desktop installs it, and a bundled copy would break there. libasound is the clearest case: the system's ALSA
+# loads its own plugins (the PipeWire and PulseAudio bridges) and configuration from the distribution's paths, so a
+# copy built on Ubuntu 22.04 finds no sound server on Fedora. Minimal containers lack these libraries; the release
+# self-test installs the ones a desktop has (.github/workflows/release.yml) instead of bundling them.
 EXCLUDED='^(linux-vdso|libc\.so|libm\.so|libmvec\.so|libdl\.so|librt\.so|libpthread\.so|ld-linux|libresolv\.so|libutil\.so|libGL|libEGL|libGLX|libGLdispatch|libOpenGL|libdrm|libgbm|libX|libxcb|libwayland|libasound\.so|libfontconfig|libfreetype|libharfbuzz\.so|libz\.so|libexpat|libgcc_s|libstdc\+\+|libuuid|libdbus|libglib|libgobject|libgthread|libgio|libsystemd|libudev|libcom_err|libgpg-error|libselinux|libpcre)'
 collect() {
     local binary=$1
