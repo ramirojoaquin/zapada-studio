@@ -7,150 +7,172 @@
   </picture>
 </p>
 
-App de escritorio para sacar temas de oído: abrís un video, un audio, un MIDI o una partitura y Zapada Studio te muestra las
-notas, separa los instrumentos y te deja practicar con la obra a la velocidad y en el tono que quieras.
+Desktop app for learning songs by ear: open a video, an audio file, a MIDI file or a score and Zapada Studio shows you
+the notes, separates the instruments and lets you practice with the song at any speed and in any key.
 
-![Una obra abierta en Zapada Studio: notas que caen sobre el teclado, con las dos manos en colores distintos](docs/images/obra.png)
+![A work open in Zapada Studio: notes falling onto the keyboard, with each hand in its own color](docs/images/work.png)
 
-## Qué hace
+## What it does
 
-- **Biblioteca de obras.** Cada obra es una carpeta con su video, su audio y todo lo que Zapada Studio saca de ella. Se crea
-  desde una URL (yt-dlp), un archivo de video o audio, un MIDI o una partitura (PDF, imagen, MusicXML, MuseScore, MEI,
-  ABC, Humdrum).
-- **Reproductor de práctica.** Velocidad y altura independientes (Rubber Band R3), loops A y B, marcadores, cuadro a
-  cuadro instantáneo, pantalla completa y atajos de teclado para todo (`Ctrl+K` abre la paleta de comandos).
-- **Notas en pantalla.** Piano roll que se desplaza o notas que caen sobre el teclado, con mano izquierda y derecha en
-  colores distintos, espectrograma por debajo y partitura sincronizada.
-- **Transcripción.** Audio de piano a MIDI con Transkun (en GPU o en CPU), notas de cualquier pista separada con el
-  motor de su familia (SwiftF0 en la voz, el bajo, los metales y las cuerdas frotadas; Basic Pitch en la guitarra y
-  el resto) y golpes de cada pieza de la batería.
-- **Separación de instrumentos.** Voz, bajo, batería, guitarra, piano y otros (BS-Roformer-SW), voz principal y coros,
-  las 6 piezas de la batería (DrumSep) y hasta 53 instrumentos dentro de "otros" (Mega 53), con un mezclador por pista
-  y el modo "Yo toco" para practicar sobre la banda sin tu parte.
-- **Letra.** Versos, palabras y sílabas de la voz principal con WhisperX.
-- **Partituras.** Lectura óptica de PDF e imágenes con Audiveris y una partitura borrador desde las notas transcriptas
-  (music21 y MuseScore).
-- **Acordes y estructura.** Acordes leídos del audio (Chordino) y secciones de la canción (intro, estrofa,
-  estribillo), editables.
-- **Práctica.** Metrónomo con cuenta previa, tomas grabadas encima de la obra, afinador y registro de práctica.
-- **Exportar.** Video MP4 con los visores, audio de la mezcla, MIDI, DAWproject y paquete `.zapada` para llevar la
-  obra a otra máquina.
-- **Teclado MIDI.** Modo de espera: la obra avanza cuando tocás la nota que sigue.
-- **Interfaz en español y en inglés**, con el cambio de idioma al instante.
+- **Library of works.** Each work is a folder with its video, its audio and everything Zapada Studio extracts from it.
+  It is created from a URL (yt-dlp), a video or audio file, a MIDI file or a score (PDF, image, MusicXML, MuseScore,
+  MEI, ABC, Humdrum).
+- **Practice player.** Independent speed and pitch (Rubber Band R3), A and B loops, markers, instant frame stepping,
+  fullscreen and keyboard shortcuts for everything (`Ctrl+K` opens the command palette).
+- **Notes on screen.** A scrolling piano roll or notes falling onto the keyboard, with the left and right hands in
+  different colors, a spectrogram underneath and a synchronized score.
+- **Transcription.** Piano audio to MIDI with Transkun (on GPU or CPU), notes of any separated track with the engine of
+  its family (SwiftF0 for voice, bass, brass and the lower bowed strings; YourMT3 for violin and viola; Basic Pitch for
+  guitar and the rest) and the hits of each drum piece.
+- **Instrument separation.** Every work is separated, whatever its mode: vocals, bass, drums, guitar, piano and other
+  (BS-Roformer-SW), lead and backing vocals, the 6 drum pieces (DrumSep) and up to 53 instruments inside "other"
+  (Mega 53). Empty tracks and leakage are moved to Discarded with a per-work Sensitivity, drums are told apart from
+  percussion, and a per-track mixer with "Play along" lets you practice over the band without your part.
+- **Lyrics.** Verses, words and syllables of the lead vocals with WhisperX.
+- **Scores.** Optical recognition of PDFs and images with Audiveris and a draft score from the transcribed notes
+  (music21 and MuseScore).
+- **Chords and structure.** Chords read from the audio (Chordino) and the song sections (intro, verse, chorus),
+  editable.
+- **Practice.** Metronome with count-in, takes recorded over the work, tuner and practice log.
+- **Export.** MP4 video with the viewers, audio of the mix, MIDI, DAWproject and a `.zapada` package to take the work to
+  another computer.
+- **MIDI keyboard.** Wait mode: the work moves on when you play the next note.
+- **Interface in English and Spanish**, switching language instantly.
 
-![La biblioteca de obras](docs/images/biblioteca.png)
+![The library of works](docs/images/library.png)
 
-## Instalación
+## Your content, your responsibility
 
-Bajá el instalador de tu sistema de la [última versión](https://github.com/ramirojoaquin/zapada-studio/releases/latest).
-No hace falta Python ni nada más: el instalador trae todo lo que la app necesita para abrir obras, reproducirlas y
-practicar. La primera vez que abrís la app, Zapada Studio mira tu placa de video y baja solo su motor de IA (el que
-separa instrumentos, transcribe y saca la letra): te dice antes cuánto baja (de 0,5 GB sin placa a unos 4 GB con una
-NVIDIA) y podés dejarlo para más tarde con "Más tarde". Si la descarga se corta, sigue desde donde quedó.
+Zapada Studio processes audio on your own computer. You are responsible for having the right to use the audio and
+video you import, whether it comes from YouTube, Spotify, another site or your own files, and for complying with the
+terms of the site you take it from and the copyright law that applies to you. Zapada Studio does not host, share or
+distribute any content: it does not include music, and what it downloads at your request stays in your library.
+
+## Installation
+
+Download the installer for your system from the [latest release](https://github.com/ramirojoaquin/zapada-studio/releases/latest).
+You do not need Python or anything else: the installer brings everything the app needs to open works, play them and
+practice. The first time you open the app, Zapada Studio looks at your graphics card and downloads its AI engine on its
+own (the one that separates instruments, transcribes and extracts the lyrics): it tells you first how much it will
+download (from 0.5 GB without a card to about 4 GB with an NVIDIA one) and you can postpone it with "Later". If the
+download is interrupted, it resumes where it stopped.
 
 ### Linux
 
-En una terminal, una sola línea (deja la app en `~/.local/bin` y en el menú de aplicaciones):
+In a terminal, a single line (it puts the app in `~/.local/bin` and in the applications menu):
 
 ```bash
 curl -fsSL https://github.com/ramirojoaquin/zapada-studio/releases/latest/download/install-linux.sh | sh
 ```
 
-O a mano: bajá `Zapada-Studio-<versión>-x86_64.AppImage`, dale permiso de ejecución (en Archivos, clic derecho >
-Propiedades > "Ejecutable como programa", o `chmod +x` en la terminal) y abrila con doble clic. La primera vez se agrega
-sola al menú de aplicaciones. Funciona en distribuciones con glibc 2.34 o más nueva (Ubuntu 22.04, Debian 12, Fedora
-35 y posteriores).
+Or by hand: download `Zapada-Studio-<version>-x86_64.AppImage`, make it executable (in Files, right click >
+Properties > "Executable as program", or `chmod +x` in the terminal) and open it with a double click. The first time it
+adds itself to the applications menu. It works on distributions with glibc 2.34 or newer (Ubuntu 22.04, Debian 12,
+Fedora 35 and later).
 
 ### Windows
 
-Bajá `Zapada-Studio-<versión>-x64.msi` y abrilo con doble clic. Se instala para tu usuario, sin pedir permisos de
-administrador, y queda en el menú Inicio. Si Windows muestra "Windows protegió tu PC", elegí "Más información" y
-después "Ejecutar de todas formas".
+Download `Zapada-Studio-<version>-x64.msi` and open it with a double click. It installs for your user, without asking
+for administrator rights, and appears in the Start menu. If Windows shows "Windows protected your PC", choose "More
+info" and then "Run anyway".
 
 ### macOS (Apple Silicon)
 
-En la Terminal, una sola línea (copia la app a Aplicaciones y macOS no pide nada más):
+In Terminal, a single line (it copies the app to Applications and macOS asks for nothing else):
 
 ```bash
 curl -fsSL https://github.com/ramirojoaquin/zapada-studio/releases/latest/download/install-macos.sh | sh
 ```
 
-O a mano: bajá `Zapada-Studio-<versión>-arm64.dmg`, abrilo y arrastrá Zapada Studio a Aplicaciones. Como la app no
-está notarizada por Apple, la primera vez macOS no la deja abrir. Se destraba una sola vez:
+Or by hand: download `Zapada-Studio-<version>-arm64.dmg`, open it and drag Zapada Studio to Applications. Since the app
+is not notarized by Apple, the first time macOS will not let it open. It is unlocked once:
 
-1. Abrí Zapada Studio. Aparece un aviso de que Apple no pudo verificarla: tocá "Listo".
-2. Abrí Ajustes del Sistema > Privacidad y seguridad y bajá hasta el mensaje sobre Zapada Studio.
-3. Tocá "Abrir igualmente", confirmá en el segundo aviso con "Abrir igualmente" y poné tu contraseña de la Mac.
+1. Open Zapada Studio. A notice says Apple could not verify it: click "Done".
+2. Open System Settings > Privacy & Security and scroll down to the message about Zapada Studio.
+3. Click "Open Anyway", confirm in the second notice with "Open Anyway" and enter your Mac password.
 
-Desde ahí abre normal, también después de cada actualización que baje la propia app.
+From then on it opens normally, also after each update the app downloads.
 
-### Requisitos
+## Hardware requirements
 
-- **Placa de video (opcional).** Con una NVIDIA, una AMD Radeon RX 7000 o 9000 (Linux), una Intel Arc o una Mac con
-  Apple Silicon los motores de IA van mucho más rápido. Sin placa, o si la placa no responde, todo corre en el
-  procesador: funciona igual, más lento. La app elige sola y avisa si no pudo usar la placa.
-- **Espacio en disco.** El instalador ocupa unos 0,5 GB y el motor de IA de 1 a 9 GB según la placa (con CUDA, unos
-  7,5 GB); los modelos de separación, unos 2,6 GB más.
-- **Instalar desde el código** (para desarrollar o en otro sistema): ver [CONTRIBUTING.md](CONTRIBUTING.md).
+Everything was measured on one development machine (a 12-core, 24-thread CPU and an 8 GB NVIDIA GPU); the details are
+in [docs/app.md](docs/app.md) ("Transcription without an NVIDIA GPU" and "Resources per step").
 
-## Uso desde la terminal
+- **Graphics card (recommended, not required).** An NVIDIA GPU is the tested path. AMD Radeon RX 7000 or 9000 (Linux),
+  Intel Arc and Apple Silicon are supported but have only been tested with a simulated PyTorch, not on real hardware.
+  The app picks the card on its own and says so when it falls back to the processor.
+- **Graphics memory.** Tested with 8 GB. The AI steps run one at a time when memory is short, and the heaviest single
+  step peaks at about 3.0 to 3.5 GB of VRAM (vocals separation and lyrics); other steps need 1 to 2.6 GB. The smallest
+  card that works: to be measured.
+- **Disk space.** The installer takes about 0.5 GB, the AI engine 1 to 9 GB depending on the card (about 7.5 GB with
+  CUDA) and the separation models about 2.6 GB more. Space per work (audio, separated tracks, notes and analysis): to be
+  measured.
+- **Without a graphics card.** Everything runs on the processor with the same results, only slower. On the measuring
+  machine, for a 4-minute song: piano transcription and the other note transcriptions are 3 to 4 times slower than on
+  the GPU (about 2 minutes), lyrics 5.6 times (about 8 minutes), and separating the mix, vocals and drums takes more
+  than an hour; separating the instruments inside "other" (Mega 53) takes about 3.5 hours and is best skipped. On a
+  computer with fewer cores it is slower still.
+- **Installing from source** (to develop, or on another system): see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Todo lo que hace la app también se puede correr a mano con `zapada-studio`:
+## Command line
 
-| Comando | Qué hace |
+Everything the app does can also be run by hand with `zapada-studio`:
+
+| Command | What it does |
 | --- | --- |
-| `zapada-studio app` | Abre la app |
-| `zapada-studio fetch <url o archivo> <carpeta-obra>` | Crea una obra: baja el video, arma el proxy y el audio |
-| `zapada-studio transcribe-audio <carpeta-obra>` | Audio de piano a MIDI (Transkun) |
-| `zapada-studio separate-stems <carpeta-obra>` | Separa los instrumentos |
-| `zapada-studio lyrics <carpeta-obra>` | Saca la letra de la voz principal |
-| `zapada-studio import-score <archivo> <carpeta>` | Partitura a MusicXML, MIDI y PDF |
+| `zapada-studio app` | Opens the app |
+| `zapada-studio fetch <url or file> <work-folder>` | Creates a work: downloads the video, builds the proxy and the audio |
+| `zapada-studio transcribe-audio <work-folder>` | Piano audio to MIDI (Transkun) |
+| `zapada-studio separate-stems <work-folder>` | Separates the instruments |
+| `zapada-studio lyrics <work-folder>` | Extracts the lyrics of the lead vocals |
+| `zapada-studio import-score <file> <folder>` | Score to MusicXML, MIDI and PDF |
 
-`zapada-studio` sin argumentos lista todos. La guía completa de la app y sus atajos está en [docs/app.md](docs/app.md) y el
-formato de las carpetas de obra en [docs/formats.md](docs/formats.md).
+`zapada-studio` without arguments lists them all. The full guide to the app and its shortcuts is in
+[docs/app.md](docs/app.md) and the format of the work folders in [docs/formats.md](docs/formats.md).
 
-## Pruebas
+## Tests
 
 ```bash
-QT_QPA_PLATFORM=offscreen uv run pytest -q           # en paralelo (8 workers); `-n 0` la corre en serie
+QT_QPA_PLATFORM=offscreen uv run pytest -q           # in parallel (8 workers); `-n 0` runs it serially
 ```
 
-Las pruebas corren sin ventana y sin GPU. Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md); la estructura del código
-y las reglas del proyecto están en [AGENTS.md](AGENTS.md).
+The tests run without a window and without a GPU. To contribute: [CONTRIBUTING.md](CONTRIBUTING.md); the code layout
+and the project rules are in [AGENTS.md](AGENTS.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
-## Licencia
+## License
 
-Zapada Studio es software libre bajo la [GNU General Public License](LICENSE), versión 3 o (a tu elección) cualquier versión
-posterior (GPL-3.0-or-later).
+Zapada Studio is free software under the [GNU General Public License](LICENSE), version 3 or (at your option) any later
+version (GPL-3.0-or-later).
 
-**Sin garantía y sin obligación de soporte.** Zapada Studio se ofrece "tal cual", sin ninguna garantía, en la medida en que lo
-permita la ley (secciones 15 y 16 de la GPL). Es un proyecto personal: no hay obligación de dar soporte, responder
-consultas, arreglar errores ni sacar actualizaciones. Los issues y los pull requests son bienvenidos, pero se atienden
-cuando se puede.
+**No warranty and no obligation to support.** Zapada Studio is offered "as is", without any warranty, to the extent
+permitted by law (sections 15 and 16 of the GPL). It is a personal project: there is no obligation to provide support,
+answer questions, fix bugs or release updates. Issues and pull requests are welcome, but they are handled when
+possible.
 
-## Créditos y licencias de terceros
+## Third-party credits and licenses
 
-Zapada Studio se apoya en software, modelos y datos de otras personas. El diálogo **Acerca de Zapada Studio** (botón ⓘ arriba a la
-derecha) lista cada componente, motor, modelo, dataset y fuente de datos con su licencia y su enlace, y marca "sin
-confirmar" lo que no se pudo verificar. El detalle de cada verificación, con la fuente consultada, está en
-[docs/licencias.md](docs/licencias.md).
+Zapada Studio relies on other people's software, models and data. The **About Zapada Studio** dialog (the ⓘ button at
+the top right) lists every component, engine, model, dataset and data source with its license and its link, and marks
+as "unconfirmed" what could not be verified. The detail of each check, with the source consulted, is in
+[docs/licenses.md](docs/licenses.md).
 
-![El diálogo Acerca de Zapada Studio con la licencia, las donaciones y los créditos](docs/images/acerca-de.png)
+![The About Zapada Studio dialog with the license, donations and credits](docs/images/about.png)
 
-Importante si pensás redistribuir Zapada Studio o usarla con fines comerciales: algunos modelos que usa hoy no declaran
-licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep). Desde el 2026-12-03 la letra usa solo modelos de
-alineación con licencia libre (el croata sale por versos). Los pesos no vienen en el repositorio: se bajan aparte. Ver
-[docs/licencias.md](docs/licencias.md).
+Important if you plan to redistribute Zapada Studio or use it commercially: some models it uses today do not declare a
+license (BS-Roformer-SW, the karaoke model by frazer and becruily, DrumSep). Since 2026-12-03 the lyrics use only
+alignment models with a free license (Croatian is aligned by verses). The weights are not in the repository: they are
+downloaded separately. See [docs/licenses.md](docs/licenses.md).
 
-## Contacto y soporte
+## Contact and support
 
-Para reportar un problema, en la app abrí la paleta de comandos (`Ctrl+K`) y elegí "Reportar un problema..." ("Report a problem..." con la interfaz en inglés) (o el botón del
-diálogo de atajos, `F1`). También podés abrir un
-[issue en GitHub](https://github.com/ramirojoaquin/zapada-studio/issues) o escribir a contacto@zapada.com.ar. Es un
-proyecto personal: no hay obligación de dar soporte.
+To report a problem, open the command palette in the app (`Ctrl+K`) and choose "Report a problem..." (or use the button
+in the shortcuts dialog, `F1`). You can also open an
+[issue on GitHub](https://github.com/ramirojoaquin/zapada-studio/issues) or write to contacto@zapada.com.ar. To report a
+security vulnerability, see [SECURITY.md](SECURITY.md). It is a personal project: there is no obligation to provide
+support. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
-## Donaciones
+## Donations
 
-Si Zapada Studio te sirve y querés apoyar el proyecto, podés hacerlo en
-[GitHub Sponsors](https://github.com/sponsors/ramirojoaquin). Las donaciones son voluntarias y no compran soporte:
-ayudan a que el proyecto siga.
+If Zapada Studio is useful to you and you want to support the project, you can do it through
+[GitHub Sponsors](https://github.com/sponsors/ramirojoaquin). Donations are voluntary and do not buy support: they help
+the project keep going.

@@ -15,7 +15,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -39,7 +39,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -63,7 +63,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -87,7 +87,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -111,7 +111,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -135,7 +135,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -159,7 +159,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -183,7 +183,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -207,7 +207,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -231,7 +231,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -255,7 +255,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -279,7 +279,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -303,7 +303,7 @@ musician_review = true
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]

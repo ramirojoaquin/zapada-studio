@@ -1,42 +1,43 @@
-# Marca de Zapada Studio
+# Zapada Studio brand
 
-El logo, sus fuentes, los design tokens y el manual de marca. El manual completo está en
-[`manual/index.html`](manual/index.html): abrilo servido por HTTP desde la raíz del repo (lee `tokens/tokens.json` y
-las capturas de `docs/images/`).
+The logo, its fonts, the design tokens and the brand manual. The full manual is in
+[`manual/index.html`](manual/index.html): open it served over HTTP from the root of the repository (it reads
+`tokens/tokens.json` and the screenshots in `docs/images/`).
 
-## La idea
+## The idea
 
-"Zapada" es lo que se improvisa: va con trazo a mano (Caveat Brush) y en ámbar. "Studio" es lo ordenado: va en
-Inter Display y en la grilla. La Z del ícono es una melodía de piano roll: 2 notas largas pintadas con las rayas del
-signo "=" de Caveat Brush y 3 notas cortas celestes, prolijas, en escalera, sobre un círculo tostado oscuro.
+"Zapada" (a jam session in Rioplatense Spanish) is what gets improvised: it is hand drawn (Caveat Brush) and amber.
+"Studio" is the orderly part: it is set in Inter Display and on the grid. The Z of the icon is a piano roll melody: 2
+long notes painted with the strokes of the "=" sign of Caveat Brush and 3 short, tidy sky blue notes in a staircase, on
+a dark toasted circle.
 
-## Archivos
+## Files
 
-| Archivo | Para qué |
+| File | What for |
 | --- | --- |
-| `../zapada.svg` | Ícono de la app: lo usan la ventana Acerca de y el instalador de escritorio |
-| `zapada-mark.svg` | La Z sola, sin círculo, para usar sobre fondo tostado |
-| `zapada-studio-dark.svg` | Logo completo para fondos oscuros |
-| `zapada-studio-light.svg` | Logo completo para fondos claros (con el círculo) |
-| `png/zapada-icon-<px>.png` | El ícono de 16 a 512 px |
-| `tokens/tokens.json` | Design tokens en formato W3C DTCG: la fuente de verdad para la web |
-| `tokens/tokens.css` | Variables CSS `--zs-*` generadas desde `tokens.json`; tema claro con `data-theme="light"` |
-| `manual/index.html` | Manual de marca |
-| `source/fonts/` | Caveat Brush y su licencia OFL |
-| `source/exploration/` | Las páginas con las que se eligió el logo, en orden: conceptos, variantes de la Z, fuentes, nombre a mano, trazos y trazos de Caveat Brush |
+| `../zapada.svg` | App icon: used by the About window and the desktop installer |
+| `zapada-mark.svg` | The Z alone, without the circle, for use on a toasted background |
+| `zapada-studio-dark.svg` | Full logo for dark backgrounds |
+| `zapada-studio-light.svg` | Full logo for light backgrounds (with the circle) |
+| `png/zapada-icon-<px>.png` | The icon from 16 to 512 px |
+| `tokens/tokens.json` | Design tokens in the W3C DTCG format: the source of truth for the web |
+| `tokens/tokens.css` | `--zs-*` CSS variables generated from `tokens.json`; light theme with `data-theme="light"` |
+| `manual/index.html` | Brand manual |
+| `source/fonts/` | Caveat Brush and its OFL license |
+| `source/exploration/` | The pages the logo was chosen with, in order: concepts, variants of the Z, fonts, hand-written name, strokes and Caveat Brush strokes |
 
-Todos los SVG tienen el texto pasado a curvas: no dependen de fuentes instaladas.
+Every SVG has its text converted to curves: they do not depend on installed fonts.
 
-## Cómo se regenera
+## How it is regenerated
 
-Nada de esto se edita a mano: se cambia el generador o `tokens.json` y se regenera.
+None of this is edited by hand: change the generator or `tokens.json` and regenerate.
 
 ```bash
 .venv/bin/python scripts/build-brand.py
 ```
 
-Necesita Inkscape, `rsvg-convert` y la fuente Inter Display del sistema (paquete `fonts-inter`). fontTools ya está en
-el entorno. Caveat Brush se toma de `source/fonts/` sin instalarla.
+It needs Inkscape, `rsvg-convert` and the system Inter Display font (package `fonts-inter`). fontTools is already in the
+environment. Caveat Brush is taken from `source/fonts/` without installing it.
 
-`tests/test_brand_tokens.py` comprueba que los colores de `tokens.json` sean los de `src/zapada/app/theme.py`, que
-`tokens.css` esté al día y que los textos lleguen al contraste AA.
+`tests/test_brand_tokens.py` checks that the colors of `tokens.json` are those of `src/zapada/app/ui/theme.py`, that
+`tokens.css` is up to date and that the texts reach AA contrast.

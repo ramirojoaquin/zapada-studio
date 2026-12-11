@@ -2,7 +2,7 @@
 
 Each license was verified on 2026-12-03 against the primary source (PyPI metadata, the repository license in the
 GitHub API, the Hugging Face model card, the dataset's official page or the text of the file itself); the detail
-of each lookup is in docs/licencias.md. Whatever could not be verified carries is_verified=False and the app marks
+of each lookup is in docs/licenses.md. Whatever could not be verified carries is_verified=False and the app marks
 it "unconfirmed". `identifiers` are the names under which the component appears in engines/ (package, imported
 module, weights file or model id): tests/test_credits.py fails if an engine or model in engines/ is not here.
 
