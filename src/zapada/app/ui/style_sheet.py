@@ -399,6 +399,15 @@ QToolButton#MuteButton:hover, QToolButton#SoloButton:hover {{ color: {text}; }}
 QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
 QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent_text}; color: {accent_text}; }}
 QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
+QToolButton#ArmButton {{
+    background: {bg}; border: 1px solid {danger}; border-radius: 5px; padding: 0; color: {danger};
+    font-size: {caption}px; font-weight: 700;
+}}
+QToolButton#ArmButton:hover {{ background: {danger_soft}; }}
+QToolButton#ArmButton:checked {{ background: {danger}; color: {bg}; }}
+#RecordingBanner {{ background: {danger_soft}; border: 1px solid {danger}; border-radius: 6px; }}
+#RecordingBanner QLabel {{ color: {text}; font-size: {caption}px; font-weight: 600; }}
+QPushButton#RecordingStop {{ background: {danger}; color: {bg}; border: none; border-radius: 4px; padding: 1px 10px; }}
 QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; }}
 
 /* Multitrack view: lane headers */
@@ -406,6 +415,7 @@ QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; 
 #LaneHeader[selected="true"] {{ background: {raised}; }}
 #LaneHeader[mine="true"] {{ background: {accent_faint}; }}
 #LaneHeader[open="true"] {{ background: {accent_soft}; }}
+#LaneHeader[armed="true"] {{ background: {danger_soft}; }}
 QLabel#LaneName {{ font-weight: 600; }}
 #LaneHeader[strip="true"] QLabel#LaneName {{ font-size: {caption}px; }}
 #MultitrackBar {{ background: {surface}; border-bottom: 1px solid {border}; }}

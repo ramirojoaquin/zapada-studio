@@ -58,9 +58,9 @@ def test_the_remaining_steps_respect_their_dependencies(tmp_path):
     paths = imported_work(tmp_path)
     states = pipeline.derive_stage_states(paths)
     plan = pipeline.plan_remaining(states, set())
-    assert plan.steps == ["transcribe-audio", "analyze", "score", "chords", "structure"]
+    assert plan.steps == ["transcribe-audio", "analyze", "beats", "score", "chords", "structure"]
     en_cola = pipeline.plan_remaining(states, {"transcribe-audio"})
-    assert en_cola.steps == ["analyze", "score", "chords", "structure"]
+    assert en_cola.steps == ["analyze", "beats", "score", "chords", "structure"]
 
 
 def test_chords_and_sections_join_the_remaining_steps_once(tmp_path):

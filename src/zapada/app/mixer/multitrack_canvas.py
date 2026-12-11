@@ -27,6 +27,7 @@ from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QFontMetricsF, QHelp
 from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
+from zapada.app.mixer.recorded_lanes import RecordingProgress
 from zapada.app.mixer.section_names import section_text
 from zapada.app.ui import theme
 from zapada.app.ui.display_format import format_clock
@@ -115,6 +116,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     seek_requested = Signal(float)
     loop_requested = Signal(float, float)
     open_requested = Signal(str)
+    recorded_menu_requested = Signal(str, QPoint)  # lane of a recorded track and the global point of the click
     transcribe_requested = Signal(str)
     selection_changed = Signal(str)
     view_changed = Signal()
@@ -144,6 +146,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self.mine_track = ""
         self.mine_guide_percent: int | None = None
         self.selected_track = ""
+        # What is being recorded, for the live waveform of its lane.
+        self.recording: RecordingProgress | None = None
         self.open_track = ""
         self.is_strip = False
         self.lane_height = DEFAULT_LANE_HEIGHT
@@ -636,11 +640,20 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self._pan_drag = _PanDrag(point.x(), point.y(), self.time_view.start)
 
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
-        """The right click (and the Menu key) on the ruler offers to add an annotation at that instant. It only goes
-        through this event: the right click of a real mouse also delivers a QContextMenuEvent and would open the menu
-        twice."""
-        if self.is_strip or event.pos().y() >= self.ruler_height():
+        """The right click (and the Menu key) on the ruler offers to add an annotation at that instant; on a recorded
+        lane it asks for the menu of that track. It only goes through this event: the right click of a real mouse
+        also delivers a QContextMenuEvent and would open the menu twice."""
+        if self.is_strip:
             super().contextMenuEvent(event)
+            return
+        if event.pos().y() >= self.ruler_height():
+            position = self.lane_at(event.pos().y())
+            lane = self.lanes[position] if position >= 0 else None
+            if lane is not None and lane.recorded is not None:
+                self.recorded_menu_requested.emit(lane.track, event.globalPos())
+                event.accept()
+            else:
+                super().contextMenuEvent(event)
             return
         self._show_ruler_menu(QPointF(event.pos()), event.globalPos())
         event.accept()

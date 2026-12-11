@@ -37,6 +37,7 @@ from omr_tools.tempo_map import (
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics.document import read_lyrics_document
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.score.beat_map import read_beats_file
 from zapada.score.score_parts import (
     PIANO_TRACK,
     STAFF_GRAND,
@@ -48,7 +49,14 @@ from zapada.score.score_parts import (
 )
 from zapada.transcription.hands import split_hands
 from zapada.transcription.notes_io import apply_saved_hands, write_text_atomically
-from zapada.works.work import TRANSCRIPTION_DIR_NAME, WORK_FILE_NAME, WorkPaths
+from zapada.works.work import (
+    ANALYSIS_DIR_NAME,
+    AUDIO_FILE_NAME,
+    BEATS_FILE_NAME,
+    TRANSCRIPTION_DIR_NAME,
+    WORK_FILE_NAME,
+    WorkPaths,
+)
 
 SOURCE_ORDER = ("piano-stem", "audio", "midi")
 PARTS_VERSION = 1
@@ -73,15 +81,18 @@ def find_source(transcription_dir: Path, requested: str | None) -> str:
 
 
 def tracked_beats(transcription_dir: Path, source: str, notes: list[dict]) -> tuple[list[float], list[float], bool]:
-    """Beat This beats and downbeats (or from the cache); with no audio or cache, a fixed tempo."""
-    audio_path = transcription_dir / "audio.wav"
-    beats_cache = transcription_dir / "score" / f"{source}.beats.json"
+    """Beat This beats and downbeats (analysis/beats.json, shared with the metronome, or the cache an older score step
+    left); with no audio or cache, a fixed tempo."""
+    audio_path = transcription_dir / AUDIO_FILE_NAME
+    beats_file = transcription_dir / ANALYSIS_DIR_NAME / BEATS_FILE_NAME
+    legacy_cache = transcription_dir / "score" / f"{source}.beats.json"
     if audio_path.is_file():
-        beats, downbeats = load_or_track_beats(audio_path, beats_cache)
+        beats, downbeats = load_or_track_beats(audio_path, beats_file, legacy_cache)
         return beats, downbeats, True
-    if beats_cache.is_file():
-        cached = json.loads(beats_cache.read_text(encoding="utf-8"))
-        return cached["beats"], cached["downbeats"], True
+    for cache_path in (beats_file, legacy_cache):
+        document = read_beats_file(cache_path)
+        if document is not None:
+            return document.beats, document.downbeats, True
     beats, downbeats = estimate_fixed_beats(notes)
     return beats, downbeats, False
 

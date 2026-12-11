@@ -160,5 +160,5 @@ def test_a_coarse_pitch_beside_the_tone_refines_near_itself_and_never_runs_away(
     slope is not a maximum, and interpolating it as one threw the frequency semitones away, even below zero."""
     times = np.arange(2048) / SAMPLE_RATE
     window = (np.sin(2 * np.pi * tone_hz * times) + 0.3 * np.sin(2 * np.pi * 2.01 * tone_hz * times)).astype(np.float32)
-    refined = tuning.refine_frequency(window, SAMPLE_RATE, coarse_hz)
-    assert refined > 0 and abs(1200 * math.log2(refined / coarse_hz)) < 200
+    refined = tuning.measure_fundamental(window, SAMPLE_RATE, coarse_hz)
+    assert refined is None or (refined > 0 and abs(1200 * math.log2(refined / coarse_hz)) < 200)

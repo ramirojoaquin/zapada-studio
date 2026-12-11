@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada.audio.takes import is_recorded_track
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines
@@ -115,14 +116,16 @@ def part_engine(part: Part) -> str | None:
 
 def select_jobs(work_root: Path, mode: str | None = None) -> list[TrackJob]:
     """The parts the step transcribes, in the order of the Part menu (with `mode`, those of that mode instead of the
-    one in work.json). Without separation there are none (the mix belongs to transcribe-audio)."""
+    one in work.json). Without separation there are none (the mix belongs to transcribe-audio). The tracks the person
+    recorded are not the work's: they are transcribed on request only."""
     parts = available_parts(work_root, mode)
     if parts and parts[0].track == MIX_PART:
         return []
     has_curated_units = any(is_curated_unit(part.track) for part in parts)
     jobs = []
     for part in parts:
-        if not part.can_transcribe or (has_curated_units and part.track == OTHERS_STEM):
+        if (not part.can_transcribe or is_recorded_track(part.track)
+                or (has_curated_units and part.track == OTHERS_STEM)):
             continue
         engine = part_engine(part)
         if engine is not None:

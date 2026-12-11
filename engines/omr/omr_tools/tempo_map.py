@@ -2,7 +2,6 @@
 the app or the beat tracking, in that order of priority."""
 from __future__ import annotations
 
-import itertools
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,6 +13,7 @@ from omr_tools.align import Alignment, map_score_to_time
 from omr_tools.grid import beat_position, fit_beats_to_notes, measure_lengths, measure_starts
 from omr_tools.score_reference import ScoreReference
 from zapada.errors import CodedError
+from zapada.score.beat_map import bars_from_downbeats, grid_from_bars
 
 SOURCE_ALIGNMENT = "alignment"
 SOURCE_ALIGNMENT_DOWNBEATS = "alignment+downbeats"
@@ -23,7 +23,6 @@ SOURCE_FIXED = "fixed"
 
 TAP_MATCH_RATIO = 0.5  # a marked downbeat corrects the nearest aligned measure if it is within half a measure
 CORRECTION_REACH_MEASURES = 2  # the correction of a downbeat fades out over this number of measures
-INNER_BEAT_MARGIN = 0.3  # fraction of the beat: a detected beat this close to the measure edge does not count as inner
 SPAN_TOLERANCE_SECONDS = 0.1  # notes that start just before the first measure are kept
 
 
@@ -68,23 +67,6 @@ def read_downbeats(markers_path: Path) -> list[float]:
         raise CodedError("downbeats-not-list", path=str(markers_path))
     times = sorted({float(entry["time"]) for entry in entries})
     return times
-
-
-def _grid_from_boundaries(boundaries: list[float], numerators: list[int],
-                          inner_beats: list[list[float] | None]) -> tuple[list[float], list[tuple[int, int]]]:
-    """Beats and measures from the measure starts (plus the end of the last one) and the inner beats."""
-    beats: list[float] = []
-    measures: list[tuple[int, int]] = []
-    for index, numerator in enumerate(numerators):
-        start, end = boundaries[index], boundaries[index + 1]
-        inner = inner_beats[index]
-        if inner is None or len(inner) != numerator - 1:
-            inner = [start + (end - start) * step / numerator for step in range(1, numerator)]
-        measures.append((len(beats), numerator))
-        beats.append(start)
-        beats.extend(inner)
-    beats.append(boundaries[-1])
-    return beats, measures
 
 
 def assign_taps_to_measures(taps: list[float], measure_times: np.ndarray) -> tuple[dict[int, float], list[float]]:
@@ -181,35 +163,15 @@ def tempo_map_from_alignment(reference: ScoreReference, alignment: Alignment, ta
                     (beats[0], beats[-1]), details, warnings)
 
 
-def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float], tracked_downbeats: list[float]) -> TempoMap:
+def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float],
+                             tracked_downbeats: list[float]) -> TempoMap:
     """The marked downbeats are exact measure starts (the first is measure 1). The inner beats come from the
     tracking; after the last marked one it continues with the detected downbeats."""
-    if len(taps) < 2:
-        raise CodedError("downbeats-too-few")
-    if len(tracked_beats) < 2:
-        raise CodedError("beats-missing")
-    tracked = np.asarray(tracked_beats)
-    global_period = float(np.median(np.diff(tracked)))
-    last_tap_period = taps[-1] - taps[-2]
-    continuation = [value for value in tracked_downbeats if value > taps[-1] + 0.5 * last_tap_period]
-    starts = list(taps) + continuation
-    final_end = starts[-1] + (starts[-1] - starts[-2])
-    boundaries = [*starts, final_end]
-    numerators: list[int] = []
-    inner_beats: list[list[float] | None] = []
-    for start, end in itertools.pairwise(boundaries):
-        inside = tracked[(tracked >= start) & (tracked <= end)]
-        period = float(np.median(np.diff(inside))) if len(inside) >= 3 else global_period
-        numerator = max(1, round((end - start) / period))
-        margin = INNER_BEAT_MARGIN * period
-        inner = tracked[(tracked > start + margin) & (tracked < end - margin)]
-        numerators.append(numerator)
-        inner_beats.append([float(value) for value in inner])
-    numerators[-1] = numerators[-2]
-    inner_beats[-1] = None
-    beats, measures = _grid_from_boundaries(boundaries, numerators, inner_beats)
-    details = {"alignment": None, "downbeats_used": len(taps), "tracked_measures_after_downbeats": len(continuation)}
-    return TempoMap(SOURCE_DOWNBEATS, beats, measures, list(range(1, len(measures) + 1)), (taps[0], final_end), details)
+    bars = bars_from_downbeats(taps, tracked_beats, tracked_downbeats)
+    beats, measures = grid_from_bars(bars)
+    details = {"alignment": None, "downbeats_used": len(taps), "tracked_measures_after_downbeats": bars.continued}
+    span = (taps[0], bars.boundaries[-1])
+    return TempoMap(SOURCE_DOWNBEATS, beats, measures, list(range(1, len(measures) + 1)), span, details)
 
 
 def tempo_map_from_beat_tracker(notes: list[dict], beats: list[float], downbeats: list[float], source: str) -> TempoMap:

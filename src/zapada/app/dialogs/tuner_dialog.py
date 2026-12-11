@@ -1,6 +1,7 @@
 """Tuner: listens to the microphone chosen in Settings and shows the nearest note and how many cents it
 deviates, with a needle. Chromatic, or with the open strings of an instrument sheet (the target note is the
-nearest string). The reference A (415 to 466 Hz) is saved in Settings. It only listens while the window is open."""
+nearest string). The reference A (415 to 466 Hz) is saved in Settings. It only listens while the window is open.
+What it shows comes from `tuning.PitchTracker`, which holds the note and averages the readings so it does not jump."""
 from __future__ import annotations
 
 import threading
@@ -27,12 +28,10 @@ from zapada.audio.audio_input import AudioInput
 from zapada.errors import CodedError
 from zapada.instruments.catalog import Instrument, load_catalog
 
-# How often the latest input is analyzed (ms): about 10 readings per second are enough for a smooth needle.
-ANALYSIS_INTERVAL_MS = 100
+# How often the latest input is analyzed (ms), the pace the tracker counts its readings in.
+ANALYSIS_INTERVAL_MS = round(tuning.READING_INTERVAL_SECONDS * 1000)
 # Seconds of audio kept (more than enough for what is analyzed).
 BUFFER_SECONDS = 1.0
-# Consecutive empty readings after which the note is considered finished (with 100 ms between readings, 0.4 s).
-EMPTY_READINGS_TO_CLEAR = 4
 # Within this tolerance (cents) the needle is painted as in tune.
 IN_TUNE_CENTS = 5.0
 NEEDLE_RANGE_CENTS = 50.0
@@ -86,10 +85,11 @@ class TunerDialog(QDialog):
         self.setModal(False)
         self.detector = tuning.PitchDetector()
         self.reference_hz = settings.tuner_reference_hz
+        self.tracker = tuning.PitchTracker(float(self.reference_hz))
         self.last_reading: tuning.PitchReading | None = None
+        self.state: tuning.TunerState | None = None
         self.is_listening = False
         self._hint: Callable[[], str] | None = None
-        self._empty_readings = 0
         self._blocks: deque[np.ndarray] = deque()
         self._buffered_frames = 0
         self._sample_rate = 0
@@ -209,11 +209,21 @@ class TunerDialog(QDialog):
         strings = self.target_strings
         self.strings_label.setVisible(bool(strings))
         self.strings_label.setText("  ".join(tuning.note_name(note) for note in strings))
+        self._configure_tracker()
+
+    def _configure_tracker(self) -> None:
+        """The reference or the strings changed: the tracker starts over and the needle waits for the next note."""
+        previous = self.tracker.state
+        self.tracker.configure(float(self.reference_hz), self.target_strings)
+        if previous is not None and self.tracker.state is None:
+            self.state = None
+            self._show_idle()
 
     def set_reference(self, reference_hz: int) -> None:
         self.reference_hz = max(MIN_REFERENCE_HZ, min(MAX_REFERENCE_HZ, int(reference_hz)))
         self.settings.tuner_reference_hz = self.reference_hz
         self.reference_stepper.set_value_text(str(self.reference_hz), self.reference_hz == DEFAULT_REFERENCE_HZ)
+        self._configure_tracker()
 
     def _step_reference(self, direction: int) -> None:
         self.set_reference(self.reference_hz + direction)
@@ -252,6 +262,8 @@ class TunerDialog(QDialog):
         self._task.cancel()
         self.audio_input.unsubscribe(self._on_block)
         self.is_listening = False
+        self.tracker.reset()
+        self.state = None
         with self._lock:
             self._blocks.clear()
             self._buffered_frames = 0
@@ -292,32 +304,31 @@ class TunerDialog(QDialog):
         self.hint_label.setText(self._hint() if self._hint is not None else "")
 
     def _show_reading(self, reading: tuning.PitchReading | None) -> None:
-        if reading is None:
-            self._empty_readings += 1
-            if self._empty_readings >= EMPTY_READINGS_TO_CLEAR:
-                self.last_reading = None
-                self._show_idle()
+        if reading is not None:
+            self.last_reading = reading
+        state = self.tracker.update(None if reading is None else reading.frequency_hz)
+        if state == self.state:
             return
-        self._empty_readings = 0
-        self.last_reading = reading
-        strings = self.target_strings
-        if strings:
-            note, cents = tuning.nearest_target(reading.frequency_hz, strings, float(self.reference_hz))
-        else:
-            note, cents = reading.midi_note, reading.cents
-        self.note_label.setText(tuning.note_name(note))
-        self.meter.set_cents(cents)
-        self.cents_label.setText(self._cents_text(cents))
-        self._set_hint(lambda: self._direction_text(cents))
-        self.cents_label.setProperty("in_tune", abs(cents) <= IN_TUNE_CENTS)
+        self.state = state
+        if state is None:
+            self.last_reading = None
+            self._show_idle()
+            return
+        self.note_label.setText(tuning.note_name(state.midi_note))
+        self.meter.set_cents(state.cents)
+        self.cents_label.setText(self._cents_text(state.shown_cents))
+        is_in_tune = abs(state.shown_cents) <= IN_TUNE_CENTS
+        self._set_hint(lambda: self._direction_text(is_in_tune, state.shown_cents))
+        self.cents_label.setProperty("in_tune", is_in_tune)
         repolish(self.cents_label)
 
     @staticmethod
-    def _cents_text(cents: float) -> str:
-        return f"{cents:+.0f} ¢"
+    def _cents_text(cents: int) -> str:
+        return f"{cents:+d} ¢"
 
-    def _direction_text(self, cents: float) -> str:
-        if abs(cents) <= IN_TUNE_CENTS:
+    @staticmethod
+    def _direction_text(is_in_tune: bool, cents: int) -> str:
+        if is_in_tune:
             return translate("TunerDialog", "In tune")
         return (translate("TunerDialog", "Too high: tune it down") if cents > 0
                 else translate("TunerDialog", "Too low: tune it up"))

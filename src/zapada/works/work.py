@@ -29,6 +29,8 @@ TRANSCRIPTION_DIR_NAME = "Transcription"
 LEGACY_WORK_FILE_NAME = "obra.json"
 LEGACY_TRANSCRIPTION_DIR_NAME = "Transcripcion"
 BACKUP_DIR_NAME = "backups"
+ANALYSIS_DIR_NAME = "analysis"
+BEATS_FILE_NAME = "beats.json"
 AUDIO_FILE_NAME = "audio.wav"
 # Notes sources of a work (`midi/<source>.notes.json`) in the order a viewer picks one: the separated piano (Transkun
 # over the piano stem) wins over the mix, and an imported score over a MIDI file.
@@ -112,7 +114,7 @@ class WorkPaths:
 
     @property
     def takes_file(self) -> Path:
-        """Manifest of the takes recorded over the work (docs/formats.md, "Recorded takes")."""
+        """Recorded tracks and their takes (docs/formats.md, "Recorded tracks and takes")."""
         return self.transcription_dir / "takes.json"
 
     @property
@@ -184,12 +186,17 @@ class WorkPaths:
 
     @property
     def analysis_dir(self) -> Path:
-        return self.transcription_dir / "analysis"
+        return self.transcription_dir / ANALYSIS_DIR_NAME
 
     @property
     def chords_file(self) -> Path:
         """Chords read from the audio with Chordino (docs/formats.md)."""
         return self.analysis_dir / "chords.json"
+
+    @property
+    def beats_file(self) -> Path:
+        """Beats and downbeats of the audio, the one beat source of the metronome and the score (docs/formats.md)."""
+        return self.analysis_dir / BEATS_FILE_NAME
 
     @property
     def structure_file(self) -> Path:

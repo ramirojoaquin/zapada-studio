@@ -24,7 +24,7 @@ from zapada.works.clean_audio import build_arguments as clean_audio_arguments
 from zapada.works.media import MediaKind
 from zapada.works.modes import mode_value
 from zapada.works.pipeline import CLEAN_AUDIO_STAGE
-from zapada.works.stages import IMPORT_SCORE_STAGE
+from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -96,6 +96,10 @@ class WorkActionsMixin(WorkViewHost):
             return
         self.task_requested.emit(self.runner.remaining_task(self.paths.root, self.work_title()))
 
+    def detect_beats(self) -> None:
+        """"Detect the beat" of the metronome: queues the beats step."""
+        self.run_step(BEATS_STAGE)
+
     def separate_instruments(self) -> None:
         if self.paths is None:
             return
@@ -165,6 +169,7 @@ class WorkActionsMixin(WorkViewHost):
             self._refresh_transcriptions()
             return
         self._refresh_after_new_notes()
+        self.refresh_click_grid_after_job(job)
         self.reload_lyrics_after_job(job)
         self.reload_harmony_after_job(job)
 

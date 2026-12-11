@@ -62,127 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Importing</source>
         <translation>正在匯入</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="48"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Detecting the kind of work</source>
         <translation>正在偵測作品類型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Separating instruments</source>
         <translation>正在分離樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Sorting the separated tracks</source>
         <translation>正在整理分離出的音軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Transcribing audio</source>
         <translation>正在轉寫音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
+        <location filename="../tasks/step_labels.py" line="53"/>
         <source>Transcribing the piano</source>
         <translation>正在轉寫鋼琴</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="54"/>
         <source>Analyzing the spectrogram</source>
         <translation>正在分析頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Computing the spectrogram of a track</source>
         <translation>正在計算音軌的頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Reading the chords</source>
         <translation>正在辨識和弦</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Finding the song sections</source>
         <translation>正在尋找歌曲段落</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
+        <source>Detecting the beat</source>
+        <translation>正在偵測節拍</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Generating the score</source>
         <translation>正在產生樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Importing the score</source>
         <translation>正在匯入樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Separating the vocals</source>
         <translation>正在分離人聲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribing the lyrics</source>
         <translation>正在轉寫歌詞</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Separating the drum kit</source>
         <translation>正在分離鼓組</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Optimizing the mix</source>
         <translation>正在最佳化混音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Separating the other instruments</source>
         <translation>正在分離其他樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Transcribing the notes</source>
         <translation>正在轉寫音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Exporting the video</source>
         <translation>正在匯出影片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Exporting the audio</source>
         <translation>正在匯出音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Cleaning the audio</source>
         <translation>正在清理音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="70"/>
         <source>Exporting the work</source>
         <translation>正在匯出作品</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="71"/>
         <source>Installing the AI engine</source>
         <translation>正在安裝 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Installing a program</source>
         <translation>正在安裝程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Transcribing {part}</source>
         <translation>正在轉寫 {part}</translation>
     </message>
@@ -975,84 +980,94 @@
 <context>
     <name>ClickPanel</name>
     <message>
-        <location filename="../work/click_panel.py" line="40"/>
+        <location filename="../work/click_panel.py" line="41"/>
         <source>Metronome</source>
         <translation>節拍器</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="41"/>
+        <location filename="../work/click_panel.py" line="42"/>
         <source>Metronome over the music, following the tempo of the work  (Shift+K)</source>
         <translation>在音樂之上播放節拍器，跟隨作品的速度 (Shift+K)</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="44"/>
-        <location filename="../work/click_panel.py" line="73"/>
+        <location filename="../work/click_panel.py" line="45"/>
+        <location filename="../work/click_panel.py" line="79"/>
         <source>Off</source>
         <translation>關</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="44"/>
+        <location filename="../work/click_panel.py" line="45"/>
         <source>1 bar</source>
         <translation>1 小節</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="44"/>
+        <location filename="../work/click_panel.py" line="45"/>
         <source>2 bars</source>
         <translation>2 小節</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="51"/>
+        <location filename="../work/click_panel.py" line="52"/>
         <source>Separate instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="52"/>
+        <location filename="../work/click_panel.py" line="53"/>
         <source>The metronome plays over the separated tracks: separate the instruments to use it</source>
         <translation>節拍器在分離出的音軌之上播放：請先分離樂器才能使用</translation>
     </message>
     <message>
+        <location filename="../work/click_panel.py" line="56"/>
+        <source>Detect the beat</source>
+        <translation>偵測節拍</translation>
+    </message>
+    <message>
         <location filename="../work/click_panel.py" line="57"/>
+        <source>Find the beats of the song in its audio so the metronome follows its tempo</source>
+        <translation>在歌曲音訊中找出節拍，讓節拍器跟隨其速度</translation>
+    </message>
+    <message>
+        <location filename="../work/click_panel.py" line="62"/>
         <source>Fixed tempo</source>
         <translation>固定速度</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="61"/>
+        <location filename="../work/click_panel.py" line="66"/>
         <source>METRONOME AND COUNT-IN</source>
         <translation>節拍器與預備拍</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="64"/>
+        <location filename="../work/click_panel.py" line="69"/>
         <source>Count-in</source>
         <translation>預備拍</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="69"/>
+        <location filename="../work/click_panel.py" line="75"/>
         <source>Bars of click before playing starts from a pause.</source>
         <translation>從暫停狀態開始播放前的節拍小節數。</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="71"/>
+        <location filename="../work/click_panel.py" line="77"/>
         <source>Use this tempo instead of the one of the work (0: the one of the work).</source>
         <translation>使用此速度代替作品自身的速度（0：使用作品自身的速度）。</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="75"/>
-        <location filename="../work/click_panel.py" line="86"/>
+        <location filename="../work/click_panel.py" line="81"/>
+        <location filename="../work/click_panel.py" line="93"/>
         <source>Auto</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="110"/>
+        <location filename="../work/click_panel.py" line="117"/>
         <source>The metronome needs the separated tracks.</source>
         <translation>節拍器需要分離出的音軌。</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="112"/>
-        <source>The metronome needs a tempo: mark the bars (B) or set a fixed tempo.</source>
-        <translation>節拍器需要速度：請標記小節 (B) 或設定固定速度。</translation>
+        <location filename="../work/click_panel.py" line="119"/>
+        <source>The metronome needs a beat: detect the beat, mark the bars (B) or set a fixed tempo.</source>
+        <translation>節拍器需要節拍：請偵測節拍、標記小節（B）或設定固定速度。</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="114"/>
+        <location filename="../work/click_panel.py" line="121"/>
         <source>Counting in...</source>
         <translation>預備拍中...</translation>
     </message>
@@ -2370,53 +2385,53 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="62"/>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="61"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
         <source>Lanes</source>
         <translation>音道</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="63"/>
+        <location filename="../viewers/song_viewer_options.py" line="62"/>
         <source>One lane per piece of the kit</source>
         <translation>套鼓的每個部件一條音道</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="64"/>
+        <location filename="../viewers/song_viewer_options.py" line="63"/>
         <source>Staff</source>
         <translation>五線譜</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="65"/>
+        <location filename="../viewers/song_viewer_options.py" line="64"/>
         <source>The hits on a drum staff</source>
         <translation>鼓譜上的敲擊</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Kit</source>
         <translation>鼓組</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="70"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>讓鼓組隨每次敲擊亮起</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <location filename="../viewers/song_viewer_options.py" line="72"/>
         <source>On</source>
         <translation>開</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>Pieces</source>
         <translation>部件</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="84"/>
+        <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>Choose which pieces to show</source>
         <translation>選擇要顯示的部件</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="87"/>
+        <location filename="../viewers/song_viewer_options.py" line="86"/>
         <source>All pieces</source>
         <translation>所有部件</translation>
     </message>
@@ -3251,26 +3266,41 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="215"/>
+        <source>Could not read the beats file {path}</source>
+        <translation>無法讀取節拍檔案 {path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="216"/>
+        <source>This work has no audio to find the beat in: {path}</source>
+        <translation>此作品沒有可用來尋找節拍的音訊：{path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="217"/>
+        <source>No beat was found in the audio of this work</source>
+        <translation>在此作品的音訊中找不到節拍</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>Could not read the notes {path}</source>
         <translation>無法讀取音符 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>No notes file was found in {directory}</source>
         <translation>在 {directory} 中沒有找到音符檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>The notes of {source} are empty</source>
         <translation>{source} 的音符為空</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>音符超出了速度圖的範圍</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>未安裝 MuseScore（{path}）</translation>
     </message>
@@ -3280,462 +3310,472 @@
         <translation>LRCLIB 要求稍候：請在 {seconds} 秒後重試</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore 在 {seconds} 秒內沒有完成</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore 失敗（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>未安裝 Audiveris（{path}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris 失敗（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} 無法安裝在 {platform} 上</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not unpack the downloaded program</source>
         <translation>無法解壓縮下載的程式</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>無法讀取 AI 引擎清單 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>無法安裝 AI 引擎（{tool}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI 引擎已安裝，但在這台電腦上無法執行</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path} 中的磁碟空間不足，無法安裝 AI 引擎：需要 {needed_mb} MB，僅剩 {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>檢視設定檔的版本（{version}）不受支援</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>檢視設定檔在 {field} 中有無效的值：{value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>The view file is not valid</source>
         <translation>檢視設定檔無效</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>Could not read {path}</source>
         <translation>無法讀取 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path} 不包含 JSON 物件</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not save {path}</source>
         <translation>無法儲存 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>標記檔案的版本（{version}）不受支援</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Could not read the markers in {path}</source>
         <translation>無法讀取 {path} 中的標記</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>Could not save the markers in {path}</source>
         <translation>無法將標記儲存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>練習紀錄的版本（{version}）不受支援</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not read the practice history in {path}</source>
         <translation>無法讀取 {path} 中的練習紀錄</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not save the practice history in {path}</source>
         <translation>無法將練習紀錄儲存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>Could not read the score sync in {path}</source>
         <translation>無法讀取 {path} 中的樂譜同步</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not save the score sync in {path}</source>
         <translation>無法將樂譜同步儲存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>註記檔案的版本（{version}）不受支援</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not read the annotations in {path}</source>
         <translation>無法讀取 {path} 中的註記</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not save the annotations in {path}</source>
         <translation>無法將註記儲存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>作品還沒有可匯出的音符：請先轉寫一個聲部</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>Could not read the notes in {path}</source>
         <translation>無法讀取 {path} 中的音符</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>Could not write the file {path}</source>
         <translation>無法寫入檔案 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} 不是有效的 Zapada 封裝</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>該封裝的版本（{version}）不受支援：請更新 Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>該封裝含有不安全的項目（{entry}），未被開啟</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>Could not create the work in {path}</source>
         <translation>無法在 {path} 建立作品</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path} 的磁碟空間不足，無法匯入此套件：需要 {needed_mb} MB，可用 {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>此套件的檔案過多（{count}），未開啟</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>Could not read the work file {path}</source>
         <translation>無法讀取作品檔案 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>作品 {path} 同時有 Transcripcion 和 Transcription 資料夾：只保留一個</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not read the tempo map {path}</source>
         <translation>無法讀取速度圖 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun 無法寫入 MIDI 檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>Not run: a step it needs failed</source>
         <translation>未執行：它所需的某個步驟失敗了</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not start {script}</source>
         <translation>無法啟動 {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>MIDI is not available on this computer</source>
         <translation>這台電腦上無法使用 MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>MIDI 鍵盤「{port}」已中斷連線</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>MIDI 鍵盤「{port}」未連線</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>無法開啟 MIDI 鍵盤「{port}」</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>MIDI 輸出「{port}」已中斷連線</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>MIDI 輸出「{port}」未連線</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>無法開啟 MIDI 輸出「{port}」</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Audio input is not available on this computer</source>
         <translation>這台電腦上無法使用音訊輸入</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>Could not open the microphone</source>
         <translation>無法開啟麥克風</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>麥克風沒有收到校準的喀嗒聲：請調高音量或靠近一些</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>規律的敲擊太少：請跟著每一下喀嗒聲敲擊，然後重試</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>敲擊早於喀嗒聲，或比喀嗒聲晚太久：請與喀嗒聲同步敲擊</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>無法讀取此作品已錄製的錄音</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>已錄製的錄音是由更新版本的應用程式儲存的</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>Could not save the take</source>
         <translation>無法儲存錄音</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>沒有錄到任何內容：錄製期間請跟著一起演奏</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>That take no longer exists</source>
         <translation>該錄音已不存在</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
+        <source>That recorded track no longer exists</source>
+        <translation>該錄音音軌已不存在</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="297"/>
+        <source>The track &quot;{track}&quot; has no take yet: record into it first</source>
+        <translation>音軌「{track}」還沒有錄音：請先在其中錄音</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>錄音需要作品的分離音軌</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>請以 100 % 速度且不移調錄音，這樣錄音才能與作品保持同步</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>無法開啟攝影機：錄音將只包含音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>攝影機錄製失敗：錄音已僅以音訊儲存</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>None of the takes has a camera video to show</source>
         <translation>沒有任何錄音帶有可顯示的攝影機影片</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>Could not back up the previous results</source>
         <translation>無法備份先前的結果</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The work has no audio to transcribe</source>
         <translation>此作品沒有可轉寫的音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>此作品沒有分離出的音軌「{track}」</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>音軌「{track}」是靜音的：沒有可轉寫的內容</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>「{track}」是其段落的一條線：轉寫該段落時會一併轉寫</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>沒有樂器「{instrument}」</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>無法從音軌「{track}」轉寫樂器「{instrument}」</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>鼓組尚未拆分為各個部件：請先分離人聲和鼓</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>音符轉寫失敗（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>音符轉寫模型 {path} 已損壞，或不是預期的模型</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>無法讀取已轉寫聲部的清單 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>{engine} 引擎無法轉寫 {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>無法讀取聲部 {path} 已儲存的轉寫</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>The step ended with an unexpected error</source>
         <translation>該步驟因意外錯誤而結束</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>無法讀取影片資訊（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>無法取得縮圖（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube 搜尋失敗（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>無法讀取清單（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>無法檢查檔案（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>無法產生剪輯用影片（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>無法擷取音訊（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>無法合併影片和音訊（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>無法重新封裝影片（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>影片下載失敗（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="340"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>音訊下載失敗（結束代碼 {exit_code}）</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="344"/>
         <source>The audio has decoding errors</source>
         <translation>音訊有解碼錯誤</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="345"/>
         <source>The video has decoding errors</source>
         <translation>影片有解碼錯誤</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="342"/>
+        <location filename="../tasks/error_messages.py" line="348"/>
         <source>The step failed</source>
         <translation>該步驟失敗</translation>
     </message>
@@ -4330,22 +4370,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Download</source>
         <translation>下載</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Read the file</source>
         <translation>讀取檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Read the score</source>
         <translation>讀取樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Prepare video</source>
         <translation>準備影片</translation>
     </message>
@@ -4417,69 +4457,69 @@
 <context>
     <name>HistoryPanel</name>
     <message>
-        <location filename="../work/click_panel.py" line="130"/>
+        <location filename="../work/click_panel.py" line="138"/>
         <source>Delete the practice time and scores of this work.</source>
         <translation>刪除此作品的練習時間和成績。</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="135"/>
+        <location filename="../work/click_panel.py" line="143"/>
         <source>PRACTICE HISTORY</source>
         <translation>練習紀錄</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="145"/>
+        <location filename="../work/click_panel.py" line="153"/>
         <source>Delete history</source>
         <translation>刪除紀錄</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="146"/>
+        <location filename="../work/click_panel.py" line="154"/>
         <source>Delete the practice time and scores of this work? This cannot be undone.</source>
         <translation>要刪除此作品的練習時間和成績嗎？此操作無法復原。</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="153"/>
+        <location filename="../work/click_panel.py" line="161"/>
         <source>{hours} h {minutes} min</source>
         <translation>{hours} 小時 {minutes} 分鐘</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="156"/>
+        <location filename="../work/click_panel.py" line="164"/>
         <source>{minutes} min</source>
         <translation>{minutes} 分鐘</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="157"/>
+        <location filename="../work/click_panel.py" line="165"/>
         <source>{seconds} s</source>
         <translation>{seconds} 秒</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/click_panel.py" line="161"/>
+        <location filename="../work/click_panel.py" line="169"/>
         <source>Total: {total}  ·  this week: {week}  ·  streak: %n days</source>
         <translation>
             <numerusform>總計：{total}  ·  本週：{week}  ·  連續：%n 天</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="166"/>
+        <location filename="../work/click_panel.py" line="174"/>
         <source>{start} to {end}</source>
         <translation>{start} 至 {end}</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="168"/>
+        <location filename="../work/click_panel.py" line="176"/>
         <source>Whole work</source>
         <translation>整個作品</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="169"/>
+        <location filename="../work/click_panel.py" line="177"/>
         <source>{name}: {time}, up to {speed} %</source>
         <translation>{name}：{time}，最高 {speed} %</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="172"/>
+        <location filename="../work/click_panel.py" line="180"/>
         <source>, chords {accuracy} %</source>
         <translation>，和弦 {accuracy} %</translation>
     </message>
     <message>
-        <location filename="../work/click_panel.py" line="174"/>
+        <location filename="../work/click_panel.py" line="182"/>
         <source>Nothing practiced yet.</source>
         <translation>還沒有練習紀錄。</translation>
     </message>
@@ -4674,107 +4714,112 @@
         <translation>程式尚未輸出任何內容</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="573"/>
+        <location filename="../tasks/jobs.py" line="579"/>
         <source>Transcribe the part: {part}</source>
         <translation>轉寫聲部：{part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="583"/>
+        <location filename="../tasks/jobs.py" line="589"/>
         <source>Spectrogram of {part}</source>
         <translation>{part} 的頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/jobs.py" line="596"/>
+        <source>Transcribe the lyrics: {part}</source>
+        <translation>轉寫歌詞：{part}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names}（第 {pass_number} 輪，共 {passes} 輪）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="233"/>
+        <location filename="../tasks/step_labels.py" line="237"/>
         <source>drum hits</source>
         <translation>鼓點</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="294"/>
         <source>Frame {done} of {total}</source>
         <translation>第 {done} 格，共 {total} 格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="294"/>
         <source>Frame {done}</source>
         <translation>第 {done} 格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="291"/>
+        <location filename="../tasks/step_labels.py" line="295"/>
         <source>Segment {done} of {total}</source>
         <translation>第 {done} 段，共 {total} 段</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="292"/>
+        <location filename="../tasks/step_labels.py" line="296"/>
         <source>Segment {done}</source>
         <translation>第 {done} 段</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="293"/>
+        <location filename="../tasks/step_labels.py" line="297"/>
         <source>Block {done} of {total}</source>
         <translation>第 {done} 區塊，共 {total} 區塊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="293"/>
+        <location filename="../tasks/step_labels.py" line="297"/>
         <source>Block {done}</source>
         <translation>第 {done} 區塊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="298"/>
         <source>Tile {done} of {total}</source>
         <translation>第 {done} 片，共 {total} 片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="298"/>
         <source>Tile {done}</source>
         <translation>第 {done} 片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="299"/>
         <source>Sheet {done} of {total}</source>
         <translation>第 {done} 頁，共 {total} 頁</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="299"/>
         <source>Sheet {done}</source>
         <translation>第 {done} 頁</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="300"/>
         <source>Track {done} of {total}</source>
         <translation>第 {done} 軌，共 {total} 軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="300"/>
         <source>Track {done}</source>
         <translation>第 {done} 軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="301"/>
+        <location filename="../tasks/step_labels.py" line="305"/>
         <source>{rate} fps</source>
         <translation>{rate} 影格/秒</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="308"/>
+        <location filename="../tasks/step_labels.py" line="312"/>
         <source>on GPU</source>
         <translation>使用 GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="310"/>
+        <location filename="../tasks/step_labels.py" line="314"/>
         <source>on CPU (slower)</source>
         <translation>使用 CPU（較慢）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="318"/>
+        <location filename="../tasks/step_labels.py" line="322"/>
         <source>almost done</source>
         <translation>即將完成</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="319"/>
+        <location filename="../tasks/step_labels.py" line="323"/>
         <source>{time} left</source>
         <translation>剩餘 {time}</translation>
     </message>
@@ -4800,62 +4845,62 @@
 <context>
     <name>KaraokeSettingsDialog</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="273"/>
+        <location filename="../viewers/song_viewer_options.py" line="272"/>
         <source>Sung part of the line</source>
         <translation>該行已唱的部分</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <location filename="../viewers/song_viewer_options.py" line="273"/>
         <source>Not sung yet</source>
         <translation>尚未唱到</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <location filename="../viewers/song_viewer_options.py" line="274"/>
         <source>Lines already sung</source>
         <translation>已唱過的行</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="276"/>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>Next lines</source>
         <translation>接下來的行</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="277"/>
+        <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="325"/>
+        <location filename="../viewers/song_viewer_options.py" line="324"/>
         <source>Karaoke settings</source>
         <translation>卡拉 OK 設定</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="330"/>
+        <location filename="../viewers/song_viewer_options.py" line="329"/>
         <source>Lines before the current one</source>
         <translation>目前行之前的行數</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="331"/>
+        <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines after the current one</source>
         <translation>目前行之後的行數</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="332"/>
+        <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Size of the current line</source>
         <translation>目前行的大小</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="333"/>
+        <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Size of the other lines</source>
         <translation>其他行的大小</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="360"/>
         <source>Reset</source>
         <translation>重設</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="362"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Back to the factory values</source>
         <translation>恢復原廠值</translation>
     </message>
@@ -6280,212 +6325,212 @@
         <translation>隱藏任務</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="266"/>
         <source>Parallel jobs: manual.</source>
         <translation>平行任務：手動。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="266"/>
         <source>Parallel jobs: automatic.</source>
         <translation>平行任務：自動。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="284"/>
         <source>Colors: standard.</source>
         <translation>色彩：標準。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="284"/>
         <source>Colors: colorblind palette.</source>
         <translation>色彩：色盲友善配色。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="292"/>
         <source>Theme: follow the system.</source>
         <translation>主題：跟隨系統。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="292"/>
         <source>Theme: dark.</source>
         <translation>主題：深色。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="291"/>
+        <location filename="../main_window.py" line="293"/>
         <source>Theme: light.</source>
         <translation>主題：淺色。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="431"/>
+        <location filename="../main_window.py" line="433"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>作品庫資料夾由 ZAPADA_LIBRARY_DIR 變數設定。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="438"/>
+        <location filename="../main_window.py" line="440"/>
         <source>Library folder: {folder}</source>
         <translation>作品庫資料夾：{folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="479"/>
+        <location filename="../main_window.py" line="481"/>
         <source>Settings saved.</source>
         <translation>設定已儲存。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="515"/>
         <source>Open work</source>
         <translation>開啟作品</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="515"/>
         <source>Could not open the work:
 {error}</source>
         <translation>無法開啟作品：
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="530"/>
+        <location filename="../main_window.py" line="532"/>
         <source>Delete work</source>
         <translation>刪除作品</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="531"/>
+        <location filename="../main_window.py" line="533"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>「{title}」有任務正在進行，無法刪除。請等它們完成，或先取消。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="684"/>
+        <location filename="../main_window.py" line="686"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>若要新增作品，請貼上網址或選擇檔案。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="544"/>
+        <location filename="../main_window.py" line="546"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>無法將「{title}」移到垃圾桶：{error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="550"/>
+        <location filename="../main_window.py" line="552"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>「{title}」已移到垃圾桶。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="569"/>
+        <location filename="../main_window.py" line="571"/>
         <source>Could not save the changes: {error}</source>
         <translation>無法儲存變更：{error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="583"/>
         <source>Recreate work</source>
         <translation>重新建立作品</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="584"/>
+        <location filename="../main_window.py" line="586"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>「{title}」有任務正在進行，無法重新建立。請等它們完成，或先取消。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="593"/>
+        <location filename="../main_window.py" line="595"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>「{title}」的原始來源無法使用（{source}），因此無法重新建立。未作任何變更。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="594"/>
+        <location filename="../main_window.py" line="596"/>
         <source>no source recorded</source>
         <translation>沒有記錄來源</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="601"/>
+        <location filename="../main_window.py" line="603"/>
         <source>Recreate: {name}</source>
         <translation>重新建立：{name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="617"/>
+        <location filename="../main_window.py" line="619"/>
         <source>Open local file</source>
         <translation>開啟本機檔案</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="625"/>
-        <location filename="../main_window.py" line="653"/>
-        <location filename="../main_window.py" line="664"/>
+        <location filename="../main_window.py" line="627"/>
+        <location filename="../main_window.py" line="655"/>
+        <location filename="../main_window.py" line="666"/>
         <source>Import work package</source>
         <translation>匯入作品封裝</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="626"/>
+        <location filename="../main_window.py" line="628"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada 作品封裝 (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="634"/>
+        <location filename="../main_window.py" line="636"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>已有一個作品封裝正在匯入。請等它完成。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="637"/>
+        <location filename="../main_window.py" line="639"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>正在匯入作品封裝「{name}」...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="656"/>
+        <location filename="../main_window.py" line="658"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>已從作品封裝匯入作品「{title}」。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="682"/>
+        <location filename="../main_window.py" line="684"/>
         <source>New work</source>
         <translation>新增作品</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="688"/>
+        <location filename="../main_window.py" line="690"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>只能匯入單首 Spotify 歌曲，不能匯入專輯、播放清單或演出者。請貼上單首歌曲的連結。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="713"/>
         <source>Job failed: {label}</source>
         <translation>任務失敗：{label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="712"/>
+        <location filename="../main_window.py" line="714"/>
         <source>Show details</source>
         <translation>顯示詳細資料</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="714"/>
+        <location filename="../main_window.py" line="716"/>
         <source>Job finished: {label}</source>
         <translation>任務完成：{label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="719"/>
+        <location filename="../main_window.py" line="721"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>此步驟需要 {name}，但尚未安裝。Zapada Studio 可以為你安裝。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="720"/>
-        <location filename="../main_window.py" line="725"/>
+        <location filename="../main_window.py" line="722"/>
+        <location filename="../main_window.py" line="727"/>
         <source>Install {name}</source>
         <translation>安裝 {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="732"/>
+        <location filename="../main_window.py" line="734"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio 已加入應用程式選單。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="764"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version} 已發布。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="765"/>
         <source>Download</source>
         <translation>下載</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="769"/>
+        <location filename="../main_window.py" line="771"/>
         <source>Quit</source>
         <translation>結束</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="769"/>
+        <location filename="../main_window.py" line="771"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>有任務正在進行。結束會取消它們。仍要結束嗎？</translation>
     </message>
@@ -6708,82 +6753,82 @@
         <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="193"/>
+        <location filename="../mixer/mixer_dock.py" line="202"/>
         <source>flat</source>
         <translation>平直</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="258"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="259"/>
         <source>Equalizer of this track</source>
         <translation>此音軌的等化器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="233"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <source>Low</source>
         <translation>低頻</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="233"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <source>Mid</source>
         <translation>中頻</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="234"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <source>Mid Hz</source>
         <translation>中頻 Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="234"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <source>High</source>
         <translation>高頻</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="235"/>
+        <location filename="../mixer/mixer_dock.py" line="262"/>
         <source>High-pass</source>
         <translation>高通</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="341"/>
+        <location filename="../mixer/mixer_dock.py" line="368"/>
         <source>Master</source>
         <translation>主控</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="345"/>
+        <location filename="../mixer/mixer_dock.py" line="372"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="381"/>
+        <location filename="../mixer/mixer_dock.py" line="410"/>
         <source>Close the mixer</source>
         <translation>關閉混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="399"/>
+        <location filename="../mixer/mixer_dock.py" line="428"/>
         <source>Metronome</source>
         <translation>節拍器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="432"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>restored</source>
         <translation>已還原</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="465"/>
         <source>Mixer</source>
         <translation>混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="442"/>
+        <location filename="../mixer/mixer_dock.py" line="471"/>
         <source>Restore the mixer</source>
         <translation>還原混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="442"/>
+        <location filename="../mixer/mixer_dock.py" line="471"/>
         <source>Maximize the mixer</source>
         <translation>最大化混音器</translation>
     </message>
@@ -7032,276 +7077,276 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="147"/>
-        <location filename="../mixer/multitrack_view.py" line="117"/>
+        <location filename="../mixer/mixer_dock.py" line="153"/>
+        <location filename="../mixer/multitrack_view.py" line="122"/>
         <source>Open</source>
         <translation>開啟</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="226"/>
-        <location filename="../mixer/multitrack_view.py" line="189"/>
+        <location filename="../mixer/mixer_dock.py" line="253"/>
+        <location filename="../mixer/multitrack_view.py" line="215"/>
         <source>I play</source>
         <translation>我來彈</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="227"/>
-        <location filename="../mixer/multitrack_view.py" line="190"/>
+        <location filename="../mixer/mixer_dock.py" line="254"/>
+        <location filename="../mixer/multitrack_view.py" line="216"/>
         <source>I play this part</source>
         <translation>我來彈這個聲部</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="229"/>
-        <location filename="../mixer/multitrack_view.py" line="194"/>
+        <location filename="../mixer/mixer_dock.py" line="256"/>
+        <location filename="../mixer/multitrack_view.py" line="220"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>在其檢視器中開啟（按兩下音道）</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="453"/>
+        <location filename="../mixer/multitrack_canvas.py" line="457"/>
         <source>Read chords from the audio</source>
         <translation>從音訊辨識和弦</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="462"/>
+        <location filename="../mixer/multitrack_canvas.py" line="466"/>
         <source>Find the sections</source>
         <translation>尋找段落</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="652"/>
+        <location filename="../mixer/multitrack_canvas.py" line="665"/>
         <source>Add an annotation here</source>
         <translation>在此新增註記</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="109"/>
+        <location filename="../mixer/multitrack_lanes.py" line="115"/>
         <source>Queued for transcription</source>
         <translation>已排隊等待轉寫</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="111"/>
+        <location filename="../mixer/multitrack_lanes.py" line="117"/>
         <source>Transcribing... {percent}</source>
         <translation>正在轉寫... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="114"/>
+        <location filename="../mixer/multitrack_lanes.py" line="120"/>
         <source>Could not transcribe</source>
         <translation>無法轉寫</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="115"/>
+        <location filename="../mixer/multitrack_lanes.py" line="121"/>
         <source>No notes yet</source>
         <translation>還沒有音符</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="122"/>
+        <location filename="../mixer/multitrack_lanes.py" line="128"/>
         <source>Retry</source>
         <translation>重試</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="124"/>
+        <location filename="../mixer/multitrack_lanes.py" line="130"/>
         <source>Transcribe</source>
         <translation>轉寫</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="131"/>
+        <location filename="../mixer/multitrack_lanes.py" line="137"/>
         <source>Muted: you play it</source>
         <translation>已靜音：由你來彈</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="132"/>
+        <location filename="../mixer/multitrack_lanes.py" line="138"/>
         <source>Guide, {percent} %</source>
         <translation>參考，{percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="163"/>
+        <location filename="../mixer/multitrack_section.py" line="184"/>
         <source>Chords queued</source>
         <translation>和弦已排隊</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="163"/>
+        <location filename="../mixer/multitrack_section.py" line="184"/>
         <source>Sections queued</source>
         <translation>段落已排隊</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="185"/>
         <source>Reading chords... {percent}</source>
         <translation>正在辨識和弦... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="185"/>
         <source>Finding sections... {percent}</source>
         <translation>正在尋找段落... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="191"/>
+        <location filename="../mixer/multitrack_view.py" line="217"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>我來彈這個聲部（這裡還沒有它的音符）</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="317"/>
+        <location filename="../mixer/multitrack_view.py" line="358"/>
         <source>Bars</source>
         <translation>小節</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="318"/>
+        <location filename="../mixer/multitrack_view.py" line="359"/>
         <source>A-B loop: drag</source>
         <translation>A-B 循環：拖曳</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="319"/>
-        <location filename="../mixer/multitrack_view.py" line="469"/>
+        <location filename="../mixer/multitrack_view.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="519"/>
         <source>Chords</source>
         <translation>和弦</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="321"/>
-        <location filename="../mixer/multitrack_view.py" line="533"/>
+        <location filename="../mixer/multitrack_view.py" line="362"/>
+        <location filename="../mixer/multitrack_view.py" line="583"/>
         <source>Sections</source>
         <translation>段落</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="322"/>
+        <location filename="../mixer/multitrack_view.py" line="363"/>
         <source>Click: loop</source>
         <translation>按一下：循環</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="377"/>
+        <location filename="../mixer/multitrack_view.py" line="419"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>按兩下音道或按「開啟」，在其檢視器中查看</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="380"/>
+        <location filename="../mixer/multitrack_view.py" line="424"/>
         <source>Lane height</source>
         <translation>音道高度</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="386"/>
+        <location filename="../mixer/multitrack_view.py" line="430"/>
         <source>Height of the lanes</source>
         <translation>音道的高度</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="389"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>縮小（Ctrl+滾輪）</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="394"/>
+        <location filename="../mixer/multitrack_view.py" line="440"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>放大（Ctrl+滾輪）</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="395"/>
+        <location filename="../mixer/multitrack_view.py" line="441"/>
         <source>Follow playhead</source>
         <translation>跟隨播放頭</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="396"/>
+        <location filename="../mixer/multitrack_view.py" line="442"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>播放時音道會跟隨播放頭</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="399"/>
+        <location filename="../mixer/multitrack_view.py" line="445"/>
         <source>Mixer</source>
         <translation>混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="424"/>
-        <location filename="../mixer/multitrack_view.py" line="426"/>
+        <location filename="../mixer/multitrack_view.py" line="474"/>
+        <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>the whole work</source>
         <translation>整個作品</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="428"/>
+        <location filename="../mixer/multitrack_view.py" line="478"/>
         <source>closed</source>
         <translation>已關閉</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="430"/>
+        <location filename="../mixer/multitrack_view.py" line="480"/>
         <source>on</source>
         <translation>開</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="470"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>和弦選項：來源、名稱或級數、簡化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="476"/>
+        <location filename="../mixer/multitrack_view.py" line="526"/>
         <source>Source</source>
         <translation>來源</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="477"/>
+        <location filename="../mixer/multitrack_view.py" line="527"/>
         <source>Audio</source>
         <translation>音訊</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="478"/>
+        <location filename="../mixer/multitrack_view.py" line="528"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="480"/>
+        <location filename="../mixer/multitrack_view.py" line="530"/>
         <source>Written as</source>
         <translation>標示方式</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="481"/>
+        <location filename="../mixer/multitrack_view.py" line="531"/>
         <source>Names</source>
         <translation>名稱</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="482"/>
+        <location filename="../mixer/multitrack_view.py" line="532"/>
         <source>Degrees</source>
         <translation>級數</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="483"/>
+        <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Both</source>
         <translation>兩者</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="488"/>
+        <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Simplify</source>
         <translation>簡化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="490"/>
+        <location filename="../mixer/multitrack_view.py" line="540"/>
         <source>Read again</source>
         <translation>重新辨識</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="493"/>
+        <location filename="../mixer/multitrack_view.py" line="543"/>
         <source>Chord sheet</source>
         <translation>和弦譜</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="500"/>
+        <location filename="../mixer/multitrack_view.py" line="550"/>
         <source>audio, names, not simplified</source>
         <translation>音訊，名稱，未簡化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="533"/>
+        <location filename="../mixer/multitrack_view.py" line="583"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>按一下：循環 · 按兩下：重新命名 · 拖曳邊緣：移動</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="538"/>
+        <location filename="../mixer/multitrack_view.py" line="588"/>
         <source>Find again</source>
         <translation>重新尋找</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="551"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>All parts</source>
         <translation>所有聲部</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="552"/>
+        <location filename="../mixer/multitrack_view.py" line="602"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n 條音軌</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="795"/>
+        <location filename="../mixer/multitrack_view.py" line="869"/>
         <source>{seconds} s</source>
         <translation>{seconds} 秒</translation>
     </message>
@@ -7646,76 +7691,81 @@
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="28"/>
+        <source>Detect the beat</source>
+        <translation>偵測節拍</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Generate score</source>
         <translation>產生樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Import score</source>
         <translation>匯入樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Separate the lead and backing vocals</source>
         <translation>分離主唱和和聲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Transcribe the lyrics</source>
         <translation>轉寫歌詞</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Separate the drum kit</source>
         <translation>分離鼓組</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Optimize the mix</source>
         <translation>最佳化混音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Separate the other instruments</source>
         <translation>分離其他樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Transcribe a part</source>
         <translation>轉寫一個聲部</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Transcribe the notes</source>
         <translation>轉寫音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Export video</source>
         <translation>匯出影片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Export audio</source>
         <translation>匯出音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Clean the audio</source>
         <translation>清理音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Export the work</source>
         <translation>匯出作品</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Install the AI engine</source>
         <translation>安裝 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Install a program</source>
         <translation>安裝程式</translation>
     </message>
@@ -7728,27 +7778,27 @@
         <translation>先前的結果已複製到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Complete missing steps</source>
         <translation>補完缺少的步驟</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Import work</source>
         <translation>匯入作品</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Separate instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Change the mode</source>
         <translation>變更模式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Generate score</source>
         <translation>產生樂譜</translation>
     </message>
@@ -8279,7 +8329,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="354"/>
-        <location filename="../player/mix_control.py" line="786"/>
+        <location filename="../player/mix_control.py" line="792"/>
         <source>Could not seek: {error}</source>
         <translation>無法跳轉：{error}</translation>
     </message>
@@ -8392,122 +8442,127 @@
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="54"/>
-        <source>The metronome needs a tempo: set a fixed one or mark the bars of the work.</source>
-        <translation>節拍器需要速度：請設定固定速度，或標記作品的小節。</translation>
+        <source>The metronome needs a beat: detect the beat of the song, set a fixed tempo or mark the bars of the work.</source>
+        <translation>節拍器需要節拍：請偵測歌曲的節拍、設定固定速度或標記作品的小節。</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="56"/>
+        <location filename="../player/practice_tools.py" line="57"/>
         <source>The metronome needs a work with audio.</source>
         <translation>節拍器需要有音訊的作品。</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="97"/>
+        <location filename="../player/practice_tools.py" line="100"/>
         <source>Separate instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="98"/>
-        <location filename="../player/practice_tools.py" line="130"/>
+        <location filename="../player/practice_tools.py" line="101"/>
+        <location filename="../player/practice_tools.py" line="137"/>
         <source>Fixed tempo</source>
         <translation>固定速度</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="128"/>
+        <location filename="../player/practice_tools.py" line="102"/>
+        <source>Detect the beat</source>
+        <translation>偵測節拍</translation>
+    </message>
+    <message>
+        <location filename="../player/practice_tools.py" line="135"/>
         <source>Fixed tempo 1 bpm slower</source>
         <translation>固定速度慢 1 bpm</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="129"/>
+        <location filename="../player/practice_tools.py" line="136"/>
         <source>Fixed tempo 1 bpm faster</source>
         <translation>固定速度快 1 bpm</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="135"/>
+        <location filename="../player/practice_tools.py" line="142"/>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="158"/>
         <location filename="../player/practice_tools.py" line="165"/>
+        <location filename="../player/practice_tools.py" line="172"/>
         <source>Auto</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="221"/>
+        <location filename="../player/practice_tools.py" line="229"/>
         <source>Metronome settings</source>
         <translation>節拍器設定</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="248"/>
-        <location filename="../player/practice_tools.py" line="250"/>
-        <location filename="../player/practice_tools.py" line="378"/>
-        <location filename="../player/practice_tools.py" line="385"/>
-        <location filename="../player/practice_tools.py" line="389"/>
+        <location filename="../player/practice_tools.py" line="256"/>
+        <location filename="../player/practice_tools.py" line="258"/>
+        <location filename="../player/practice_tools.py" line="388"/>
+        <location filename="../player/practice_tools.py" line="395"/>
+        <location filename="../player/practice_tools.py" line="399"/>
         <source>off</source>
         <translation>關</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="334"/>
+        <location filename="../player/practice_tools.py" line="344"/>
         <source>Recording plays your take over the separated instruments, and this work has none yet.</source>
         <translation>錄音會把你的演奏疊在分離出的樂器之上，而此作品尚未有分離出的樂器。</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="347"/>
+        <location filename="../player/practice_tools.py" line="357"/>
         <source>Metronome</source>
         <translation>節拍器</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="362"/>
+        <location filename="../player/practice_tools.py" line="372"/>
         <source>Tuner</source>
         <translation>調音器</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="372"/>
+        <location filename="../player/practice_tools.py" line="382"/>
         <source>Count-in</source>
         <translation>預備拍</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="372"/>
+        <location filename="../player/practice_tools.py" line="382"/>
         <source>Count-in 1</source>
         <translation>預備拍 1</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="373"/>
+        <location filename="../player/practice_tools.py" line="383"/>
         <source>Count-in 2</source>
         <translation>預備拍 2</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="381"/>
+        <location filename="../player/practice_tools.py" line="391"/>
         <source>Click over the music, following the tempo of the work. The arrow opens the tempo and the volume.</source>
         <translation>在音樂之上播放節拍聲，跟隨作品的速度。箭頭可開啟速度和音量設定。</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="385"/>
+        <location filename="../player/practice_tools.py" line="395"/>
         <source>1 bar</source>
         <translation>1 小節</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="386"/>
+        <location filename="../player/practice_tools.py" line="396"/>
         <source>2 bars</source>
         <translation>2 小節</translation>
     </message>
     <message>
-        <location filename="../player/practice_tools.py" line="387"/>
+        <location filename="../player/practice_tools.py" line="397"/>
         <source>Count-in before playing from a pause: {state}. Click to change it.</source>
         <translation>從暫停狀態開始播放前的預備拍：{state}。按一下變更。</translation>
     </message>
     <message>
-        <location filename="../work/work_practice_tools.py" line="251"/>
+        <location filename="../work/work_practice_tools.py" line="249"/>
         <source>Record a take</source>
         <translation>錄製一段錄音</translation>
     </message>
     <message>
-        <location filename="../work/work_practice_tools.py" line="252"/>
+        <location filename="../work/work_practice_tools.py" line="250"/>
         <source>A take is recorded with the work at 100 % and not transposed, so it stays in time with it.</source>
         <translation>錄音是在作品 100 % 速度且不移調下錄製的，這樣才能與作品保持同步。</translation>
     </message>
     <message>
-        <location filename="../work/work_practice_tools.py" line="255"/>
+        <location filename="../work/work_practice_tools.py" line="253"/>
         <source>Back to 100 % without transposing, and record</source>
         <translation>回到 100 % 且不移調，並開始錄音</translation>
     </message>
@@ -8631,19 +8686,197 @@
         <translation>錄音需要作品處於 100 % 速度且不移調。按一下即可回到該狀態並錄音。</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="67"/>
+        <location filename="../ui/record_chip.py" line="77"/>
         <source>Record</source>
         <translation>錄音</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="78"/>
+        <location filename="../ui/record_chip.py" line="88"/>
         <source>Stop recording and save the take</source>
         <translation>停止錄音並儲存這段錄音</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="82"/>
+        <location filename="../ui/record_chip.py" line="92"/>
         <source>Record yourself with the microphone while the work plays</source>
         <translation>在作品播放時用麥克風錄下自己</translation>
+    </message>
+</context>
+<context>
+    <name>Recording</name>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="37"/>
+        <source>Transcribe notes</source>
+        <translation>轉寫音符</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="41"/>
+        <source>Transcribe lyrics</source>
+        <translation>轉寫歌詞</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="48"/>
+        <location filename="../work/recorded_tracks.py" line="179"/>
+        <source>Show in folder</source>
+        <translation>在資料夾中顯示</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="55"/>
+        <source>Rename...</source>
+        <translation>重新命名...</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="57"/>
+        <source>Remove track...</source>
+        <translation>移除音軌...</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="64"/>
+        <location filename="../mixer/recording_controls.py" line="225"/>
+        <source>Instrument</source>
+        <translation>樂器</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="66"/>
+        <location filename="../mixer/recording_controls.py" line="213"/>
+        <source>Not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="87"/>
+        <source>Versions</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="94"/>
+        <location filename="../work/recorded_tracks.py" line="224"/>
+        <source>Delete version</source>
+        <translation>刪除版本</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="29"/>
+        <source>+ Recordable track</source>
+        <translation>+ 可錄音軌</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="30"/>
+        <source>Add a track to record yourself playing into</source>
+        <translation>新增一條音軌，用來錄下自己的演奏</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../mixer/recording_bar.py" line="85"/>
+        <source>%n versions</source>
+        <translation>
+            <numerusform>%n 個版本</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="86"/>
+        <source>Nothing recorded yet</source>
+        <translation>尚未錄製任何內容</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="121"/>
+        <source>Camera</source>
+        <translation>攝影機</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="124"/>
+        <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
+        <translation>每次錄音時同時錄下此攝影機的影片；可加入匯出的影片中</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="160"/>
+        <source>no camera</source>
+        <translation>無攝影機</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="167"/>
+        <location filename="../mixer/recording_bar.py" line="227"/>
+        <source>No camera</source>
+        <translation>無攝影機</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="225"/>
+        <source>Recorded tracks</source>
+        <translation>已錄音軌</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="58"/>
+        <source>R</source>
+        <comment>record arm</comment>
+        <translation>錄</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="59"/>
+        <source>Arm this track: Record goes into it</source>
+        <translation>預備此音軌：錄音將錄入其中</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_bar.py" line="114"/>
+        <location filename="../mixer/recording_controls.py" line="153"/>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="186"/>
+        <source>Recording into {name}</source>
+        <translation>正在錄入 {name}</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="220"/>
+        <source>Add track</source>
+        <translation>新增音軌</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="222"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="224"/>
+        <location filename="../work/recorded_tracks.py" line="237"/>
+        <source>Name</source>
+        <translation>名稱</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="226"/>
+        <source>The instrument decides how the track is transcribed into notes.</source>
+        <translation>樂器決定音軌如何轉寫為音符。</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recording_controls.py" line="234"/>
+        <source>Recordable track</source>
+        <translation>可錄音軌</translation>
+    </message>
+    <message>
+        <location filename="../work/recorded_tracks.py" line="180"/>
+        <source>Transcribe</source>
+        <translation>轉寫</translation>
+    </message>
+    <message>
+        <location filename="../work/recorded_tracks.py" line="182"/>
+        <source>Saved in {track}</source>
+        <translation>已儲存到 {track}</translation>
+    </message>
+    <message>
+        <location filename="../work/recorded_tracks.py" line="222"/>
+        <source>Delete {version} of {track}? Its audio is removed from the work.</source>
+        <translation>刪除 {track} 的 {version}？其音訊將從作品中移除。</translation>
+    </message>
+    <message>
+        <location filename="../work/recorded_tracks.py" line="236"/>
+        <source>Rename track</source>
+        <translation>重新命名音軌</translation>
+    </message>
+    <message>
+        <location filename="../work/recorded_tracks.py" line="245"/>
+        <source>Remove {track} and all its versions? The recordings are deleted from the work.</source>
+        <translation>移除 {track} 及其所有版本？錄音將從作品中刪除。</translation>
+    </message>
+    <message>
+        <location filename="../work/recorded_tracks.py" line="246"/>
+        <source>Remove track</source>
+        <translation>移除音軌</translation>
     </message>
 </context>
 <context>
@@ -10357,29 +10590,29 @@ Existing works are not moved.</source>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
-        <location filename="../viewers/song_viewer_options.py" line="235"/>
+        <location filename="../viewers/song_viewer_options.py" line="229"/>
+        <location filename="../viewers/song_viewer_options.py" line="234"/>
         <source>Written</source>
         <translation>記譜音</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <location filename="../viewers/song_viewer_options.py" line="230"/>
         <source>Concert</source>
         <translation>實際音高</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="242"/>
-        <location filename="../viewers/song_viewer_options.py" line="247"/>
+        <location filename="../viewers/song_viewer_options.py" line="241"/>
+        <location filename="../viewers/song_viewer_options.py" line="246"/>
         <source>This instrument sounds as written</source>
         <translation>此樂器的發聲與記譜相同</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="243"/>
+        <location filename="../viewers/song_viewer_options.py" line="242"/>
         <source>The notes as the player of this instrument reads them</source>
         <translation>依此樂器演奏者的讀譜方式顯示音符</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="248"/>
+        <location filename="../viewers/song_viewer_options.py" line="247"/>
         <source>The notes as they sound (concert pitch)</source>
         <translation>依實際發聲顯示音符（實音）</translation>
     </message>
@@ -10410,382 +10643,402 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="130"/>
+        <location filename="../work/stage_slots.py" line="131"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>無法讀取此作品的聲部：{error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="363"/>
+        <location filename="../work/stage_slots.py" line="364"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} 已在轉寫中：請在「任務」面板中查看</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="371"/>
+        <location filename="../work/stage_slots.py" line="372"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>正在轉寫 {part}：請在「任務」面板中查看</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="381"/>
+        <source>The lyrics of {part} are already being transcribed: follow it in the Jobs panel</source>
+        <translation>{part} 的歌詞已在轉寫中：請在「任務」面板中查看</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="385"/>
+        <source>Transcribing the lyrics of {part}: follow it in the Jobs panel</source>
+        <translation>正在轉寫 {part} 的歌詞：請在「任務」面板中查看</translation>
     </message>
 </context>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Read the video information</source>
         <translation>讀取影片資訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Download the video</source>
         <translation>下載影片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Download the audio</source>
         <translation>下載音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Merge video and audio</source>
         <translation>合併影片和音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Read the file</source>
         <translation>讀取檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Copy the file into the work</source>
         <translation>將檔案複製到作品中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Read the MIDI notes</source>
         <translation>讀取 MIDI 音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Write the DAWproject</source>
         <translation>寫入 DAWproject</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Write the work package</source>
         <translation>寫入作品封裝</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Render the MIDI to audio</source>
         <translation>將 MIDI 算繪為音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Read the Spotify track</source>
         <translation>讀取 Spotify 單曲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Find the song on YouTube</source>
         <translation>在 YouTube 上尋找這首歌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Copy the video into the work</source>
         <translation>將影片複製到作品中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Create the playback proxy</source>
         <translation>建立播放代理檔</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Extract the audio</source>
         <translation>擷取音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Make the thumbnail</source>
         <translation>製作縮圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Save the work file</source>
         <translation>儲存作品檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Load the model</source>
         <translation>載入模型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Read the audio</source>
         <translation>讀取音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Transcribe the notes</source>
         <translation>轉寫音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Save the notes</source>
         <translation>儲存音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Save the MIDI</source>
         <translation>儲存 MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Download the AI engine</source>
         <translation>下載 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Install the AI engine</source>
         <translation>安裝 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Check the AI engine</source>
         <translation>檢查 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Download the separation models</source>
         <translation>下載分離模型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Download the program</source>
         <translation>下載程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Install the program</source>
         <translation>安裝程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Compute the spectrogram</source>
         <translation>計算頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Save the spectrogram tiles</source>
         <translation>儲存頻譜圖圖塊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Read the notes</source>
         <translation>讀取音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Build the tempo map</source>
         <translation>建立速度圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Quantize the notes</source>
         <translation>量化音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Build the score</source>
         <translation>建立樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Save the MusicXML</source>
         <translation>儲存 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>排版 PDF（MuseScore）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Read the score (Audiveris)</source>
         <translation>讀取樂譜（Audiveris）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Extract the MusicXML</source>
         <translation>擷取 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Repair the MusicXML</source>
         <translation>修復 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Convert the score to MusicXML</source>
         <translation>將樂譜轉換為 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Listen to the audio</source>
         <translation>聆聽音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Check the piano in a short excerpt</source>
         <translation>在一小段中檢查鋼琴</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Decide the kind of work</source>
         <translation>判定作品類型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Check the graphics memory</source>
         <translation>檢查顯示記憶體</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Separate the instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Separate the lead and backing vocals</source>
         <translation>分離主唱和和聲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Separate the drum kit</source>
         <translation>分離鼓組</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Save the stems</source>
         <translation>儲存分軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Download the model (first time only)</source>
         <translation>下載模型（僅第一次）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>分離「其他」中的樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Sort and save the found instruments</source>
         <translation>整理並儲存找到的樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Measure each track against the mix</source>
         <translation>將每條音軌與混音比對測量</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>區分鼓組與管弦打擊樂</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Load the lyrics models</source>
         <translation>載入歌詞模型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Transcribe the vocals</source>
         <translation>轉寫人聲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Align the words and syllables</source>
         <translation>對齊詞和音節</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Write the lyrics file</source>
         <translation>寫入歌詞檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Render the mix</source>
         <translation>算繪混音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Check the track and the instrument</source>
         <translation>檢查音軌和樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Find the notes</source>
         <translation>尋找音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>捨去幽靈音（靜音、串音和雜訊）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Detect the drum hits</source>
         <translation>偵測鼓點</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>準備檢視器和編碼器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Render the audio of the video</source>
         <translation>算繪影片的音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Write the audio files</source>
         <translation>寫入音訊檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Draw and encode the frames</source>
         <translation>繪製並編碼影格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Join the image and the audio</source>
         <translation>合併影像和音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>讀取和聲（NNLS Chroma）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Choose the chords</source>
         <translation>選擇和弦</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Measure the sound of each bar</source>
         <translation>測量每個小節的聲音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Find where the sections change</source>
         <translation>尋找段落變換的位置</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Name the sections by their repetitions</source>
         <translation>依重複情形為段落命名</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="148"/>
+        <source>Find the beats (Beat This)</source>
+        <translation>尋找節拍 (Beat This)</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="149"/>
+        <source>Save the beats</source>
+        <translation>儲存節拍</translation>
     </message>
 </context>
 <context>
@@ -11104,68 +11357,14 @@ Existing works are not moved.</source>
 <context>
     <name>TakesSession</name>
     <message>
-        <location filename="../work/takes_session.py" line="110"/>
+        <location filename="../work/takes_session.py" line="137"/>
+        <source>My take {number}</source>
+        <translation>我的錄音 {number}</translation>
+    </message>
+    <message>
+        <location filename="../work/takes_session.py" line="216"/>
         <source>Take {number}</source>
         <translation>錄音 {number}</translation>
-    </message>
-</context>
-<context>
-    <name>TakesStrip</name>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="40"/>
-        <source>Mute this take</source>
-        <translation>將此錄音靜音</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="42"/>
-        <source>Play only this take</source>
-        <translation>只播放此錄音</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="46"/>
-        <source>Delete this take</source>
-        <translation>刪除此錄音</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="87"/>
-        <source>Delete take</source>
-        <translation>刪除錄音</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="88"/>
-        <source>Delete &quot;{name}&quot;? The recording is removed from the work and this cannot be undone.</source>
-        <translation>要刪除「{name}」嗎？該錄音會從作品中移除，且無法復原。</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="133"/>
-        <source>Camera</source>
-        <translation>攝影機</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="136"/>
-        <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
-        <translation>每次錄音時同時錄下此攝影機的影片；可加入匯出的影片中</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="157"/>
-        <source>no camera</source>
-        <translation>無攝影機</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="165"/>
-        <location filename="../mixer/takes_strip.py" line="221"/>
-        <source>No camera</source>
-        <translation>無攝影機</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="218"/>
-        <source>Takes ({count})</source>
-        <translation>錄音（{count}）</translation>
-    </message>
-    <message>
-        <location filename="../mixer/takes_strip.py" line="219"/>
-        <source>Recording...</source>
-        <translation>錄音中...</translation>
     </message>
 </context>
 <context>
@@ -11338,22 +11537,22 @@ Details: {error}</source>
         <translation>正在變更模式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="245"/>
+        <location filename="../tasks/step_labels.py" line="249"/>
         <source>Redoing: {step}</source>
         <translation>正在重做：{step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="247"/>
+        <location filename="../tasks/step_labels.py" line="251"/>
         <source>Generating score</source>
         <translation>正在產生樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="249"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>Importing score</source>
         <translation>正在匯入樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="250"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>Running: {step}</source>
         <translation>執行中：{step}</translation>
     </message>
@@ -11635,9 +11834,8 @@ Click to try again.</source>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="34"/>
-        <location filename="../mixer/mixer_dock.py" line="121"/>
-        <location filename="../mixer/multitrack_view.py" line="118"/>
-        <location filename="../mixer/takes_strip.py" line="39"/>
+        <location filename="../mixer/mixer_dock.py" line="126"/>
+        <location filename="../mixer/multitrack_view.py" line="123"/>
         <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>M</source>
         <comment>mute</comment>
@@ -11645,38 +11843,35 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="55"/>
-        <location filename="../mixer/mixer_dock.py" line="187"/>
-        <location filename="../mixer/mixer_dock.py" line="189"/>
-        <location filename="../mixer/mixer_dock.py" line="191"/>
-        <location filename="../mixer/multitrack_view.py" line="168"/>
-        <location filename="../mixer/multitrack_view.py" line="170"/>
-        <location filename="../mixer/multitrack_view.py" line="172"/>
-        <location filename="../mixer/takes_strip.py" line="64"/>
-        <location filename="../mixer/takes_strip.py" line="66"/>
+        <location filename="../mixer/mixer_dock.py" line="196"/>
+        <location filename="../mixer/mixer_dock.py" line="198"/>
+        <location filename="../mixer/mixer_dock.py" line="200"/>
+        <location filename="../mixer/multitrack_view.py" line="182"/>
+        <location filename="../mixer/multitrack_view.py" line="184"/>
+        <location filename="../mixer/multitrack_view.py" line="186"/>
         <location filename="../mixer/tracks_panel.py" line="250"/>
         <location filename="../mixer/tracks_panel.py" line="252"/>
         <source>off</source>
         <translation>關</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="122"/>
-        <location filename="../mixer/multitrack_view.py" line="119"/>
+        <location filename="../mixer/mixer_dock.py" line="127"/>
+        <location filename="../mixer/multitrack_view.py" line="124"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Mute this track</source>
         <translation>將此音軌靜音</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="123"/>
-        <location filename="../mixer/multitrack_view.py" line="120"/>
-        <location filename="../mixer/takes_strip.py" line="41"/>
+        <location filename="../mixer/mixer_dock.py" line="128"/>
+        <location filename="../mixer/multitrack_view.py" line="125"/>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="124"/>
-        <location filename="../mixer/multitrack_view.py" line="121"/>
+        <location filename="../mixer/mixer_dock.py" line="129"/>
+        <location filename="../mixer/multitrack_view.py" line="126"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>獨奏：只聽見被獨奏的音軌</translation>
@@ -11992,37 +12187,37 @@ Click to try again.</source>
         <translation>半音階</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="223"/>
+        <location filename="../dialogs/tuner_dialog.py" line="233"/>
         <source>Microphone: {name}</source>
         <translation>麥克風：{name}</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="224"/>
+        <location filename="../dialogs/tuner_dialog.py" line="234"/>
         <source>system default</source>
         <translation>系統預設</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="321"/>
+        <location filename="../dialogs/tuner_dialog.py" line="332"/>
         <source>In tune</source>
         <translation>音準正確</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="322"/>
+        <location filename="../dialogs/tuner_dialog.py" line="333"/>
         <source>Too high: tune it down</source>
         <translation>太高：請調低</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="323"/>
+        <location filename="../dialogs/tuner_dialog.py" line="334"/>
         <source>Too low: tune it up</source>
         <translation>太低：請調高</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="329"/>
+        <location filename="../dialogs/tuner_dialog.py" line="340"/>
         <source>Play a note near the microphone</source>
         <translation>請在麥克風附近彈一個音</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="330"/>
+        <location filename="../dialogs/tuner_dialog.py" line="341"/>
         <source>The microphone is not available</source>
         <translation>麥克風無法使用</translation>
     </message>
@@ -12124,167 +12319,167 @@ Click to try again.</source>
 <context>
     <name>Viewers</name>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="57"/>
+        <location filename="../viewers/viewer_menus.py" line="58"/>
         <source>Piano</source>
         <translation>鋼琴</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="58"/>
+        <location filename="../viewers/viewer_menus.py" line="59"/>
         <source>Staff</source>
         <translation>五線譜</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="59"/>
+        <location filename="../viewers/viewer_menus.py" line="60"/>
         <source>Roll</source>
         <translation>鋼琴捲簾</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="60"/>
+        <location filename="../viewers/viewer_menus.py" line="61"/>
         <source>Tablature</source>
         <translation>TAB 譜</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="61"/>
+        <location filename="../viewers/viewer_menus.py" line="62"/>
         <source>Guitar</source>
         <translation>吉他</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="62"/>
+        <location filename="../viewers/viewer_menus.py" line="63"/>
         <source>Bass</source>
         <translation>貝斯</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="63"/>
+        <location filename="../viewers/viewer_menus.py" line="64"/>
         <source>Ukulele</source>
         <translation>烏克麗麗</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="64"/>
+        <location filename="../viewers/viewer_menus.py" line="65"/>
         <source>Bowed strings</source>
         <translation>擦弦樂器</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="65"/>
+        <location filename="../viewers/viewer_menus.py" line="66"/>
         <source>Keys</source>
         <translation>按鍵</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="66"/>
+        <location filename="../viewers/viewer_menus.py" line="67"/>
         <source>Valves</source>
         <translation>活塞</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="67"/>
+        <location filename="../viewers/viewer_menus.py" line="68"/>
         <source>Slide</source>
         <translation>伸縮管</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="68"/>
+        <location filename="../viewers/viewer_menus.py" line="69"/>
         <source>Harmonica</source>
         <translation>口琴</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="69"/>
+        <location filename="../viewers/viewer_menus.py" line="70"/>
         <source>Bandoneon</source>
         <translation>班多鈕手風琴</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="70"/>
+        <location filename="../viewers/viewer_menus.py" line="71"/>
         <source>Button accordion</source>
         <translation>按鈕式手風琴</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="71"/>
+        <location filename="../viewers/viewer_menus.py" line="72"/>
         <source>Drums</source>
         <translation>鼓組</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="72"/>
+        <location filename="../viewers/viewer_menus.py" line="73"/>
         <source>Voice</source>
         <translation>人聲</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="73"/>
+        <location filename="../viewers/viewer_menus.py" line="74"/>
         <source>Karaoke</source>
         <translation>卡拉 OK</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="104"/>
+        <location filename="../viewers/viewer_menus.py" line="105"/>
         <source>this part has no pitches to read here</source>
         <translation>此聲部沒有可在這裡讀取的音高</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="105"/>
+        <location filename="../viewers/viewer_menus.py" line="106"/>
         <source>this part has no drum hits to read here</source>
         <translation>此聲部沒有可在這裡讀取的鼓點</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="106"/>
+        <location filename="../viewers/viewer_menus.py" line="107"/>
         <source>already on the stage</source>
         <translation>已在舞台上</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="114"/>
+        <location filename="../viewers/viewer_menus.py" line="115"/>
         <source>Full mix</source>
         <translation>完整混音</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="163"/>
+        <location filename="../viewers/viewer_menus.py" line="167"/>
         <source>Transcribing...</source>
         <translation>轉寫中...</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="165"/>
+        <location filename="../viewers/viewer_menus.py" line="169"/>
         <source>Has notes</source>
         <translation>有音符</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="168"/>
+        <location filename="../viewers/viewer_menus.py" line="172"/>
         <source>No notes yet</source>
         <translation>還沒有音符</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="172"/>
+        <location filename="../viewers/viewer_menus.py" line="176"/>
         <source>Video</source>
         <translation>影片</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="173"/>
+        <location filename="../viewers/viewer_menus.py" line="177"/>
         <source>Keyboard</source>
         <translation>鍵盤</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="174"/>
+        <location filename="../viewers/viewer_menus.py" line="178"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="204"/>
+        <location filename="../viewers/viewer_menus.py" line="208"/>
         <source>Read in another instrument</source>
         <translation>用其他樂器讀譜</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="207"/>
+        <location filename="../viewers/viewer_menus.py" line="211"/>
         <source>{viewer} (its own viewer)</source>
         <translation>{viewer}（專屬檢視器）</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="222"/>
+        <location filename="../viewers/viewer_menus.py" line="226"/>
         <source>Parts on the stage</source>
         <translation>舞台上的聲部</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="272"/>
+        <location filename="../viewers/viewer_menus.py" line="276"/>
         <source>Transcribe</source>
         <translation>轉寫</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="274"/>
+        <location filename="../viewers/viewer_menus.py" line="278"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>轉寫此聲部（在「任務」面板中執行）</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="309"/>
+        <location filename="../viewers/viewer_menus.py" line="313"/>
         <source>Part</source>
         <translation>聲部</translation>
     </message>
@@ -12305,88 +12500,88 @@ Click to try again.</source>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="134"/>
         <source>Roll</source>
         <translation>鋼琴捲簾</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="136"/>
+        <location filename="../viewers/song_viewer_options.py" line="135"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>音符顯示在帶有鍵盤的音高格線上</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="137"/>
         <source>Karaoke</source>
         <translation>卡拉 OK</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="139"/>
+        <location filename="../viewers/song_viewer_options.py" line="138"/>
         <source>The lyrics, karaoke style</source>
         <translation>歌詞，卡拉 OK 風格</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="141"/>
+        <location filename="../viewers/song_viewer_options.py" line="140"/>
         <source>Both</source>
         <translation>兩者</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="142"/>
+        <location filename="../viewers/song_viewer_options.py" line="141"/>
         <source>The roll with the karaoke beside it</source>
         <translation>鋼琴捲簾，旁邊附上卡拉 OK</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="146"/>
         <source>Both with lyrics, Roll without</source>
         <translation>「兩者」含歌詞，「鋼琴捲簾」不含歌詞</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Lyrics</source>
         <translation>歌詞</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="149"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Show the lyrics on the bars</source>
         <translation>在音條上顯示歌詞</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
-        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <location filename="../viewers/song_viewer_options.py" line="152"/>
+        <location filename="../viewers/song_viewer_options.py" line="158"/>
         <source>On</source>
         <translation>開</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="153"/>
         <source>Original curve</source>
         <translation>原唱曲線</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="155"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Show the pitch of the original voice</source>
         <translation>顯示原唱的音高</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="162"/>
+        <location filename="../viewers/song_viewer_options.py" line="161"/>
         <source>My voice</source>
         <translation>我的聲音</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <location filename="../viewers/song_viewer_options.py" line="167"/>
         <source>Off</source>
         <translation>關</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="204"/>
+        <location filename="../viewers/song_viewer_options.py" line="203"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>我的聲音畫在音條上，而不是鋼琴捲簾上。點擊以回到「音條」並開啟。</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="207"/>
+        <location filename="../viewers/song_viewer_options.py" line="206"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>「我的聲音」需要鋼琴捲簾：請選擇「鋼琴捲簾」或「兩者」。</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="208"/>
+        <location filename="../viewers/song_viewer_options.py" line="207"/>
         <source>Sing into the microphone and see your pitch over the bars</source>
         <translation>對著麥克風唱歌，並在音條上看到你的音高</translation>
     </message>
@@ -12827,37 +13022,37 @@ Click to try again.</source>
         <translation>無法載入音符。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="224"/>
+        <location filename="../work/work_actions.py" line="229"/>
         <source>Tempo</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="232"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>此作品有進行中的任務，無法變更速度：請等待它們結束。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="238"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>每分鐘拍數（四分音符）：</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="244"/>
+        <location filename="../work/work_actions.py" line="249"/>
         <source>Convert to project</source>
         <translation>轉換為專案</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="246"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>此作品有進行中的任務，無法轉換為專案：請等待它們結束。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="250"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>Project name:</source>
         <translation>專案名稱：</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="258"/>
+        <location filename="../work/work_actions.py" line="263"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12866,7 +13061,7 @@ Details: {detail}</source>
 詳細資料：{detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="262"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品已轉換為專案：{path}</translation>
     </message>
@@ -13137,82 +13332,82 @@ Details: {detail}</source>
         <translation>音符：{source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="241"/>
+        <location filename="../work/work_view.py" line="243"/>
         <source>Tracks</source>
         <translation>音軌</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="242"/>
+        <location filename="../work/work_view.py" line="244"/>
         <source>Markers</source>
         <translation>標記</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="243"/>
+        <location filename="../work/work_view.py" line="245"/>
         <source>Annotations</source>
         <translation>註記</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="244"/>
+        <location filename="../work/work_view.py" line="246"/>
         <source>Loops</source>
         <translation>循環</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="245"/>
+        <location filename="../work/work_view.py" line="247"/>
         <source>Practice</source>
         <translation>練習</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="246"/>
+        <location filename="../work/work_view.py" line="248"/>
         <source>Audio</source>
         <translation>音訊</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="247"/>
+        <location filename="../work/work_view.py" line="249"/>
         <source>Work</source>
         <translation>作品</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="544"/>
+        <location filename="../work/work_view.py" line="546"/>
         <source>Notes of {track} on the stage</source>
         <translation>{track} 在舞台上的音符</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="786"/>
+        <location filename="../work/work_view.py" line="788"/>
         <source>Could not read the saved view: {error}</source>
         <translation>無法讀取已儲存的檢視：{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="861"/>
+        <location filename="../work/work_view.py" line="863"/>
         <source>Could not save the view: {error}</source>
         <translation>無法儲存檢視：{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="915"/>
+        <location filename="../work/work_view.py" line="917"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
         <translation>找不到此作品的音訊。請再次執行 zapada-studio fetch。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="924"/>
+        <location filename="../work/work_view.py" line="926"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
         <translation>找不到此作品的影片（代理檔 {proxy}）。請再次執行 zapada-studio fetch。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="928"/>
+        <location filename="../work/work_view.py" line="930"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>缺少編輯用代理檔：將播放原始檔（逐格切換不會即時）。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="934"/>
+        <location filename="../work/work_view.py" line="936"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
         <translation>此作品沒有算繪好的音訊：會顯示音符，但沒有聲音。請安裝 fluidsynth 和 General MIDI 音色庫，然後再次匯入檔案。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1109"/>
+        <location filename="../work/work_view.py" line="1111"/>
         <source>Keyboard: full width</source>
         <translation>鍵盤：全寬</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1110"/>
+        <location filename="../work/work_view.py" line="1112"/>
         <source>Keyboard: manual alignment</source>
         <translation>鍵盤：手動對齊</translation>
     </message>

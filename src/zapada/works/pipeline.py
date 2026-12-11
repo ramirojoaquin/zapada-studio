@@ -24,6 +24,7 @@ from zapada.works.media import MediaKind
 from zapada.works.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, MODES, ModeChoice, mode_value
 from zapada.works.stages import (
     ANALYZE_STAGE,
+    BEATS_STAGE,
     CHORDS_STAGE,
     CLEAN_AUDIO_STAGE,
     CURATE_STEMS_STAGE,
@@ -105,6 +106,10 @@ STAGES: tuple[Stage, ...] = (
     Stage(SEPARATE_STEMS_STAGE, requires=(DETECT_MODE_STAGE,), weight=8, resource=Resource.GPU, needs_only_audio=True),
     Stage(TRANSCRIBE_AUDIO_STAGE, requires=(FETCH_STAGE,), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage(ANALYZE_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
+    # The beats of the audio (Beat This), the one beat source of the metronome and the score: early among the remaining
+    # steps, so the metronome follows the song soon and the score reuses them (until then the metronome offers
+    # "Detect the beat").
+    Stage(BEATS_STAGE, requires=(FETCH_STAGE,), weight=1, resource=Resource.GPU, needs_only_audio=True),
     # Which SW tracks stay and whether the drums are a drum kit decide what the next separations run (CPU, seconds).
     Stage(CURATE_STEMS_STAGE, requires=(SEPARATE_STEMS_STAGE,), weight=1, needs_only_audio=True),
     Stage(SEPARATE_VOCALS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=10, resource=Resource.GPU,
@@ -386,6 +391,8 @@ def stage_files(paths: WorkPaths, stage: str, mode: str | None = None) -> tuple[
         return [paths.chords_file], [paths.audio_file]
     if stage == STRUCTURE_STAGE:
         return [paths.structure_file], [paths.chords_file, paths.lyrics_file]
+    if stage == BEATS_STAGE:
+        return [paths.beats_file], [paths.audio_file]
     if stage == IMPORT_SCORE_STAGE:
         source = imported_score_source(paths)
         return [paths.score_file(source, "musicxml"), paths.score_file(source, "pdf"), paths.notes_file(source),
@@ -412,7 +419,7 @@ REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
 
 # Steps that only read the work's audio: without audio (a MIDI or a score without a soundfont) there is nothing to
 # analyze.
-AUDIO_ANALYSIS_STAGES = (ANALYZE_STAGE, CHORDS_STAGE, STRUCTURE_STAGE)
+AUDIO_ANALYSIS_STAGES = (ANALYZE_STAGE, CHORDS_STAGE, STRUCTURE_STAGE, BEATS_STAGE)
 # Step that splits each parent track into its children (stems.SPLIT_SOURCES).
 SPLIT_STAGES = {SEPARATE_VOCALS_STAGE: "vocals", SEPARATE_DRUMS_STAGE: "drums"}
 # Steps that only exist in a separated work (band with the separation done or requested).

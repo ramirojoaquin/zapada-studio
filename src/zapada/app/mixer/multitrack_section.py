@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, QPoint, QTimer, Signal
 
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.mixer.mix_view import MixSection
@@ -17,6 +17,7 @@ from zapada.app.mixer.mixer_dock import MixerDock
 from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
+from zapada.app.mixer.recorded_lanes import RecordedLaneInfo
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
@@ -31,6 +32,7 @@ from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_ic
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, read_pitch_curve
 from zapada.app.work.stage_slots import StageSlots
 from zapada.audio.mix_state import MixState, PartMode
+from zapada.audio.takes import TakesDocument, is_recorded_track, read_takes_document, take_lyrics_path
 from zapada.audio.track_peaks import TrackPeaks, level_at, load_track_peaks
 from zapada.audio.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
 from zapada.chords.document import ChordsDocument, chord_spans_on_moments, document_key, restyle_chords
@@ -94,7 +96,7 @@ def audio_stamp(audio_file: Path | None) -> tuple | None:
 
 def lyrics_track(lanes: Sequence[Lane]) -> str:
     """The lane that carries the lyrics: the lead vocals, otherwise the vocals, otherwise the first voice lane."""
-    voices = [lane.track for lane in lanes if lane.drawing == DRAWING_VOICE]
+    voices = [lane.track for lane in lanes if lane.drawing == DRAWING_VOICE and not is_recorded_track(lane.track)]
     for track in (LEAD_VOCALS_STEM, "vocals"):
         if track in voices:
             return track
@@ -111,11 +113,28 @@ def _read_layer(paths: WorkPaths, lane: Lane, layer: str, read, *arguments):
         return None
 
 
+def read_take_syllables(paths: WorkPaths, lane: Lane, takes: TakesDocument) -> list[LyricSyllable]:
+    """The syllables of a recorded lane: the lyrics file of the take that sounds (none if it was not transcribed, or
+    if another version sounds now)."""
+    track = takes.track_of_term(lane.track)
+    take = None if track is None else takes.active_take(track)
+    if take is None or not take_lyrics_path(paths, take).is_file():
+        return []
+    lines = _read_layer(paths, lane, "the lyrics", read_lyric_lines, take_lyrics_path(paths, take))
+    return build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
+
+
 def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneNotesData]:
     """Runs in the background: the notes of each lane that has them (with the drum hits, the voice curve and lyrics and
     the guitar strums). A lane with a broken file stays without notes and it is logged."""
     loaded: dict[str, LaneNotesData] = {}
     lyrics_lane = lyrics_track(lanes)
+    takes = TakesDocument()
+    if any(is_recorded_track(lane.track) for lane in lanes):
+        try:
+            takes = read_takes_document(paths)
+        except CodedError as error:
+            logger.error("Work %s: could not read the recorded takes for the lanes: %s", paths.root, error)
     for lane in lanes:
         data = LaneNotesData()
         if lane.has_notes:
@@ -133,7 +152,9 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
                     data.pitch_curve = _read_layer(paths, lane, "the pitch curve", read_pitch_curve, notes_path)
                 elif lane.drawing == DRAWING_GUITAR:
                     data.strums = find_strums(data.notes.starts, data.notes.ends, data.notes.pitches)
-        if lane.track == lyrics_lane:
+        if is_recorded_track(lane.track):
+            data.syllables = read_take_syllables(paths, lane, takes)
+        elif lane.track == lyrics_lane:
             lines = _read_layer(paths, lane, "the lyrics", read_lyric_lines, paths.lyrics_file)
             data.syllables = build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
         loaded[lane.track] = data
@@ -172,6 +193,10 @@ class MultitrackSection(QObject):
     open_requested = Signal(str)
     transcribe_requested = Signal(str)
     annotation_requested = Signal(str)
+    add_track_requested = Signal()
+    arm_requested = Signal(str)
+    recorded_menu_requested = Signal(str, QPoint)
+    record_stop_requested = Signal()
 
     def __init__(self, controller: PlayerController, mix: MixSection, stage_slots: StageSlots, queue: JobQueue,
                  parent: QObject | None = None) -> None:
@@ -187,6 +212,9 @@ class MultitrackSection(QObject):
         self.paths: WorkPaths | None = None
         self.lanes: list[Lane] = []
         self.contents: dict[str, LaneContent] = {}
+        # The recorded tracks (by their term in the mixer) and the one Record goes into ("" if none).
+        self.recorded: dict[str, RecordedLaneInfo] = {}
+        self.armed_term = ""
         self._peaks: dict[str, tuple[object, TrackPeaks]] = {}
         self._notes: dict[str, HandNoteIndex] = {}
         self._audio_chords: ChordsDocument | None = None
@@ -229,6 +257,12 @@ class MultitrackSection(QObject):
         view.open_requested.connect(self.open_requested)
         view.annotation_requested.connect(self.annotation_requested)
         view.transcribe_requested.connect(self.transcribe_requested)
+        view.add_track_requested.connect(self.add_track_requested)
+        dock.recording_bar.add_track_requested.connect(self.add_track_requested)
+        view.record_stop_requested.connect(self.record_stop_requested)
+        for source in (view, dock):
+            source.arm_requested.connect(self.arm_requested)
+            source.recorded_menu_requested.connect(self.recorded_menu_requested)
         view.seek_requested.connect(self.controller.seek)
         view.loop_requested.connect(self.controller.set_loop)
         self.controller.duration_changed.connect(lambda _duration: self._on_duration_changed())
@@ -297,13 +331,29 @@ class MultitrackSection(QObject):
         self.view.set_chords([], None)
         self.view.set_sections([])
 
+    def set_recorded(self, recorded: dict[str, RecordedLaneInfo], armed_term: str) -> None:
+        """The recorded tracks and the armed one, as the takes session has them: the lanes and the strips show them."""
+        self.recorded = recorded
+        self.armed_term = armed_term
+        self.refresh_work()
+
+    def set_armed(self, armed_term: str) -> None:
+        """Another track is armed (or none): its lane is tinted and its header and strip show the arm button pressed.
+        Nothing is rebuilt."""
+        self.armed_term = armed_term
+        for track, content in self.contents.items():
+            content.is_armed = track == armed_term
+        self.view.set_lanes(list(self.contents.values()))
+        self.dock.set_lanes(list(self.contents.values()))
+
     def _build_content(self, lane: Lane) -> LaneContent:
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
         instrument = lane.instrument
         return LaneContent(lane.track, lambda: part_name(part), lambda: instrument_name(instrument), part_color(part),
                            part_icon(part), lane.drawing, lane.range_low, lane.range_high, lane.can_transcribe,
                            transcription=LaneTranscription(LaneNotes.HAS_NOTES if lane.has_notes
-                                                           else LaneNotes.MISSING))
+                                                           else LaneNotes.MISSING),
+                           recorded=self.recorded.get(lane.track), is_armed=lane.track == self.armed_term)
 
     # Tiempo ----------------------------------------------------------------------------------------------------
 
@@ -455,7 +505,7 @@ class MultitrackSection(QObject):
         if self.paths is None or not self.mix.is_available():
             return
         mine = state.your_part.track if state.is_your_part_enabled else None
-        present = track_ids(self.mix.tree)
+        present = track_ids(self.mix.tree) | set(self.recorded)
         for track in self.contents:
             settings = track_settings(state, track)
             self.view.set_lane_mix(track, settings.is_muted, settings.is_soloed, settings.volume_percent,
@@ -469,8 +519,9 @@ class MultitrackSection(QObject):
                     widget.setEnabled(track in present)
         self.dock.set_available(present)
         player = self.mix.player
-        self.view.set_audible(set(audible_tracks(self.mix.tree, player.current_source_gains(),
-                                                 player.current_meter_gains())), mine or "",
+        audible = set(audible_tracks(self.mix.tree, player.current_source_gains(), player.current_meter_gains()))
+        audible |= {term for term in self.recorded if not track_settings(state, term).is_muted}
+        self.view.set_audible(audible, mine or "",
                                state.your_part.guide_percent if state.your_part.mode == PartMode.GUIDE else None)
 
     def _on_levels_changed(self, levels: dict) -> None:

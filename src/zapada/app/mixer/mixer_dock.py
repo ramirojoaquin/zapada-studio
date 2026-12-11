@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QFontMetrics, QPainter, QWheelEvent
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
+from PySide6.QtGui import QContextMenuEvent, QFontMetrics, QPainter, QWheelEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from zapada.app.mixer.click_strip import ClickStrip
@@ -30,7 +30,8 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.takes_strip import TakesStrip
+from zapada.app.mixer.recording_bar import RecordingBar
+from zapada.app.mixer.recording_controls import ArmButton
 from zapada.app.mixer.tracks_panel import make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
@@ -52,10 +53,12 @@ from zapada.audio.mix_state import VOLUME_DECIMALS
 
 STRIP_WIDTH = 78
 CLICK_COLUMN_WIDTH = 150
-TAKES_COLUMN_WIDTH = 190
+RECORDING_COLUMN_WIDTH = 250
 MASTER_WIDTH = 92
 STRIP_ICON_SIZE = 16
 STRIP_BUTTON_SIZE = QSize(30, 22)
+# M, S and R of a recorded track share one row of the strip.
+ARMABLE_BUTTON_SIZE = QSize(22, 22)
 MIXER_MIN_HEIGHT = 230
 DEFAULT_MIXER_HEIGHT = 300
 
@@ -96,6 +99,8 @@ class ChannelStrip(QFrame):
     eq_reset_requested = Signal(str)
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
+    arm_requested = Signal(str)
+    menu_requested = Signal(str, QPoint)
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -124,6 +129,7 @@ class ChannelStrip(QFrame):
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         for button in (self.mute_button, self.solo_button):
             button.setFixedSize(STRIP_BUTTON_SIZE)
+        self.arm_button = ArmButton(STRIP_BUTTON_SIZE)
         self.eq_button = QToolButton()
         self.eq_button.setObjectName("StripEq")
         self.eq_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -150,6 +156,7 @@ class ChannelStrip(QFrame):
         buttons.setSpacing(2)
         buttons.addWidget(self.mute_button)
         buttons.addWidget(self.solo_button)
+        buttons.addWidget(self.arm_button)
         level = QHBoxLayout()
         level.setContentsMargins(0, 0, 0, 0)
         level.setSpacing(theme.SPACE_1)
@@ -182,6 +189,8 @@ class ChannelStrip(QFrame):
             knob.value_changed.connect(lambda value, band=band: self.eq_changed.emit(self.track, band, value))
         self.mine_button.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
         self.open_button.clicked.connect(lambda: self.open_requested.emit(self.track))
+        self.arm_button.arm_requested.connect(lambda: self.arm_requested.emit(self.track))
+        self._apply_recorded()
         bind_call(self, self.refresh_texts)
         enable_reset_on_right_click(self.mute_button, lambda: self.mute_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
@@ -216,7 +225,25 @@ class ChannelStrip(QFrame):
         self.lane = lane
         self.color_bar.setStyleSheet(f"background: {lane.color.name()}; border: none;")
         self.icon_label.setPixmap(lane.icon.pixmap(QSize(STRIP_ICON_SIZE, STRIP_ICON_SIZE)))
+        self._apply_recorded()
         self.refresh_texts()
+
+    def _apply_recorded(self) -> None:
+        """The arm button of a recorded track and, while it is armed, its input level."""
+        is_recorded = self.lane.recorded is not None
+        self.arm_button.setVisible(is_recorded)
+        self.arm_button.set_armed(self.lane.is_armed)
+        if not self.lane.is_armed:
+            self.arm_button.set_level(0.0)
+        for button in (self.mute_button, self.solo_button, self.arm_button):
+            button.setFixedSize(ARMABLE_BUTTON_SIZE if is_recorded else STRIP_BUTTON_SIZE)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        if self.lane.recorded is None:
+            super().contextMenuEvent(event)
+            return
+        self.menu_requested.emit(self.track, event.globalPos())
+        event.accept()
 
     def refresh_texts(self) -> None:
         title = self.lane.title()
@@ -271,8 +298,8 @@ class ChannelStrip(QFrame):
 
 
 class ToolColumn(QFrame):
-    """A column of the docked mixer for a strip of another kind (Metronome, Takes): a title and the strip as the Tracks
-    panel uses it, with vertical scrolling if it has more rows than fit."""
+    """A column of the docked mixer for a strip of another kind (Metronome, Recording): a title and the strip as the
+    Tracks panel uses it, with vertical scrolling if it has more rows than fit."""
 
     def __init__(self, width: int, title: Text, content: QWidget, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -365,6 +392,8 @@ class MixerDock(QFrame):
     eq_reset_requested = Signal(str)
     mine_toggled = Signal(str, bool)
     open_requested = Signal(str)
+    arm_requested = Signal(str)
+    recorded_menu_requested = Signal(str, QPoint)
     master_volume_changed = Signal(int)
     maximize_toggled = Signal(bool)
     close_requested = Signal()
@@ -395,12 +424,12 @@ class MixerDock(QFrame):
         self.click_strip = ClickStrip()
         # The column title already says "Metronome": repeating it in the strip left no room for M and the volume.
         self.click_strip.title_label.hide()
-        self.takes_strip = TakesStrip()
+        self.recording_bar = RecordingBar(shows_tracks=False)
         self.click_column = ToolColumn(CLICK_COLUMN_WIDTH, lambda: translate("Mixer", "Metronome"), self.click_strip)
-        self.takes_column = ToolColumn(TAKES_COLUMN_WIDTH, "", self.takes_strip)
-        self.takes_column.hide()
+        self.recording_column = ToolColumn(RECORDING_COLUMN_WIDTH, "", self.recording_bar)
+        self.recording_column.hide()
         self.strip_row.addWidget(self.click_column)
-        self.strip_row.addWidget(self.takes_column)
+        self.strip_row.addWidget(self.recording_column)
         self.strip_row.addStretch(1)
         holder = QWidget()
         holder.setObjectName("MixerStrips")
@@ -475,9 +504,9 @@ class MixerDock(QFrame):
             self.strip_row.insertWidget(position, strip)
             strip.show()
 
-    def set_takes_available(self, is_available: bool) -> None:
-        """Without an audio input there are no takes: the column is hidden (like the strip of the Tracks panel)."""
-        self.takes_column.setVisible(is_available)
+    def set_recording_available(self, is_available: bool) -> None:
+        """Without an audio input there is no recording: the column is hidden (like the strip of the Tracks panel)."""
+        self.recording_column.setVisible(is_available)
 
     def _make_strip(self, lane: LaneContent) -> ChannelStrip:
         strip = ChannelStrip(lane)
@@ -489,6 +518,8 @@ class MixerDock(QFrame):
         strip.eq_reset_requested.connect(self.eq_reset_requested)
         strip.mine_toggled.connect(self.mine_toggled)
         strip.open_requested.connect(self.open_requested)
+        strip.arm_requested.connect(self.arm_requested)
+        strip.menu_requested.connect(self.recorded_menu_requested)
         return strip
 
     def refresh_lanes(self) -> None:
@@ -504,6 +535,12 @@ class MixerDock(QFrame):
     def set_available(self, present: set[str]) -> None:
         for track, strip in self.strips.items():
             strip.set_available(track in present)
+
+    def set_input_level(self, term: str, level: float) -> None:
+        """The level of the microphone in the strip of the armed recorded track."""
+        strip = self.strips.get(term)
+        if strip is not None:
+            strip.arm_button.set_level(level)
 
     def set_levels(self, levels: dict[str, tuple[float, float]]) -> None:
         for track, strip in self.strips.items():

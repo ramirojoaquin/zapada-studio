@@ -9,7 +9,7 @@ from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import mix_speed
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.mix_state import NO_CURATION, is_original_mix, load_mix_state, source_eqs, source_gains, source_pans
-from zapada.audio.takes import read_takes, take_sources
+from zapada.audio.takes import read_takes_document, take_sources
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
@@ -59,7 +59,7 @@ def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, 
     curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
     curated_mix = curated.mix() if curated is not None else NO_CURATION
     state = load_mix_state(paths)
-    take_terms = tuple(take_sources(paths, read_takes(paths)))
+    take_terms = tuple(take_sources(paths, read_takes_document(paths)))
     names = (*stem_names, *take_terms)
     present = {*names, *curated_mix.parents}
     state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
@@ -93,7 +93,7 @@ def plan_audio(request: AudioRequest, paths: WorkPaths) -> AudioPlan:
         sample_rate = manifest.sample_rate
         # The takes do not make the export longer: the duration is that of the work's tracks.
         total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)
-        source_paths.update({term: str(path) for term, path in take_sources(paths, read_takes(paths)).items()})
+        source_paths.update({term: str(path) for term, path in take_sources(paths, read_takes_document(paths)).items()})
     else:
         if not paths.audio_file.is_file():
             raise CodedError("export-no-audio")

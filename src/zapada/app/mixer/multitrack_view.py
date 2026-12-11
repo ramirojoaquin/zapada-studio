@@ -15,8 +15,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import numpy as np
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QAction, QActionGroup, QMouseEvent
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
+from PySide6.QtGui import QAction, QActionGroup, QContextMenuEvent, QMouseEvent
 from PySide6.QtWidgets import (
     QBoxLayout,
     QFrame,
@@ -45,6 +45,9 @@ from zapada.app.mixer.multitrack_canvas import (
     MultitrackCanvas,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
+from zapada.app.mixer.recorded_lanes import RecordingProgress
+from zapada.app.mixer.recording_bar import add_track_button
+from zapada.app.mixer.recording_controls import ArmButton, InputLevelBar, RecordingBanner
 from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
@@ -86,6 +89,8 @@ class LaneHeader(QFrame):
     open_requested = Signal(str)
     clicked = Signal(str)
     texts_changed = Signal()
+    arm_requested = Signal(str)
+    menu_requested = Signal(str, QPoint)
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -119,6 +124,8 @@ class LaneHeader(QFrame):
                                               lambda: translate("TracksPanel", "Mute this track"))
         self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
+        self.arm_button = ArmButton()
+        self.input_level = InputLevelBar()
         self.volume = TrackVolume(lane.color)
         self.pan = PanControl()
         self.pan.setFixedWidth(PAN_WIDTH)
@@ -137,7 +144,13 @@ class LaneHeader(QFrame):
         second_line.setSpacing(theme.SPACE_1)
         second_line.addWidget(self.mute_button)
         second_line.addWidget(self.solo_button)
-        second_line.addWidget(self.volume)
+        second_line.addWidget(self.arm_button)
+        volume_column = QVBoxLayout()
+        volume_column.setContentsMargins(0, 0, 0, 0)
+        volume_column.setSpacing(2)
+        volume_column.addWidget(self.volume)
+        volume_column.addWidget(self.input_level)
+        second_line.addLayout(volume_column)
         second_line.addWidget(self.pan)
         second_line.addStretch(1)
         second_line.addWidget(self.mine_switch)
@@ -161,6 +174,7 @@ class LaneHeader(QFrame):
         self.pan.value_changed.connect(lambda value: self.pan_changed.emit(self.track, value))
         self.mine_switch.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
         self.open_button.clicked.connect(lambda: self.open_requested.emit(self.track))
+        self.arm_button.arm_requested.connect(lambda: self.arm_requested.emit(self.track))
         self.set_layout_mode(DEFAULT_LANE_HEIGHT, False)
         # First the texts and then the right click reset, which adds its line at the end of the tooltip.
         bind_call(self, self.refresh_texts)
@@ -178,7 +192,19 @@ class LaneHeader(QFrame):
         self.volume.meter.color = lane.color
         size = STRIP_ICON_SIZE if self.is_strip else LANE_ICON_SIZE
         self.icon_label.setPixmap(lane.icon.pixmap(QSize(size, size)))
+        self._apply_recorded()
         self.refresh_texts()
+
+    def _apply_recorded(self) -> None:
+        """The arm button of a recorded track and, while it is armed, its input level."""
+        is_recorded = self.lane.recorded is not None
+        self.arm_button.setVisible(is_recorded)
+        self.arm_button.set_armed(self.lane.is_armed)
+        self._set_flag("armed", self.lane.is_armed)
+        self.input_level.setVisible(is_recorded and self.lane.is_armed and self.volume.isVisibleTo(self)
+                                    and not self.is_strip)
+        if not self.lane.is_armed:
+            self.input_level.set_level(0.0)
 
     def refresh_texts(self) -> None:
         title = self.lane.title()
@@ -203,6 +229,8 @@ class LaneHeader(QFrame):
         second = (self.mute_button.width() + self.solo_button.width() + self.volume.minimumSizeHint().width()
                   + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
                   + 5 * theme.SPACE_1)
+        if self.lane.recorded is not None:
+            second = self.lines.itemAt(1).layout().minimumSize().width() + theme.SPACE_1
         return (COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
                 + max(first_line, second))
 
@@ -221,13 +249,15 @@ class LaneHeader(QFrame):
             widget.setVisible(not is_strip)
         # The strip keeps M, S and a small volume: they are the same controls and the same mix as the lane's.
         button_size = STRIP_BUTTON_SIZE if is_strip else MUTE_SOLO_SIZE
-        for button in (self.mute_button, self.solo_button):
+        for button in (self.mute_button, self.solo_button, self.arm_button):
             button.setFixedSize(button_size)
         self.volume.set_compact(is_strip)
         self.volume.setVisible(is_strip or not is_compact)
         self.pan.setVisible(not is_strip and not is_compact)
         self.meter.setVisible(not is_strip)
+        self._apply_recorded()
         self._set_flag("strip", is_strip)
+        self.texts_changed.emit()
 
     def apply(self, is_muted: bool, is_soloed: bool, volume_percent: int, is_mine: bool, pan_percent: int = 0) -> None:
         for button, value in ((self.mute_button, is_muted), (self.solo_button, is_soloed),
@@ -257,6 +287,13 @@ class LaneHeader(QFrame):
             self.clicked.emit(self.track)
             return
         super().mousePressEvent(event)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        if self.lane.recorded is None:
+            super().contextMenuEvent(event)
+            return
+        self.menu_requested.emit(self.track, event.globalPos())
+        event.accept()
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton and not self.is_strip:
@@ -302,6 +339,10 @@ class MultitrackView(QWidget):
     harmony_requested = Signal(str)  # CHORDS_ROW_KEY or SECTIONS_ROW_KEY: read or search (again)
     chord_options_requested = Signal(str, str, bool)  # source, style and whether it simplifies
     chord_sheet_requested = Signal()
+    add_track_requested = Signal()
+    arm_requested = Signal(str)
+    recorded_menu_requested = Signal(str, QPoint)
+    record_stop_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -360,6 +401,7 @@ class MultitrackView(QWidget):
         self.canvas.harmony_requested.connect(self.harmony_requested)
         self.canvas.open_requested.connect(self.open_requested)
         self.canvas.transcribe_requested.connect(self.transcribe_requested)
+        self.canvas.recorded_menu_requested.connect(self.recorded_menu_requested)
         self.canvas.selection_changed.connect(self._refresh_highlights)
         self.scroll_bar.valueChanged.connect(lambda value: self.canvas.set_scroll(float(value)))
         self._refresh_corner()
@@ -377,7 +419,9 @@ class MultitrackView(QWidget):
         self.hint_label = make_caption(lambda: translate(
             "Multitrack", 'Double-click a lane or "Open" to see it in its viewer'))
         self.hint_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
+        self.add_track_button = add_track_button()
+        self.recording_banner = RecordingBanner()
+        self.height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
         self.height_slider = QSlider(Qt.Orientation.Horizontal)
         self.height_slider.setRange(MIN_LANE_HEIGHT, MAX_LANE_HEIGHT)
         self.height_slider.setValue(DEFAULT_LANE_HEIGHT)
@@ -385,6 +429,8 @@ class MultitrackView(QWidget):
         self.height_slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         bind_tooltip(self.height_slider, lambda: translate("Multitrack", "Height of the lanes"))
         self.height_label = make_caption("")
+        for caption in (self.count_label, self.height_caption, self.height_label):
+            caption.setWordWrap(False)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus",
                                           lambda: translate("Multitrack", "Zoom out (Ctrl+wheel)"))
         self.zoom_label = make_caption("")
@@ -403,8 +449,10 @@ class MultitrackView(QWidget):
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.title_label)
         layout.addWidget(self.count_label)
+        layout.addWidget(self.recording_banner)
         layout.addWidget(self.hint_label, 1)
-        layout.addWidget(height_caption)
+        layout.addWidget(self.add_track_button)
+        layout.addWidget(self.height_caption)
         layout.addWidget(self.height_slider)
         layout.addWidget(self.height_label)
         layout.addSpacing(theme.SPACE_2)
@@ -413,6 +461,8 @@ class MultitrackView(QWidget):
         layout.addWidget(self.zoom_in_button)
         layout.addWidget(self.follow_chip)
         layout.addWidget(self.mixer_chip)
+        self.add_track_button.clicked.connect(self.add_track_requested)
+        self.recording_banner.stop_requested.connect(self.record_stop_requested)
         self.height_slider.valueChanged.connect(self._on_height_slider)
         self.zoom_in_button.clicked.connect(lambda: self.canvas.zoom(ZOOM_BUTTON_FACTOR))
         self.zoom_out_button.clicked.connect(lambda: self.canvas.zoom(1 / ZOOM_BUTTON_FACTOR))
@@ -581,6 +631,8 @@ class MultitrackView(QWidget):
         header.pan_changed.connect(self.pan_changed)
         header.mine_toggled.connect(self.mine_toggled)
         header.open_requested.connect(self.open_requested)
+        header.arm_requested.connect(self.arm_requested)
+        header.menu_requested.connect(self.recorded_menu_requested)
         header.clicked.connect(self._on_header_clicked)
         header.texts_changed.connect(self._fit_header_width)
         header.show()
@@ -634,6 +686,28 @@ class MultitrackView(QWidget):
         self.canvas.mine_track = mine_track
         self.canvas.mine_guide_percent = guide_percent
         self.canvas.update()
+
+    def set_recording(self, progress: RecordingProgress | None, track_name: str = "") -> None:
+        """The recording in progress: the banner of the bar, and the live waveform in the lane it goes into. None when
+        nothing is being recorded."""
+        was_recording = self.canvas.recording is not None
+        self.canvas.recording = progress
+        if progress is None:
+            self.recording_banner.finish()
+        else:
+            if not was_recording:
+                self.recording_banner.start(track_name)
+            self.recording_banner.set_elapsed(len(progress.peaks) * progress.block_seconds)
+        # The bar stays on one line: the banner takes the room of what is least needed while recording.
+        for widget in (self.hint_label, self.count_label, self.height_caption, self.height_label):
+            widget.setVisible(progress is None)
+        self.canvas.update()
+
+    def set_input_level(self, term: str, level: float) -> None:
+        """The level of the microphone in the header of the armed lane."""
+        header = self.headers.get(term)
+        if header is not None:
+            header.input_level.set_level(level)
 
     def set_levels(self, levels: dict[str, float]) -> None:
         for track, header in self.headers.items():

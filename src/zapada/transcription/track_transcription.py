@@ -3,7 +3,8 @@
 `zapada-studio transcribe-track <work> --track <track> --instrument <instrument-id>` writes
 `Transcription/midi/track-<track>.notes.json`, the same content in `track-<track>.mid` and its entry in
 `Transcription/midi/tracks.json` (docs/formats.md, "Notes per track"), with its origin: the stems.json track, the drum
-pieces or the curated unit of Other (`--track other/saxophone`, its curation.json file). By instrument:
+pieces, the curated unit of Other (`--track other/saxophone`, its curation.json file) or the take that sounds of a
+track the person recorded (`--track take-<id>`, zapada.audio.takes). By instrument:
 
 - Drum kit (`drum-kit`): hits per piece over the 6 DrumSep tracks, in this process (zapada.transcription.drum_hits).
 - With pitch: the engine of the instrument family (`track_notes.transcription_engine`: SwiftF0 with its segmentation,
@@ -35,6 +36,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from zapada.audio.takes import is_recorded_track, read_takes_document, take_path
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
@@ -75,6 +77,7 @@ from zapada.transcription.track_notes import (
     MONOPHONIC,
     ORIGIN_CURATED_UNIT,
     ORIGIN_DRUM_PIECES,
+    ORIGIN_RECORDED_TAKE,
     ORIGIN_STEM,
     SWIFT_F0,
     TRANSKUN,
@@ -216,6 +219,8 @@ def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[s
     the track or the sheet are no good."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     mode = transcription_mode(instrument)
+    if is_recorded_track(track):
+        return check_recorded_track(paths, track, instrument, mode)
     if manifest is None:
         raise CodedError("track-missing", track=track)
     if is_curated_unit(track):
@@ -250,6 +255,21 @@ def check_curated_unit(paths: WorkPaths, track: str, instrument: Instrument,
         raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
     files = {track: paths.stems_dir / unit.file}
     return mode, files, {**origin_of(paths, ORIGIN_CURATED_UNIT, files), "unit": unit.key, "name": unit.name}
+
+
+def check_recorded_track(paths: WorkPaths, track: str, instrument: Instrument,
+                         mode: str | None) -> tuple[str, dict[str, Path], dict]:
+    """A recorded track is transcribed from the take that sounds; its origin keeps that take's file, so choosing another
+    version shows the notes as not transcribed. Its hits are not split into pieces: a drum kit is not transcribable."""
+    document = read_takes_document(paths)
+    recorded = document.track_of_term(track)
+    take = document.active_take(recorded) if recorded is not None else None
+    if take is None or not take_path(paths, take).is_file():
+        raise CodedError("track-missing", track=track)
+    if mode is None or mode == DRUM_HITS:
+        raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
+    files = {track: take_path(paths, take)}
+    return mode, files, {**origin_of(paths, ORIGIN_RECORDED_TAKE, files), "take": take.id}
 
 
 def origin_of(paths: WorkPaths, kind: str, files: dict[str, Path]) -> dict:
@@ -288,7 +308,8 @@ def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instru
                    notes: list[dict]) -> list[PresenceScores]:
     """How much each note passes the threshold tests (zapada.transcription.note_presence): falling where the track
     sounds (against its own level and the mix's), not being an echo of another track and having its own pitch."""
-    mix = read_levels(paths.audio_file) if paths.audio_file.is_file() else None
+    # A recorded take is not in the work's audio: only its own level says where it sounds.
+    mix = read_levels(paths.audio_file) if paths.audio_file.is_file() and not is_recorded_track(track) else None
     bleed = bleed_source(paths, track)
     source, below_db = (read_track_audio(bleed[0]), bleed[1]) if bleed is not None else (None, BLEED_BELOW_DB)
     return score_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))

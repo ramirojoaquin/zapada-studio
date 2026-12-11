@@ -109,6 +109,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     library_requested = Signal()
     task_requested = Signal(object)
     message_posted = Signal(str)
+    # A toast with buttons: its text, its kind and the (button text, function) pairs.
+    notice_posted = Signal(str, str, object)
     work_converted = Signal(object)
     title_changed = Signal(str)
     fullscreen_requested = Signal(bool)
@@ -191,7 +193,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         if self.microphone is not None:
             self.song_viewers.attach_microphone(self.microphone, clock)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
-        self.multitrack.dock.set_takes_available(self.takes is not None)
+        self.multitrack.dock.set_recording_available(self.takes is not None)
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
@@ -256,7 +258,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.sidebar.set_collapsed(self.settings.is_sidebar_collapsed, is_animated=False)
         self.sidebar.set_page_available("tracks", self.mix.is_available())
         if self.takes is not None:
-            self.mix.panel.add_footer(self.takes_strip)
+            self.mix.panel.add_footer(self.recording_bar)
         self.center = QWidget()
         self.center.setObjectName("Center")
         self.center_layout = QVBoxLayout(self.center)

@@ -102,7 +102,7 @@ def test_run_what_is_missing_queues_the_steps_and_the_row_shows_the_progress(pan
     panel.set_work(work_paths.root, "Nocturno")
     panel.pipeline_view.remaining_button.click()
     stages = [job.stage for job in panel.queue.jobs]
-    assert stages == ["analyze", "score", "chords", "structure"]
+    assert stages == ["analyze", "beats", "score", "chords", "structure"]
     assert not panel.pipeline_view.remaining_button.isVisible()
     assert panel.pipeline_view.rows["score"].status.text() == "Queued"
     analysis = panel.queue.jobs[0]

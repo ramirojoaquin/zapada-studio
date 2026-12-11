@@ -333,24 +333,33 @@ def parse_lyrics_arguments(arguments: Sequence[str]) -> argparse.Namespace | Non
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--provided", action="store_true")
     mode.add_argument("--realign-verse", type=lambda text: int(text) if text.isdigit() else parser.error(text))
+    mode.add_argument("--track")
     parser.add_argument("--replace-edited", action="store_true")
     try:
         return parser.parse_args(arguments)
     except (argparse.ArgumentError, SystemExit):
-        print("Usage: lyrics <work-folder> [--provided | --realign-verse <n>] [--replace-edited]", file=sys.stderr)
+        print("Usage: lyrics <work-folder> [--provided | --realign-verse <n> | --track take-<id>] [--replace-edited]",
+              file=sys.stderr)
         return None
 
 
 def run_lyrics(arguments: Sequence[str]) -> int:
-    """lyrics: the lead vocals' lyrics with WhisperX large-v3. No network: HF_HUB_OFFLINE uses only models already in
-    the cache; the alignment model of each language is downloaded once from its official origin, verified by sha256,
-    into ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
-    if parse_lyrics_arguments(arguments) is None:
+    """lyrics: the lead vocals' lyrics (or, with --track, those of a recorded track) with WhisperX large-v3. No
+    network: HF_HUB_OFFLINE uses only models already in the cache;
+    the alignment model of each language is downloaded once from its official origin, verified by sha256, into
+    ZAPADA_ALIGN_MODELS (zapada.lyrics)."""
+    parsed = parse_lyrics_arguments(arguments)
+    if parsed is None:
         return EXIT_FAILURE
     work_root = Path(arguments[0]).resolve()
+    paths = WorkPaths(work_root)
+    if parsed.track:
+        # A recorded track reads its own take, not the separation.
+        if not require_file(paths.takes_file, "record a take in the app"):
+            return EXIT_FAILURE
     # Only the separation is required here: whether there are lead vocals to read (or the stage does not apply) is
     # decided by the engine with the planner's rule.
-    if not require_file(WorkPaths(work_root).stems_manifest_file, "separate-stems"):
+    elif not require_file(paths.stems_manifest_file, "separate-stems"):
         return EXIT_FAILURE
     environment = model_environment()
     environment["HF_HUB_OFFLINE"] = "1"
@@ -364,6 +373,14 @@ def run_import_score(arguments: Sequence[str]) -> int:
         print("Usage: import-score <file> <output-folder> [--work-folder]", file=sys.stderr)
         return EXIT_FAILURE
     return run_invocation(omr_invocation("import_score", arguments))
+
+
+def run_beats(arguments: Sequence[str]) -> int:
+    """beats: the beats and downbeats of audio.wav (Beat This) in analysis/beats.json."""
+    if not arguments:
+        print("Usage: beats <work-folder>", file=sys.stderr)
+        return EXIT_FAILURE
+    return run_invocation(omr_invocation("beats_cli", arguments))
 
 
 def run_score(arguments: Sequence[str]) -> int:

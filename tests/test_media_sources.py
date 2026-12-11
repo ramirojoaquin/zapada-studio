@@ -209,7 +209,8 @@ def test_derive_stage_states_marks_the_stages_a_midi_work_cannot_run(tmp_path):
 
 def test_the_plan_of_a_video_work_is_fetch_detect_separate_transcribe_analyze_and_score():
     assert [stage.id for stage in pipeline.STAGES] == [
-        "fetch", "detect-mode", "separate-stems", "transcribe-audio", "analyze", "curate-stems", "separate-vocals",
+        "fetch", "detect-mode", "separate-stems", "transcribe-audio", "analyze", "beats", "curate-stems",
+        "separate-vocals",
         "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "transcribe-piano-stem", "score",
         "import-score", "chords", "structure"]
     assert ["fetch", *pipeline.pipeline_steps(MediaKind.VIDEO)] == ["fetch", "transcribe-audio", "analyze", "score"]

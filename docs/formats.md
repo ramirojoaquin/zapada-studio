@@ -107,6 +107,7 @@ Each work with a project lives in `<projects>/<Name of the work>/` (example: `<p
     lyrics/lyrics.json          Timed lyrics (below); lyrics/provided.json, lyrics pasted or brought from another source
     annotations.json            Annotations of the work (below)
     mode.pending.json           A change of the work's mode half done, if there is one
+    analysis/beats.json         Beats and downbeats of the song (Beat This), for the metronome and the score
     analysis/cqt.json           Index of the CQT spectrogram for the app
     analysis/cqt-NNN.png        Spectrogram tiles
     analysis/chords.json        Chords of the audio (below)
@@ -114,7 +115,7 @@ Each work with a project lives in `<projects>/<Name of the work>/` (example: `<p
     analysis/thumb.jpg          Library thumbnail (app cache, below)
     analysis/peaks/<track>.npz  Waveform peaks of each track for the multitrack view (app cache, below)
     analysis/tracks/<track>/    Spectrogram of a separated track, on request: cqt.json and tiles (below)
-    takes.json                  Manifest of the takes recorded playing over the work (below)
+    takes.json                  Recorded tracks and their takes, recorded playing over the work (below)
     takes/<id>.flac             One take: mono FLAC with the leading silence (below)
     backups/<date>-<step>/      Copies of what a step redone from the app replaced (below)
     .<file>.lock                Inter-process lock of work.json and midi/tracks.json (below, "Writes")
@@ -353,29 +354,36 @@ Optional block of `work.json` with the state of this work's track mixer: volumes
 ### Optimize proxy (`<id>-<path>-mix-<key>.flac`)
 
 The mix of the current configuration rendered to FLAC (24 bits, stereo, the tracks' sample rate) in the proxies folder (location `proxies`), as `<id>-<path>-mix-<key>.flac`: the `id` of `work.json` (or the name of the work folder, without `id`; any character other than a letter, a digit, `_`, `.` or `-` becomes `-`), the first 10 hexadecimal characters of the SHA-1 of the absolute path of the work folder (`work.mix_proxy_owner`: two works with the same `id`, imported from the same file in different folders, do not share proxies) and a key of 12 hexadecimal characters (`mix_proxy.proxy_key`: SHA-1 of the gains of each file rounded to 4 decimals, the speed, the transposition, the coupled mode and the date of `stems.json`). It lasts the work's duration divided by the speed: frame `p` of the proxy is sample `p * speed` of the work. The `mix-proxy` CPU job writes it (`zapada-studio mix-proxy <work-folder> --output <file> --speed 0.8 --pitch 0 [--coupled] --gain vocals=0.3 ...`, progress protocol with the `render-mix` step in seconds of the work) with the atomic write of `zapada.files` (a hidden temporary file renamed at the end); cancelled (SIGTERM), it deletes the temporary file. Activating a proxy deletes the others of the same work; deleting the work sends its proxies to the trash.
-## Recorded takes (`Transcription/takes/`)
+## Recorded tracks and takes (`Transcription/takes/`)
 
-What the user records with the microphone (and, if they choose one, with a camera) while the work plays. The app writes them (`zapada.audio.takes`), not a pipeline step.
+What the user records with the microphone (and, if they choose one, with a camera) while the work plays. The app writes them (`zapada.audio.takes`), not a pipeline step. A recorded track is one more track of the work (a lane of the multitrack, a row of Tracks and a strip of the mixer) with its versions: each recording into it is a new take, and one of them sounds.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
+  "tracks": [
+    {"id": "20261208-101450", "name": "My guitar", "instrument": "acoustic-guitar", "active_take": "20261208-101500"}
+  ],
   "takes": [
-    {"id": "20261208-101500", "name": "Take 1", "file": "20261208-101500.flac", "created_at": "2026-12-08T10:15:00",
-     "start_seconds": 12.34, "duration_seconds": 8.5, "latency_ms": 40.0, "sample_rate": 44100,
-     "video_file": "20261208-101500.mp4", "video_start_seconds": 12.30}
+    {"id": "20261208-101500", "track": "20261208-101450", "name": "Take 1", "file": "20261208-101500.flac",
+     "created_at": "2026-12-08T10:15:00", "start_seconds": 12.34, "duration_seconds": 8.5, "latency_ms": 40.0,
+     "sample_rate": 44100, "video_file": "20261208-101500.mp4", "video_start_seconds": 12.30}
   ]
 }
 ```
 
-- `takes.json` is written atomically (a temporary file that is renamed). A version higher than the one the app knows is `takes-version-unsupported`; a file that is not JSON or lacks a field is `takes-unreadable`; a work without `takes.json` has no takes.
-- `id`: the creation date (`YYYYMMDD-HHMMSS`, with a suffix `-2`, `-3`... if it already exists). `file`: relative to `Transcription/takes/`. The user edits `name`.
+- `takes.json` is written atomically (a temporary file that is renamed). A version higher than the one the app knows is `takes-version-unsupported`; a file that is not JSON or lacks a field is `takes-unreadable`; a work without `takes.json` has no recorded tracks.
+- Version 1 (a flat list of takes, without `tracks` nor `track`) is read as one track per take, with the take's id, name and the take as the one that sounds, so its mixer name (`take-<id>`) and its settings in `work.json` stay the same. The next write saves version 2.
+- `tracks`: `id` (the creation date, below), `name` (the user edits it), `instrument` (the catalog id it is transcribed and drawn with; empty means the generic roll) and `active_take` (the id of the take that sounds; empty while the track has no takes). Removing the take that sounds makes the newest remaining one sound. A track without takes is kept: its lane is empty until something is recorded into it.
+- `takes`: `id`, the creation date (`YYYYMMDD-HHMMSS`, with a suffix `-2`, `-3`... if it already exists among the tracks and the takes). `track`: the id of its track. `file`: relative to `Transcription/takes/`. The user edits `name`.
 - Audio: mono 16-bit PCM FLAC at the sample rate of `stems.json` (the one the mixer uses), with leading silence equal to `start_seconds`: frame 0 of the take is frame 0 of the work and the mixer adds it like one more track.
 - Alignment: the position of the work is sampled on each microphone block. `start_seconds` is the median of `position - samples gathered / sample rate`, minus `latency_ms` (the round-trip latency calibrated in Settings): the first `latency_ms` of samples are discarded and the rest stays in time with what was playing. `latency_ms` stores the one used.
-- Camera (optional): if a camera was chosen in the Takes strip (setting `camera/take_device`, empty means no camera), the video is recorded to `Transcription/takes/<id>.mp4` (a separate ffmpeg, without audio of its own: the sound is the microphone's) and the take carries `video_file` (relative to `takes/`) and `video_start_seconds`: the second of the work at which the video was asked to start minus `latency_ms` (it can be negative; the export trims what falls before the range). Both fields are missing in a take without video and do not change `version`. Deleting the take deletes the 2 files. If the camera does not open or fails, the take is saved with the audio only (`camera-unavailable`, `camera-failed`). While recording, the video lives as `.recording-video.mp4` in the same folder.
-- Mixer: the take enters with the name `take-<id>`; its M, S, volume and pan are saved in `mix.tracks` of `work.json` like those of any track and are ignored on opening if the take no longer exists. With takes the original audio does not play (it is mixed by tracks).
-- Export (`export-video`): the takes add their audio to the mix with their gains and pans; they never make the video longer (they are cut to the length of the range). The video of the takes goes in an optional inset (`--take-video`, below).
-- Recording only happens with the work at 100 % speed and without transposing, and with the separated tracks (codes `take-needs-normal-speed` and `take-needs-mix`). Other errors: `camera-unavailable` (the chosen camera does not open) and `camera-failed` (the camera recording failed), both give a notice and leave the take with the audio only; `take-empty` (nothing was left after subtracting the latency), `takes-unsaveable`, `takes-unreadable`, `takes-version-unsupported`, `take-not-found`.
+- Camera (optional): if a camera was chosen in the Recorded tracks bar (setting `camera/take_device`, empty means no camera), the video is recorded to `Transcription/takes/<id>.mp4` (a separate ffmpeg, without audio of its own: the sound is the microphone's) and the take carries `video_file` (relative to `takes/`) and `video_start_seconds`: the second of the work at which the video was asked to start minus `latency_ms` (it can be negative; the export trims what falls before the range). Both fields are missing in a take without video and do not change `version`. Deleting the take deletes the 2 files. If the camera does not open or fails, the take is saved with the audio only (`camera-unavailable`, `camera-failed`). While recording, the video lives as `.recording-video.mp4` in the same folder.
+- Mixer: each recorded track enters with the name `take-<track id>` and the file of the take that sounds (choosing another version changes the file, not the name); its M, S, volume and pan are saved in `mix.tracks` of `work.json` like those of any track and are ignored on opening if the track no longer exists. A track without takes does not enter the mixer. With recorded tracks the original audio does not play (it is mixed by tracks).
+- Parts: each recorded track is a part named `take-<track id>` (after the separated tracks, in every mode), with the track's name and instrument. Its notes are `midi/track-take-<track id>.notes.json`, written by `transcribe-track --track take-<track id>` from the take that sounds (origin `recorded-take`, below); they count only while that take is still the one that sounds. A track without takes is `recorded-track-empty`. The import's `transcribe-tracks` does not transcribe them: only on request.
+- Lyrics: a take can have its own lyrics, `Transcription/takes/<take id>.lyrics.json`, in the same schema as `lyrics/lyrics.json` (written with `write_lyrics_document`). `zapada-studio lyrics <work> --track take-<track id>` (exclusive with `--provided` and `--realign-verse`; it requires `takes.json` instead of `stems.json`) transcribes the take that sounds in that track with the same Whisper steps, language rules (`lyrics_language` of `work.json`, else detected) and progress as the lead vocals, and writes that file. It never reads or writes `lyrics/lyrics.json` nor its edited-lyrics protection, and it is never "not applicable". A track "has lyrics" when the file of the take that sounds exists: choosing another version shows that version's lyrics or none. Without a take, `recorded-track-empty`. Deleting a take deletes its lyrics file.
+- Export (`export-video`): the takes that sound add their audio to the mix with the gains and pans of their tracks; they never make the video longer (they are cut to the length of the range). The video of the takes goes in an optional inset (`--take-video`, below).
+- Recording only happens with the work at 100 % speed and without transposing, and with the separated tracks (codes `take-needs-normal-speed` and `take-needs-mix`). Other errors: `camera-unavailable` (the chosen camera does not open) and `camera-failed` (the camera recording failed), both give a notice and leave the take with the audio only; `take-empty` (nothing was left after subtracting the latency), `takes-unsaveable`, `takes-unreadable`, `takes-version-unsupported`, `take-not-found`, `recorded-track-not-found`.
 
 ## Annotations (`Transcription/annotations.json`)
 
@@ -804,7 +812,7 @@ Manifest of the transcribed tracks: where each notes file came from. It is rewri
 - `engine`: `basic-pitch` (with the package's `engine_version`) or `drum-hits` (our own detector; `engine_version` is the version of its rule: `1` gave the whole hi-hat as 42 and the toms by the dominant frequency; `2` separates the open hi-hat and the toms by their fundamental).
 - `instrument_choice`: who chose `instrument`: `user` (the person, on purpose: it is kept when transcribing again) or `suggested` (the automatic suggestion of that time: the Part menu replaces it with the current suggestion, for example the curation's). `transcribe-track` receives it with `--instrument-choice user|suggested` (by default `user`, because whoever types `--instrument` by hand chooses it). Earlier entries do not have it: see docs/app.md, "Part menu".
 - `stems`: the tracks that were read (the 6 DrumSep ones for the drums, the unit's key in a curated unit).
-- `origin`: where the audio came from. `kind` is `stem` (a track of `stems.json`), `drum-pieces` (the 6 pieces of the drums) or `curated-unit` (a curated unit of Other), and `files` its files, relative to the work folder. A curated unit adds `unit` (its key) and `name` (its name, the curation's or the user's answer, stored in Spanish): `{"kind": "curated-unit", "files": ["Transcription/stems/heads/other/saxophone.flac"], "unit": "other/saxophone", "name": "Saxo"}`. Entries written before the per-note candidates do not have it; nobody requires it on reading.
+- `origin`: where the audio came from. `kind` is `stem` (a track of `stems.json`), `drum-pieces` (the 6 pieces of the drums), `curated-unit` (a curated unit of Other) or `recorded-take` (the take that sounds of a recorded track, which adds `take`, its id), and `files` its files, relative to the work folder. A curated unit adds `unit` (its key) and `name` (its name, the curation's or the user's answer, stored in Spanish): `{"kind": "curated-unit", "files": ["Transcription/stems/heads/other/saxophone.flac"], "unit": "other/saxophone", "name": "Saxo"}`. Entries written before the per-note candidates do not have it; nobody requires it on reading.
 - `dropped_silent`, `dropped_bleed` and `dropped_noise`: notes discarded by the presence threshold, for falling where the track does not sound, for being an echo of another track and for being noise or separation artifacts (above). Only on pitched tracks transcribed with the presence threshold; nobody requires them on reading.
 - `seconds`: how long the job took. `created`: local date, ISO 8601 without a zone.
 - On pitched tracks: `recommended_engine` (the entry's engine, `track_notes.transcription_engine`), `sensitivity` (the chosen sensitivity, from -10 to 10; 0 is the presence threshold cut) and `candidates`, an object with one record per transcribed engine: `{"basic-pitch": {"file": "Transcription/midi/track-guitar.basic-pitch.candidates.json", "engine_version": "0.4.0", "seconds": 21.4, "created": "2026-12-05T10:15:00"}}`. `engine` is the active engine (the one that gave the notes in `file`) and `notes` and `dropped_*` are those of the chosen sensitivity. If the track is transcribed again with another entry, `candidates` starts again and `sensitivity` goes back to 0. Earlier entries do not have them: the track keeps working the same and the viewer asks to transcribe it again to adjust the threshold.
@@ -930,9 +938,18 @@ Cache of the MIDI audio of each part with the sound of its data entry (`src/zapa
 - **Invalidation**: a render is only used if its key is today's; writing a new one deletes those of the same source with another key. It is written first to a temporary folder inside `midi/renders/` and moved to the final name, so there is never a half-written one with a valid name. Deleting the folder is safe: it is rendered again.
 - **Command output**: one line `<track>\t<path>` per up-to-date render; the progress goes through the progress protocol (step `render-parts`, unit `tracks`). It exits with 1 if any part failed (the others are rendered anyway).
 
-## score/<source>.beats.json
+## analysis/beats.json
 
-Cache of the Beat This beats on `audio.wav`: `{"version": 1, "beats": [...], "downbeats": [...]}`, with the times in seconds. `score` reuses it as long as it is newer than the audio.
+The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio, part of the remaining steps, right after `analyze`). It tracks the beats and downbeats of `audio.wav` with Beat This and writes them atomically.
+
+```json
+{ "version": 1, "source": "beat_this", "beats": [0.52, 1.01, 1.5], "downbeats": [0.52, 2.49] }
+```
+
+- `beats`, `downbeats`: seconds, ascending; the downbeats are a subset of the beats.
+- It is the raw output of the tracker. The metronome and the score step read it through the beat map (`src/zapada/score/beat_map.py`), which repairs the tracker's mistakes section by section (a doubled or half-time stretch, a missing beat), smooths the interval of neighboring beats with a local fit and takes the accents from the downbeats with a meter per section. Nothing of that is written: the map is computed from this file and from `analysis/structure.json` when it is needed.
+- The `score` step reuses it as long as it is newer than `audio.wav` and writes it when it has to track. The old cache `score/<source>.beats.json` (same shape without `source`) is still read if it is newer than the audio, and is never written again.
+- Errors: `beats-audio-missing` (no `audio.wav`, run the fetch), `beats-not-found` (Beat This found no beats) and `beats-unreadable` (the file is not valid).
 
 ## score/<source>.sync.json
 
@@ -1189,6 +1206,8 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `takes-unsaveable` | - | Could not save the take |
 | `take-empty` | - | Nothing was recorded: play along while the recording is on |
 | `take-not-found` | - | That take no longer exists |
+| `recorded-track-not-found` | - | That recorded track no longer exists |
+| `recorded-track-empty` | `track` | The track "{track}" has no take yet: record into it first |
 | `take-needs-mix` | - | Recording needs the separated tracks of the work |
 | `take-needs-normal-speed` | - | Record at 100 % speed and without transposing, so the take stays in time with the work |
 | `no-streams` | - | The file has no audio or video streams |
@@ -1318,6 +1337,9 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `downbeats-missing` | - | The downbeats are missing |
 | `no-notes-for-tempo` | - | There are no notes to measure the tempo |
 | `beat-model-missing` | `path` | The beat detection model is missing: {path} |
+| `beats-unreadable` | `path` | Could not read the beats file {path} |
+| `beats-audio-missing` | `path` | This work has no audio to find the beat in: {path} |
+| `beats-not-found` | - | No beat was found in the audio of this work |
 | `notes-missing` | `directory` | No notes file was found in {directory} |
 | `notes-empty` | `source` | The notes of {source} are empty |
 | `notes-outside-tempo-span` | - | The notes fall outside the span of the tempo map |

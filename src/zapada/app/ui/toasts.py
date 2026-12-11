@@ -3,7 +3,7 @@ provides: the stage when a work is open, so they do not cover the transport, the
 go away on their own with a fade."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QSize, Qt, QTimer
 from PySide6.QtWidgets import QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
@@ -25,10 +25,12 @@ MAX_TOASTS = 4
 
 class Toast(QFrame):
     """A notice (a fixed text, or a function that builds it in the current language and rebuilds it when it changes);
-    with `action_text` it adds a button (for example, to see the detail of a failed job)."""
+    with `action_text` it adds a button (for example, to see the detail of a failed job) and `actions` adds one
+    button per (text, function) pair."""
 
     def __init__(self, text: Text, kind: str, parent: QWidget, action_text: str = "",
-                 on_action: Callable[[], None] | None = None) -> None:
+                 on_action: Callable[[], None] | None = None,
+                 actions: Sequence[tuple[str, Callable[[], None]]] = ()) -> None:
         super().__init__(parent)
         self.setObjectName("Toast")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -47,15 +49,26 @@ class Toast(QFrame):
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(theme.SPACE_2)
         body.addWidget(message)
+        buttons = list(actions)
         if action_text and on_action is not None:
-            action = QPushButton(action_text)
-            action.setProperty("size", "small")
-            action.setProperty("variant", "ghost")
-            action.setCursor(Qt.CursorShape.PointingHandCursor)
-            action.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            action.clicked.connect(on_action)
-            action.clicked.connect(self.dismiss)
-            body.addWidget(action, 0, Qt.AlignmentFlag.AlignLeft)
+            buttons.insert(0, (action_text, on_action))
+        self.action_buttons: list[QPushButton] = []
+        if buttons:
+            row = QHBoxLayout()
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(theme.SPACE_2)
+            for label, callback in buttons:
+                action = QPushButton(label)
+                action.setProperty("size", "small")
+                action.setProperty("variant", "ghost")
+                action.setCursor(Qt.CursorShape.PointingHandCursor)
+                action.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+                action.clicked.connect(callback)
+                action.clicked.connect(self.dismiss)
+                row.addWidget(action)
+                self.action_buttons.append(action)
+            row.addStretch(1)
+            body.addLayout(row)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_3, theme.SPACE_2, theme.SPACE_3)
         layout.setSpacing(theme.SPACE_3)
@@ -128,11 +141,12 @@ class ToastHost(QWidget):
         self.reposition()
 
     def show_message(self, text: Text, kind: str = "info", action_text: str = "",
-                     on_action: Callable[[], None] | None = None) -> Toast:
+                     on_action: Callable[[], None] | None = None,
+                     actions: Sequence[tuple[str, Callable[[], None]]] = ()) -> Toast:
         toasts = self.toasts()
         if len(toasts) >= MAX_TOASTS:
             toasts[0].dismiss()
-        toast = Toast(text, kind, self, action_text, on_action)
+        toast = Toast(text, kind, self, action_text, on_action, actions)
         toast.destroyed.connect(self._reposition_later)
         self._column.addWidget(toast)
         self.reposition()

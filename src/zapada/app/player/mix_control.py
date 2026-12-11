@@ -42,7 +42,7 @@ from zapada.audio.mix_state import (
     source_pans,
     volume_slider,
 )
-from zapada.audio.takes import Take, read_takes, take_sources
+from zapada.audio.takes import TakesDocument, read_takes_document, take_sources
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
 from zapada.separation.recuration import recurate_work
@@ -103,8 +103,9 @@ class MixControlMixin:
         # MIDI audio of each part (zapada.audio.part_audio): the one there is and the one the mixer process has.
         self._part_renders: dict[str, Path] = {}
         self._sent_part_renders: dict[str, Path] = {}
-        # Takes recorded over the work (zapada.audio.takes): those of takes.json and their file by name in the mixer.
-        self._takes: list[Take] = []
+        # Tracks recorded over the work (zapada.audio.takes): takes.json and the file that sounds of each track, by its
+        # name in the mixer.
+        self._takes = TakesDocument()
         self._take_files: dict[str, Path] = {}
         self._mix_restarts: list[float] = []
         self.is_mix_sounding = False
@@ -288,7 +289,7 @@ class MixControlMixin:
         self._is_mix_loaded = False
         self._active_proxy = None
         self._part_renders, self._sent_part_renders = {}, {}
-        self._takes, self._take_files = [], {}
+        self._takes, self._take_files = TakesDocument(), {}
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
         self._recuration.cancel()
@@ -308,24 +309,29 @@ class MixControlMixin:
         return (*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines)
 
     def known_track_ids(self) -> tuple[str, ...]:
-        """The mixer tracks and the recorded takes: everything that can have its M, S and volume in work.json."""
+        """The mixer tracks and the recorded tracks: everything that can have its M, S and volume in work.json."""
         return (*self.mix_track_ids(), *self._take_files)
 
     def _gain_names(self) -> tuple[str, ...]:
-        """The sources that go into the gains: the separated tracks and the takes (a take with S silences the rest)."""
+        """The sources that go into the gains: the separated tracks and the recorded ones (one with S silences the
+        rest)."""
         return (*self._stem_names, *self._take_files)
 
-    def takes(self) -> list[Take]:
-        """The takes of the open work whose file is on disk."""
-        return [take for take in self._takes if take.term in self._take_files]
+    def takes(self) -> TakesDocument:
+        """The recorded tracks of the open work and their takes."""
+        return self._takes
+
+    def sounding_take_files(self) -> dict[str, Path]:
+        """The file that sounds of each recorded track that has one on disk, by its name in the mixer."""
+        return dict(self._take_files)
 
     def _read_takes(self) -> None:
         """Reads takes.json of the open work. An unreadable one is reported and the work goes on without takes."""
-        self._takes, self._take_files = [], {}
+        self._takes, self._take_files = TakesDocument(), {}
         if self._mix_paths is None:
             return
         try:
-            self._takes = read_takes(self._mix_paths)
+            self._takes = read_takes_document(self._mix_paths)
         except CodedError as error:
             logger.error("Could not read the takes of %s: %s", self._mix_paths.root, error.info)
             self._report_error(error.info)
@@ -333,8 +339,8 @@ class MixControlMixin:
         self._take_files = take_sources(self._mix_paths, self._takes)
 
     def reload_takes(self) -> None:
-        """After recording, renaming or deleting a take: reads takes.json again, forgets the state of the ones that are
-        gone and, if the files changed, sends them to the mixer."""
+        """After recording, renaming or deleting a take or a track: reads takes.json again, forgets the state of the
+        tracks that are gone and, if the files that sound changed, sends them to the mixer."""
         if self._mix_paths is None:
             return
         previous_files = dict(self._take_files)

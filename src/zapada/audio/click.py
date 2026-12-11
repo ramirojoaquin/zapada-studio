@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from zapada.errors import CodedError
+from zapada.score.beat_map import build_beat_map, read_beats_file, read_section_edges
 
 DEFAULT_BEATS_PER_MEASURE = 4
 MIN_BPM = 20.0
@@ -119,12 +120,30 @@ def read_tempo_grid_file(path: Path) -> ClickGrid | None:
     return ClickGrid(beats, is_accent)
 
 
-def build_click_grid(bpm: float | None, downbeats: list[float], tempo_paths: list[Path],
-                     duration: float) -> ClickGrid | None:
-    """The click's grid: the fixed tempo the person asked for; otherwise the bars marked by hand; otherwise the work's
-    tempo map. None when the work has nowhere to get the beat from."""
+def grid_from_beat_map(beats_file: Path, structure_file: Path | None, downbeats: list[float]) -> ClickGrid | None:
+    """Grid of the beat map of `analysis/beats.json` (repaired and smoothed per section of `structure_file`, bars from
+    the meter of each section). Bars marked by hand, 2 or more, start exactly where they were marked. None if the file
+    does not exist or has too few beats. A file that is not understood raises `beats-unreadable`."""
+    document = read_beats_file(beats_file)
+    if document is None:
+        return None
+    beat_map = build_beat_map(document.beats, document.downbeats, read_section_edges(structure_file), downbeats)
+    if beat_map is None:
+        return None
+    return ClickGrid(beat_map.beats, beat_map.is_downbeat)
+
+
+def build_click_grid(bpm: float | None, downbeats: list[float], tempo_paths: list[Path], duration: float,
+                     beats_file: Path | None = None, structure_file: Path | None = None) -> ClickGrid | None:
+    """The click's grid: the fixed tempo the person asked for; otherwise the beat map of the detected beats, with the
+    bars marked by hand when there are some; otherwise the bars marked by hand alone; otherwise the work's tempo map (a
+    score step's). None when the work has nowhere to get the beat from."""
     if bpm:
         return grid_from_bpm(bpm, duration)
+    if beats_file is not None:
+        detected = grid_from_beat_map(beats_file, structure_file, downbeats)
+        if detected is not None:
+            return detected
     manual = grid_from_downbeats(downbeats, duration)
     if manual is not None:
         return manual

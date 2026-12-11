@@ -212,6 +212,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "downbeats-missing": lambda: translate("Errors", "The downbeats are missing"),
     "no-notes-for-tempo": lambda: translate("Errors", "There are no notes to measure the tempo"),
     "beat-model-missing": lambda: translate("Errors", "The beat detection model is missing: {path}"),
+    "beats-unreadable": lambda: translate("Errors", "Could not read the beats file {path}"),
+    "beats-audio-missing": lambda: translate("Errors", "This work has no audio to find the beat in: {path}"),
+    "beats-not-found": lambda: translate("Errors", "No beat was found in the audio of this work"),
     "notes-unreadable": lambda: translate("Errors", "Could not read the notes {path}"),
     "notes-missing": lambda: translate("Errors", "No notes file was found in {directory}"),
     "notes-empty": lambda: translate("Errors", "The notes of {source} are empty"),
@@ -290,6 +293,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "takes-unsaveable": lambda: translate("Errors", "Could not save the take"),
     "take-empty": lambda: translate("Errors", "Nothing was recorded: play along while the recording is on"),
     "take-not-found": lambda: translate("Errors", "That take no longer exists"),
+    "recorded-track-not-found": lambda: translate("Errors", "That recorded track no longer exists"),
+    "recorded-track-empty": lambda: translate(
+        "Errors", "The track \"{track}\" has no take yet: record into it first"),
     "take-needs-mix": lambda: translate("Errors", "Recording needs the separated tracks of the work"),
     "take-needs-normal-speed": lambda: translate(
         "Errors", "Record at 100 % speed and without transposing, so the take stays in time with the work"),
