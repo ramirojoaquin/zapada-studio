@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada.runtime import addons, engine_environment, engine_setup, engines, installers
+from zapada.runtime import addons, engine_environment, engine_setup, engines, installers, processes
 
 DESCRIPTION = "zapada-studio: learn songs by ear from videos, audio, MIDI and scores"
 # Every PyTorch engine on the GPU reserves memory in expandable segments: less fragmentation and fewer out of memory
@@ -187,6 +187,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print(f"Unknown command: {received[0]}", file=sys.stderr)
         parser.print_help(sys.stderr)
         return EXIT_USAGE
+    processes.exit_with_parent_from_environment()
     engine_environment.activate()
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
     os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")

@@ -62,6 +62,7 @@ from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
 from zapada.runtime import addons, bundle, engine_setup, installers, locations, resource_budget, updates
+from zapada.runtime.processes import kill_children_with_app
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
 from zapada.works.package import ImportedPackage, import_package
@@ -792,6 +793,7 @@ def run() -> int:
     application = QApplication(sys.argv)
     identify_application(application)
     application.aboutToQuit.connect(shutdown_process_pool)
+    kill_children_with_app()
     install_main_thread_collector(application)
     settings = AppSettings()
     install_language(settings.language)
