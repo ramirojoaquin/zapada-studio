@@ -3,7 +3,6 @@ pitch engine (the real one only if engines/pitch is installed)."""
 import io
 import json
 import os
-import stat
 from datetime import datetime
 from pathlib import Path
 
@@ -12,6 +11,7 @@ import numpy as np
 import pytest
 import soundfile
 from curated_work import write_curation, write_stem_curation
+from fake_interpreter import write_fake_interpreter
 from work_factory import create_work
 
 from zapada.errors import CodedError
@@ -357,16 +357,17 @@ def pitch_request(folder: Path, engine: str = "basic-pitch") -> EngineRequest:
     return EngineRequest(engine, folder / "a.flac", folder / "out.json", None, None, False)
 
 
-def write_fake_engine(engine_dir: Path, body: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    python = engine_dir / "fake-python"
-    python.write_text("#!/bin/sh\n" + body, encoding="utf-8")
-    python.chmod(python.stat().st_mode | stat.S_IEXEC)
-    monkeypatch.setenv(engines.ENGINE_INTERPRETER_VARIABLE, str(python))
+def write_fake_engine(engine_dir: Path, lines: list[str], exit_code: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An engine interpreter that prints `lines` and ends with `exit_code`, whatever script it is asked to run."""
+    script = engine_dir / "fake_engine.py"
+    script.write_text(f"import sys\nprint({chr(10).join(lines)!r})\nsys.exit({exit_code})\n", encoding="utf-8")
+    interpreter = write_fake_interpreter(engine_dir, script)
+    monkeypatch.setenv(engines.ENGINE_INTERPRETER_VARIABLE, str(interpreter))
 
 
 def test_an_engine_that_dies_without_reporting_fails_its_current_step(tmp_path, monkeypatch):
-    write_fake_engine(tmp_path, f"echo '{PREFIX}{{\"event\": \"start\", \"step\": \"transcribe\"}}'\n"
-                                "echo 'sin memoria'\nexit 3\n", monkeypatch)
+    write_fake_engine(tmp_path, [f'{PREFIX}{{"event": "start", "step": "transcribe"}}', "sin memoria"], 3,
+                      monkeypatch)
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     stream = io.StringIO()
     with pytest.raises(CodedError) as caught:
@@ -382,7 +383,7 @@ def test_an_engine_that_dies_without_reporting_fails_its_current_step(tmp_path, 
 def test_an_engine_that_reports_its_own_failure_is_not_reported_twice(tmp_path, monkeypatch):
     failure = {"event": "fail", "step": "load-model",
                "error": {"code": "pitch-model-invalid", "params": {"path": "x"}, "detail": ""}}
-    write_fake_engine(tmp_path, f"echo '{PREFIX}{json.dumps(failure)}'\nexit 1\n", monkeypatch)
+    write_fake_engine(tmp_path, [f"{PREFIX}{json.dumps(failure)}"], 1, monkeypatch)
     monkeypatch.setattr(track_transcription, "PITCH_ENGINE_DIR", tmp_path)
     stream = io.StringIO()
     with pytest.raises(CodedError):
