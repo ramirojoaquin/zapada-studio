@@ -18,7 +18,7 @@ Six commands:
                                      writes the heads above -30 dB, their envelopes and the curation into
                                      curation.json (separate-others stage). --extra-source is for development only.
 
-Each model is loaded once and released (with its GPU memory) before the next one (the GPU is shared, two do
+Each model is loaded once and released (with its GPU memory) before the next one (the GPU is shared and two do
 not fit at once). Before loading anything the free GPU memory is checked and, if it is not enough, the job fails with a
 clear error: a foreign process is never touched. Progress goes out through the zapada.progress protocol, in blocks of
 the model.
