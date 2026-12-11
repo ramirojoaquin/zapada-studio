@@ -1156,177 +1156,177 @@
         <translation>Chỉ lấy sự kiện, không sao chép gì</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="104"/>
+        <location filename="../dialogs/credits.py" line="106"/>
         <source>The Python the installers bring</source>
         <translation>Python mà các trình cài đặt mang theo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="106"/>
+        <location filename="../dialogs/credits.py" line="108"/>
         <source>Installs the AI engine on the first start</source>
         <translation>Cài đặt công cụ AI ở lần khởi động đầu tiên</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="111"/>
+        <location filename="../dialogs/credits.py" line="113"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Chuyển piano và guitar thành nốt, mã nguồn và trọng số 2.0 đi kèm</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="114"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>Hợp âm của âm thanh, thuật toán được chuyển sang NumPy</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="118"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Nốt của violin và viola, mã nguồn nằm trong công cụ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="125"/>
+        <location filename="../dialogs/credits.py" line="127"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Nốt của một track đã tách, mã nguồn và mô hình ONNX đi kèm</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="129"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Nốt của giọng hát, bass, kèn đồng, cello và contrabass, mã nguồn và mô hình ONNX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="137"/>
+        <location filename="../dialogs/credits.py" line="139"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Mã nguồn BS-RoFormer nằm trong công cụ tách nhạc</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="141"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>Mã nguồn gắn nhãn âm thanh nằm trong công cụ tách nhạc (bộ trống hoặc bộ gõ)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="160"/>
+        <location filename="../dialogs/credits.py" line="162"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Dò nhịp, mã nguồn và trọng số đã công bố</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="165"/>
+        <location filename="../dialogs/credits.py" line="167"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Tách 6 stem; kho mã nguồn gốc không còn trực tuyến</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="168"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>Lead and backing vocals</source>
         <translation>Giọng hát chính và bè</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="172"/>
+        <location filename="../dialogs/credits.py" line="174"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 món của bộ trống; kho mã nguồn gốc không còn trực tuyến</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="176"/>
+        <location filename="../dialogs/credits.py" line="178"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Nhạc cụ nằm trong &quot;Khác&quot;</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="179"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>Phân biệt bộ trống với bộ gõ dàn nhạc, chạy trên CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="182"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Mode detection</source>
         <translation>Nhận diện chế độ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="184"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>Lời bài hát</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="188"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>Phát hiện giọng nói trong WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="191"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>Nốt của nhạc cụ dây kéo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="229"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI cho các nhạc cụ không có mẫu âm thanh</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="232"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>Soundfont General MIDI đi kèm các trình cài đặt</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Soundfont của hệ thống, dùng nếu chưa cài GeneralUser GS</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="236"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>Nhạc cụ dàn nhạc</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Đàn hạc, harpsichord, sáo recorder, xylophone và vibraphone</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="240"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>Trống và bộ gõ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>Saxophone</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="245"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>Bass điện</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="247"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Guitar, mandolin và bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="249"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>Synthesizer</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="251"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>Contrabass</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="257"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Được vẽ riêng cho Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="263"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Tham khảo để kiểm tra cách bố trí phím của bandoneon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="265"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>Số nốt của trống</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="268"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Viết riêng cho Zapada Studio, cần một nhạc công xem lại</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="271"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Mã nguồn máy chủ. Chỉ tìm lời bài hát khi bạn nhấn Tìm lời bài hát trên LRCLIB; lời bài hát không khai báo giấy phép và vẫn thuộc về tác giả của chúng</translation>
     </message>
@@ -6342,146 +6342,150 @@
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
+        <location filename="../main_window.py" line="530"/>
         <source>Delete work</source>
         <translation>Xóa bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="530"/>
-        <location filename="../main_window.py" line="582"/>
-        <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
-        <translation>&quot;{title}&quot; đang có công việc chạy. Hãy chờ chúng xong hoặc hủy chúng trước.</translation>
+        <location filename="../main_window.py" line="531"/>
+        <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
+        <translation>Không thể xóa &quot;{title}&quot; khi đang có công việc chạy. Hãy chờ chúng xong hoặc hủy chúng trước.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="542"/>
+        <location filename="../main_window.py" line="684"/>
+        <source>To create a new work, paste a URL or choose a file.</source>
+        <translation>Để tạo bài mới, hãy dán một URL hoặc chọn một tệp.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="544"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>Không chuyển được &quot;{title}&quot; vào thùng rác: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="550"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>Đã chuyển &quot;{title}&quot; vào thùng rác.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="569"/>
         <source>Could not save the changes: {error}</source>
         <translation>Không lưu được các thay đổi: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="579"/>
+        <location filename="../main_window.py" line="581"/>
         <source>Recreate work</source>
         <translation>Tạo lại bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="584"/>
+        <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
+        <translation>Không thể tạo lại &quot;{title}&quot; khi đang có công việc chạy. Hãy chờ chúng xong hoặc hủy chúng trước.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="593"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>Không có sẵn nguồn gốc của &quot;{title}&quot; ({source}) nên không tạo lại được. Không có gì bị thay đổi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="591"/>
+        <location filename="../main_window.py" line="594"/>
         <source>no source recorded</source>
         <translation>chưa ghi nguồn</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="598"/>
+        <location filename="../main_window.py" line="601"/>
         <source>Recreate: {name}</source>
         <translation>Tạo lại: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="614"/>
+        <location filename="../main_window.py" line="617"/>
         <source>Open local file</source>
         <translation>Mở tệp trên máy</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
-        <location filename="../main_window.py" line="650"/>
-        <location filename="../main_window.py" line="661"/>
+        <location filename="../main_window.py" line="625"/>
+        <location filename="../main_window.py" line="653"/>
+        <location filename="../main_window.py" line="664"/>
         <source>Import work package</source>
         <translation>Nhập gói bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="623"/>
+        <location filename="../main_window.py" line="626"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Gói bài Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="631"/>
+        <location filename="../main_window.py" line="634"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Đang nhập một gói khác. Hãy chờ nó xong.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="634"/>
+        <location filename="../main_window.py" line="637"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Đang nhập gói &quot;{name}&quot;...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="653"/>
+        <location filename="../main_window.py" line="656"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Đã nhập bài &quot;{title}&quot; từ gói.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="682"/>
         <source>New work</source>
         <translation>Bài mới</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="681"/>
-        <source>The URL or the file is missing.</source>
-        <translation>Thiếu URL hoặc tệp.</translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="685"/>
+        <location filename="../main_window.py" line="688"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>Chỉ nhập được từng bài hát đơn trên Spotify, không phải album, danh sách phát hay nghệ sĩ. Hãy dán liên kết của một bài hát.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job failed: {label}</source>
         <translation>Công việc không thành công: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="709"/>
+        <location filename="../main_window.py" line="712"/>
         <source>Show details</source>
         <translation>Hiện chi tiết</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="714"/>
         <source>Job finished: {label}</source>
         <translation>Công việc đã xong: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
+        <location filename="../main_window.py" line="719"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Bước này cần {name} mà máy chưa cài. Zapada Studio có thể cài giúp bạn.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="717"/>
-        <location filename="../main_window.py" line="722"/>
+        <location filename="../main_window.py" line="720"/>
+        <location filename="../main_window.py" line="725"/>
         <source>Install {name}</source>
         <translation>Cài {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="729"/>
+        <location filename="../main_window.py" line="732"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Đã thêm Zapada Studio vào menu ứng dụng.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Đã có Zapada Studio {version}.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="760"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Download</source>
         <translation>Tải xuống</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="769"/>
         <source>Quit</source>
         <translation>Thoát</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="769"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Đang có công việc chạy. Thoát sẽ hủy chúng. Vẫn thoát?</translation>
     </message>
@@ -10345,7 +10349,7 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="449"/>
+        <location filename="../ui/controls.py" line="462"/>
         <source>Back to 100%</source>
         <translation>Về 100%</translation>
     </message>
@@ -11100,7 +11104,7 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>TakesSession</name>
     <message>
-        <location filename="../work/takes_session.py" line="106"/>
+        <location filename="../work/takes_session.py" line="110"/>
         <source>Take {number}</source>
         <translation>Bản thu {number}</translation>
     </message>
@@ -12829,27 +12833,31 @@ Nhấp để thử lại.</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="227"/>
-        <location filename="../work/work_actions.py" line="246"/>
-        <source>This work has jobs in progress: wait for them to finish.</source>
-        <translation>Bài này có công việc đang chạy: hãy chờ chúng xong.</translation>
+        <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
+        <translation>Không thể đổi nhịp độ khi bài này có công việc đang chạy: hãy chờ chúng xong.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="232"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Số nhịp mỗi phút (nốt đen):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="244"/>
         <source>Convert to project</source>
         <translation>Chuyển thành dự án</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="246"/>
+        <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
+        <translation>Không thể chuyển bài thành dự án khi đang có công việc chạy: hãy chờ chúng xong.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="250"/>
         <source>Project name:</source>
         <translation>Tên dự án:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="256"/>
+        <location filename="../work/work_actions.py" line="258"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12858,7 +12866,7 @@ Details: {detail}</source>
 Chi tiết: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="260"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Work converted to a project: {path}</source>
         <translation>Đã chuyển bài thành dự án: {path}</translation>
     </message>
