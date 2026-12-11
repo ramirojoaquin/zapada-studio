@@ -27,7 +27,9 @@
 #include <windows.h>
 #define PATH_SIZE 32768
 typedef wchar_t native_char;
-#define NATIVE(text) L##text
+/* Two steps, so a macro argument such as BUNDLE_RELATIVE_ROOT expands before the L is pasted. */
+#define NATIVE_LITERAL(text) L##text
+#define NATIVE(text) NATIVE_LITERAL(text)
 #define SEPARATOR L"\\"
 #else
 #include <limits.h>
