@@ -58,9 +58,11 @@ def write_manifest(folder: Path, variant: str, wheels: list[Path], base_url: str
         if gfx and name in gfx:
             entry["gfx"] = gfx[name]
         entries.append(entry)
+    # The manifests are those of the running system: the app reads the ones of the system it runs on.
+    platform = engine_setup.platform_key()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"linux-{variant}.json").write_text(json.dumps(
-        {"format": 1, "platform": "linux", "variant": variant, "wheels": entries}), encoding="utf-8")
+    (folder / f"{platform}-{variant}.json").write_text(json.dumps(
+        {"format": 1, "platform": platform, "variant": variant, "wheels": entries}), encoding="utf-8")
 
 
 @pytest.fixture
@@ -90,7 +92,7 @@ def test_a_manifest_filters_the_rocm_families(tmp_path, wheel_server):
     served, base_url = wheel_server
     wheels = [make_wheel(served, name, "7.14", "") for name in ("rocm-sdk-core", "rocm-device-a", "rocm-device-b")]
     write_manifest(tmp_path, "rocm", wheels, base_url, {"rocm-device-a": "gfx1100", "rocm-device-b": "gfx1201"})
-    manifest = engine_setup.manifest_for("rocm", tmp_path, "linux")
+    manifest = engine_setup.manifest_for("rocm", tmp_path)
     assert manifest.gfx_families == {"gfx1100", "gfx1201"}
     assert [wheel.name for wheel in manifest.wheels_for("gfx1100")] == ["rocm-sdk-core", "rocm-device-a"]
 
@@ -109,7 +111,7 @@ def test_the_plan_adds_up_download_and_install_and_asks_the_probe_with_the_rocm_
         asked["families"] = rocm_families
         return cuda_selection()
 
-    plan = engine_setup.make_plan(platform="linux", probe=probe)
+    plan = engine_setup.make_plan(probe=probe)
     assert asked["families"] == set()
     assert plan.selection.variant == "cuda" and [wheel.name for wheel in plan.wheels] == ["engine-gpu", "engine-common"]
     assert plan.download_bytes == sum(wheel.size for wheel in plan.wheels)
@@ -132,7 +134,7 @@ def test_the_engine_installs_checks_and_is_importable(installed_app, monkeypatch
 
     monkeypatch.setattr(engine_setup, "check_engine", check)
     monkeypatch.setattr(sys, "path", list(sys.path))
-    plan = engine_setup.make_plan(cuda_selection(), platform="linux")
+    plan = engine_setup.make_plan(cuda_selection())
     state = engine_setup.install_engines(plan)
     assert state["status"] == "installed" and state["variant"] == "cuda" and state["device"] == "cuda"
     assert engine_setup.read_state()["manifest_sha256"] == plan.manifest.sha256
@@ -156,7 +158,7 @@ def test_a_gpu_that_does_not_answer_falls_back_to_the_cpu_engine(installed_app, 
 
     monkeypatch.setattr(engine_setup, "check_engine", check)
     monkeypatch.setattr(sys, "path", list(sys.path))
-    state = engine_setup.install_engines(engine_setup.make_plan(cuda_selection(), platform="linux"))
+    state = engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
     assert (state["variant"], state["fallback_reason"]) == ("cpu", "check-failed")
     assert state["fallback_detail"] == "CUDA driver too old" and state["gpu_name"] == "NVIDIA GeForce RTX 3070"
     site_packages = installed_app / "site-packages"
@@ -167,7 +169,7 @@ def test_a_cpu_engine_that_fails_its_check_fails_the_step(installed_app, monkeyp
     monkeypatch.setattr(engine_setup, "check_engine",
                         lambda site_packages, variant, environ=None: {"ok": False, "device": "", "detail": "broken"})
     with pytest.raises(CodedError) as error:
-        engine_setup.install_engines(engine_setup.make_plan(gpu_probe.Selection("cpu"), platform="linux"))
+        engine_setup.install_engines(engine_setup.make_plan(gpu_probe.Selection("cpu")))
     assert error.value.info.code == "engine-check-failed"
     assert engine_setup.read_state()["status"] == "incomplete"
     failed = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "fail"]
@@ -175,7 +177,7 @@ def test_a_cpu_engine_that_fails_its_check_fails_the_step(installed_app, monkeyp
 
 
 def test_without_disk_space_nothing_starts(installed_app, monkeypatch):
-    plan = engine_setup.make_plan(cuda_selection(), platform="linux")
+    plan = engine_setup.make_plan(cuda_selection())
     tight = engine_setup.Plan(**{**plan.__dict__, "free_bytes": 10})
     with pytest.raises(CodedError) as error:
         engine_setup.install_engines(tight)
