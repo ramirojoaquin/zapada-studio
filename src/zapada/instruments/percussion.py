@@ -1,7 +1,8 @@
-"""Batería y percusión (VIS-16): cada golpe a su carril y su línea de notación. Lógica pura.
+"""Drums and percussion (VIS-16): each hit to its lane and its notation line. Pure logic.
 
-Los carriles son los 6 stems de DrumSep (kick, snare, toms, hihat, ride, crash). Las notas son General MIDI (canal 10).
-Una capa de traducción convierte las notas de un e-drum que no sigue GM a notas GM antes de buscar la pieza.
+The lanes are the 6 DrumSep stems (kick, snare, toms, hihat, ride, crash). The notes are General MIDI (channel 10).
+A translation layer converts the notes of an e-drum that does not follow GM into GM notes before looking up the
+piece.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ PIECES_FILE = "percussion_pieces.toml"
 
 @dataclass(frozen=True)
 class DrumPiece:
-    """Una pieza del kit: carril, nota GM y posición en el pentagrama de percusión."""
+    """A kit piece: lane, GM note and position on the percussion staff."""
 
     id: str
     name: str
@@ -46,7 +47,7 @@ def load_pieces() -> tuple[DrumPiece, ...]:
 
 
 def piece_for_gm_note(gm_note: int, translation: Mapping[int, int] | None = None) -> DrumPiece | None:
-    """Pieza que corresponde a una nota GM. translation convierte primero las notas de un e-drum no GM."""
+    """Piece that corresponds to a GM note. translation first converts the notes of a non-GM e-drum."""
     note = translation.get(gm_note, gm_note) if translation else gm_note
     for piece in load_pieces():
         if piece.gm_note == note:
@@ -55,7 +56,7 @@ def piece_for_gm_note(gm_note: int, translation: Mapping[int, int] | None = None
 
 
 def default_piece_for_lane(lane: str) -> DrumPiece:
-    """La pieza que representa al carril en el pentagrama (la primera de la lista)."""
+    """The piece that represents the lane on the staff (the first of the list)."""
     for piece in load_pieces():
         if piece.lane == lane:
             return piece

@@ -1,6 +1,5 @@
-"""Cambia el tempo de una obra de partitura: el motor OMR reescribe el MIDI y notes.json desde el MusicXML y acá se
-vuelve a renderizar el audio.wav. Corre como trabajo de la cola (zapada-studio set-tempo <carpeta-obra>
-<negras-por-minuto>)."""
+"""Changes the tempo of a score work: the OMR engine rewrites the MIDI and notes.json from the MusicXML and here the
+audio.wav is rendered again. Runs as a queue job (zapada-studio set-tempo <work-folder> <quarter-notes-per-minute>)."""
 from __future__ import annotations
 
 import argparse

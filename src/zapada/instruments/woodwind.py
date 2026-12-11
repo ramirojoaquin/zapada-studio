@@ -1,7 +1,8 @@
-"""Maderas (VIS-14 y las demás maderas): nota escrita y sonora, digitación por nota y sugerencia de tipo de saxo.
+"""Woodwinds (VIS-14 and the other woodwinds): written and sounding note, fingering per note and saxophone type
+suggestion.
 
-La digitación sale de la tabla de la ficha (data/fingerings, ver docs/instruments.md), en nota escrita. El puntaje de
-timbre queda como enganche: timbre_score recibe el id del instrumento y devuelve 0 a 1.
+The fingering comes from the sheet's table (data/fingerings, see docs/instruments.md), in written pitch. The timbre
+score stays as a hook: timbre_score receives the instrument id and returns 0 to 1.
 """
 from __future__ import annotations
 
@@ -13,17 +14,18 @@ from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
 
-OCTAVE_SHIFT_PENALTY = 0.1  # por nota que hay que correr una octava para que entre
-TIMBRE_WEIGHT = 0.5  # peso del puntaje de timbre cuando se conoce (parte de timbre, más adelante)
+OCTAVE_SHIFT_PENALTY = 0.1  # per note that has to be shifted an octave to fit
+TIMBRE_WEIGHT = 0.5  # weight of the timbre score when it is known (timbre part, later)
 
 
 def written_from_sounding(instrument: Instrument, sounding_midi: int) -> int:
-    """Nota escrita que hay que leer para sonar esa altura real."""
+    """Written note to read so it sounds at that real pitch."""
     return sounding_midi - instrument.transposition
 
 
 def woodwind_fingerings(instrument: Instrument, sounding_midi: int) -> tuple[WoodwindFingering, ...]:
-    """Digitaciones de la altura real en ese instrumento, la principal primero. Vacío sin tabla o fuera de la tabla."""
+    """Fingerings of the real pitch on that instrument, the main one first. Empty without a table or outside the
+    table."""
     if instrument.fingering_table is None:
         return ()
     table = load_fingering_table(instrument.fingering_table)
@@ -32,7 +34,7 @@ def woodwind_fingerings(instrument: Instrument, sounding_midi: int) -> tuple[Woo
 
 @dataclass(frozen=True)
 class SaxophoneSuggestion:
-    """Tipo de saxo sugerido, con la fracción de notas que entran y las octavas corridas en total."""
+    """Suggested saxophone type, with the fraction of notes that fit and the octaves shifted in total."""
 
     instrument_id: str
     fraction_in_range: float
@@ -45,9 +47,9 @@ def suggest_saxophones(
     saxophones: Sequence[Instrument],
     timbre_score: Callable[[str], float] | None = None,
 ) -> tuple[SaxophoneSuggestion, ...]:
-    """Ordena los saxos por cuánto de la melodía entra en su rango real. Cada octava corrida resta un poco.
+    """Sorts the saxophones by how much of the melody fits in their real range. Each shifted octave subtracts a little.
 
-    La sugerencia es por registro y es editable en la app. Con timbre_score (0 a 1 por id) se suma el timbre.
+    The suggestion is by register and is editable in the app. With timbre_score (0 to 1 per id) the timbre is added.
     """
     if not sounding_midis:
         return ()

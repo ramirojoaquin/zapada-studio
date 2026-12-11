@@ -1,4 +1,4 @@
-"""Tipos de la ficha de instrumento y su validación. Lógica pura, sin lectura de archivos."""
+"""Types of the instrument sheet and its validation. Pure logic, no file reading."""
 from __future__ import annotations
 
 import re
@@ -8,9 +8,9 @@ from typing import Any
 from zapada.instruments.notes import parse_note
 
 FAMILIES = ("keyboard", "fretted", "bowed", "woodwind", "brass", "harmonica", "percussion", "voice", "generic")
-# Transposiciones en semitonos (sonido real menos escrito) que usa el catálogo.
+# Transpositions in semitones (real sound minus written) the catalog uses.
 TRANSPOSITION_VALUES = (0, 12, 24, -2, -7, -9, -12, -14, -21)
-# Campos de la ficha que llevan datos y necesitan una fuente que los cubra.
+# Fields of the sheet that carry data and need a source that covers them.
 COVERABLE_FIELDS = (
     "range", "transposition", "description", "tuning", "strings", "frets", "valves", "slide_positions",
     "harmonic_base", "trigger_base", "holes", "harmonica_kind", "layout", "fingering_table",
@@ -21,12 +21,12 @@ _ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
 
 class InstrumentDataError(ValueError):
-    """Una ficha o un archivo de datos no cumple el formato. El mensaje dice dónde está el error."""
+    """A sheet or a data file does not meet the format. The message says where the error is."""
 
 
 @dataclass(frozen=True)
 class Source:
-    """Fuente y licencia de un dato de la ficha. covers dice a qué campos cubre."""
+    """Source and license of a sheet's data. covers says which fields it covers."""
 
     name: str
     license: str
@@ -36,7 +36,7 @@ class Source:
 
 @dataclass(frozen=True)
 class Tuning:
-    """Una afinación: notas sonoras (MIDI) de las cuerdas en el orden de la ficha."""
+    """A tuning: sounding notes (MIDI) of the strings in sheet order."""
 
     name: str
     strings: tuple[int, ...]
@@ -44,7 +44,7 @@ class Tuning:
 
 @dataclass(frozen=True)
 class Instrument:
-    """Ficha de instrumento. Rango y cuerdas en altura real; transposition = sonido real menos escrito, en semitonos."""
+    """Instrument sheet. Range and strings at real pitch; transposition = real sound minus written, in semitones."""
 
     id: str
     name: str
@@ -171,8 +171,8 @@ def _check_family_fields(instrument: Instrument, context: str) -> None:
 
 
 def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Instrument:
-    """Valida una ficha cruda del TOML y la devuelve como Instrument. Lanza InstrumentDataError con el lugar del
-    error."""
+    """Validates a raw sheet from the TOML and returns it as an Instrument. Raises InstrumentDataError with the
+    location of the error."""
     identifier = _text(raw, "id", source_file)
     context = f"{source_file} ficha {identifier!r}"
     if not _ID_PATTERN.match(identifier):

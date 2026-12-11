@@ -1,7 +1,7 @@
-"""Tablas de digitación de maderas (data/fingerings/<id>.toml): diagrama de llaves y digitación nota por nota.
+"""Woodwind fingering tables (data/fingerings/<id>.toml): key diagram and note-by-note fingering.
 
-Lógica pura: recibe el TOML ya leído (y el de la tabla que extiende, si la hay) y devuelve una tabla validada. Las notas
-son escritas (lo que lee el músico); la ficha del instrumento dice la transposición. El formato está en
+Pure logic: it receives the already read TOML (and the one of the table it extends, if any) and returns a validated
+table. Notes are written (what the musician reads); the instrument's sheet gives the transposition. The format is in
 docs/instruments.md.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from zapada.instruments.notes import format_note, parse_note
 
 @dataclass(frozen=True)
 class DiagramKey:
-    """Llave, agujero o palanca del diagrama: id, nombre visible y posición dibujada (x a lo ancho, y a lo largo)."""
+    """Key, hole or lever of the diagram: id, visible name and drawn position (x across, y along)."""
 
     id: str
     name: str
@@ -25,10 +25,10 @@ class DiagramKey:
 
 @dataclass(frozen=True)
 class WoodwindFingering:
-    """Una digitación de una nota escrita. keys: llaves apretadas o agujeros tapados; half: agujeros a medio tapar.
+    """A fingering of a written note. keys: keys pressed or holes covered; half: half-covered holes.
 
-    register cuenta el registro (1 = fundamental); is_alternate marca las alternas; doubt, si no está vacío, dice por
-    qué la digitación queda en duda hasta que la revise un músico.
+    register counts the register (1 = fundamental); is_alternate marks the alternates; doubt, if not empty, says why
+    the fingering stays in doubt until a musician reviews it.
     """
 
     written_midi: int
@@ -46,7 +46,7 @@ class WoodwindFingering:
 
 @dataclass(frozen=True)
 class FingeringTable:
-    """Tabla validada: cubre cada semitono escrito de low a high con una digitación principal y sus alternas."""
+    """Validated table: covers each written semitone from low to high with a main fingering and its alternates."""
 
     id: str
     name: str
@@ -57,7 +57,7 @@ class FingeringTable:
     fingerings: tuple[WoodwindFingering, ...]
 
     def fingerings_for(self, written_midi: int) -> tuple[WoodwindFingering, ...]:
-        """Digitaciones de la nota escrita, la principal primero. Vacío fuera de la tabla."""
+        """Fingerings of the written note, the main one first. Empty outside the table."""
         options = [fingering for fingering in self.fingerings if fingering.written_midi == written_midi]
         return tuple(sorted(options, key=lambda fingering: fingering.is_alternate))
 
@@ -115,8 +115,9 @@ def _parse_fingering(raw: dict, context: str) -> WoodwindFingering:
 
 def parse_fingering_table(table_id: str, raw: dict[str, Any],
                           parent_raw: dict[str, Any] | None = None) -> FingeringTable:
-    """Valida la tabla. Con parent_raw (la tabla de `extends`) hereda sus llaves y digitaciones: drop_keys quita llaves
-    del diagrama y una nota escrita en la tabla hija reemplaza todas las digitaciones de esa nota en la madre."""
+    """Validates the table. With parent_raw (the `extends` table) it inherits its keys and fingerings: drop_keys removes
+    keys from the diagram and a note written in the child table replaces all the fingerings of that note in the
+    parent."""
     context = f"fingerings/{table_id}.toml"
     if (raw.get("extends") is None) != (parent_raw is None):
         raise _fail(context, "extends y la tabla madre van juntos")

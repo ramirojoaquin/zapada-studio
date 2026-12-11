@@ -1,9 +1,9 @@
-"""Del tiempo de la partitura al tiempo del audio.
+"""From score time to audio time.
 
-Verovio da el mapa de tiempos de la partitura (`renderToTimemap`): para cada instante, qué notas empiezan y cuáles
-terminan, medido en negras (`qstamp`). El audio de la obra no sigue ese reloj: una partitura armada desde la
-transcripción respeta el pulso del intérprete (`<fuente>.tempo.json`) y una partitura importada suena con el tempo
-de su MIDI. Este módulo convierte negras en segundos de audio y responde qué notas suenan en un instante, sin Qt.
+Verovio gives the score's time map (`renderToTimemap`): for each instant, which notes start and which end, measured
+in quarter notes (`qstamp`). The work's audio does not follow that clock: a score built from the transcription
+respects the performer's pulse (`<source>.tempo.json`) and an imported score sounds at the tempo of its MIDI. This
+module converts quarter notes into audio seconds and answers which notes sound at an instant, without Qt.
 """
 from __future__ import annotations
 
@@ -20,17 +20,16 @@ import numpy as np
 from zapada.errors import CodedError
 
 REPEAT_SUFFIX = re.compile(r"-rend\d+$")
-DEFAULT_MIDI_TEMPO = 500000  # microsegundos por negra (120 negras por minuto), el valor de MIDI sin evento de tempo
+DEFAULT_MIDI_TEMPO = 500000  # microseconds per quarter note (120 quarter notes per minute), the MIDI value without a tempo event
 
 
 class ScoreTimingError(CodedError):
-    """No se pudo leer el tempo con el que suena la partitura."""
+    """The tempo the score sounds at could not be read."""
 
 
 @dataclass(frozen=True)
 class TempoGrid:
-    """Pulsos (segundos del audio) y compases (pulso de inicio, pulsos del compás) del `.tempo.json` de una
-    partitura."""
+    """Beats (audio seconds) and bars (start beat, beats of the bar) of a score's `.tempo.json`."""
 
     beats: tuple[float, ...]
     measures: tuple[tuple[int, int], ...]
@@ -47,8 +46,8 @@ def read_tempo_grid(path: Path) -> TempoGrid:
 
 
 class QuarterClock:
-    """Reloj lineal por tramos entre puntos (negra, segundo); fuera de los extremos sigue la pendiente del tramo
-    más cercano."""
+    """Piecewise linear clock between (quarter note, second) points; outside the ends it follows the slope of the
+    nearest stretch."""
 
     def __init__(self, quarters: Sequence[float], seconds: Sequence[float]) -> None:
         if len(quarters) != len(seconds) or len(quarters) < 2:
@@ -74,10 +73,10 @@ class QuarterClock:
 
 
 def grid_clock(measure_quarters: Sequence[float], end_quarter: float, grid: TempoGrid) -> QuarterClock:
-    """Reloj de una partitura armada desde la transcripción: cada compás ocupa los pulsos que dice el mapa de tempo.
+    """Clock of a score built from the transcription: each bar occupies the beats the tempo map says.
 
-    Si Verovio cuenta otros compases que el mapa (repeticiones desplegadas, por ejemplo), no hay forma de emparejarlos
-    uno a uno y se toma cada pulso como una negra."""
+    If Verovio counts other bars than the map (unfolded repeats, for example), there is no way to pair them one to one
+    and each beat is taken as a quarter note."""
     if len(measure_quarters) != len(grid.measures):
         return QuarterClock(range(len(grid.beats)), grid.beats)
     quarters: list[float] = []
@@ -95,7 +94,7 @@ def grid_clock(measure_quarters: Sequence[float], end_quarter: float, grid: Temp
 
 
 def midi_clock(path: Path, end_quarter: float) -> QuarterClock:
-    """Reloj de una partitura importada: el tempo (y sus cambios) del MIDI que suena."""
+    """Clock of an imported score: the tempo (and its changes) of the MIDI that plays."""
     try:
         midi = mido.MidiFile(str(path))
     except (OSError, ValueError, EOFError) as error:
@@ -122,16 +121,16 @@ def midi_clock(path: Path, end_quarter: float) -> QuarterClock:
 
 
 def strip_repeat_suffix(element_id: str) -> str:
-    """El id que tiene el elemento en el SVG: Verovio agrega `-rendN` al de las notas de una repetición desplegada."""
+    """The id the element has in the SVG: Verovio appends `-rendN` to that of the notes of an unfolded repeat."""
     return REPEAT_SUFFIX.sub("", element_id)
 
 
 class ScoreTiming:
-    """Qué suena en cada segundo del audio: notas activas, inicio de cada nota y de cada compás.
+    """What sounds at each second of the audio: active notes, start of each note and of each bar.
 
-    Con `notes` (las de notes.json que traen `score_id`, el id del elemento de Verovio) las notas salen de ahí, o sea
-    que la pauta enciende y salta a las mismas notas que dibuja el piano roll. Sin ellas (una partitura armada desde la
-    transcripción) salen del mapa de tiempos de Verovio. Los compases salen siempre del mapa, con el reloj."""
+    With `notes` (those of notes.json that carry `score_id`, the Verovio element id) the notes come from there, so the
+    staff lights up and jumps to the same notes the piano roll draws. Without them (a score built from the
+    transcription) they come from Verovio's time map. The bars always come from the map, with the clock."""
 
     def __init__(self, timemap: Sequence[dict], clock: QuarterClock, notes: Sequence[dict] | None = None) -> None:
         self.clock = clock
@@ -157,7 +156,7 @@ class ScoreTiming:
         self._snapshot: frozenset[str] = frozenset()
 
     def _read_notes(self, notes: Sequence[dict]) -> None:
-        """Una entrada del cambio por cada instante en que alguna nota empieza o termina."""
+        """One entry of the change for each instant at which some note starts or ends."""
         events: dict[float, tuple[list[str], list[str]]] = {}
         for note in notes:
             note_id = note["score_id"]
@@ -175,7 +174,7 @@ class ScoreTiming:
         return self._times[-1] if self._times else 0.0
 
     def active_ids(self, seconds: float) -> frozenset[str]:
-        """Las notas que suenan en ese instante; devuelve el mismo objeto mientras no cambien."""
+        """The notes sounding at that instant; it returns the same object while they do not change."""
         target = bisect_right(self._times, seconds)
         if target == self._replayed:
             return self._snapshot
@@ -191,26 +190,26 @@ class ScoreTiming:
         return self._snapshot
 
     def start_seconds(self, element_id: str) -> float | None:
-        """Segundo de audio en que empieza una nota o un compás; None si el elemento no suena."""
+        """Audio second at which a note or a bar starts; None if the element does not sound."""
         start = self._starts.get(element_id)
         return self._measure_starts.get(element_id) if start is None else start
 
     def measure_index(self, element_id: str) -> int | None:
-        """Posición (desde 0, en el orden del mapa de tiempos) del compás con ese id; None si no es un compás."""
+        """Position (from 0, in the order of the time map) of the bar with that id; None if it is not a bar."""
         index = self._measure_indices.get(element_id)
         return self._measure_indices.get(strip_repeat_suffix(element_id)) if index is None else index
 
     def onsets(self) -> list[float]:
-        """Los instantes en que empieza alguna nota, en orden."""
+        """The instants at which some note starts, in order."""
         return sorted({self._starts[note_id] for note_id in self._starts})
 
 
 def interpolate_anchor(
         times: Sequence[float], anchors: Sequence[tuple[float, int]], seconds: float) -> tuple[float, int]:
-    """Posición (x, sistema) de un instante entre los puntos (x, sistema) de cada inicio de nota.
+    """Position (x, system) of an instant among the (x, system) points of each note start.
 
-    Entre dos puntos del mismo sistema avanza linealmente con el tiempo, así que el cursor no salta de nota en nota;
-    antes del primero se queda en él y entre sistemas distintos se queda en el último punto alcanzado."""
+    Between two points of the same system it advances linearly with time, so the cursor does not jump from note to
+    note; before the first it stays on it and between different systems it stays on the last point reached."""
     index = bisect_right(times, seconds) - 1
     if index < 0:
         return anchors[0]

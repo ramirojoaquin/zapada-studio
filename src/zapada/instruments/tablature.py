@@ -1,11 +1,12 @@
-"""Tablatura sin interfaz: cuerda y traste de cada nota de una parte en un instrumento de cuerdas con trastes.
+"""Tablature without interface: string and fret of each note of a part on a fretted string instrument.
 
-Cada nota va a una cuerda y un traste elegidos con el algoritmo de digitación de F3 (`instruments.fretted`, Viterbi
-con costos de tocabilidad). Antes, la regla de rango (VIS-06) corre de octava la nota que no entra en el instrumento;
-cuántas se corrieron lo dice la barra del visor. El acorde que tiene más notas que cuerdas se queda con las más agudas.
+Each note goes to a string and a fret chosen with the F3 fingering algorithm (`instruments.fretted`, Viterbi with
+playability costs). Before that, the range rule (VIS-06) shifts by octaves the note that does not fit the
+instrument; how many were shifted is shown by the viewer's bar. A chord with more notes than strings keeps the
+highest ones.
 
-La pieza se corta en tramos independientes (en los silencios o cada `MAX_SEGMENT_EVENTS` eventos) para que el
-Viterbi, cuadrático en estados por evento, quede lineal en la cantidad de notas.
+The piece is cut into independent stretches (at rests or every `MAX_SEGMENT_EVENTS` events) so the Viterbi,
+quadratic in states per event, stays linear in the number of notes.
 """
 from __future__ import annotations
 
@@ -25,9 +26,9 @@ CROWDED_CHORD_NOTES = 3
 
 @dataclass(frozen=True)
 class TabNotes:
-    """Las notas ya puestas en el mástil, ordenadas por inicio. `strings` es el índice de la cuerda en la afinación
-    de la ficha (0 la más grave); `octaves`, cuántas octavas se corrió cada nota para entrar (VIS-06). `dropped`
-    cuenta las notas que no entran en ninguna octava o que sobran en un acorde."""
+    """The notes already placed on the neck, sorted by start. `strings` is the string index in the sheet's tuning (0 the
+    lowest); `octaves`, how many octaves each note was shifted to fit (VIS-06). `dropped` counts the notes that fit in
+    no octave or that are left over in a chord."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -49,7 +50,7 @@ class TabNotes:
 
 
 def most_common_shift(octaves: np.ndarray) -> int:
-    """La corrida más común entre las notas corridas (positiva es hacia arriba), 0 si ninguna se corrió."""
+    """The most common shift among the shifted notes (positive is upward), 0 if none was shifted."""
     moved = octaves[octaves != 0]
     if not len(moved):
         return 0
@@ -58,7 +59,7 @@ def most_common_shift(octaves: np.ndarray) -> int:
 
 
 def group_events(starts: np.ndarray, pitches: np.ndarray) -> list[np.ndarray]:
-    """Posiciones de las notas agrupadas por ataque (las que empiezan a menos de ONSET_TOLERANCE_SECONDS juntas)."""
+    """Positions of the notes grouped by attack (those that start together within ONSET_TOLERANCE_SECONDS)."""
     events: list[list[int]] = []
     event_start = -np.inf
     for position in np.argsort(starts, kind="stable"):
@@ -83,7 +84,7 @@ def split_segments(events: list[np.ndarray], starts: np.ndarray, ends: np.ndarra
 
 @dataclass(frozen=True)
 class Neck:
-    """El mástil con el que se arma la tablatura: afinación, último traste, cejilla y zona preferida (Posición)."""
+    """The neck the tablature is built with: tuning, last fret, capo and preferred zone (Position)."""
 
     tuning: tuple[int, ...]
     frets: int
@@ -92,14 +93,15 @@ class Neck:
 
 
 def _playable_event(pitches: list[int], neck: Neck) -> list[int]:
-    """Las notas del evento que se pueden tocar juntas: sin repetidas y, si hay más que cuerdas, las más agudas."""
+    """The event's notes that can be played together: without repeats and, if there are more than strings, the
+    highest."""
     unique = sorted(set(pitches))
     unique = [pitch for pitch in unique if candidate_positions(pitch, neck.tuning, neck.frets, neck.capo)]
     return unique[-len(neck.tuning):]
 
 
 def _assign_segment(groups: list[list[int]], neck: Neck):
-    """Viterbi del tramo, o None si algún acorde no tiene una asignación sin cuerdas repetidas."""
+    """Viterbi of the stretch, or None if some chord has no assignment without repeated strings."""
     try:
         return assign_frets(groups, neck.tuning, neck.frets, neck.capo, neck.zone)
     except ValueError:
@@ -107,8 +109,8 @@ def _assign_segment(groups: list[list[int]], neck: Neck):
 
 
 def _greedy_positions(pitches: list[int], neck: Neck) -> list[tuple[int, int] | None]:
-    """Respaldo para acordes apretados: de la más aguda a la más grave, cada nota en su traste más bajo de una
-    cuerda que quede libre (None si no queda ninguna)."""
+    """Fallback for tight chords: from the highest to the lowest, each note on its lowest fret of a string that stays
+    free (None if none is left)."""
     used: set[int] = set()
     chosen: list[tuple[int, int] | None] = []
     for pitch in sorted(pitches, reverse=True):
@@ -125,7 +127,7 @@ def _greedy_positions(pitches: list[int], neck: Neck) -> list[tuple[int, int] | 
 
 def instrument_neck(instrument: Instrument, tuning: tuple[int, ...] | None = None, capo: int = 0,
                     zone: tuple[int, int] | None = None) -> Neck:
-    """El mástil de una ficha. Una sin trastes (el bajo fretless, `frets` 0) se toca hasta donde llega su rango."""
+    """The neck of a sheet. A fretless one (the fretless bass, `frets` 0) is played as far as its range reaches."""
     tuning = tuning or instrument.strings
     frets = instrument.frets or 0
     if not frets and tuning and instrument.range_high is not None:
@@ -136,13 +138,13 @@ def instrument_neck(instrument: Instrument, tuning: tuple[int, ...] | None = Non
 def build_tab_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, instrument: Instrument,
                     transpose: int = 0, neck: Neck | None = None,
                     velocities: np.ndarray | None = None) -> TabNotes:
-    """Pone en el mástil del instrumento las notas de una parte (altura real, más la transposición que se ve). Sin
-    `neck`, el de la ficha con su primera afinación y sin cejilla. `velocities` (0, desconocida) viaja con cada nota."""
+    """Puts a part's notes on the instrument's neck (real pitch, plus the transposition that is seen). Without `neck`,
+    the sheet's with its first tuning and no capo. `velocities` (0, unknown) travels with each note."""
     neck = neck or instrument_neck(instrument)
     tuning = neck.tuning
     if not tuning or not len(starts):
         return TabNotes(dropped=len(starts))
-    # Abajo manda el mástil (la afinación elegida y la cejilla); arriba, el rango de la ficha.
+    # Below, the neck rules (the chosen tuning and the capo); above, the sheet's range.
     low = min(tuning) + neck.capo
     high = max(low, instrument.range_high)
     shown = np.asarray(pitches, dtype=np.int32) + transpose
