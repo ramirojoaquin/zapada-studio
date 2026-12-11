@@ -27,7 +27,7 @@ from zapada.audio.mix_host import MixHost, serve_mix
 from zapada.audio.mix_proxy import render_proxy
 from zapada.audio.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.audio.rubberband import open_stretcher_count
-from zapada.audio.takes import CapturedTake, delete_take_files, remove_take, take_term
+from zapada.audio.takes import CapturedTake, remove_take, take_term
 from zapada.errors import NO_ERROR
 from zapada.progress import ProgressReporter
 from zapada.works import work
@@ -122,7 +122,9 @@ def test_changing_a_track_switches_to_the_mix_with_a_single_stretcher(mix_player
     assert not has_stretch_filter(controller)
     levels = wait_for_levels(qtbot, controller)
     assert set(levels) == {"vocals", "bass", "guitar"} and all(0.0 <= level <= 1.0 for level in levels.values())
-    assert open_stretcher_count() == 1
+    # The pipeline that was sounding fades out over the next block and is closed outside the audio thread after it,
+    # which a coarse clock (Windows) can leave for after the first levels: what stays is a single stretcher.
+    qtbot.waitUntil(lambda: open_stretcher_count() == 1, timeout=3000)
     controller.set_speed_percent(80)
     controller.set_transpose(2)
     qtbot.wait(STEADY_MILLISECONDS)
@@ -234,9 +236,16 @@ def test_the_loop_reaches_the_mix(mix_player, qtbot):
     positions = []
     controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels,
                                                      _master: positions.append(seconds))
+    # Counted from the first report inside the loop: the ones before it may still be from before the seek, as many as
+    # the mixer process takes to apply it on a loaded machine.
+    def reports_in_loop() -> list[float]:
+        start = next((index for index, seconds in enumerate(positions) if 2.0 <= seconds <= 3.0), len(positions))
+        return positions[start:]
+
     # 2 passes of the 1 s loop at about 30 reports a second.
-    qtbot.waitUntil(lambda: len(positions) >= 60, timeout=10000)
-    assert all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
+    qtbot.waitUntil(lambda: len(reports_in_loop()) >= 60, timeout=10000)
+    outside = [seconds for seconds in reports_in_loop() if not 1.9 <= seconds <= 3.05]
+    assert not outside, positions
 
 
 def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_player, qtbot):
@@ -315,7 +324,8 @@ def test_deleting_the_take_that_was_your_part_releases_your_part(mix_player, qtb
     controller.reload_takes()
     controller.set_my_part(take_term(take.track))
     assert controller.mix_state().your_part.track == take_term(take.track)
-    delete_take_files(paths, remove_take(paths, take.id)[0])
+    # As the takes session does: out of the list first; the mixer still has the file open until it lets go.
+    remove_take(paths, take.id)
     controller.reload_takes()
     assert controller.mix_state().your_part.track is None
 
@@ -341,6 +351,19 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
     with qtbot.waitSignal(mixer.loaded, timeout=20000) as loaded:
         mixer.send("load", stem_paths, 44100, {"vocals": 1.0}, (1.0, 0, False))
     assert loaded.args[0] == pytest.approx(2.0)
+    mixer.shutdown()
+
+
+def test_positions_reported_before_the_last_jump_arrived_are_dropped(qtbot):
+    """A position still in the Pipe when the app jumps elsewhere would pull the clock and the video back."""
+    mixer = TrackMixer(host_starter=start_thread_host)
+    reported = []
+    mixer.position_reported.connect(lambda seconds, _stamp, _levels, _master: reported.append(seconds))
+    mixer.send("seek", 4.0, False)
+    mixer.send("seek", 6.0, False)
+    for seconds, seeks_received in ((2.0, 0), (4.0, 1), (6.0, 2)):
+        mixer._replied.emit(("position", seconds, time.monotonic(), {}, (0.0, 0.0), seeks_received))
+    assert reported == [6.0]
     mixer.shutdown()
 
 

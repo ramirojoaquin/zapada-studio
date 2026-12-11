@@ -125,7 +125,7 @@ def test_edit_writes_the_title(qtbot, window, tmp_path, monkeypatch):
     monkeypatch.setattr(EditWorkDialog, "exec", run_action)
     action_named(menu_of(window), "Edit...").trigger()
     qtbot.waitUntil(lambda: window.library_view.model.visible[0].title == "Nuevo título", timeout=5000)
-    assert json.loads(WorkPaths(root).work_file.read_text())["title"] == "Nuevo título"
+    assert json.loads(WorkPaths(root).work_file.read_text(encoding="utf-8"))["title"] == "Nuevo título"
 
 
 def test_edit_with_running_jobs_is_disabled_with_a_reason(qtbot, window, tmp_path):

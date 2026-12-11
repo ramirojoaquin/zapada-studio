@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes.util
+import os
 from pathlib import Path
 
 import pytest
@@ -36,7 +37,7 @@ def test_the_bundle_comes_first_for_programs_and_libraries(fake_bundle, monkeypa
     monkeypatch.setattr(ctypes.util, "find_library", lambda name: f"/system/lib{name}")
     environ = {"ZAPADA_BUNDLE_DIR": str(fake_bundle), "PATH": "/usr/bin", "ZAPADA_LIBSFIZZ": "/mine/libsfizz.so"}
     assert bundle.activate(environ, "linux") == fake_bundle
-    assert environ["PATH"].split(":")[0] == str(fake_bundle / "bin")
+    assert environ["PATH"].split(os.pathsep)[0] == str(fake_bundle / "bin")
     assert environ["ZAPADA_LIBRUBBERBAND"] == str(fake_bundle / "lib" / "librubberband.so.3")
     assert environ["ZAPADA_LIBSFIZZ"] == "/mine/libsfizz.so"
     assert environ["SSL_CERT_FILE"].endswith(".pem")

@@ -106,6 +106,38 @@ def test_the_last_resort_of_a_cancel_kills_the_step_and_everything_it_started(qt
     assert [pid for pid in started["grandchildren"] if not is_gone(pid)] == []
 
 
+# A step started through a launcher, as the python.exe of a virtual environment on Windows starts the real
+# interpreter: the app is its grandparent. It must keep working while the app lives.
+LAUNCHED_STEP_CODE = """
+import sys, time
+from zapada.runtime import processes
+processes.exit_with_parent_from_environment()
+time.sleep(3 * processes.PARENT_WATCH_SECONDS)
+print("still working", flush=True)
+"""
+LAUNCHER_CODE = """
+import subprocess, sys
+sys.exit(subprocess.run([sys.executable, "-c", sys.argv[1]]).returncode)
+"""
+
+
+def test_a_step_whose_app_is_its_grandparent_keeps_working_while_the_app_lives():
+    environment = {**environment_with_source(), processes.PARENT_PID_ENV: str(os.getpid())}
+    result = subprocess.run([sys.executable, "-c", LAUNCHER_CODE, LAUNCHED_STEP_CODE], env=environment,
+                            capture_output=True, text=True, timeout=60, check=False)
+    assert (result.returncode, result.stdout.strip()) == (0, "still working"), result.stderr
+
+
+def test_a_step_whose_app_is_already_gone_ends_at_once():
+    finished = subprocess.Popen([sys.executable, "-c", "pass"])
+    finished.wait(timeout=10)
+    environment = {**environment_with_source(), processes.PARENT_PID_ENV: str(finished.pid)}
+    started = time.monotonic()
+    result = subprocess.run([sys.executable, "-c", LAUNCHED_STEP_CODE], env=environment, capture_output=True,
+                            text=True, timeout=60, check=False)
+    assert result.stdout == "" and time.monotonic() - started < 3 * processes.PARENT_WATCH_SECONDS
+
+
 def test_killing_a_tree_that_already_ended_does_nothing():
     finished = subprocess.Popen([sys.executable, "-c", "pass"])
     finished.wait(timeout=10)

@@ -36,11 +36,20 @@ from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool")
+# Room for the whole bar of the widest viewer (the ukulele with its Notes option, as in test_layout_fit_e2e): these
+# tests click the bar's options, and text is wider on Windows, where at 1600 px some of them went to the More menu
+# (test_layout_fit_e2e covers that menu).
+WIDE_WINDOW_SIZE = (2000, 1000)
 
 # A minor and C major open, strummed 2 times each.
 GUITAR_CHORDS = [[45, 52, 57, 60, 64], [48, 52, 55, 60, 64]]
 GUITAR_NOTES = [{"pitch": pitch, "start": 0.5 + 0.5 * stroke, "end": 0.9 + 0.5 * stroke, "velocity": 90, "hand": None}
                 for stroke, chord in enumerate([GUITAR_CHORDS[0]] * 2 + [GUITAR_CHORDS[1]] * 2) for pitch in chord]
+
+
+@pytest.fixture(autouse=True)
+def wide_window(window):
+    window.resize(*WIDE_WINDOW_SIZE)
 
 
 def make_strings_work(root: Path) -> Path:

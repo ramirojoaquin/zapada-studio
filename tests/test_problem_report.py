@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import socket
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -57,6 +57,8 @@ def test_anonymizes_the_home_and_the_user(monkeypatch):
     text = "failed /home/maria/Documents/work.json of maria (maria2 is not her)"
     assert problem_report.anonymize(text) == "failed ~/Documents/work.json of <user> (maria2 is not her)"
     assert problem_report.anonymize_value({"a": ["/home/maria/x"], "n": 3}) == {"a": ["~/x"], "n": 3}
+    # The home in the system's own spelling too (with backslashes on Windows).
+    assert problem_report.anonymize(f"at {Path('/home/maria') / 'x'}") == f"at {Path('~') / 'x'}"
 
 
 def test_without_a_gpu_the_diagnostic_keeps_working(monkeypatch):
@@ -168,10 +170,10 @@ def test_anonymize_falls_back_to_the_home_name_when_the_system_has_no_user_entry
 def test_anonymize_ignores_the_case_of_the_home_on_windows(monkeypatch):
     monkeypatch.setattr(problem_report.sys, "platform", "win32")
     monkeypatch.setattr(problem_report.getpass, "getuser", lambda: "someone-else")
-    monkeypatch.setattr(problem_report.Path, "home",
-                        classmethod(lambda cls: type("Home", (),
-                                                     {"name": "Ana", "__str__": lambda self: "C:\\Users\\Ana"})()))
+    monkeypatch.setattr(problem_report.Path, "home", classmethod(lambda cls: PureWindowsPath("C:\\Users\\Ana")))
     assert problem_report.anonymize("error en c:\\users\\ana\\work.json") == "error en ~\\work.json"
+    # Qt and the POSIX-style paths of the app spell the same home with forward slashes.
+    assert problem_report.anonymize("error en C:/Users/Ana/work.json") == "error en ~/work.json"
 
 
 def test_an_incomplete_response_is_reported_as_a_network_error(monkeypatch):

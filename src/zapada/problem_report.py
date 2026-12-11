@@ -75,11 +75,13 @@ def current_user_name() -> str:
 def anonymize(text: str) -> str:
     """The user's home becomes `~` and their username `<user>`, anywhere in the text."""
     anonymous = text
-    home = str(Path.home())
-    if home and home != "/":
-        # Windows paths are case-insensitive: `c:\\users\\ana` is the same home as `C:\\Users\\Ana`.
+    home = Path.home()
+    if str(home) and str(home) != home.anchor:
+        # Windows paths are case-insensitive: `c:\\users\\ana` is the same home as `C:\\Users\\Ana`. They also show
+        # with forward slashes (Qt writes `C:/Users/Ana`), so both spellings of the home are replaced.
         flags = re.IGNORECASE if sys.platform == "win32" else 0
-        anonymous = re.sub(re.escape(home), lambda _match: HOME_PLACEHOLDER, anonymous, flags=flags)
+        for spelling in sorted({str(home), home.as_posix()}, key=len, reverse=True):
+            anonymous = re.sub(re.escape(spelling), lambda _match: HOME_PLACEHOLDER, anonymous, flags=flags)
     user = current_user_name()
     if user:
         anonymous = re.sub(rf"(?<![\w.-]){re.escape(user)}(?![\w.-])", USER_PLACEHOLDER, anonymous)

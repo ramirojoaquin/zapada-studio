@@ -110,7 +110,8 @@ def test_select_device_on_cpu_sets_the_threads_and_lowers_the_priority(monkeypat
 
 def test_without_a_gpu_the_auto_preference_falls_back_to_cpu(monkeypatch):
     monkeypatch.setenv(device.DEVICE_ENV, "auto")
-    monkeypatch.setattr(os, "nice", lambda increment: 0)
+    # os.nice exists only on POSIX; where it is missing the CPU fallback does not lower the priority.
+    monkeypatch.setattr(os, "nice", lambda increment: 0, raising=False)
     assert device.select_device(FakeTorch("cpu")) == "cpu"
 
 

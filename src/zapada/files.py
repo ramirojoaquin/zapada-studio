@@ -12,6 +12,8 @@ import json
 import os
 import re
 import secrets
+import sys
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -20,6 +22,11 @@ from typing import Any
 from filelock import FileLock
 
 PARTIAL_MARKER = ".part"
+# On Windows a file that another handle holds without delete sharing for a moment (an antivirus scanning the file just
+# written, the file watcher reading it after a change) cannot be replaced until it is let go: the rename is retried
+# for this long before the error propagates.
+REPLACE_RETRY_SECONDS = 2.0
+REPLACE_RETRY_INTERVAL_SECONDS = 0.05
 LOCK_SUFFIX = ".lock"
 PARTIAL_FILE_PATTERN = re.compile(rf"\..+{re.escape(PARTIAL_MARKER)}(\.[^.]+)?")
 
@@ -50,9 +57,23 @@ def atomic_destination(path: Path) -> Iterator[Path]:
         yield temporary
         if path.exists():
             os.chmod(temporary, path.stat().st_mode & 0o777)
-        os.replace(temporary, path)
+        replace_file(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def replace_file(source: Path, target: Path) -> None:
+    """Renames `source` over `target` (os.replace), retrying on Windows while another handle briefly holds
+    `target`."""
+    deadline = time.monotonic() + REPLACE_RETRY_SECONDS
+    while True:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if sys.platform != "win32" or time.monotonic() >= deadline:
+                raise
+            time.sleep(REPLACE_RETRY_INTERVAL_SECONDS)
 
 
 def write_text_atomically(path: Path, text: str) -> None:

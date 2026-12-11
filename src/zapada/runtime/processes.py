@@ -1,6 +1,6 @@
 """The app's child processes end with it, even when the app dies abruptly, and so do the processes they started.
 
-Every child of the app watches its parent: a thread checks that os.getppid() is still the app and, when the app is gone
+Every child of the app watches the app: a thread checks that the app's process is still running and, when it is gone
 (it was killed, it crashed, or it died before the child started), it kills every process the child started and exits.
 This covers Linux and macOS. On Windows the app also puts itself in a Job Object with KILL_ON_JOB_CLOSE, so the system
 kills every process of the job the moment the app's last handle closes. The engines run in their own process group
@@ -29,14 +29,34 @@ def exit_with_parent(parent_pid: int) -> None:
     """For the start of a child process of the app: when the app with `parent_pid` dies, even abruptly, the child
     kills the processes it started and ends. It receives the app's pid to also cover a death before the child
     started."""
+    app = find_app_ancestor(parent_pid)
 
     def exit_when_parent_gone() -> None:
-        while os.getppid() == parent_pid:
+        while app is not None and is_still_running(app):
             time.sleep(PARENT_WATCH_SECONDS)
         kill_descendants(os.getpid())
         os._exit(0)
 
     threading.Thread(target=exit_when_parent_gone, name="parent-watcher", daemon=True).start()
+
+
+def find_app_ancestor(app_pid: int) -> psutil.Process | None:
+    """The app's process among this process's ancestors, or None if it is no longer there. The app is not always the
+    direct parent: on Windows the python.exe of a virtual environment is a launcher that starts the real interpreter as
+    its own child. Looking among the ancestors also rules out a new process that reused the pid of a dead app."""
+    try:
+        return next((process for process in psutil.Process().parents() if process.pid == app_pid), None)
+    except psutil.NoSuchProcess:
+        return None
+
+
+def is_still_running(process: psutil.Process) -> bool:
+    """Running and the same process (psutil compares its start time); a dead one its parent has not reaped yet (a
+    zombie) counts as gone."""
+    try:
+        return process.is_running() and process.status() != psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        return False
 
 
 def exit_with_parent_from_environment() -> None:

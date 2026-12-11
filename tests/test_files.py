@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from zapada import files
 from zapada.files import atomic_destination, is_lock_file, is_partial_file, write_json_atomically, write_text_atomically
 
 
@@ -68,3 +69,43 @@ def test_json_values_without_an_encoding_go_through_default(tmp_path):
     target = tmp_path / "curation.json"
     write_json_atomically(target, {"gain": Decimal("0.5")}, default=float)
     assert json.loads(target.read_text(encoding="utf-8")) == {"gain": 0.5}
+
+
+def hold_target(monkeypatch, refusals: int) -> list:
+    """os.replace refuses the first `refusals` renames as Windows does while another handle holds the target."""
+    attempts: list = []
+    replace = os.replace
+
+    def replace_when_released(source, target) -> None:
+        attempts.append(target)
+        if len(attempts) <= refusals:
+            raise PermissionError(5, "Access is denied")
+        replace(source, target)
+
+    monkeypatch.setattr(files.os, "replace", replace_when_released)
+    monkeypatch.setattr(files, "REPLACE_RETRY_INTERVAL_SECONDS", 0.001)
+    return attempts
+
+
+def test_on_windows_a_write_waits_until_the_target_is_let_go(tmp_path, monkeypatch):
+    monkeypatch.setattr(files.sys, "platform", "win32")
+    attempts = hold_target(monkeypatch, refusals=3)
+    write_text_atomically(tmp_path / "markers.json", "nuevo")
+    assert (tmp_path / "markers.json").read_text(encoding="utf-8") == "nuevo" and len(attempts) == 4
+
+
+def test_a_target_that_is_never_let_go_fails_and_leaves_no_temporary(tmp_path, monkeypatch):
+    monkeypatch.setattr(files.sys, "platform", "win32")
+    monkeypatch.setattr(files, "REPLACE_RETRY_SECONDS", 0.05)
+    hold_target(monkeypatch, refusals=10**6)
+    with pytest.raises(PermissionError):
+        write_text_atomically(tmp_path / "markers.json", "nuevo")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_elsewhere_a_refused_rename_fails_at_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(files.sys, "platform", "linux")
+    attempts = hold_target(monkeypatch, refusals=1)
+    with pytest.raises(PermissionError):
+        write_text_atomically(tmp_path / "markers.json", "nuevo")
+    assert len(attempts) == 1

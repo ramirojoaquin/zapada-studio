@@ -48,6 +48,12 @@ def test_unknown_order_is_an_error(host):
         host.handle(("bailar",))
 
 
+def test_a_jump_with_nothing_loaded_still_counts_as_received():
+    host = MixHost()
+    assert host.handle(("seek", 1.0, False)) is None
+    assert host.seeks_received == 1
+
+
 def test_loading_an_unreadable_track_fails_with_its_code(tmp_path):
     reply = MixHost().handle(("load", {"vocals": str(tmp_path / "falta.wav")}, RATE, {}, (1.0, 0, False)))
     assert reply[0] == "failed" and reply[1].code == "mix-stem-unreadable"
@@ -59,8 +65,8 @@ def test_playing_reports_the_heard_position_and_the_levels(host):
     started = time.monotonic()
     host.handle(("play", True))
     time.sleep(0.3)  # let it sound for a while, so the levels have something to measure
-    name, seconds, stamp, levels, master = wait_for_report(host)
-    assert name == "position"
+    name, seconds, stamp, levels, master, seeks_received = wait_for_report(host)
+    assert name == "position" and seeks_received == 1
     assert seconds == pytest.approx(1.0 + (stamp - started), abs=0.15)
     assert max(levels["vocals"]) > 0.05 and levels["bass"] == (0.0, 0.0)
     assert max(master) > 0.05
@@ -104,7 +110,7 @@ def test_switching_to_a_proxy_keeps_the_position(host, tmp_path):
     assert host.output.media_frame() == pytest.approx(2.0 * RATE, abs=2)
     host.handle(("play", True))
     time.sleep(0.2)
-    _name, seconds, _stamp, levels, _master = wait_for_report(host)
+    _name, seconds, _stamp, levels, _master, _seeks = wait_for_report(host)
     assert seconds > 2.0 and not any(any(pair) for pair in levels.values())
     host.handle(("proxy", None, 1.0))
     host.report(time.monotonic())
@@ -135,7 +141,7 @@ def test_a_panned_track_sounds_on_one_channel_in_the_levels(host):
     time.sleep(0.3)
     wait_for_report(host)
     time.sleep(0.2)
-    _name, _seconds, _stamp, levels, master = wait_for_report(host)
+    _name, _seconds, _stamp, levels, master, _seeks = wait_for_report(host)
     left, right = levels["vocals"]
     assert left > 0.05 and right == pytest.approx(0.0, abs=1e-6)
     assert master[0] > 0.05 and master[1] == pytest.approx(0.0, abs=1e-6)
