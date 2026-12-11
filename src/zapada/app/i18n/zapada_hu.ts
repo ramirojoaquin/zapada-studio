@@ -62,127 +62,122 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Importing</source>
         <translation>Importálás</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="48"/>
-        <source>Detecting the kind of work</source>
-        <translation>A mű típusának felismerése</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
+        <location filename="../tasks/step_labels.py" line="47"/>
         <source>Separating instruments</source>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Sorting the separated tracks</source>
         <translation>A szétválasztott sávok rendezése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Transcribing audio</source>
         <translation>Hang átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Transcribing the piano</source>
         <translation>A zongora átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Analyzing the spectrogram</source>
         <translation>A spektrogram elemzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Egy sáv spektrogramjának kiszámítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="53"/>
         <source>Reading the chords</source>
         <translation>Az akkordok beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="54"/>
         <source>Finding the song sections</source>
         <translation>A dal szakaszainak keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Generating the score</source>
         <translation>A kotta létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Importing the score</source>
         <translation>A kotta importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Separating the vocals</source>
         <translation>Az ének szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Transcribing the lyrics</source>
         <translation>A szöveg átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Separating the drum kit</source>
         <translation>A dobfelszerelés szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Optimizing the mix</source>
         <translation>A keverés optimalizálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Separating the other instruments</source>
         <translation>A többi hangszer szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribing the notes</source>
         <translation>A hangok átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Exporting the video</source>
         <translation>A videó exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Exporting the audio</source>
         <translation>A hang exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Cleaning the audio</source>
         <translation>A hang tisztítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Exporting the work</source>
         <translation>A mű exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Installing the AI engine</source>
         <translation>Az MI-motor telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Installing a program</source>
         <translation>Program telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Transcribing {part}</source>
         <translation>{part} átírása</translation>
     </message>
@@ -1231,102 +1226,97 @@
         <translation>Megkülönbözteti a dobfelszerelést a zenekari ütőhangszerektől, CPU-n</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="184"/>
-        <source>Mode detection</source>
-        <translation>Hangnem módjának felismerése</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="186"/>
+        <location filename="../dialogs/credits.py" line="183"/>
         <source>Lyrics</source>
         <translation>Szöveg</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="187"/>
         <source>Voice activity in WhisperX</source>
         <translation>Beszédészlelés a WhisperX-ben</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="193"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Notes of bowed strings</source>
         <translation>Vonós hangszerek hangjai</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="228"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI hangbank a minták nélküli hangszerekhez</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>A telepítőkkel együtt érkező General MIDI hangbank</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="236"/>
+        <location filename="../dialogs/credits.py" line="233"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Rendszer hangbank, a GeneralUser GS hiányában használatos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="235"/>
         <source>Orchestral instruments</source>
         <translation>Zenekari hangszerek</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="240"/>
+        <location filename="../dialogs/credits.py" line="237"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Hárfa, csembaló, furulya, xilofon és vibrafon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="239"/>
         <source>Drums and percussion</source>
         <translation>Dobok és ütőhangszerek</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="241"/>
         <source>Saxophones</source>
         <translation>Szaxofonok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="247"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Electric basses</source>
         <translation>Elektromos basszusgitárok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="249"/>
+        <location filename="../dialogs/credits.py" line="246"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitárok, mandolin és bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="251"/>
+        <location filename="../dialogs/credits.py" line="248"/>
         <source>Synthesizer</source>
         <translation>Szintetizátor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="253"/>
+        <location filename="../dialogs/credits.py" line="250"/>
         <source>Double bass</source>
         <translation>Nagybőgő</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="259"/>
+        <location filename="../dialogs/credits.py" line="256"/>
         <source>Drawn for Zapada Studio</source>
         <translation>A Zapada Studióhoz rajzolva</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="265"/>
+        <location filename="../dialogs/credits.py" line="262"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>A bandoneon kiosztásának ellenőrzéséhez használva</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="264"/>
         <source>Drum note numbers</source>
         <translation>Dobhangok számai</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>A Zapada Studióhoz írva, zenésznek át kell néznie</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="273"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Szerverkód. A szövegkeresés csak akkor működik, ha a Szöveg keresése gombot nyomod az LRCLIB-en; a szövegeknek nincs megadott licencük, és a szerzőiké maradnak</translation>
     </message>
@@ -2370,53 +2360,53 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="62"/>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="61"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
         <source>Lanes</source>
         <translation>Sávok</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="63"/>
+        <location filename="../viewers/song_viewer_options.py" line="62"/>
         <source>One lane per piece of the kit</source>
         <translation>Egy sáv a felszerelés minden eleméhez</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="64"/>
+        <location filename="../viewers/song_viewer_options.py" line="63"/>
         <source>Staff</source>
         <translation>Vonalrendszer</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="65"/>
+        <location filename="../viewers/song_viewer_options.py" line="64"/>
         <source>The hits on a drum staff</source>
         <translation>Az ütések egy dobvonalrendszeren</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Kit</source>
         <translation>Felszerelés</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="70"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>A dobfelszerelés felvillanása minden ütésnél</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <location filename="../viewers/song_viewer_options.py" line="72"/>
         <source>On</source>
         <translation>Be</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>Pieces</source>
         <translation>Elemek</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="84"/>
+        <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>Choose which pieces to show</source>
         <translation>Válaszd ki, mely elemek jelenjenek meg</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="87"/>
+        <location filename="../viewers/song_viewer_options.py" line="86"/>
         <source>All pieces</source>
         <translation>Minden elem</translation>
     </message>
@@ -2469,22 +2459,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="214"/>
+        <location filename="../library/work_dialogs.py" line="186"/>
         <source>Edit work</source>
         <translation>Mű szerkesztése</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="217"/>
+        <location filename="../library/work_dialogs.py" line="189"/>
         <source>Unknown</source>
         <translation>Ismeretlen</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="220"/>
+        <location filename="../library/work_dialogs.py" line="192"/>
         <source>Title</source>
         <translation>Cím</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="221"/>
+        <location filename="../library/work_dialogs.py" line="193"/>
         <source>Artist</source>
         <translation>Előadó</translation>
     </message>
@@ -3011,266 +3001,261 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="153"/>
-        <source>Could not detect the kind of music of the work</source>
-        <translation>Nem sikerült felismerni a mű zenei típusát</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the separated instrument tracks: {path}</source>
         <translation>Nem sikerült beolvasni a szétválasztott hangszersávokat: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="155"/>
+        <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
         <translation>Nem sikerült beolvasni a hangszersávot: {path}: az eredeti hang szól helyette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="157"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
         <translation>A(z) {path} hangszersáv mintavételezési frekvenciája eltér a többiétől: az eredeti hang szól helyette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="160"/>
+        <location filename="../tasks/error_messages.py" line="159"/>
         <source>The time stretcher (Rubber Band) is not available: playing the original audio instead</source>
         <translation>Az időnyújtó (Rubber Band) nem érhető el: az eredeti hang szól helyette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="162"/>
+        <location filename="../tasks/error_messages.py" line="161"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
         <translation>Nem sikerült megnyitni a hangkimenetet a sávkeveréshez: az eredeti hang szól helyette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="164"/>
+        <location filename="../tasks/error_messages.py" line="163"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>A sávkeverő váratlanul leállt: az eredeti hang szól helyette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="166"/>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>A mű mentett sávkeverése érvénytelen: az alapértelmezett keverésből indul</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="168"/>
+        <location filename="../tasks/error_messages.py" line="167"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>Nem sikerült elmenteni az optimalizált keverést ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="170"/>
+        <location filename="../tasks/error_messages.py" line="169"/>
         <source>This work has no audio to put in the video</source>
         <translation>Ennek a műnek nincs hangja, amit a videóba lehetne tenni</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="171"/>
+        <location filename="../tasks/error_messages.py" line="170"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>Ennek a műnek nincs eredeti videója, amit a megjelenítők fölött lehetne mutatni</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="171"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>A(z) {start} mp és {end} mp közötti tartomány nincs a művön belül</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="173"/>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>Válassz legalább egy megjelenítőt vagy az eredeti videót a videóhoz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="175"/>
+        <location filename="../tasks/error_messages.py" line="174"/>
         <source>There is no viewer called {viewer}</source>
         <translation>Nincs {viewer} nevű megjelenítő</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>A(z) {viewer} megjelenítő nem tudja megjeleníteni a(z) {part} szólamot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="177"/>
+        <location filename="../tasks/error_messages.py" line="176"/>
         <source>This work has no part {part}</source>
         <translation>Ennek a műnek nincs {part} szólama</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>A videókódoló ({encoder}) hibával leállt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="178"/>
         <source>Drawing the video frames failed</source>
         <translation>A videókockák megrajzolása nem sikerült</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>Could not save the video in {path}</source>
         <translation>Nem sikerült elmenteni a videót ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="180"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Válaszd ki az exportálandó keverést vagy legalább egy sávot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="182"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>This work has no track {track}</source>
         <translation>Ennek a műnek nincs {track} sávja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>The audio format {format} is not supported</source>
         <translation>A(z) {format} hangformátum nem támogatott</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>Could not save the audio in {path}</source>
         <translation>Nem sikerült elmenteni a hangot ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
         <source>This work has no original audio to clean</source>
         <translation>Ennek a műnek nincs tisztítható eredeti hangja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="185"/>
         <source>Could not save the cleaned audio in {path}</source>
         <translation>Nem sikerült elmenteni a megtisztított hangot ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="187"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
         <translation>Nem sikerült beolvasni a Más sávban talált hangszereket ({path}): csak a szétválasztott sávok láthatók</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="188"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>A tempónak {minimum} és {maximum} ütés/perc között kell lennie</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>A kottának még nincs MusicXML-fájlja: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>Could not read the score {name}</source>
         <translation>Nem sikerült beolvasni a kottát: {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>The score {name} has no piano notes</source>
         <translation>A(z) {name} kotta nem tartalmaz zongorahangokat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>The score format {suffix} is not supported</source>
         <translation>A(z) {suffix} kottaformátum nem támogatott</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>A kotta importálása nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Could not draw the score {name}</source>
         <translation>Nem sikerült megrajzolni a kottát: {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Nem sikerült elkészíteni a(z) {name} kotta bélyegképét</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Nem sikerült kódolni a(z) {tile} képcsempét</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Ennek a műnek nincs hangja a(z) {track} sávhoz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
         <translation>A(z) {path} hangfájl verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
         <translation>A(z) {path} MIDI-fájlban {found} tick van ütésenként, {expected} volt várható</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>A(z) {path} kézfájl verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not read the hands file {path}</source>
         <translation>Nem sikerült beolvasni a kézfájlt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>A(z) {path} fájlban lévő ütemkezdések nem lista</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>The tempo map times do not increase</source>
         <translation>A tempótérkép időpontjai nem növekednek</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Túl kevés az ütemkezdés a tempótérkép felépítéséhez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The beats file is missing</source>
         <translation>Az ütések fájlja hiányzik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>There are too few beats to build the grid</source>
         <translation>Túl kevés az ütés a rács felépítéséhez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>The downbeats are missing</source>
         <translation>Az ütemkezdések hiányoznak</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Nincsenek hangok a tempó méréséhez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>The beat detection model is missing: {path}</source>
         <translation>Az ütésfelismerő modell hiányzik: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the notes {path}</source>
         <translation>Nem sikerült beolvasni a hangokat: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>No notes file was found in {directory}</source>
         <translation>Nem található hangfájl itt: {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>The notes of {source} are empty</source>
         <translation>A(z) {source} hangjai üresek</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>A hangok kívül esnek a tempótérkép tartományán</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>A MuseScore nincs telepítve ({path})</translation>
     </message>
@@ -3280,462 +3265,462 @@
         <translation>Az LRCLIB várakozást kért: próbáld újra {seconds} másodperc múlva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>A MuseScore nem fejeződött be {seconds} másodperc alatt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>A MuseScore hibával leállt (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Az Audiveris nincs telepítve ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Az Audiveris hibával leállt (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>A(z) {addon} nem telepíthető ezen: {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Nem sikerült kicsomagolni a letöltött programot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Nem sikerült beolvasni az MI-motorok listáját: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Nem sikerült telepíteni az MI-motort ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Az MI-motor telepítve lett, de nem működik ezen a számítógépen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nincs elég lemezterület itt: {path} az MI-motorhoz: {needed_mb} MB kell, {free_mb} MB szabad</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>A nézetfájl verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>A nézetfájlnak érvénytelen értéke van itt: {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file is not valid</source>
         <translation>A nézetfájl nem érvényes</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not read {path}</source>
         <translation>Nem sikerült beolvasni: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>{path} does not contain a JSON object</source>
         <translation>A(z) {path} nem tartalmaz JSON-objektumot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not save {path}</source>
         <translation>Nem sikerült elmenteni: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>A jelölők fájljának verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Could not read the markers in {path}</source>
         <translation>Nem sikerült beolvasni a jelölőket ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not save the markers in {path}</source>
         <translation>Nem sikerült elmenteni a jelölőket ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>A gyakorlási előzmények verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Could not read the practice history in {path}</source>
         <translation>Nem sikerült beolvasni a gyakorlási előzményeket ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>Could not save the practice history in {path}</source>
         <translation>Nem sikerült elmenteni a gyakorlási előzményeket ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Nem sikerült beolvasni a kotta szinkronját ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Nem sikerült elmenteni a kotta szinkronját ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>A jegyzetek fájljának verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Nem sikerült beolvasni a jegyzeteket ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Nem sikerült elmenteni a jegyzeteket ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>A műnek még nincs exportálható hangja: előbb írj át egy szólamot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not read the notes in {path}</source>
         <translation>Nem sikerült beolvasni a hangokat ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not write the file {path}</source>
         <translation>Nem sikerült megírni a fájlt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>A(z) {path} nem érvényes Zapada-csomag</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>A csomag verziója nem támogatott ({version}): frissítsd a Zapada Studiót</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>A csomag nem biztonságos bejegyzést tartalmaz ({entry}), ezért nem lett megnyitva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>Could not create the work in {path}</source>
         <translation>Nem sikerült létrehozni a művet itt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nincs elég lemezhely itt: {path} a csomag importálásához: {needed_mb} MB kell, {free_mb} MB szabad</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>A csomagban túl sok fájl van ({count}), ezért nem nyílt meg</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>Could not read the work file {path}</source>
         <translation>Nem sikerült beolvasni a műfájlt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>A(z) {path} műnek Transcripcion és Transcription mappája is van: csak az egyiket tartsd meg</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Nem sikerült beolvasni a tempótérképet: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>A Transkun nem tudta megírni a MIDI-fájlt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Not run: a step it needs failed</source>
         <translation>Nem futott le: egy szükséges lépés nem sikerült</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not start {script}</source>
         <translation>Nem sikerült elindítani: {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>MIDI is not available on this computer</source>
         <translation>A MIDI nem érhető el ezen a számítógépen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>A(z) „{port}” MIDI-billentyűzet kapcsolata megszakadt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>A(z) „{port}” MIDI-billentyűzet nincs csatlakoztatva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>Nem sikerült megnyitni a(z) „{port}” MIDI-billentyűzetet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>A(z) „{port}” MIDI-kimenet kapcsolata megszakadt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>A(z) „{port}” MIDI-kimenet nincs csatlakoztatva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>Nem sikerült megnyitni a(z) „{port}” MIDI-kimenetet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Audio input is not available on this computer</source>
         <translation>A hangbemenet nem érhető el ezen a számítógépen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not open the microphone</source>
         <translation>Nem sikerült megnyitni a mikrofont</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>A mikrofon nem érzékelte a kalibráló kattanásokat: emeld a hangerőt, vagy vidd közelebb</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Túl kevés egyenletes koppintás: koppints minden kattanásra, és próbáld újra</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>A koppintások a kattanás előtt vagy túl sokkal utána érkeztek: pontosan a kattanással koppints</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>Nem sikerült beolvasni a mű felvett felvételeit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>A felvételeket az alkalmazás újabb verziója mentette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not save the take</source>
         <translation>Nem sikerült elmenteni a felvételt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>Nem lett semmi felvéve: játssz együtt, amíg a felvétel be van kapcsolva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>That take no longer exists</source>
         <translation>Ez a felvétel már nem létezik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>A felvételhez a mű szétválasztott sávjai kellenek</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>Vegyél fel 100 %-os sebességnél és transzponálás nélkül, hogy a felvétel együtt maradjon a művel</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>Nem sikerült megnyitni a kamerát: a felvétel csak hanggal készül</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>A kamerafelvétel nem sikerült: a felvétel csak hanggal lett mentve</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>None of the takes has a camera video to show</source>
         <translation>Egyik felvételnek sincs megjeleníthető kameravideója</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not back up the previous results</source>
         <translation>Nem sikerült biztonsági másolatot készíteni a korábbi eredményekről</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>The work has no audio to transcribe</source>
         <translation>A műnek nincs átírható hangja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>A műnek nincs „{track}” szétválasztott sávja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>A(z) „{track}” sáv néma: nincs mit átírni</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>A(z) „{track}” a szakaszának egy sora: a szakasz átírásakor íródik át</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Nincs „{instrument}” hangszer</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>A(z) „{instrument}” hangszer nem írható át a(z) „{track}” sávból</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>A dobfelszerelés még nincs elemeire szétválasztva: előbb válaszd szét az éneket és a dobokat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>A hangok átírása nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>A hangátíró modell ({path}) sérült, vagy nem a várt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>Nem sikerült beolvasni az átírt szólamok listáját: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>A(z) {engine} motor nem tudja átírni ezt: {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>Nem sikerült beolvasni egy szólam mentett átírásait: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The step ended with an unexpected error</source>
         <translation>A lépés váratlan hibával fejeződött be</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Nem sikerült beolvasni a videó adatait (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Nem sikerült lekérni az előnézeti képet (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>A YouTube-keresés nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>Nem sikerült beolvasni a listát (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Nem sikerült megvizsgálni a fájlt (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Nem sikerült elkészíteni a szerkesztési videót (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Nem sikerült kinyerni a hangot (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Nem sikerült egyesíteni a videót és a hangot (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Nem sikerült újracsomagolni a videót (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>A videó letöltése nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>A hang letöltése nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The audio has decoding errors</source>
         <translation>A hang dekódolási hibákat tartalmaz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The video has decoding errors</source>
         <translation>A videó dekódolási hibákat tartalmaz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="342"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>The step failed</source>
         <translation>A lépés nem sikerült</translation>
     </message>
@@ -4330,22 +4315,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Download</source>
         <translation>Letöltés</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Read the file</source>
         <translation>A fájl beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Read the score</source>
         <translation>A kotta beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Prepare video</source>
         <translation>Videó előkészítése</translation>
     </message>
@@ -4684,97 +4669,97 @@
         <translation>{part} spektrogramja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} ({pass_number}. menet a(z) {passes} közül)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="233"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>drum hits</source>
         <translation>dobütések</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Frame {done} of {total}</source>
         <translation>{done}. képkocka / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Frame {done}</source>
         <translation>{done}. képkocka</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="291"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Segment {done} of {total}</source>
         <translation>{done}. szegmens / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="292"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Segment {done}</source>
         <translation>{done}. szegmens</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="293"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Block {done} of {total}</source>
         <translation>{done}. blokk / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="293"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Block {done}</source>
         <translation>{done}. blokk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Tile {done} of {total}</source>
         <translation>{done}. csempe / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Tile {done}</source>
         <translation>{done}. csempe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="292"/>
         <source>Sheet {done} of {total}</source>
         <translation>{done}. lap / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="292"/>
         <source>Sheet {done}</source>
         <translation>{done}. lap</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="293"/>
         <source>Track {done} of {total}</source>
         <translation>{done}. sáv / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="293"/>
         <source>Track {done}</source>
         <translation>{done}. sáv</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="301"/>
+        <location filename="../tasks/step_labels.py" line="298"/>
         <source>{rate} fps</source>
         <translation>{rate} kép/mp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="308"/>
+        <location filename="../tasks/step_labels.py" line="305"/>
         <source>on GPU</source>
         <translation>GPU-n</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="310"/>
+        <location filename="../tasks/step_labels.py" line="307"/>
         <source>on CPU (slower)</source>
         <translation>CPU-n (lassabb)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="318"/>
+        <location filename="../tasks/step_labels.py" line="315"/>
         <source>almost done</source>
         <translation>mindjárt kész</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="319"/>
+        <location filename="../tasks/step_labels.py" line="316"/>
         <source>{time} left</source>
         <translation>{time} van hátra</translation>
     </message>
@@ -4800,62 +4785,62 @@
 <context>
     <name>KaraokeSettingsDialog</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="273"/>
+        <location filename="../viewers/song_viewer_options.py" line="272"/>
         <source>Sung part of the line</source>
         <translation>A sor már elénekelt része</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <location filename="../viewers/song_viewer_options.py" line="273"/>
         <source>Not sung yet</source>
         <translation>Még nem elénekelt</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <location filename="../viewers/song_viewer_options.py" line="274"/>
         <source>Lines already sung</source>
         <translation>Már elénekelt sorok</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="276"/>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>Next lines</source>
         <translation>Következő sorok</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="277"/>
+        <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Background</source>
         <translation>Háttér</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="325"/>
+        <location filename="../viewers/song_viewer_options.py" line="324"/>
         <source>Karaoke settings</source>
         <translation>Karaoke beállításai</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="330"/>
+        <location filename="../viewers/song_viewer_options.py" line="329"/>
         <source>Lines before the current one</source>
         <translation>Az aktuális sor előtti sorok</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="331"/>
+        <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines after the current one</source>
         <translation>Az aktuális sor utáni sorok</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="332"/>
+        <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Size of the current line</source>
         <translation>Az aktuális sor mérete</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="333"/>
+        <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Size of the other lines</source>
         <translation>A többi sor mérete</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="360"/>
         <source>Reset</source>
         <translation>Visszaállítás</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="362"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Back to the factory values</source>
         <translation>Vissza a gyári értékekre</translation>
     </message>
@@ -5789,42 +5774,42 @@
         <translation>A(z) „{title}” még importálódik.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="33"/>
+        <location filename="../library/work_dialogs.py" line="31"/>
         <source>Delete work</source>
         <translation>Mű törlése</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="34"/>
+        <location filename="../library/work_dialogs.py" line="32"/>
         <source>Move &quot;{title}&quot; to the trash?</source>
         <translation>Áthelyezed a(z) „{title}” művet a kukába?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="36"/>
+        <location filename="../library/work_dialogs.py" line="34"/>
         <source>Its media, notes, markers and analysis go to the system trash, so you can recover them from there.</source>
         <translation>A média, a hangok, a jelölők és az elemzés a rendszer kukájába kerül, onnan visszaállíthatod.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="39"/>
+        <location filename="../library/work_dialogs.py" line="37"/>
         <source>Move to trash</source>
         <translation>Áthelyezés a kukába</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="248"/>
+        <location filename="../library/work_dialogs.py" line="220"/>
         <source>Recreate work</source>
         <translation>Mű újralétrehozása</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="249"/>
+        <location filename="../library/work_dialogs.py" line="221"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>Újralétrehozod a(z) „{title}” művet a forrásából?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="251"/>
+        <location filename="../library/work_dialogs.py" line="223"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>A forrás újra importálódik, és minden lépés újra lefut. A korábbi eredmények másolata előbb a Transcription/backups mappába kerül.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="254"/>
+        <location filename="../library/work_dialogs.py" line="226"/>
         <source>Recreate</source>
         <translation>Újralétrehozás</translation>
     </message>
@@ -6052,7 +6037,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
-        <location filename="../work/work_lyrics.py" line="270"/>
+        <location filename="../work/work_lyrics.py" line="269"/>
         <source>Edit lyrics...</source>
         <translation>Szöveg szerkesztése...</translation>
     </message>
@@ -6093,7 +6078,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
-        <location filename="../work/work_lyrics.py" line="264"/>
+        <location filename="../work/work_lyrics.py" line="263"/>
         <source>Search lyrics on LRCLIB...</source>
         <translation>Szöveg keresése az LRCLIB-en...</translation>
     </message>
@@ -6104,7 +6089,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
-        <location filename="../work/work_lyrics.py" line="265"/>
+        <location filename="../work/work_lyrics.py" line="264"/>
         <source>Paste lyrics...</source>
         <translation>Szöveg beillesztése...</translation>
     </message>
@@ -6115,7 +6100,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
-        <location filename="../work/work_lyrics.py" line="266"/>
+        <location filename="../work/work_lyrics.py" line="265"/>
         <source>Open .lrc file...</source>
         <translation>.lrc fájl megnyitása...</translation>
     </message>
@@ -6126,7 +6111,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
-        <location filename="../work/work_lyrics.py" line="267"/>
+        <location filename="../work/work_lyrics.py" line="266"/>
         <source>Back to Whisper lyrics</source>
         <translation>Vissza a Whisper-szöveghez</translation>
     </message>
@@ -6156,17 +6141,17 @@
         <translation>A szöveg már az, amit a Whisper átírt</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="262"/>
+        <location filename="../work/work_lyrics.py" line="261"/>
         <source>Lyrics</source>
         <translation>Szöveg</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="272"/>
+        <location filename="../work/work_lyrics.py" line="271"/>
         <source>Undo lyrics correction</source>
         <translation>Szövegjavítás visszavonása</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="274"/>
+        <location filename="../work/work_lyrics.py" line="273"/>
         <source>Realign the selected verse</source>
         <translation>A kijelölt versszak újraigazítása</translation>
     </message>
@@ -6789,247 +6774,6 @@
     </message>
 </context>
 <context>
-    <name>ModeChange</name>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="39"/>
-        <source>the lyrics you corrected</source>
-        <translation>a szöveg, amelyet javítottál</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="40"/>
-        <source>your hand corrections of {source}</source>
-        <translation>a(z) {source} kézi javításaid</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="51"/>
-        <source>&lt;b&gt;Recomputed:&lt;/b&gt; {steps}.</source>
-        <translation>&lt;b&gt;Újraszámolva:&lt;/b&gt; {steps}.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="53"/>
-        <source>&lt;b&gt;Recomputed:&lt;/b&gt; nothing, this work already has what the mode needs.</source>
-        <translation>&lt;b&gt;Újraszámolva:&lt;/b&gt; semmi, ennek a műnek már megvan, amire a módnak szüksége van.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="54"/>
-        <source>the separated tracks and how they were sorted (they are not separated again), the markers, loops and annotations</source>
-        <translation>a szétválasztott sávok és a besorolásuk (nem lesznek újra szétválasztva), a jelölők, ismétlések és jegyzetek</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="57"/>
-        <source>, and the results of {steps}</source>
-        <translation>, és a(z) {steps} eredményei</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="58"/>
-        <source>&lt;b&gt;Kept:&lt;/b&gt; {kept}.</source>
-        <translation>&lt;b&gt;Megtartva:&lt;/b&gt; {kept}.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="60"/>
-        <source>&lt;b&gt;Not done in this mode:&lt;/b&gt; {steps}.</source>
-        <translation>&lt;b&gt;Ebben a módban nem történik meg:&lt;/b&gt; {steps}.</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../dialogs/mode_change_dialog.py" line="64"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation>
-            <numerusform>&lt;b&gt;Elveszik:&lt;/b&gt; {edits} már nem egyezik az új eredményekkel (egy másolat megmarad a biztonsági mentések között).</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="67"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; nothing, your corrections of notes, hands, lyrics, markers and annotations stay.</source>
-        <translation>&lt;b&gt;Elveszik:&lt;/b&gt; semmi, a hangok, kezek, szöveg, jelölők és jegyzetek javításai megmaradnak.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="83"/>
-        <location filename="../dialogs/mode_change_dialog.py" line="86"/>
-        <location filename="../dialogs/mode_change_dialog.py" line="105"/>
-        <source>Change the mode</source>
-        <translation>A mód módosítása</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="90"/>
-        <source>Every mode separates the instruments the same way. The mode decides how the notes are transcribed (from the mix or from each track), the lyrics and the score.</source>
-        <translation>Minden mód ugyanúgy választja szét a hangszereket. A mód azt dönti el, hogyan íródnak át a hangok (a keverésből vagy sávonként), valamint a szöveget és a kottát.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="124"/>
-        <source>{mode} (current)</source>
-        <translation>{mode} (jelenlegi)</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="137"/>
-        <source>Choose another mode to see what changes.</source>
-        <translation>Válassz másik módot, hogy lásd, mi változik.</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecision</name>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="39"/>
-        <source>Piano solo</source>
-        <translation>Szólózongora</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="40"/>
-        <source>Band</source>
-        <translation>Együttes</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="41"/>
-        <source>Orchestra (experimental)</source>
-        <translation>Zenekar (kísérleti)</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="48"/>
-        <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
-        <translation>Úgy írja át a felvételt, ahogy van, szétválasztás nélkül. A legjobb választás egyetlen zongorához.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="51"/>
-        <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
-        <translation>Szétválasztja a hangszereket (ének, dobok, basszus, gitár, zongora és mások), és átírja a szétválasztott zongorát. Tovább tart.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="54"/>
-        <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
-        <translation>Az egész keverést átírja szétválasztás nélkül. Kísérleti: átmeneti megoldás, amíg a zenekarok nem kapnak saját kezelést.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="72"/>
-        <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
-        <translation>{band} %-ban úgy szól, mint egy együttes, és {orchestra} %-ban, mint egy zenekar: túl közel van ahhoz, hogy biztos legyen. Az Együttes csak ideiglenes tipp.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="76"/>
-        <source>It sounds like one piano alone ({piano} % confidence).</source>
-        <translation>Úgy szól, mint egyetlen zongora ({piano} % biztonsággal).</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="79"/>
-        <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
-        <translation>Egy rövid részlet szétválasztása után a zongora a hang {share} %-át adja.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="83"/>
-        <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
-        <translation>Inkább szól zenekarnak (vonósok, fúvósok, rézfúvósok), mint együttesnek: {orchestra} % zenekar, {band} % együttes ellenében.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="86"/>
-        <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
-        <translation>Inkább szól együttesnek (ének, dobok, basszus, gitárok), mint zenekarnak: {band} % együttes, {orchestra} % zenekar ellenében.</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecisionDialog</name>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="120"/>
-        <source>Change the mode</source>
-        <translation>A mód módosítása</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="133"/>
-        <source>Back</source>
-        <translation>Vissza</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="196"/>
-        <source>Stop</source>
-        <translation>Leállítás</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="197"/>
-        <source>Listen {seconds} s</source>
-        <translation>{seconds} mp meghallgatása</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="201"/>
-        <source>Continue with {mode}</source>
-        <translation>Folytatás ezzel: {mode}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="212"/>
-        <source>I am not sure about the mode</source>
-        <translation>Nem vagyok biztos a módban</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="213"/>
-        <source>It looks like {mode}, but it could be an orchestra.</source>
-        <translation>Úgy néz ki, mint {mode}, de lehet zenekar is.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="215"/>
-        <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation>Közben a mindkettőhöz szükséges lépések már futnak.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="217"/>
-        <source>Mode detected</source>
-        <translation>Felismert mód</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="218"/>
-        <source>I detected: {mode}.</source>
-        <translation>Ezt ismertem fel: {mode}.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="219"/>
-        <source>The import is waiting for your decision.</source>
-        <translation>Az importálás a döntésedre vár.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="225"/>
-        <source>If you continue: {effect}</source>
-        <translation>Ha folytatod: {effect}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="227"/>
-        <source>Choose what is in the recording</source>
-        <translation>Válaszd ki, mi van a felvételen</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="271"/>
-        <source>The recording could not be played: {detail}</source>
-        <translation>A felvételt nem sikerült lejátszani: {detail}</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecisionPanel</name>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="31"/>
-        <source>Decide the mode</source>
-        <translation>Döntés a módról</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="33"/>
-        <source>Continue now</source>
-        <translation>Folytatás most</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="35"/>
-        <source>Change the mode</source>
-        <translation>A mód módosítása</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="59"/>
-        <source>Detected: {mode}. It continues by itself in {seconds} s.</source>
-        <translation>Felismerve: {mode}. {seconds} mp múlva magától folytatódik.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="62"/>
-        <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
-        <translation>Nem egyértelmű, hogy együttes vagy zenekar. A döntésedre vár.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="64"/>
-        <source>Detected: {mode}. It is waiting for your decision.</source>
-        <translation>Felismerve: {mode}. A döntésedre vár.</translation>
-    </message>
-</context>
-<context>
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="147"/>
@@ -7309,123 +7053,93 @@
 <context>
     <name>NewWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="56"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>New work</source>
         <translation>Új mű</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="56"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>Open local file</source>
         <translation>Helyi fájl megnyitása</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="61"/>
+        <location filename="../library/work_dialogs.py" line="60"/>
         <source>Empty: the title of the source is used</source>
         <translation>Üres: a forrás címe lesz használva</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="63"/>
+        <location filename="../library/work_dialogs.py" line="62"/>
         <source>Quick, without a project ({folder})</source>
         <translation>Gyors, projekt nélkül ({folder})</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="65"/>
+        <location filename="../library/work_dialogs.py" line="64"/>
         <source>Create a project in {folder}</source>
         <translation>Projekt létrehozása itt: {folder}</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="70"/>
+        <location filename="../library/work_dialogs.py" line="69"/>
         <source>Video and audio</source>
         <translation>Videó és hang</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="71"/>
+        <location filename="../library/work_dialogs.py" line="70"/>
         <source>Audio only</source>
         <translation>Csak hang</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="73"/>
+        <location filename="../library/work_dialogs.py" line="72"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
         <translation>A videó nem töltődik le, és nem készül róla előnézet: a mű csak hang.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="78"/>
+        <location filename="../library/work_dialogs.py" line="77"/>
         <source>Transcribe the lyrics</source>
         <translation>A szöveg átírása</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="81"/>
-        <location filename="../library/work_dialogs.py" line="160"/>
+        <location filename="../library/work_dialogs.py" line="80"/>
+        <location filename="../library/work_dialogs.py" line="135"/>
         <source>checked</source>
         <translation>bejelölve</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="83"/>
-        <source>Detect it for me</source>
-        <translation>Ismerd fel helyettem</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="88"/>
-        <source>The instruments are separated first and only the piano is transcribed</source>
-        <translation>A hangszerek előbb szétválnak, és csak a zongora íródik át</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="90"/>
-        <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
-        <translation>Kísérleti: a teljes hang átírása úgy, ahogy van, szétválasztás nélkül</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="92"/>
-        <source>You can change the mode later with &quot;Change the mode...&quot; in the Work panel, without separating the instruments again.</source>
-        <translation>A módot később is módosíthatod a Mű panel „A mód módosítása...” pontjával, a hangszerek újbóli szétválasztása nélkül.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="84"/>
         <source>File</source>
         <translation>Fájl</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="100"/>
+        <location filename="../library/work_dialogs.py" line="85"/>
         <source>Name</source>
         <translation>Név</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="115"/>
+        <location filename="../library/work_dialogs.py" line="100"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>A MusicXML és MuseScore fájlok pontosak; a PDF-eket és képeket optikailag olvassa be, és lehetnek hibák.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="120"/>
+        <location filename="../library/work_dialogs.py" line="105"/>
         <source>Where to save it</source>
         <translation>Hová mentsük</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="121"/>
+        <location filename="../library/work_dialogs.py" line="106"/>
         <source>What to process</source>
         <translation>Mit dolgozzon fel</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="123"/>
-        <source>What is in the recording</source>
-        <translation>Mi van a felvételen</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="146"/>
+        <location filename="../library/work_dialogs.py" line="127"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>Ennek a forrásnak nincs videója, így nincs mit választani.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="156"/>
+        <location filename="../library/work_dialogs.py" line="133"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>Egy MIDI-fájlnak vagy kottának nincs felvétele, amiből a szöveget lehetne venni.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="158"/>
-        <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
-        <translation>Ez a mód nem választja szét az éneket, ezért nincs átírható szöveg. Válaszd az „Együttes” vagy az „Ismerd fel helyettem” módot, hogy legyen.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="169"/>
+        <location filename="../library/work_dialogs.py" line="144"/>
         <source>Paste a URL, or search and tick the results you want.</source>
         <translation>Illessz be egy URL-t, vagy keress, és jelöld be a kívánt találatokat.</translation>
     </message>
@@ -7601,121 +7315,116 @@
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="19"/>
-        <source>Detect the kind of work</source>
-        <translation>A mű típusának felismerése</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Separate instruments</source>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Sort the separated tracks</source>
         <translation>A szétválasztott sávok rendezése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="21"/>
         <source>Transcribe audio</source>
         <translation>Hang átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="22"/>
         <source>Transcribe the separated piano</source>
         <translation>A szétválasztott zongora átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="23"/>
         <source>Analyze spectrogram</source>
         <translation>Spektrogram elemzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Spectrogram of a track</source>
         <translation>Egy sáv spektrogramja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Read the chords from the audio</source>
         <translation>Az akkordok beolvasása a hangból</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Find the song sections</source>
         <translation>A dal szakaszainak keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Generate score</source>
         <translation>Kotta létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Import score</source>
         <translation>Kotta importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Separate the lead and backing vocals</source>
         <translation>A fő- és kísérőének szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Transcribe the lyrics</source>
         <translation>A szöveg átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Separate the drum kit</source>
         <translation>A dobfelszerelés szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Optimize the mix</source>
         <translation>A keverés optimalizálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Separate the other instruments</source>
         <translation>A többi hangszer szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Transcribe a part</source>
         <translation>Egy szólam átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Transcribe the notes</source>
         <translation>A hangok átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Export video</source>
         <translation>Videó exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Export audio</source>
         <translation>Hang exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Clean the audio</source>
         <translation>A hang tisztítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Export the work</source>
         <translation>A mű exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Install the AI engine</source>
         <translation>Az MI-motor telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Install a program</source>
         <translation>Program telepítése</translation>
     </message>
@@ -7723,32 +7432,27 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="44"/>
+        <location filename="../tasks/pipeline_runner.py" line="42"/>
         <source>Previous results copied to {path}</source>
         <translation>A korábbi eredmények ide másolva: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Complete missing steps</source>
         <translation>A hiányzó lépések befejezése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Import work</source>
         <translation>Mű importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Separate instruments</source>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
-        <source>Change the mode</source>
-        <translation>A mód módosítása</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Generate score</source>
         <translation>Kotta létrehozása</translation>
     </message>
@@ -7802,288 +7506,278 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="77"/>
+        <source>The notes come from the separated tracks</source>
+        <translation>A hangok a szétválasztott sávokból származnak</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
+        <source>Each instrument is transcribed from its own track with the engine that suits it</source>
+        <translation>Minden hangszer a saját sávjából, a hozzá illő motorral kerül átírásra</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the whole audio</source>
         <translation>A hangok a teljes hangból származnak</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="78"/>
-        <source>Piano solo and orchestra works are separated to listen to each track, but their notes are transcribed from the whole audio</source>
-        <translation>A szólózongora- és zenekari művek szétválasztódnak, hogy minden sávot külön hallgathass, de a hangjaik a teljes hangból íródnak át</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
-        <source>This kind of work has no lyrics</source>
-        <translation>Az ilyen típusú műnek nincs szövege</translation>
-    </message>
-    <message>
         <location filename="../tasks/pipeline_view.py" line="82"/>
-        <source>Lyrics are transcribed in band works</source>
-        <translation>A szöveg az együttes típusú művekben íródik át</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
-        <source>The notes come from the separated piano</source>
-        <translation>A hangok a szétválasztott zongorából származnak</translation>
+        <source>The piano plays alone in this recording, so it is transcribed from the original audio, which gives the same notes or better</source>
+        <translation>Ezen a felvételen a zongora egyedül szól, ezért az eredeti hangból kerül átírásra, ami ugyanazokat vagy jobb hangokat ad</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="85"/>
-        <source>In a band work the piano is separated first and transcribed alone</source>
-        <translation>Együttes típusú műben a zongora előbb szétválik, és külön íródik át</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The separated piano is in Discarded</source>
         <translation>A szétválasztott zongora az Elvetettek között van</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>Ezen a felvételen nincs átírható zongora. Ha van ilyen sáv, állítsd vissza a Sávok panelen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>Ennek a műnek nincs szétválasztható hangja</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>Csak a felvétellel rendelkező művek választhatók szét</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="94"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>A többi hangszer sávja az Elvetettek között van</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Ezen a felvételen nincsenek szétválasztható további hangszerek. Ha van ilyen sáv, állítsd vissza a Sávok panelen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="98"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>Az ének sávja az Elvetettek között van</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Ezen a felvételen nincs ének. Ha van ilyen sáv, állítsd vissza a Sávok panelen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="102"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>A dobok nincsenek elemeikre bontva</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>A dobsáv az Elvetettek között van, zenekari ütőhangszereket tartalmaz, vagy a válaszodra vár a Sávok panelen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>Ennek a műnek nincs főének sávja</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>A főének megszerzéséhez előbb válaszd szét a fő- és kísérőéneket</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>Egyetlen szétválasztott sávban sincs hang</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Ennek a felvételnek a szétválasztott sávjaiban nincsenek beolvasható hangok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>A főének néma</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="113"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Ezen a felvételen nincs átírható szöveg</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>A hangok a MIDI-fájlból származnak</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="115"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>A MIDI-ből készült műnek már megvannak a hangjai: nincs mit átírni</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="120"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>versszakonként</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="121"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Ehhez a nyelvhez nincs szabad licencű szóidőzítő modell: a szöveg a Whisper versszakidőit követi, az egyes szavak ideje nélkül</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="127"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>Előbb kell: {steps}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Lecseréli: {files}. Előbb egy másolat a Transcription/backups mappába kerül.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="137"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>A(z) {files} újra elkészül a forrásból, másolat nélkül.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="139"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>Nincs mit lecserélni.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>Kész: {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="162"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>{duration} alatt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="164"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>a(z) {source} hangjaiból</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="172"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>Megszakítás...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="174"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>Fut</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="176"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>Fut: {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="184"/>
+        <location filename="../tasks/pipeline_view.py" line="182"/>
         <source>Failed: {error}</source>
         <translation>Nem sikerült: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="185"/>
+        <location filename="../tasks/pipeline_view.py" line="183"/>
         <source>Failed</source>
         <translation>Nem sikerült</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="212"/>
-        <location filename="../tasks/pipeline_view.py" line="352"/>
-        <location filename="../tasks/pipeline_view.py" line="442"/>
+        <location filename="../tasks/pipeline_view.py" line="210"/>
+        <location filename="../tasks/pipeline_view.py" line="350"/>
+        <location filename="../tasks/pipeline_view.py" line="440"/>
         <source>Run</source>
         <translation>Futtatás</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="215"/>
+        <location filename="../tasks/pipeline_view.py" line="213"/>
         <source>Show what the last run did</source>
         <translation>Mutatja, mit csinált az utolsó futtatás</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
+        <location filename="../tasks/pipeline_view.py" line="238"/>
         <source>This step has not run since the app opened.</source>
         <translation>Ez a lépés az alkalmazás megnyitása óta nem futott le.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="256"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Keep</source>
         <translation>Megtartás</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="257"/>
-        <location filename="../tasks/pipeline_view.py" line="348"/>
-        <location filename="../tasks/pipeline_view.py" line="437"/>
+        <location filename="../tasks/pipeline_view.py" line="255"/>
+        <location filename="../tasks/pipeline_view.py" line="346"/>
+        <location filename="../tasks/pipeline_view.py" line="435"/>
         <source>Redo</source>
         <translation>Újra</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="348"/>
-        <location filename="../tasks/pipeline_view.py" line="442"/>
+        <location filename="../tasks/pipeline_view.py" line="346"/>
+        <location filename="../tasks/pipeline_view.py" line="440"/>
         <source>Run...</source>
         <translation>Futtatás...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="349"/>
-        <location filename="../tasks/pipeline_view.py" line="434"/>
+        <location filename="../tasks/pipeline_view.py" line="347"/>
+        <location filename="../tasks/pipeline_view.py" line="432"/>
         <source>Retry</source>
         <translation>Újra</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="349"/>
-        <location filename="../tasks/pipeline_view.py" line="427"/>
+        <location filename="../tasks/pipeline_view.py" line="347"/>
+        <location filename="../tasks/pipeline_view.py" line="425"/>
         <source>Cancel</source>
         <translation>Mégse</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="384"/>
+        <location filename="../tasks/pipeline_view.py" line="382"/>
         <source>Queued</source>
         <translation>Sorban</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="408"/>
+        <location filename="../tasks/pipeline_view.py" line="406"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Elavult: a szöveg nyelve megváltozott</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="411"/>
+        <location filename="../tasks/pipeline_view.py" line="409"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Elavult: a(z) {file} utána megváltozott</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="415"/>
+        <location filename="../tasks/pipeline_view.py" line="413"/>
         <source>Not run</source>
         <translation>Nem futott le</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="451"/>
+        <location filename="../tasks/pipeline_view.py" line="449"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Újra lefuttatja; előbb megerősíted, mi cserélődik le</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="500"/>
+        <location filename="../tasks/pipeline_view.py" line="498"/>
         <source>Steps of this work</source>
         <translation>A mű lépései</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="504"/>
+        <location filename="../tasks/pipeline_view.py" line="502"/>
         <source>Show progress</source>
         <translation>Állapot mutatása</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="543"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Nyiss meg egy művet, vagy válaszd a könyvtárban egy mű „Lépések mutatása” pontját, hogy itt lásd a lépéseit.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="596"/>
+        <location filename="../tasks/pipeline_view.py" line="594"/>
         <source>The work does not say where its video came from</source>
         <translation>A mű nem mondja meg, honnan származik a videója</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="602"/>
+        <location filename="../tasks/pipeline_view.py" line="600"/>
         <source>Runs in order: {steps}</source>
         <translation>Sorrendben fut: {steps}</translation>
     </message>
@@ -8865,17 +8559,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="50"/>
         <source>Automatic draft</source>
         <translation>Automatikus vázlat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="51"/>
         <source>{part}, right hand</source>
         <translation>{part}, jobb kéz</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="54"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>{part}, left hand</source>
         <translation>{part}, bal kéz</translation>
     </message>
@@ -10357,29 +10051,29 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
-        <location filename="../viewers/song_viewer_options.py" line="235"/>
+        <location filename="../viewers/song_viewer_options.py" line="229"/>
+        <location filename="../viewers/song_viewer_options.py" line="234"/>
         <source>Written</source>
         <translation>Leírt</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <location filename="../viewers/song_viewer_options.py" line="230"/>
         <source>Concert</source>
         <translation>Hangzó</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="242"/>
-        <location filename="../viewers/song_viewer_options.py" line="247"/>
+        <location filename="../viewers/song_viewer_options.py" line="241"/>
+        <location filename="../viewers/song_viewer_options.py" line="246"/>
         <source>This instrument sounds as written</source>
         <translation>Ez a hangszer úgy szól, ahogy le van írva</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="243"/>
+        <location filename="../viewers/song_viewer_options.py" line="242"/>
         <source>The notes as the player of this instrument reads them</source>
         <translation>A hangok úgy, ahogy ennek a hangszernek a játékosa olvassa őket</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="248"/>
+        <location filename="../viewers/song_viewer_options.py" line="247"/>
         <source>The notes as they sound (concert pitch)</source>
         <translation>A hangok úgy, ahogy megszólalnak (hangzó hangmagasság)</translation>
     </message>
@@ -10410,17 +10104,17 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="130"/>
+        <location filename="../work/stage_slots.py" line="140"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>Nem sikerült beolvasni a mű szólamait: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="363"/>
+        <location filename="../work/stage_slots.py" line="374"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>A(z) {part} átírása már folyamatban van: kövesd a Feladatok panelen</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="371"/>
+        <location filename="../work/stage_slots.py" line="382"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>A(z) {part} átírása: kövesd a Feladatok panelen</translation>
     </message>
@@ -10428,362 +10122,362 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Read the video information</source>
         <translation>A videó adatainak beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Download the video</source>
         <translation>A videó letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Download the audio</source>
         <translation>A hang letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Merge video and audio</source>
         <translation>A videó és a hang egyesítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Read the file</source>
         <translation>A fájl beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Copy the file into the work</source>
         <translation>A fájl átmásolása a műbe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Read the MIDI notes</source>
         <translation>A MIDI-hangok beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Write the DAWproject</source>
         <translation>A DAWproject megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Write the work package</source>
         <translation>A műcsomag megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Render the MIDI to audio</source>
         <translation>A MIDI megjelenítése hangként</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Read the Spotify track</source>
         <translation>A Spotify-szám beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Find the song on YouTube</source>
         <translation>A dal keresése a YouTube-on</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Copy the video into the work</source>
         <translation>A videó átmásolása a műbe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Create the playback proxy</source>
         <translation>A lejátszási proxy létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Extract the audio</source>
         <translation>A hang kinyerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Make the thumbnail</source>
         <translation>Az előnézeti kép elkészítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Save the work file</source>
         <translation>A műfájl mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Load the model</source>
         <translation>A modell betöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Read the audio</source>
         <translation>A hang beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Transcribe the notes</source>
         <translation>A hangok átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Save the notes</source>
         <translation>A hangok mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Save the MIDI</source>
         <translation>A MIDI mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Download the AI engine</source>
         <translation>Az MI-motor letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Install the AI engine</source>
         <translation>Az MI-motor telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Check the AI engine</source>
         <translation>Az MI-motor ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Download the separation models</source>
         <translation>A szétválasztó modellek letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Download the program</source>
         <translation>A program letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Install the program</source>
         <translation>A program telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Compute the spectrogram</source>
         <translation>A spektrogram kiszámítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Save the spectrogram tiles</source>
         <translation>A spektrogramcsempék mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Read the notes</source>
         <translation>A hangok beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Build the tempo map</source>
         <translation>A tempótérkép felépítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Quantize the notes</source>
         <translation>A hangok kvantálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Build the score</source>
         <translation>A kotta felépítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Save the MusicXML</source>
         <translation>A MusicXML mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>A PDF szedése (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Read the score (Audiveris)</source>
         <translation>A kotta beolvasása (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Extract the MusicXML</source>
         <translation>A MusicXML kinyerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Repair the MusicXML</source>
         <translation>A MusicXML javítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Convert the score to MusicXML</source>
         <translation>A kotta átalakítása MusicXML-lé</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Listen to the audio</source>
         <translation>A hang meghallgatása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Check the piano in a short excerpt</source>
         <translation>A zongora ellenőrzése egy rövid részleten</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Decide the kind of work</source>
         <translation>A mű típusának eldöntése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Check the graphics memory</source>
         <translation>A grafikus memória ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Separate the instruments</source>
         <translation>A hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Separate the lead and backing vocals</source>
         <translation>A fő- és kísérőének szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Separate the drum kit</source>
         <translation>A dobfelszerelés szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Save the stems</source>
         <translation>A sávok mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Download the model (first time only)</source>
         <translation>A modell letöltése (csak első alkalommal)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>A „többi” sáv hangszereinek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Sort and save the found instruments</source>
         <translation>A talált hangszerek rendezése és mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Measure each track against the mix</source>
         <translation>Minden sáv mérése a keveréshez képest</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>A dobfelszerelés megkülönböztetése a zenekari ütőhangszerektől</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Load the lyrics models</source>
         <translation>A szövegmodellek betöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Transcribe the vocals</source>
         <translation>Az ének átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Align the words and syllables</source>
         <translation>A szavak és szótagok igazítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Write the lyrics file</source>
         <translation>A szövegfájl megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Render the mix</source>
         <translation>A keverés megjelenítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Check the track and the instrument</source>
         <translation>A sáv és a hangszer ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Find the notes</source>
         <translation>A hangok keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Szellemhangok elhagyása (csend, átszivárgás és zaj)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Detect the drum hits</source>
         <translation>A dobütések felismerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>A megjelenítők és a kódoló előkészítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Render the audio of the video</source>
         <translation>A videó hangjának megjelenítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Write the audio files</source>
         <translation>A hangfájlok megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Draw and encode the frames</source>
         <translation>A képkockák megrajzolása és kódolása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Join the image and the audio</source>
         <translation>A kép és a hang összefűzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>A harmónia beolvasása (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Choose the chords</source>
         <translation>Az akkordok kiválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Measure the sound of each bar</source>
         <translation>Az egyes ütemek hangjának mérése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Find where the sections change</source>
         <translation>A szakaszváltások keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Name the sections by their repetitions</source>
         <translation>A szakaszok elnevezése az ismétlődéseik alapján</translation>
     </message>
@@ -11308,82 +11002,77 @@ Részletek: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="76"/>
+        <location filename="../tasks/import_session.py" line="49"/>
         <source>Importing work</source>
         <translation>Mű importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="84"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Open work</source>
         <translation>Mű megnyitása</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="116"/>
+        <location filename="../tasks/pipeline_runner.py" line="114"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>A tempó módosítása {bpm} ütés/percre</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="120"/>
+        <location filename="../tasks/pipeline_runner.py" line="118"/>
         <source>Reload the work</source>
         <translation>A mű újratöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="143"/>
+        <location filename="../tasks/pipeline_runner.py" line="140"/>
         <source>Separating instruments</source>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="158"/>
-        <source>Changing the mode</source>
-        <translation>A mód módosítása</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="245"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Redoing: {step}</source>
         <translation>Újra: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="247"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Generating score</source>
         <translation>Kotta létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="249"/>
+        <location filename="../tasks/step_labels.py" line="246"/>
         <source>Importing score</source>
         <translation>Kotta importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="250"/>
+        <location filename="../tasks/step_labels.py" line="247"/>
         <source>Running: {step}</source>
         <translation>Fut: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="48"/>
+        <location filename="../tasks/task_progress.py" line="46"/>
         <source>Running</source>
         <translation>Fut</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="50"/>
+        <location filename="../tasks/task_progress.py" line="48"/>
         <source>Pending</source>
         <translation>Függőben</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="51"/>
+        <location filename="../tasks/task_progress.py" line="49"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="52"/>
+        <location filename="../tasks/task_progress.py" line="50"/>
         <source>Skipped</source>
         <translation>Kihagyva</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="53"/>
+        <location filename="../tasks/task_progress.py" line="51"/>
         <source>Failed</source>
         <translation>Nem sikerült</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="54"/>
+        <location filename="../tasks/task_progress.py" line="52"/>
         <source>Not run</source>
         <translation>Nem futott le</translation>
     </message>
@@ -11391,49 +11080,49 @@ Részletek: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="157"/>
+        <location filename="../tasks/task_progress.py" line="155"/>
         <source>Run in background</source>
         <translation>Futtatás a háttérben</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="159"/>
+        <location filename="../tasks/task_progress.py" line="157"/>
         <source>Close</source>
         <translation>Bezárás</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="161"/>
+        <location filename="../tasks/task_progress.py" line="159"/>
         <source>Retry</source>
         <translation>Újra</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="254"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} / %n lépés</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="300"/>
+        <location filename="../tasks/task_progress.py" line="276"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Valami nem sikerült. Próbáld újra a lépést, vagy zárd be ezt az ablakot.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="302"/>
+        <location filename="../tasks/task_progress.py" line="278"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Valami nem sikerült. Próbáld újra a lépést, vagy nyisd meg a művet úgy, ahogy van.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="304"/>
+        <location filename="../tasks/task_progress.py" line="280"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Dolgozik. Közben használhatod az alkalmazást: a feladatok a háttérben futnak.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="306"/>
+        <location filename="../tasks/task_progress.py" line="282"/>
         <source>The task was cancelled.</source>
         <translation>A feladat megszakítva.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="308"/>
+        <location filename="../tasks/task_progress.py" line="284"/>
         <source>Ready.</source>
         <translation>Kész.</translation>
     </message>
@@ -11441,7 +11130,7 @@ Részletek: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="74"/>
+        <location filename="../tasks/task_progress.py" line="72"/>
         <source>Retry</source>
         <translation>Újra</translation>
     </message>
@@ -12305,88 +11994,88 @@ Kattints az újrapróbáláshoz.</translation>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="134"/>
         <source>Roll</source>
         <translation>Zongoratekercs</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="136"/>
+        <location filename="../viewers/song_viewer_options.py" line="135"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>A hangok hangmagasság-rácson a billentyűzettel</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="137"/>
         <source>Karaoke</source>
         <translation>Karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="139"/>
+        <location filename="../viewers/song_viewer_options.py" line="138"/>
         <source>The lyrics, karaoke style</source>
         <translation>A szöveg, karaoke-stílusban</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="141"/>
+        <location filename="../viewers/song_viewer_options.py" line="140"/>
         <source>Both</source>
         <translation>Mindkettő</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="142"/>
+        <location filename="../viewers/song_viewer_options.py" line="141"/>
         <source>The roll with the karaoke beside it</source>
         <translation>A zongoratekercs a karaokéval együtt</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="146"/>
         <source>Both with lyrics, Roll without</source>
         <translation>Mindkettő szöveggel, a Zongoratekercs anélkül</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Lyrics</source>
         <translation>Szöveg</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="149"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Show the lyrics on the bars</source>
         <translation>A szöveg megjelenítése a sávokon</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
-        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <location filename="../viewers/song_viewer_options.py" line="152"/>
+        <location filename="../viewers/song_viewer_options.py" line="158"/>
         <source>On</source>
         <translation>Be</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="153"/>
         <source>Original curve</source>
         <translation>Eredeti görbe</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="155"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Show the pitch of the original voice</source>
         <translation>Az eredeti ének hangmagasságának megjelenítése</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="162"/>
+        <location filename="../viewers/song_viewer_options.py" line="161"/>
         <source>My voice</source>
         <translation>A hangom</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <location filename="../viewers/song_viewer_options.py" line="167"/>
         <source>Off</source>
         <translation>Ki</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="204"/>
+        <location filename="../viewers/song_viewer_options.py" line="203"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>A hangom a sávokra rajzolódik, nem a zongoratekercsre. Kattints, hogy visszaváltsál a Sávokra, és bekapcsold.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="207"/>
+        <location filename="../viewers/song_viewer_options.py" line="206"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>A hangomhoz a zongoratekercs kell: válaszd a Zongoratekercset vagy a Mindkettőt.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="208"/>
+        <location filename="../viewers/song_viewer_options.py" line="207"/>
         <source>Sing into the microphone and see your pitch over the bars</source>
         <translation>Énekelj a mikrofonba, és lásd a hangmagasságodat a sávok fölött</translation>
     </message>
@@ -12542,29 +12231,29 @@ Kattints az újrapróbáláshoz.</translation>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="414"/>
+        <location filename="../work/panels.py" line="413"/>
         <source>STEPS</source>
         <translation>LÉPÉSEK</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="417"/>
+        <location filename="../work/panels.py" line="416"/>
         <source>SINGLE STEPS</source>
         <translation>EGYES LÉPÉSEK</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="424"/>
+        <location filename="../work/panels.py" line="423"/>
         <source>Separate instruments</source>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="425"/>
-        <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
-        <translation>Az éneket, dobokat, basszust, gitárt és zongorát saját sávokba választja szét, és külön írja át a zongorát, hogy a kottába ne keveredjenek bele a többi hangszerek</translation>
+        <location filename="../work/panels.py" line="424"/>
+        <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
+        <translation>Az éneket, dobokat, basszust, gitárt, zongorát és a többi hangszert saját sávokba választja szét, és mindegyiket a hozzá illő motorral írja át</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
-        <source>Change the mode...</source>
-        <translation>A mód módosítása...</translation>
+        <location filename="../work/panels.py" line="432"/>
+        <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
+        <translation>Ezen a felvételen egyetlen hangszer szól: a hangjai az eredeti hangból kerülnek átírásra a hozzá illő motorral</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="444"/>
@@ -12727,54 +12416,39 @@ Kattints az újrapróbáláshoz.</translation>
         <translation>Eltávolítja az eredeti hangból a hálózati zúgást, a háttérzajt és a kattogásokat, MI nélkül, egy külön fájlban, amelyet összehasonlíthatsz az eredetivel</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="556"/>
+        <location filename="../work/panels.py" line="555"/>
         <source>Runs in order: {steps}</source>
         <translation>Sorrendben fut: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="559"/>
+        <location filename="../work/panels.py" line="558"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>Nincs több futtatnivaló: a hiányzó lépések már a Feladatok panelen vannak</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="562"/>
+        <location filename="../work/panels.py" line="561"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Most semmi sem futhat: a(z) {steps} egy olyan lépésre vár, amely nem futhat (lásd a Feladatok panelt)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="566"/>
+        <location filename="../work/panels.py" line="565"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>Nem hiányzik semmi: a mű minden lépése kész</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="576"/>
+        <location filename="../work/panels.py" line="575"/>
         <source>Read the chords again</source>
         <translation>Az akkordok újraolvasása</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="576"/>
+        <location filename="../work/panels.py" line="575"/>
         <source>Read the chords from the audio</source>
         <translation>Az akkordok beolvasása a hangból</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="603"/>
-        <source>Wait until the jobs of this work in the Jobs panel end</source>
-        <translation>Várd meg, amíg a mű feladatai befejeződnek a Feladatok panelen</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="604"/>
-        <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
-        <translation>Szólózongora, együttes vagy zenekar: módosítja, hogyan készülnek a hangok, a szöveg és a kotta, a hangszerek újbóli szétválasztása nélkül</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="609"/>
-        <source>Mode: {mode}</source>
-        <translation>Mód: {mode}</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="609"/>
-        <source>Mode: not chosen yet</source>
-        <translation>Mód: még nincs kiválasztva</translation>
+        <location filename="../work/panels.py" line="597"/>
+        <source>Solo instrument: {instrument}</source>
+        <translation>Szólóhangszer: {instrument}</translation>
     </message>
 </context>
 <context>
@@ -12827,37 +12501,37 @@ Kattints az újrapróbáláshoz.</translation>
         <translation>Nem sikerült betölteni a hangokat.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="224"/>
+        <location filename="../work/work_actions.py" line="199"/>
         <source>Tempo</source>
         <translation>Tempó</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="202"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>A tempó nem módosítható, amíg ezen a művön feladatok futnak: várd meg, amíg befejeződnek.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Ütés per perc (negyedhangok):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="244"/>
+        <location filename="../work/work_actions.py" line="219"/>
         <source>Convert to project</source>
         <translation>Átalakítás projektté</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="246"/>
+        <location filename="../work/work_actions.py" line="221"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>A mű nem alakítható projektté, amíg feladatok futnak rajta: várd meg, amíg befejeződnek.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="250"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Project name:</source>
         <translation>Projekt neve:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="258"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12866,7 +12540,7 @@ Details: {detail}</source>
 Részletek: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="262"/>
+        <location filename="../work/work_actions.py" line="237"/>
         <source>Work converted to a project: {path}</source>
         <translation>A mű projektté alakítva: {path}</translation>
     </message>
@@ -13061,32 +12735,32 @@ Részletek: {detail}</translation>
         <translation>Nincs meghallgatható hangforrás: előbb futtass egy átírást.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="80"/>
+        <location filename="../work/work_lyrics.py" line="79"/>
         <source>Could not save the lyrics language: {error}</source>
         <translation>Nem sikerült elmenteni a szöveg nyelvét: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="132"/>
+        <location filename="../work/work_lyrics.py" line="131"/>
         <source>Open lyrics file</source>
         <translation>Szövegfájl megnyitása</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="133"/>
+        <location filename="../work/work_lyrics.py" line="132"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
         <translation>Szöveg (*.lrc *.txt);;Minden fájl (*)</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="195"/>
+        <location filename="../work/work_lyrics.py" line="194"/>
         <source>Language of the lyrics</source>
         <translation>A szöveg nyelve</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="196"/>
+        <location filename="../work/work_lyrics.py" line="195"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
         <translation>Válaszd ki a szöveg nyelvét: a szavak időzítése az adott nyelv modelljével történik.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="206"/>
+        <location filename="../work/work_lyrics.py" line="205"/>
         <source>Lyrics: {error}</source>
         <translation>Szöveg: {error}</translation>
     </message>
@@ -13137,82 +12811,82 @@ Részletek: {detail}</translation>
         <translation>Hangok: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="241"/>
+        <location filename="../work/work_view.py" line="242"/>
         <source>Tracks</source>
         <translation>Sávok</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="242"/>
+        <location filename="../work/work_view.py" line="243"/>
         <source>Markers</source>
         <translation>Jelölők</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="243"/>
+        <location filename="../work/work_view.py" line="244"/>
         <source>Annotations</source>
         <translation>Jegyzetek</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="244"/>
+        <location filename="../work/work_view.py" line="245"/>
         <source>Loops</source>
         <translation>Ismétlések</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="245"/>
+        <location filename="../work/work_view.py" line="246"/>
         <source>Practice</source>
         <translation>Gyakorlás</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="246"/>
+        <location filename="../work/work_view.py" line="247"/>
         <source>Audio</source>
         <translation>Hang</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="247"/>
+        <location filename="../work/work_view.py" line="248"/>
         <source>Work</source>
         <translation>Mű</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="544"/>
+        <location filename="../work/work_view.py" line="545"/>
         <source>Notes of {track} on the stage</source>
         <translation>A(z) {track} hangjai a színpadon</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="786"/>
+        <location filename="../work/work_view.py" line="790"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Nem sikerült beolvasni a mentett nézetet: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="861"/>
+        <location filename="../work/work_view.py" line="865"/>
         <source>Could not save the view: {error}</source>
         <translation>Nem sikerült elmenteni a nézetet: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="915"/>
+        <location filename="../work/work_view.py" line="919"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
         <translation>A mű hangja nem található. Futtasd újra a zapada-studio fetch parancsot.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="924"/>
+        <location filename="../work/work_view.py" line="928"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
         <translation>A mű videója nem található (proxy: {proxy}). Futtasd újra a zapada-studio fetch parancsot.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="928"/>
+        <location filename="../work/work_view.py" line="932"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>A szerkesztési proxy hiányzik: az eredeti szól (a képkockalépések nem lesznek azonnaliak).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="934"/>
+        <location filename="../work/work_view.py" line="938"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
         <translation>Ennek a műnek nincs megjelenített hangja: a hangok látszanak, de hang nincs. Telepítsd a fluidsynthet és egy General MIDI hangbankot, majd importáld újra a fájlt.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1109"/>
+        <location filename="../work/work_view.py" line="1113"/>
         <source>Keyboard: full width</source>
         <translation>Billentyűzet: teljes szélesség</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1110"/>
+        <location filename="../work/work_view.py" line="1114"/>
         <source>Keyboard: manual alignment</source>
         <translation>Billentyűzet: kézi igazítás</translation>
     </message>

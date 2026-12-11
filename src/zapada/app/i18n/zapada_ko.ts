@@ -62,127 +62,122 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Importing</source>
         <translation>가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="48"/>
-        <source>Detecting the kind of work</source>
-        <translation>작품 종류 감지 중</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
+        <location filename="../tasks/step_labels.py" line="47"/>
         <source>Separating instruments</source>
         <translation>악기 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Sorting the separated tracks</source>
         <translation>분리된 트랙 정리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Transcribing audio</source>
         <translation>오디오 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Transcribing the piano</source>
         <translation>피아노 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Analyzing the spectrogram</source>
         <translation>스펙트로그램 분석 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Computing the spectrogram of a track</source>
         <translation>트랙의 스펙트로그램 계산 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="53"/>
         <source>Reading the chords</source>
         <translation>코드 읽는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="54"/>
         <source>Finding the song sections</source>
         <translation>곡의 구간 찾는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Generating the score</source>
         <translation>악보 생성 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Importing the score</source>
         <translation>악보 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Separating the vocals</source>
         <translation>보컬 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Transcribing the lyrics</source>
         <translation>가사 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Separating the drum kit</source>
         <translation>드럼 세트 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Optimizing the mix</source>
         <translation>믹스 최적화 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Separating the other instruments</source>
         <translation>나머지 악기 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribing the notes</source>
         <translation>음표 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Exporting the video</source>
         <translation>비디오 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Exporting the audio</source>
         <translation>오디오 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Cleaning the audio</source>
         <translation>오디오 정리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Exporting the work</source>
         <translation>작품 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Installing the AI engine</source>
         <translation>AI 엔진 설치 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Installing a program</source>
         <translation>프로그램 설치 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Transcribing {part}</source>
         <translation>{part} 채보 중</translation>
     </message>
@@ -1231,102 +1226,97 @@
         <translation>CPU에서 드럼 세트와 오케스트라 타악기를 구별합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="184"/>
-        <source>Mode detection</source>
-        <translation>모드 감지</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="186"/>
+        <location filename="../dialogs/credits.py" line="183"/>
         <source>Lyrics</source>
         <translation>가사</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="187"/>
         <source>Voice activity in WhisperX</source>
         <translation>WhisperX의 음성 활동 감지</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="193"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Notes of bowed strings</source>
         <translation>활 악기의 음표</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="228"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>샘플이 없는 악기를 위한 General MIDI 사운드폰트</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>설치 프로그램에 포함된 General MIDI 사운드폰트</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="236"/>
+        <location filename="../dialogs/credits.py" line="233"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>시스템 사운드폰트. GeneralUser GS가 설치되어 있지 않을 때 사용합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="235"/>
         <source>Orchestral instruments</source>
         <translation>오케스트라 악기</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="240"/>
+        <location filename="../dialogs/credits.py" line="237"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>하프, 하프시코드, 리코더, 실로폰, 비브라폰</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="239"/>
         <source>Drums and percussion</source>
         <translation>드럼과 타악기</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="241"/>
         <source>Saxophones</source>
         <translation>색소폰</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="247"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Electric basses</source>
         <translation>일렉트릭 베이스</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="249"/>
+        <location filename="../dialogs/credits.py" line="246"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>기타, 만돌린, 부주키</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="251"/>
+        <location filename="../dialogs/credits.py" line="248"/>
         <source>Synthesizer</source>
         <translation>신시사이저</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="253"/>
+        <location filename="../dialogs/credits.py" line="250"/>
         <source>Double bass</source>
         <translation>더블 베이스</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="259"/>
+        <location filename="../dialogs/credits.py" line="256"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Zapada Studio를 위해 그림</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="265"/>
+        <location filename="../dialogs/credits.py" line="262"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>반도네온 배열을 확인하려고 참고함</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="264"/>
         <source>Drum note numbers</source>
         <translation>드럼 노트 번호</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Zapada Studio를 위해 작성했으며 음악가의 검토가 필요합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="273"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>서버 코드. 가사 검색은 LRCLIB에서 가사 검색을 누를 때만 이루어집니다. 가사에는 라이선스가 명시되어 있지 않으며 저작자의 것으로 남습니다</translation>
     </message>
@@ -2370,53 +2360,53 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="62"/>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="61"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
         <source>Lanes</source>
         <translation>레인</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="63"/>
+        <location filename="../viewers/song_viewer_options.py" line="62"/>
         <source>One lane per piece of the kit</source>
         <translation>드럼 세트의 부품마다 레인 하나</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="64"/>
+        <location filename="../viewers/song_viewer_options.py" line="63"/>
         <source>Staff</source>
         <translation>오선보</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="65"/>
+        <location filename="../viewers/song_viewer_options.py" line="64"/>
         <source>The hits on a drum staff</source>
         <translation>드럼 오선보 위의 타격</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Kit</source>
         <translation>세트</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="70"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>타격할 때마다 드럼 세트가 빛나는 모습을 보여 줍니다</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <location filename="../viewers/song_viewer_options.py" line="72"/>
         <source>On</source>
         <translation>켜기</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>Pieces</source>
         <translation>부품</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="84"/>
+        <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>Choose which pieces to show</source>
         <translation>표시할 부품을 선택하세요</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="87"/>
+        <location filename="../viewers/song_viewer_options.py" line="86"/>
         <source>All pieces</source>
         <translation>모든 부품</translation>
     </message>
@@ -2469,22 +2459,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="214"/>
+        <location filename="../library/work_dialogs.py" line="186"/>
         <source>Edit work</source>
         <translation>작품 편집</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="217"/>
+        <location filename="../library/work_dialogs.py" line="189"/>
         <source>Unknown</source>
         <translation>알 수 없음</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="220"/>
+        <location filename="../library/work_dialogs.py" line="192"/>
         <source>Title</source>
         <translation>제목</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="221"/>
+        <location filename="../library/work_dialogs.py" line="193"/>
         <source>Artist</source>
         <translation>아티스트</translation>
     </message>
@@ -3011,266 +3001,261 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="153"/>
-        <source>Could not detect the kind of music of the work</source>
-        <translation>작품의 음악 종류를 감지할 수 없습니다</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the separated instrument tracks: {path}</source>
         <translation>분리된 악기 트랙을 읽을 수 없습니다: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="155"/>
+        <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
         <translation>악기 트랙 {path}을(를) 읽을 수 없습니다: 대신 원본 오디오를 재생합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="157"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
         <translation>악기 트랙 {path}의 샘플링 레이트가 다른 트랙과 다릅니다: 대신 원본 오디오를 재생합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="160"/>
+        <location filename="../tasks/error_messages.py" line="159"/>
         <source>The time stretcher (Rubber Band) is not available: playing the original audio instead</source>
         <translation>타임 스트레처(Rubber Band)를 사용할 수 없습니다: 대신 원본 오디오를 재생합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="162"/>
+        <location filename="../tasks/error_messages.py" line="161"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
         <translation>트랙 믹스용 오디오 출력을 열 수 없습니다: 대신 원본 오디오를 재생합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="164"/>
+        <location filename="../tasks/error_messages.py" line="163"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>트랙 믹서가 예기치 않게 중지되었습니다: 대신 원본 오디오를 재생합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="166"/>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>이 작품에 저장된 트랙 믹스가 올바르지 않습니다: 기본 믹스로 시작합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="168"/>
+        <location filename="../tasks/error_messages.py" line="167"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>최적화된 믹스를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="170"/>
+        <location filename="../tasks/error_messages.py" line="169"/>
         <source>This work has no audio to put in the video</source>
         <translation>이 작품에는 비디오에 넣을 오디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="171"/>
+        <location filename="../tasks/error_messages.py" line="170"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>이 작품에는 뷰어 위에 보여 줄 원본 비디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="171"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>{start}초에서 {end}초까지의 범위가 작품 안에 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="173"/>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>비디오에 쓸 뷰어를 하나 이상 선택하거나 원본 비디오를 선택하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="175"/>
+        <location filename="../tasks/error_messages.py" line="174"/>
         <source>There is no viewer called {viewer}</source>
         <translation>{viewer}라는 뷰어가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>{viewer} 뷰어는 {part} 파트를 표시할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="177"/>
+        <location filename="../tasks/error_messages.py" line="176"/>
         <source>This work has no part {part}</source>
         <translation>이 작품에는 {part} 파트가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>비디오 인코더({encoder})가 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="178"/>
         <source>Drawing the video frames failed</source>
         <translation>비디오 프레임을 그리지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>Could not save the video in {path}</source>
         <translation>비디오를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="180"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>내보낼 믹스 또는 트랙을 하나 이상 선택하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="182"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>This work has no track {track}</source>
         <translation>이 작품에는 {track} 트랙이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>The audio format {format} is not supported</source>
         <translation>오디오 형식 {format}은(는) 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>Could not save the audio in {path}</source>
         <translation>오디오를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
         <source>This work has no original audio to clean</source>
         <translation>이 작품에는 정리할 원본 오디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="185"/>
         <source>Could not save the cleaned audio in {path}</source>
         <translation>정리된 오디오를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="187"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
         <translation>기타에서 찾은 악기({path})를 읽을 수 없습니다: 분리된 트랙만 표시합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="188"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>템포는 분당 {minimum}~{maximum} 비트여야 합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>악보에 아직 MusicXML 파일이 없습니다: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>Could not read the score {name}</source>
         <translation>악보 {name}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>The score {name} has no piano notes</source>
         <translation>악보 {name}에 피아노 음표가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>The score format {suffix} is not supported</source>
         <translation>악보 형식 {suffix}은(는) 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>악보 가져오기에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Could not draw the score {name}</source>
         <translation>악보 {name}을(를) 그릴 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>악보 {name}의 썸네일을 만들 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>이미지 타일 {tile}을(를) 인코딩할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>This work has no audio for the track {track}</source>
         <translation>이 작품에는 {track} 트랙의 오디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
         <translation>음표 파일 {path}의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
         <translation>MIDI 파일 {path}의 박당 틱이 {found}인데 {expected}이(가) 필요합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>손 파일 {path}의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not read the hands file {path}</source>
         <translation>손 파일 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>{path}의 첫 박(다운비트)이 목록이 아닙니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>The tempo map times do not increase</source>
         <translation>템포 맵의 시간이 증가하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>템포 맵을 만들기에는 첫 박(다운비트)이 너무 적습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The beats file is missing</source>
         <translation>비트 파일이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>There are too few beats to build the grid</source>
         <translation>그리드를 만들기에는 비트가 너무 적습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>The downbeats are missing</source>
         <translation>첫 박(다운비트)이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>There are no notes to measure the tempo</source>
         <translation>템포를 측정할 음표가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>The beat detection model is missing: {path}</source>
         <translation>비트 감지 모델이 없습니다: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the notes {path}</source>
         <translation>음표 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>No notes file was found in {directory}</source>
         <translation>{directory}에서 음표 파일을 찾지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>The notes of {source} are empty</source>
         <translation>{source}의 음표가 비어 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>음표가 템포 맵의 범위를 벗어납니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore가 설치되어 있지 않습니다({path})</translation>
     </message>
@@ -3280,462 +3265,462 @@
         <translation>LRCLIB가 대기를 요청했습니다: {seconds}초 후에 다시 시도하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore가 {seconds}초 안에 끝나지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore 실패(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris가 설치되어 있지 않습니다({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris 실패(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon}은(는) {platform}에 설치할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Could not unpack the downloaded program</source>
         <translation>다운로드한 프로그램의 압축을 풀 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>AI 엔진 목록 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>AI 엔진({tool})을 설치할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI 엔진이 설치되었지만 이 컴퓨터에서 작동하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path}에 AI 엔진을 둘 디스크 공간이 부족합니다: {needed_mb}MB 필요, {free_mb}MB 남음</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>보기 파일의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>보기 파일의 {field}에 잘못된 값이 있습니다: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file is not valid</source>
         <translation>보기 파일이 올바르지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not read {path}</source>
         <translation>{path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path}에 JSON 객체가 들어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not save {path}</source>
         <translation>{path}을(를) 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>마커 파일의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Could not read the markers in {path}</source>
         <translation>{path}의 마커를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not save the markers in {path}</source>
         <translation>마커를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>연습 기록의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Could not read the practice history in {path}</source>
         <translation>{path}의 연습 기록을 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>Could not save the practice history in {path}</source>
         <translation>연습 기록을 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read the score sync in {path}</source>
         <translation>{path}의 악보 동기화를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not save the score sync in {path}</source>
         <translation>악보 동기화를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>메모 파일의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>Could not read the annotations in {path}</source>
         <translation>{path}의 메모를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not save the annotations in {path}</source>
         <translation>메모를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>내보낼 작품의 음표가 아직 없습니다: 먼저 파트를 채보하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not read the notes in {path}</source>
         <translation>{path}의 음표를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not write the file {path}</source>
         <translation>파일 {path}을(를) 쓸 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path}은(는) 올바른 Zapada 패키지가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>패키지의 버전({version})이 지원되지 않습니다: Zapada Studio를 업데이트하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>패키지에 안전하지 않은 항목({entry})이 있어 열지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>Could not create the work in {path}</source>
         <translation>{path}에 작품을 만들 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path}에 패키지를 가져올 디스크 공간이 부족합니다: {needed_mb} MB 필요, {free_mb} MB 남음</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>패키지에 파일이 너무 많아({count}) 열지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>Could not read the work file {path}</source>
         <translation>작품 파일 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>작품 {path}에 Transcripcion 폴더와 Transcription 폴더가 모두 있습니다: 하나만 남기세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not read the tempo map {path}</source>
         <translation>템포 맵 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun이 MIDI 파일을 쓰지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Not run: a step it needs failed</source>
         <translation>실행하지 않음: 필요한 단계가 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not start {script}</source>
         <translation>{script}을(를) 시작할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>MIDI is not available on this computer</source>
         <translation>이 컴퓨터에서는 MIDI를 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>MIDI 키보드 &quot;{port}&quot;의 연결이 끊어졌습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>MIDI 키보드 &quot;{port}&quot;이(가) 연결되어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>MIDI 키보드 &quot;{port}&quot;을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>MIDI 출력 &quot;{port}&quot;의 연결이 끊어졌습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>MIDI 출력 &quot;{port}&quot;이(가) 연결되어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>MIDI 출력 &quot;{port}&quot;을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Audio input is not available on this computer</source>
         <translation>이 컴퓨터에서는 오디오 입력을 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not open the microphone</source>
         <translation>마이크를 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>마이크가 보정 클릭 소리를 감지하지 못했습니다: 볼륨을 높이거나 마이크를 더 가까이 두세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>규칙적인 탭이 너무 적습니다: 모든 클릭에 맞춰 탭하고 다시 시도하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>탭이 클릭보다 먼저 왔거나 너무 늦게 왔습니다: 클릭에 정확히 맞춰 탭하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>이 작품의 녹음된 테이크를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>녹음된 테이크가 더 새로운 버전의 앱에서 저장되었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not save the take</source>
         <translation>테이크를 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>녹음된 내용이 없습니다: 녹음하는 동안 함께 연주하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>That take no longer exists</source>
         <translation>그 테이크는 더 이상 존재하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>녹음하려면 작품의 분리된 트랙이 필요합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>테이크가 작품과 박자가 맞도록 100% 속도에서 이조 없이 녹음하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>카메라를 열 수 없습니다: 테이크는 오디오만 녹음됩니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>카메라 녹화에 실패했습니다: 테이크가 오디오만 저장되었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>None of the takes has a camera video to show</source>
         <translation>표시할 카메라 비디오가 있는 테이크가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not back up the previous results</source>
         <translation>이전 결과를 백업할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>The work has no audio to transcribe</source>
         <translation>이 작품에는 채보할 오디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>이 작품에는 분리된 트랙 &quot;{track}&quot;이(가) 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>트랙 &quot;{track}&quot;이(가) 무음이어서 채보할 내용이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot;은(는) 해당 구간의 한 줄입니다: 구간을 채보할 때 함께 채보됩니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>&quot;{instrument}&quot; 악기가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>&quot;{instrument}&quot; 악기는 &quot;{track}&quot; 트랙에서 채보할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>드럼 세트가 아직 부품별로 분리되지 않았습니다: 먼저 보컬과 드럼을 분리하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>음표 채보에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>음표 채보 모델 {path}이(가) 손상되었거나 예상한 모델이 아닙니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>채보된 파트 목록 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>{engine} 엔진은 {instrument}을(를) 채보할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>파트 {path}의 저장된 채보를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The step ended with an unexpected error</source>
         <translation>단계가 예기치 않은 오류로 종료되었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>비디오 정보를 읽을 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>썸네일을 가져올 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube 검색에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>목록을 읽을 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>파일을 검사할 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>편집용 비디오를 만들 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>오디오를 추출할 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>비디오와 오디오를 합칠 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>비디오를 다시 패키징할 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>비디오 다운로드에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>오디오 다운로드에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The audio has decoding errors</source>
         <translation>오디오에 디코딩 오류가 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The video has decoding errors</source>
         <translation>비디오에 디코딩 오류가 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="342"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>The step failed</source>
         <translation>단계가 실패했습니다</translation>
     </message>
@@ -4330,22 +4315,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Download</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Read the file</source>
         <translation>파일 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Read the score</source>
         <translation>악보 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Prepare video</source>
         <translation>비디오 준비</translation>
     </message>
@@ -4684,97 +4669,97 @@
         <translation>{part}의 스펙트로그램</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} ({passes}회 중 {pass_number}회차)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="233"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>drum hits</source>
         <translation>드럼 타격</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Frame {done} of {total}</source>
         <translation>프레임 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Frame {done}</source>
         <translation>프레임 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="291"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Segment {done} of {total}</source>
         <translation>구간 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="292"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Segment {done}</source>
         <translation>구간 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="293"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Block {done} of {total}</source>
         <translation>블록 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="293"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Block {done}</source>
         <translation>블록 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Tile {done} of {total}</source>
         <translation>타일 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Tile {done}</source>
         <translation>타일 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="292"/>
         <source>Sheet {done} of {total}</source>
         <translation>악보 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="292"/>
         <source>Sheet {done}</source>
         <translation>악보 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="293"/>
         <source>Track {done} of {total}</source>
         <translation>트랙 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="293"/>
         <source>Track {done}</source>
         <translation>트랙 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="301"/>
+        <location filename="../tasks/step_labels.py" line="298"/>
         <source>{rate} fps</source>
         <translation>{rate}fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="308"/>
+        <location filename="../tasks/step_labels.py" line="305"/>
         <source>on GPU</source>
         <translation>GPU 사용</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="310"/>
+        <location filename="../tasks/step_labels.py" line="307"/>
         <source>on CPU (slower)</source>
         <translation>CPU 사용 (더 느림)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="318"/>
+        <location filename="../tasks/step_labels.py" line="315"/>
         <source>almost done</source>
         <translation>거의 완료</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="319"/>
+        <location filename="../tasks/step_labels.py" line="316"/>
         <source>{time} left</source>
         <translation>{time} 남음</translation>
     </message>
@@ -4800,62 +4785,62 @@
 <context>
     <name>KaraokeSettingsDialog</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="273"/>
+        <location filename="../viewers/song_viewer_options.py" line="272"/>
         <source>Sung part of the line</source>
         <translation>이미 부른 부분</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <location filename="../viewers/song_viewer_options.py" line="273"/>
         <source>Not sung yet</source>
         <translation>아직 부르지 않음</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <location filename="../viewers/song_viewer_options.py" line="274"/>
         <source>Lines already sung</source>
         <translation>이미 부른 줄</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="276"/>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>Next lines</source>
         <translation>다음 줄</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="277"/>
+        <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Background</source>
         <translation>배경</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="325"/>
+        <location filename="../viewers/song_viewer_options.py" line="324"/>
         <source>Karaoke settings</source>
         <translation>노래방 설정</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="330"/>
+        <location filename="../viewers/song_viewer_options.py" line="329"/>
         <source>Lines before the current one</source>
         <translation>현재 줄 이전의 줄</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="331"/>
+        <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines after the current one</source>
         <translation>현재 줄 이후의 줄</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="332"/>
+        <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Size of the current line</source>
         <translation>현재 줄의 크기</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="333"/>
+        <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Size of the other lines</source>
         <translation>다른 줄의 크기</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="360"/>
         <source>Reset</source>
         <translation>초기화</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="362"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Back to the factory values</source>
         <translation>초기 값으로 되돌리기</translation>
     </message>
@@ -5789,42 +5774,42 @@
         <translation>&quot;{title}&quot;은(는) 아직 가져오는 중입니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="33"/>
+        <location filename="../library/work_dialogs.py" line="31"/>
         <source>Delete work</source>
         <translation>작품 삭제</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="34"/>
+        <location filename="../library/work_dialogs.py" line="32"/>
         <source>Move &quot;{title}&quot; to the trash?</source>
         <translation>&quot;{title}&quot;을(를) 휴지통으로 옮길까요?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="36"/>
+        <location filename="../library/work_dialogs.py" line="34"/>
         <source>Its media, notes, markers and analysis go to the system trash, so you can recover them from there.</source>
         <translation>미디어, 음표, 마커, 분석 결과가 시스템 휴지통으로 이동하므로 거기서 복구할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="39"/>
+        <location filename="../library/work_dialogs.py" line="37"/>
         <source>Move to trash</source>
         <translation>휴지통으로 이동</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="248"/>
+        <location filename="../library/work_dialogs.py" line="220"/>
         <source>Recreate work</source>
         <translation>작품 다시 만들기</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="249"/>
+        <location filename="../library/work_dialogs.py" line="221"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>&quot;{title}&quot;을(를) 출처에서 다시 만들까요?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="251"/>
+        <location filename="../library/work_dialogs.py" line="223"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>출처를 다시 가져오고 모든 단계를 다시 실행합니다. 이전 결과의 사본이 먼저 Transcription/backups에 저장됩니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="254"/>
+        <location filename="../library/work_dialogs.py" line="226"/>
         <source>Recreate</source>
         <translation>다시 만들기</translation>
     </message>
@@ -6052,7 +6037,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
-        <location filename="../work/work_lyrics.py" line="270"/>
+        <location filename="../work/work_lyrics.py" line="269"/>
         <source>Edit lyrics...</source>
         <translation>가사 편집...</translation>
     </message>
@@ -6093,7 +6078,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
-        <location filename="../work/work_lyrics.py" line="264"/>
+        <location filename="../work/work_lyrics.py" line="263"/>
         <source>Search lyrics on LRCLIB...</source>
         <translation>LRCLIB에서 가사 검색...</translation>
     </message>
@@ -6104,7 +6089,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
-        <location filename="../work/work_lyrics.py" line="265"/>
+        <location filename="../work/work_lyrics.py" line="264"/>
         <source>Paste lyrics...</source>
         <translation>가사 붙여넣기...</translation>
     </message>
@@ -6115,7 +6100,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
-        <location filename="../work/work_lyrics.py" line="266"/>
+        <location filename="../work/work_lyrics.py" line="265"/>
         <source>Open .lrc file...</source>
         <translation>.lrc 파일 열기...</translation>
     </message>
@@ -6126,7 +6111,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
-        <location filename="../work/work_lyrics.py" line="267"/>
+        <location filename="../work/work_lyrics.py" line="266"/>
         <source>Back to Whisper lyrics</source>
         <translation>Whisper 가사로 되돌리기</translation>
     </message>
@@ -6156,17 +6141,17 @@
         <translation>가사가 이미 Whisper가 채보한 것입니다</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="262"/>
+        <location filename="../work/work_lyrics.py" line="261"/>
         <source>Lyrics</source>
         <translation>가사</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="272"/>
+        <location filename="../work/work_lyrics.py" line="271"/>
         <source>Undo lyrics correction</source>
         <translation>가사 수정 취소</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="274"/>
+        <location filename="../work/work_lyrics.py" line="273"/>
         <source>Realign the selected verse</source>
         <translation>선택한 줄 다시 정렬</translation>
     </message>
@@ -6789,247 +6774,6 @@
     </message>
 </context>
 <context>
-    <name>ModeChange</name>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="39"/>
-        <source>the lyrics you corrected</source>
-        <translation>직접 수정한 가사</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="40"/>
-        <source>your hand corrections of {source}</source>
-        <translation>{source}의 직접 수정 내용</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="51"/>
-        <source>&lt;b&gt;Recomputed:&lt;/b&gt; {steps}.</source>
-        <translation>&lt;b&gt;다시 계산:&lt;/b&gt; {steps}.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="53"/>
-        <source>&lt;b&gt;Recomputed:&lt;/b&gt; nothing, this work already has what the mode needs.</source>
-        <translation>&lt;b&gt;다시 계산:&lt;/b&gt; 없음, 이 작품에는 이 모드에 필요한 것이 이미 있습니다.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="54"/>
-        <source>the separated tracks and how they were sorted (they are not separated again), the markers, loops and annotations</source>
-        <translation>분리된 트랙과 분류 결과(다시 분리하지 않음), 마커, 반복 구간, 메모</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="57"/>
-        <source>, and the results of {steps}</source>
-        <translation>, 그리고 {steps}의 결과</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="58"/>
-        <source>&lt;b&gt;Kept:&lt;/b&gt; {kept}.</source>
-        <translation>&lt;b&gt;유지:&lt;/b&gt; {kept}.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="60"/>
-        <source>&lt;b&gt;Not done in this mode:&lt;/b&gt; {steps}.</source>
-        <translation>&lt;b&gt;이 모드에서 하지 않음:&lt;/b&gt; {steps}.</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../dialogs/mode_change_dialog.py" line="64"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation>
-            <numerusform>&lt;b&gt;손실:&lt;/b&gt; {edits}이(가) 새 결과와 더 이상 맞지 않습니다(사본은 backups에 남습니다).</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="67"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; nothing, your corrections of notes, hands, lyrics, markers and annotations stay.</source>
-        <translation>&lt;b&gt;손실:&lt;/b&gt; 없음, 음표, 손, 가사, 마커, 메모의 수정 내용은 그대로 유지됩니다.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="83"/>
-        <location filename="../dialogs/mode_change_dialog.py" line="86"/>
-        <location filename="../dialogs/mode_change_dialog.py" line="105"/>
-        <source>Change the mode</source>
-        <translation>모드 변경</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="90"/>
-        <source>Every mode separates the instruments the same way. The mode decides how the notes are transcribed (from the mix or from each track), the lyrics and the score.</source>
-        <translation>모든 모드는 악기를 같은 방식으로 분리합니다. 모드는 음표를 채보하는 방식(믹스에서 또는 트랙별로), 가사, 악보를 결정합니다.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="124"/>
-        <source>{mode} (current)</source>
-        <translation>{mode} (현재)</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="137"/>
-        <source>Choose another mode to see what changes.</source>
-        <translation>무엇이 바뀌는지 보려면 다른 모드를 선택하세요.</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecision</name>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="39"/>
-        <source>Piano solo</source>
-        <translation>피아노 솔로</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="40"/>
-        <source>Band</source>
-        <translation>밴드</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="41"/>
-        <source>Orchestra (experimental)</source>
-        <translation>오케스트라 (실험적)</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="48"/>
-        <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
-        <translation>분리하지 않고 녹음을 그대로 채보합니다. 피아노 단독에 가장 좋은 선택입니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="51"/>
-        <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
-        <translation>악기(보컬, 드럼, 베이스, 기타, 피아노 등)를 분리하고 분리된 피아노를 채보합니다. 시간이 더 걸립니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="54"/>
-        <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
-        <translation>분리하지 않고 전체 믹스를 채보합니다. 실험적: 오케스트라 전용 처리가 생기기 전까지의 임시 방편입니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="72"/>
-        <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
-        <translation>밴드 {band}%, 오케스트라 {orchestra}%로 들립니다: 확신하기에는 너무 비슷합니다. 밴드는 임시 추측일 뿐입니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="76"/>
-        <source>It sounds like one piano alone ({piano} % confidence).</source>
-        <translation>피아노 단독으로 들립니다(신뢰도 {piano}%).</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="79"/>
-        <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
-        <translation>짧은 구간을 분리한 결과 피아노가 소리의 {share}%를 차지합니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="83"/>
-        <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
-        <translation>밴드보다 오케스트라(현악기, 관악기, 금관악기)에 가깝게 들립니다: 오케스트라 {orchestra}%, 밴드 {band}%.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="86"/>
-        <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
-        <translation>오케스트라보다 밴드(보컬, 드럼, 베이스, 기타)에 가깝게 들립니다: 밴드 {band}%, 오케스트라 {orchestra}%.</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecisionDialog</name>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="120"/>
-        <source>Change the mode</source>
-        <translation>모드 변경</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="133"/>
-        <source>Back</source>
-        <translation>뒤로</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="196"/>
-        <source>Stop</source>
-        <translation>정지</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="197"/>
-        <source>Listen {seconds} s</source>
-        <translation>{seconds}초 듣기</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="201"/>
-        <source>Continue with {mode}</source>
-        <translation>{mode}(으)로 계속</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="212"/>
-        <source>I am not sure about the mode</source>
-        <translation>모드를 잘 모르겠습니다</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="213"/>
-        <source>It looks like {mode}, but it could be an orchestra.</source>
-        <translation>{mode}처럼 보이지만 오케스트라일 수도 있습니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="215"/>
-        <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation>그동안 둘 다에 필요한 단계는 이미 실행 중입니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="217"/>
-        <source>Mode detected</source>
-        <translation>감지된 모드</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="218"/>
-        <source>I detected: {mode}.</source>
-        <translation>감지 결과: {mode}.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="219"/>
-        <source>The import is waiting for your decision.</source>
-        <translation>가져오기가 사용자의 결정을 기다리고 있습니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="225"/>
-        <source>If you continue: {effect}</source>
-        <translation>계속하면: {effect}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="227"/>
-        <source>Choose what is in the recording</source>
-        <translation>녹음에 들어 있는 것을 선택하세요</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="271"/>
-        <source>The recording could not be played: {detail}</source>
-        <translation>녹음을 재생할 수 없습니다: {detail}</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecisionPanel</name>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="31"/>
-        <source>Decide the mode</source>
-        <translation>모드 결정</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="33"/>
-        <source>Continue now</source>
-        <translation>지금 계속</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="35"/>
-        <source>Change the mode</source>
-        <translation>모드 변경</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="59"/>
-        <source>Detected: {mode}. It continues by itself in {seconds} s.</source>
-        <translation>감지 결과: {mode}. {seconds}초 후에 자동으로 계속됩니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="62"/>
-        <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
-        <translation>밴드인지 오케스트라인지 분명하지 않습니다. 사용자의 결정을 기다리고 있습니다.</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="64"/>
-        <source>Detected: {mode}. It is waiting for your decision.</source>
-        <translation>감지 결과: {mode}. 사용자의 결정을 기다리고 있습니다.</translation>
-    </message>
-</context>
-<context>
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="147"/>
@@ -7309,123 +7053,93 @@
 <context>
     <name>NewWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="56"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>New work</source>
         <translation>새 작품</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="56"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>Open local file</source>
         <translation>로컬 파일 열기</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="61"/>
+        <location filename="../library/work_dialogs.py" line="60"/>
         <source>Empty: the title of the source is used</source>
         <translation>비워 두면 출처의 제목을 사용합니다</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="63"/>
+        <location filename="../library/work_dialogs.py" line="62"/>
         <source>Quick, without a project ({folder})</source>
         <translation>빠르게, 프로젝트 없이 ({folder})</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="65"/>
+        <location filename="../library/work_dialogs.py" line="64"/>
         <source>Create a project in {folder}</source>
         <translation>{folder}에 프로젝트 만들기</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="70"/>
+        <location filename="../library/work_dialogs.py" line="69"/>
         <source>Video and audio</source>
         <translation>비디오와 오디오</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="71"/>
+        <location filename="../library/work_dialogs.py" line="70"/>
         <source>Audio only</source>
         <translation>오디오만</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="73"/>
+        <location filename="../library/work_dialogs.py" line="72"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
         <translation>비디오를 다운로드하지 않고 미리보기도 만들지 않습니다: 오디오만 있는 작품이 됩니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="78"/>
+        <location filename="../library/work_dialogs.py" line="77"/>
         <source>Transcribe the lyrics</source>
         <translation>가사 채보</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="81"/>
-        <location filename="../library/work_dialogs.py" line="160"/>
+        <location filename="../library/work_dialogs.py" line="80"/>
+        <location filename="../library/work_dialogs.py" line="135"/>
         <source>checked</source>
         <translation>선택됨</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="83"/>
-        <source>Detect it for me</source>
-        <translation>자동으로 감지</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="88"/>
-        <source>The instruments are separated first and only the piano is transcribed</source>
-        <translation>악기를 먼저 분리하고 피아노만 채보합니다</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="90"/>
-        <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
-        <translation>실험적: 분리 없이 전체 오디오를 그대로 채보합니다</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="92"/>
-        <source>You can change the mode later with &quot;Change the mode...&quot; in the Work panel, without separating the instruments again.</source>
-        <translation>나중에 작품 패널의 &quot;모드 변경...&quot;으로 악기를 다시 분리하지 않고 모드를 바꿀 수 있습니다.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="84"/>
         <source>File</source>
         <translation>파일</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="100"/>
+        <location filename="../library/work_dialogs.py" line="85"/>
         <source>Name</source>
         <translation>이름</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="115"/>
+        <location filename="../library/work_dialogs.py" line="100"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>MusicXML과 MuseScore 파일은 정확합니다. PDF와 이미지는 광학으로 읽으므로 오류가 있을 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="120"/>
+        <location filename="../library/work_dialogs.py" line="105"/>
         <source>Where to save it</source>
         <translation>저장 위치</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="121"/>
+        <location filename="../library/work_dialogs.py" line="106"/>
         <source>What to process</source>
         <translation>처리할 항목</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="123"/>
-        <source>What is in the recording</source>
-        <translation>녹음에 들어 있는 것</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="146"/>
+        <location filename="../library/work_dialogs.py" line="127"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>이 출처에는 비디오가 없어서 선택할 것이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="156"/>
+        <location filename="../library/work_dialogs.py" line="133"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>MIDI 파일이나 악보에는 가사를 가져올 녹음이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="158"/>
-        <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
-        <translation>이 모드는 보컬을 분리하지 않으므로 채보할 가사가 없습니다. 가사가 필요하면 &quot;밴드&quot; 또는 &quot;자동으로 감지&quot;를 선택하세요.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="169"/>
+        <location filename="../library/work_dialogs.py" line="144"/>
         <source>Paste a URL, or search and tick the results you want.</source>
         <translation>URL을 붙여 넣거나, 검색해서 원하는 결과를 선택하세요.</translation>
     </message>
@@ -7601,121 +7315,116 @@
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="19"/>
-        <source>Detect the kind of work</source>
-        <translation>작품 종류 감지</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Separate instruments</source>
         <translation>악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Sort the separated tracks</source>
         <translation>분리된 트랙 정리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="21"/>
         <source>Transcribe audio</source>
         <translation>오디오 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="22"/>
         <source>Transcribe the separated piano</source>
         <translation>분리된 피아노 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="23"/>
         <source>Analyze spectrogram</source>
         <translation>스펙트로그램 분석</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Spectrogram of a track</source>
         <translation>트랙의 스펙트로그램</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Read the chords from the audio</source>
         <translation>오디오에서 코드 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Find the song sections</source>
         <translation>곡의 구간 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Generate score</source>
         <translation>악보 생성</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Import score</source>
         <translation>악보 가져오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Separate the lead and backing vocals</source>
         <translation>리드 보컬과 백킹 보컬 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Transcribe the lyrics</source>
         <translation>가사 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Separate the drum kit</source>
         <translation>드럼 세트 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Optimize the mix</source>
         <translation>믹스 최적화</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Separate the other instruments</source>
         <translation>나머지 악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Transcribe a part</source>
         <translation>파트 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Transcribe the notes</source>
         <translation>음표 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Export video</source>
         <translation>비디오 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Export audio</source>
         <translation>오디오 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Clean the audio</source>
         <translation>오디오 정리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Export the work</source>
         <translation>작품 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Install the AI engine</source>
         <translation>AI 엔진 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Install a program</source>
         <translation>프로그램 설치</translation>
     </message>
@@ -7723,32 +7432,27 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="44"/>
+        <location filename="../tasks/pipeline_runner.py" line="42"/>
         <source>Previous results copied to {path}</source>
         <translation>이전 결과를 {path}에 복사했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Complete missing steps</source>
         <translation>누락된 단계 완료</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Import work</source>
         <translation>작품 가져오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Separate instruments</source>
         <translation>악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
-        <source>Change the mode</source>
-        <translation>모드 변경</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Generate score</source>
         <translation>악보 생성</translation>
     </message>
@@ -7802,288 +7506,278 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="77"/>
+        <source>The notes come from the separated tracks</source>
+        <translation>음표는 분리된 트랙에서 가져옵니다</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
+        <source>Each instrument is transcribed from its own track with the engine that suits it</source>
+        <translation>각 악기는 자신의 트랙에서 그 악기에 맞는 엔진으로 채보됩니다</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the whole audio</source>
         <translation>음표는 전체 오디오에서 가져옵니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="78"/>
-        <source>Piano solo and orchestra works are separated to listen to each track, but their notes are transcribed from the whole audio</source>
-        <translation>피아노 솔로와 오케스트라 작품은 트랙별로 들을 수 있게 분리하지만 음표는 전체 오디오에서 채보합니다</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
-        <source>This kind of work has no lyrics</source>
-        <translation>이런 종류의 작품에는 가사가 없습니다</translation>
-    </message>
-    <message>
         <location filename="../tasks/pipeline_view.py" line="82"/>
-        <source>Lyrics are transcribed in band works</source>
-        <translation>가사는 밴드 작품에서 채보합니다</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
-        <source>The notes come from the separated piano</source>
-        <translation>음표는 분리된 피아노에서 가져옵니다</translation>
+        <source>The piano plays alone in this recording, so it is transcribed from the original audio, which gives the same notes or better</source>
+        <translation>이 녹음에서는 피아노가 혼자 연주하므로, 같거나 더 나은 음표를 주는 원본 오디오에서 채보됩니다</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="85"/>
-        <source>In a band work the piano is separated first and transcribed alone</source>
-        <translation>밴드 작품에서는 피아노를 먼저 분리한 뒤 단독으로 채보합니다</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The separated piano is in Discarded</source>
         <translation>분리된 피아노가 제외됨에 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>이 녹음에는 채보할 피아노가 없습니다. 피아노가 있다면 트랙 패널에서 트랙을 복구하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>이 작품에는 분리할 오디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>녹음이 있는 작품만 분리할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="94"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>기타 악기 트랙이 제외됨에 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>이 녹음에는 분리할 다른 악기가 없습니다. 있다면 트랙 패널에서 트랙을 복구하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="98"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>보컬 트랙이 제외됨에 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>이 녹음에는 보컬이 없습니다. 있다면 트랙 패널에서 트랙을 복구하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="102"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>드럼이 부품별로 나뉘어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>드럼 트랙이 제외됨에 있거나, 오케스트라 타악기이거나, 트랙 패널에서 사용자의 답을 기다리고 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>이 작품에는 리드 보컬 트랙이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>리드 보컬을 얻으려면 먼저 리드 보컬과 백킹 보컬을 분리하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>소리가 있는 분리된 트랙이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>이 녹음의 분리된 트랙에서 읽을 음표가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>리드 보컬이 무음입니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="113"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>이 녹음에는 채보할 가사가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>음표는 MIDI 파일에서 가져옵니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="115"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>MIDI 작품에는 이미 음표가 있습니다: 채보할 것이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="120"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>줄 단위</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="121"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>이 언어에는 무료 라이선스의 단어 타이밍 모델이 없습니다: 가사는 각 단어의 시간 없이 Whisper의 줄 단위 시간을 따릅니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="127"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>먼저 {steps}이(가) 필요합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>{files}을(를) 교체합니다. 사본이 먼저 Transcription/backups에 저장됩니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="137"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files}은(는) 사본 없이 출처에서 다시 만들어집니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="139"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>교체할 것이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>{when} 완료</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="162"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>{duration} 소요</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="164"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>{source} 음표 기준</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="172"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>취소하는 중...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="174"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>실행 중</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="176"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>실행 중 {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="184"/>
+        <location filename="../tasks/pipeline_view.py" line="182"/>
         <source>Failed: {error}</source>
         <translation>실패: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="185"/>
+        <location filename="../tasks/pipeline_view.py" line="183"/>
         <source>Failed</source>
         <translation>실패</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="212"/>
-        <location filename="../tasks/pipeline_view.py" line="352"/>
-        <location filename="../tasks/pipeline_view.py" line="442"/>
+        <location filename="../tasks/pipeline_view.py" line="210"/>
+        <location filename="../tasks/pipeline_view.py" line="350"/>
+        <location filename="../tasks/pipeline_view.py" line="440"/>
         <source>Run</source>
         <translation>실행</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="215"/>
+        <location filename="../tasks/pipeline_view.py" line="213"/>
         <source>Show what the last run did</source>
         <translation>마지막 실행에서 한 일 보기</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
+        <location filename="../tasks/pipeline_view.py" line="238"/>
         <source>This step has not run since the app opened.</source>
         <translation>이 단계는 앱을 연 뒤로 실행된 적이 없습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="256"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Keep</source>
         <translation>유지</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="257"/>
-        <location filename="../tasks/pipeline_view.py" line="348"/>
-        <location filename="../tasks/pipeline_view.py" line="437"/>
+        <location filename="../tasks/pipeline_view.py" line="255"/>
+        <location filename="../tasks/pipeline_view.py" line="346"/>
+        <location filename="../tasks/pipeline_view.py" line="435"/>
         <source>Redo</source>
         <translation>다시 실행</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="348"/>
-        <location filename="../tasks/pipeline_view.py" line="442"/>
+        <location filename="../tasks/pipeline_view.py" line="346"/>
+        <location filename="../tasks/pipeline_view.py" line="440"/>
         <source>Run...</source>
         <translation>실행...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="349"/>
-        <location filename="../tasks/pipeline_view.py" line="434"/>
+        <location filename="../tasks/pipeline_view.py" line="347"/>
+        <location filename="../tasks/pipeline_view.py" line="432"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="349"/>
-        <location filename="../tasks/pipeline_view.py" line="427"/>
+        <location filename="../tasks/pipeline_view.py" line="347"/>
+        <location filename="../tasks/pipeline_view.py" line="425"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="384"/>
+        <location filename="../tasks/pipeline_view.py" line="382"/>
         <source>Queued</source>
         <translation>대기 중</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="408"/>
+        <location filename="../tasks/pipeline_view.py" line="406"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>오래됨: 가사 언어가 바뀌었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="411"/>
+        <location filename="../tasks/pipeline_view.py" line="409"/>
         <source>Outdated: {file} changed after it</source>
         <translation>오래됨: {file}이(가) 그 뒤에 바뀌었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="415"/>
+        <location filename="../tasks/pipeline_view.py" line="413"/>
         <source>Not run</source>
         <translation>실행하지 않음</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="451"/>
+        <location filename="../tasks/pipeline_view.py" line="449"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>다시 실행합니다. 교체될 항목을 먼저 확인합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="500"/>
+        <location filename="../tasks/pipeline_view.py" line="498"/>
         <source>Steps of this work</source>
         <translation>이 작품의 단계</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="504"/>
+        <location filename="../tasks/pipeline_view.py" line="502"/>
         <source>Show progress</source>
         <translation>진행 상황 표시</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="543"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>작품을 열거나 라이브러리의 작품에서 &quot;단계 표시&quot;를 선택하면 여기에 단계가 표시됩니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="596"/>
+        <location filename="../tasks/pipeline_view.py" line="594"/>
         <source>The work does not say where its video came from</source>
         <translation>이 작품에는 비디오의 출처가 기록되어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="602"/>
+        <location filename="../tasks/pipeline_view.py" line="600"/>
         <source>Runs in order: {steps}</source>
         <translation>순서대로 실행: {steps}</translation>
     </message>
@@ -8865,17 +8559,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="50"/>
         <source>Automatic draft</source>
         <translation>자동 초안</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="51"/>
         <source>{part}, right hand</source>
         <translation>{part}, 오른손</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="54"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>{part}, left hand</source>
         <translation>{part}, 왼손</translation>
     </message>
@@ -10357,29 +10051,29 @@ Existing works are not moved.</source>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
-        <location filename="../viewers/song_viewer_options.py" line="235"/>
+        <location filename="../viewers/song_viewer_options.py" line="229"/>
+        <location filename="../viewers/song_viewer_options.py" line="234"/>
         <source>Written</source>
         <translation>기보음</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <location filename="../viewers/song_viewer_options.py" line="230"/>
         <source>Concert</source>
         <translation>실음</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="242"/>
-        <location filename="../viewers/song_viewer_options.py" line="247"/>
+        <location filename="../viewers/song_viewer_options.py" line="241"/>
+        <location filename="../viewers/song_viewer_options.py" line="246"/>
         <source>This instrument sounds as written</source>
         <translation>이 악기는 기보된 대로 소리 납니다</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="243"/>
+        <location filename="../viewers/song_viewer_options.py" line="242"/>
         <source>The notes as the player of this instrument reads them</source>
         <translation>이 악기 연주자가 읽는 대로의 음표</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="248"/>
+        <location filename="../viewers/song_viewer_options.py" line="247"/>
         <source>The notes as they sound (concert pitch)</source>
         <translation>소리 나는 대로의 음표(실음)</translation>
     </message>
@@ -10410,17 +10104,17 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="130"/>
+        <location filename="../work/stage_slots.py" line="140"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>이 작품의 파트를 읽을 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="363"/>
+        <location filename="../work/stage_slots.py" line="374"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part}은(는) 이미 채보 중입니다: 작업 패널에서 확인하세요</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="371"/>
+        <location filename="../work/stage_slots.py" line="382"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>{part} 채보 중: 작업 패널에서 확인하세요</translation>
     </message>
@@ -10428,362 +10122,362 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Read the video information</source>
         <translation>비디오 정보 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Download the video</source>
         <translation>비디오 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Download the audio</source>
         <translation>오디오 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Merge video and audio</source>
         <translation>비디오와 오디오 합치기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Read the file</source>
         <translation>파일 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Copy the file into the work</source>
         <translation>파일을 작품에 복사</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Read the MIDI notes</source>
         <translation>MIDI 음표 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Write the DAWproject</source>
         <translation>DAWproject 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Write the work package</source>
         <translation>작품 패키지 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Render the MIDI to audio</source>
         <translation>MIDI를 오디오로 렌더링</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Read the Spotify track</source>
         <translation>Spotify 트랙 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Find the song on YouTube</source>
         <translation>YouTube에서 곡 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Copy the video into the work</source>
         <translation>비디오를 작품에 복사</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Create the playback proxy</source>
         <translation>재생용 프록시 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Extract the audio</source>
         <translation>오디오 추출</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Make the thumbnail</source>
         <translation>썸네일 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Save the work file</source>
         <translation>작품 파일 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Load the model</source>
         <translation>모델 불러오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Read the audio</source>
         <translation>오디오 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Transcribe the notes</source>
         <translation>음표 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Save the notes</source>
         <translation>음표 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Save the MIDI</source>
         <translation>MIDI 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Download the AI engine</source>
         <translation>AI 엔진 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Install the AI engine</source>
         <translation>AI 엔진 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Check the AI engine</source>
         <translation>AI 엔진 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Download the separation models</source>
         <translation>분리 모델 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Download the program</source>
         <translation>프로그램 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Install the program</source>
         <translation>프로그램 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Compute the spectrogram</source>
         <translation>스펙트로그램 계산</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Save the spectrogram tiles</source>
         <translation>스펙트로그램 타일 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Read the notes</source>
         <translation>음표 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Build the tempo map</source>
         <translation>템포 맵 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Quantize the notes</source>
         <translation>음표 퀀타이즈</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Build the score</source>
         <translation>악보 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Save the MusicXML</source>
         <translation>MusicXML 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>PDF 조판 (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Read the score (Audiveris)</source>
         <translation>악보 읽기 (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Extract the MusicXML</source>
         <translation>MusicXML 추출</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Repair the MusicXML</source>
         <translation>MusicXML 복구</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Convert the score to MusicXML</source>
         <translation>악보를 MusicXML로 변환</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Listen to the audio</source>
         <translation>오디오 듣기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Check the piano in a short excerpt</source>
         <translation>짧은 구간에서 피아노 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Decide the kind of work</source>
         <translation>작품 종류 결정</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Check the graphics memory</source>
         <translation>그래픽 메모리 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Separate the instruments</source>
         <translation>악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Separate the lead and backing vocals</source>
         <translation>리드 보컬과 백킹 보컬 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Separate the drum kit</source>
         <translation>드럼 세트 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Save the stems</source>
         <translation>스템 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Download the model (first time only)</source>
         <translation>모델 다운로드 (처음에만)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>&quot;기타&quot; 안의 악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Sort and save the found instruments</source>
         <translation>찾은 악기를 분류하고 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Measure each track against the mix</source>
         <translation>믹스 대비 각 트랙 측정</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>드럼 세트와 오케스트라 타악기 구별</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Load the lyrics models</source>
         <translation>가사 모델 불러오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Transcribe the vocals</source>
         <translation>보컬 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Align the words and syllables</source>
         <translation>단어와 음절 정렬</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Write the lyrics file</source>
         <translation>가사 파일 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Render the mix</source>
         <translation>믹스 렌더링</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Check the track and the instrument</source>
         <translation>트랙과 악기 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Find the notes</source>
         <translation>음표 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>고스트 노트 제거 (무음, 번짐, 잡음)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Detect the drum hits</source>
         <translation>드럼 타격 감지</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>뷰어와 인코더 준비</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Render the audio of the video</source>
         <translation>비디오의 오디오 렌더링</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Write the audio files</source>
         <translation>오디오 파일 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Draw and encode the frames</source>
         <translation>프레임 그리기 및 인코딩</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Join the image and the audio</source>
         <translation>영상과 오디오 합치기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>화성 읽기 (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Choose the chords</source>
         <translation>코드 선택</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Measure the sound of each bar</source>
         <translation>각 마디의 소리 측정</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Find where the sections change</source>
         <translation>구간이 바뀌는 지점 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Name the sections by their repetitions</source>
         <translation>반복으로 구간 이름 붙이기</translation>
     </message>
@@ -11308,82 +11002,77 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="76"/>
+        <location filename="../tasks/import_session.py" line="49"/>
         <source>Importing work</source>
         <translation>작품 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="84"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Open work</source>
         <translation>작품 열기</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="116"/>
+        <location filename="../tasks/pipeline_runner.py" line="114"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>템포를 분당 {bpm}비트로 변경하는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="120"/>
+        <location filename="../tasks/pipeline_runner.py" line="118"/>
         <source>Reload the work</source>
         <translation>작품 다시 불러오기</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="143"/>
+        <location filename="../tasks/pipeline_runner.py" line="140"/>
         <source>Separating instruments</source>
         <translation>악기 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="158"/>
-        <source>Changing the mode</source>
-        <translation>모드 변경 중</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="245"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Redoing: {step}</source>
         <translation>다시 실행 중: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="247"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Generating score</source>
         <translation>악보 생성 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="249"/>
+        <location filename="../tasks/step_labels.py" line="246"/>
         <source>Importing score</source>
         <translation>악보 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="250"/>
+        <location filename="../tasks/step_labels.py" line="247"/>
         <source>Running: {step}</source>
         <translation>실행 중: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="48"/>
+        <location filename="../tasks/task_progress.py" line="46"/>
         <source>Running</source>
         <translation>실행 중</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="50"/>
+        <location filename="../tasks/task_progress.py" line="48"/>
         <source>Pending</source>
         <translation>대기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="51"/>
+        <location filename="../tasks/task_progress.py" line="49"/>
         <source>OK</source>
         <translation>완료</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="52"/>
+        <location filename="../tasks/task_progress.py" line="50"/>
         <source>Skipped</source>
         <translation>건너뜀</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="53"/>
+        <location filename="../tasks/task_progress.py" line="51"/>
         <source>Failed</source>
         <translation>실패</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="54"/>
+        <location filename="../tasks/task_progress.py" line="52"/>
         <source>Not run</source>
         <translation>실행하지 않음</translation>
     </message>
@@ -11391,49 +11080,49 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="157"/>
+        <location filename="../tasks/task_progress.py" line="155"/>
         <source>Run in background</source>
         <translation>백그라운드에서 실행</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="159"/>
+        <location filename="../tasks/task_progress.py" line="157"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="161"/>
+        <location filename="../tasks/task_progress.py" line="159"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="254"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n단계 중 {done}단계</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="300"/>
+        <location filename="../tasks/task_progress.py" line="276"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 이 창을 닫으세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="302"/>
+        <location filename="../tasks/task_progress.py" line="278"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 작품을 현재 상태로 여세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="304"/>
+        <location filename="../tasks/task_progress.py" line="280"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>작업 중입니다. 앱을 계속 사용할 수 있습니다: 작업은 백그라운드에서 실행됩니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="306"/>
+        <location filename="../tasks/task_progress.py" line="282"/>
         <source>The task was cancelled.</source>
         <translation>작업이 취소되었습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="308"/>
+        <location filename="../tasks/task_progress.py" line="284"/>
         <source>Ready.</source>
         <translation>준비되었습니다.</translation>
     </message>
@@ -11441,7 +11130,7 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="74"/>
+        <location filename="../tasks/task_progress.py" line="72"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
@@ -12305,88 +11994,88 @@ Click to try again.</source>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="134"/>
         <source>Roll</source>
         <translation>롤</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="136"/>
+        <location filename="../viewers/song_viewer_options.py" line="135"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>키보드와 함께 음높이 격자에 표시되는 음표</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="137"/>
         <source>Karaoke</source>
         <translation>노래방</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="139"/>
+        <location filename="../viewers/song_viewer_options.py" line="138"/>
         <source>The lyrics, karaoke style</source>
         <translation>노래방 스타일의 가사</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="141"/>
+        <location filename="../viewers/song_viewer_options.py" line="140"/>
         <source>Both</source>
         <translation>둘 다</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="142"/>
+        <location filename="../viewers/song_viewer_options.py" line="141"/>
         <source>The roll with the karaoke beside it</source>
         <translation>옆에 노래방이 있는 롤</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="146"/>
         <source>Both with lyrics, Roll without</source>
         <translation>둘 다는 가사 포함, 롤은 가사 없음</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Lyrics</source>
         <translation>가사</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="149"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Show the lyrics on the bars</source>
         <translation>막대 위에 가사 표시</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
-        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <location filename="../viewers/song_viewer_options.py" line="152"/>
+        <location filename="../viewers/song_viewer_options.py" line="158"/>
         <source>On</source>
         <translation>켜기</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="153"/>
         <source>Original curve</source>
         <translation>원본 곡선</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="155"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Show the pitch of the original voice</source>
         <translation>원본 보컬의 음높이 표시</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="162"/>
+        <location filename="../viewers/song_viewer_options.py" line="161"/>
         <source>My voice</source>
         <translation>내 목소리</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <location filename="../viewers/song_viewer_options.py" line="167"/>
         <source>Off</source>
         <translation>끄기</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="204"/>
+        <location filename="../viewers/song_viewer_options.py" line="203"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>내 목소리는 피아노 롤이 아니라 막대 위에 그려집니다. 클릭하면 막대로 돌아가서 켭니다.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="207"/>
+        <location filename="../viewers/song_viewer_options.py" line="206"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>내 목소리에는 롤이 필요합니다: 롤 또는 둘 다를 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="208"/>
+        <location filename="../viewers/song_viewer_options.py" line="207"/>
         <source>Sing into the microphone and see your pitch over the bars</source>
         <translation>마이크에 대고 노래하면 막대 위에 내 음높이가 표시됩니다</translation>
     </message>
@@ -12542,29 +12231,29 @@ Click to try again.</source>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="414"/>
+        <location filename="../work/panels.py" line="413"/>
         <source>STEPS</source>
         <translation>단계</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="417"/>
+        <location filename="../work/panels.py" line="416"/>
         <source>SINGLE STEPS</source>
         <translation>개별 단계</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="424"/>
+        <location filename="../work/panels.py" line="423"/>
         <source>Separate instruments</source>
         <translation>악기 분리</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="425"/>
-        <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
-        <translation>보컬, 드럼, 베이스, 기타, 피아노를 각각의 트랙으로 분리하고 피아노만 따로 채보하므로 악보에 다른 악기가 섞이지 않습니다</translation>
+        <location filename="../work/panels.py" line="424"/>
+        <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
+        <translation>보컬, 드럼, 베이스, 기타, 피아노와 다른 악기들을 각각의 트랙으로 분리하고, 각 악기를 그에 맞는 엔진으로 채보합니다</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
-        <source>Change the mode...</source>
-        <translation>모드 변경...</translation>
+        <location filename="../work/panels.py" line="432"/>
+        <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
+        <translation>이 녹음에서는 악기 하나만 연주합니다: 그 음표는 원본 오디오에서 그 악기에 맞는 엔진으로 채보됩니다</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="444"/>
@@ -12727,54 +12416,39 @@ Click to try again.</source>
         <translation>원본 오디오에서 전원 험, 배경 잡음, 클릭 소리를 AI 없이 제거하여 원본과 비교할 수 있는 별도 파일로 만듭니다</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="556"/>
+        <location filename="../work/panels.py" line="555"/>
         <source>Runs in order: {steps}</source>
         <translation>순서대로 실행: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="559"/>
+        <location filename="../work/panels.py" line="558"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>더 실행할 것이 없습니다: 누락된 단계는 이미 작업 패널에 있습니다</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="562"/>
+        <location filename="../work/panels.py" line="561"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>지금은 실행할 수 없습니다: {steps}이(가) 실행할 수 없는 단계를 기다리고 있습니다(작업 패널 참조)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="566"/>
+        <location filename="../work/panels.py" line="565"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>누락된 것이 없습니다: 이 작품의 모든 단계가 완료되었습니다</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="576"/>
+        <location filename="../work/panels.py" line="575"/>
         <source>Read the chords again</source>
         <translation>코드 다시 읽기</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="576"/>
+        <location filename="../work/panels.py" line="575"/>
         <source>Read the chords from the audio</source>
         <translation>오디오에서 코드 읽기</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="603"/>
-        <source>Wait until the jobs of this work in the Jobs panel end</source>
-        <translation>작업 패널에서 이 작품의 작업이 끝날 때까지 기다리세요</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="604"/>
-        <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
-        <translation>피아노 솔로, 밴드, 오케스트라: 악기를 다시 분리하지 않고 음표, 가사, 악보를 만드는 방식을 바꿉니다</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="609"/>
-        <source>Mode: {mode}</source>
-        <translation>모드: {mode}</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="609"/>
-        <source>Mode: not chosen yet</source>
-        <translation>모드: 아직 선택 안 됨</translation>
+        <location filename="../work/panels.py" line="597"/>
+        <source>Solo instrument: {instrument}</source>
+        <translation>독주 악기: {instrument}</translation>
     </message>
 </context>
 <context>
@@ -12827,37 +12501,37 @@ Click to try again.</source>
         <translation>음표를 불러올 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="224"/>
+        <location filename="../work/work_actions.py" line="199"/>
         <source>Tempo</source>
         <translation>템포</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="202"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>이 작품에 진행 중인 작업이 있어 템포를 바꿀 수 없습니다: 끝날 때까지 기다리세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>분당 비트 수(4분음표):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="244"/>
+        <location filename="../work/work_actions.py" line="219"/>
         <source>Convert to project</source>
         <translation>프로젝트로 변환</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="246"/>
+        <location filename="../work/work_actions.py" line="221"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>이 작품에 진행 중인 작업이 있어 프로젝트로 변환할 수 없습니다: 끝날 때까지 기다리세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="250"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Project name:</source>
         <translation>프로젝트 이름:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="258"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12866,7 +12540,7 @@ Details: {detail}</source>
 세부 정보: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="262"/>
+        <location filename="../work/work_actions.py" line="237"/>
         <source>Work converted to a project: {path}</source>
         <translation>작품을 프로젝트로 변환했습니다: {path}</translation>
     </message>
@@ -13061,32 +12735,32 @@ Details: {detail}</source>
         <translation>들을 음표 소스가 없습니다: 먼저 채보를 실행하세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="80"/>
+        <location filename="../work/work_lyrics.py" line="79"/>
         <source>Could not save the lyrics language: {error}</source>
         <translation>가사 언어를 저장할 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="132"/>
+        <location filename="../work/work_lyrics.py" line="131"/>
         <source>Open lyrics file</source>
         <translation>가사 파일 열기</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="133"/>
+        <location filename="../work/work_lyrics.py" line="132"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
         <translation>가사 (*.lrc *.txt);;모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="195"/>
+        <location filename="../work/work_lyrics.py" line="194"/>
         <source>Language of the lyrics</source>
         <translation>가사 언어</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="196"/>
+        <location filename="../work/work_lyrics.py" line="195"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
         <translation>가사의 언어를 선택하세요: 단어 타이밍은 해당 언어의 모델로 계산합니다.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="206"/>
+        <location filename="../work/work_lyrics.py" line="205"/>
         <source>Lyrics: {error}</source>
         <translation>가사: {error}</translation>
     </message>
@@ -13137,82 +12811,82 @@ Details: {detail}</source>
         <translation>음표: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="241"/>
+        <location filename="../work/work_view.py" line="242"/>
         <source>Tracks</source>
         <translation>트랙</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="242"/>
+        <location filename="../work/work_view.py" line="243"/>
         <source>Markers</source>
         <translation>마커</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="243"/>
+        <location filename="../work/work_view.py" line="244"/>
         <source>Annotations</source>
         <translation>메모</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="244"/>
+        <location filename="../work/work_view.py" line="245"/>
         <source>Loops</source>
         <translation>반복 구간</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="245"/>
+        <location filename="../work/work_view.py" line="246"/>
         <source>Practice</source>
         <translation>연습</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="246"/>
+        <location filename="../work/work_view.py" line="247"/>
         <source>Audio</source>
         <translation>오디오</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="247"/>
+        <location filename="../work/work_view.py" line="248"/>
         <source>Work</source>
         <translation>작품</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="544"/>
+        <location filename="../work/work_view.py" line="545"/>
         <source>Notes of {track} on the stage</source>
         <translation>무대 위 {track}의 음표</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="786"/>
+        <location filename="../work/work_view.py" line="790"/>
         <source>Could not read the saved view: {error}</source>
         <translation>저장된 보기를 읽을 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="861"/>
+        <location filename="../work/work_view.py" line="865"/>
         <source>Could not save the view: {error}</source>
         <translation>보기를 저장할 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="915"/>
+        <location filename="../work/work_view.py" line="919"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
         <translation>이 작품의 오디오를 찾을 수 없습니다. zapada-studio fetch를 다시 실행하세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="924"/>
+        <location filename="../work/work_view.py" line="928"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
         <translation>이 작품의 비디오를 찾을 수 없습니다(프록시 {proxy}). zapada-studio fetch를 다시 실행하세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="928"/>
+        <location filename="../work/work_view.py" line="932"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>편집용 프록시가 없습니다: 원본을 재생합니다(프레임 이동이 즉각적이지 않습니다).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="934"/>
+        <location filename="../work/work_view.py" line="938"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
         <translation>이 작품에는 렌더링된 오디오가 없습니다: 음표는 표시되지만 소리가 없습니다. fluidsynth와 General MIDI 사운드폰트를 설치한 다음 파일을 다시 가져오세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1109"/>
+        <location filename="../work/work_view.py" line="1113"/>
         <source>Keyboard: full width</source>
         <translation>키보드: 전체 너비</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1110"/>
+        <location filename="../work/work_view.py" line="1114"/>
         <source>Keyboard: manual alignment</source>
         <translation>키보드: 수동 정렬</translation>
     </message>

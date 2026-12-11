@@ -180,17 +180,6 @@
     </message>
 </context>
 <context>
-    <name>ModeChange</name>
-    <message numerus="yes">
-        <location filename="../dialogs/mode_change_dialog.py" line="64"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation>
-            <numerusform>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer matches the new results (a copy stays in backups).</numerusform>
-            <numerusform>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>Multitrack</name>
     <message numerus="yes">
         <location filename="../mixer/multitrack_view.py" line="552"/>
@@ -259,7 +248,7 @@
 <context>
     <name>TaskProgressDialog</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="254"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} of %n step</numerusform>
