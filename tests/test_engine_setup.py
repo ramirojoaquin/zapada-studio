@@ -13,6 +13,7 @@ from functools import partial
 from pathlib import Path
 
 import pytest
+from fake_interpreter import write_fake_interpreter
 
 from zapada.errors import CodedError
 from zapada.progress import PREFIX
@@ -202,11 +203,10 @@ def test_check_engines_prints_one_report_line(monkeypatch, capsys):
 
 
 def test_the_check_reads_the_report_of_a_new_process(tmp_path, monkeypatch):
-    fake = tmp_path / "python"
-    fake.write_text(f"#!/bin/sh\necho noise\necho '{engine_setup.CHECK_PREFIX}{{\"ok\": true, \"device\": \"cpu\", "
-                    f"\"detail\": \"\"}}'\n", encoding="utf-8")
-    fake.chmod(0o755)
-    monkeypatch.setattr(sys, "executable", str(fake))
+    check = tmp_path / "fake_check.py"
+    report = engine_setup.CHECK_PREFIX + json.dumps({"ok": True, "device": "cpu", "detail": ""})
+    check.write_text(f"print('noise')\nprint({report!r})\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "executable", str(write_fake_interpreter(tmp_path, check)))
     assert engine_setup.check_engine(tmp_path, "cpu")["ok"]
-    fake.write_text("#!/bin/sh\necho 'Traceback: no torch' >&2\nexit 1\n", encoding="utf-8")
+    check.write_text("import sys\nprint('Traceback: no torch', file=sys.stderr)\nsys.exit(1)\n", encoding="utf-8")
     assert engine_setup.check_engine(tmp_path, "cpu") == {"ok": False, "device": "", "detail": "Traceback: no torch"}

@@ -26,7 +26,7 @@ from zapada.audio.mix_host import MixHost, serve_mix
 from zapada.audio.mix_proxy import render_proxy
 from zapada.audio.mix_state import MixPreset, PartMode, TrackSettings, load_mix_state
 from zapada.audio.rubberband import open_stretcher_count
-from zapada.audio.takes import CapturedTake, delete_take, save_take, take_term
+from zapada.audio.takes import CapturedTake, remove_take, save_take, take_term
 from zapada.errors import NO_ERROR
 from zapada.progress import ProgressReporter
 from zapada.works import work
@@ -314,7 +314,8 @@ def test_deleting_the_take_that_was_your_part_releases_your_part(mix_player, qtb
     controller.reload_takes()
     controller.set_my_part(take_term(take.id))
     assert controller.mix_state().your_part.track == take_term(take.id)
-    delete_take(paths, take.id)
+    # As the takes session does: out of the list first; the mixer still has the file open until it lets go.
+    remove_take(paths, take.id)
     controller.reload_takes()
     assert controller.mix_state().your_part.track is None
 

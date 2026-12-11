@@ -42,9 +42,8 @@ def test_closing_the_pool_leaves_no_worker_alive():
     work_loader.shutdown_process_pool()
     for process in processes:
         process.join(timeout=10)
-        assert not process.is_alive()
-        with pytest.raises(ProcessLookupError):
-            os.kill(process.pid, 0)
+        # Asked to psutil and not with os.kill(pid, 0), which on Windows terminates a live process instead.
+        assert not process.is_alive() and is_gone(process.pid)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="select and SIGKILL on pipes are POSIX only")
