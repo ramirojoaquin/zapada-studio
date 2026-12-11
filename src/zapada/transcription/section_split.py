@@ -124,10 +124,10 @@ def split_section(paths: WorkPaths, section: str) -> int:
         soundfile.write(audio_file, separated.lines[line - 1], sample_rate)
         share = separated.conflict_shares[line - 1]
         line_entries[track] = {
-            "source": track_source(track), "file": str(track_notes_file(paths, track).relative_to(paths.root)),
+            "source": track_source(track), "file": track_notes_file(paths, track).relative_to(paths.root).as_posix(),
             "instrument": entry["instrument"], "instrument_choice": entry.get("instrument_choice"),
             "mode": MONOPHONIC, "stems": [section],
-            "origin": {"kind": ORIGIN_SECTION_LINE, "files": [str(audio_file.relative_to(paths.root))],
+            "origin": {"kind": ORIGIN_SECTION_LINE, "files": [audio_file.relative_to(paths.root).as_posix()],
                        "section": section, "line": line},
             "engine": entry.get("engine"), "notes": len(line_notes), "conflict_share": share,
             "is_clean": is_clean_line(share), "seconds": round(time.monotonic() - started, 1), "created": created}

@@ -2,6 +2,8 @@
 sources."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import soundfile
 from test_section_split import tone
@@ -79,6 +81,6 @@ def test_mix_sources_include_the_audio_of_each_line_of_a_present_section(tmp_pat
                                                              for name in STEMS])
     files = line_files(read_tracks_manifest(paths))
     sources = mix_source_paths(paths, manifest, None, files)
-    assert sources["backing_vocals~1"].endswith("stems/lines/backing_vocals/line-1.flac")
+    assert Path(sources["backing_vocals~1"]).as_posix().endswith("stems/lines/backing_vocals/line-1.flac")
     without_section = StemsManifest(sample_rate=SAMPLE_RATE, stems=[StemEntry("bass", "bass.flac", "t", -20.0)])
     assert "backing_vocals~1" not in mix_source_paths(paths, without_section, None, files)

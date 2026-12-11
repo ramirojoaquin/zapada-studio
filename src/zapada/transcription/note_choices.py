@@ -192,7 +192,7 @@ def read_candidates(path: Path) -> NoteCandidates:
 
 def candidate_record(paths: WorkPaths, path: Path, candidates: NoteCandidates) -> dict:
     """An engine's record in `candidates` of tracks.json."""
-    return {"file": str(path.relative_to(paths.root)), "engine_version": candidates.engine_version,
+    return {"file": path.relative_to(paths.root).as_posix(), "engine_version": candidates.engine_version,
             "seconds": candidates.seconds, "created": candidates.created}
 
 
