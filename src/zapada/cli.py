@@ -130,7 +130,7 @@ COMMANDS: dict[str, Command] = {
         "Cleans the original audio without AI (mains hum, noise and clicks) into a separate file (docs/formats.md)",
         "zapada.works.clean_audio"),
     "export-work": module_command(
-        "export-work <work-folder> --format midi|daw|package --output <file> [--no-audio]",
+        "export-work <work-folder> --format midi|daw|package --output <file> [--no-audio] [--include-takes]",
         "MIDI of every part, DAWproject or .zapada package of the work",
         "zapada.works.export_job"),
     "render-parts": module_command("render-parts <work-folder> [--part <track>]",

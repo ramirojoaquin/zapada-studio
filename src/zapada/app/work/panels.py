@@ -501,6 +501,10 @@ class WorkActionsPanel(QWidget):
             lambda: self.tr("Includes the audio and the stems in the package. Without them the package is small and "
                             "Zapada Studio downloads the audio again from its link when importing"))
         self.include_audio_check.setChecked(True)
+        self.include_takes_check = SwitchRow(
+            lambda: self.tr("Include my takes"),
+            lambda: self.tr("Includes your microphone and camera takes and your practice history in the package. "
+                            "Leave it off to share the work with someone else"))
         grid = QGridLayout()
         grid.setHorizontalSpacing(theme.SPACE_2)
         grid.setVerticalSpacing(theme.SPACE_2)
@@ -511,6 +515,7 @@ class WorkActionsPanel(QWidget):
         self.export_grid = grid
         layout.addLayout(grid)
         layout.addWidget(self.include_audio_check)
+        layout.addWidget(self.include_takes_check)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("AUDIO"), "SectionTitle"))
         self.clean_audio_button = make_button(
@@ -563,6 +568,9 @@ class WorkActionsPanel(QWidget):
 
     def is_audio_included(self) -> bool:
         return self.include_audio_check.isChecked()
+
+    def are_takes_included(self) -> bool:
+        return self.include_takes_check.isChecked()
 
     def _analyze_chords_text(self) -> str:
         return self.tr("Read the chords again") if self._has_chords else self.tr("Read the chords from the audio")

@@ -25,13 +25,14 @@ FORMATS = (FORMAT_MIDI, FORMAT_DAW, FORMAT_PACKAGE)
 STEP_BY_FORMAT = {FORMAT_MIDI: "write-midi", FORMAT_DAW: "write-dawproject", FORMAT_PACKAGE: "write-package"}
 
 
-def export_work(work_root: Path, export_format: str, output: Path, include_audio: bool = True) -> None:
+def export_work(work_root: Path, export_format: str, output: Path, include_audio: bool = True,
+                include_takes: bool = False) -> None:
     if export_format == FORMAT_MIDI:
         export_work_midi(work_root, output)
     elif export_format == FORMAT_DAW:
         export_dawproject(work_root, output, include_stems=include_audio)
     else:
-        export_package(work_root, output, include_audio)
+        export_package(work_root, output, include_audio, include_takes)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -40,6 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--format", dest="export_format", choices=FORMATS, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--no-audio", action="store_true", help="without the audio nor the separated tracks")
+    parser.add_argument("--include-takes", action="store_true",
+                        help="package: with the recorded takes (microphone and camera) and the practice history")
     return parser
 
 
@@ -51,7 +54,7 @@ def main(arguments: list[str] | None = None) -> int:
 
     def export() -> None:
         reporter.start(step)
-        export_work(parsed.work_dir, parsed.export_format, parsed.output, not parsed.no_audio)
+        export_work(parsed.work_dir, parsed.export_format, parsed.output, not parsed.no_audio, parsed.include_takes)
         reporter.done(step)
         logger.info("Exported: %s", parsed.output)
 

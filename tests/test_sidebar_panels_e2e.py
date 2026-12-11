@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QPoint, QTimer
-from PySide6.QtWidgets import QApplication, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QWidget
 from test_practice_e2e import right_click
 from test_stage_e2e import click, make_band_work, open_work, window  # noqa: F401
 
@@ -192,6 +192,25 @@ def test_the_exports_go_in_two_columns_and_the_switch_below_the_package(qtbot, w
     assert isinstance(panel.include_audio_check, SwitchRow) and panel.is_audio_included()
     assert layout.indexOf(panel.clean_audio_button) > layout.indexOf(panel.include_audio_check)
     assert panel.include_audio_check.label.text() == "Include the audio"
+    assert layout.indexOf(panel.include_audio_check) + 1 == layout.indexOf(panel.include_takes_check)
+    assert not panel.are_takes_included()
+
+
+def test_the_takes_switch_adds_the_takes_to_the_exported_package_only_when_on(qtbot, window, tmp_path, monkeypatch):
+    view = open_page(qtbot, window, tmp_path, "work")
+    panel = view.actions_panel
+    target = tmp_path / "out" / "work.zapada"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *args, **kwargs: (str(target), "")))
+    queued = []
+    monkeypatch.setattr(view.queue, "enqueue", lambda label, arguments, *args, **kwargs: queued.append(arguments))
+
+    click(panel.export_package_button)
+    click(panel.include_takes_check.switch)
+    assert panel.are_takes_included()
+    click(panel.export_package_button)
+
+    assert [arguments[0] for arguments in queued] == ["export-work", "export-work"]
+    assert "--include-takes" not in queued[0] and "--include-takes" in queued[1]
 
 
 def test_the_other_source_menu_lists_the_sources_and_disables_whisper_with_its_reason(qtbot):
