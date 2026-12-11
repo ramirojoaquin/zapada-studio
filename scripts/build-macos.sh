@@ -22,12 +22,15 @@ brew install --quiet mpv rubberband fluid-synth ffmpeg dylibbundler create-dmg c
 # sfizz has no Homebrew formula: build its shared library and sfizz_render. sfizz 1.2.3 (its latest release) takes
 # CMAKE_OSX_ARCHITECTURES as the processor and treats anything matching "arm*" as 32-bit ARM, adding -mfpu=neon and
 # -mfloat-abi=hard, which Apple clang rejects for arm64. PROJECT_SYSTEM_PROCESSOR is the cache variable sfizz reads
-# instead when it is set: aarch64 selects its 64-bit ARM path (NEON is always on there, no extra flags).
+# instead when it is set: aarch64 selects its 64-bit ARM path (NEON is always on there, no extra flags). Its bundled
+# atomic_queue writes `Base::template do_pop_any(...)` without template arguments, which clang 19 and newer (Apple
+# clang 17) reject by default; the code is valid without the keyword, so that diagnostic is turned off.
 rm -rf "$WORK/sfizz-1.2.3" "$NATIVE" && mkdir -p "$NATIVE/lib" "$NATIVE/bin"
 tar xf "$SOURCES/sfizz-1.2.3.tar.gz" -C "$WORK"
 cmake -S "$WORK/sfizz-1.2.3" -B "$WORK/sfizz-1.2.3/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_OSX_ARCHITECTURES=arm64 -DPROJECT_SYSTEM_PROCESSOR=aarch64 -DSFIZZ_JACK=OFF -DSFIZZ_RENDER=ON -DSFIZZ_SHARED=ON -DSFIZZ_TESTS=OFF \
-    -DSFIZZ_BENCHMARKS=OFF -DSFIZZ_DEMOS=OFF -DSFIZZ_DEVTOOLS=OFF
+    -DCMAKE_OSX_ARCHITECTURES=arm64 -DPROJECT_SYSTEM_PROCESSOR=aarch64 \
+    -DCMAKE_CXX_FLAGS=-Wno-missing-template-arg-list-after-template-kw -DSFIZZ_JACK=OFF -DSFIZZ_RENDER=ON \
+    -DSFIZZ_SHARED=ON -DSFIZZ_TESTS=OFF -DSFIZZ_BENCHMARKS=OFF -DSFIZZ_DEMOS=OFF -DSFIZZ_DEVTOOLS=OFF
 ninja -C "$WORK/sfizz-1.2.3/build" sfizz_shared sfizz_render
 cp "$WORK"/sfizz-1.2.3/build/library/lib/libsfizz.1.dylib "$NATIVE/lib/"
 cp "$WORK/sfizz-1.2.3/build/library/bin/sfizz_render" "$NATIVE/bin/"
