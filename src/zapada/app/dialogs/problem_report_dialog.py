@@ -1,4 +1,4 @@
-""""Report a problem" dialog: description, optional email and technical diagnostics that the user can see in full
+"""The "Report a problem" dialog: description, optional email and technical diagnostics that the user can see in full
 before sending. The send runs in a worker thread (`LatestTask`); when it finishes it shows the report number, and
 if it fails it offers a prefilled GitHub issue or an email, which open only on click."""
 from __future__ import annotations

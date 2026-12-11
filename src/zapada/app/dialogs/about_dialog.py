@@ -1,4 +1,4 @@
-""""About Zapada Studio" dialog: authorship, version, license, warranty, donations and the third-party credits
+"""The "About Zapada Studio" dialog: authorship, version, license, warranty, donations and the third-party credits
 (OSS-08 to OSS-10)."""
 from __future__ import annotations
 
