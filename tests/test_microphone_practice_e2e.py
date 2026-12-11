@@ -40,9 +40,14 @@ def silence(seconds: float = 0.4) -> np.ndarray:
     return np.zeros(int(seconds * SAMPLE_RATE), dtype=np.float32)
 
 
+ANALYSIS_TIMEOUT_MS = 30000
+
+
 def wait_for_the_analysis(qtbot, microphone: MicrophoneService) -> None:
     """Waits until every block pushed so far is analyzed, then delivers the readings already posted to the UI thread."""
-    qtbot.waitUntil(microphone.is_idle, timeout=5000)
+    # A generous bound, not a pace: the first voiced block loads SwiftF0 (ONNX Runtime), which on a busy CI runner
+    # takes several seconds; the wait ends as soon as the queue is empty.
+    qtbot.waitUntil(microphone.is_idle, timeout=ANALYSIS_TIMEOUT_MS)
     QCoreApplication.processEvents()
 
 
