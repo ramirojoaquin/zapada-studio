@@ -13,9 +13,9 @@ fingering_table = "flute"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -37,9 +37,9 @@ fingering_table = "piccolo"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -61,9 +61,9 @@ fingering_table = "recorder-baroque"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -85,9 +85,9 @@ fingering_table = "quena"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -109,9 +109,9 @@ fingering_table = "clarinet"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -133,9 +133,9 @@ fingering_table = "bass-clarinet"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -157,9 +157,9 @@ fingering_table = "oboe"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -181,9 +181,9 @@ fingering_table = "english-horn"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -205,9 +205,9 @@ fingering_table = "bassoon"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -229,9 +229,9 @@ fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -253,9 +253,9 @@ fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -277,9 +277,9 @@ fingering_table = "saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
@@ -301,9 +301,9 @@ fingering_table = "baritone-saxophone"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]

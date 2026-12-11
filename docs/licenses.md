@@ -234,7 +234,7 @@ Used only to run or validate the tests.
 ## Competitor candidates (2026-12-08)
 
 
-Checked for the COMP items of `docs/spec/requirements.md` before implementing them. Those already in the code (Chordino, noisereduce, LRCLIB, DAWproject) appear in their tables above and in `credits.py`; the development ones, in "Development and tests". This is the record of what was evaluated.
+Checked before implementing each of these features. Those already in the code (Chordino, noisereduce, LRCLIB, DAWproject) appear in their tables above and in `credits.py`; the development ones, in "Development and tests". This is the record of what was evaluated.
 
 | Component | Code | Weights and data | Source consulted | Decision |
 | --- | --- | --- | --- | --- |

@@ -60,6 +60,13 @@ list it.
 
 The fingering tables are marked for review by a musician with `musician_review = true`.
 
+## Own estimates
+
+Most of the catalog (ranges, transpositions, descriptions, frets and strings) is the project's own estimate, not
+copied from a published table. The values are approximations written from knowledge of each instrument, so they are
+marked `musician_review = true` and can be corrected by any musician who finds a mistake: open an issue or a pull
+request with the right value and, if possible, a reference.
+
 ## Harmonica layouts
 
 Each harmonica names in `layout` a file in `data/layouts/` written in C. Header: `kind` (`diatonic` or `chromatic`,
