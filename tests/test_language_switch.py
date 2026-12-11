@@ -1,6 +1,7 @@
 """Live language change: the interface is retranslated without restarting and keeps the open work."""
 from __future__ import annotations
 
+import os
 import runpy
 import subprocess
 import sys
@@ -59,7 +60,7 @@ def test_the_saved_language_survives_another_process(tmp_path):
     source = Path(__file__).resolve().parents[1] / "src"
     other_process = subprocess.run(
         [sys.executable, "-c", script, path], capture_output=True, text=True, check=True,
-        env={"QT_QPA_PLATFORM": "offscreen", "PYTHONPATH": str(source)})
+        env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "PYTHONPATH": str(source)})
     assert other_process.stdout.strip() == "es"
 
 
