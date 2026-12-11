@@ -195,6 +195,19 @@ class FittedComboBox(QComboBox):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
+    def sizeHint(self) -> QSize:
+        # QComboBox measures its options by their ink box (QFontMetrics.boundingRect), which in some fonts is a pixel
+        # narrower than the advance the text is drawn with, and the last letter is clipped: the difference is added.
+        hint = super().sizeHint()
+        metrics = self.fontMetrics()
+        drawn, measured = 0, 0
+        for index in range(self.count()):
+            text = self.itemText(index)
+            icon_width = 0 if self.itemIcon(index).isNull() else self.iconSize().width() + 4
+            drawn = max(drawn, metrics.horizontalAdvance(text) + icon_width)
+            measured = max(measured, metrics.boundingRect(text).width() + icon_width)
+        return QSize(hint.width() + max(0, drawn - measured), hint.height())
+
     def minimumSizeHint(self) -> QSize:
         # The QComboBox minimum is not recomputed when the font changes (the theme changes it when polishing the widget)
         # and ends up narrower than the text: the minimum is the size it asks for.
