@@ -28,6 +28,9 @@ BEATS_STAGE = "beats"
 MIX_PROXY_STAGE = "mix-proxy"
 TRACK_TRANSCRIPTION_STAGE = "transcribe-track"
 TRACK_ANALYSIS_STAGE = "analyze-track"
+# The lyrics of a recorded track (the `lyrics` command with `--track`): it is its own stage so that the lyrics row of
+# the work does not show it as its own run, but it runs on the same engine and the same GPU resource.
+TRACK_LYRICS_STAGE = "lyrics-track"
 EXPORT_VIDEO_STAGE = "export-video"
 EXPORT_AUDIO_STAGE = "export-audio"
 CLEAN_AUDIO_STAGE = "clean-audio"

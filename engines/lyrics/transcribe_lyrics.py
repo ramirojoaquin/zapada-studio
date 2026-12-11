@@ -22,6 +22,7 @@ from pathlib import Path
 import torch
 import whisperx
 
+from zapada.audio.takes import read_takes_document, take_lyrics_path, take_path
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics import align_models
 from zapada.lyrics.alignment import words_from_alignment
@@ -258,6 +259,31 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
         return 0
     ensure_edited_lyrics_can_be_replaced(paths.lyrics_file, is_replacing_allowed)
     audio = load_lead_vocals(paths)
+    transcribe_and_write(audio, document, reporter, paths.lyrics_file)
+    return 0
+
+
+def run_track_lyrics(work_dir: Path, term: str) -> int:
+    """Transcribes the take that sounds in a recorded track and writes its lyrics next to that take. The lyrics of the
+    work (lyrics/lyrics.json) and the protection of its hand edits are never touched, and the stage always applies."""
+    paths, document = load_work(work_dir)
+    reporter = ProgressReporter()
+    reporter.plan(LYRICS_PLAN)
+    takes_document = read_takes_document(paths)
+    track = takes_document.track_of_term(term)
+    if track is None:
+        raise CodedError("recorded-track-not-found", term)
+    take = takes_document.active_take(track)
+    if take is None or not take_path(paths, take).is_file():
+        raise CodedError("recorded-track-empty", track=track.name)
+    audio = whisperx.load_audio(str(take_path(paths, take)))
+    transcribe_and_write(audio, document, reporter, take_lyrics_path(paths, take))
+    return 0
+
+
+def transcribe_and_write(audio, document: dict, reporter: ProgressReporter, output: Path) -> None:
+    """The steps after the audio is loaded, shared by the lead vocals and a recorded track: language rules of the
+    work, Whisper, alignment and the lyrics document written to `output`."""
     fixed_language = read_fixed_language(document)
     align_device, transcribe_device, compute_type = plan_devices(torch)
     is_transcribing_on_gpu = transcribe_device == CUDA
@@ -294,12 +320,11 @@ def run_lyrics(work_dir: Path, is_replacing_allowed: bool) -> int:
         lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()
     with reporter.step("write-lyrics"):
-        write_lyrics_document(paths.lyrics_file, lyrics)
+        write_lyrics_document(output, lyrics)
     print(f"Lyrics: language {language}, {len(lyrics['verses'])} verses, alignment {lyrics['alignment']} "
           f"({lyrics['align_model'] or 'no free model'}), load {loaded - started:.1f} s, "
           f"transcription {transcribed - loaded:.1f} s, alignment {aligned_at - transcribed:.1f} s",
           file=sys.stderr)
-    return 0
 
 
 def main() -> int:
@@ -309,6 +334,8 @@ def main() -> int:
     mode.add_argument("--provided", action="store_true",
                       help="align the lyrics of lyrics/provided.json without transcribing")
     mode.add_argument("--realign-verse", type=int, metavar="N", help="align verse N of lyrics.json again")
+    mode.add_argument("--track", metavar="TERM",
+                      help="transcribe the take that sounds in a recorded track (take-<id>) into its own lyrics file")
     parser.add_argument("--replace-edited", action="store_true",
                         help="allow overwriting lyrics corrected by hand (without this the engine protects them)")
     arguments = parser.parse_args()
@@ -316,6 +343,8 @@ def main() -> int:
         return run_aligned_text(arguments.work_dir, arguments.replace_edited)
     if arguments.realign_verse is not None:
         return run_realign_verse(arguments.work_dir, arguments.realign_verse)
+    if arguments.track:
+        return run_track_lyrics(arguments.work_dir, arguments.track)
     return run_lyrics(arguments.work_dir, arguments.replace_edited)
 
 

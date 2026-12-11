@@ -143,6 +143,11 @@ def take_path(paths: WorkPaths, take: Take) -> Path:
     return paths.takes_dir / take.file
 
 
+def take_lyrics_path(paths: WorkPaths, take: Take) -> Path:
+    """The lyrics of a take (same schema as lyrics/lyrics.json), next to its audio; absent until transcribed."""
+    return take_path(paths, take).with_suffix(".lyrics.json")
+
+
 def take_video_path(paths: WorkPaths, take: Take) -> Path:
     return paths.takes_dir / take.video_file
 
@@ -353,9 +358,10 @@ def remove_track(paths: WorkPaths, track_id: str) -> tuple[list[Take], TakesDocu
 
 
 def delete_take_files(paths: WorkPaths, take: Take) -> None:
-    """Deletes the audio and the video of a take already removed from takes.json."""
+    """Deletes the audio, the lyrics and the video of a take already removed from takes.json."""
     try:
         take_path(paths, take).unlink(missing_ok=True)
+        take_lyrics_path(paths, take).unlink(missing_ok=True)
         if take.has_video:
             take_video_path(paths, take).unlink(missing_ok=True)
     except OSError as error:
