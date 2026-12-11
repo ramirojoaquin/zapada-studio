@@ -16,7 +16,7 @@ app: [README.md](README.md). Para contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
 | [docs/formats.md](docs/formats.md) | Contrato de archivos: carpeta de obra, JSON de cada etapa, protocolo de progreso y errores, ubicaciones |
 | [docs/instruments.md](docs/instruments.md) | Fichas de instrumentos y digitaciones |
 | [docs/omr.md](docs/omr.md) | Partituras: lectura óptica (Audiveris) y partitura borrador |
-| [docs/licencias.md](docs/licencias.md) | Licencia de cada componente, motor, modelo y dataset, con su fuente |
+| [docs/licenses.md](docs/licenses.md) | Licencia de cada componente, motor, modelo y dataset, con su fuente |
 | [assets/brand/README.md](assets/brand/README.md) | Logo, tokens de diseño y manual de marca |
 
 ## Entorno y comandos
@@ -106,7 +106,7 @@ motor corre cada comando y `runtime/engines.py`, con qué intérprete y qué scr
   `app/work` (lo verifica `tests/test_architecture.py`). La lógica sin interfaz va en su capa y la app la importa de ahí.
 - Formatos de archivo: cualquier cambio en lo que se escribe en una carpeta de obra se documenta en `docs/formats.md`.
 - Dependencias nuevas: solo si hacen falta, con licencia compatible con GPL-3.0-or-later, acreditadas en
-  `src/zapada/app/dialogs/credits.py` y `docs/licencias.md`.
+  `src/zapada/app/dialogs/credits.py` y `docs/licenses.md`.
 - Las rutas de la máquina, los modelos y las obras se configuran con `config.toml` o las variables `ZAPADA_*`
   (`zapada.runtime.locations`); nunca rutas fijas en el código.
 

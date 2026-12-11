@@ -233,7 +233,7 @@ Solo se usan para correr o validar las pruebas.
 ## Candidatos de la competencia (2026-12-08)
 
 
-Verificado para los ítems COMP de `docs/spec/requisitos.md` antes de implementarlos. Los que ya entraron al código (Chordino, noisereduce, LRCLIB, DAWproject) figuran en sus tablas de arriba y en `credits.py`; lo de desarrollo, en "Desarrollo y pruebas". Aquí queda el registro de lo evaluado.
+Verificado para los ítems COMP de `docs/spec/requirements.md` antes de implementarlos. Los que ya entraron al código (Chordino, noisereduce, LRCLIB, DAWproject) figuran en sus tablas de arriba y en `credits.py`; lo de desarrollo, en "Desarrollo y pruebas". Aquí queda el registro de lo evaluado.
 
 | Componente | Código | Pesos y datos | Fuente consultada | Decisión |
 | --- | --- | --- | --- | --- |

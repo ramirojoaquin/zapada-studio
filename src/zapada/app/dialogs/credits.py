@@ -2,7 +2,7 @@
 
 Cada licencia se verificó el 2026-12-03 contra la fuente primaria (metadatos en PyPI, licencia del repositorio en la
 API de GitHub, model card de Hugging Face, página oficial del dataset o el texto del propio archivo); el detalle de
-cada consulta está en docs/licencias.md. Lo que no se pudo verificar va con is_verified=False y la app lo marca
+cada consulta está en docs/licenses.md. Lo que no se pudo verificar va con is_verified=False y la app lo marca
 "sin confirmar". `identifiers` son los nombres con que el componente aparece en engines/ (paquete, módulo importado,
 archivo de pesos o id del modelo): tests/test_credits.py falla si un motor o modelo de engines/ no está acá.
 

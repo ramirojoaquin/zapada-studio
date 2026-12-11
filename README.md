@@ -10,7 +10,7 @@
 App de escritorio para sacar temas de oído: abrís un video, un audio, un MIDI o una partitura y Zapada Studio te muestra las
 notas, separa los instrumentos y te deja practicar con la obra a la velocidad y en el tono que quieras.
 
-![Una obra abierta en Zapada Studio: notas que caen sobre el teclado, con las dos manos en colores distintos](docs/images/obra.png)
+![Una obra abierta en Zapada Studio: notas que caen sobre el teclado, con las dos manos en colores distintos](docs/images/work.png)
 
 ## Qué hace
 
@@ -38,7 +38,7 @@ notas, separa los instrumentos y te deja practicar con la obra a la velocidad y 
 - **Teclado MIDI.** Modo de espera: la obra avanza cuando tocás la nota que sigue.
 - **Interfaz en español y en inglés**, con el cambio de idioma al instante.
 
-![La biblioteca de obras](docs/images/biblioteca.png)
+![La biblioteca de obras](docs/images/library.png)
 
 ## Instalación
 
@@ -133,14 +133,14 @@ cuando se puede.
 Zapada Studio se apoya en software, modelos y datos de otras personas. El diálogo **Acerca de Zapada Studio** (botón ⓘ arriba a la
 derecha) lista cada componente, motor, modelo, dataset y fuente de datos con su licencia y su enlace, y marca "sin
 confirmar" lo que no se pudo verificar. El detalle de cada verificación, con la fuente consultada, está en
-[docs/licencias.md](docs/licencias.md).
+[docs/licenses.md](docs/licenses.md).
 
-![El diálogo Acerca de Zapada Studio con la licencia, las donaciones y los créditos](docs/images/acerca-de.png)
+![El diálogo Acerca de Zapada Studio con la licencia, las donaciones y los créditos](docs/images/about.png)
 
 Importante si pensás redistribuir Zapada Studio o usarla con fines comerciales: algunos modelos que usa hoy no declaran
 licencia (BS-Roformer-SW, el karaoke de frazer y becruily, DrumSep). Desde el 2026-12-03 la letra usa solo modelos de
 alineación con licencia libre (el croata sale por versos). Los pesos no vienen en el repositorio: se bajan aparte. Ver
-[docs/licencias.md](docs/licencias.md).
+[docs/licenses.md](docs/licenses.md).
 
 ## Contacto y soporte
 

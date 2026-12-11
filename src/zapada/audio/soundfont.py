@@ -18,7 +18,7 @@ from zapada.runtime import bundle, locations
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 SFIZZ_PROGRAM = "sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"
-# GeneralUser GS, in the sounds folder, is the preferred General MIDI (docs/licencias.md); without it, the one an
+# GeneralUser GS, in the sounds folder, is the preferred General MIDI (docs/licenses.md); without it, the one an
 # installed app brings and then the system ones.
 GENERALUSER_SOUNDFONT = "gm/generaluser-gs/GeneralUser-GS.sf2"
 SOUNDFONT_CANDIDATES = (
