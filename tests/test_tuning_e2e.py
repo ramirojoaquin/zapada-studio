@@ -87,11 +87,11 @@ def test_the_tuner_shows_the_note_and_cents_of_the_chosen_microphone(qtbot, wind
     dialog = open_tuner(qtbot, window, backend)
     assert backend.active_stream.device_name == "Otro micrófono falso"
     backend.active_stream.push(sine(440.0 * 2 ** (12 / 1200)))
-    qtbot.waitUntil(lambda: dialog.last_reading is not None, timeout=20000)
+    qtbot.waitUntil(lambda: dialog.state is not None, timeout=20000)
     assert dialog.note_label.text() == "A4"
     assert dialog.last_reading.cents == pytest.approx(12.0, abs=2.0)
     assert dialog.cents_label.text() == "+12 ¢"
-    assert dialog.meter.cents == pytest.approx(12.0, abs=2.0)
+    assert dialog.meter.cents == pytest.approx(12.0, abs=1.0)
     dialog.close()
     assert backend.running_streams == 0
 
@@ -114,7 +114,7 @@ def test_the_tuner_reference_a_moves_with_clicks_and_resets_with_right_click(qtb
     assert dialog.reference_hz == 432
     assert window.settings.tuner_reference_hz == 432
     backend.active_stream.push(sine(432.0))
-    qtbot.waitUntil(lambda: dialog.last_reading is not None, timeout=20000)
+    qtbot.waitUntil(lambda: dialog.state is not None, timeout=20000)
     assert dialog.note_label.text() == "A4"
     assert abs(dialog.last_reading.cents) < 2.0
     right_click(dialog.reference_stepper)
@@ -128,7 +128,7 @@ def test_the_tuner_with_an_instrument_points_to_the_nearest_string(qtbot, window
     assert dialog.target_strings[:3] == (40, 45, 50)
     assert "E2" in dialog.strings_label.text()
     backend.active_stream.push(sine(110.0 * 2 ** (-20 / 1200)))
-    qtbot.waitUntil(lambda: dialog.last_reading is not None, timeout=20000)
+    qtbot.waitUntil(lambda: dialog.state is not None, timeout=20000)
     assert dialog.note_label.text() == "A2"
     assert dialog.meter.cents == pytest.approx(-20.0, abs=2.0)
 
