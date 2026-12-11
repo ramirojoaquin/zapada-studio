@@ -228,10 +228,16 @@ class MicrophoneService(QObject):
                 blocks.task_done()
                 return
             block, sample_rate, arrival = pending
-            reading = analyzer.push(block, sample_rate, arrival, self._candidates)
+            try:
+                reading = analyzer.push(block, sample_rate, arrival, self._candidates)
+            except Exception:
+                # One block that cannot be analyzed must not end the listening for the rest of the session.
+                logger.exception("Could not analyze a microphone block")
+                reading = None
+            finally:
+                blocks.task_done()
             if reading is not None:
                 self._reading_from_thread.emit(reading)
-            blocks.task_done()
 
     def _on_reading(self, reading: SungPitch) -> None:
         """Turns the time of the reading (monotonic clock) into the work's position with the current speed, minus the

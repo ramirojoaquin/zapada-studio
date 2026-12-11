@@ -40,14 +40,9 @@ def silence(seconds: float = 0.4) -> np.ndarray:
     return np.zeros(int(seconds * SAMPLE_RATE), dtype=np.float32)
 
 
-ANALYSIS_TIMEOUT_MS = 30000
-
-
 def wait_for_the_analysis(qtbot, microphone: MicrophoneService) -> None:
     """Waits until every block pushed so far is analyzed, then delivers the readings already posted to the UI thread."""
-    # A generous bound, not a pace: the first voiced block loads SwiftF0 (ONNX Runtime), which on a busy CI runner
-    # takes several seconds; the wait ends as soon as the queue is empty.
-    qtbot.waitUntil(microphone.is_idle, timeout=ANALYSIS_TIMEOUT_MS)
+    qtbot.waitUntil(microphone.is_idle, timeout=5000)
     QCoreApplication.processEvents()
 
 
@@ -174,6 +169,28 @@ def test_the_wait_with_the_microphone_advances_with_the_tuned_note_and_stays_wit
     assert not mic_scene.session.is_waiting
     stats = mic_scene.session.stats().hand(HAND_RIGHT)
     assert (stats.hits, stats.wrong) == (1, 1)
+
+
+def test_a_block_that_fails_to_analyze_does_not_stop_the_listening(qtbot, mic_scene, monkeypatch, caplog):
+    detector = mic_scene.microphone._detector
+    real_detect = detector.detect
+    failures = []
+
+    def detect_failing_once(*arguments):
+        if not failures:
+            failures.append(1)
+            raise ValueError("math domain error")
+        return real_detect(*arguments)
+
+    monkeypatch.setattr(detector, "detect", detect_failing_once)
+    choose_microphone(mic_scene)
+    left_click(mic_scene.panel.toggle_button)
+    mic_scene.controller.play_to(1.0)
+    mic_scene.controller.log.clear()
+    with caplog.at_level("ERROR"):
+        mic_scene.sing(60.2, qtbot)
+    qtbot.waitUntil(lambda: "resume" in mic_scene.controller.log, timeout=5000)
+    assert failures and "Could not analyze a microphone block" in caplog.text
 
 
 def test_the_wait_with_the_microphone_accepts_another_octave_and_rejects_seventy_cents(qtbot, mic_scene):
