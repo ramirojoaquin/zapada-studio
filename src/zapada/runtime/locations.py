@@ -108,7 +108,7 @@ LOCATIONS_BY_KEY = {location.key: location for location in LOCATIONS}
 
 
 def system_config_dir(application_name: str = APPLICATION_NAME) -> Path:
-    """La carpeta de configuración que da el sistema para `application_name` (sin mirar `ZAPADA_CONFIG_DIR`)."""
+    """The configuration folder the system gives for `application_name` (without looking at `ZAPADA_CONFIG_DIR`)."""
     import platformdirs
     return platformdirs.user_config_path(application_name, appauthor=False)
 
@@ -175,7 +175,7 @@ def resolve(key: str, environ: Mapping[str, str] | None = None) -> Path:
 
 
 def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str] | None = None) -> Path:
-    """Reescribe la tabla `[paths]` de config.toml con `paths` (reemplaza la anterior) de forma atómica."""
+    """Rewrites the `[paths]` table of config.toml with `paths` (replacing the previous one) atomically."""
     for key, value in paths.items():
         if key not in LOCATIONS_BY_KEY:
             raise KeyError(f"Ubicación desconocida: {key}")
@@ -218,12 +218,13 @@ def library_dir(environ: Mapping[str, str] | None = None) -> Path:
 
 
 def default_library_dir() -> Path:
-    """La carpeta de la biblioteca cuando no hay variable ni config.toml."""
+    """The library folder when there is no variable or config.toml."""
     return LOCATIONS_BY_KEY[LIBRARY].default(lambda key: resolve(key, {}))
 
 
 def is_library_fixed_by_variable(environ: Mapping[str, str] | None = None) -> bool:
-    """La variable `ZAPADA_LIBRARY_DIR` manda sobre config.toml: si está, elegir otra carpeta no tendría efecto."""
+    """The `ZAPADA_LIBRARY_DIR` variable rules over config.toml: if it is set, choosing another folder would have no
+    effect."""
     return bool((os.environ if environ is None else environ).get(LOCATIONS_BY_KEY[LIBRARY].variable))
 
 

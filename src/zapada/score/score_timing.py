@@ -20,7 +20,8 @@ import numpy as np
 from zapada.errors import CodedError
 
 REPEAT_SUFFIX = re.compile(r"-rend\d+$")
-DEFAULT_MIDI_TEMPO = 500000  # microseconds per quarter note (120 quarter notes per minute), the MIDI value without a tempo event
+# microseconds per quarter note (120 per minute), the MIDI value without a tempo event
+DEFAULT_MIDI_TEMPO = 500000
 
 
 class ScoreTimingError(CodedError):
