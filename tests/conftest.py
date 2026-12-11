@@ -72,10 +72,33 @@ def pytest_unconfigure(config: pytest.Config) -> None:
     if tests_config_dir is not None:
         shutil.rmtree(tests_config_dir, ignore_errors=True)
 
+import psutil
+from child_processes import stop_left_children
+
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 from zapada.runtime.observed_costs import OBSERVED_COSTS_ENV
 from zapada.runtime.resource_budget import GPU_LOCK_VARIABLE
+
+CHILDREN_BEFORE = pytest.StashKey[set[int]]()
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_setup(item: pytest.Item):
+    item.stash[CHILDREN_BEFORE] = {child.pid for child in psutil.Process().children()}
+    return (yield)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_teardown(item: pytest.Item, nextitem: pytest.Item | None):
+    """A test ends with every child process it started already ended: one still alive after a short grace is killed
+    with its descendants and the test fails. Checked after every fixture is torn down (the ones that cancel jobs and
+    close windows, and monkeypatch, which some tests use on psutil itself)."""
+    result = yield
+    left = stop_left_children(psutil.Process(), item.stash.get(CHILDREN_BEFORE, set()))
+    if left:
+        pytest.fail("The test left child processes alive (now killed): " + "; ".join(left), pytrace=False)
+    return result
 
 
 @pytest.fixture(autouse=True)

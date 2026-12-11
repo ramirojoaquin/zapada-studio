@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 import shutil
 import stat
 import sys
@@ -50,6 +51,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, {source!r})
+from zapada.runtime.processes import exit_with_parent
+
+# A crashed test worker never cancels its jobs: the engine ends with it instead of waiting for `release`.
+exit_with_parent({parent})
 from zapada.progress import PlannedStep, ProgressReporter
 
 arguments = sys.argv[1:]
@@ -88,8 +93,8 @@ def engine(tmp_path, monkeypatch) -> Path:
     notes = tmp_path / "bass.notes.json"
     write_notes_file(notes, "track-bass", BASS_NOTES, [])
     script = tmp_path / "fake_engine.py"
-    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
-                                         notes=str(notes)), encoding="utf-8")
+    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), parent=os.getpid(),
+                                         release=str(release), notes=str(notes)), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release

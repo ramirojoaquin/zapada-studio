@@ -6,6 +6,7 @@ multitrack with the real player (mpv with ao=null), each header control changes 
 its viewer."""
 from __future__ import annotations
 
+import os
 import stat
 import sys
 from pathlib import Path
@@ -59,6 +60,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, {source!r})
+from zapada.runtime.processes import exit_with_parent
+
+# A crashed test worker never cancels its jobs: the engine ends with it instead of waiting for `release`.
+exit_with_parent({parent})
 from zapada.transcription.notes_io import write_notes_file
 from zapada.progress import PlannedStep, ProgressReporter
 
@@ -108,8 +113,8 @@ def engine(tmp_path, monkeypatch) -> Path:
     """Installs the simulated engine and returns the file that lets it finish."""
     release = tmp_path / "release"
     script = tmp_path / "fake_engine.py"
-    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
-                                         notes=BASS_NOTES), encoding="utf-8")
+    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), parent=os.getpid(),
+                                         release=str(release), notes=BASS_NOTES), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release
