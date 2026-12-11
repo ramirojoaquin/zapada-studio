@@ -28,7 +28,7 @@ from zapada.errors import CodedError, ErrorInfo
 logger = logging.getLogger(__name__)
 
 PREFIX = "@@zapada-progress "
-EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device", "subject")
+EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "error", "ready", "device", "subject")
 DEVICES = ("gpu", "cpu")
 # Qué nombra un evento `subject`: pistas (ids de stems.json), cabezas de la curación (ids de mega_model) o el
 # instrumento que se transcribe (id de track_notes), junto al motor que lo lee.
@@ -99,7 +99,7 @@ def run_cancellable_job(job: Callable[[], object], reporter: ProgressReporter, c
         return 1
     except (RuntimeError, ValueError) as error:
         logger.exception("Failed: %s", subject)
-        reporter.fail(current_step(), ErrorInfo.from_exception(error))
+        reporter.fail(current_step(), ErrorInfo.from_process_exception(error))
         return 1
     finally:
         for number, handler in previous.items():
@@ -177,6 +177,10 @@ class ProgressReporter:
         self._forget(step)
         self._write({"event": "fail", "step": step, "error": info.to_payload()})
 
+    def error(self, info: ErrorInfo) -> None:
+        """The process ends with this error outside any step (zapada.errors.run_cli sends it)."""
+        self._write({"event": "error", "error": info.to_payload()})
+
     def ready(self, milestone: str) -> None:
         """Hito del trabajo: lo que otros pasos esperaban (por ejemplo, "audio") ya está en disco."""
         self._write({"event": "ready", "milestone": milestone})
@@ -215,7 +219,7 @@ class ProgressReporter:
         except StepStopped:
             raise
         except BaseException as error:
-            self.fail(step, ErrorInfo.from_exception(error))
+            self.fail(step, ErrorInfo.from_process_exception(error))
             raise
         self.done(step)
 
@@ -237,6 +241,8 @@ def describe_event(event: dict) -> str:
         return "plan: " + ", ".join(step["id"] for step in event["steps"])
     if kind == "ready":
         return f"ready: {event['milestone']}"
+    if kind == "error":
+        return f"error: {ErrorInfo.from_payload(event.get('error'))}"
     if kind == "device":
         return f"[{event['step']}] device: {event['device']}"
     if kind == "subject":
@@ -275,6 +281,10 @@ def parse_line(line: str) -> dict | None:
     if event["event"] == "ready":
         if not isinstance(event.get("milestone"), str):
             raise ProtocolError("El evento ready necesita el hito")
+        return event
+    if event["event"] == "error":
+        if not isinstance(event.get("error"), dict):
+            raise ProtocolError("The error event needs its error object")
         return event
     if not isinstance(event.get("step"), str):
         raise ProtocolError(f"El evento {event['event']} necesita el id del paso")

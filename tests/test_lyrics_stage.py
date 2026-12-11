@@ -6,7 +6,6 @@ import pytest
 from test_engine_devices import load_engine_module
 
 from zapada.progress import parse_line
-
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works import pipeline
 from zapada.works.media import MediaKind

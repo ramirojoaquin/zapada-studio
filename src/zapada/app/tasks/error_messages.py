@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.theme import TEXT_MUTED
-from zapada.errors import CodedError, ErrorInfo
+from zapada.errors import UNEXPECTED_ERROR, CodedError, ErrorInfo
 
 # Each sentence is built when asked for (not on import) so it comes out in the current language; translate() receives
 # the literal text so lupdate extracts it.
@@ -310,6 +310,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "engine-not-available": lambda: translate("Errors", "The {engine} engine cannot transcribe {instrument}"),
     "note-candidates-unreadable": lambda: translate(
         "Errors", "Could not read the saved transcriptions of a part {path}"),
+    UNEXPECTED_ERROR: lambda: translate("Errors", "The step ended with an unexpected error"),
 }
 
 # A failed external command says what it was doing; the ids are the fetch steps and the previous queries.
