@@ -48,7 +48,7 @@ def test_announced_steps_of_a_band_follow_the_lyrics_choice():
 
 
 def test_steps_after_separation_skip_the_lyrics_when_declined(tmp_path):
-    paths = make_paths(tmp_path / "work")
+    paths = make_paths(tmp_path / "work", {"mode": ModeChoice(MODE_BAND, CHOSEN_BY_USER).to_payload()})
     assert "lyrics" in pipeline.steps_after_separation(paths)
     declined = pipeline.steps_after_separation(paths, wants_lyrics=False)
     assert "lyrics" not in declined and "separate-vocals" in declined

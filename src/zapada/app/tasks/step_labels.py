@@ -17,6 +17,7 @@ STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
     "detect-mode": QT_TRANSLATE_NOOP("Pipeline", "Detect the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate instruments"),
+    "curate-stems": QT_TRANSLATE_NOOP("Pipeline", "Sort the separated tracks"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
@@ -44,6 +45,7 @@ ACTIVE_STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
     "detect-mode": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Separating instruments"),
+    "curate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Sorting the separated tracks"),
     "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
     "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram"),
@@ -117,6 +119,8 @@ STEP_LABELS = {
     "download-model": QT_TRANSLATE_NOOP("Steps", "Download the model (first time only)"),
     "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments in \"other\""),
     "write-curation": QT_TRANSLATE_NOOP("Steps", "Sort and save the found instruments"),
+    "measure-stems": QT_TRANSLATE_NOOP("Steps", "Measure each track against the mix"),
+    "classify-drums": QT_TRANSLATE_NOOP("Steps", "Tell a drum kit from orchestral percussion"),
     "load-models": QT_TRANSLATE_NOOP("Steps", "Load the lyrics models"),
     "transcribe-vocals": QT_TRANSLATE_NOOP("Steps", "Transcribe the vocals"),
     "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),
@@ -147,7 +151,8 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
 }
 STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "transcribe-piano-stem",
+    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "curate-stems",
+    "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })
 # Note engines named by the subject event (docs/formats.md): proper names, except the drum hits.

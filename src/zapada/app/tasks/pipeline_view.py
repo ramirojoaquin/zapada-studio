@@ -72,21 +72,35 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
     if reason == pipeline.REASON_NO_MODE:
         return (translate("PipelineView", "This work has no separated instruments"),
                 translate("PipelineView", "Use \"Separate instruments\" in the Work panel to separate them"))
-    if reason == pipeline.REASON_MODE_NO_SEPARATION:
-        return (translate("PipelineView", "This kind of work is not separated"),
-                translate("PipelineView", "Piano solo and orchestra works are transcribed from the whole audio"))
+    if reason == pipeline.REASON_MODE_USES_MIX:
+        return (translate("PipelineView", "The notes come from the whole audio"),
+                translate("PipelineView", "Piano solo and orchestra works are separated to listen to each track, but "
+                                          "their notes are transcribed from the whole audio"))
+    if reason == pipeline.REASON_MODE_NO_LYRICS:
+        return (translate("PipelineView", "This kind of work has no lyrics"),
+                translate("PipelineView", "Lyrics are transcribed in band works"))
     if reason == pipeline.REASON_BAND_USES_STEM:
         return (translate("PipelineView", "The notes come from the separated piano"),
                 translate("PipelineView", "In a band work the piano is separated first and transcribed alone"))
-    if reason == pipeline.REASON_PIANO_STEM_SILENT:
-        return (translate("PipelineView", "The separated piano is silent"),
-                translate("PipelineView", "There is no piano to transcribe in this recording"))
+    if reason == pipeline.REASON_PIANO_DISCARDED:
+        return (translate("PipelineView", "The separated piano is in Discarded"),
+                translate("PipelineView", "There is no piano to transcribe in this recording. Recover the track in "
+                                          "the Tracks panel if it has one"))
     if reason == pipeline.REASON_NOT_AUDIO:
         return (translate("PipelineView", "This work has no audio to separate"),
                 translate("PipelineView", "Only works with a recording can be separated"))
-    if reason == pipeline.REASON_OTHER_STEM_SILENT:
-        return (translate("PipelineView", "The other instruments track is silent"),
-                translate("PipelineView", "There are no other instruments to separate in this recording"))
+    if reason == pipeline.REASON_OTHER_DISCARDED:
+        return (translate("PipelineView", "The other instruments track is in Discarded"),
+                translate("PipelineView", "There are no other instruments to separate in this recording. Recover the "
+                                          "track in the Tracks panel if it has some"))
+    if reason == pipeline.REASON_VOCALS_DISCARDED:
+        return (translate("PipelineView", "The vocals track is in Discarded"),
+                translate("PipelineView", "There are no vocals in this recording. Recover the track in the Tracks "
+                                          "panel if it has some"))
+    if reason == pipeline.REASON_DRUMS_NOT_SPLIT:
+        return (translate("PipelineView", "The drums are not split into pieces"),
+                translate("PipelineView", "The drums track is in Discarded, holds orchestral percussion or waits for "
+                                          "your answer in the Tracks panel"))
     if reason == pipeline.REASON_NO_LEAD_VOCALS:
         return (translate("PipelineView", "This work has no lead vocals track"),
                 translate("PipelineView", "Separate the lead and backing vocals first to get the lead vocals"))

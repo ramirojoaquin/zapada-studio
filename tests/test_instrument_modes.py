@@ -9,12 +9,13 @@ import sys
 from pathlib import Path
 
 import pytest
+from curated_work import write_stem_curation
 from work_factory import create_work
 
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter, parse_line
 from zapada.runtime import engines
-from zapada.separation import stems
+from zapada.separation import stem_curation, stems
 from zapada.works import detect_mode, modes, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import (
@@ -41,8 +42,18 @@ def make_work(root: Path, mode: ModeChoice | None = None) -> WorkPaths:
 
 
 def write_stems(paths: WorkPaths, piano_dbfs: float) -> None:
-    manifest = stems.StemsManifest(44100, [stems.StemEntry("piano", "piano.flac", "m", piano_dbfs)])
+    """Las 6 pistas de SW (el piano en `piano_dbfs`, las demás en -30) y su curación: el piano va a Descartadas si
+    está más de 15 dB abajo de la mezcla (en -20 dBFS)."""
+    levels = {name: piano_dbfs if name == "piano" else -30.0 for name in stems.STEMS_FROM_MIX}
+    manifest = stems.StemsManifest(44100, [stems.StemEntry(name, f"{name}.flac", "m", level)
+                                           for name, level in levels.items()])
     stems.write_manifest(paths.stems_manifest_file, manifest)
+    relative = {name: level + 20.0 for name, level in levels.items()}
+    write_stem_curation(paths, relative, discarded=("piano",) if relative["piano"] < -15.0 else ())
+    os.utime(paths.curation_file, (paths.stems_manifest_file.stat().st_mtime + 1,) * 2)
+    features = paths.stems_dir / stem_curation.FEATURES_FILE_NAME
+    features.write_bytes(b"npz")
+    os.utime(features, (paths.stems_manifest_file.stat().st_mtime + 1,) * 2)
 
 
 # Regla de detección.
@@ -164,7 +175,8 @@ def test_manifest_round_trips(tmp_path):
 
 def test_the_refine_marker_the_split_sources_and_the_skipped_models_round_trip(tmp_path):
     manifest = stems.StemsManifest(44100, [stems.StemEntry("piano", "piano.flac", "m", -28.0)], is_refined_marked=True,
-                                   skipped_models={"drumsep.ckpt": stems.SKIP_SILENT_DRUMS}, split_sources=["drums"])
+                                   skipped_models={"drumsep.ckpt": stem_curation.SKIP_DISCARDED_DRUMS},
+                                   split_sources=["drums"])
     path = tmp_path / "stems.json"
     stems.write_manifest(path, manifest)
     assert stems.read_manifest(path) == manifest
@@ -190,9 +202,10 @@ def test_an_unreadable_manifest_is_reported_with_its_code(tmp_path):
 
 
 @pytest.mark.parametrize("level, is_audible", [(-28.0, True), (-49.0, True), (-51.0, False), (-120.0, False)])
-def test_the_piano_stem_is_audible_above_the_silence_threshold(tmp_path, level, is_audible):
-    manifest = stems.StemsManifest(44100, [stems.StemEntry("piano", "piano.flac", "m", level)])
-    assert stems.is_stem_audible(manifest) is is_audible
+def test_a_child_track_is_audible_above_the_silence_threshold(tmp_path, level, is_audible):
+    manifest = stems.StemsManifest(44100, [stems.StemEntry("lead_vocals", "lead_vocals.flac", "m", level)])
+    assert stems.is_child_stem_audible(manifest, "lead_vocals") is is_audible
+    assert not stems.is_child_stem_audible(manifest, "backing_vocals")
 
 
 # Estado y requisitos de los pasos.
@@ -205,14 +218,17 @@ def test_a_band_work_uses_the_separated_piano_and_not_the_mix(tmp_path):
     assert states["separate-stems"].status == StageStatus.MISSING
     assert states["transcribe-piano-stem"].status == StageStatus.MISSING
     assert pipeline.missing_requirements("transcribe-piano-stem", pipeline.derive_stage_states(paths), set()) == [
-        "separate-stems", "separate-vocals", "separate-drums", "separate-others"]
+        "separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others"]
 
 
 @pytest.mark.parametrize("mode", [MODE_PIANO_SOLO, MODE_ORCHESTRA])
-def test_piano_solo_and_orchestra_do_not_separate(tmp_path, mode):
+def test_piano_solo_and_orchestra_separate_but_transcribe_the_mix(tmp_path, mode):
     states = pipeline.derive_stage_states(make_work(tmp_path, ModeChoice(mode, CHOSEN_BY_USER)))
-    assert states["separate-stems"].reason == pipeline.REASON_MODE_NO_SEPARATION
-    assert states["transcribe-piano-stem"].status == StageStatus.NOT_APPLICABLE
+    for stage in pipeline.SEPARATION_STAGES:
+        assert states[stage].status == StageStatus.MISSING, stage
+    for stage in ("transcribe-piano-stem", "transcribe-tracks"):
+        assert states[stage].status == StageStatus.NOT_APPLICABLE
+        assert states[stage].reason == pipeline.REASON_MODE_USES_MIX
     assert states["transcribe-audio"].status == StageStatus.MISSING
 
 
@@ -232,28 +248,32 @@ def test_a_silent_piano_stem_is_not_transcribed(tmp_path):
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_stems(paths, -70.0)
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
-    assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_PIANO_STEM_SILENT
-    # Este manifiesto solo tiene el piano: sin voz no hay letra y sin "otros" no hay curación.
-    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "separate-drums", "transcribe-tracks"]
+    assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_PIANO_DISCARDED
+    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
+                                                      "transcribe-tracks"]
 
 
 def test_an_audible_piano_stem_is_read_with_every_track_after_all_the_separation_and_the_score_is_last(tmp_path):
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_stems(paths, -28.0)
-    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "separate-drums", "transcribe-tracks", "score"]
-    assert pipeline.SEPARATION_STEPS == ("separate-stems", "separate-vocals", "lyrics", "separate-drums",
-                                         "separate-others", "transcribe-tracks", "score")
+    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
+                                                      "transcribe-tracks", "score"]
+    assert pipeline.SEPARATION_STEPS == ("separate-stems", "curate-stems", "separate-vocals", "lyrics",
+                                         "separate-drums", "separate-others", "transcribe-tracks", "score")
     assert pipeline.derive_stage_state(paths, "separate-stems").status == StageStatus.DONE
+    assert pipeline.derive_stage_state(paths, "curate-stems").status == StageStatus.DONE
 
 
-def test_the_import_steps_follow_the_mode():
+def test_the_import_steps_follow_the_mode_and_every_mode_separates():
+    separation = ["separate-stems", "curate-stems"]
     assert pipeline.import_steps(MediaKind.VIDEO, "detect") == ["detect-mode", "analyze"]
-    assert pipeline.import_steps(MediaKind.VIDEO, MODE_BAND) == ["separate-stems", "analyze"]
-    assert pipeline.import_steps(MediaKind.VIDEO, MODE_PIANO_SOLO) == pipeline.pipeline_steps(MediaKind.VIDEO)
-    assert pipeline.import_steps(MediaKind.VIDEO, MODE_ORCHESTRA) == pipeline.pipeline_steps(MediaKind.VIDEO)
+    assert pipeline.import_steps(MediaKind.VIDEO, MODE_BAND) == [*separation, "analyze"]
+    for mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+        assert pipeline.import_steps(MediaKind.VIDEO, mode) == [*pipeline.pipeline_steps(MediaKind.VIDEO), *separation]
+        assert pipeline.steps_after_detection(mode) == ["transcribe-audio", "score", *separation]
     assert pipeline.import_steps(MediaKind.MIDI, "detect") == pipeline.pipeline_steps(MediaKind.MIDI)
-    assert pipeline.steps_after_detection(MODE_BAND) == ["separate-stems"]
-    assert pipeline.steps_after_detection(MODE_PIANO_SOLO) == ["transcribe-audio", "score"]
+    assert pipeline.steps_after_detection(MODE_BAND) == separation
+    assert pipeline.steps_after_detection("") == ["transcribe-audio", "score"]
 
 
 # Fuente de las notas.
@@ -274,7 +294,8 @@ def test_the_score_needs_one_of_the_two_transcriptions(tmp_path):
     write_stems(paths, -28.0)
     paths.notes_file("piano-stem").parent.mkdir(parents=True, exist_ok=True)
     paths.notes_file("piano-stem").write_text("{}", encoding="utf-8")
-    assert pipeline.missing_requirements("score", pipeline.derive_stage_states(paths), set()) == []
+    # The score of a band also waits for the notes of the other tracks.
+    assert pipeline.missing_requirements("score", pipeline.derive_stage_states(paths), set()) == ["transcribe-tracks"]
 
 
 # La etapa de separación completa, con un separador de mentira.
@@ -296,7 +317,12 @@ def run_stage(stage: str, paths: WorkPaths, environment: dict) -> subprocess.Com
 
 
 def run_separation(paths: WorkPaths, environment: dict) -> subprocess.CompletedProcess:
-    return run_stage("separate-stems", paths, environment)
+    """separate-stems and, if it worked, curate-stems (which the next separations need); the result of the first."""
+    result = run_stage("separate-stems", paths, environment)
+    if result.returncode == 0:
+        curated = run_stage("curate-stems", paths, environment)
+        assert curated.returncode == 0, curated.stderr
+    return result
 
 
 def events_of(result: subprocess.CompletedProcess) -> list[dict]:
@@ -323,10 +349,10 @@ def test_separate_others_with_a_silent_other_stem_skips_every_step_and_is_not_ap
     assert result.returncode == 0, result.stderr
     skipped = [event["step"] for event in events_of(result) if event["event"] == "skip"]
     assert skipped == ["download-model", "check-memory", "separate-others", "write-curation"]
-    assert not paths.curation_file.exists()
+    assert "heads" not in json.loads(paths.curation_file.read_text(encoding="utf-8"))
     state = pipeline.derive_stage_state(paths, "separate-others")
     assert state.status == StageStatus.NOT_APPLICABLE
-    assert state.reason == pipeline.REASON_OTHER_STEM_SILENT
+    assert state.reason == pipeline.REASON_OTHER_DISCARDED
 
 
 def test_the_separation_stage_writes_every_stem_and_the_manifest(tmp_path, fake_environment):
@@ -360,7 +386,7 @@ def test_a_silent_separated_piano_leaves_the_piano_transcription_not_applicable(
     result = run_separation(paths, {**fake_environment, "FAKE_SEPARATOR_PIANO_DBFS": "-75"})
     assert result.returncode == 0, result.stderr
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
-    assert state.reason == pipeline.REASON_PIANO_STEM_SILENT
+    assert state.reason == pipeline.REASON_PIANO_DISCARDED
     assert pipeline.steps_after_separation(paths) == [
         "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks"]
 
@@ -394,8 +420,8 @@ def split_all(paths: WorkPaths, environment: dict) -> None:
 def test_the_split_stages_come_after_the_separation_and_before_reading_notes():
     order = [stage.id for stage in pipeline.STAGES]
     for stage in SPLIT_STAGES:
-        assert order.index("separate-stems") < order.index(stage) < order.index("transcribe-tracks")
-        assert pipeline.STAGES_BY_ID[stage].requires == ("separate-stems",)
+        assert order.index("curate-stems") < order.index(stage) < order.index("transcribe-tracks")
+        assert pipeline.STAGES_BY_ID[stage].requires == ("curate-stems",)
         assert pipeline.STAGES_BY_ID[stage].resource == pipeline.Resource.GPU
     assert order.index("separate-vocals") < order.index("lyrics") < order.index("separate-drums")
     assert pipeline.STAGES_BY_ID["lyrics"].requires == ("separate-vocals",)
@@ -406,13 +432,13 @@ def test_a_split_stage_needs_the_separation_first(tmp_path, stage):
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     states = pipeline.derive_stage_states(paths)
     assert states[stage].status == StageStatus.MISSING
-    assert pipeline.missing_requirements(stage, states, set()) == ["separate-stems"]
+    assert pipeline.missing_requirements(stage, states, set()) == ["curate-stems"]
 
 
 @pytest.mark.parametrize("mode", [MODE_PIANO_SOLO, MODE_ORCHESTRA])
-def test_the_split_stages_are_not_applicable_when_the_work_is_not_separated(tmp_path, mode):
+def test_the_split_stages_apply_in_every_mode(tmp_path, mode):
     states = pipeline.derive_stage_states(make_work(tmp_path, ModeChoice(mode, CHOSEN_BY_USER)))
-    assert all(states[stage].reason == pipeline.REASON_MODE_NO_SEPARATION for stage in SPLIT_STAGES)
+    assert all(states[stage].status == StageStatus.MISSING for stage in SPLIT_STAGES)
 
 
 def test_each_split_stage_adds_its_own_stems_to_the_same_manifest(tmp_path, fake_environment):
@@ -434,11 +460,15 @@ def test_each_split_stage_adds_its_own_stems_to_the_same_manifest(tmp_path, fake
 
 
 @pytest.mark.parametrize("stage, levels, skipped, missing_stems", [
-    ("separate-vocals", {"FAKE_SEPARATOR_VOCALS_DBFS": "-80"}, {"fake-karaoke.ckpt": stems.SKIP_SILENT_VOCALS},
-     stems.STEMS_FROM_VOCALS),
-    ("separate-drums", {"FAKE_SEPARATOR_DRUMS_DBFS": "-80"}, {"fake-drumsep.ckpt": stems.SKIP_SILENT_DRUMS},
-     stems.STEMS_FROM_DRUMS),
-], ids=["sin-voz", "sin-bateria"])
+    ("separate-vocals", {"FAKE_SEPARATOR_VOCALS_DBFS": "-80"},
+     {stems.SPLIT_MODEL_FILES["vocals"]: stem_curation.SKIP_DISCARDED_VOCALS}, stems.STEMS_FROM_VOCALS),
+    ("separate-drums", {"FAKE_SEPARATOR_DRUMS_DBFS": "-80"},
+     {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_DISCARDED_DRUMS}, stems.STEMS_FROM_DRUMS),
+    ("separate-drums", {"FAKE_SEPARATOR_DRUMS_KIND": "percussion"},
+     {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_PERCUSSION}, stems.STEMS_FROM_DRUMS),
+    ("separate-drums", {"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"},
+     {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_DOUBTFUL_DRUMS}, stems.STEMS_FROM_DRUMS),
+], ids=["sin-voz", "sin-bateria", "percusion", "bateria-dudosa"])
 def test_a_split_stage_with_a_silent_source_skips_its_model_and_is_done(tmp_path, fake_environment, stage, levels,
                                                                          skipped, missing_stems):
     paths = separated_work(tmp_path, fake_environment, **levels)
@@ -449,6 +479,38 @@ def test_a_split_stage_with_a_silent_source_skips_its_model_and_is_done(tmp_path
     assert all(manifest.entry(name) is None and not paths.stem_file(name).exists() for name in missing_stems)
     assert ("skip", stage) in [(event["event"], event.get("step")) for event in events_of(result)]
     assert pipeline.derive_stage_state(paths, stage).status == StageStatus.DONE
+
+
+def add_decision(paths: WorkPaths, decision: dict) -> None:
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    payload["user_decisions"].append(decision)
+    paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
+
+
+@pytest.mark.parametrize("levels, decision", [
+    ({"FAKE_SEPARATOR_DRUMS_DBFS": "-80"}, {"action": "recover", "key": "mix/drums"}),
+    ({"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"}, {"action": "answer", "key": "mix/drums", "choice": "Batería"}),
+], ids=["recuperada", "respondida"])
+def test_a_skipped_drum_split_is_missing_again_when_the_user_keeps_a_drum_kit(tmp_path, fake_environment, levels,
+                                                                              decision):
+    paths = separated_work(tmp_path, fake_environment, **levels)
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
+    add_decision(paths, decision)
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.MISSING
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    manifest = stems.read_manifest(paths.stems_manifest_file)
+    assert manifest.skipped_models == {} and manifest.entry("kick") is not None
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
+
+
+def test_percussion_is_not_split_and_answering_percussion_keeps_it_whole(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="doubtful")
+    state = pipeline.derive_stage_state(paths, "separate-drums")
+    assert (state.status, state.reason) == (StageStatus.NOT_APPLICABLE, pipeline.REASON_DRUMS_NOT_SPLIT)
+    add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Percusión"})
+    assert pipeline.derive_stage_state(paths, "separate-drums").reason == pipeline.REASON_DRUMS_NOT_SPLIT
+    assert "separate-drums" not in pipeline.steps_after_separation(paths)
 
 
 def test_the_split_stages_run_even_when_the_piano_is_silent(tmp_path, fake_environment):

@@ -100,6 +100,23 @@
       ]
     },
     {
+      "id": "efficientat-mn10-as",
+      "name": "EfficientAT mn10_as (Florian Schmid)",
+      "role": "tagging",
+      "author": "Florian Schmid",
+      "origin": "https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1",
+      "license": "MIT (repository; the release declares no other for the weights)",
+      "note": "AudioSet tagger that tells a drum kit from orchestral percussion in the drums track. Release v0.0.1; GitHub publishes no digest for the asset: the sha256 is the one of the downloaded file (same size as the release).",
+      "files": [
+        {
+          "name": "mn10_as_mAP_471.pt",
+          "sha256": "0bd7dc2443af498c289a2e739f02ebb515d6aa3fd3ab9db539c86123ae368a4e",
+          "size": 19708753,
+          "urls": ["https://github.com/fschmid56/EfficientAT/releases/download/v0.0.1/mn10_as_mAP_471.pt"]
+        }
+      ]
+    },
+    {
       "id": "yourmt3-moe-multi",
       "name": "YourMT3+ YPTF.MoE+Multi (noPS)",
       "role": "transcription",

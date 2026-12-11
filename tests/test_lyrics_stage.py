@@ -37,7 +37,7 @@ def test_lyrics_runs_as_soon_as_the_lead_vocals_exist_on_the_gpu():
 def test_after_the_separation_lyrics_goes_right_after_the_vocals(tmp_path):
     paths = make_band_work(tmp_path)
     assert pipeline.steps_after_separation(paths)[:3] == ["separate-vocals", "lyrics", "separate-drums"]
-    assert pipeline.SEPARATION_STEPS[1:4] == ("separate-vocals", "lyrics", "separate-drums")
+    assert pipeline.SEPARATION_STEPS[2:5] == ("separate-vocals", "lyrics", "separate-drums")
 
 
 def test_lyrics_is_missing_with_an_audible_lead_vocals_track(tmp_path):
@@ -61,12 +61,12 @@ def test_lyrics_is_not_applicable_when_there_is_no_lead_vocals_track(tmp_path):
     assert state.reason == pipeline.REASON_NO_LEAD_VOCALS
 
 
-def test_lyrics_is_not_applicable_without_separation(tmp_path):
+def test_lyrics_is_not_applicable_in_piano_solo(tmp_path):
     paths = WorkPaths(tmp_path / "work")
     paths.work_file.parent.mkdir(parents=True)
     paths.work_file.write_text(json.dumps({"mode": ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_USER).to_payload()}),
                                encoding="utf-8")
-    assert pipeline.derive_stage_state(paths, "lyrics").reason == pipeline.REASON_MODE_NO_SEPARATION
+    assert pipeline.derive_stage_state(paths, "lyrics").reason == pipeline.REASON_MODE_NO_LYRICS
 
 
 def test_lyrics_waits_for_the_vocals_split_in_the_plan(tmp_path):

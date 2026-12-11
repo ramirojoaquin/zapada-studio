@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from curated_work import write_curation
+from curated_work import write_curation, write_stem_curation
 
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.transcription.track_notes import record_track
@@ -56,8 +56,49 @@ def test_a_band_lists_its_parts_with_suggested_instruments(tmp_path):
     assert found["drums"].can_transcribe and found["drums"].notes_source == "track-drums"
     assert (found["piano"].stage, found["piano"].notes_source) == ("transcribe-piano-stem", "piano-stem")
     assert {part.stage for track, part in found.items() if track != "piano"} == {"transcribe-track"}
+    # A work separated before curate-stems: its SW tracks keep the old level rule until that stage runs.
     assert (found["other"].can_transcribe, found["other"].reason) == (False, "track-silent")
     assert not any(part.has_notes for part in parts)
+
+
+SW_LEVELS = {"vocals": -2.0, "drums": -2.0, "bass": 2.0, "guitar": -11.0, "piano": -16.0, "other": -52.0}
+
+
+def test_the_sw_tracks_in_discarded_are_not_parts_and_a_recovered_one_is(tmp_path):
+    paths = make_work(tmp_path, BAND)
+    write_stem_curation(paths, SW_LEVELS, discarded=("piano", "other"))
+    assert [part.track for part in available_parts(tmp_path)] == ["lead_vocals", "backing_vocals", "drums", "bass",
+                                                                  "guitar"]
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    payload["user_decisions"].append({"key": "mix/piano", "action": "recover"})
+    paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
+    assert "piano" in by_track(available_parts(tmp_path))
+
+
+def test_a_silent_child_track_is_listed_but_not_transcribed(tmp_path):
+    make_work(tmp_path, {**BAND, "backing_vocals": -70.0})
+    found = by_track(available_parts(tmp_path))
+    assert (found["backing_vocals"].can_transcribe, found["backing_vocals"].reason) == (False, "track-silent")
+
+
+def test_percussion_is_one_part_with_the_timpani_and_needs_no_drum_pieces(tmp_path):
+    tracks = {name: level for name, level in BAND.items()
+              if name not in ("kick", "snare", "toms", "hi_hat", "ride", "crash")}
+    paths = make_work(tmp_path, tracks)
+    write_stem_curation(paths, SW_LEVELS, drums_kind="percussion")
+    drums = by_track(available_parts(tmp_path))["drums"]
+    assert (drums.suggested_instrument, drums.can_transcribe, drums.reason) == ("timpani", True, "")
+    write_stem_curation(paths, SW_LEVELS, drums_kind="drum-kit")
+    drums = by_track(available_parts(tmp_path))["drums"]
+    assert (drums.suggested_instrument, drums.reason) == ("drum-kit", "drums-not-separated")
+
+
+def test_piano_solo_and_orchestra_works_have_only_the_mix_part_even_when_separated(tmp_path):
+    paths = make_work(tmp_path, BAND)
+    for mode in ("piano_solo", "orchestra"):
+        paths.work_file.write_text(json.dumps({"version": 1, "title": "Obra", "mode": {"value": mode}}),
+                                   encoding="utf-8")
+        assert [part.track for part in available_parts(tmp_path)] == [MIX_PART]
 
 
 def test_a_transcribed_track_shows_its_notes_and_the_instrument_it_used(tmp_path):

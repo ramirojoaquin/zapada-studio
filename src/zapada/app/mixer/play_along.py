@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 
-from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QKeyEvent
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -62,6 +62,13 @@ POPOVER_LIST_HEIGHT = 380
 OPTION_ICON_SIZE = 16
 
 
+def play_along_unavailable_text() -> str:
+    """Why Yo toco is off in a work with a single kept track (tooltip and message of its actions)."""
+    return QCoreApplication.translate(
+        "PlayAlong", "Play along needs at least 2 tracks: this work has a single one. Recover a track from Discarded "
+                     "or raise the Sensitivity in the Tracks panel")
+
+
 class PlayAlongControl(QWidget):
     """In the header: "Yo toco", the switch and a button with the chosen part and its mode that opens the panel."""
 
@@ -88,6 +95,7 @@ class PlayAlongControl(QWidget):
         layout.addWidget(self.part_button)
         self._state = MixState()
         self._part_name: Callable[[], str] = str
+        self._is_possible = True
         self.switch.toggled.connect(self.enabled_toggled)
         self.part_button.clicked.connect(self.panel_requested)
         bind_call(self, self._retranslate)
@@ -109,6 +117,13 @@ class PlayAlongControl(QWidget):
         self.part_button.style().polish(self.part_button)
         self._retranslate()
 
+    def set_possible(self, is_possible: bool) -> None:
+        """With a single kept track the switch and the part button stay visible but off, with the reason."""
+        self._is_possible = is_possible
+        self.switch.setEnabled(is_possible)
+        self.part_button.setEnabled(is_possible)
+        self._retranslate()
+
     def _retranslate(self) -> None:
         self.label.setText(self.tr("Play along"))
         state = self._state
@@ -120,6 +135,11 @@ class PlayAlongControl(QWidget):
         else:
             text = self.tr("{part}: muted").format(part=self._part_name())
         self.part_button.setText(text)
+        if not self._is_possible:
+            for widget in (self.label, self.switch, self.part_button):
+                widget.setToolTip(play_along_unavailable_text())
+            return
+        self.label.setToolTip("")
         self.part_button.setToolTip(self.tr("Choose which part you play and how it sounds  (Y turns it on or off)"))
         self.switch.setToolTip(self.tr("Play along: your part goes quiet so you can play it  (Y)"))
 

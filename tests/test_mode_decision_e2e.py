@@ -157,8 +157,8 @@ def test_continue_now_skips_the_rest_of_the_countdown(window, detected_import, c
     finish_detection(window, session, ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
     click(panel.follow_now_button)
     assert session.mode_question == ModeQuestion.NONE and not panel.isVisible()
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
-    assert "separate-stems" not in stages(session)
+    # Piano solo and orchestra transcribe the mix and are separated too (every mode separates).
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
 
 
 def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, detected_import, clock):
@@ -177,8 +177,8 @@ def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, d
     assert "separate-stems" not in stages(session), "la cuenta no sigue cuando pidió cambiar"
     click(decision.mode_buttons[MODE_ORCHESTRA])
     assert not decision.isVisible() and not panel.isVisible()
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
-    assert "separate-stems" not in stages(session)
+    # Piano solo and orchestra transcribe the mix and are separated too (every mode separates).
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
     assert (stored_mode(session).value, stored_mode(session).chosen_by) == (MODE_ORCHESTRA, CHOSEN_BY_USER)
 
 
@@ -249,7 +249,8 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
                                     "It is waiting for your decision.")
     analyze = next(job for job in session.jobs if job.stage == "analyze")
     assert analyze.is_active, "el análisis, común a banda y orquesta, ya está en la cola"
-    assert "separate-stems" not in stages(session) and "transcribe-audio" not in stages(session)
+    # Band and orchestra both separate: the separation runs meanwhile, the transcription waits for the mode.
+    assert "separate-stems" in stages(session) and "transcribe-audio" not in stages(session)
     qtbot.wait(400)
     assert session.mode_question == ModeQuestion.DOUBTFUL
 
@@ -274,7 +275,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     click(decision.mode_buttons[MODE_BAND])
     assert not preview.is_playing, "elegir el modo frena la escucha"
     assert not panel.isVisible()
-    assert stages(session)[-1] == "separate-stems"
+    assert stages(session)[-2:] == ["separate-stems", "curate-stems"] and "transcribe-audio" not in stages(session)
     stored = stored_mode(session)
     assert (stored.value, stored.chosen_by, stored.doubtful) == (MODE_BAND, CHOSEN_BY_USER, False)
 

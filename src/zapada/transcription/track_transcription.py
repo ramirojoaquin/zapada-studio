@@ -42,6 +42,7 @@ from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engine_environment, engines
 from zapada.separation import stems
 from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
 from zapada.transcription import drum_hits, section_split
 from zapada.transcription.note_choices import (
     DEFAULT_SENSITIVITY,
@@ -198,6 +199,16 @@ def find_instrument(instrument_id: str) -> Instrument:
         raise CodedError("instrument-unknown", str(error), instrument=instrument_id) from error
 
 
+def is_track_audible(manifest: stems.StemsManifest, curation: StemCuration | None, track: str) -> bool:
+    """A SW track has something to transcribe unless the curation sent it to Discarded; a child track (lead vocals, a
+    drum piece) unless it is below the silence level. The drum kit without its own track is judged by its pieces."""
+    if manifest.entry(track) is None:
+        return track == DRUM_TRACK
+    if track in stems.STEMS_FROM_MIX:
+        return is_stem_kept(manifest, curation, track)
+    return stems.is_child_stem_audible(manifest, track)
+
+
 def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[str, dict[str, Path], dict]:
     """El modo de transcripción, los archivos de las pistas que hay que leer (nombre a ruta) y el origen que guarda
     tracks.json; CodedError si la pista o la ficha no sirven."""
@@ -209,15 +220,16 @@ def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[s
         return check_curated_unit(paths, track, instrument, mode)
     if manifest.entry(track) is None and track != DRUM_TRACK:
         raise CodedError("track-missing", track=track)
-    if mode is None or (mode == DRUM_HITS) != is_drum_track(track):
+    curation = read_stem_curation(paths.curation_file)
+    is_hits_track = is_drum_track(track) and not (track == DRUM_TRACK and curation is not None
+                                                  and curation.is_percussion)
+    if mode is None or (mode == DRUM_HITS) != is_hits_track:
         raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
+    if not is_track_audible(manifest, curation, track):
+        raise CodedError("track-silent", track=track)
     if mode != DRUM_HITS:
-        if not stems.is_stem_audible(manifest, track):
-            raise CodedError("track-silent", track=track)
         files = {track: paths.stems_dir / manifest.entry(track).file}
         return mode, files, origin_of(paths, ORIGIN_STEM, files)
-    if track == DRUM_TRACK and manifest.entry(DRUM_TRACK) is not None and not stems.is_stem_audible(manifest, track):
-        raise CodedError("track-silent", track=track)
     if any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
         raise CodedError("drums-not-separated")
     files = {piece: paths.stems_dir / manifest.entry(piece).file for piece in stems.STEMS_FROM_DRUMS}

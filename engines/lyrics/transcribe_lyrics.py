@@ -161,7 +161,7 @@ def load_lead_vocals(paths):
     stem_file = paths.stem_file(stems.LEAD_VOCALS_STEM)
     if manifest.entry(stems.LEAD_VOCALS_STEM) is None or not stem_file.is_file():
         raise CodedError("lyrics-no-lead-vocals", path=str(stem_file))
-    if not stems.is_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
+    if not stems.is_child_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
         raise CodedError("lyrics-lead-vocals-silent", path=str(stem_file))
     return whisperx.load_audio(str(stem_file))
 

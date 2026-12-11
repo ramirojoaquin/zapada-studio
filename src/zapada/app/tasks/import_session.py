@@ -7,6 +7,9 @@ When the mode detection (IMP-04) ends the import waits: if the detection is conf
 AUTO_CONTINUE_SECONDS with the detected mode, unless the user asks to go on now or to change the mode (the countdown
 stops and waits for the choice); if it is doubtful it asks and, meanwhile, queues what serves the possible modes
 (pipeline.shared_steps). From the start the list shows the steps that come next (`expected_stages`).
+
+Every mode separates. When the curation of the separation (curate-stems) ends, what follows depends on which tracks
+stayed (pipeline.steps_after_separation); if the mode is still undecided then, it waits for the decision.
 """
 from __future__ import annotations
 
@@ -31,8 +34,9 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 FETCH_STAGE = "fetch"
-# Steps whose result decides what is queued next (the detection chooses the mode, the separation enables the piano).
-FOLLOW_UP_STAGES = ("detect-mode", "separate-stems")
+# Steps whose result decides what is queued next (the detection chooses the mode, the curation of the separation says
+# which tracks stayed).
+FOLLOW_UP_STAGES = ("detect-mode", "curate-stems")
 # With a confident detection the import goes on by itself after this time, if nobody asked for something else (IMP-04).
 AUTO_CONTINUE_SECONDS = 10.0
 # How often the clock is checked during the countdown: finer than a second so the number does not jump by two.
@@ -75,6 +79,7 @@ class ImportSession(TaskSession):
         self.fetch_job = fetch_job
         self.pending_stages = pipeline.import_steps(request.kind, request.mode)
         self.awaiting_stages: set[str] = set()
+        self.is_separation_follow_up_deferred = False
         self.is_promotion_pending = False
         self.final_label = lambda: translate("TaskProgress", "Open work")
         self.expected_stages = self._announce_missing(pipeline.announced_steps(request.mode, request.is_lyrics_wanted)
@@ -121,8 +126,9 @@ class ImportSession(TaskSession):
             self.changed.emit()
 
     def continue_after(self, job: Job) -> None:
-        """A job of this import ended: if it was the detection or the separation, queues what follows from the result
-        (detected mode, separated piano with sound)."""
+        """A job of this import ended: if it was the detection or the curation of the separation, queues what follows
+        from the result (detected mode, tracks that stayed). If the mode is still undecided, what follows the
+        separation waits for it (piano solo and orchestra do not transcribe the separated tracks)."""
         if job.stage not in self.awaiting_stages or job.is_active:
             return
         self.awaiting_stages.discard(job.stage)
@@ -132,6 +138,13 @@ class ImportSession(TaskSession):
         if job.stage == "detect-mode":
             self._wait_for_mode(paths)
             return
+        if self.is_awaiting_mode:
+            self.is_separation_follow_up_deferred = True
+            return
+        self._follow_separation(paths)
+
+    def _follow_separation(self, paths: WorkPaths) -> None:
+        self.is_separation_follow_up_deferred = False
         self.expected_stages = []
         self._enqueue_follow_up(pipeline.steps_after_separation(paths, self.request.is_lyrics_wanted))
 
@@ -232,6 +245,8 @@ class ImportSession(TaskSession):
         self.expected_stages = self._announce_missing(pipeline.announced_steps(mode, self.request.is_lyrics_wanted))
         follow_up = [stage for stage in pipeline.steps_after_detection(mode) if not self._has_stage(stage)]
         self._enqueue_follow_up(follow_up)
+        if self.is_separation_follow_up_deferred:
+            self._follow_separation(WorkPaths(self.root))
         self.changed.emit()
 
     def _announce_missing(self, stages: list[str]) -> list[str]:

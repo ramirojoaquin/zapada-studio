@@ -27,16 +27,16 @@ ALL_STEMS = ("vocals", *STEMS_FROM_VOCALS, "drums", *STEMS_FROM_DRUMS, "bass", "
 # Pistas madre y sus hijas: el mezclador suena la madre mientras ninguna hija cambia, y las hijas cuando alguna sí.
 STEM_CHILDREN = {"vocals": STEMS_FROM_VOCALS, "drums": STEMS_FROM_DRUMS}
 PIANO_STEM = "piano"
-# Nivel RMS (dBFS) por debajo del cual la pista de piano se considera vacía y no se transcribe. Medido en una canción
-# de banda con piano (docs/app.md): el piano separado queda en -28 dBFS y la pista más baja con música continua en -43
-# (coros de fondo); solo los platillos sueltos (ride, crash) bajan de -57 por tocar apenas unos golpes. -50 queda
-# entre ambos: no descarta un piano tímido y sí lo que es solo residuo de la separación.
-PIANO_STEM_SILENT_DBFS = -50.0
-# Pistas madre que se separan en sus hijas, cada una en su etapa (separate-vocals y separate-drums).
+# RMS level (dBFS) below which a child track (lead vocals, a drum piece) counts as silent. The 6 SW tracks are not
+# judged by a fixed level: the curation (curate-stems) keeps them or sends them to Discarded relative to the mix; only
+# a work separated before that stage uses this level for them until it runs (stem_curation.is_stem_kept). The
+# children are not curated; measured on a band song (docs/app.md) the quietest track with continuous music is at -43
+# (backing vocals) and only loose cymbals (ride, crash) go below -57: -50 sits between them.
+SILENT_STEM_DBFS = -50.0
+# Pistas madre que se separan en sus hijas, cada una en su etapa (separate-vocals y separate-drums), y el modelo que
+# las separa.
 SPLIT_SOURCES = ("vocals", "drums")
-# Motivos por los que separate-vocals o separate-drums saltan su modelo (clave `skipped_models` del manifiesto).
-SKIP_SILENT_VOCALS = "silent-vocals"
-SKIP_SILENT_DRUMS = "silent-drums"
+SPLIT_MODEL_FILES = {"vocals": "bs_roformer_karaoke_frazer_becruily.ckpt", "drums": "MDX23C-DrumSep-aufr33-jarredou.ckpt"}
 # Lo que se mide de una pista silenciosa del todo (la RMS de ceros).
 SILENCE_DBFS = -120.0
 
@@ -132,7 +132,8 @@ def present_children(stem_names) -> dict[str, list[str]]:
             for parent, children in STEM_CHILDREN.items() if parent in names}
 
 
-def is_stem_audible(manifest: StemsManifest, name: str = PIANO_STEM, threshold_dbfs: float = PIANO_STEM_SILENT_DBFS) -> bool:
-    """La pista existe en el manifiesto y su nivel RMS supera el umbral de silencio."""
+def is_child_stem_audible(manifest: StemsManifest, name: str) -> bool:
+    """The child track (lead vocals, backing vocals or a drum piece) is in the manifest and its RMS level is above
+    SILENT_STEM_DBFS."""
     entry = manifest.entry(name)
-    return entry is not None and entry.rms_dbfs > threshold_dbfs
+    return entry is not None and entry.rms_dbfs > SILENT_STEM_DBFS

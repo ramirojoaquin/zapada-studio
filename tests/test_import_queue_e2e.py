@@ -142,14 +142,14 @@ def drive_dialog(window, qtbot, steps) -> None:
 
 
 def finish_session(window, session) -> None:
-    """La importación termina entera: el fetch deja la obra y cada paso encolado termina bien."""
+    """La importación termina entera: el fetch deja la obra y cada paso encolado termina bien, también los que se
+    encolan al terminar otro (lo que sigue a la curación de las pistas)."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": session.title, "kind": "audio"}), encoding="utf-8")
     window.queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
-    for job in list(session.jobs):
-        if job.is_active:
-            window.queue._finish(job, JobStatus.DONE, exit_code=0)
+    while active := [job for job in session.jobs if job.is_active]:
+        window.queue._finish(active[0], JobStatus.DONE, exit_code=0)
 
 
 def search_and_wait(dialog: NewWorkDialog, qtbot, text: str) -> None:

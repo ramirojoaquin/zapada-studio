@@ -2,8 +2,13 @@
 engines/separation/separate.py y deja las mismas pistas y el mismo manifiesto, con tonos en lugar de música.
 
 Lo invoca zapada.runtime.engines a través de ZAPADA_ENGINE_PYTHON (un envoltorio que descarta el primer
-argumento, la ruta de separate.py). Variables: FAKE_SEPARATOR_<PIANO|VOCALS|DRUMS>_DBFS, nivel de esa pista;
-FAKE_SEPARATOR_FAIL, un código de error que se informa en lugar de separar."""
+argumento, la ruta de separate.py). Variables: FAKE_SEPARATOR_<PISTA>_DBFS, nivel de esa pista;
+FAKE_SEPARATOR_DRUMS_KIND (drum-kit, percussion o doubtful), lo que "oye" EfficientAT en la batería;
+FAKE_SEPARATOR_FAIL, un código de error que se informa en lugar de separar.
+
+La curación de las 6 pistas (curate) es la real (zapada.separation.recuration) con la mezcla fija en MIX_DBFS (el
+audio.wav de las pruebas no es audio) y cada pista en su propia frecuencia, para que ninguna parezca filtración de
+otra."""
 from __future__ import annotations
 
 import os
@@ -14,18 +19,18 @@ import numpy as np
 import soundfile
 
 from zapada.errors import CodedError, run_cli
+from zapada.files import file_lock, write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.separation import curation
+from zapada.separation import curation, recuration
+from zapada.separation.stem_curation import read_stem_curation, split_skip_reason, stem_key
 from zapada.separation.stems import (
     OTHERS_STEM,
-    SKIP_SILENT_DRUMS,
-    SKIP_SILENT_VOCALS,
+    SPLIT_MODEL_FILES,
     STEMS_FROM_DRUMS,
     STEMS_FROM_MIX,
     STEMS_FROM_VOCALS,
     StemEntry,
     StemsManifest,
-    is_stem_audible,
     read_manifest,
     write_manifest,
 )
@@ -39,9 +44,27 @@ MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memo
 OTHERS_GROUP = "separate-others"
 OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("check-memory", 1, OTHERS_GROUP),
                PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
-# Separaciones de una pista madre (comandos vocals y drums): etapa, modelo, pistas que da, motivo si se salta.
-SPLIT_MODELS = {"vocals": ("separate-vocals", "fake-karaoke.ckpt", STEMS_FROM_VOCALS, SKIP_SILENT_VOCALS),
-                "drums": ("separate-drums", "fake-drumsep.ckpt", STEMS_FROM_DRUMS, SKIP_SILENT_DRUMS)}
+CURATE_GROUP = "curate-stems"
+CURATE_PLAN = (PlannedStep("download-model", 1, CURATE_GROUP), PlannedStep("measure-stems", 3, CURATE_GROUP),
+               PlannedStep("classify-drums", 2, CURATE_GROUP), PlannedStep("write-curation", 1, CURATE_GROUP))
+# Separaciones de una pista madre (comandos vocals y drums): etapa, modelo y pistas que da.
+# Usa los nombres de los modelos de verdad: el estado de la etapa los lee en `skipped_models`.
+SPLIT_MODELS = {"vocals": ("separate-vocals", SPLIT_MODEL_FILES["vocals"], STEMS_FROM_VOCALS),
+                "drums": ("separate-drums", SPLIT_MODEL_FILES["drums"], STEMS_FROM_DRUMS)}
+# Nivel de la mezcla contra el que se miden las pistas: -30 dBFS queda 10 dB abajo, una pista en -80, vacía.
+MIX_DBFS = -20.0
+# Frecuencia de cada pista (Hz), lejos una de otra.
+STEM_FREQUENCIES = {"vocals": 440.0, "drums": 3000.0, "bass": 60.0, "guitar": 1200.0, "piano": 220.0,
+                    "other": 7000.0}
+# Lo que "oye" EfficientAT en la batería, por veredicto (medias de las clases que lee la regla).
+DRUMS_SCORES = {
+    "drum-kit": {"Drum kit": 0.6, "Snare drum": 0.4, "Bass drum": 0.3, "Hi-hat": 0.2, "Cymbal": 0.1, "Timpani": 0.01,
+                 "Silence": 0.01},
+    "percussion": {"Drum kit": 0.05, "Snare drum": 0.04, "Bass drum": 0.03, "Hi-hat": 0.01, "Cymbal": 0.01,
+                   "Timpani": 0.6, "Silence": 0.01},
+    "doubtful": {"Drum kit": 0.2, "Snare drum": 0.1, "Bass drum": 0.1, "Hi-hat": 0.05, "Cymbal": 0.05,
+                 "Timpani": 0.25, "Silence": 0.01},
+}
 
 
 def split_plan(stage: str) -> tuple[PlannedStep, ...]:
@@ -49,10 +72,10 @@ def split_plan(stage: str) -> tuple[PlannedStep, ...]:
             PlannedStep(stage, 10, stage), PlannedStep("write-stems", 1, stage))
 
 
-def write_tone(path: Path, level_dbfs: float) -> None:
+def write_tone(path: Path, level_dbfs: float, frequency: float = 440.0) -> None:
     amplitude = 10 ** (level_dbfs / 20) * 2 ** 0.5
     time_axis = np.arange(int(SAMPLE_RATE * SECONDS)) / SAMPLE_RATE
-    soundfile.write(str(path), amplitude * np.sin(2 * np.pi * 440 * time_axis), SAMPLE_RATE, format="FLAC")
+    soundfile.write(str(path), amplitude * np.sin(2 * np.pi * frequency * time_axis), SAMPLE_RATE, format="FLAC")
 
 
 def check_memory(reporter: ProgressReporter) -> None:
@@ -79,14 +102,44 @@ def run_mix(stems_dir: Path) -> int:
     with reporter.step("write-stems"):
         manifest = StemsManifest(SAMPLE_RATE, models={"fake.ckpt": ",".join(STEMS_FROM_MIX)})
         for name in STEMS_FROM_MIX:
-            write_tone(stems_dir / f"{name}.flac", level_of(name))
+            write_tone(stems_dir / f"{name}.flac", level_of(name), STEM_FREQUENCIES[name])
             manifest.stems.append(StemEntry(name, f"{name}.flac", "fake.ckpt", level_of(name)))
         write_manifest(stems_dir / "stems.json", manifest)
     return 0
 
 
+def run_curate(stems_dir: Path) -> int:
+    """La curación real de las 6 pistas, con la mezcla en MIX_DBFS y EfficientAT de mentira."""
+    reporter = ProgressReporter()
+    reporter.plan(CURATE_PLAN)
+    manifest = read_manifest(stems_dir / "stems.json")
+    with reporter.step("measure-stems"):
+        stems, features = [], {}
+        for entry in manifest.stems:
+            if entry.name in STEMS_FROM_MIX:
+                level, rms_db, band = recuration.measure_file(stems_dir / entry.file)
+                stems.append({"key": stem_key(entry.name), "stem": entry.name, "level_db": round(level - MIX_DBFS, 2),
+                              "file": entry.file})
+                features[stem_key(entry.name)] = (rms_db, band)
+        mix_part = {"input_db": MIX_DBFS, "stems": stems, "discarded": []}
+        recuration.write_features(recuration.stem_features_file(stems_dir), features)
+    reporter.skip("download-model")
+    drums = recuration.drums_to_classify(mix_part)
+    classification = None
+    if drums is None:
+        reporter.skip("classify-drums")
+    else:
+        with reporter.step("classify-drums"):
+            kind = os.environ.get("FAKE_SEPARATOR_DRUMS_KIND", "drum-kit")
+            classification = {"level_db": drums["level_db"], "model": "fake-efficientat.pt",
+                              "scores": DRUMS_SCORES[kind], "windows": 1}
+    with reporter.step("write-curation"):
+        recuration.write_stem_curation(stems_dir, manifest, mix_part, features, classification)
+    return 0
+
+
 def run_split(stems_dir: Path, source: str) -> int:
-    stage, model, names, reason = SPLIT_MODELS[source]
+    stage, model, names = SPLIT_MODELS[source]
     reporter = ProgressReporter()
     reporter.plan(split_plan(stage))
     reporter.subject(stage, "tracks", names)
@@ -94,7 +147,8 @@ def run_split(stems_dir: Path, source: str) -> int:
     check_memory(reporter)
     manifest = read_manifest(stems_dir / "stems.json")
     manifest.stems = [stem for stem in manifest.stems if stem.name not in names]
-    if is_stem_audible(manifest, source):
+    reason = split_skip_reason(read_stem_curation(stems_dir / curation.CURATION_FILE_NAME), source)
+    if not reason:
         with reporter.step(stage):
             manifest.skipped_models.pop(model, None)
             manifest.models[model] = ",".join(names)
@@ -111,12 +165,13 @@ def run_split(stems_dir: Path, source: str) -> int:
 
 
 def run_others(stems_dir: Path) -> int:
-    """Curación de mentira: si "otros" está en silencio no escribe nada (la etapa no aplica); si no, deja un
-    curation.json vacío de unidades con la versión 2."""
+    """Mega de mentira: si la curación mandó "otros" a Descartadas no escribe nada (la etapa no aplica); si no, suma
+    a curation.json una parte del Mega sin cabezas ni unidades."""
     reporter = ProgressReporter()
     reporter.plan(OTHERS_PLAN)
-    manifest = read_manifest(stems_dir / "stems.json")
-    if not is_stem_audible(manifest, OTHERS_STEM):
+    path = stems_dir / curation.CURATION_FILE_NAME
+    stem_curation = read_stem_curation(path)
+    if stem_curation is not None and not stem_curation.is_kept(OTHERS_STEM):
         for planned in OTHERS_PLAN:
             reporter.skip(planned.id)
         return 0
@@ -124,9 +179,12 @@ def run_others(stems_dir: Path) -> int:
     check_memory(reporter)
     with reporter.step("separate-others"):
         reporter.update("separate-others", 1, 1, "blocks")
-    with reporter.step("write-curation"):
-        curation.write_curation_manifest(stems_dir / curation.CURATION_FILE_NAME,
-                                         {"units": [], "discarded": [], "folds": [], "questions": []})
+    with reporter.step("write-curation"), file_lock(path):
+        payload = recuration.read_curation_payload(path) if path.is_file() else {"user_decisions": []}
+        payload.update(version=curation.CURATION_VERSION, source={"stem": OTHERS_STEM, "file": "other.flac",
+                                                                  "input_db": -30.0, "extra_stems": []},
+                       heads=[], measured=[], units=[], discarded=[], folds=[], questions=[], reference_heads=[])
+        write_json_atomically(path, payload, default=float)
     return 0
 
 
@@ -134,6 +192,8 @@ def main() -> int:
     command, *arguments = sys.argv[1:]
     if command == "mix":
         return run_mix(Path(arguments[1]))
+    if command == "curate":
+        return run_curate(Path(arguments[1]))
     if command == "others":
         return run_others(Path(arguments[0]))
     return run_split(Path(arguments[0]), command)

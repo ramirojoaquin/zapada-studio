@@ -45,7 +45,7 @@ TRANSKUN_SOURCES: dict[str, tuple[Callable[[WorkPaths], Path], str]] = {
     "piano-stem": (lambda paths: paths.stem_file("piano"), "separate-stems"),
 }
 SEPARATION_SCRIPT = "separate.py"
-SEPARATION_STAGES = ("separate-stems", "separate-vocals", "separate-drums", "separate-others")
+SEPARATION_STAGES = ("separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others")
 WRITE_MIDI_STEP = "write-midi"
 WRITE_MIDI_FAILED = "write-midi-failed"
 OMR_STATE_FOLDERS = ("config", "data", "cache", "prefs", "javacpp", "documents")
@@ -294,7 +294,8 @@ def write_midi(notes_file: Path, midi_file: Path) -> int:
 
 
 def run_separation(stage: str, arguments: Sequence[str]) -> int:
-    """separate-stems (the mix), separate-vocals and separate-drums (after the stems) and separate-others."""
+    """separate-stems (the mix), curate-stems (the curation of its 6 tracks), separate-vocals and separate-drums
+    (after the curation) and separate-others."""
     work_root = work_argument(arguments, f"{stage} <carpeta-obra>")
     if work_root is None:
         return EXIT_FAILURE
@@ -306,6 +307,11 @@ def run_separation(stage: str, arguments: Sequence[str]) -> int:
                                                 ["mix", str(paths.audio_file), str(paths.stems_dir)]))
     if not require_file(paths.stems_manifest_file, "separate-stems"):
         return EXIT_FAILURE
+    if stage == "curate-stems":
+        if not require_file(paths.audio_file, "fetch"):
+            return EXIT_FAILURE
+        return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
+                                                ["curate", str(paths.audio_file), str(paths.stems_dir)]))
     return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
                                             [stage.removeprefix("separate-"), str(paths.stems_dir)]))
 

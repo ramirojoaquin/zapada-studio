@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from curated_work import write_stem_curation
 from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
@@ -21,6 +22,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.work import work_loader
+from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import (
@@ -160,10 +162,11 @@ def test_each_mode_chosen_with_clicks_reaches_the_import(window, monkeypatch, is
         assert stages == ["detect-mode", "analyze"]
         assert "mode" not in document
     elif mode == MODE_BAND:
-        assert stages == ["separate-stems", "analyze"]
+        assert stages == ["separate-stems", "curate-stems", "analyze"]
         assert mode_value(document) == MODE_BAND
     else:
-        assert stages == pipeline.pipeline_steps(kind)
+        # Piano solo and orchestra transcribe the mix and are separated too.
+        assert stages == [*pipeline.pipeline_steps(kind), "separate-stems", "curate-stems"]
         assert mode_value(document) == mode
     if mode != MODE_DETECT:
         assert document["mode"]["chosen_by"] == CHOSEN_BY_USER
@@ -181,11 +184,18 @@ def test_detected_band_queues_the_whole_separation_then_the_notes_of_all_tracks(
     assert "separate-stems" in queued_stages(window, session)
     assert session.has_follow_up
     separate_job = next(job for job in session.jobs if job.stage == "separate-stems")
-    stems = WorkPaths(session.root).stems_dir
-    stems.mkdir(parents=True)
-    (stems / "stems.json").write_text("{}", encoding="utf-8")
+    paths = WorkPaths(session.root)
+    paths.stems_dir.mkdir(parents=True)
+    write_manifest(paths.stems_manifest_file, StemsManifest(44100, [StemEntry(name, f"{name}.flac", "prueba", -20.0)
+                                                                     for name in STEMS_FROM_MIX]))
     separate_job.status = JobStatus.DONE
     window._on_job_finished(separate_job)
+    # The curation of the 6 tracks decides what the rest of the separation runs: the session waits for it.
+    assert session.has_follow_up and "curate-stems" in queued_stages(window, session)
+    write_stem_curation(paths, {name: -6.0 for name in STEMS_FROM_MIX}, drums_kind="drum-kit")
+    curate_job = next(job for job in session.jobs if job.stage == "curate-stems")
+    curate_job.status = JobStatus.DONE
+    window._on_job_finished(curate_job)
     assert not session.has_follow_up
     assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
                                                    "transcribe-tracks", "score"]
@@ -195,7 +205,7 @@ def test_detected_band_queues_the_whole_separation_then_the_notes_of_all_tracks(
     assert "transcribe-piano-stem" not in stages
 
 
-def test_detected_piano_solo_queues_the_usual_transcription(qtbot, window, monkeypatch):
+def test_detected_piano_solo_queues_the_usual_transcription_and_the_separation(qtbot, window, monkeypatch):
     session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
     finish_fetch(window, session)
     detect_job = next(job for job in session.jobs if job.stage == "detect-mode")
@@ -205,8 +215,8 @@ def test_detected_piano_solo_queues_the_usual_transcription(qtbot, window, monke
     follow_the_detected_mode(window, session)
     stages = queued_stages(window, session)
     assert "transcribe-audio" in stages and "score" in stages
-    assert "separate-stems" not in stages
-    assert not session.has_follow_up
+    assert stages[-2:] == ["separate-stems", "curate-stems"] and "transcribe-tracks" not in stages
+    assert session.has_follow_up
 
 
 def test_a_failed_detection_queues_nothing_more(window, monkeypatch):

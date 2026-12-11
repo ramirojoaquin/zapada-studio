@@ -12,6 +12,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.separation.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
 from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
+from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIND
 
 CONTEXT = "DataNames"
 
@@ -190,6 +191,11 @@ MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames",
 EXTRA_CANDIDATE_NAMES = {
     "Concertina": QT_TRANSLATE_NOOP("DataNames", "Concertina"),
 }
+# The question of the drums track when EfficientAT is not sure (stem_curation.QUESTION_DRUMS_KIND).
+DRUMS_DOUBT_LABEL = QT_TRANSLATE_NOOP("DataNames", "Drum kit or percussion (doubtful)")
+DRUMS_QUESTION = QT_TRANSLATE_NOOP("DataNames", "Is the drums track a drum kit or orchestral percussion (timpani, "
+                                                "bass drum, cymbals)? A drum kit is split into its pieces; "
+                                                "percussion stays whole.")
 
 
 def _translate(source: str) -> str:
@@ -255,6 +261,8 @@ def candidate_name(stored_name: str) -> str:
 def unit_name(unit: CuratedUnit) -> str:
     """El nombre de una pista curada en el idioma vigente: el de su cabeza, el de la duda o el de la ficha que el
     usuario eligió al contestar la pregunta. Lo que no reconoce queda como se guardó."""
+    if unit.name == DRUMS_DOUBT_NAME:
+        return _translate(DRUMS_DOUBT_LABEL)
     ambiguity = AMBIGUOUS.get(unit.head)
     if ambiguity is not None and unit.name == ambiguity["name"]:
         return _translate(DOUBT_NAMES[unit.head])
@@ -274,6 +282,8 @@ def unit_question(unit: CuratedUnit) -> str:
         return ""
     if question.kind == QUESTION_TEXT:
         return question.text
+    if question.kind == QUESTION_DRUMS_KIND:
+        return _translate(DRUMS_QUESTION)
     if question.kind == QUESTION_AMBIGUOUS:
         text = _translate(DOUBT_QUESTIONS[question.head])
     else:

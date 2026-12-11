@@ -10,6 +10,7 @@ from zapada.audio.track_tree import (
     active_preset,
     audible_tracks,
     build_track_tree,
+    can_play_along,
     choose_instrument,
     family_counts,
     find_node,
@@ -20,7 +21,8 @@ from zapada.audio.track_tree import (
     selectable_parts,
     track_ids,
 )
-from zapada.separation.stems import ALL_STEMS, StemEntry, StemsManifest
+from zapada.separation.curated_tracks import build_curated_tracks
+from zapada.separation.stems import ALL_STEMS, STEMS_FROM_MIX, StemEntry, StemsManifest
 
 ALTO_SAX = CatalogInstrument("alto-sax", "Saxo alto", "woodwind")
 VIOLIN = CatalogInstrument("violin", "Violín", "bowed")
@@ -42,6 +44,30 @@ def test_a_work_without_separation_has_no_tracks_and_no_mixer():
     assert build_track_tree(None) == ()
     assert not has_mixer(build_track_tree(None))
     assert not has_mixer(build_track_tree(manifest("piano")))
+
+
+def sw_curated(discarded: tuple[str, ...], *decisions: dict):
+    from curated_work import stem_curation_part
+    payload = {"version": 3, "user_decisions": list(decisions),
+               **stem_curation_part({name: -6.0 for name in STEMS_FROM_MIX}, discarded)}
+    return build_curated_tracks(payload)
+
+
+def test_play_along_needs_two_kept_tracks_and_the_mixer_stays_to_recover_them():
+    """Yo toco solo con al menos 2 pistas que quedaron, en cualquier modo; con 1 sola (un piano solo donde lo demás
+    se descartó) el panel Pistas sigue, para recuperar desde Descartadas o subir la Sensibilidad."""
+    others = tuple(name for name in STEMS_FROM_MIX if name != "piano")
+    curated = sw_curated(others)
+    tree = build_track_tree(manifest(*STEMS_FROM_MIX), frozenset(), curated)
+    assert [node.id for node in tree] == ["piano"]
+    assert has_mixer(tree, curated) and not can_play_along(tree)
+    curated = sw_curated(others, {"key": "mix/bass", "action": "recover"})
+    tree = build_track_tree(manifest(*STEMS_FROM_MIX), frozenset(), curated)
+    assert [node.id for node in tree] == ["bass", "piano"] and can_play_along(tree)
+    nothing_kept = sw_curated(STEMS_FROM_MIX)
+    assert build_track_tree(manifest(*STEMS_FROM_MIX), frozenset(), nothing_kept) == ()
+    assert has_mixer((), nothing_kept) and not can_play_along(())
+    assert can_play_along(full_tree())
 
 
 def test_tracks_follow_the_panel_order_with_drum_pieces_and_voices_as_children():

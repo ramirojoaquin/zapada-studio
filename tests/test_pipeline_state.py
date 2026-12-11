@@ -40,7 +40,8 @@ def test_states_done_missing_outdated_and_not_applicable(tmp_path):
 
 def test_an_empty_work_only_has_fetch_to_do(tmp_path):
     estados = pipeline.derive_stage_states(WorkPaths(tmp_path))
-    sin_modo = {"separate-stems", "separate-vocals", "separate-drums", "transcribe-tracks", "transcribe-piano-stem",
+    sin_modo = {"separate-stems", "curate-stems", "separate-vocals", "separate-drums", "transcribe-tracks",
+                "transcribe-piano-stem",
                "lyrics", "separate-others"}
     assert all(state.status == StageStatus.MISSING for stage, state in estados.items() if stage not in sin_modo)
     assert all(estados[stage].status == StageStatus.NOT_APPLICABLE for stage in sin_modo)

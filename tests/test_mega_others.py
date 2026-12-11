@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from curated_work import write_stem_curation
 
 from zapada.runtime.model_downloads import load_models
 from zapada.separation import curation
@@ -32,7 +33,7 @@ def test_windowing_fades_in_and_out_and_is_flat_between():
     assert np.all(np.diff(window[:10]) >= 0) and np.all(np.diff(window[-10:]) <= 0)
 
 
-def test_other_stem_silent_means_separate_others_is_not_applicable(tmp_path):
+def test_other_in_discarded_means_separate_others_is_not_applicable(tmp_path):
     paths = WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
     paths.stems_dir.mkdir()
@@ -40,20 +41,25 @@ def test_other_stem_silent_means_separate_others_is_not_applicable(tmp_path):
     pipeline.record_mode(paths, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_manifest(paths.stems_manifest_file,
                    StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -80.0)]))
+    write_stem_curation(paths, {"other": -60.0}, discarded=("other",))
     state = pipeline.derive_stage_state(paths, "separate-others")
     assert state.status == StageStatus.NOT_APPLICABLE
-    assert state.reason == pipeline.REASON_OTHER_STEM_SILENT
+    assert state.reason == pipeline.REASON_OTHER_DISCARDED
 
 
-def test_separate_others_writes_the_curation_and_reads_back_as_v2(tmp_path):
+def test_separate_others_is_done_when_curation_json_has_the_mega_part(tmp_path):
     paths = WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
     paths.stems_dir.mkdir()
     write_manifest(paths.stems_manifest_file,
                    StemsManifest(44100, stems=[StemEntry("other", "other.flac", "m", -20.0)]))
-    curation.write_curation_manifest(paths.curation_file, {"units": [], "discarded": [], "folds": [], "questions": []})
+    write_stem_curation(paths, {"other": -2.0})
+    assert pipeline.derive_stage_state(paths, "separate-others").status != StageStatus.DONE
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    payload.update(heads=[], units=[], discarded=[], folds=[], questions=[])
+    paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
     loaded = json.loads(paths.curation_file.read_text(encoding="utf-8"))
-    assert loaded["version"] == curation.CURATION_VERSION == 2
+    assert loaded["version"] == curation.CURATION_VERSION == 3 and "mix" in loaded
     assert pipeline.derive_stage_state(paths, "separate-others").status == StageStatus.DONE
 
 

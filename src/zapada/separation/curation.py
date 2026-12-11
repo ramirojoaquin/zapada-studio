@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import numpy as np
 
-from zapada.files import write_json_atomically
+from zapada.separation.stem_curation import Thresholds
 from zapada.separation.stems import SILENCE_DBFS
 
 HOP_SECONDS = 0.1
@@ -150,19 +150,6 @@ AMBIGUOUS: dict[str, dict] = {
         "candidates": ["Diatónica de 10 agujeros", "Cromática de 12 agujeros", "Melódica"],
     },
 }
-
-
-@dataclass(frozen=True)
-class Thresholds:
-    empty_level_db: float = -15.0  # nivel respecto de la entrada del pase por debajo del cual la cabeza está vacía
-    active_floor_db: float = 20.0  # un fotograma está activo si supera el nivel de la entrada menos esto
-    empty_active_pct: float = 3.0  # % del tema con fotogramas activos por debajo del cual está vacía
-    cluster_similarity: float = 0.85  # similitud media desde la cual dos fuentes son la misma
-    child_min_share: float = 0.05  # parte de la energía de la familia que debe aportar un hijo para contar
-    explained_min: float = 0.70  # parte de la familia que los hijos deben explicar para subdividir
-    shadow_containment: float = 0.90  # parte de la energía de la cabeza débil que cae donde la fuerte suena igual o más
-    shadow_gap_db: float = 3.0  # cuánto más baja debe estar la cabeza débil para ser filtración de la fuerte
-    separated_floor_db: float = -50.0  # nivel absoluto desde el cual un stem de SW cuenta como audible
 
 
 @dataclass
@@ -394,13 +381,16 @@ def containment(weak: np.ndarray, strong: np.ndarray) -> float:
     return float(np.minimum(weak[:frames], strong[:frames]).sum() / weak[:frames].sum())
 
 
-def find_shadow(key: str, heads: dict[str, Head], th: Thresholds) -> dict | None:
-    """Cabeza más fuerte del mismo stem, sin parentesco taxonómico, de la que esta es filtración; None si no hay."""
+def find_shadow(key: str, heads: dict[str, Head], th: Thresholds,
+                related: Callable[[str, str], bool] | None = None) -> dict | None:
+    """Cabeza más fuerte del mismo stem, sin parentesco taxonómico, de la que esta es filtración; None si no hay.
+    `related` says which heads are kin (the taxonomy by default; the SW tracks are only kin of themselves)."""
+    related = related or is_related
     weak = heads[key]
     best = None
     for other_key, other in heads.items():
         gap = other.level_db - weak.level_db
-        if other.stem != weak.stem or gap < th.shadow_gap_db or is_related(weak.head, other.head):
+        if other.stem != weak.stem or gap < th.shadow_gap_db or related(weak.head, other.head):
             continue
         value = containment(weak.band, other.band)
         if value >= th.shadow_containment and (best is None or value > best["containment"]):
@@ -408,11 +398,44 @@ def find_shadow(key: str, heads: dict[str, Head], th: Thresholds) -> dict | None
     return best
 
 
-def covered_heads(separated_db: dict[str, float], floor_db: float) -> dict[str, dict]:
-    """Cabezas que un stem de SW audible ya cubre: cabeza -> {stem, level_db}."""
+def covered_heads(kept_levels: dict[str, float]) -> dict[str, dict]:
+    """Heads that a SW track the curation kept already covers: head -> {stem, level_db}. `kept_levels` are the kept
+    SW tracks with their level relative to the mix."""
     return {head: {"stem": stem, "level_db": level}
-            for stem, level in separated_db.items() if level >= floor_db
+            for stem, level in kept_levels.items()
             for head in SEPARATED_COVERS.get(stem, [])}
+
+
+def is_same_track(first: str, second: str) -> bool:
+    """Kinship of the SW tracks: each one is a different instrument, so a track is only kin of itself."""
+    return first == second
+
+
+def curate_stems(heads: dict[str, Head], th: Thresholds, leak_ceiling_db: float) -> list[dict]:
+    """The SW tracks that go to Discarded, with the rules of the Mega heads on their own scale (`th`, from
+    stem_curation.stem_thresholds_for): empty (level or activity below the thresholds, relative to the mix) or, below
+    `leak_ceiling_db`, a leak of a louder track. `heads` are the SW tracks as heads of the "mix" pass. There is no
+    fusion by similarity nor families: the 6 tracks are always different instruments."""
+    discarded = []
+    candidates = {}
+    for key, head in heads.items():
+        reason = empty_reason(head, th)
+        if reason:
+            discarded.append({"key": key, "head": head.head, "stem": head.stem, "kind": "empty", "reason": reason,
+                              "level_db": head.level_db})
+        elif head.band is not None:
+            candidates[key] = head
+    for key, head in candidates.items():
+        if head.level_db >= leak_ceiling_db:
+            continue
+        shadow = find_shadow(key, candidates, th, is_same_track)
+        if shadow:
+            discarded.append({"key": key, "head": head.head, "stem": head.stem, "kind": "leak",
+                              "level_db": head.level_db, "of": shadow["of"],
+                              "reason": f"filtración de {candidates[shadow['of']].head}: contención "
+                                        f"{shadow['containment']:.2f}, {shadow['gap_db']:.1f} dB más baja",
+                              **{name: shadow[name] for name in ("containment", "gap_db", "similarity")}})
+    return discarded
 
 
 @dataclass
@@ -626,11 +649,7 @@ def fold_into(base: np.ndarray, added: list[np.ndarray]) -> tuple[np.ndarray, di
                     "gain_db": gain_db}
 
 
-CURATION_VERSION = 2
+CURATION_VERSION = 3
+# Versions still read: 2 has only the curation of "other" (written before curate-stems existed).
+READABLE_CURATION_VERSIONS = (2, CURATION_VERSION)
 CURATION_FILE_NAME = "curation.json"
-
-
-def write_curation_manifest(path: Path, payload: dict) -> None:
-    """Escribe curation.json a un temporal y lo renombra: su presencia dice que la etapa separate-others terminó."""
-    write_json_atomically(path, {"version": CURATION_VERSION, **payload}, default=float)
-
