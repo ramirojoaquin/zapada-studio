@@ -114,7 +114,7 @@ class WorkPaths:
 
     @property
     def takes_file(self) -> Path:
-        """Manifest of the takes recorded over the work (docs/formats.md, "Recorded takes")."""
+        """Recorded tracks and their takes (docs/formats.md, "Recorded tracks and takes")."""
         return self.transcription_dir / "takes.json"
 
     @property
