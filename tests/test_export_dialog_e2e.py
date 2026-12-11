@@ -200,7 +200,7 @@ def test_dialog_capture_in_dark_theme_and_in_spanish(qtbot, dark_theme, window, 
     open_work(qtbot, window, work.root)
     install_language("es")
     dialog = open_dialog_from_work_panel(qtbot, window)
-    assert dialog.windowTitle() == "Export video"
+    assert dialog.windowTitle() == "Exportar video"
     assert dialog.export_button.text() == "Exportar"
     folder = os.environ.get("ZAPADA_PNG_DIR")
     if folder:

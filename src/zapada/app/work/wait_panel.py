@@ -211,7 +211,7 @@ class WaitPanel(QWidget):
         for hand, name in ((HAND_RIGHT, self.tr("Right hand")), (HAND_LEFT, self.tr("Left hand"))):
             item = stats.hand(hand)
             if item.hits or item.wrong:
-                parts.append(self.tr("{hand}: {hits} hits, {wrong} wrong, {accuracy} %").format(
+                parts.append(self.tr("{hand}: hits {hits}, wrong {wrong}, {accuracy} %").format(
                     hand=name, hits=item.hits, wrong=item.wrong, accuracy=round(item.accuracy or 0)))
         return "  ·  ".join(parts) if parts else self.tr("nothing played yet")
 
@@ -220,9 +220,9 @@ class WaitPanel(QWidget):
         if not total.chords_total:
             return ""
         current, best = self.session.streak()
-        return self.tr("Chords: {ok} of {total} well played ({accuracy} %)  ·  streak {current} (best {best})").format(
-            ok=total.chords_ok, total=total.chords_total, accuracy=round(total.chord_accuracy or 0), current=current,
-            best=best)
+        return self.tr("Chords: %n of {total} well played ({accuracy} %)  ·  streak {current} (best {best})", None,
+                       total.chords_ok).format(total=total.chords_total, accuracy=round(total.chord_accuracy or 0),
+                                               current=current, best=best)
 
     def refresh(self) -> None:
         session = self.session

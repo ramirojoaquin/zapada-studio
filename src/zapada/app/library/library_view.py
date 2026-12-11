@@ -469,10 +469,7 @@ class LibraryView(QWidget):
         visible = [entry for entry in self.entries if entry_matches(entry, query)] if query else list(self.entries)
         self.model.set_entries(visible)
         count = len(self.entries)
-        if count == 1:
-            self.count_label.setText(self.tr("1 work"))
-        else:
-            self.count_label.setText(self.tr("{count} works").format(count=count) if count else "")
+        self.count_label.setText(self.tr("%n works", None, count) if count else "")
         self.empty_buttons.setVisible(not self.entries)
         if not self.entries:
             self.empty_title.setText(self.tr("No works yet"))

@@ -144,8 +144,8 @@ class LrclibSearchDialog(QDialog):
         if not results:
             self.status.setText(translate("LyricsSourceDialog", "LRCLIB has no lyrics for that title and artist."))
             return
-        self.status.setText(translate("LyricsSourceDialog", "{count} results. The ones closest in length to this "
-                                                              "work come first.").format(count=len(results)))
+        self.status.setText(translate("LyricsSourceDialog", "%n results. The ones closest in length to this work "
+                                                              "come first.", None, len(results)))
         usable = next((row for row in range(self.results.count())
                        if self.results.item(row).flags() & Qt.ItemFlag.ItemIsEnabled), -1)
         if usable >= 0:

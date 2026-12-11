@@ -151,7 +151,7 @@ def test_the_history_shows_the_time_the_streak_and_deleting_asks_for_confirmatio
     journal.data.entries = [PracticeEntry(today, 600.0, 75, (1.0, 3.0), 10, 2, 8, 10)]
     journal.changed.emit()
     panel = view.click_panel.history_panel
-    assert "10 min" in panel.total_label.text() and "streak: 1 days" in panel.total_label.text()
+    assert "10 min" in panel.total_label.text() and "streak: 1 day" in panel.total_label.text()
     assert "up to 75 %" in panel.loops_label.text() and "chords 80 %" in panel.loops_label.text()
     monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.No)
     click(panel.clear_button)

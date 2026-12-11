@@ -549,7 +549,7 @@ class MultitrackView(QWidget):
 
     def _retranslate(self) -> None:
         self.title_label.setText(translate("Multitrack", "All parts"))
-        self.count_label.setText(translate("Multitrack", "{count} tracks").format(count=len(self.canvas.lanes)))
+        self.count_label.setText(translate("Multitrack", "%n tracks", None, len(self.canvas.lanes)))
         self._refresh_labels()
 
     # Datos -----------------------------------------------------------------------------------------------------

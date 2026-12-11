@@ -116,7 +116,7 @@ class MarkersPanel(DocumentListPanel):
         on_language_change(self, self.refresh)
 
     def downbeat_text(self, count: int) -> str:
-        return self.tr("1 bar marked") if count == 1 else self.tr("{count} bars marked").format(count=count)
+        return self.tr("%n bars marked", None, count)
 
     def refresh(self) -> None:
         selected = self._selected_id()
@@ -159,7 +159,7 @@ class MarkersPanel(DocumentListPanel):
             return
         answer = QMessageBox.question(
             self, self.tr("Clear bars"),
-            self.tr("Delete the {count} marked bars?").format(count=len(self.document.data.downbeats)),
+            self.tr("Delete the %n marked bars?", None, len(self.document.data.downbeats)),
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.document.clear_downbeats()

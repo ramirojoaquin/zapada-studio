@@ -387,7 +387,7 @@ class PlayAlongPopover(QFrame):
         for node in (node for node in nodes if query.casefold() in node_label(node).casefold()):
             self._add_option(f"track:{node.id}", node_label(node), node_icon(node), self._track_tooltip(node.id),
                              part_choice(node))
-        self.list_layout.addWidget(make_group_label(self.tr("{count} instruments").format(count=len(results))))
+        self.list_layout.addWidget(make_group_label(self.tr("%n instruments", None, len(results))))
         for instrument in results:
             self._add_instrument(instrument)
 

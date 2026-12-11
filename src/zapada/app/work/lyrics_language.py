@@ -19,7 +19,7 @@ from zapada.lyrics.document import LANGUAGE_FIXED, LyricsLanguage
 from zapada.lyrics.language import WHISPER_LANGUAGES
 
 DETECT_LANGUAGE = ""
-# Name of each Whisper language (zapada.lyrics.language.WHISPER_LANGUAGES), translated in zapada_es.ts.
+# Name of each Whisper language (zapada.lyrics.language.WHISPER_LANGUAGES), translated in every catalog.
 LANGUAGE_NAMES = {
     "af": QT_TRANSLATE_NOOP("LanguageNames", "Afrikaans"),
     "am": QT_TRANSLATE_NOOP("LanguageNames", "Amharic"),

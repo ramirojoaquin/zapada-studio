@@ -23,7 +23,7 @@ from zapada.project import read_description
 from zapada.runtime import addons, engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file
 from zapada.runtime.translation_catalog import count_unfinished
-from zapada.runtime.translation_languages import TRANSLATION_TARGETS
+from zapada.runtime.translation_languages import CATALOG_TARGETS, ENGLISH_CODE
 
 DOWNLOAD_CONNECTIONS = 16
 PROGRESS_STEP_PERCENT = 10
@@ -296,8 +296,9 @@ def linguist_tool(name: str) -> str:
 
 
 def update_translations(translations_directory: Path | None = None,
-                        targets: Mapping[str, str] = TRANSLATION_TARGETS) -> int:
+                        targets: Mapping[str, str] = CATALOG_TARGETS) -> int:
     """Extracts the interface texts (English) to one zapada_<code>.ts per language and compiles the finished ones.
+    The English catalog gets only the plural texts (lupdate -pluralonly), for their singular.
 
     A language is offered in the app only with no unfinished text (the app discovers languages from the .qm files),
     so a catalog with texts left to translate gets no .qm and loses the one it had; the rest of the interface would
@@ -310,7 +311,9 @@ def update_translations(translations_directory: Path | None = None,
     for code, target_language in targets.items():
         translations = directory / f"zapada_{code}.ts"
         compiled = translations.with_suffix(".qm")
-        run_tool([lupdate, "-no-obsolete", "-target-language", target_language, *sources, "-ts", translations])
+        only_plurals = ["-pluralonly"] if code == ENGLISH_CODE else []
+        run_tool([lupdate, "-no-obsolete", *only_plurals, "-target-language", target_language, *sources, "-ts",
+                  translations])
         unfinished = count_unfinished(translations)
         if unfinished:
             compiled.unlink(missing_ok=True)

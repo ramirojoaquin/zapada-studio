@@ -207,7 +207,7 @@ def test_the_viewers_build_the_line_with_the_options_and_notify():
                             "velocity": 90, "hand": "R"} for index, name in enumerate(("C#4", "E4", "G4", "D6"))])
     viewers.apply(WOODWIND_VIEWER, notes, "oboe", 0, theme.ACCENT)
     assert viewers.context(WOODWIND_VIEWER).instrument.id == "oboe"
-    assert viewers.notice(WOODWIND_VIEWER) == "1 notes without a fingering"
+    assert viewers.notice(WOODWIND_VIEWER) == "1 note without a fingering"
     viewers.set_option(WOODWIND_VIEWER, OPTION_INSTRUMENT, "tenor-sax")
     viewers.apply(WOODWIND_VIEWER, notes, "oboe", 0, theme.ACCENT)
     assert viewers.context(WOODWIND_VIEWER).instrument.id == "tenor-sax"

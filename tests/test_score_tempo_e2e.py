@@ -144,7 +144,7 @@ def test_the_step_detail_warns_if_notes_were_cut(qtbot, window, tmp_path):
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": repair}))
     label = expand_import_row(qtbot, window).quality_label
     assert label.isVisible()
-    assert "3 measures repaired, 2 tuplets inferred, 4 notes cut" in label.text()
+    assert "measures repaired 3, tuplets inferred 2, notes cut 4" in label.text()
     assert "check the score" in label.text()
 
 

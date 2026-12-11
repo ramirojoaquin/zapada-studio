@@ -287,7 +287,7 @@ def test_the_panel_shows_counts_summary_and_restarts(scene, qtbot):
     scene.controller.play_to(1.0)
     scene.play(61)
     scene.play(60)
-    qtbot.waitUntil(lambda: "1 hits, 1 wrong, 50 %" in wait_panel.stats_label.text(), timeout=2000)
+    qtbot.waitUntil(lambda: "hits 1, wrong 1, 50 %" in wait_panel.stats_label.text(), timeout=2000)
     scene.controller.play_to(2.0)
     for pitch in (64, 67):
         scene.play(pitch)

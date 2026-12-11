@@ -330,8 +330,8 @@ class ExportDialog(ValidatedDialog):
             sound = translate("ExportDialog", "Audio: the current track mix (Play along, volumes and mutes)")
         details = [translate("ExportDialog", "at {percent}% speed").format(percent=context.speed_percent)]
         if context.transpose:
-            details.append(translate("ExportDialog", "transposed {semitones:+d} semitones").format(
-                semitones=context.transpose))
+            details.append(translate("ExportDialog", "transposed {semitones:+d} semitones", None,
+                                     abs(context.transpose)).format(semitones=context.transpose))
         if context.is_coupled:
             details.append(translate("ExportDialog", "pitch and tempo coupled"))
         return f"{sound}, {', '.join(details)}."

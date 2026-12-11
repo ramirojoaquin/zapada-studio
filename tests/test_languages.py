@@ -110,7 +110,7 @@ def test_installing_system_resolves_it_and_keeps_english_when_nothing_matches(qa
     monkeypatch.setattr(i18n, "system_ui_languages", lambda: ["es-AR", "es"])
     assert install_language(SYSTEM_LANGUAGE)
     assert QApplication.translate("Shortcuts", "Undo") != "Undo"
-    monkeypatch.setattr(i18n, "system_ui_languages", lambda: ["ja-JP"])
+    monkeypatch.setattr(i18n, "system_ui_languages", lambda: ["sw-KE"])
     assert install_language(SYSTEM_LANGUAGE)
     assert QApplication.translate("Shortcuts", "Undo") == "Undo"
 
@@ -122,7 +122,7 @@ def test_the_right_to_left_languages_are_the_expected_ones():
 
 
 def test_a_language_without_translation_never_mirrors_the_windows(qapp):
-    assert not install_language("ar")
+    assert not install_language("ur")
     assert QGuiApplication.layoutDirection() == LEFT_TO_RIGHT
 
 

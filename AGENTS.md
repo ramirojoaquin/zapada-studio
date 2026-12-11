@@ -92,8 +92,10 @@ engine runs each command and `runtime/engines.py`, with which interpreter and wh
 ## Project rules
 
 - Language: the whole repository is in English (code, comments, docs, commits). Visible texts are written in English,
-  go through `tr()` or `translate()` and have their translations in `src/zapada/app/i18n` (0 unfinished in each
-  language after `zapada-studio update-translations`).
+  go through `tr()` or `translate()` and are translated in one `.ts` per language in `src/zapada/app/i18n`, through
+  `scripts/translations.py` (export, import, status): 0 unfinished in each language after `zapada-studio
+  update-translations`. A count that a noun agrees with goes as `%n` with the count as the last argument (plural
+  forms), and a sentence is never built from translated pieces (see CONTRIBUTING.md, "Translations").
 - Names: `snake_case` in Python and `PascalCase` for classes; functions start with a verb, booleans with `is_` or
   `has_`; no invented abbreviations or empty names (`data`, `info`, `item`, `manager`, `helper`, `utils`).
 - Quality: root causes, not patches; no debugging `print`, dead or commented-out code; no empty `except` (each error is

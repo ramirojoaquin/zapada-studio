@@ -155,11 +155,16 @@ feat(viewers): harmonica viewer with the fingering of each note
 
 ## Translations
 
-The interface is written in English and translated through Qt catalogs, one per language:
+The interface is written in English and translated through Qt catalogs, one `.ts` file per language:
 `src/zapada/app/i18n/zapada_<code>.ts` (for example `zapada_pt_BR.ts`). The list of languages lives in
 `src/zapada/runtime/translation_languages.py`. A language shows up in the app only when its catalog has no unfinished
 text: `zapada-studio update-translations` extracts the texts from the code into every catalog and compiles a `.qm` only
-for the finished ones, so a half-translated language never mixes English into the interface.
+for the finished ones, so a half-translated language never mixes English into the interface. English has its own
+catalog, `zapada_en.ts`, with only the texts that carry a count (`%n works`): it gives a count of 1 its singular.
+
+A text with a count that a noun agrees with uses `%n` and the count as the last argument of `tr()` or `translate()`
+(`self.tr("%n works", None, count)`), so each language fills in its plural forms. A sentence is never built from
+translated pieces: each case is one whole text, because word order and agreement change from language to language.
 
 The initial translations were made by AI models. They can sound unnatural or get a musical term wrong, and corrections
 from people who speak the language are very welcome. There are two ways to send them:
@@ -179,10 +184,10 @@ uv run python scripts/translations.py export fr fr.tsv     # fill in the "transl
 uv run python scripts/translations.py import fr fr.tsv
 ```
 
-Then run `zapada-studio update-translations` and the translation tests
-(`QT_QPA_PLATFORM=offscreen uv run pytest -q tests/test_translations.py`). When a language is translated in full,
-remove it from `PENDING_TRANSLATION` in that test file. To add a language, open an issue with the translation template first, then add its code to
-`translation_languages.py` and to `PENDING_TRANSLATION`, then run `zapada-studio update-translations`.
+Then run the translation tests (`QT_QPA_PLATFORM=offscreen uv run pytest -q tests/test_translations.py`): every
+language must have 0 unfinished texts. To add a language, open an issue with the translation template first, then add
+its code to `translation_languages.py`, run `zapada-studio update-translations` and translate its catalog with
+`scripts/translations.py`.
 
 ## License
 

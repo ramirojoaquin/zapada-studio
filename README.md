@@ -68,7 +68,9 @@ curl -fsSL https://github.com/ramirojoaquin/zapada-studio/releases/latest/downlo
 Or by hand: download `Zapada-Studio-<version>-x86_64.AppImage`, make it executable (in Files, right click >
 Properties > "Executable as program", or `chmod +x` in the terminal) and open it with a double click. The first time it
 adds itself to the applications menu. It works on distributions with glibc 2.34 or newer (Ubuntu 22.04, Debian 12,
-Fedora 35 and later).
+Fedora 35 and later). To use the interface in Chinese, Japanese or Korean on a minimal installation without those
+fonts, install them first (`sudo apt install fonts-noto-cjk` on Ubuntu and Debian, `sudo dnf install
+google-noto-sans-cjk-fonts` on Fedora).
 
 ### Windows
 

@@ -153,7 +153,7 @@ def test_an_unreadable_library_is_reported(qtbot, monkeypatch):
     qtbot.addWidget(view)
     with qtbot.waitSignal(view.message_posted, timeout=5000) as blocker:
         view.refresh()
-    assert "sin permiso" in blocker.args[0]
+    assert "no permission" in blocker.args[0]
     assert blocker.args[1] == "error"
 
 

@@ -117,5 +117,5 @@ class ClickControlMixin:
             return
         self._is_counting_in = False
         self._is_mix_started_by_count_in = True
-        self._run(QT_TRANSLATE_NOOP("Player", "play"), lambda: setattr(self.player, "pause", False))
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not play: {error}"), lambda: setattr(self.player, "pause", False))
         self.click_changed.emit()

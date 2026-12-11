@@ -148,7 +148,7 @@ class WorkChips(QWidget):
 
     def _retranslate(self) -> None:
         count = max(1, len(self._tracks))
-        self.tracks_chip.setText(self.tr("1 track") if count == 1 else self.tr("{count} tracks").format(count=count))
+        self.tracks_chip.setText(self.tr("%n tracks", None, count))
         self.tracks_chip.setToolTip(
             ", ".join(track_label(track) for track in self._tracks) if self._tracks
             else self.tr("Recording without separating: Separate instruments in the Work panel"))

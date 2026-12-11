@@ -783,4 +783,4 @@ class MixControlMixin:
         self.sync_corrections += 1
         target = mix_seconds + (time.monotonic() - stamp) * self.clock.speed
         logger.info("Video %.0f ms off the mix: mpv jumps to %.3f s", drift * 1000, target)
-        self._run_async(QT_TRANSLATE_NOOP("Player", "seek"), "seek", str(target), "absolute+exact")
+        self._run_async(QT_TRANSLATE_NOOP("Player", "Could not seek: {error}"), "seek", str(target), "absolute+exact")

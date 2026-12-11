@@ -280,8 +280,8 @@ class ChordSheetDialog(QDialog):
 
     def _refresh_header(self) -> None:
         self.title_label.setText(self.source.title or translate("ChordSheet", "Chord sheet"))
-        self.transpose_label.setText(translate("ChordSheet", "Transposed {semitones} semitones")
-                                     .format(semitones=f"{self.semitones:+d}") if self.semitones else "")
+        transposed = translate("ChordSheet", "Transposed {semitones} semitones", None, abs(self.semitones))
+        self.transpose_label.setText(transposed.format(semitones=f"{self.semitones:+d}") if self.semitones else "")
         has_content = bool(self.sheet)
         self.empty_label.setVisible(not has_content)
         self.analyze_button.setVisible(not has_content)

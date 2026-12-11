@@ -171,8 +171,7 @@ class SourceStatisticsRow(QWidget):
             return
         self.source.dot.set_color(statistics.color)
         self.source.setText(statistics.name)
-        self.total.setText(self.tr("{count} note").format(count=statistics.total) if statistics.total == 1
-                           else self.tr("{count} notes").format(count=statistics.total))
+        self.total.setText(self.tr("%n notes", None, statistics.total))
         self.total.setToolTip(self.tr("Notes in {source}").format(source=statistics.name))
         if self._is_compact:
             return

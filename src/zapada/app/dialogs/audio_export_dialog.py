@@ -189,8 +189,8 @@ class AudioExportDialog(ValidatedDialog):
                                                    "pan and equalizer)")
         details = [translate("AudioExportDialog", "at {percent}% speed").format(percent=context.speed_percent)]
         if context.transpose:
-            details.append(translate("AudioExportDialog", "transposed {semitones:+d} semitones").format(
-                semitones=context.transpose))
+            details.append(translate("AudioExportDialog", "transposed {semitones:+d} semitones", None,
+                                     abs(context.transpose)).format(semitones=context.transpose))
         if context.is_coupled:
             details.append(translate("AudioExportDialog", "pitch and tempo coupled"))
         return f"{sound}, {', '.join(details)}."

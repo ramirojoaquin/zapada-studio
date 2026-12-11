@@ -158,9 +158,9 @@ class HistoryPanel(QWidget):
 
     def refresh(self) -> None:
         journal = self.journal
-        self.total_label.setText(self.tr("Total: {total}  ·  this week: {week}  ·  streak: {days} days").format(
-            total=self.format_duration(journal.total_seconds()), week=self.format_duration(journal.week_seconds()),
-            days=journal.day_streak()))
+        self.total_label.setText(self.tr("Total: {total}  ·  this week: {week}  ·  streak: %n days", None,
+                                         journal.day_streak()).format(
+            total=self.format_duration(journal.total_seconds()), week=self.format_duration(journal.week_seconds())))
         lines = []
         for summary in journal.loop_summaries():
             name = (self.tr("{start} to {end}").format(start=format_precise_time(summary.loop[0]),

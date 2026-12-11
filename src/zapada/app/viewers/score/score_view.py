@@ -270,7 +270,7 @@ class ScoreView(QWidget):
         self.sync_chip.setChecked(self._is_syncing)
         count = len(self._table.anchors) if self._table is not None else 0
         has_label = is_offered and (self._is_syncing or count > 0)
-        self.sync_label.setText(self.tr("{count} anchors").format(count=count) if has_label else "")
+        self.sync_label.setText(self.tr("%n anchors", None, count) if has_label else "")
         self.sync_label.setVisible(has_label and not self.bar.sync_label.property("is_compact"))
 
     def _refresh_texts(self) -> None:

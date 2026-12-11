@@ -39,3 +39,8 @@ TRANSLATION_TARGETS = {
     "he": "he_IL",
     "fa": "fa_IR",
 }
+
+# English is the source language, so its catalog holds only the plural texts: the source says "%n works" and the
+# English catalog gives a count of 1 its singular ("1 work"). It is always compiled and never offered as a translation.
+ENGLISH_CODE = "en"
+CATALOG_TARGETS = {ENGLISH_CODE: "en_US", **TRANSLATION_TARGETS}

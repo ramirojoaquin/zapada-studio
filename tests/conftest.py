@@ -142,7 +142,7 @@ def restore_default_language(qapp):
     applied) and did not take back would translate, and format the numbers of, the texts asserted by the tests that
     run after it in the same worker, which change from run to run with the xdist distribution."""
     yield
-    if i18n._installed or QLocale().language() != QLocale.Language.English:
+    if i18n.installed_language != i18n.DEFAULT_LANGUAGE or QLocale().language() != QLocale.Language.English:
         i18n.install_language(i18n.DEFAULT_LANGUAGE)
 
 

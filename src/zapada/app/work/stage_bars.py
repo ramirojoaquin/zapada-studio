@@ -83,8 +83,8 @@ class SelectionBar(QFrame):
         self.raise_()
 
     def _apply_summary(self) -> None:
-        self.summary_label.setText(self.tr("{count} selected ({left} left, {right} right)").format(
-            count=self._count, left=self._left, right=self._right))
+        self.summary_label.setText(self.tr("%n selected ({left} left, {right} right)", None, self._count).format(
+            left=self._left, right=self._right))
 
     def set_selection(self, count: int, left: int, right: int) -> None:
         self._count, self._left, self._right = count, left, right

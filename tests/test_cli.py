@@ -30,7 +30,7 @@ def test_each_command_is_written_with_its_name_first():
 
 def test_without_arguments_it_shows_the_help_and_exits_with_1(capsys):
     assert cli.main([]) == cli.EXIT_USAGE
-    assert "zapada-studio <comando>" in capsys.readouterr().out
+    assert "zapada-studio <command>" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("word", cli.HELP_WORDS)

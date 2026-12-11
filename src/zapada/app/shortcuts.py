@@ -320,7 +320,12 @@ def translated(text: str) -> str:
 
 
 def display_keys(spec: ShortcutSpec) -> str:
-    return QCoreApplication.translate("Shortcuts", " or ").join(spec.keys)
+    """The keys of a shortcut as text: one key as it is, two as a whole translated phrase ("Ctrl+Y or Ctrl+Shift+Z")
+    so each language orders and joins them its own way. No shortcut has more than 2 keys."""
+    if len(spec.keys) == 2:
+        first, second = spec.keys
+        return QCoreApplication.translate("Shortcuts", "{first} or {second}").format(first=first, second=second)
+    return "".join(spec.keys)
 
 
 def display_keys_hint(action_id: str) -> str:
