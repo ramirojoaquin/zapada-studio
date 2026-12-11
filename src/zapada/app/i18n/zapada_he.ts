@@ -3439,72 +3439,77 @@
         <translation>לא ניתן לקרוא את התמלולים השמורים של חלק {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
+        <source>The step ended with an unexpected error</source>
+        <translation>השלב הסתיים בשגיאה בלתי צפויה</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>לא ניתן לקרוא את פרטי הווידאו (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>לא ניתן להשיג את התמונה הממוזערת (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>החיפוש ב-YouTube נכשל (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>לא ניתן לקרוא את הרשימה (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>לא ניתן לבדוק את הקובץ (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>לא ניתן לבנות את וידאו העריכה (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>לא ניתן לחלץ את האודיו (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>לא ניתן למזג וידאו ואודיו (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>לא ניתן לארוז מחדש את הווידאו (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>הורדת הווידאו נכשלה (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>הורדת האודיו נכשלה (קוד יציאה {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The audio has decoding errors</source>
         <translation>באודיו יש שגיאות פענוח</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>The video has decoding errors</source>
         <translation>בווידאו יש שגיאות פענוח</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The step failed</source>
         <translation>השלב נכשל</translation>
     </message>
@@ -4453,12 +4458,12 @@
         <translation>התוכנה עדיין לא כתבה דבר</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="546"/>
+        <location filename="../tasks/jobs.py" line="564"/>
         <source>Transcribe the part: {part}</source>
         <translation>תמלול החלק: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="556"/>
+        <location filename="../tasks/jobs.py" line="574"/>
         <source>Spectrogram of {part}</source>
         <translation>ספקטרוגרמה של {part}</translation>
     </message>
@@ -6050,219 +6055,219 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="122"/>
-        <location filename="../main_window.py" line="127"/>
+        <location filename="../main_window.py" line="123"/>
+        <location filename="../main_window.py" line="128"/>
         <source>Jobs</source>
         <translation>משימות</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="125"/>
+        <location filename="../main_window.py" line="126"/>
         <source>Hide jobs</source>
         <translation>הסתרת המשימות</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: manual.</source>
         <translation>משימות במקביל: ידני.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="263"/>
+        <location filename="../main_window.py" line="264"/>
         <source>Parallel jobs: automatic.</source>
         <translation>משימות במקביל: אוטומטי.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: standard.</source>
         <translation>צבעים: רגילים.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="282"/>
         <source>Colors: colorblind palette.</source>
         <translation>צבעים: פלטה ידידותית לעיוורי צבעים.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: follow the system.</source>
         <translation>ערכת נושא: לפי המערכת.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="289"/>
+        <location filename="../main_window.py" line="290"/>
         <source>Theme: dark.</source>
         <translation>ערכת נושא: כהה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
         <translation>ערכת נושא: בהירה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="430"/>
+        <location filename="../main_window.py" line="431"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>תיקיית הספרייה נקבעת על ידי המשתנה ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="437"/>
+        <location filename="../main_window.py" line="438"/>
         <source>Library folder: {folder}</source>
         <translation>תיקיית הספרייה: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="478"/>
+        <location filename="../main_window.py" line="479"/>
         <source>Settings saved.</source>
         <translation>ההגדרות נשמרו.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Open work</source>
         <translation>פתיחת יצירה</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="512"/>
+        <location filename="../main_window.py" line="513"/>
         <source>Could not open the work:
 {error}</source>
         <translation>לא ניתן לפתוח את היצירה:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="528"/>
+        <location filename="../main_window.py" line="529"/>
         <source>Delete work</source>
         <translation>מחיקת יצירה</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="530"/>
+        <location filename="../main_window.py" line="582"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>ל-&quot;{title}&quot; יש משימות בעיצומן. המתינו לסיומן או בטלו אותן קודם.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="541"/>
+        <location filename="../main_window.py" line="542"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>לא ניתן להעביר את &quot;{title}&quot; לאשפה: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="547"/>
+        <location filename="../main_window.py" line="548"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>&quot;{title}&quot; הועברה לאשפה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="566"/>
+        <location filename="../main_window.py" line="567"/>
         <source>Could not save the changes: {error}</source>
         <translation>לא ניתן לשמור את השינויים: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="578"/>
+        <location filename="../main_window.py" line="579"/>
         <source>Recreate work</source>
         <translation>יצירת היצירה מחדש</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="589"/>
+        <location filename="../main_window.py" line="590"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>המקור המקורי של &quot;{title}&quot; אינו זמין ({source}), ולכן אי אפשר ליצור אותה מחדש. דבר לא שונה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="591"/>
         <source>no source recorded</source>
         <translation>לא נרשם מקור</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="597"/>
+        <location filename="../main_window.py" line="598"/>
         <source>Recreate: {name}</source>
         <translation>יצירה מחדש: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="613"/>
+        <location filename="../main_window.py" line="614"/>
         <source>Open local file</source>
         <translation>פתיחת קובץ מקומי</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="621"/>
-        <location filename="../main_window.py" line="649"/>
-        <location filename="../main_window.py" line="660"/>
+        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="650"/>
+        <location filename="../main_window.py" line="661"/>
         <source>Import work package</source>
         <translation>ייבוא חבילת יצירה</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="623"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>חבילת יצירה של Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="630"/>
+        <location filename="../main_window.py" line="631"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>חבילה כבר מיובאת. המתינו לסיומה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="633"/>
+        <location filename="../main_window.py" line="634"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>מייבא את החבילה &quot;{name}&quot;...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="652"/>
+        <location filename="../main_window.py" line="653"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>היצירה &quot;{title}&quot; יובאה מהחבילה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
+        <location filename="../main_window.py" line="679"/>
         <source>New work</source>
         <translation>יצירה חדשה</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="680"/>
+        <location filename="../main_window.py" line="681"/>
         <source>The URL or the file is missing.</source>
         <translation>הכתובת או הקובץ חסרים.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="684"/>
+        <location filename="../main_window.py" line="685"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>אפשר לייבא רק רצועות בודדות של Spotify, לא אלבומים, רשימות השמעה או אמנים. הדביקו את הקישור של רצועה אחת.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="707"/>
+        <location filename="../main_window.py" line="708"/>
         <source>Job failed: {label}</source>
         <translation>המשימה נכשלה: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="709"/>
         <source>Show details</source>
         <translation>הצגת פרטים</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="710"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job finished: {label}</source>
         <translation>המשימה הסתיימה: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="715"/>
+        <location filename="../main_window.py" line="716"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} נדרש לשלב הזה ואינו מותקן. Zapada Studio יכולה להתקין אותו עבורכם.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
-        <location filename="../main_window.py" line="721"/>
+        <location filename="../main_window.py" line="717"/>
+        <location filename="../main_window.py" line="722"/>
         <source>Install {name}</source>
         <translation>התקנת {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="728"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio נוספה לתפריט היישומים.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="755"/>
+        <location filename="../main_window.py" line="756"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version} זמינה.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="756"/>
+        <location filename="../main_window.py" line="757"/>
         <source>Download</source>
         <translation>הורדה</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Quit</source>
         <translation>יציאה</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="763"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>יש משימות בעיצומן. יציאה תבטל אותן. לצאת בכל זאת?</translation>
     </message>

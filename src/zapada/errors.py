@@ -9,6 +9,7 @@ from __future__ import annotations
 import signal
 import sys
 import threading
+import traceback
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -22,6 +23,9 @@ GPU_MEMORY_CODES = frozenset({GPU_OUT_OF_MEMORY, "separation-low-memory", "lyric
 EXIT_GPU_MEMORY = 75
 # Shell convention: a process killed by a signal exits with 128 plus its number.
 SIGNAL_EXIT_OFFSET = 128
+# An exception without a code ended a background step or process: the app shows a generic message with the exception's
+# summary, and the full traceback stays in the job's log.
+UNEXPECTED_ERROR = "unexpected-error"
 
 
 GPU_MEMORY_MESSAGES = ("cuda", "mps backend", "hip")
@@ -36,6 +40,14 @@ def is_gpu_memory_exception(error: BaseException) -> bool:
     text = str(error).lower()
     return isinstance(error,
                       RuntimeError) and "out of memory" in text and any(name in text for name in GPU_MEMORY_MESSAGES)
+
+
+def exception_summary(error: BaseException) -> str:
+    """The exception's type and the first line of its message: the useful line of a traceback. Some messages go on
+    with context lines (a YAML error ends with the offending line and a caret under its column)."""
+    first_line = next((line.strip() for line in str(error).splitlines() if line.strip()), "")
+    name = type(error).__name__
+    return f"{name}: {first_line}" if first_line else name
 
 
 @dataclass(frozen=True)
@@ -76,6 +88,13 @@ class ErrorInfo:
             return cls(GPU_OUT_OF_MEMORY, detail=str(error))
         return cls(detail=str(error) or type(error).__name__)
 
+    @classmethod
+    def from_process_exception(cls, error: BaseException) -> ErrorInfo:
+        """The error a background step or process reports: a CodedError or a GPU out-of-memory error keeps its code;
+        any other exception is UNEXPECTED_ERROR with its summary (its traceback goes to stderr, the job's log)."""
+        info = cls.from_exception(error)
+        return info if info.code else cls(UNEXPECTED_ERROR, detail=exception_summary(error))
+
     @property
     def is_gpu_memory(self) -> bool:
         return self.code in GPU_MEMORY_CODES
@@ -115,10 +134,19 @@ def _exit_on_termination(number: int, _frame: object) -> None:
     raise SystemExit(SIGNAL_EXIT_OFFSET + number)
 
 
+def report_process_error(info: ErrorInfo) -> None:
+    """Sends the error that ends the process through the progress protocol (`error` event), so the app shows the
+    message of its code even when it happened outside any step."""
+    # zapada.progress imports this module: importing it at the top would be circular.
+    from zapada.progress import ProgressReporter
+    ProgressReporter().error(info)
+
+
 def run_cli(main: Callable[[], int]) -> int:
-    """Exit code of a CLI. A CodedError nobody handled is written to stderr (for developers, untranslated) instead of
-    a traceback. A GPU out-of-memory error exits with EXIT_GPU_MEMORY: the app's queue recognizes that code and
-    retries the step on its own.
+    """Exit code of a CLI. An exception nobody handled is reported through the protocol (`report_process_error`): a
+    CodedError with its code, written to stderr for developers instead of a traceback; any other exception as
+    UNEXPECTED_ERROR, with its full traceback on stderr. A GPU out-of-memory error exits with EXIT_GPU_MEMORY: the
+    app's queue recognizes that code and retries the step on its own.
 
     Cancelling a step sends SIGTERM (SIGBREAK on Windows). Python's default would die on the spot, skipping every
     `finally` and leaving temporary folders and child processes (Audiveris, MuseScore, ffmpeg) behind. The handler
@@ -127,13 +155,17 @@ def run_cli(main: Callable[[], int]) -> int:
     try:
         return main()
     except CodedError as error:
+        report_process_error(error.info)
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_GPU_MEMORY if error.info.is_gpu_memory else 1
     except Exception as error:
-        if not is_gpu_memory_exception(error):
-            raise
-        print(f"Error: {ErrorInfo.from_exception(error)}", file=sys.stderr)
-        return EXIT_GPU_MEMORY
+        info = ErrorInfo.from_process_exception(error)
+        report_process_error(info)
+        if info.is_gpu_memory:
+            print(f"Error: {info}", file=sys.stderr)
+            return EXIT_GPU_MEMORY
+        traceback.print_exc()
+        return 1
     finally:
         for number, handler in previous.items():
             signal.signal(number, handler)

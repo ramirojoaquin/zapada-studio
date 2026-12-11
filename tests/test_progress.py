@@ -8,6 +8,7 @@ import threading
 import pytest
 
 from zapada import progress
+from zapada.errors import UNEXPECTED_ERROR, CodedError, ErrorInfo
 from zapada.progress import PREFIX, PlannedStep, ProgressReporter, ProtocolError, parse_line
 
 
@@ -42,8 +43,27 @@ def test_step_context_emits_fail_and_reraises():
     reporter = ProgressReporter(stream)
     with pytest.raises(RuntimeError), reporter.step("proxy"):
         raise RuntimeError("ffmpeg died")
-    assert read_events(stream)[-1] == {"event": "fail", "step": "proxy",
-                                         "error": {"code": "", "params": {}, "detail": "ffmpeg died"}}
+    assert read_events(stream)[-1] == {"event": "fail", "step": "proxy", "error": {
+        "code": UNEXPECTED_ERROR, "params": {}, "detail": "RuntimeError: ffmpeg died"}}
+
+
+def test_a_step_failing_with_a_coded_error_keeps_its_code():
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    with pytest.raises(CodedError), reporter.step("lyrics"):
+        raise CodedError("lyrics-lead-vocals-silent", path="lead_vocals.flac")
+    assert read_events(stream)[-1]["error"] == {"code": "lyrics-lead-vocals-silent",
+                                                "params": {"path": "lead_vocals.flac"}, "detail": ""}
+
+
+def test_the_error_event_carries_an_error_outside_any_step():
+    stream = io.StringIO()
+    ProgressReporter(stream).error(ErrorInfo("separation-failed", detail="raw"))
+    line = stream.getvalue().strip()
+    assert parse_line(line) == {"event": "error",
+                                "error": {"code": "separation-failed", "params": {}, "detail": "raw"}}
+    with pytest.raises(ProtocolError):
+        parse_line(PREFIX + '{"event": "error"}')
 
 
 def test_update_throttles_and_measures_rate_from_the_first_point():

@@ -29,7 +29,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.audio.track_spectrogram import build_arguments as track_analysis_arguments
-from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, ErrorInfo
+from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
 from zapada.progress import ProtocolError, parse_line
 from zapada.runtime import device, engines, observed_costs, processes, resource_budget
 from zapada.transcription.track_notes import (
@@ -171,6 +171,8 @@ class Job:
     steps: list[StepProgress] = field(default_factory=list)
     log: str = ""
     error: ErrorInfo = NO_ERROR
+    # The error the process reported outside any step (`error` event of the protocol), if any.
+    process_error: ErrorInfo = NO_ERROR
     exit_code: int | None = None
     started_at: float | None = None
     finished_at: float | None = None
@@ -299,6 +301,9 @@ def apply_event(job: Job, event: dict, now: float) -> None:
     if kind == "ready":
         if event["milestone"] not in job.milestones:
             job.milestones.append(event["milestone"])
+        return
+    if kind == "error":
+        job.process_error = ErrorInfo.from_payload(event["error"])
         return
     step = job.step(event["step"])
     if step is None:
@@ -909,12 +914,10 @@ class JobQueue(QObject):
             self._learn_peak(job)
             self._finish(job, JobStatus.DONE, exit_code)
         else:
-            logger.error("Job %s (%s) ended with code %s", job.id, job.label, exit_code)
-            failed = job.failed_step
-            if failed is not None and failed.error:
-                job.error = failed.error
-            else:
-                job.error = ErrorInfo(detail=last_log_line(job.log))
+            job.error = failure_of(job)
+            traceback_text = last_traceback(job.log)
+            logger.error("Job %s (%s) ended with code %s: %s%s", job.id, job.label, exit_code, job.error,
+                         f"\n{traceback_text}" if traceback_text else "")
             if exit_code == EXIT_GPU_MEMORY and not job.error.is_gpu_memory:
                 job.error = ErrorInfo(GPU_OUT_OF_MEMORY, detail=job.error.detail)
             if job.error.is_gpu_memory and self._can_retry_alone(job):
@@ -984,6 +987,31 @@ def read_audio_seconds(paths: WorkPaths) -> float:
         return 0.0
 
 
+TRACEBACK_HEADER = "Traceback (most recent call last):"
+
+
+def failure_of(job: Job) -> ErrorInfo:
+    """Why a job failed: the error of the step that reported it, else the one the process reported outside any step,
+    else (a process that died without reporting) an unexpected error with the most useful line of its log."""
+    failed = job.failed_step
+    if failed is not None and failed.error:
+        return failed.error
+    if job.process_error:
+        return job.process_error
+    return ErrorInfo(UNEXPECTED_ERROR, detail=last_log_line(job.log))
+
+
+def last_traceback(log: str) -> str:
+    """The last Python traceback of the log, from its header to the end, or "" if there is none."""
+    start = log.rfind(TRACEBACK_HEADER)
+    return log[start:].rstrip() if start >= 0 else ""
+
+
 def last_log_line(log: str) -> str:
-    """The last line of the log with text: usually the program's error."""
-    return next((line.strip() for line in reversed(log.splitlines()) if line.strip()), "")
+    """The most useful line of the log: the exception line of its last traceback (the first unindented line after
+    the frames), else the last line with a letter or a digit. Never a caret line ("^") that marks a column."""
+    traceback_lines = last_traceback(log).splitlines()[1:]
+    exception_line = next((line.strip() for line in traceback_lines if line.strip() and not line[0].isspace()), "")
+    if exception_line:
+        return exception_line
+    return next((line.strip() for line in reversed(log.splitlines()) if any(char.isalnum() for char in line)), "")

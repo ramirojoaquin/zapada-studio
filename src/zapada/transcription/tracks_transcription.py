@@ -208,7 +208,7 @@ def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:
         return str(error)
     except Exception as error:
         logger.exception("The transcription of the part %s failed", job.key)
-        reporter.fail(part_step(job.key, job_steps(job)[0][0]), ErrorInfo.from_exception(error))
+        reporter.fail(part_step(job.key, job_steps(job)[0][0]), ErrorInfo.from_process_exception(error))
         return str(error)
     return ""
 

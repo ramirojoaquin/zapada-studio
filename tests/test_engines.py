@@ -234,15 +234,15 @@ def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch)
 def test_lyrics_and_import_score_validate_their_arguments(capsys, tmp_path):
     assert engines.run_lyrics([]) == engines.EXIT_FAILURE
     assert engines.run_lyrics([str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "run zapada-studio separate-vocals first" in capsys.readouterr().err
+    assert "run zapada-studio separate-stems first" in capsys.readouterr().err
     assert engines.run_import_score(["solo-uno"]) == engines.EXIT_FAILURE
     assert engines.run_score([]) == engines.EXIT_FAILURE
 
 
 def test_lyrics_accept_the_flag_to_override_the_corrected_text_and_pass_it_to_the_engine(monkeypatch, tmp_path):
-    vocals = tmp_path / "Transcription" / "stems" / "lead_vocals.flac"
-    vocals.parent.mkdir(parents=True)
-    vocals.write_bytes(b"")
+    manifest = tmp_path / "Transcription" / "stems" / "stems.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text("{}", encoding="utf-8")
     seen = []
     monkeypatch.setattr(engines, "run_invocation", lambda invocation: seen.append(invocation.command[2:]) or 0)
     assert engines.run_lyrics([str(tmp_path), "--provided", "--replace-edited"]) == 0

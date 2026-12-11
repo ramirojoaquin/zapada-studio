@@ -14,9 +14,11 @@ from zapada.app.tasks.jobs import (
     StepStatus,
     apply_event,
     dependent_stages,
+    last_log_line,
+    last_traceback,
     settle_steps,
 )
-from zapada.errors import NO_ERROR, ErrorInfo
+from zapada.errors import NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
 from zapada.progress import PREFIX
 from zapada.runtime.resource_budget import DEFAULT_MANUAL_CPU_JOBS
 from zapada.works.work import WorkPaths
@@ -497,3 +499,40 @@ def test_the_subject_of_a_step_stays_in_the_model_without_changing_its_status():
     step = job.step("separate-others")
     assert step.subject == {"kind": "heads", "items": ["organ"], "pass": 1, "passes": 7}
     assert step.status == StepStatus.PENDING
+
+
+YAML_TRACEBACK = """Traceback (most recent call last):
+  File "separate.py", line 553, in run_others
+    head_names = read_head_names(config_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+yaml.constructor.ConstructorError: could not determine a constructor for the tag 'tag:yaml.org,2002:python/tuple'
+  in "<unicode string>", line 19, column 20:
+      freqs_per_bands: !!python/tuple
+                       ^
+"""
+
+
+def test_a_coded_error_reported_outside_any_step_is_the_job_error(queue_without_processes, tmp_path):
+    job = enqueue_stage(queue_without_processes, tmp_path, "lyrics")
+    error = ErrorInfo("lyrics-lead-vocals-silent", {"path": "lead_vocals.flac"})
+    process = job_process(queue_without_processes, job)
+    process.print_text(f"Error: {error}\n" + PREFIX + json.dumps({"event": "error", "error": error.to_payload()})
+                       + "\n")
+    end_job(queue_without_processes, job, 1)
+    assert job.status == JobStatus.FAILED
+    assert job.error == error
+
+
+def test_a_process_that_dies_with_a_traceback_fails_with_an_unexpected_error_and_its_exception_line(
+        queue_without_processes, tmp_path, caplog):
+    job = enqueue_stage(queue_without_processes, tmp_path, "separate-others")
+    job_process(queue_without_processes, job).print_text("Loading the model\n" + YAML_TRACEBACK)
+    end_job(queue_without_processes, job, 1)
+    assert job.error == ErrorInfo(UNEXPECTED_ERROR, detail="yaml.constructor.ConstructorError: could not determine a "
+                                                           "constructor for the tag 'tag:yaml.org,2002:python/tuple'")
+    assert "freqs_per_bands: !!python/tuple" in caplog.text
+
+
+def test_the_useful_line_of_a_log_without_a_traceback_skips_caret_lines():
+    assert last_log_line("Reading the file\nffmpeg: Invalid data found\n   ^\n") == "ffmpeg: Invalid data found"
+    assert last_traceback("no traceback here") == ""
