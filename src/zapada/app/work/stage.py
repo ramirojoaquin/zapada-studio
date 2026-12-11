@@ -131,10 +131,9 @@ class Stage(QWidget):
         self.roll_stack = QStackedWidget()
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
-        self.selection_bar = SelectionBar(self.roll_stack)
         self.spectrogram_notice = SpectrogramNotice(self.roll_stack)
-        self.roll_stack.currentChanged.connect(lambda _index: self.selection_bar.raise_())
-        self.roll_stack.currentChanged.connect(lambda _index: self.spectrogram_notice.raise_())
+        self.selection_bar = SelectionBar(self.roll_stack)
+        self.roll_stack.currentChanged.connect(lambda _index: self._raise_roll_overlays())
         self.roll_part = QWidget()
         roll_layout = QVBoxLayout(self.roll_part)
         roll_layout.setContentsMargins(0, 0, 0, 0)
@@ -460,6 +459,12 @@ class Stage(QWidget):
         if self.is_fullscreen:
             return part == "keyboard" and self.fullscreen_keyboard == KEYBOARD_BELOW
         return PIANO_VIEWER in self.shown_viewers() and self.visible_parts[part]
+
+    def _raise_roll_overlays(self) -> None:
+        """The notice of the spectrogram and, above it, the selection bar stay over the roll shown (the stack raises
+        the page it changes to)."""
+        self.spectrogram_notice.raise_()
+        self.selection_bar.raise_()
 
     def update_video_rect(self) -> None:
         """Tells each visualization where the video shows, in its own coordinates (same x as the splitter)."""
