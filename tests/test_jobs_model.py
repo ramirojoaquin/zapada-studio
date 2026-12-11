@@ -536,3 +536,19 @@ def test_a_process_that_dies_with_a_traceback_fails_with_an_unexpected_error_and
 def test_the_useful_line_of_a_log_without_a_traceback_skips_caret_lines():
     assert last_log_line("Reading the file\nffmpeg: Invalid data found\n   ^\n") == "ffmpeg: Invalid data found"
     assert last_traceback("no traceback here") == ""
+
+
+def test_a_work_reached_through_a_link_sees_the_jobs_of_its_real_folder(queue_that_starts_nothing, tmp_path):
+    queue = queue_that_starts_nothing
+    real = tmp_path / "music" / "Work"
+    real.mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "music")
+    linked = tmp_path / "link" / "Work"
+    job = enqueue_stage(queue, real, "export-work")
+
+    assert queue.has_active_jobs(linked)
+    assert queue.active_job(linked, "export-work") is job
+    assert queue.last_job(linked, "export-work") is job
+    assert queue.active_stages(linked) == {"export-work"}
+    later = enqueue_stage(queue, linked, "export-work")
+    assert later.work_root == job.work_root == real

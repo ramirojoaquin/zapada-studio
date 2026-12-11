@@ -4,7 +4,8 @@ The data stores its name in Spanish and its id: that is what stays in the works'
 Here lives the English name of each id, the source of the translation (zapada_es.ts, context "DataNames"), and the
 functions that return the name in the current language. An id with no name here (new data not yet translated) is
 shown with its stored name; tests/test_data_names.py checks that the catalog and the heads are complete and
-translated.
+translated. The wind fingering tables store their labels and doubts in English: FINGERING_TEXTS marks them for
+translation and `fingering_text` shows them in the current language.
 """
 from __future__ import annotations
 
@@ -298,3 +299,60 @@ def unit_question(unit: CuratedUnit) -> str:
 def discarded_name(head: DiscardedHead | FoldedHead) -> str:
     """The name of a discarded or folded head: the head is what follows "/" in its key ("other/violin")."""
     return head_name(head.key.split("/", 1)[-1], head.name)
+
+
+# Labels and doubts of the wind fingering tables (src/zapada/instruments/data/fingerings), stored in English.
+FINGERING_TEXTS = (
+    QT_TRANSLATE_NOOP("DataNames", "E with the right little finger"),
+    QT_TRANSLATE_NOOP("DataNames", "F with the left little finger"),
+    QT_TRANSLATE_NOOP("DataNames", "Forked Eb"),
+    QT_TRANSLATE_NOOP("DataNames", "Throat Bb with side keys"),
+    QT_TRANSLATE_NOOP("DataNames", "Bb one and one"),
+    QT_TRANSLATE_NOOP("DataNames", "Lever Bb"),
+    QT_TRANSLATE_NOOP("DataNames", "Left Eb"),
+    QT_TRANSLATE_NOOP("DataNames", "Forked F"),
+    QT_TRANSLATE_NOOP("DataNames", "Left F"),
+    QT_TRANSLATE_NOOP("DataNames", "Side Bb"),
+    QT_TRANSLATE_NOOP("DataNames", "Side C"),
+    QT_TRANSLATE_NOOP("DataNames", "The low Eb key is played with the right thumb or with a little "
+                      "finger, depending on the model."),
+    QT_TRANSLATE_NOOP("DataNames", "Which low left-thumb keys are held together depends on the bassoon."),
+    QT_TRANSLATE_NOOP("DataNames", "Which finger plays the C# key is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Which finger plays the Eb key is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "The key and the fingers are still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Left hand open and right hand covered, still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "The high A key is pressed at the attack; still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Whether a key is added at the attack is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "The key at the attack is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Not every Boehm clarinet has the F/C key for the left little finger."),
+    QT_TRANSLATE_NOOP("DataNames", "Forked with the right middle finger; some tables give a side key."),
+    QT_TRANSLATE_NOOP("DataNames", "The C#/G# key sits in a different place depending on the model."),
+    QT_TRANSLATE_NOOP("DataNames", "Which side keys are added depends on the school."),
+    QT_TRANSLATE_NOOP("DataNames", "Some tables give another left-hand combination."),
+    QT_TRANSLATE_NOOP("DataNames", "The little finger goes to low C or to C# depending on the flute."),
+    QT_TRANSLATE_NOOP("DataNames", "Fingering at the top of the range, still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Forked F: with an F resonance key the right Eb key is not needed."),
+    QT_TRANSLATE_NOOP("DataNames", "Left F: which right-hand fingers go down is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Whether it takes the right ring finger or the right middle finger is "
+                      "still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Some oboes have their own Bb key; the usual fingering is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Which left-hand fingers go down is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Still to be confirmed; several oboes add resonance keys."),
+    QT_TRANSLATE_NOOP("DataNames", "Piccolo B6: without a C foot the little finger stays on Eb; the high "
+                      "fingerings change between models."),
+    QT_TRANSLATE_NOOP("DataNames", "It is also played forked (left thumb, middle and ring fingers)."),
+    QT_TRANSLATE_NOOP("DataNames", "Many quena players use the G4 fingering and blow harder."),
+    QT_TRANSLATE_NOOP("DataNames", "High register (fourth harmonic of G4), still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "High register (fourth harmonic of G#4), still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "High register (fourth harmonic of A4), still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Some tables add the right index and middle fingers to tune it."),
+    QT_TRANSLATE_NOOP("DataNames", "Whether the right little finger is added is still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "High forked fingering, still to be confirmed."),
+    QT_TRANSLATE_NOOP("DataNames", "Some models also need the side E key; many sopranos have no high F# key."),
+)
+
+
+def fingering_text(stored_text: str) -> str:
+    """A label or a doubt of a fingering table in the current language; a text not in FINGERING_TEXTS stays as is."""
+    return _translate(stored_text) if stored_text in FINGERING_TEXTS else stored_text

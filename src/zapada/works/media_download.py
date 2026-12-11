@@ -8,7 +8,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import threading
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +16,7 @@ from pathlib import Path
 from zapada.errors import tail_lines
 from zapada.progress import ProgressReporter, StepStopped
 from zapada.works.media_convert import FetchError, run_command
+from zapada.works.media_listing import YT_DLP_COMMAND
 from zapada.works.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
 
 logger = logging.getLogger(__name__)
@@ -83,7 +83,7 @@ def build_download_command(url: str, format_selector: str, output_template: Path
     formats."""
     source = ["--load-info-json", str(info_file)] if info_file is not None else [*js_runtime_arguments(url), url]
     return [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--no-playlist",
+        *YT_DLP_COMMAND, "--no-playlist",
         "-N", "16", "--no-warnings", "--newline", "--progress", "--progress-template", YT_DLP_PROGRESS_TEMPLATE,
         "-f", format_selector, "-o", str(output_template),
         "--print", "after_move:%(filepath)s\t%(filesize|0)s",
@@ -188,7 +188,7 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
 def fetch_metadata(url: str, info_file: Path | None = None) -> dict:
     """Metadata of the URL; with `info_file` the same JSON is saved so the downloads reuse it."""
     command = [
-        sys.executable, "-m", "yt_dlp", "--no-update", *js_runtime_arguments(url),
+        *YT_DLP_COMMAND, *js_runtime_arguments(url),
         "--no-playlist", "--no-warnings", "--skip-download", "--dump-single-json", url,
     ]
     output = run_command(command, "metadata").stdout
@@ -208,8 +208,7 @@ def metadata_has_video(metadata: dict) -> bool:
 def list_search_candidates(query: str, limit: int) -> list[SearchCandidate]:
     """Results of a yt-dlp search without downloading anything (the title and, if the search gives it, the duration)."""
     command = [
-        sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--dump-json",
-        "--playlist-end", str(limit), query,
+        *YT_DLP_COMMAND, "--no-warnings", "--flat-playlist", "--dump-json", "--playlist-end", str(limit), query,
     ]
     completed = run_command(command, "youtube-search")
     candidates = []

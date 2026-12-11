@@ -289,7 +289,7 @@ def write_midi(notes_file: Path, midi_file: Path) -> int:
         reporter.fail(WRITE_MIDI_STEP, WRITE_MIDI_FAILED)
         return EXIT_FAILURE
     reporter.done(WRITE_MIDI_STEP)
-    print(f"Listo: {midi_file} y {notes_file.name}")
+    print(f"Done: {midi_file} and {notes_file.name}")
     return 0
 
 

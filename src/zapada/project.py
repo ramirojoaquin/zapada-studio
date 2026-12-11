@@ -30,6 +30,21 @@ def read_pyproject_field(field: str) -> str:
         return tomllib.load(pyproject)["project"][field]
 
 
+def find_release_mismatches(tag: str, root: Path = PROJECT_ROOT) -> list[str]:
+    """Why `tag` cannot be released from the checkout at `root`, empty when nothing stops it. The version has a single
+    source, pyproject.toml: the tag must be `v<version>` and CHANGELOG.md must have its `## [<version>]` section, or the
+    installers, the app and latest.json would announce different versions."""
+    with (root / "pyproject.toml").open("rb") as pyproject:
+        version = tomllib.load(pyproject)["project"]["version"]
+    mismatches = []
+    if tag != f"v{version}":
+        mismatches.append(f"the tag {tag} is not v{version}, the version of pyproject.toml")
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+    if f"## [{version}]" not in changelog:
+        mismatches.append(f"CHANGELOG.md has no section ## [{version}]")
+    return mismatches
+
+
 def read_version() -> str:
     """Installed package's version; if the app runs from source, pyproject.toml's."""
     try:

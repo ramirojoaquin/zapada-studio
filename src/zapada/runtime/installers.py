@@ -212,7 +212,7 @@ def install_piano_sound(root: Path | None = None) -> int:
         return 1
     renderer = install_sfizz_render(root)
     library = install_libsfizz(root)
-    say(f"Listo: {piano / SALAMANDER_SFZ}, {renderer} y {library}")
+    say(f"Done: {piano / SALAMANDER_SFZ}, {renderer} and {library}")
     return 0
 
 

@@ -62,6 +62,7 @@ from zapada.works.work import (
     WORK_FILE_UNREADABLE,
     WorkPaths,
     fold_pending_mode,
+    mix_proxy_owner,
     read_work_document,
     update_work_document,
 )
@@ -72,6 +73,9 @@ VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/be
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
 # Original of an audio-only work taken from a video file: its audio track, without re-encoding.
 AUDIO_TRACK_ORIGINAL = "original.mka"
+# Temporary folder of the streams of one download run, and the name of the older layout, also cleared at the start.
+DOWNLOAD_DIR_NAME = ".download"
+LEGACY_DOWNLOAD_DIR_NAME = ".descarga"
 
 # Step groups: the interface shows each group as a row and leaves the steps to unfold (docs/formats.md).
 GROUP_DOWNLOAD = "download"
@@ -139,8 +143,18 @@ def slugify_filename(file_name: str) -> str:
     return slug
 
 
-def proxy_path_for(work_id: str) -> Path:
-    return locations.proxies_dir() / f"{work_id}-720-intra.mp4"
+def proxy_path_for(paths: WorkPaths, work_id: str) -> Path:
+    """The editing proxy of a work, named after its id and its folder (work.mix_proxy_owner): two works imported from
+    files with the same name never share it."""
+    return locations.proxies_dir() / f"{mix_proxy_owner(paths.root, work_id)}-720-intra.mp4"
+
+
+def fresh_download_dir(paths: WorkPaths) -> Path:
+    """Video/.download for the streams of one run, without what an interrupted run left there or in the folder of the
+    older layout."""
+    for leftover in (DOWNLOAD_DIR_NAME, LEGACY_DOWNLOAD_DIR_NAME):
+        shutil.rmtree(paths.video_dir / leftover, ignore_errors=True)
+    return paths.video_dir / DOWNLOAD_DIR_NAME
 
 
 def info_file_for(paths: WorkPaths) -> Path:
@@ -153,8 +167,7 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
     """Downloads video and audio in parallel. As soon as the audio is down it extracts audio.wav and reports the "audio"
     milestone (the app can already transcribe and analyze) while the video keeps downloading; at the end it joins both
     into original.mkv."""
-    download_dir = paths.video_dir / ".descarga"
-    shutil.rmtree(download_dir, ignore_errors=True)
+    download_dir = fresh_download_dir(paths)
     download_dir.mkdir(parents=True)
     info_file = info_file_for(paths)
     group = DownloadGroup()
@@ -365,7 +378,8 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
         fetch_audio_url_work(source, paths, identity, duration, force, reporter)
         return
     original = paths.video_dir / "original.mkv"
-    proxy = Path(existing_work["proxy"]) if existing_work else proxy_path_for(identity["id"])
+    declared_proxy = (existing_work or {}).get("proxy")
+    proxy = Path(declared_proxy) if declared_proxy else proxy_path_for(paths, identity["id"])
 
     original_ready = not should_run(original, force)
     if not original_ready:
@@ -397,6 +411,8 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
     else:
         reporter.skip("thumbnail")
     save_work_file(paths, identity, probe_summary, proxy, MediaKind.VIDEO, original, force, reporter)
+    if existing_work is not None and not declared_proxy:
+        update_work_document(paths, lambda document: document.update(proxy=str(proxy)))
 
 
 def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:
@@ -443,19 +459,25 @@ def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReport
                             info_file: Path | None = None) -> Path:
     """Downloads only the audio to Video/original.<audio extension> and deletes the previous original of another
     extension."""
-    download_dir = paths.video_dir / ".descarga"
-    shutil.rmtree(download_dir, ignore_errors=True)
+    download_dir = fresh_download_dir(paths)
     download_dir.mkdir(parents=True)
     try:
         with reporter.step("download-audio"):
             downloaded = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter, info_file)
-        for previous in paths.video_dir.glob("original.*"):
-            previous.unlink()
         original = paths.video_dir / f"original{downloaded.suffix}"
         os.replace(downloaded, original)
+        remove_other_originals(paths, original)
     finally:
         shutil.rmtree(download_dir, ignore_errors=True)
     return original
+
+
+def remove_other_originals(paths: WorkPaths, original: Path) -> None:
+    """Deletes the originals of another extension that `original` replaces. It runs only once the new one is in place,
+    so a copy or a download that fails (a full disk, a drive unplugged) leaves the work with its previous original."""
+    for previous in paths.video_dir.glob("original.*"):
+        if previous != original and previous.is_file():
+            previous.unlink()
 
 
 def finish_audio_work(paths: WorkPaths, original: Path, identity: dict, force: bool,
@@ -481,14 +503,13 @@ def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None,
     original = paths.video_dir / (AUDIO_TRACK_ORIGINAL if is_video_file else f"original{local_file.suffix.lower()}")
     kept = paths.find_original()
     if force or kept is None:
-        for previous in paths.video_dir.glob("original.*"):
-            previous.unlink()
         with reporter.step("copy-source"), atomic_destination(original) as destination:
             if is_video_file:
                 run_ffmpeg_checked(build_audio_track_command(local_file, destination), "copy-source", duration,
                                    reporter)
             else:
                 shutil.copyfile(local_file, destination)
+        remove_other_originals(paths, original)
     else:
         original = kept
         reporter.skip("copy-source")
@@ -571,10 +592,9 @@ def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, forc
             identity = identity_from_file(local_file, title)
     original = paths.video_dir / f"original{local_file.suffix.lower()}"
     if should_run(original, force):
-        for previous in paths.video_dir.glob("original.*"):
-            previous.unlink()
         with reporter.step("copy-source"), atomic_destination(original) as destination:
             shutil.copyfile(local_file, destination)
+        remove_other_originals(paths, original)
     else:
         reporter.skip("copy-source")
     notes_file = paths.notes_file(source)
@@ -689,7 +709,7 @@ def fetch_work(
         fetch_video_work(source, local_file, paths, title, force, existing_work, reporter, is_video_wanted)
     if existing_work is None:
         record_import_choices(paths, is_video_wanted, is_lyrics_wanted)
-    print(f"Listo: {paths.root}", file=sys.stderr)
+    print(f"Done: {paths.root}", file=sys.stderr)
     return paths
 
 

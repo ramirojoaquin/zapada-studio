@@ -258,6 +258,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The package has an unsupported version ({version}): update Zapada Studio"),
     "package-unsafe-entry": lambda: translate("Errors", "The package has an unsafe entry ({entry}) and was not opened"),
     "package-unwritable": lambda: translate("Errors", "Could not create the work in {path}"),
+    "package-no-space": lambda: translate("Errors", "There is not enough disk space in {path} to import the package: "
+                                                    "{needed_mb} MB needed, {free_mb} MB free"),
+    "package-too-many-entries": lambda: translate("Errors", "The package has too many files ({count}) and was not "
+                                                            "opened"),
     "work-file-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
     "work-layout-conflict": lambda: translate(
         "Errors", "The work {path} has both a Transcripcion and a Transcription folder: keep only one"),

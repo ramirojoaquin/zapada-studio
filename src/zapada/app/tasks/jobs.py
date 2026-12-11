@@ -69,6 +69,12 @@ CANCEL_KILL_MILLISECONDS = 10_000
 UNREAD_MACHINE = resource_budget.Machine(free_vram_mb=None, free_ram_mb=0, physical_cores=0)
 
 
+def normalized_root(root: Path | None) -> Path | None:
+    """A work folder as the queue keeps and compares it: absolute and with its links resolved. The library and an open
+    work can reach the same folder by different paths (a symbolic link), and both must see that work's jobs."""
+    return None if root is None else Path(root).resolve()
+
+
 class JobStatus(Enum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -514,6 +520,7 @@ class JobQueue(QObject):
         return self._has_gpu
 
     def set_priority_root(self, root: Path | None) -> None:
+        root = normalized_root(root)
         if root != self.priority_root:
             self.priority_root = root
             self._schedule()
@@ -527,7 +534,7 @@ class JobQueue(QObject):
 
     def enqueue_group(self, label: str, work_root: Path, requests: list[JobRequest]) -> JobGroup:
         """job_added goes out only with the whole group, so whoever listens already sees all its jobs."""
-        group = JobGroup(next(self._group_ids), label, work_root)
+        group = JobGroup(next(self._group_ids), label, normalized_root(work_root))
         self.groups[group.id] = group
         group.jobs = [self._add(request, work_root, group.id) for request in requests]
         for job in group.jobs:
@@ -536,9 +543,9 @@ class JobQueue(QObject):
         return group
 
     def _add(self, request: JobRequest, work_root: Path | None, group_id: int | None) -> Job:
-        job = Job(next(self._job_ids), request.label, list(request.arguments), work_root, request.stage or
-                  (request.arguments[0] if request.arguments else ""), group_id, request.before_start,
-                  request.work_title)
+        stage = request.stage or (request.arguments[0] if request.arguments else "")
+        job = Job(next(self._job_ids), request.label, list(request.arguments), normalized_root(work_root), stage,
+                  group_id, request.before_start, request.work_title)
         self.jobs.append(job)
         return job
 
@@ -546,14 +553,16 @@ class JobQueue(QObject):
         return None if job.group_id is None else self.groups.get(job.group_id)
 
     def has_active_jobs(self, work_root: Path | None = None) -> bool:
-        return any(job.is_active and (work_root is None or job.work_root == work_root) for job in self.jobs)
+        root = normalized_root(work_root)
+        return any(job.is_active and (root is None or job.work_root == root) for job in self.jobs)
 
     def active_job(self, work_root: Path, stage: str) -> Job | None:
-        return next((job for job in self.jobs if job.is_active and job.work_root == work_root
-                     and job.stage == stage), None)
+        root = normalized_root(work_root)
+        return next((job for job in self.jobs if job.is_active and job.work_root == root and job.stage == stage), None)
 
     def last_job(self, work_root: Path, stage: str) -> Job | None:
-        return next((job for job in reversed(self.jobs) if job.work_root == work_root and job.stage == stage), None)
+        root = normalized_root(work_root)
+        return next((job for job in reversed(self.jobs) if job.work_root == root and job.stage == stage), None)
 
     def enqueue_track_transcription(self, work_root: Path, track: str, instrument_id: str, part_name: str,
                                     work_title: str = "", engine: str | None = None,
@@ -578,17 +587,20 @@ class JobQueue(QObject):
     def active_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:
         """The queued or running job of that per-track step (transcribing it, by default) for that track of the work,
         if any."""
-        return next((job for job in self.jobs if job.is_active and job.work_root == work_root
+        root = normalized_root(work_root)
+        return next((job for job in self.jobs if job.is_active and job.work_root == root
                      and job.stage == stage and track_argument(job.arguments) == track), None)
 
     def last_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:
         """The last job of the session of that per-track step (transcribing it, by default) for that track of the
         work, however it ended."""
-        return next((job for job in reversed(self.jobs) if job.work_root == work_root
+        root = normalized_root(work_root)
+        return next((job for job in reversed(self.jobs) if job.work_root == root
                      and job.stage == stage and track_argument(job.arguments) == track), None)
 
     def active_stages(self, work_root: Path) -> set[str]:
-        return {job.stage for job in self.jobs if job.is_active and job.work_root == work_root}
+        root = normalized_root(work_root)
+        return {job.stage for job in self.jobs if job.is_active and job.work_root == root}
 
     def running_jobs(self) -> list[Job]:
         return [job for job in self.jobs if job.status == JobStatus.RUNNING]

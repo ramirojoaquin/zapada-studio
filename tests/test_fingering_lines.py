@@ -87,7 +87,7 @@ def test_the_clarinet_altissimo_has_no_fingering():
 
 def test_a_doubtful_fingering_arrives_with_its_reason():
     line = build_woodwind_line(*notes("C7"), CATALOG.get("flute"))
-    assert line.steps[0].fingering.is_doubtful and "confirmar" in line.steps[0].fingering.doubt
+    assert line.steps[0].fingering.is_doubtful and "confirmed" in line.steps[0].fingering.doubt
 
 
 def test_the_b_flat_trumpet_shows_the_valves_of_each_note():

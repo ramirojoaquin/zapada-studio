@@ -142,7 +142,7 @@ note = "Eb4"
 register = 1
 keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-flat"]
 alternate = true
-label = "Mib izquierdo"
+label = "Left Eb"
 
 [[fingering]]
 note = "E4"
@@ -153,22 +153,22 @@ keys = ["lh1", "lh2", "lh3", "rh1", "rh2"]
 note = "F4"
 register = 1
 keys = ["lh1", "lh2", "lh3", "rh1", "rh3", "rh-e-flat"]
-label = "Fa de horquilla"
-doubt = "Fa de horquilla: con llave de resonancia de Fa no hace falta el Mib derecho."
+label = "Forked F"
+doubt = "Forked F: with an F resonance key the right Eb key is not needed."
 
 [[fingering]]
 note = "F4"
 register = 1
 keys = ["lh1", "lh2", "lh3", "rh2", "rh3", "lh-f"]
 alternate = true
-label = "Fa izquierdo"
-doubt = "Fa izquierdo: a confirmar qué dedos de la mano derecha bajan."
+label = "Left F"
+doubt = "Left F: which right-hand fingers go down is still to be confirmed."
 
 [[fingering]]
 note = "F#4"
 register = 1
 keys = ["lh1", "lh2", "lh3", "rh3"]
-doubt = "Fa#4: a confirmar si va con el anular o con el medio derecho."
+doubt = "Whether it takes the right ring finger or the right middle finger is still to be confirmed."
 
 [[fingering]]
 note = "G4"
@@ -189,7 +189,7 @@ keys = ["lh1", "lh2"]
 note = "Bb4"
 register = 1
 keys = ["lh1", "rh1"]
-doubt = "Sib4: hay oboes con llave de Sib propia; a confirmar la digitación usual."
+doubt = "Some oboes have their own Bb key; the usual fingering is still to be confirmed."
 
 [[fingering]]
 note = "B4"
@@ -200,13 +200,13 @@ keys = ["lh1"]
 note = "C5"
 register = 1
 keys = ["lh2", "lh3"]
-doubt = "Do5: a confirmar qué dedos de la mano izquierda bajan."
+doubt = "Which left-hand fingers go down is still to be confirmed."
 
 [[fingering]]
 note = "C#5"
 register = 1
 keys = []
-doubt = "Do#5: a confirmar; varios oboes suman llaves de resonancia."
+doubt = "Still to be confirmed; several oboes add resonance keys."
 
 [[fingering]]
 note = "D5"
@@ -229,22 +229,22 @@ keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh1", "rh2"]
 note = "F5"
 register = 2
 keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh1", "rh3", "rh-e-flat"]
-label = "Fa de horquilla"
-doubt = "Fa de horquilla: con llave de resonancia de Fa no hace falta el Mib derecho."
+label = "Forked F"
+doubt = "Forked F: with an F resonance key the right Eb key is not needed."
 
 [[fingering]]
 note = "F5"
 register = 2
 keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh2", "rh3", "lh-f"]
 alternate = true
-label = "Fa izquierdo"
-doubt = "Fa izquierdo: a confirmar qué dedos de la mano derecha bajan."
+label = "Left F"
+doubt = "Left F: which right-hand fingers go down is still to be confirmed."
 
 [[fingering]]
 note = "F#5"
 register = 2
 keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh3"]
-doubt = "Fa#4: a confirmar si va con el anular o con el medio derecho."
+doubt = "Whether it takes the right ring finger or the right middle finger is still to be confirmed."
 
 [[fingering]]
 note = "G5"
@@ -265,7 +265,7 @@ keys = ["side-octave", "lh1", "lh2"]
 note = "Bb5"
 register = 2
 keys = ["side-octave", "lh1", "rh1"]
-doubt = "Sib4: hay oboes con llave de Sib propia; a confirmar la digitación usual."
+doubt = "Some oboes have their own Bb key; the usual fingering is still to be confirmed."
 
 [[fingering]]
 note = "B5"
@@ -276,4 +276,4 @@ keys = ["side-octave", "lh1"]
 note = "C6"
 register = 2
 keys = ["side-octave", "lh2", "lh3"]
-doubt = "Do5: a confirmar qué dedos de la mano izquierda bajan."
+doubt = "Which left-hand fingers go down is still to be confirmed."

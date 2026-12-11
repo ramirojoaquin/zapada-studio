@@ -53,7 +53,6 @@ def test_the_dialog_shows_author_version_and_components(qtbot):
     qtbot.addWidget(dialog)
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
     assert dialog.version_label.text() == f"Version {read_version()}"
-    assert read_version() == "0.1.0"
     assert dialog.copyright_label.text() == "© 2026 Ramiro Gómez Massetti"
     assert len(dialog.credit_rows) == len(CREDITS)
     assert len(dialog.link_labels) == sum(1 for credit in CREDITS if credit.url)
@@ -158,7 +157,7 @@ def test_the_version_falls_back_to_pyproject_if_the_package_is_not_installed(mon
         raise metadata.PackageNotFoundError(name)
 
     monkeypatch.setattr("zapada.project.metadata.version", missing_version)
-    assert read_version() == "0.1.0"
+    assert read_version() == "1.0.0"
 
 
 def test_a_closed_dialog_is_released(qtbot, tmp_path):

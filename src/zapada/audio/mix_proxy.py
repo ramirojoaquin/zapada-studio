@@ -31,7 +31,7 @@ from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.transcription.section_split import line_files, section_of
 from zapada.transcription.track_notes import read_tracks_manifest
 from zapada.works.pipeline import MIX_PROXY_STAGE
-from zapada.works.work import WorkPaths
+from zapada.works.work import WorkPaths, resolve_work_path
 
 logger = logging.getLogger(__name__)
 
@@ -119,8 +119,8 @@ def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: Curated
     files = {name: path for name, path in files.items() if path.is_file()}
     if curated is not None and OTHERS_STEM in files:
         files.update({name: paths.stems_dir / file for name, file in curated.source_files().items()})
-    files.update({line: paths.root / file for line, file in (line_files or {}).items()
-                  if section_of(line) in files and (paths.root / file).is_file()})
+    lines = {line: resolve_work_path(paths.root, file) for line, file in (line_files or {}).items()}
+    files.update({line: path for line, path in lines.items() if section_of(line) in files and path.is_file()})
     return {name: str(path) for name, path in files.items()}
 
 
