@@ -26,6 +26,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
+from zapada.audio.track_spectrogram import build_arguments as track_analysis_arguments
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, ErrorInfo
 from zapada.progress import ProtocolError, parse_line
 from zapada.runtime import device, engines, observed_costs, resource_budget
@@ -42,10 +43,11 @@ from zapada.works.pipeline import (
     STAGES_BY_ID,
     TRACKS_TRANSCRIPTION_STAGE,
     Resource,
+    dependent_stages,
     find_stage,
     prerequisite_stages,
 )
-from zapada.works.stages import FETCH_STAGE, TRACK_TRANSCRIPTION_STAGE
+from zapada.works.stages import FETCH_STAGE, TRACK_ANALYSIS_STAGE, TRACK_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -349,18 +351,6 @@ def settle_steps(job: Job, now: float) -> None:
         step.finished_at = now
 
 
-def dependent_stages(stage: str) -> set[str]:
-    """Steps that need `stage` (directly or indirectly, through `requires` or `requires_any`): if `stage` does not
-    finish, the score has nowhere to take the notes from and must not run."""
-    found: set[str] = set()
-    frontier = {stage}
-    while frontier:
-        frontier = {other.id for other in STAGES_BY_ID.values()
-                    if {*other.requires, *other.requires_any} & frontier and other.id not in found}
-        found |= frontier
-    return found
-
-
 @dataclass(frozen=True)
 class JobRequest:
     label: str
@@ -560,15 +550,24 @@ class JobQueue(QObject):
                             lambda _job: backup_track_outputs(WorkPaths(work_root), track, engine=replaced),
                             work_title)
 
-    def active_track_job(self, work_root: Path, track: str) -> Job | None:
-        """The queued or running job that transcribes that track of the work, if any."""
-        return next((job for job in self.jobs if job.is_active and job.work_root == work_root
-                     and job.stage == TRACK_TRANSCRIPTION_STAGE and track_argument(job.arguments) == track), None)
+    def enqueue_track_analysis(self, work_root: Path, track: str, part_name: str, work_title: str = "") -> Job:
+        """Queues the spectrogram of one track (analyze-track); `part_name` is the name of the track the user sees.
+        Nothing is backed up: it is a cache the step computes again from the track."""
+        label = translate("Jobs", "Spectrogram of {part}").format(part=part_name)
+        return self.enqueue(label, track_analysis_arguments(work_root, track), work_root, TRACK_ANALYSIS_STAGE,
+                            work_title=work_title)
 
-    def last_track_job(self, work_root: Path, track: str) -> Job | None:
-        """The last job of the session that transcribed (or transcribes) that track of the work, however it ended."""
+    def active_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:
+        """The queued or running job of that per-track step (transcribing it, by default) for that track of the work,
+        if any."""
+        return next((job for job in self.jobs if job.is_active and job.work_root == work_root
+                     and job.stage == stage and track_argument(job.arguments) == track), None)
+
+    def last_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:
+        """The last job of the session of that per-track step (transcribing it, by default) for that track of the
+        work, however it ended."""
         return next((job for job in reversed(self.jobs) if job.work_root == work_root
-                     and job.stage == TRACK_TRANSCRIPTION_STAGE and track_argument(job.arguments) == track), None)
+                     and job.stage == stage and track_argument(job.arguments) == track), None)
 
     def active_stages(self, work_root: Path) -> set[str]:
         return {job.stage for job in self.jobs if job.is_active and job.work_root == work_root}

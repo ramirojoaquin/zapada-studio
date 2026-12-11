@@ -43,7 +43,7 @@ from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_panel import VoicePanel
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
-from zapada.app.work.stage_bars import RollToolbar, SelectionBar, TablatureOptions, ViewerBar
+from zapada.app.work.stage_bars import RollToolbar, SelectionBar, SpectrogramNotice, TablatureOptions, ViewerBar
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import ManualAlignment, VideoRect, fit_video_rect
@@ -132,7 +132,9 @@ class Stage(QWidget):
         self.roll_stack.addWidget(self.roll)
         self.roll_stack.addWidget(self.falling)
         self.selection_bar = SelectionBar(self.roll_stack)
+        self.spectrogram_notice = SpectrogramNotice(self.roll_stack)
         self.roll_stack.currentChanged.connect(lambda _index: self.selection_bar.raise_())
+        self.roll_stack.currentChanged.connect(lambda _index: self.spectrogram_notice.raise_())
         self.roll_part = QWidget()
         roll_layout = QVBoxLayout(self.roll_part)
         roll_layout.setContentsMargins(0, 0, 0, 0)
