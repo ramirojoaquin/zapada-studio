@@ -157,10 +157,13 @@ def test_null_device_never_opens_the_sound_card(monkeypatch):
     stream = open_output_stream(samplerate=RATE, channels=2, blocksize=BLOCK, dtype="float32", latency="low",
                                 callback=lambda outdata, frames, time_info, status: calls.append(frames))
     assert isinstance(stream, NullStream)
+    started = time.monotonic()
     stream.start()
     time.sleep(0.1)
     stream.close()
-    assert 4 <= len(calls) <= 12
+    # Paced by the clock: at most one block per period actually elapsed (a loaded machine oversleeps), plus the first.
+    elapsed_blocks = (time.monotonic() - started) * RATE / BLOCK
+    assert 4 <= len(calls) <= elapsed_blocks + 1
 
 
 class ThreadedDeviceStream:
@@ -227,7 +230,10 @@ def test_a_thread_that_is_gone_does_not_kill_the_process(monkeypatch, caplog):
     def gone(*_arguments):
         raise ProcessLookupError(3, "No such process")
 
-    monkeypatch.setattr(os, "sched_setscheduler", gone)
+    # The scheduler calls exist only on Linux; stand-ins check the same path on every system.
+    monkeypatch.setattr(os, "sched_setscheduler", gone, raising=False)
+    monkeypatch.setattr(os, "SCHED_FIFO", 1, raising=False)
+    monkeypatch.setattr(os, "sched_param", lambda priority: priority, raising=False)
     with caplog.at_level("WARNING"):
         assert make_thread_realtime(999999) == NORMAL_SCHEDULING
     assert "no longer exists" in caplog.text

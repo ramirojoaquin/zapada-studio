@@ -125,12 +125,15 @@ def test_the_render_matches_the_track_level_without_clipping_and_its_length():
     assert not part_audio.level_render(silent, 0.1, None).any()
 
 
-def test_workers_follow_the_setting_the_parts_and_the_free_ram():
+def test_workers_follow_the_setting_the_parts_the_cores_and_the_free_ram(monkeypatch):
+    monkeypatch.setattr(part_audio.os, "cpu_count", lambda: 8)
     assert part_audio.pick_workers(12, 16000, {}) == part_audio.DEFAULT_WORKERS
     assert part_audio.pick_workers(2, 16000, {}) == 2
     assert part_audio.pick_workers(12, 16000, {part_audio.WORKERS_ENV: "99"}) == part_audio.MAX_WORKERS
     assert part_audio.pick_workers(12, part_audio.RAM_MARGIN_MB + 2 * part_audio.RENDER_RAM_MB, {}) == 2
     assert part_audio.pick_workers(12, part_audio.RAM_MARGIN_MB, {}) == 1
+    monkeypatch.setattr(part_audio.os, "cpu_count", lambda: 3)
+    assert part_audio.pick_workers(12, 16000, {part_audio.WORKERS_ENV: "99"}) == 3
 
 
 @needs_fluidsynth

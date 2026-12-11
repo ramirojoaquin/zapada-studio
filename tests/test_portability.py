@@ -108,11 +108,16 @@ def test_the_file_locks_exclude_each_other_between_threads_and_processes(tmp_pat
     other.release()
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="flock(1) is POSIX only")
+# A process that holds flock(2) on the file for 2 seconds, as `flock file command` (util-linux) does; macOS lacks the
+# command but not the call.
+FLOCK_HOLDER = "import fcntl, sys, time; f = open(sys.argv[1], 'a'); fcntl.flock(f, fcntl.LOCK_EX); time.sleep(2)"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="flock(2) is POSIX only")
 def test_the_gpu_lock_coexists_with_the_external_flock(tmp_path):
     """The queue and the manual runs (`flock file command`) have to exclude each other."""
     path = tmp_path / "gpu.lock"
-    holder = subprocess.Popen(["flock", str(path), "sleep", "2"])
+    holder = subprocess.Popen([sys.executable, "-c", FLOCK_HOLDER, str(path)])
     try:
         for _ in range(50):
             if path.exists():
