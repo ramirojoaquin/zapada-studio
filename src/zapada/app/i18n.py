@@ -21,8 +21,8 @@ _installed: list[QTranslator] = []
 
 
 class LanguageNotifier(QObject):
-    """Avisa una sola vez por cambio de idioma, con los traductores ya instalados: cada pieza de la interfaz
-    vuelve a pedir sus textos (ver live_text.py)."""
+    """Notifies once per language change, with the translators already installed: each piece of the interface asks
+    for its texts again (see live_text.py)."""
 
     changed = Signal()
 
@@ -91,8 +91,9 @@ def install_language(language: str) -> bool:
 
 
 def _settle_windows() -> None:
-    """Con los textos ya en el idioma nuevo, cada ventana visible se reacomoda enseguida (compact_bar.settle_layouts).
-    Los widgets se importan acá para que el idioma se pueda instalar sin interfaz (sin QApplication no hay ventanas)."""
+    """With the texts already in the new language, each visible window relayouts right away
+    (compact_bar.settle_layouts). The widgets are imported here so the language can be installed without an
+    interface (without a QApplication there are no windows)."""
     from PySide6.QtWidgets import QApplication
 
     from zapada.app.ui.compact_bar import settle_layouts

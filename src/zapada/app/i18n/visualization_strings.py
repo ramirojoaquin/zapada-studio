@@ -1,6 +1,6 @@
-"""Textos de keyboard.py y falling_roll.py (contexto "Visualization"), que usan su propia función tr() y
-pyside6-lupdate no reconoce; este archivo solo existe para que zapada-studio update-translations los extraiga.
-Mantener sincronizado con esos dos módulos."""
+"""Texts of keyboard.py and falling_roll.py (context "Visualization"), which use their own tr() function that
+pyside6-lupdate does not recognize; this file exists only so that zapada-studio update-translations extracts them.
+Keep in sync with those two modules."""
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 
 VISUALIZATION_STRINGS = (

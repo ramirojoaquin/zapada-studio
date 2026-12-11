@@ -1,11 +1,12 @@
-"""Diálogo Exportar video (VID-01): orientación, cuadros por segundo, hasta 2 visores con su parte, el video original
-arriba (apagado por omisión), el rango (la obra entera o el loop A-B) y el destino. El audio es la mezcla actual (Yo
-toco, volúmenes y silencios) con la velocidad y la transposición de la vista; el diálogo lo dice y no lo cambia.
+"""Export video dialog (VID-01): orientation, frames per second, up to 2 viewers with their part, the original video
+on top (off by default), the range (the whole work or the A-B loop) and the destination. The audio is the current
+mix (I play, volumes and mutes) with the view's speed and transposition; the dialog says so and does not change
+it.
 
-Los visores salen del catálogo (`view_state.VIEWERS`), sin lista fija, y todos se pueden dibujar fuera de pantalla
-(`video_frames.OFFSCREEN_VIEWERS`): una parte que el visor elegido no puede mostrar sale apagada con su motivo. El
-karaoke sale con el aspecto de los ajustes de la app. Al aceptar, `request()` arma el pedido del trabajo `export-video`
-(zapada.app.export.video_export)."""
+The viewers come from the catalog (`view_state.VIEWERS`), with no fixed list, and all of them can be drawn
+offscreen (`video_frames.OFFSCREEN_VIEWERS`): a part that the chosen viewer cannot show is turned off with its
+reason. Karaoke comes out with the look from the app settings. On accept, `request()` builds the `export-video`
+job request (zapada.app.export.video_export)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -54,7 +55,7 @@ RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
 
 
 def default_output(title: str, folder: Path = VIDEOS_DIR) -> Path:
-    """`~/videos/<título>.mp4`, con un número si ya existe (nunca la raíz de la carpeta personal)."""
+    """`~/videos/<title>.mp4`, with a number if it already exists (never the root of the home folder)."""
     name = safe_file_stem(title)
     candidate = folder / f"{name}.mp4"
     number = 2
@@ -66,8 +67,8 @@ def default_output(title: str, folder: Path = VIDEOS_DIR) -> Path:
 
 @dataclass(frozen=True)
 class ExportContext:
-    """Lo que la vista de obra sabe hoy y el video respeta: el escenario, la mezcla, la velocidad y la transposición.
-    `gains` son las ganancias de la mezcla de pistas (None: suena el original)."""
+    """What the work view knows today and the video honors: the stage, the mix, the speed and the transposition.
+    `gains` are the track mix gains (None: the original plays)."""
 
     work_root: Path
     title: str
@@ -89,18 +90,18 @@ class ExportContext:
     sources: tuple[str, ...] = ()
     fine_semitones: float = 0.0
     language: str = ""
-    # El aspecto del karaoke de los ajustes de la app (`karaoke_style.KaraokeStyle` como nombre y valor).
+    # The karaoke look from the app settings (`karaoke_style.KaraokeStyle` as name and value).
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     output_folder: Path = field(default=VIDEOS_DIR)
     equalizers: dict[str, EqChain] = field(default_factory=dict)
-    # Alguna toma grabada tiene el video de la cámara (COMP-04): se puede sumar en un recuadro.
+    # Some recorded take has camera video (COMP-04): it can be added in an inset.
     has_take_video: bool = False
 
     def part(self, track: str) -> Part | None:
         return next((part for part in self.parts if part.track == track), None)
 
     def default_viewers(self) -> list[tuple[str, str]]:
-        """Los visores del escenario que pueden mostrar su parte; sin ninguno, el nativo de mi parte."""
+        """The stage viewers that can show their part; with none, the native one."""
         chosen = []
         for slot in self.slots:
             track = slot.part or self.my_track
@@ -119,7 +120,7 @@ def set_item_enabled(combo: QComboBox, index: int, is_enabled: bool, tooltip: st
 
 
 class ViewerRow(QWidget):
-    """Un visor del video y la parte que muestra. El de abajo puede ser "Ninguno"."""
+    """A video viewer and the part it shows. The bottom one can be "None"."""
 
     def __init__(self, context: ExportContext, is_optional: bool, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -156,7 +157,7 @@ class ViewerRow(QWidget):
         self.refresh_items()
 
     def refresh_items(self) -> None:
-        """Textos de los visores y, para el visor elegido, las partes que no puede mostrar (apagadas)."""
+        """Viewer texts and, for the chosen viewer, the parts it cannot show (turned off)."""
         for index, viewer in enumerate(self.viewers):
             self.viewer_combo.setItemText(index, translate("ExportDialog", "None") if viewer == NO_VIEWER
                                           else viewer_label(viewer))
@@ -169,7 +170,7 @@ class ViewerRow(QWidget):
 
 
 class ExportDialog(ValidatedDialog):
-    """Exportar video: arma el pedido y lo valida; la vista de obra lo encola como trabajo."""
+    """Export video: builds the request and validates it; the work view queues it as a job."""
 
     def __init__(self, context: ExportContext, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -284,10 +285,10 @@ class ExportDialog(ValidatedDialog):
         bind_call(self, self.validate)
         self._enable_resets()
 
-    # Valores por omisión ---------------------------------------------------------------------------------------------
+    # Defaults ---------------------------------------------------------------------------------------------------------
 
     def reset_viewers(self) -> None:
-        """Los visores del escenario (los que se pueden exportar), con su parte."""
+        """The stage viewers (the ones that can be exported), with their part."""
         top = self.defaults[0] if self.defaults else (VIEWERS[0], self.context.my_track)
         bottom = self.defaults[1] if len(self.defaults) > 1 else (NO_VIEWER, "")
         self.top_viewer.set_choice(*top)
@@ -335,7 +336,7 @@ class ExportDialog(ValidatedDialog):
             details.append(translate("ExportDialog", "pitch and tempo coupled"))
         return f"{sound}, {', '.join(details)}."
 
-    # Elección del destino y validación -------------------------------------------------------------------------------
+    # Destination choice and validation -------------------------------------------------------------------------------
 
     def choose_output(self) -> None:
         path, _filter = QFileDialog.getSaveFileName(
@@ -345,8 +346,8 @@ class ExportDialog(ValidatedDialog):
             self.output_edit.setText(path)
 
     def output_path(self) -> Path | None:
-        """El archivo de destino con su .mp4; None mientras lo escrito no es la ruta completa de un archivo (vacío,
-        relativo, una carpeta o la raíz)."""
+        """The destination file with its .mp4; None while what is typed is not the full path of a file (empty,
+        relative, a folder or the root)."""
         text = self.output_edit.text().strip()
         path = Path(text).expanduser()
         if not text or text.endswith(("/", "\\")) or not path.is_absolute() or not path.name or path.is_dir():
@@ -358,7 +359,7 @@ class ExportDialog(ValidatedDialog):
         return [(viewer, track) for viewer, track in rows if viewer != NO_VIEWER]
 
     def problem(self) -> str:
-        """Por qué no se puede exportar todavía (vacío si se puede)."""
+        """Why it cannot be exported yet (empty if it can)."""
         viewers = self.viewers()
         if len({viewer for viewer, _track in viewers}) < len(viewers):
             return translate("ExportDialog", "Choose 2 different viewers")
@@ -378,7 +379,7 @@ class ExportDialog(ValidatedDialog):
         return ""
 
     def request(self) -> ExportRequest:
-        """El pedido del trabajo export-video con lo elegido y la mezcla, la velocidad y la transposición actuales."""
+        """The export-video job request with the chosen options and the current mix, speed and transposition."""
         context = self.context
         start_seconds, end_seconds = selected_loop(context.loop, self.range.current() == RANGE_LOOP)
         sources = list(context.sources)

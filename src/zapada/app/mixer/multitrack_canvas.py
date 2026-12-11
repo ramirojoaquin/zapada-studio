@@ -122,7 +122,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     section_boundary_moved = Signal(int, float)  # boundary index (between section i and i + 1) and its new time
     annotation_requested = Signal(str)
     annotation_add_requested = Signal(float)  # second of the ruler where a new annotation was asked for
-    harmony_requested = Signal(str)  # CHORDS_ROW_KEY o SECTIONS_ROW_KEY
+    harmony_requested = Signal(str)  # CHORDS_ROW_KEY or SECTIONS_ROW_KEY
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)

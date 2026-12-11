@@ -1,7 +1,7 @@
-"""Hoja de acordes (COMP-14): la letra de la canción con cada acorde encima de la sílaba donde cambia, por secciones.
-Sigue la reproducción (resalta el verso que suena y lo mantiene a la vista), respeta el transporte y la cejilla y se
-escribe en PDF, texto plano o ChordPro, o se imprime. Sin letra, muestra los acordes por compás. Los cálculos viven en
-`zapada.chords.sheet`; el dibujo, en `chord_sheet_paint`."""
+"""Chord sheet (COMP-14): the song lyrics with each chord above the syllable where it changes, by section. It follows
+playback (highlights the sounding verse and keeps it in view), honors transport and capo, and is written as PDF,
+plain text or ChordPro, or printed. Without lyrics, it shows the chords per bar. The calculations live in
+`zapada.chords.sheet`; the drawing, in `chord_sheet_paint`."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -51,8 +51,7 @@ PAPER_PALETTE = SheetPalette(QColor("#ffffff"), QColor("#111111"), QColor("#a35c
 
 @dataclass(frozen=True)
 class SheetSource:
-    """Lo que la hoja necesita de la obra: título, letra, acordes, secciones, grilla de compases y tonalidad del
-    audio."""
+    """What the sheet needs from the work: title, lyrics, chords, sections, bar grid and key of the audio."""
 
     title: str = ""
     lyric_lines: Sequence[LyricLine] = ()
@@ -63,7 +62,7 @@ class SheetSource:
 
 
 class SheetCanvas(QWidget):
-    """La hoja pintada en pantalla; reparte las filas para su ancho y le da su alto al área de desplazamiento."""
+    """The sheet painted on screen; it lays out the rows for its width and gives the scroll area its height."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -72,7 +71,7 @@ class SheetCanvas(QWidget):
         self.playing_line: tuple[int, int] | None = None
 
     def refresh(self) -> None:
-        """Rehace las filas (cambió la hoja o su estilo) y el alto."""
+        """Rebuilds the rows (the sheet or its style changed) and the height."""
         if self.make_layout is None:
             return
         self.sheet_layout = self.make_layout(max(MIN_CANVAS_WIDTH, self.width()) - 2 * CANVAS_MARGIN)
@@ -96,9 +95,9 @@ class SheetCanvas(QWidget):
 
 
 class ChordSheetDialog(QDialog):
-    """Ventana no modal con la hoja de la obra abierta. Emite `style_chosen(style, is_simplified)` cuando la persona
-    cambia cómo se escriben los acordes, para que el resto de la app los muestre igual, y `capo_chosen(fret)` cuando
-    cambia la cejilla de la obra. `analyze_requested` pide leer los acordes del audio desde el estado vacío."""
+    """Non-modal window with the work's sheet open. It emits `style_chosen(style, is_simplified)` when the user
+    changes how chords are written, so the rest of the app shows them the same way, and `capo_chosen(fret)` when
+    the work's capo changes. `analyze_requested` asks to read the chords from the audio from the empty state."""
 
     style_chosen = Signal(str, bool)
     capo_chosen = Signal(int)
@@ -226,7 +225,7 @@ class ChordSheetDialog(QDialog):
 
     # Contenido ---------------------------------------------------------------------------------------------------
     def set_source(self, source: SheetSource) -> None:
-        """La hoja de otra obra, o la misma con acordes, secciones o letra nuevos."""
+        """The sheet of another work, or the same one with new chords, sections or lyrics."""
         self.source = source
         self.sheet = build_sheet(source.lyric_lines, source.chords, source.sections, source.bar_starts)
         self.playing_line = None
@@ -243,19 +242,19 @@ class ChordSheetDialog(QDialog):
         self.canvas.refresh()
 
     def set_capo(self, fret: int) -> None:
-        """La persona elige la cejilla: se escribe en la hoja y se avisa para guardarla con la obra."""
+        """The user picks the capo: it is written on the sheet and reported so it is saved with the work."""
         self.show_capo(fret)
         self.capo_chosen.emit(self.capo)
 
     def show_capo(self, fret: int) -> None:
-        """Toma la cejilla de la obra sin avisar de vuelta."""
+        """Takes the work's capo without reporting back."""
         self.capo = max(0, min(MAX_CAPO_FRET, fret))
         self.capo_stepper.set_value_text(str(self.capo) if self.capo else translate("ChordSheet", "No capo"),
                                          self.capo == 0)
         self.canvas.refresh()
 
     def show_style(self, style: str, is_simplified: bool) -> None:
-        """Toma el estilo de la vista Notes sin avisar de vuelta."""
+        """Takes the Notes view style without reporting back."""
         self.style, self.is_simplified = style, is_simplified
         self.style_control.set_current(style)
         self.simplified_check.setChecked(is_simplified)
@@ -296,7 +295,7 @@ class ChordSheetDialog(QDialog):
     def _capo_label(self) -> str:
         return translate("ChordSheet", "Capo {fret}").format(fret=self.capo)
 
-    # Seguir la reproducción --------------------------------------------------------------------------------------
+    # Follow playback --------------------------------------------------------------------------------------------------
     def showEvent(self, event) -> None:
         super().showEvent(event)
         self._timer.start()
@@ -307,7 +306,7 @@ class ChordSheetDialog(QDialog):
         super().hideEvent(event)
 
     def follow_playback(self) -> None:
-        """Resalta el verso que suena y, cuando cambia, lo lleva a la vista."""
+        """Highlights the sounding verse and, when it changes, scrolls it into view."""
         if self.position_provider is None or not self.sheet:
             return
         line = line_index_at(self.sheet, self.position_provider())
@@ -320,7 +319,7 @@ class ChordSheetDialog(QDialog):
         if row is not None:
             self.scroll.ensureVisible(0, round(CANVAS_MARGIN + row.top + row.height), 0, self.scroll.height() // 3)
 
-    # Escribir y imprimir -----------------------------------------------------------------------------------------
+    # Write and print --------------------------------------------------------------------------------------------------
     def text_of_sheet(self) -> str:
         return sheet_to_text(self.sheet, self.chord_options(), section_text, self.source.title, self._capo_label(),
                              key_display_name, FOOTER_TEXT)
@@ -341,8 +340,8 @@ class ChordSheetDialog(QDialog):
         self.print_to(printer)
 
     def print_to(self, printer: QPrinter) -> None:
-        """Pinta la hoja en las páginas de `printer`, en negro sobre papel; una fila de acordes no se separa de la
-        letra que lleva debajo."""
+        """Paints the sheet on the pages of `printer`, in black on paper; a chord row is never separated from the
+        lyrics line below it."""
         printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
         printer.setPageMargins(QMarginsF(PRINT_MARGIN_MM, PRINT_MARGIN_MM, PRINT_MARGIN_MM, PRINT_MARGIN_MM),
                                QPageLayout.Unit.Millimeter)

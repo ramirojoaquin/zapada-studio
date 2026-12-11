@@ -1,1 +1,1 @@
-"""Diálogos: Acerca de y créditos, atajos, exportar video y paleta de comandos."""
+"""Dialogs: About and credits, shortcuts, video export and the command palette."""

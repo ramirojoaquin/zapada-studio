@@ -1,1 +1,1 @@
-"""Mezclador: panel Pistas, mezclador acoplado, Yo toco y vista multipista."""
+"""Mixer: Tracks panel, docked mixer, I play and the multitrack view."""

@@ -1,10 +1,10 @@
-"""Nombres que vienen de los datos (fichas del catálogo, cabezas de la curación, afinaciones) en el idioma de la
-interfaz.
+"""Names that come from the data (catalog sheets, curation heads, tunings) in the interface language.
 
-El dato guarda su nombre en español y su id: es lo que queda en los JSON de las obras y no cambia. Aquí vive el nombre
-en inglés de cada id, la fuente de la traducción (zapada_es.ts, contexto "DataNames"), y las funciones que devuelven el
-nombre en el idioma vigente. Un id sin nombre aquí (un dato nuevo todavía sin traducir) se muestra con su nombre
-guardado; tests/test_data_names.py comprueba que el catálogo y las cabezas están completos y traducidos.
+The data stores its name in Spanish and its id: that is what stays in the works' JSON files and does not change.
+Here lives the English name of each id, the source of the translation (zapada_es.ts, context "DataNames"), and the
+functions that return the name in the current language. An id with no name here (new data not yet translated) is
+shown with its stored name; tests/test_data_names.py checks that the catalog and the heads are complete and
+translated.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIN
 
 CONTEXT = "DataNames"
 
-# Ficha del catálogo (id de src/zapada/instruments/data) -> nombre en inglés.
+# Catalog sheet (id from src/zapada/instruments/data) -> English name.
 INSTRUMENT_NAMES = {
     "violin": QT_TRANSLATE_NOOP("DataNames", "Violin"),
     "viola": QT_TRANSLATE_NOOP("DataNames", "Viola"),
@@ -95,7 +95,7 @@ INSTRUMENT_NAMES = {
     "baritone-sax": QT_TRANSLATE_NOOP("DataNames", "Baritone saxophone"),
 }
 
-# Cabeza del modelo de curación (clave de curation.TAXONOMY) -> nombre en inglés.
+# Curation model head (key of curation.TAXONOMY) -> English name.
 HEAD_NAMES = {
     "strings": QT_TRANSLATE_NOOP("DataNames", "Strings"),
     "bowed_strings": QT_TRANSLATE_NOOP("DataNames", "Bowed strings"),
@@ -152,7 +152,7 @@ HEAD_NAMES = {
     "back-vocal": QT_TRANSLATE_NOOP("DataNames", "Backing vocals"),
 }
 
-# Afinación (su nombre guardado, que es el que usan las opciones de los visores) -> nombre en inglés.
+# Tuning (its stored name, the one the viewer options use) -> English name.
 TUNING_NAMES = {
     "Estándar": QT_TRANSLATE_NOOP("DataNames", "Standard"),
     "Drop D": QT_TRANSLATE_NOOP("DataNames", "Drop D"),
@@ -161,7 +161,7 @@ TUNING_NAMES = {
     "Reentrante": QT_TRANSLATE_NOOP("DataNames", "Re-entrant"),
 }
 
-# Cabezas dudosas (curation.AMBIGUOUS): el nombre con "(dudoso)" y la pregunta, en inglés.
+# Doubtful heads (curation.AMBIGUOUS): the name with "(doubtful)" and the question, in English.
 DOUBT_NAMES = {
     "accordion": QT_TRANSLATE_NOOP("DataNames", "Accordion or bandoneon (doubtful)"),
     "bass": QT_TRANSLATE_NOOP("DataNames", "Bass or double bass (doubtful)"),
@@ -180,14 +180,15 @@ DOUBT_QUESTIONS = {
     "oboe": QT_TRANSLATE_NOOP("DataNames", "Is it an oboe or an English horn?"),
     "harmonica": QT_TRANSLATE_NOOP("DataNames", "Is it a harmonica or a melodica?"),
 }
-# El nombre de una cabeza que el modelo no distingue de otras (la ambigua tiene el suyo en DOUBT_NAMES).
+# The name of a head that the model cannot tell apart from others (the ambiguous one has its own in DOUBT_NAMES).
 DOUBTFUL_NAME = QT_TRANSLATE_NOOP("DataNames", "{name} (doubtful)")
-# Las frases de las preguntas que se arman con datos: la cabeza que el modelo no distingue y las que oyeron lo mismo.
+# The sentences of the questions built from data: the head the model cannot tell apart and the ones that heard the same
+# thing.
 INDISTINGUISHABLE_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model cannot tell {name} from other instruments. "
                                                             "Which one is it?")
 MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames",
                                          "The same sound was detected by heads of other families: {names}.")
-# Candidatos de las preguntas que no son una ficha del catálogo (su nombre guardado).
+# Candidates of the questions that are not a catalog sheet (their stored name).
 EXTRA_CANDIDATE_NAMES = {
     "Concertina": QT_TRANSLATE_NOOP("DataNames", "Concertina"),
 }
@@ -203,20 +204,20 @@ def _translate(source: str) -> str:
 
 
 def instrument_name(instrument_id: str, stored_name: str = "") -> str:
-    """El nombre de una ficha del catálogo en el idioma vigente; el guardado (o el id) si el id no tiene nombre."""
+    """The name of a catalog sheet in the current language; the stored one (or the id) if the id has no name."""
     source = INSTRUMENT_NAMES.get(instrument_id)
     return _translate(source) if source else stored_name or instrument_id
 
 
 def head_name(head: str, stored_name: str = "") -> str:
-    """El nombre de una cabeza del modelo de curación en el idioma vigente."""
+    """The name of a curation model head in the current language."""
     source = HEAD_NAMES.get(head)
     return _translate(source) if source else stored_name or head
 
 
 def track_name(track: str) -> str:
-    """El nombre de una pista separada (una cabeza del modelo o una ficha del catálogo) en el idioma vigente; nunca el
-    identificador crudo: sin nombre conocido, el id con espacios y la primera letra en mayúscula."""
+    """The name of a separated track (a model head or a catalog sheet) in the current language; never the raw
+    identifier: with no known name, the id with spaces and the first letter capitalized."""
     if track in HEAD_NAMES:
         return head_name(track)
     if track in INSTRUMENT_NAMES:
@@ -234,8 +235,8 @@ NOTE_SOURCE_NAMES = {
 
 
 def note_source_name(source: str) -> str:
-    """El nombre de una fuente de notas (piano separado, audio, partitura, MIDI) en el idioma vigente; una pista
-    separada usa el nombre de `track_name`. Nunca el identificador crudo."""
+    """The name of a note source (separated piano, audio, score, MIDI) in the current language; a separated track
+    uses the name from `track_name`. Never the raw identifier."""
     if source in NOTE_SOURCE_NAMES:
         return _translate(NOTE_SOURCE_NAMES[source])
     return track_name(source)
@@ -247,7 +248,7 @@ def tuning_name(stored_name: str) -> str:
 
 
 def candidate_name(stored_name: str) -> str:
-    """El nombre de un candidato de una pregunta de la curación (una ficha del catálogo, casi siempre)."""
+    """The name of a curation question candidate (a catalog sheet, almost always)."""
     instrument_id = instrument_for_name(stored_name)
     if instrument_id is not None:
         return instrument_name(instrument_id, stored_name)
@@ -259,8 +260,8 @@ def candidate_name(stored_name: str) -> str:
 
 
 def unit_name(unit: CuratedUnit) -> str:
-    """El nombre de una pista curada en el idioma vigente: el de su cabeza, el de la duda o el de la ficha que el
-    usuario eligió al contestar la pregunta. Lo que no reconoce queda como se guardó."""
+    """The name of a curated track in the current language: that of its head, of the doubt or of the sheet the user
+    picked when answering the question. Whatever it does not recognize stays as it was stored."""
     if unit.name == DRUMS_DOUBT_NAME:
         return _translate(DRUMS_DOUBT_LABEL)
     ambiguity = AMBIGUOUS.get(unit.head)
@@ -275,8 +276,8 @@ def unit_name(unit: CuratedUnit) -> str:
 
 
 def unit_question(unit: CuratedUnit) -> str:
-    """La pregunta de una pista dudosa en el idioma vigente, armada con los datos de la pregunta y los nombres
-    traducidos de sus cabezas; una oración guardada que no se reconoció se muestra tal cual."""
+    """The question of a doubtful track in the current language, built from the question's data and the translated
+    names of its heads; a stored sentence that was not recognized is shown as is."""
     question = unit.question
     if question is None:
         return ""
@@ -295,5 +296,5 @@ def unit_question(unit: CuratedUnit) -> str:
 
 
 def discarded_name(head: DiscardedHead | FoldedHead) -> str:
-    """El nombre de una cabeza descartada o plegada: la cabeza es lo que sigue a "/" en su clave ("other/violin")."""
+    """The name of a discarded or folded head: the head is what follows "/" in its key ("other/violin")."""
     return head_name(head.key.split("/", 1)[-1], head.name)

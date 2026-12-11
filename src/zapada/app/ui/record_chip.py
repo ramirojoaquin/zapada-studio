@@ -1,5 +1,5 @@
-"""El botón de grabar tomas, el mismo en el transporte y en la tira Tomas: punto rojo y "Grabar"; grabando se tiñe de
-rojo y muestra el tiempo; sin poder grabar queda tenue pero se puede pulsar, y su tooltip dice por qué."""
+"""The take record button, the same in the transport and in the Takes strip: red dot and "Record"; while recording it
+turns red and shows the time; when it cannot record it is dim but can be pressed, and its tooltip says why."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
@@ -12,8 +12,8 @@ from zapada.app.ui.live_text import bind_call, translate
 
 
 def record_block_text(has_mix: bool, is_normal_speed: bool) -> str:
-    """Por qué no se puede grabar ("" si se puede): grabar necesita las pistas separadas y la obra a 100 % sin
-    transponer."""
+    """Why it cannot record ("" if it can): recording needs the separated tracks and the work at 100 % without
+    transposing."""
     if not has_mix:
         return translate("RecordChip", "Recording needs the separated tracks of the work")
     if not is_normal_speed:
@@ -23,7 +23,7 @@ def record_block_text(has_mix: bool, is_normal_speed: bool) -> str:
 
 
 class RecordChip(ChipButton):
-    """Chip de grabar: marcado es grabando."""
+    """Record chip: checked means recording."""
 
     def __init__(self) -> None:
         super().__init__("", "ph.record", "", True)
@@ -52,7 +52,7 @@ class RecordChip(ChipButton):
             self.setText(text)
 
     def set_label_visible(self, is_visible: bool) -> None:
-        """Con poco lugar queda el punto rojo; grabando muestra siempre el tiempo."""
+        """With little room only the red dot remains; while recording it always shows the time."""
         self._is_label_visible = is_visible
         self._refresh()
 

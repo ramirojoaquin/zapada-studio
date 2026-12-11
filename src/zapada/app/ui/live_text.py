@@ -1,7 +1,7 @@
-"""Textos que se rehacen solos al cambiar el idioma: cada pieza de la interfaz registra cómo se arma su texto
-(una función que llama a tr()) y se vuelve a aplicar cuando i18n.install_language avisa del cambio.
+"""Texts that rebuild themselves when the language changes: each piece of the interface registers how its text is
+built (a function that calls tr()) and it is applied again when i18n.install_language announces the change.
 
-El registro vive en el módulo y se suelta cuando la pieza se destruye (señal `destroyed`).
+The registry lives in the module and is released when the piece is destroyed (`destroyed` signal).
 """
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ type Text = str | Callable[[], str]
 
 
 def translate(context: str, text: str, disambiguation: str | None = None, count: int = -1) -> str:
-    """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto").
+    """Shortened QCoreApplication.translate: lupdate extracts the translate("Context", "text") calls.
 
-    Un texto que se guarda en un atributo (el título de una página, el estado de un panel) se arma con esto y no con
-    `lambda: self.tr(...)`: la lambda que menciona a su dueño cierra un ciclo de referencias, y el widget cerrado
-    queda esperando al recolector de basura en vez de liberarse en el acto."""
+    A text stored in an attribute (a page title, a panel's state) is built with this and not with `lambda:
+    self.tr(...)`: a lambda that mentions its owner closes a reference cycle, and the closed widget waits for the
+    garbage collector instead of being released immediately."""
     return QCoreApplication.translate(context, text, disambiguation, count)
 
 
@@ -33,7 +33,7 @@ _is_listening = False
 
 
 def _reapply_all() -> None:
-    """Rehace cada texto registrado; el fallo de uno se registra y no corta a los demás."""
+    """Rebuilds every registered text; the failure of one is logged and does not stop the others."""
     for applies in list(_applies_by_owner.values()):
         for apply in list(applies):
             try:
@@ -50,8 +50,9 @@ def _listen_once() -> None:
 
 
 def _forget_when_destroyed(owner: QObject, key: int) -> None:
-    """Suelta los registros de `owner` cuando Qt lo destruye. La señal `destroyed` se conecta a una función sin
-    parámetros y sin mención del dueño: así PySide no arma un envoltorio del objeto a medio destruir."""
+    """Releases the registrations of `owner` when Qt destroys it. The `destroyed` signal is connected to a function
+    with no parameters and no mention of the owner: so PySide does not build a wrapper of the half-destroyed
+    object."""
 
     def forget() -> None:
         _applies_by_owner.pop(key, None)
@@ -77,14 +78,14 @@ def on_language_change(owner: QObject, apply: Callable[[], None]) -> None:
 
 
 def bind_call(owner: QObject, apply: Callable[[], None]) -> None:
-    """Llama a `apply` ahora y cada vez que cambia el idioma."""
+    """Calls `apply` now and every time the language changes."""
     apply()
     on_language_change(owner, apply)
 
 
 def bind_text(widget: QWidget, text: Text) -> None:
-    """Texto de un botón, una etiqueta o una acción de menú. Una función lo arma en el idioma vigente y se
-    rehace al cambiarlo; un str fijo (un nombre propio, un número) se asigna una vez."""
+    """Text of a button, a label or a menu action. A function builds it in the current language and it is rebuilt
+    when the language changes; a fixed str (a proper name, a number) is assigned once."""
     if callable(text):
         bind_call(widget, lambda: widget.setText(text()))
     else:
@@ -92,7 +93,7 @@ def bind_text(widget: QWidget, text: Text) -> None:
 
 
 def bind_tooltip(target, text: Text) -> None:
-    """Tooltip de un widget o de una acción, con la misma regla que bind_text."""
+    """Tooltip of a widget or an action, with the same rule as bind_text."""
     if callable(text):
         bind_call(target, lambda: target.setToolTip(text()))
     else:
@@ -101,7 +102,7 @@ def bind_tooltip(target, text: Text) -> None:
 
 
 def resolve_text(text: Text) -> str:
-    """El texto en el idioma vigente: lo llama si es una función, lo devuelve si es un str."""
+    """The text in the current language: calls it if it is a function, returns it if it is a str."""
     return text() if callable(text) else text
 
 

@@ -60,8 +60,8 @@ class Attend(nn.Module):
             return
 
         if torch.version.hip:
-            # Zapada: en ROCm la versión de cómputo es la de la arquitectura gfx (11.0, 12.0...), no la de NVIDIA, y no
-            # toda GPU AMD tiene kernel de flash attention: se deja a torch elegir entre flash, eficiente y matemático.
+            # Zapada: on ROCm the compute version is that of the gfx architecture (11.0, 12.0...), not NVIDIA's, and not
+            # every AMD GPU has a flash attention kernel: torch is left to choose between flash, efficient and math.
             print_once('ROCm detected, letting torch pick the attention kernel')
             self.cuda_config = FlashAttentionConfig(True, True, True)
             return

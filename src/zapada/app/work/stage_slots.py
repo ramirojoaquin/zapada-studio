@@ -154,7 +154,7 @@ class StageSlots(QObject):
     def my_track(self) -> str:
         return user_track(self.parts, self.play_along_track())
 
-    # Cambios de lugar.
+    # Position changes.
 
     def set_slots(self, slots: tuple[StageSlot, ...] | list[StageSlot]) -> None:
         slots = tuple(slots)[:MAX_STAGE_SLOTS]
