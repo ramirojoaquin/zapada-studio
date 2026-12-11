@@ -1,4 +1,4 @@
-"""Estado del mezclador en obra.json: valores por omisión, ida y vuelta, y errores explícitos."""
+"""Mixer state in work.json: defaults, round trip and explicit errors."""
 import json
 
 import pytest
@@ -64,7 +64,7 @@ def test_unknown_version_is_an_error():
 
 def test_save_keeps_the_rest_of_the_work_document(tmp_path):
     root = tmp_path / "obra"
-    (root / "Transcripcion").mkdir(parents=True)
+    (root / "Transcription").mkdir(parents=True)
     paths = WorkPaths(root)
     paths.work_file.write_text(json.dumps({"title": "Canción", "mode": {"value": "band"}}), encoding="utf-8")
     save_mix_state(paths, MixState(expanded=["voz"]))
@@ -188,7 +188,7 @@ def test_instrument_that_is_not_text_is_an_error():
 
 
 
-# Deshacer del mezclador (TRK-04)
+# Mixer undo (TRK-04)
 
 
 class FakeClock:
@@ -305,7 +305,7 @@ def save_mixes(root: str, count: int) -> None:
         save_mix_state(paths, MixState(tracks={"bass": TrackSettings(volume_percent=index)}))
 
 
-def test_saving_the_mix_while_another_process_updates_obra_json_loses_nothing(tmp_path):
+def test_saving_the_mix_while_another_process_updates_work_json_loses_nothing(tmp_path):
     import multiprocessing
 
     from zapada.works.work import read_work_document, update_work_document

@@ -1,21 +1,20 @@
-"""Acordeón de botones cromático, mano derecha (VIS-27): botón por nota con camino de menor costo (Viterbi).
+"""Chromatic button accordion, right hand (VIS-27): button per note with a lowest-cost path (Viterbi).
 
-Disposición (fuentes: Dan Lindgren, "Piano Accordion vs. Chromatic Button Accordion", citado por Wikipedia,
+Layout (sources: Dan Lindgren, "Piano Accordion vs. Chromatic Button Accordion", cited by Wikipedia,
 https://en.wikipedia.org/wiki/Chromatic_button_accordion; Nydana, "CBA-C vs. CBA-B", https://nydana.se/accordion.html;
-Ian Henry, "keyboardion", https://ianthehenry.com/posts/keyboardion/): los botones se alinean en columnas que suben
-por terceras menores (+3 semitonos) y cada fila vecina está un semitono más arriba o más abajo, así que 3 filas
-juntas dan la escala cromática completa y cada nota está en 1 solo botón. Un acordeón de 5 filas repite las filas 1 y
-2 en las filas 4 y 5 (una columna más arriba) para tener 2 botones en esas notas. Sistema C: en la columna
-que sube desde Si3 las filas 1, 2 y 3 son Si, Do y Do#. Sistema B: el orden de las filas es el inverso (3, 2 y 1 son
-Si, Do y Do#). Qué fila lleva qué nota no está confirmado contra la tabla de un fabricante (musician_review). El rango
-(Fa3 a La#6) es aproximado, como el de la ficha.
+Ian Henry, "keyboardion", https://ianthehenry.com/posts/keyboardion/): the buttons line up in columns that rise by
+minor thirds (+3 semitones) and each neighboring row is a semitone higher or lower, so 3 rows together give the full
+chromatic scale and each note is on only 1 button. A 5-row accordion repeats rows 1 and 2 in rows 4 and 5 (one column
+higher) to have 2 buttons on those notes. C system: in the column that rises from B3 rows 1, 2 and 3 are B, C and C#.
+B system: the row order is reversed (3, 2 and 1 are B, C and C#). Which row carries which note is not confirmed
+against a manufacturer's chart (musician_review). The range (F3 to A#6) is approximate, like the sheet's.
 
-Numeración de la tablatura: dentro de cada fila, de 1 en la nota más grave a N en la más aguda. No hay una
-numeración establecida para el acordeón cromático (las tablaturas numéricas existentes son del diatónico, CADB);
-esta es la de Zapada Studio y se dibuja siempre junto con el número de fila.
+Tablature numbering: within each row, from 1 on the lowest note to N on the highest. There is no established
+numbering for the chromatic accordion (the existing numeric tablatures are for the diatonic one, CADB); this is
+Zapada Studio's and it is always drawn together with the row number.
 
-Costo: la distancia entre botones en la mano (fila y altura en unidades de separación entre botones), sin penalizar la
-primera nota. Lógica pura, sin interfaz.
+Cost: the distance between buttons on the hand (row and height in units of button spacing), without penalizing the
+first note. Pure logic, no interface.
 """
 from __future__ import annotations
 
@@ -34,8 +33,7 @@ DEFAULT_ROW_COUNT = 5
 LOWEST_MIDI = 53
 HIGHEST_MIDI = 94
 COLUMN_SEMITONES = 3
-# Semitonos que suma cada fila sobre la nota base de su columna (la fila 4 y la 5 repiten la 1 y la 2, una columna
-# más arriba).
+# Semitones each row adds over its column's base note (rows 4 and 5 repeat 1 and 2, one column higher).
 ROW_OFFSETS = {SYSTEM_C: (0, 1, 2, 3, 4), SYSTEM_B: (2, 1, 0, 5, 4)}
 ROW_SPACING = 1.0
 FIRST_COLUMN = -1
@@ -43,8 +41,8 @@ FIRST_COLUMN = -1
 
 @dataclass(frozen=True)
 class AccordionButton:
-    """Un botón: fila (1 a 5), número dentro de la fila (1 el más grave), nota MIDI y posición dibujada (x por fila,
-    y hacia arriba por altura, en separaciones entre botones)."""
+    """A button: row (1 to 5), number within the row (1 the lowest), MIDI note and drawn position (x per row, y upward
+    by pitch, in button spacings)."""
 
     row: int
     number: int
@@ -55,11 +53,11 @@ class AccordionButton:
 
 @cache
 def load_buttons(system: str, row_count: int) -> tuple[AccordionButton, ...]:
-    """Los botones de un sistema (C o B) de 3 o 5 filas, por fila y de grave a agudo."""
+    """The buttons of a system (C or B) of 3 or 5 rows, by row and from low to high."""
     if system not in SYSTEMS:
-        raise ValueError(f"sistema de acordeón desconocido: {system!r}")
+        raise ValueError(f"unknown accordion system: {system!r}")
     if row_count not in ROW_COUNTS:
-        raise ValueError(f"filas de acordeón no válidas: {row_count}")
+        raise ValueError(f"invalid accordion rows: {row_count}")
     buttons = []
     for row in range(1, row_count + 1):
         offset = ROW_OFFSETS[system][row - 1]
@@ -72,7 +70,7 @@ def load_buttons(system: str, row_count: int) -> tuple[AccordionButton, ...]:
 
 
 def buttons_for(system: str, row_count: int, midi: int) -> tuple[AccordionButton, ...]:
-    """Todos los botones que dan una nota (1 en 3 filas; 1 o 2 en 5)."""
+    """All the buttons that give a note (1 in 3 rows; 1 or 2 in 5)."""
     return tuple(button for button in load_buttons(system, row_count) if button.midi == midi)
 
 
@@ -83,13 +81,13 @@ def hand_distance(first: AccordionButton, second: AccordionButton) -> float:
 def assign_buttons(midis: list[int] | tuple[int, ...], system: str = DEFAULT_SYSTEM,
                    row_count: int = DEFAULT_ROW_COUNT) -> tuple[tuple[AccordionButton, tuple[AccordionButton, ...]],
                                                                 ...]:
-    """Para cada nota de una secuencia, (el botón elegido, los otros botones que dan la nota), con el camino de menor
-    distancia de mano. Lanza ValueError si una nota no existe en el instrumento."""
+    """For each note of a sequence, (the chosen button, the other buttons that give the note), with the shortest hand
+    distance path. Raises ValueError if a note does not exist on the instrument."""
     states = []
     for midi in midis:
         options = buttons_for(system, row_count, midi)
         if not options:
-            raise ValueError(f"la nota {midi} no existe en el acordeón de botones")
+            raise ValueError(f"the note {midi} does not exist on the button accordion")
         states.append(options)
     chosen = cheapest_path(states, lambda button: 0.0, hand_distance)
     return tuple((options[index], tuple(button for button in options if button is not options[index]))

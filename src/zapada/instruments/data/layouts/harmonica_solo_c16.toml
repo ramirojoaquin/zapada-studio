@@ -1,7 +1,7 @@
-# Armónica cromática en Do de 16 agujeros, afinación solista estándar. Notas sonoras en altura real.
-# Cada grupo de 4 agujeros es una octava: soplar Do Mi Sol Do, aspirar Re Fa La Si. La corredera (botón lateral) sube
-# un semitono cualquier agujero, soplando o aspirando; se calcula en harmonica.py y no se escribe aquí.
-# Elaboración propia a partir de la afinación solista, que es un hecho de la práctica; a revisar con un músico.
+# 16-hole chromatic harmonica in C, standard solo tuning. Sounding notes at concert pitch.
+# Each group of 4 holes is an octave: blow C E G C, draw D F A B. The slide (side button) raises
+# any hole a semitone, blowing or drawing; it is computed in harmonica.py and not written here.
+# Own work from the solo tuning, a fact of the practice; to be reviewed with a musician.
 
 kind = "chromatic"
 key = "C"

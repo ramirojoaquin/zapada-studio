@@ -1,6 +1,9 @@
-"""Protocolo de progreso: emisor, parser y CLI de bash."""
+"""Progress protocol: emitter, parser and bash CLI."""
 import io
 import json
+import os
+import signal
+import threading
 
 import pytest
 
@@ -38,9 +41,9 @@ def test_step_context_emits_fail_and_reraises():
     stream = io.StringIO()
     reporter = ProgressReporter(stream)
     with pytest.raises(RuntimeError), reporter.step("proxy"):
-        raise RuntimeError("ffmpeg murió")
+        raise RuntimeError("ffmpeg died")
     assert read_events(stream)[-1] == {"event": "fail", "step": "proxy",
-                                         "error": {"code": "", "params": {}, "detail": "ffmpeg murió"}}
+                                         "error": {"code": "", "params": {}, "detail": "ffmpeg died"}}
 
 
 def test_update_throttles_and_measures_rate_from_the_first_point():
@@ -196,3 +199,48 @@ def test_a_cancelled_job_ends_its_steps_without_reporting_a_failure():
     assert progress.run_cancellable_job(job, reporter, lambda: "write", "a test") == 1
     assert cleaned == [True] and fail_events(stream) == []
     assert signal.getsignal(signal.SIGTERM) is previous
+
+
+class SignalledCondition(threading.Condition):
+    """A condition that receives SIGTERM the moment its lock is taken, before the `with` block protects it: the
+    worst moment for a cancel (multiprocessing.Queue.put enters one, over a plain Lock, on every put)."""
+
+    def __enter__(self):
+        entered = super().__enter__()
+        os.kill(os.getpid(), signal.SIGTERM)
+        return entered
+
+
+def test_a_cancel_inside_checkpoints_never_leaves_a_lock_taken():
+    """The raising handler would leave the condition's lock taken by the main thread and the cleanup below would
+    wait forever: the hung video export of a cancelled job, with ffmpeg and its drawing processes alive."""
+    stream = io.StringIO()
+    condition = SignalledCondition(threading.Lock())
+    is_lock_free = []
+
+    def job() -> None:
+        try:
+            with progress.cancellation_checkpoints() as raise_if_cancelled:
+                with condition:
+                    pass
+                raise_if_cancelled()
+        finally:
+            is_lock_free.append(condition.acquire(timeout=1))
+
+    previous = signal.getsignal(signal.SIGTERM)
+    assert progress.run_cancellable_job(job, ProgressReporter(stream), lambda: "write", "a test") == 1
+    assert is_lock_free == [True] and fail_events(stream) == []
+    assert signal.getsignal(signal.SIGTERM) is previous
+
+
+def test_a_cancel_not_checked_inside_checkpoints_is_raised_when_they_end():
+    reached = []
+
+    def job() -> None:
+        with progress.cancellation_checkpoints():
+            os.kill(os.getpid(), signal.SIGTERM)
+            reached.append("after the signal")
+        reached.append("after the block")
+
+    assert progress.run_cancellable_job(job, ProgressReporter(io.StringIO()), lambda: "write", "a test") == 1
+    assert reached == ["after the signal"]

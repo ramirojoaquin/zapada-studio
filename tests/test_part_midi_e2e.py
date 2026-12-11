@@ -1,7 +1,8 @@
-"""Audio MIDI de cada parte de punta a punta: la ventana principal con el reproductor real (mpv con ao=null) y el
-mezclador con la salida nula (conftest.py, ZAPADA_AUDIO_DEVICE=null) sobre una obra de banda donde el bajo ya tiene
-notas. Con clics reales se pasa a MIDI, `zapada-studio render-parts` renderiza el bajo con FluidSynth en segundo plano y
-el S del bajo deja sonando solo su render en el mezclador."""
+"""MIDI audio of each part end to end: the main window with the real player (mpv with ao=null) and the
+mixer with the null output (conftest.py, ZAPADA_AUDIO_DEVICE=null) on a band work where the bass already has
+notes. With real clicks it switches to MIDI, `zapada-studio render-parts` renders the bass with FluidSynth in the
+background and
+the bass S leaves only its render sounding in the mixer."""
 from __future__ import annotations
 
 import shutil
@@ -69,7 +70,7 @@ def open_band_work(qtbot, window, root: Path) -> None:
 
 
 def choose_listening(qtbot, transport, mode: ListeningMode) -> None:
-    """Elige qué se escucha con clics reales: en una barra angosta las opciones son un solo botón con menú."""
+    """Chooses what is heard with real clicks: in a narrow bar the options are a single button with a menu."""
     listening = transport.listening
     if listening.dropdown.isVisible():
         click(listening.dropdown)

@@ -270,7 +270,7 @@ class ScoreView(QWidget):
         self.sync_chip.setChecked(self._is_syncing)
         count = len(self._table.anchors) if self._table is not None else 0
         has_label = is_offered and (self._is_syncing or count > 0)
-        self.sync_label.setText(self.tr("{count} anchors").format(count=count) if has_label else "")
+        self.sync_label.setText(self.tr("%n anchors", None, count) if has_label else "")
         self.sync_label.setVisible(has_label and not self.bar.sync_label.property("is_compact"))
 
     def _refresh_texts(self) -> None:
@@ -832,7 +832,7 @@ class ScoreView(QWidget):
             try:
                 anchors = arm_from_grid(self._table.measure_count, read_tempo_grid(self.sources.tempo))
             except ScoreTimingError as error:
-                logger.warning("No se pudo armar la sincronía desde %s: %s", self.sources.tempo, error)
+                logger.warning("Could not build the sync from %s: %s", self.sources.tempo, error)
         if len(anchors) < 2:
             anchors = arm_from_downbeats(self._table.measure_count, read_downbeats(self.sources.markers))
         if len(anchors) < 2:
@@ -909,7 +909,7 @@ class ScoreView(QWidget):
             try:
                 write_sync_file(self.sources.sync, self._table.measure_count, self._table.anchors)
             except ScoreSyncError as error:
-                logger.error("No se pudo guardar la sincronía: %s", error)
+                logger.error("Could not save the sync: %s", error)
                 self.sync_message.emit(error_text(error.info))
         return True
 

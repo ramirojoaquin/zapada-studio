@@ -1,5 +1,6 @@
-"""El pentagrama fijo en su widget: el acorde queda a la distancia buscada de la armadura y las anotaciones empiezan
-después del final real de las líneas, sin que ninguna pase por debajo."""
+"""The fixed staff in its widget: the chord stays at the sought distance from the key signature and the annotations
+start
+after the real end of the lines, with none passing underneath."""
 import pytest
 
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT

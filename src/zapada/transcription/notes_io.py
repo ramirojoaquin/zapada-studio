@@ -1,4 +1,4 @@
-"""Lectura y escritura de notes.json y .mid segun docs/formats.md."""
+"""Reading and writing of notes.json and .mid according to docs/formats.md."""
 from __future__ import annotations
 
 import bisect
@@ -21,7 +21,7 @@ SUSTAIN_CONTROLLER = 64
 DEFAULT_VELOCITY = 80
 MIN_PITCH = 21
 MAX_PITCH = 108
-# Canal de percusión de General MIDI (el 10, contando desde 1).
+# General MIDI percussion channel (10, counting from 1).
 PERCUSSION_CHANNEL = 9
 
 
@@ -30,7 +30,7 @@ def sort_notes(notes: list[dict]) -> list[dict]:
 
 
 def note_entry(note: dict) -> dict:
-    """Una nota como va en notes.json; `score_id` (id del elemento de Verovio) solo está en las de una partitura."""
+    """A note as it goes in notes.json; `score_id` (the Verovio element id) is only in those of a score."""
     entry = {
         "pitch": int(note["pitch"]),
         "start": round(float(note["start"]), 4),
@@ -74,8 +74,8 @@ def read_notes_file(path: Path) -> tuple[list[dict], list[dict]]:
 
 
 class TempoMap:
-    """Tempo por tramos en negras: cada punto (negra, negras por minuto) rige hasta el siguiente. Pasa de negras a
-    segundos y de segundos a ticks del MIDI (480 por negra)."""
+    """Piecewise tempo in quarter notes: each point (quarter note, quarter notes per minute) rules until the next one.
+    It converts from quarter notes to seconds and from seconds to MIDI ticks (480 per quarter note)."""
 
     def __init__(self, points: Sequence[tuple[float, float]]) -> None:
         ordered = sorted(points)
@@ -148,9 +148,8 @@ def build_tempo_track(tempo_map: TempoMap | None) -> mido.MidiTrack:
 
 def write_midi_file(path: Path, notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None,
                     channel: int = 0) -> None:
-    """MIDI tipo 1, PPQ 480, 120 BPM salvo que se pida un mapa de tempo (las partituras llevan el suyo). Pista 1:
-    derecha o todo; pista 2: izquierda si existe. `channel` es el canal de las notas (PERCUSSION_CHANNEL para la
-    batería)."""
+    """Type 1 MIDI, PPQ 480, 120 BPM unless a tempo map is requested (scores carry their own). Track 1: right hand or
+    everything; track 2: left hand if it exists. `channel` is the notes' channel (PERCUSSION_CHANNEL for the drums)."""
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
     tempo_track = build_tempo_track(tempo_map)
     left_notes = [note for note in notes if note.get("hand") == "L"]
@@ -204,7 +203,7 @@ def _source_stem(notes_path: Path) -> str:
 
 
 def hands_file_for(notes_path: Path) -> Path:
-    """`<fuente>.notes.json` -> `<fuente>.hands.json`, en la misma carpeta."""
+    """`<source>.notes.json` -> `<source>.hands.json`, in the same folder."""
     return Path(notes_path).with_name(f"{_source_stem(notes_path)}.hands.json")
 
 
@@ -213,7 +212,7 @@ def midi_file_for(notes_path: Path) -> Path:
 
 
 def read_hand_overrides(path: Path) -> HandOverrideSet:
-    """Las correcciones guardadas; vacías si el archivo no existe. Un archivo ilegible es un CodedError."""
+    """The saved corrections; empty if the file does not exist. An unreadable file is a CodedError."""
     path = Path(path)
     if not path.is_file():
         return HandOverrideSet()
@@ -231,7 +230,7 @@ def read_hand_overrides(path: Path) -> HandOverrideSet:
 
 
 def write_hand_overrides(path: Path, overrides: HandOverrideSet) -> None:
-    """Guarda las correcciones; sin ninguna, borra el archivo."""
+    """Saves the corrections; with none, it deletes the file."""
     path = Path(path)
     if not len(overrides):
         path.unlink(missing_ok=True)
@@ -254,10 +253,11 @@ def convert_notes_file_to_midi(notes_path: Path, midi_path: Path) -> None:
 
 
 def save_hand_overrides(notes_path: Path, overrides: HandOverrideSet, notes: list[dict]) -> None:
-    """Guarda las correcciones y reescribe el .mid de la fuente con las manos corregidas (pista 2 = izquierda).
+    """Saves the corrections and rewrites the source's .mid with the corrected hands (track 2 = left).
 
-    `notes` ya trae las manos finales. Pasar una nota de mano no cambia el sonido, así que el .mid conserva su
-    fecha de modificación: si no, el audio ya renderizado (que depende de esa fecha) se volvería a generar."""
+    `notes` already carries the final hands. Moving a note to another hand does not change the sound, so the .mid
+    keeps its modification date: otherwise the already rendered audio (which depends on that date) would be generated
+    again."""
     write_hand_overrides(hands_file_for(notes_path), overrides)
     midi_path = midi_file_for(notes_path)
     if not midi_path.is_file():
@@ -270,7 +270,7 @@ def save_hand_overrides(notes_path: Path, overrides: HandOverrideSet, notes: lis
 
 def main(arguments: list[str]) -> int:
     if len(arguments) != 3 or arguments[0] != "notes-to-midi":
-        print("Uso: python -m zapada.transcription.notes_io notes-to-midi <notes.json> <salida.mid>", file=sys.stderr)
+        print("Usage: python -m zapada.transcription.notes_io notes-to-midi <notes.json> <output.mid>", file=sys.stderr)
         return 2
     convert_notes_file_to_midi(Path(arguments[1]), Path(arguments[2]))
     return 0

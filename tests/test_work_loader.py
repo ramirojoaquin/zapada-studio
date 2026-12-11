@@ -12,11 +12,7 @@ from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex, 
 from zapada.app.work import work_loader
 from zapada.app.work.work_loader import background_process_count, load_work_sources
 
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def write_notes(path, notes, version=1):

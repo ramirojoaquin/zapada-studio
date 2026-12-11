@@ -1,7 +1,7 @@
-"""Exportación de video (VID-01 a VID-04): el armado de los cuadros (tiempo de cada cuadro, franja del video, visores
-apilados, transposición), el pedido de ida y vuelta por el CLI, la elección de visores y de audio, y el trabajo
-entero sobre una obra de 5 s que deja un MP4 válido (NVENC si la GPU está libre, si no libx264) o que se cancela
-sin dejar intermedios."""
+"""Video export (VID-01 to VID-04): the building of the frames (time of each frame, video strip, stacked
+viewers, transposition), the round-trip request through the CLI, the choice of viewers and audio, and the whole job
+on a 5 s work that leaves a valid MP4 (NVENC if the GPU is free, otherwise libx264) or that is cancelled
+leaving no intermediates."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+import psutil
 import pytest
+from child_processes import wait_for_exit
 from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
 from video_work import make_video_work
@@ -47,7 +49,7 @@ GPU_LOCK = Path(os.environ["ZAPADA_GPU_LOCK"]) if os.environ.get("ZAPADA_GPU_LOC
 
 @pytest.fixture(scope="module", autouse=True)
 def application():
-    # QApplication: el pentagrama fuera de pantalla es una vista de widgets.
+    # QApplication: the off-screen staff is a widgets view.
     return QApplication.instance() or QApplication([])
 
 
@@ -61,7 +63,7 @@ def request_for(work, tmp_path, **changes) -> ExportRequest:
     return replace(ExportRequest(work.root, tmp_path / "videos" / "obra.mp4"), **changes)
 
 
-# Armado de los cuadros ----------------------------------------------------------------------------------------------
+# Building of the frames ----------------------------------------------------------------------------------------------
 
 
 def test_each_frame_shows_the_work_instant_at_the_asked_speed():
@@ -90,7 +92,7 @@ def test_the_plan_takes_the_viewers_from_view_json_and_respects_speed_and_range(
     portrait = build_plan(request_for(work, tmp_path, orientation="portrait", fps=60, is_coupled=True,
                                       pitch_semitones=12))
     assert (portrait.frames.width, portrait.frames.height, portrait.frames.fps) == (1080, 1920, 60)
-    # Acoplado, la velocidad sale de la transposición: una octava arriba es el doble de rápido.
+    # Docked, the speed comes from the transposition: an octave up is twice as fast.
     assert portrait.frames.speed == pytest.approx(2.0) and portrait.frames.frame_count == 180
 
 
@@ -109,7 +111,7 @@ def test_the_request_round_trips_through_the_run_sh_arguments(work, tmp_path):
 
 
 def test_an_unknown_viewer_or_one_unfit_for_the_part_fails_with_its_code(work, tmp_path):
-    # El registro sale del catálogo: todos los visores se pueden exportar.
+    # The registry comes from the catalog: all the viewers can be exported.
     assert set(OFFSCREEN_VIEWERS) == set(VIEWERS)
     cases = {"export-viewer-unavailable": [("banjo", "")], "export-part-missing": [("roll", "kazoo")],
              "export-nothing-to-show": []}
@@ -164,16 +166,16 @@ def test_the_viewers_stack_under_the_band_and_the_frame_depends_only_on_time(wor
     assert first != stage.render(45)
     pixels = image_bytes(first).reshape(360, 640, 4)
     background = np.array([theme.BACKGROUND.blue(), theme.BACKGROUND.green(), theme.BACKGROUND.red(), 255])
-    assert (pixels[:144] == background).all(), "la franja del video la pone ffmpeg"
+    assert (pixels[:144] == background).all(), "ffmpeg draws the video band"
     assert not (pixels[144:] == background).all()
-    # Los 2 visores con la proporción 3:2: el teclado del piano está en el primero y la tablatura en el segundo.
+    # The 2 viewers with the 3:2 proportion: the piano keyboard is in the first and the tablature in the second.
     piano_bottom = 144 + round(216 * 3 / 5)
 
     def row_lightness(y: int) -> float:
         return float(np.median([first.pixelColor(x, y).lightness() for x in range(0, 640, 3)]))
 
-    assert row_lightness(piano_bottom - 6) > 150, "teclas blancas al pie del piano"
-    assert row_lightness(piano_bottom + 20) < 80, "fondo oscuro de la tablatura"
+    assert row_lightness(piano_bottom - 6) > 150, "white keys at the bottom of the piano"
+    assert row_lightness(piano_bottom + 20) < 80, "dark background of the tablature"
 
 
 def test_the_transposition_shifts_the_lit_keys(work, tmp_path):
@@ -184,8 +186,8 @@ def test_the_transposition_shifts_the_lit_keys(work, tmp_path):
 
 
 def test_the_string_and_fingering_viewers_export_with_their_saved_options(work, tmp_path):
-    """F9a y F9b en el video: cada visor de las 2 familias tiene su escena fuera de pantalla, lee la parte con las
-    opciones de view.json (`stage.viewer_options`) y su cuadro depende solo del tiempo."""
+    """F9a and F9b in the video: each viewer of the 2 families has its off-screen scene, reads the part with the
+    options of view.json (`stage.viewer_options`) and its frame depends only on the time."""
     from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
     from zapada.works.view_state import STRING_VIEWERS
 
@@ -210,8 +212,9 @@ def test_the_string_and_fingering_viewers_export_with_their_saved_options(work, 
 
 
 def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path):
-    """F9c en el video: la batería con su vista y sus carriles ocultos, la voz con su curva y su letra, el karaoke con
-    el aspecto de la app y el pentagrama en altura escrita; cada cuadro depende solo del tiempo."""
+    """F9c in the video: the drums with their view and their hidden lanes, the voice with its curve and its lyrics, the
+    karaoke with
+    the look of the app and the staff at written pitch; each frame depends only on the time."""
     work = make_video_work(tmp_path / "cancion", 5.0, with_song=True,
                            stage=[{"viewer": "karaoke", "part": ""}, {"viewer": "drum-kit", "part": "drums"}])
     view_path = work.transcription_dir / "view.json"
@@ -233,18 +236,18 @@ def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path)
     voice_plan = replace(plan, slots=(replace(plan.slots[0], viewer="voice", part="vocals"),
                                       replace(plan.slots[1], viewer="staff", part="vocals")))
     voice_stage = StageFrames(voice_plan)
-    # La obra tiene letra: sin modo elegido la voz sale con el rollo y el karaoke al costado.
+    # The work has lyrics: with no mode chosen the voice comes out with the roll and the karaoke on the side.
     side_by_side = voice_stage.frames[0]
     assert isinstance(side_by_side,
                       SplitFrame) and not side_by_side.is_vertical and side_by_side.weights == list(VOICE_BOTH_WEIGHTS)
     voice, voice_karaoke = (frame.scene for frame in side_by_side.frames)
     assert voice.curve is not None and not voice.is_lyrics_visible and len(voice_karaoke.lines) == 3
-    # El tenor se escribe una octava arriba de como suena: en altura escrita el pentagrama no es el de la real.
+    # The tenor is written an octave above how it sounds: at written pitch the staff is not the real one.
     concert = replace(voice_plan, viewer_options={**voice_plan.viewer_options, "staff": {"pitch": "concert"}})
     assert voice_stage.render(30) != StageFrames(concert).render(30)
     for frames in (stage, voice_stage):
-        # La imagen se guarda en una variable: `image_bytes` es una vista de su memoria, que si el QImage se libera
-        # (un temporal) queda apuntando a memoria ajena y la comprobación de píxeles lee basura según el montón.
+        # The image is saved in a variable: `image_bytes` is a view of its memory, and if the QImage is released
+        # (a temporary) it is left pointing at foreign memory and the pixel check reads garbage depending on the heap.
         image = frames.render(30)
         pixels = image_bytes(image).reshape(480, 640, 4)
         for top, bottom in ((0, 240), (300, 480)):
@@ -252,7 +255,7 @@ def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path)
             assert not (region == region[0, 0]).all(axis=2).all()
 
 
-# El trabajo entero --------------------------------------------------------------------------------------------------
+# The whole job --------------------------------------------------------------------------------------------------
 
 
 def probe(path: Path) -> dict:
@@ -264,7 +267,7 @@ def probe(path: Path) -> dict:
 
 
 def gpu_lock():
-    """El candado de la GPU de la máquina si está libre (si no, la prueba usa libx264)."""
+    """The machine's GPU lock if it is free (otherwise the test uses libx264)."""
     if GPU_LOCK is None or not GPU_LOCK.parent.is_dir() or not video_export.is_nvenc_working():
         return None
     lock = FileLock(GPU_LOCK)
@@ -301,7 +304,7 @@ def test_the_job_leaves_a_valid_mp4_of_a_5_second_work(tmp_path):
     assert video["color_space"] == "bt709" and int(video["nb_frames"]) == 120
     assert audio["codec_name"] == "aac"
     assert float(probe(output)["format"]["duration"]) == pytest.approx(5.0 / 1.25, abs=0.05)
-    assert sorted(path.name for path in output.parent.iterdir()) == ["corta.mp4"], "sin intermedios"
+    assert sorted(path.name for path in output.parent.iterdir()) == ["corta.mp4"], "no intermediate files"
 
 
 def test_cancelling_the_job_leaves_nothing_half_written(tmp_path):
@@ -313,9 +316,13 @@ def test_cancelling_the_job_leaves_nothing_half_written(tmp_path):
     for line in process.stdout:
         if '"render-frames", "done"' in line or ('"progress"' in line and '"render-frames"' in line):
             break
+    # ffmpeg, the drawing and audio processes and the resource tracker of multiprocessing end with the export.
+    descendants = psutil.Process(process.pid).children(recursive=True)
+    assert any(child.name() == "ffmpeg" for child in descendants)
     process.send_signal(signal.SIGTERM)
     process.communicate(timeout=60)
     assert process.returncode == 1
+    assert wait_for_exit(descendants, timeout=10) == []
     assert not output.exists()
     assert list(output.parent.iterdir()) == []
 

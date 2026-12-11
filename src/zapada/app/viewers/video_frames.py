@@ -403,7 +403,7 @@ def run_frame_worker(plan: FramePlan, buffer, tasks, results) -> None:
             memory[slot * size:(slot + 1) * size].reshape(plan.height, plan.width * 4)[:] = image_bytes(image)
             results.put((frame_index, slot, ""))
     except (CodedError, OSError, ValueError, KeyError, RuntimeError) as error:
-        logger.error("El proceso de dibujo del video falló: %s", error)
+        logger.error("The video drawing process failed: %s", error)
         results.put((-1, -1, "".join(traceback.format_exception(error))))
     finally:
         application.quit()

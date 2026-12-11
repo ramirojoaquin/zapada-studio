@@ -1,4 +1,4 @@
-"""Lectura de las anotaciones y medidas de scripts/bench-transcription.py (TRN-02, TRN-03)."""
+"""Reading of the annotations and measures of scripts/bench-transcription.py (TRN-02, TRN-03)."""
 import importlib.util
 import sys
 from pathlib import Path
@@ -23,7 +23,7 @@ def bench():
 
 
 def write_string_midi(path: Path, notes_by_string: dict[str, list[tuple[int, int, int]]]) -> None:
-    """Un MIDI como los de Guitar-TECHS: tempo en la primera pista y una pista por cuerda (inicio y final en ticks)."""
+    """A MIDI like those of Guitar-TECHS: tempo in the first track and one track per string (start and end in ticks)."""
     midi = mido.MidiFile(type=1, ticks_per_beat=960)
     tempo_track = mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=1_000_000, time=0)])
     midi.tracks.append(tempo_track)
@@ -41,7 +41,7 @@ def write_string_midi(path: Path, notes_by_string: dict[str, list[tuple[int, int
 
 def test_string_midi_gives_seconds_pitch_and_string(bench, tmp_path):
     path = tmp_path / "midi_take.mid"
-    # A 1 negra por segundo: 960 ticks = 1 s. La e aguda es la cuerda 5 y la E grave la 0.
+    # At 1 quarter note per second: 960 ticks = 1 s. The high e is string 5 and the low E is string 0.
     write_string_midi(path, {"e": [(64, 960, 1920)], "E": [(40, 0, 480), (43, 480, 960)], "solo": [(70, 0, 10)]})
     reference = bench.read_string_midi(path)
     assert reference.intervals.tolist() == [[0.0, 0.5], [0.5, 1.0], [1.0, 2.0]]
@@ -82,7 +82,7 @@ def test_app_rules_keep_one_voice_in_range(bench):
     flute = load_catalog().get("flute")
     events = [{"pitch": 72, "start": 0.0, "end": 1.0, "amplitude": 0.8},
               {"pitch": 84, "start": 0.2, "end": 0.6, "amplitude": 0.2},  # inner harmonic and weaker
-              {"pitch": 40, "start": 1.0, "end": 2.0, "amplitude": 0.9}]  # fuera del rango de la flauta
+              {"pitch": 40, "start": 1.0, "end": 2.0, "amplitude": 0.9}]  # outside the range of the flute
     assert [note["pitch"] for note in bench.apply_app_rules(events, flute)] == [72]
 
 
@@ -98,7 +98,7 @@ def test_tablature_counts_the_string_that_was_played(bench):
     from zapada.instruments.catalog import load_catalog
 
     guitar = load_catalog().get("guitar")
-    # La 4 al aire (cuerda 2, D) y el mismo Re en el traste 5 de la quinta (cuerda 1): 2 notas, una en cada cuerda.
+    # The open 4th (string 2, D) and the same D on fret 5 of the fifth (string 1): 2 notes, one on each string.
     reference = bench.reference_from_rows([(0.0, 0.5, 50.0), (1.0, 1.5, 50.0)], [2, 1])
     counts = bench.score_tablature(reference, guitar)
     assert counts["tab_notes"] == 2
@@ -110,5 +110,5 @@ def test_tablature_skips_notes_below_their_open_string(bench):
     from zapada.instruments.catalog import load_catalog
 
     guitar = load_catalog().get("guitar")
-    reference = bench.reference_from_rows([(0.0, 0.5, 45.0), (1.0, 1.5, 50.0)], [2, 2])  # La en la cuerda de Re
+    reference = bench.reference_from_rows([(0.0, 0.5, 45.0), (1.0, 1.5, 50.0)], [2, 2])  # A on the D string
     assert bench.score_tablature(reference, guitar)["tab_notes"] == 1

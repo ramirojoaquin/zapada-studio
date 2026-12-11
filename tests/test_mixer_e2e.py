@@ -1,7 +1,7 @@
-"""Mezclador de punta a punta con clics reales: abrir por botón, paleta y atajo, divisor,
-maximizar y restaurar, cada control de la tira (M, S, fader, panorama, Abrir, Yo toco) sincronizado en los 2 sentidos
-con el carril, el maestro con el volumen del transporte, lo guardado en view.json y los vúmetros con el reproductor
-real (mpv con ao=null)."""
+"""Mixer end to end with real clicks: open by button, palette and shortcut, divider,
+maximize and restore, each strip control (M, S, fader, pan, Open, Play along) synchronized in both directions
+with the lane, the master with the transport volume, what is saved in view.json and the meters with the real player
+(mpv with ao=null)."""
 from __future__ import annotations
 
 import json
@@ -22,13 +22,14 @@ from test_multitrack_e2e import (  # noqa: F401
     is_soloed,
     multitrack,
     open_band_work,
-    process_pool,
     state,
     window,
 )
 
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
@@ -44,7 +45,7 @@ def strip(window, track: str):
 
 
 def saved_view(root: Path):
-    return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME)
+    return read_view_file(root / "Transcription" / VIEW_FILE_NAME)
 
 
 def open_mixer(qtbot, window) -> None:
@@ -188,7 +189,7 @@ def test_pan_is_one_undo_step_and_restores_the_strip(qtbot, window, band_work):
     qtbot.waitUntil(lambda: tile.pan.value() == 0, timeout=3000)
 
 
-def test_yo_toco_and_abrir_on_the_strip_act_like_the_lane_buttons(qtbot, window, band_work):
+def test_play_along_and_open_on_the_strip_act_like_the_lane_buttons(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     view = window.work_view
     open_mixer(qtbot, window)
@@ -249,7 +250,7 @@ def test_the_meters_move_while_playing_and_stop_when_paused(qtbot, window, band_
     qtbot.waitUntil(lambda: max(tile.meter.shown()) < 0.05, timeout=5000)
 
 
-def test_abrir_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, window, band_work):
+def test_open_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     view = window.work_view
     open_mixer(qtbot, window)
@@ -314,7 +315,7 @@ def test_the_strip_fader_reaches_the_quiet_zone_below_minus_40_db(qtbot, window,
 
 
 def test_the_master_levels_signal_is_connected_to_a_bound_method_of_the_dock(qtbot, window, band_work):
-    """Un método enlazado deja que Qt desconecte al destruirse el dock; una lambda sin receptor sobrevive y falla."""
+    """A bound method lets Qt disconnect when the dock is destroyed; a lambda without a receiver survives and fails."""
     open_band_work(qtbot, window, band_work)
     player = window.work_view.multitrack.mix.player
     player.master_levels_changed.emit((0.5, 0.5))

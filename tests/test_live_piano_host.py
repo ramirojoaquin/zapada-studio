@@ -57,7 +57,7 @@ class QuietOutput:
 
 class BrokenOutput(QuietOutput):
     def start(self) -> None:
-        raise CodedError("live-piano-device-failed", "sin dispositivo")
+        raise CodedError("live-piano-device-failed", "no device")
 
 
 def test_the_host_adopts_the_clock_and_opens_and_closes_the_output():
@@ -148,7 +148,7 @@ def test_the_clock_reports_each_new_state_and_the_duration():
     assert received[1][0].speed == 0.5
 
 
-@pytest.mark.skipif(find_libsfizz() is None or find_piano_sfz() is None, reason="hace falta libsfizz y el piano")
+@pytest.mark.skipif(find_libsfizz() is None or find_piano_sfz() is None, reason="needs libsfizz and the piano")
 def test_the_real_process_loads_the_piano_and_ends_with_shutdown():
     from zapada.app.player.live_piano import start_piano_process
 
@@ -177,7 +177,7 @@ def has_realtime_priority() -> bool:
     return resource.getrlimit(resource.RLIMIT_RTPRIO)[0] >= 70
 
 
-@pytest.mark.skipif(not has_realtime_priority(), reason="el usuario no tiene RLIMIT_RTPRIO")
+@pytest.mark.skipif(not has_realtime_priority(), reason="the user has no RLIMIT_RTPRIO")
 def test_a_thread_switches_to_realtime():
     thread_id: list[int] = []
     release = threading.Event()

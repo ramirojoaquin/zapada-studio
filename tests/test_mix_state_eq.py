@@ -1,5 +1,5 @@
-"""Ecualizador por pista en el estado del mezclador (COMP-18): guardado, deshacer, herencia de madres e hijas y de
-unidades curadas, y cuándo vale el audio original."""
+"""Per-track equalizer in the mixer state (COMP-18): saving, undo, inheritance between parents and children and of
+curated units, and when the original audio applies."""
 from __future__ import annotations
 
 import pytest

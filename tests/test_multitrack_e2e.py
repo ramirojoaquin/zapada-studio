@@ -6,6 +6,7 @@ multitrack with the real player (mpv with ao=null), each header control changes 
 its viewer."""
 from __future__ import annotations
 
+import os
 import stat
 import sys
 from pathlib import Path
@@ -31,7 +32,6 @@ from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.viewer_engine import OffscreenImages
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.mix_state import PartMode
 from zapada.score.harmony import find_key
@@ -39,6 +39,8 @@ from zapada.transcription.notes_io import write_notes_file
 from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 SECONDS = 20.0
 TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(
@@ -59,6 +61,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, {source!r})
+from zapada.runtime.processes import exit_with_parent
+
+# A crashed test worker never cancels its jobs: the engine ends with it instead of waiting for `release`.
+exit_with_parent({parent})
 from zapada.transcription.notes_io import write_notes_file
 from zapada.progress import PlannedStep, ProgressReporter
 
@@ -74,15 +80,9 @@ while not release.exists():
     time.sleep(0.05)
 if track == "guitar":
     sys.exit(1)
-write_notes_file(root / "Transcripcion" / "midi" / f"track-{{track}}.notes.json", f"track-{{track}}", {notes!r}, [])
+write_notes_file(root / "Transcription" / "midi" / f"track-{{track}}.notes.json", f"track-{{track}}", {notes!r}, [])
 reporter.done("transcribe-track")
 '''
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)
@@ -108,8 +108,8 @@ def engine(tmp_path, monkeypatch) -> Path:
     """Installs the simulated engine and returns the file that lets it finish."""
     release = tmp_path / "release"
     script = tmp_path / "fake_engine.py"
-    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), release=str(release),
-                                         notes=BASS_NOTES), encoding="utf-8")
+    script.write_text(FAKE_ENGINE.format(python=sys.executable, source=str(SOURCE_ROOT), parent=os.getpid(),
+                                         release=str(release), notes=BASS_NOTES), encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setattr(jobs_module, "RUN_COMMAND", [sys.executable, str(script)])
     return release
@@ -174,7 +174,7 @@ def bar(window, index: int = 0):
 
 
 def saved_open_part(root: Path) -> str:
-    return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).open_part_track
+    return read_view_file(root / "Transcription" / VIEW_FILE_NAME).open_part_track
 
 
 def is_muted(window, track: str) -> bool:
@@ -226,7 +226,7 @@ def test_a_band_opens_in_the_multitrack_and_every_lane_control_works_with_clicks
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
     assert not is_muted(window, "piano") and not header(window, "piano").mute_button.isChecked()
 
-    # Yo toco: the lane switch and the bar switch are the same, and the lane is tinted.
+    # Play along: the lane switch and the bar switch are the same, and the lane is tinted.
     click(header(window, "guitar").mine_switch)
     assert state(window).is_your_part_enabled and state(window).your_part.track == "guitar"
     assert view.mix.control.switch.isChecked() and lanes.canvas.mine_track == "guitar"
@@ -436,7 +436,7 @@ def test_a_part_finished_by_transcribe_tracks_shows_its_notes_while_the_job_stil
     window.queue.jobs.append(job)
     window.queue.job_changed.emit(job)
     assert section.contents["bass"].transcription.state == LaneNotes.MISSING
-    write_notes_file(root / "Transcripcion" / "midi" / "track-bass.notes.json", "track-bass", BASS_NOTES, [])
+    write_notes_file(root / "Transcription" / "midi" / "track-bass.notes.json", "track-bass", BASS_NOTES, [])
     window.queue.job_changed.emit(job)
     assert section.contents["bass"].transcription.state == LaneNotes.HAS_NOTES
     qtbot.waitUntil(lambda: section.contents["bass"].notes is not None, timeout=10000)
@@ -451,8 +451,8 @@ def test_a_part_finished_by_transcribe_tracks_shows_its_notes_while_the_job_stil
 
 
 def test_an_open_part_keeps_its_track_when_play_along_changes(qtbot, window, band_work):
-    """Opening the part that is "my part" keeps it with its track: changing Yo toco afterwards moves neither the viewer,
-    nor the strip, nor what view.json saved."""
+    """Opening the part that is "my part" keeps it with its track: changing Play along afterwards moves neither the
+    viewer, nor the strip, nor what view.json saved."""
     root = band_work
     open_band_work(qtbot, window, root)
     view = window.work_view

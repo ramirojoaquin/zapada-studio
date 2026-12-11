@@ -1,5 +1,5 @@
-"""El ecualizador suena igual en los 3 caminos de render (COMP-18): la mezcla en vivo, el proxy de Optimizar y el audio
-de la exportación de video, con la ganancia de cada banda medida con senoidales a ±0,5 dB."""
+"""The equalizer sounds the same on the 3 render paths (COMP-18): the live mix, the Optimize proxy and the video
+export audio, with the gain of each band measured with sines to within ±0.5 dB."""
 from __future__ import annotations
 
 import io
@@ -33,7 +33,7 @@ CASES = [
 
 
 def measured_gain_db(audio: np.ndarray) -> float:
-    """Ganancia de la salida respecto de la senoidal de entrada, medida en el tramo estable del medio."""
+    """Gain of the output relative to the input sine, measured in the stable stretch in the middle."""
     steady = audio[RATE // 2:RATE + RATE // 2, 0]
     return 20 * math.log10(float(np.sqrt(np.mean(steady ** 2))) / (SOURCE_LEVEL / math.sqrt(2)))
 

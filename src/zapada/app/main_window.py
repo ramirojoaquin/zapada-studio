@@ -1,5 +1,5 @@
-"""Ventana principal: encabezado, biblioteca, vista de obra, trabajos y avisos; todas las acciones salen de
-shortcuts.py (atajos, botones del encabezado, paleta de comandos y ayuda)."""
+"""Main window: header, library, work view, jobs and notices; every action comes from shortcuts.py (shortcuts, header
+buttons, command palette and help)."""
 from __future__ import annotations
 
 import gc
@@ -62,6 +62,7 @@ from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
 from zapada.runtime import addons, bundle, engine_setup, installers, locations, resource_budget, updates
+from zapada.runtime.processes import kill_children_with_app
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
 from zapada.works.package import ImportedPackage, import_package
@@ -130,7 +131,7 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
         self.jobs_dock.setVisible(self.settings.is_jobs_visible)
         self._package_import_toast = None
-        self.package_import_task = LatestTask("importar un paquete de obra", self)
+        self.package_import_task = LatestTask("import a work package", self)
         self.package_import_task.finished.connect(self._finish_package_import)
         self.package_import_task.failed.connect(self._fail_package_import)
         for widget in (self.stack, self.work_view.stage, self.work_view.multitrack.view, self.work_view.transport):
@@ -142,8 +143,8 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self._restore_jobs_height)
 
     def toast_area(self) -> QRect:
-        """Los avisos van en el escenario de la obra abierta; en la biblioteca, abajo a la derecha de ella (nunca sobre
-        el panel de trabajos)."""
+        """Notices go on the stage of the open work; in the library, at the bottom right of it (never over the jobs
+        panel)."""
         if self.stack.currentWidget() is self.work_view:
             return self.work_view.toast_area(self)
         return QRect(self.stack.mapTo(self, QPoint(0, 0)), self.stack.size())
@@ -192,8 +193,8 @@ class MainWindow(QMainWindow):
         action.setToolTip(tooltip_for(spec))
 
     def show_viewer_menu(self) -> None:
-        """El menú Visor: debajo de su botón del encabezado, o en el escenario si se pidió con el atajo o la paleta
-        y el botón no se ve."""
+        """The Viewer menu: below its header button, or on the stage if it was requested with the shortcut or the
+        palette and the button is not visible."""
         button = self.header.part_buttons[HEADER_PART_ACTIONS.index("choose_viewer")]
         self.work_view.stage_slots.show_viewer_menu(anchor=button if button.isVisible() else None)
 
@@ -256,8 +257,7 @@ class MainWindow(QMainWindow):
         self.queue.job_changed.connect(lambda _job: self._update_activity())
 
     def toggle_automatic_parallelism(self) -> None:
-        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en
-        Settings)."""
+        """Palette: toggles between automatic and manual parallel jobs (the manual slots are edited in Settings)."""
         is_automatic = self.settings.parallel_mode == resource_budget.AUTOMATIC
         self.settings.parallel_mode = resource_budget.MANUAL if is_automatic else resource_budget.AUTOMATIC
         self.queue.reschedule()
@@ -275,7 +275,7 @@ class MainWindow(QMainWindow):
         theme.apply_palette(name)
 
     def toggle_colorblind_palette(self) -> None:
-        """Paleta: alterna los colores de datos entre Estándar y Daltonismo (Okabe-Ito), en vivo y recordado."""
+        """Palette: toggles the data colors between Standard and Color-blind (Okabe-Ito), live and remembered."""
         is_colorblind = self.settings.color_palette == color_palettes.COLORBLIND
         palette = color_palettes.STANDARD if is_colorblind else color_palettes.COLORBLIND
         self.choose_palette(palette)
@@ -283,7 +283,7 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(message, "success")
 
     def cycle_theme(self) -> None:
-        """Paleta de comandos: pasa al tema siguiente (según el sistema, oscuro, claro), en vivo y recordado."""
+        """Command palette: moves to the next theme (follow the system, dark, light), live and remembered."""
         choices = theme.THEME_CHOICES
         choice = choices[(choices.index(theme.theme_choice()) + 1) % len(choices)]
         self.choose_theme(choice)
@@ -360,12 +360,12 @@ class MainWindow(QMainWindow):
         self._update_activity()
 
     def _job_fraction(self, job: Job) -> float | None:
-        """El avance de un grupo si el trabajo es parte de uno; si no, el del trabajo."""
+        """The progress of a group if the job is part of one; otherwise, the job's own."""
         group = self.queue.group_of(job)
         return group.overall_fraction() if group is not None else job.overall_fraction()
 
     def _update_action_state(self) -> None:
-        """En la biblioteca solo valen los atajos globales: las flechas y Espacio quedan para la grilla."""
+        """In the library only the global shortcuts apply: the arrows and Space are left for the grid."""
         is_work = self.stack.currentWidget() is self.work_view
         for action_id, action in self.actions_by_id.items():
             action.setEnabled(is_work or SHORTCUTS_BY_ID[action_id].is_global)
@@ -387,7 +387,7 @@ class MainWindow(QMainWindow):
         self.jobs_dock.show()
 
     def _on_jobs_visibility(self, is_visible: bool) -> None:
-        """Guarda si el panel queda abierto, salvo cuando lo esconde la pantalla completa o el cierre."""
+        """Saves whether the panel stays open, except when full screen or closing hides it."""
         action = self.actions_by_id["toggle_jobs"]
         action.blockSignals(True)
         action.setChecked(is_visible)
@@ -406,8 +406,8 @@ class MainWindow(QMainWindow):
         self.resizeDocks([self.jobs_dock], [self.settings.jobs_height], Qt.Orientation.Vertical)
 
     def show_palette(self) -> None:
-        """La paleta con las acciones fijas y, con una obra abierta, las que dependen de ella (la curación de Otros).
-        Se borra al cerrarse: sus acciones propias viven con ella."""
+        """The palette with the fixed actions and, with a work open, the ones that depend on it (curating Other). It
+        is deleted when closed: its own actions live with it."""
         is_work_shown = self.stack.currentWidget() is self.work_view
         commands = (self.work_view.mix.palette_commands() + self.work_view.lyrics_palette_commands()
                     + self.work_view.score_sync_palette_commands()
@@ -426,7 +426,7 @@ class MainWindow(QMainWindow):
         run_dialog(dialog)
 
     def choose_library_folder(self) -> None:
-        """Paleta: elige la carpeta de la biblioteca (proyectos y obras rápidas) sin abrir Settings."""
+        """Palette: picks the library folder (projects and quick works) without opening Settings."""
         if locations.is_library_fixed_by_variable():
             self.toasts.show_message(self.tr("The library folder is set by the ZAPADA_LIBRARY_DIR variable."), "error")
             return
@@ -509,7 +509,7 @@ class MainWindow(QMainWindow):
         try:
             self.work_view.open_work(Path(root))
         except (OSError, ValueError, CodedError) as error:
-            logger.error("No se pudo abrir la obra %s: %s", root, error)
+            logger.error("Could not open the work %s: %s", root, error)
             QMessageBox.warning(self, self.tr("Open work"), self.tr("Could not open the work:\n{error}").format(
                 error=exception_text(error)))
             return
@@ -520,8 +520,8 @@ class MainWindow(QMainWindow):
         self.sync_checked_actions()
 
     def delete_work(self, root: Path) -> None:
-        """Manda una obra a la papelera del sistema: se niega si tiene trabajos en marcha, la cierra si está abierta
-        y limpia lo que se recordaba de ella."""
+        """Sends a work to the system trash: it refuses if it has running jobs, closes it if it is open and clears
+        what was remembered about it."""
         root = Path(root)
         entry = self._entry_for(root)
         title = entry.title if entry else root.name
@@ -537,7 +537,7 @@ class MainWindow(QMainWindow):
         try:
             library.trash_work(root, move_path_to_trash)
         except (library.LibraryError, OSError) as error:
-            logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
+            logger.error("Could not send the work %s to the trash: %s", root, error)
             self.toasts.show_message(
                 lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
                     title=title, error=exception_text(failure)), "error")
@@ -551,7 +551,7 @@ class MainWindow(QMainWindow):
         return next((entry for entry in self.library_view.entries if entry.root == root), None)
 
     def edit_work(self, root: Path) -> None:
-        """Cambia el título y el artista de la obra (en obra.json)."""
+        """Changes the title and artist of the work (in work.json)."""
         root = Path(root)
         entry = self._entry_for(root)
         if entry is None or self.queue.has_active_jobs(root):
@@ -563,15 +563,16 @@ class MainWindow(QMainWindow):
             if dialog.title() != entry.title or dialog.artist() != entry.artist:
                 library.rename_work(root, dialog.title(), dialog.artist())
         except library.LibraryError as error:
-            logger.error("No se pudo cambiar el título de %s: %s", root, error)
+            logger.error("Could not change the title of %s: %s", root, error)
             self.toasts.show_message(lambda failure=error: self.tr("Could not save the changes: {error}").format(
                 error=exception_text(failure)), "error")
             return
         self.library_view.refresh()
 
     def recreate_work(self, root: Path) -> None:
-        """Vuelve a importar la obra desde su fuente original (enlace o archivo local) y corre todo el pipeline; lo
-        que existía se copia antes a Transcripcion/backups. Sin la fuente no hace nada y explica por qué."""
+        """Imports the work again from its original source (link or local file) and runs the whole pipeline; what
+        existed is copied beforehand to Transcription/backups. Without the source it does nothing and explains
+        why."""
         root = Path(root)
         entry = self._entry_for(root)
         title = entry.title if entry else root.name
@@ -602,7 +603,7 @@ class MainWindow(QMainWindow):
         self.tasks.begin_import_session(request, title, root, job)
 
     def export_score(self, root: Path, extension: str) -> None:
-        """Exporta la partitura desde la tarjeta de la biblioteca con el mismo recorrido que la barra de la obra."""
+        """Exports the score from the library card with the same flow as the work bar."""
         entry = self._entry_for(Path(root))
         self.score_actions.export(Path(root), entry.title if entry else Path(root).name, ScoreFormat(extension))
 
@@ -616,16 +617,16 @@ class MainWindow(QMainWindow):
             self._ask_new_work(is_url=False, source=path)
 
     def start_import_package(self) -> None:
-        """Importar un paquete `.zapada` (COMP-30): crea la obra en la biblioteca y, si vino sin audio, baja el audio
-        desde el enlace guardado con el paso fetch de siempre."""
+        """Import a `.zapada` package (COMP-30): creates the work in the library and, if it came without audio,
+        downloads the audio from the saved link with the usual fetch step."""
         path, _filter = QFileDialog.getOpenFileName(self, self.tr("Import work package"), str(Path.home()),
                                                     self.tr("Zapada work package (*.zapada)"))
         if path:
             self.import_package_file(Path(path))
 
     def import_package_file(self, source: Path) -> None:
-        """Descomprime el paquete en un hilo de fondo (puede traer audio y pistas separadas): la ventana sigue viva y un
-        aviso fijo dice que se está importando hasta que termina."""
+        """Unpacks the package in a background thread (it can carry audio and separated tracks): the window stays
+        alive and a fixed notice says it is importing until it finishes."""
         if self.package_import_task.is_running:
             self.toasts.show_message(self.tr("A package is already being imported. Wait for it to finish."), "info")
             return
@@ -636,11 +637,11 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _read_package(source: Path) -> ImportedPackage | CodedError:
-        """En el hilo de fondo: el error con código viaja como resultado para conservar su código y sus datos."""
+        """In the background thread: the error with a code travels as a result to keep its code and its data."""
         try:
             return import_package(source)
         except CodedError as error:
-            logger.error("No se pudo importar el paquete %s: %s", source, error)
+            logger.error("Could not import the package %s: %s", source, error)
             return error
 
     def _finish_package_import(self, outcome: ImportedPackage | CodedError) -> None:
@@ -665,7 +666,7 @@ class MainWindow(QMainWindow):
             toast.dismiss()
 
     def start_search_youtube(self) -> None:
-        """Paleta: el cuadro de obra nueva con el cursor en el buscador de YouTube."""
+        """Palette: the new work dialog with the cursor in the YouTube search box."""
         self._ask_new_work(is_url=True, focus_search=True)
 
     def _ask_new_work(self, is_url: bool, source: str = "", focus_search: bool = False) -> None:
@@ -779,7 +780,7 @@ class MainWindow(QMainWindow):
 
 
 def identify_application(application: QApplication) -> None:
-    """Nombre, archivo de escritorio e ícono de la app: la ventana principal y cada diálogo heredan el ícono."""
+    """Name, desktop file and icon of the app: the main window and each dialog inherit the icon."""
     application.setOrganizationName("zapada")
     application.setApplicationName("zapada")
     application.setApplicationDisplayName("Zapada Studio")
@@ -792,6 +793,7 @@ def run() -> int:
     application = QApplication(sys.argv)
     identify_application(application)
     application.aboutToQuit.connect(shutdown_process_pool)
+    kill_children_with_app()
     install_main_thread_collector(application)
     settings = AppSettings()
     install_language(settings.language)
@@ -802,8 +804,8 @@ def run() -> int:
     window.show()
     window.start_installed_app_tasks()
     window.work_view.live_piano.start_loading()
-    # Lo que existe al arrancar (módulos, la ventana y sus vistas) vive toda la ejecución: congelado, la recolección
-    # completa solo recorre lo creado después.
+    # What exists at startup (modules, the window and its views) lives for the whole run: frozen, the full collection
+    # only walks what was created afterwards.
     gc.collect()
     gc.freeze()
     return application.exec()

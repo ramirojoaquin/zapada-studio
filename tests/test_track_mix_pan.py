@@ -1,5 +1,5 @@
-"""Panorama en la mezcla: ley de potencia constante, balance de las pistas estéreo, rampa sin saltos y vúmetros por
-canal."""
+"""Pan in the mix: constant power law, balance of the stereo tracks, ramp without jumps and per-channel
+meters."""
 import math
 from pathlib import Path
 

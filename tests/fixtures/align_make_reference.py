@@ -1,8 +1,8 @@
-"""Genera la partitura de referencia de la fixture score_work: las mismas notas en negras, como si fuera el OMR.
+"""Generates the reference score of the score_work fixture: the same notes as quarter notes, as if it were the OMR.
 
-Desarma el rubato de la fixture (invierte su mapa de pulsos a segundos) y redondea a doceavos de negra,
-así entran corcheas, semicorcheas y el tresillo. Para parecerse a un OMR real se omite 1 de cada 9 notas.
-Uso (entorno único con el extra omr): .venv/bin/python tests/fixtures/align_make_reference.py
+It undoes the fixture's rubato (inverts its beat-to-seconds map) and rounds to twelfths of a quarter note,
+so eighths, sixteenths and the triplet fit. To look like a real OMR, 1 of every 9 notes is omitted.
+Usage (single environment with the omr extra): .venv/bin/python tests/fixtures/align_make_reference.py
 """
 import json
 import sys
@@ -19,7 +19,7 @@ GRID = 12
 
 
 def unwarp(seconds: float) -> float:
-    """Inversa de warp por bisección: segundos a negras."""
+    """Inverse of the warp by bisection: seconds to quarter notes."""
     low, high = -1.0, BARS * 4 + 1.0
     for _ in range(60):
         middle = (low + high) / 2
@@ -31,7 +31,7 @@ def unwarp(seconds: float) -> float:
 
 
 def main() -> None:
-    fixture = Path(__file__).parent / "score_work" / "Transcripcion" / "midi" / "audio.notes.json"
+    fixture = Path(__file__).parent / "score_work" / "Transcription" / "midi" / "audio.notes.json"
     notes = json.loads(fixture.read_text(encoding="utf-8"))["notes"]
     parts = {"R": stream.Part(), "L": stream.Part()}
     measures = {hand: [stream.Measure(number=bar + 1) for bar in range(BARS)] for hand in parts}

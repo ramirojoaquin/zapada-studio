@@ -101,7 +101,7 @@ def parse_pitch_curve(raw) -> PitchCurve | None:
     if raw is None:
         return None
     if not isinstance(raw, dict) or not isinstance(raw.get("midi"), list):
-        raise ValueError("pitch_curve no tiene la lista midi")
+        raise ValueError("pitch_curve has no midi list")
     values = np.array([np.nan if value is None else float(value) for value in raw["midi"]], dtype=np.float64)
     return PitchCurve(float(raw.get("start", 0.0)), float(raw["step"]), values)
 

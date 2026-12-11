@@ -1,6 +1,6 @@
-"""Paleta de comandos (Ctrl+K): todas las acciones habilitadas, con su grupo y su atajo, filtradas al escribir. Además
-de las acciones fijas de la ventana (shortcuts.SHORTCUTS), la obra abierta suma las que dependen de lo que tiene, como
-cada decisión sobre la curación de Otros (`PaletteCommand`)."""
+"""Command palette (Ctrl+K): all enabled actions, with their group and shortcut, filtered as the user types. Besides
+the fixed window actions (shortcuts.SHORTCUTS), the open work adds the ones that depend on what it has, such as
+each decision about curating Other (`PaletteCommand`)."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -38,8 +38,8 @@ class PaletteEntry:
 
 @dataclass(frozen=True)
 class PaletteCommand:
-    """Una acción de la obra abierta que no es fija (no está en SHORTCUTS): su id, texto y grupo ya traducidos, y lo
-    que hace."""
+    """An action of the open work that is not fixed (not in SHORTCUTS): its id, text and group already translated,
+    and what it does."""
 
     command_id: str
     label: str
@@ -48,7 +48,7 @@ class PaletteCommand:
 
 
 def matches(query: str, text: str) -> bool:
-    """Coincidencia por subsecuencia sin distinguir mayúsculas: "tsp" encuentra "Toggle spectrogram"."""
+    """Case-insensitive subsequence match: "tsp" finds "Toggle spectrogram"."""
     position = 0
     lowered = text.lower()
     for character in query.lower():
@@ -114,7 +114,7 @@ class PaletteDelegate(QStyledItemDelegate):
             painter.setBrush(theme.ACCENT)
             painter.drawRoundedRect(QRectF(rect.left(), rect.top() + 9, 3, rect.height() - 18), 1.5, 1.5)
         icon = entry.action.icon()
-        # Columna de ícono reservada siempre: todos los textos empiezan en la misma x.
+        # Icon column always reserved: all texts start at the same x.
         text_left = rect.left() + 42
         if not icon.isNull():
             icon.paint(painter, int(rect.left() + 12), int(rect.center().y() - 9), 18, 18)
@@ -151,7 +151,7 @@ class PaletteDelegate(QStyledItemDelegate):
 
 
 class CommandPalette(QDialog):
-    """Diálogo sin marco; Enter ejecuta, Esc cierra, flechas recorren."""
+    """Frameless dialog; Enter runs, Esc closes, arrows move through the list."""
 
     def __init__(self, actions: dict[str, QAction], parent: QWidget | None = None,
                  commands: Sequence[PaletteCommand] = ()) -> None:

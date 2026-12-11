@@ -1,4 +1,4 @@
-"""Pruebas del reparto de manos (lógica pura)."""
+"""Tests of the hand assignment (pure logic)."""
 from zapada.transcription.hands import group_by_onset, split_hands
 
 

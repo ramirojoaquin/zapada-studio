@@ -1,6 +1,6 @@
-"""Búsquedas y listas de yt-dlp para el cuadro de obra nueva (COMP-22 y COMP-23): lo que se puede elegir antes de bajar
-nada. Solo viaja el texto de la búsqueda o la URL de la lista a quien la sirve (YouTube u otro sitio); nunca audio
-(OTR-11). Las funciones que leen la salida de yt-dlp son puras para probarlas con salidas grabadas, sin red."""
+"""yt-dlp searches and lists for the new work box (COMP-22 and COMP-23): what can be chosen before downloading anything.
+Only the search text or the list URL travels to whoever serves it (YouTube or another site); never audio (OTR-11). The
+functions that read yt-dlp's output are pure so they can be tested with recorded outputs, without network."""
 from __future__ import annotations
 
 import json
@@ -26,7 +26,7 @@ CommandRunner = Callable[[list[str], str], CompletedProcess]
 
 @dataclass(frozen=True)
 class ListedEntry:
-    """Un resultado de búsqueda o una canción de una lista, con lo que el cuadro muestra."""
+    """A search result or a song of a list, with what the box shows."""
 
     url: str
     title: str
@@ -37,7 +37,7 @@ class ListedEntry:
 
 @dataclass(frozen=True)
 class Listing:
-    """Lo que devuelve una URL de lista: su título y sus canciones. `is_playlist` falso: la URL era una sola obra."""
+    """What a list URL returns: its title and its songs. `is_playlist` false: the URL was a single work."""
 
     title: str
     entries: tuple[ListedEntry, ...]
@@ -45,13 +45,13 @@ class Listing:
 
 
 def title_from_url(url: str) -> str:
-    """Título de reserva para las listas que no traen uno por canción (SoundCloud): el último tramo de la URL."""
+    """Fallback title for lists that carry none per song (SoundCloud): the last segment of the URL."""
     slug = urllib.parse.urlsplit(url).path.rstrip("/").rpartition("/")[2]
     return SLUG_SEPARATORS.sub(" ", urllib.parse.unquote(slug)).strip().capitalize()
 
 
 def pick_thumbnail(entry: dict) -> str:
-    """La miniatura más chica que sirva para una fila: la primera de `thumbnails`, o `thumbnail`."""
+    """The smallest thumbnail that works for a row: the first of `thumbnails`, or `thumbnail`."""
     thumbnails = entry.get("thumbnails") or []
     if thumbnails and thumbnails[0].get("url"):
         return str(thumbnails[0]["url"])
@@ -59,7 +59,7 @@ def pick_thumbnail(entry: dict) -> str:
 
 
 def parse_entry(entry: dict) -> ListedEntry | None:
-    """Una entrada plana de yt-dlp; None si no trae a dónde ir."""
+    """A flat yt-dlp entry; None if it carries nowhere to go."""
     url = entry.get("url") or entry.get("webpage_url")
     if not url:
         return None
@@ -74,7 +74,7 @@ def parse_entry(entry: dict) -> ListedEntry | None:
 
 
 def parse_search_output(stdout: str) -> list[ListedEntry]:
-    """Los resultados de `--flat-playlist --dump-json`: un JSON por línea."""
+    """The results of `--flat-playlist --dump-json`: one JSON per line."""
     entries = []
     for line in stdout.splitlines():
         if not line.strip():
@@ -86,8 +86,8 @@ def parse_search_output(stdout: str) -> list[ListedEntry]:
 
 
 def parse_listing(text: str) -> Listing:
-    """La salida de `--flat-playlist --dump-single-json`. Una URL que es una sola obra trae su ficha entera, sin
-    `entries`: queda como lista de una canción con `is_playlist` falso."""
+    """The output of `--flat-playlist --dump-single-json`. A URL that is a single work carries its whole record, without
+    `entries`: it stays as a list of one song with `is_playlist` false."""
     document = json.loads(text)
     if document.get("_type") != "playlist":
         entry = parse_entry({**document, "url": document.get("webpage_url") or document.get("original_url")})
@@ -102,13 +102,13 @@ def build_search_command(query: str, limit: int) -> list[str]:
 
 
 def build_listing_command(url: str) -> list[str]:
-    """`--yes-playlist`: acá sí se quiere la lista entera, al revés que en la descarga de cada canción."""
+    """`--yes-playlist`: here the whole list is wanted, unlike in each song's download."""
     return [sys.executable, "-m", "yt_dlp", "--no-update", "--no-warnings", "--flat-playlist", "--yes-playlist",
             "--dump-single-json", url]
 
 
 def search_videos(query: str, limit: int = SEARCH_RESULT_LIMIT, run: CommandRunner = run_command) -> list[ListedEntry]:
-    """Busca en YouTube con yt-dlp (`ytsearch`), sin cuenta ni clave y sin bajar nada."""
+    """Searches YouTube with yt-dlp (`ytsearch`), without account or key and without downloading anything."""
     query = query.strip()
     if not query:
         return []
@@ -116,12 +116,12 @@ def search_videos(query: str, limit: int = SEARCH_RESULT_LIMIT, run: CommandRunn
 
 
 def read_listing(url: str, run: CommandRunner = run_command) -> Listing:
-    """Las canciones de una lista (YouTube, SoundCloud, Bandcamp...) sin bajar nada."""
+    """The songs of a list (YouTube, SoundCloud, Bandcamp...) without downloading anything."""
     return parse_listing(run(build_listing_command(url), "playlist-listing").stdout)
 
 
 def download_thumbnail_bytes(url: str) -> bytes:
-    """La miniatura de un resultado; solo http y https, con tiempo y tamaño máximos."""
+    """A result's thumbnail; only http and https, with maximum time and size."""
     if urllib.parse.urlsplit(url).scheme not in THUMBNAIL_SCHEMES:
         raise FetchError("thumbnail-download-failed", "unsupported-scheme", url=url)
     try:

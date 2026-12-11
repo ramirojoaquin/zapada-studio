@@ -1,16 +1,16 @@
-"""Etapa transcribe-tracks: las notas de todas las pistas con sonido, después de toda la separación.
+"""transcribe-tracks stage: the notes of all the tracks with sound, after all the separation.
 
-`zapada-studio transcribe-tracks <obra> [--redo]` transcribe cada parte que lista el menú Parte (zapada.works.parts) y
-se puede transcribir: el piano con Transkun (sus notas de siempre, `piano-stem.notes.json`, las que lee la partitura),
-la batería por golpes sobre sus 6 piezas y el resto con el motor de su familia (track_notes.ENGINE_BY_FAMILY), cada una
-con la ficha de Part.instrument. Las unidades curadas de Otros reemplazan a la pista `other` (ya la cubren); sin
-curación, se transcribe `other` entera.
+`zapada-studio transcribe-tracks <work> [--redo]` transcribes each part the Part menu lists (zapada.works.parts) and can
+be transcribed: the piano with Transkun (its usual notes, `piano-stem.notes.json`, the ones the score reads), the drums
+by hits over their 6 pieces and the rest with its family's engine (track_notes.ENGINE_BY_FAMILY), each with the sheet of
+Part.instrument. The curated units of Others replace the `other` track (they already cover it); without curation, the
+whole `other` is transcribed.
 
-Cada parte es un grupo del plan (`track:<parte>`) con sus pasos de siempre prefijados por la parte
-(`bass:transcribe`), y avisa con un evento `subject` qué instrumento lee y con qué motor. Las partes con Transkun
-(GPU) van de a una en este hilo; las de CPU (SwiftF0, Basic Pitch, golpes) corren a la par en CPU_PARALLEL_PARTS
-hilos. Sin --redo, una parte que ya tiene notas se salta. Si una parte falla, las demás siguen y el trabajo sale
-con error al final (la partitura espera las notas de todas).
+Each part is a plan group (`track:<part>`) with its usual steps prefixed by the part (`bass:transcribe`), and reports
+with a `subject` event which instrument it reads and with which engine. The parts with Transkun (GPU) go one at a time
+in this thread; the CPU ones (SwiftF0, Basic Pitch, hits) run in parallel in CPU_PARALLEL_PARTS threads. Without
+--redo, a part that already has notes is skipped. If a part fails, the others continue and the job exits with an error
+at the end (the score waits for the notes of all).
 """
 from __future__ import annotations
 
@@ -45,11 +45,11 @@ logger = logging.getLogger(__name__)
 
 GROUP_PREFIX = "track:"
 STEP_SEPARATOR = ":"
-# Los pasos del piano son los de engines/transkun/transcribe_audio.py, más write-midi que informa el CLI
+# The piano's steps are those of engines/transkun/transcribe_audio.py, plus the write-midi that the CLI reports
 # (zapada.runtime.engines.run_transkun).
 PIANO_STEPS = (("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1))
-# Partes de CPU a la vez. Medido en docs/app.md ("Transcribir las notas"): cada motor de CPU ya usa varios núcleos.
-# La cola (modo automático) la cambia con ZAPADA_TRACK_PARTS según los núcleos y la RAM libres (resource_budget).
+# CPU parts at once. Measured in docs/app.md ("Transcribing the notes"): each CPU engine already uses several cores. The
+# queue (automatic mode) changes it with ZAPADA_TRACK_PARTS according to the free cores and RAM (resource_budget).
 CPU_PARALLEL_PARTS = 3
 PARTS_ENV = "ZAPADA_TRACK_PARTS"
 ENGINE_DETAIL_LINES = 20
@@ -57,7 +57,7 @@ ENGINE_DETAIL_LINES = 20
 
 @dataclass(frozen=True)
 class TrackJob:
-    """Una parte a transcribir: la del menú Parte y el motor que la lee."""
+    """A part to transcribe: the Part menu's and the engine that reads it."""
 
     part: Part
     engine: str
@@ -76,9 +76,9 @@ class TrackJob:
 
 
 class PartReporter(ProgressReporter):
-    """Los eventos de una parte, con sus pasos prefijados por la parte (`bass:transcribe`). El plan de cada parte ya
-    salió en el plan conjunto, así que el suyo propio se descarta. Escribe por el reportero del trabajo y comparte su
-    candado: las partes que corren a la par no mezclan líneas."""
+    """A part's events, with their steps prefixed by the part (`bass:transcribe`). Each part's plan already went out
+    in the joint plan, so its own is discarded. It writes through the job's reporter and shares its lock: parts
+    running in parallel do not mix lines."""
 
     def __init__(self, parent: ProgressReporter, key: str) -> None:
         super().__init__(parent.stream, parent.clock)
@@ -102,20 +102,20 @@ def part_group(key: str) -> str:
 
 
 def part_engine(part: Part) -> str | None:
-    """El motor de la parte: Transkun para el piano, golpes para la batería, el de la familia para el resto; None si
-    su ficha no se puede transcribir o no existe."""
+    """The part's engine: Transkun for the piano, hits for the drums, the family's for the rest; None if its sheet
+    cannot be transcribed or does not exist."""
     if part.track == PIANO_STEM:
         return TRANSKUN
     try:
         return transcription_engine(find_instrument(part.instrument))
     except CodedError as error:
-        logger.warning("La parte %s no se transcribe: %s", part.track, error)
+        logger.warning("The part %s is not transcribed: %s", part.track, error)
         return None
 
 
 def select_jobs(work_root: Path, mode: str | None = None) -> list[TrackJob]:
     """The parts the step transcribes, in the order of the Part menu (with `mode`, those of that mode instead of the
-    one in obra.json). Without separation there are none (the mix belongs to transcribe-audio)."""
+    one in work.json). Without separation there are none (the mix belongs to transcribe-audio)."""
     parts = available_parts(work_root, mode)
     if parts and parts[0].track == MIX_PART:
         return []
@@ -136,7 +136,7 @@ def select_jobs_or_none(paths: WorkPaths, mode: str | None = None) -> list[Track
     try:
         return select_jobs(paths.root, mode)
     except CodedError as error:
-        logger.warning("No se pueden listar las partes de %s: %s", paths.root, error)
+        logger.warning("Cannot list the parts of %s: %s", paths.root, error)
         return []
 
 
@@ -169,7 +169,7 @@ def build_combined_plan(jobs: list[TrackJob]) -> list[PlannedStep]:
 
 
 def run_piano(work_root: Path, reporter: ProgressReporter) -> None:
-    """Las notas del piano separado con el mismo runner de transcribe-piano-stem, reenviando sus eventos."""
+    """The separated piano's notes with the same runner as transcribe-piano-stem, forwarding its events."""
     current_step, has_failed = PIANO_STEPS[0][0], False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(engines.cli_command(PIANO_STEM_TRANSCRIPTION_STAGE, str(work_root)), stdout=subprocess.PIPE,
@@ -201,13 +201,13 @@ def transcribe_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -
 
 
 def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:
-    """Transcribe una parte; devuelve vacío si salió bien o el error (ya informado como fail de su paso)."""
+    """Transcribes a part; returns empty if it went well or the error (already reported as its step's fail)."""
     try:
         transcribe_job(work_root, job, reporter)
     except CodedError as error:
         return str(error)
     except Exception as error:
-        logger.exception("Falló la transcripción de la parte %s", job.key)
+        logger.exception("The transcription of the part %s failed", job.key)
         reporter.fail(part_step(job.key, job_steps(job)[0][0]), ErrorInfo.from_exception(error))
         return str(error)
     return ""
@@ -215,7 +215,7 @@ def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:
 
 def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool = False,
                       cpu_parallel_parts: int = CPU_PARALLEL_PARTS) -> dict[str, str]:
-    """Transcribe todas las partes y devuelve los errores por parte (vacío si salieron todas)."""
+    """Transcribes all the parts and returns the errors per part (empty if all went well)."""
     paths = WorkPaths(Path(work_root))
     jobs = select_jobs(paths.root)
     reporter.plan(build_combined_plan(jobs))
@@ -240,20 +240,20 @@ def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool
 
 
 def parts_from_environment() -> int:
-    """Partes de CPU a la vez: las que pide la cola en ZAPADA_TRACK_PARTS, o CPU_PARALLEL_PARTS si no dice."""
+    """CPU parts at once: those the queue requests in ZAPADA_TRACK_PARTS, or CPU_PARALLEL_PARTS if it says nothing."""
     value = os.environ.get(PARTS_ENV, "")
     return int(value) if value.isdigit() and int(value) > 0 else CPU_PARALLEL_PARTS
 
 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=TRACKS_TRANSCRIPTION_STAGE,
-                                     description="Transcribe las notas de todas las pistas separadas")
-    parser.add_argument("work", type=Path, help="carpeta de la obra")
-    parser.add_argument("--redo", action="store_true", help="vuelve a transcribir las partes que ya tienen notas")
+                                     description="Transcribes the notes of every separated track")
+    parser.add_argument("work", type=Path, help="work folder")
+    parser.add_argument("--redo", action="store_true", help="transcribes again the parts that already have notes")
     options = parser.parse_args(arguments)
     errors = transcribe_tracks(options.work, ProgressReporter(), options.redo, parts_from_environment())
     for key, error in errors.items():
-        logger.error("Falló la parte %s: %s", key, error)
+        logger.error("The part %s failed: %s", key, error)
     return 1 if errors else 0
 
 

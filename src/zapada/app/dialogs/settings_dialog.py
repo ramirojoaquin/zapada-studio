@@ -182,7 +182,7 @@ class SettingsDialog(QDialog):
         content_layout.addWidget(self.status_label)
         content_layout.addWidget(hint)
         content_layout.addStretch(1)
-        # Con la pantalla baja el contenido se desplaza en vez de apretar los controles hasta cortarles el texto.
+        # On a short screen the content scrolls instead of squeezing the controls until their text is cut off.
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -223,8 +223,8 @@ class SettingsDialog(QDialog):
         return form
 
     def _build_theme_controls(self) -> None:
-        """Tema: según el sistema, oscuro o claro. Cambia en vivo al elegir, sin reiniciar; Cancelar devuelve el de
-        antes; clic derecho vuelve a Según el sistema."""
+        """Theme: follow the system, dark or light. It changes live when chosen, without restarting; Cancel restores
+        the previous one; right click goes back to Follow the system."""
         self._initial_theme = theme.theme_choice()
         self.theme_combo = self._choice_combo(theme.THEME_CHOICES, translated_by(THEME_LABELS), self._initial_theme)
         bind_tooltip(self.theme_combo, lambda: self.tr("Light or dark interface. Follow the system changes along with "
@@ -238,8 +238,8 @@ class SettingsDialog(QDialog):
         theme.apply_theme(self.theme_combo.currentData())
 
     def _build_palette_controls(self) -> None:
-        """Colores de datos: Estándar o Daltonismo (Okabe-Ito). Cambia en vivo al elegir, sin reiniciar; Cancelar
-        devuelve la paleta de antes; clic derecho vuelve a Estándar."""
+        """Data colors: Standard or Color-blind (Okabe-Ito). It changes live when chosen, without restarting; Cancel
+        restores the previous palette; right click goes back to Standard."""
         self._initial_palette = theme.active_palette()
         self.palette_combo = self._choice_combo(
             color_palettes.PALETTE_NAMES, translated_by(PALETTE_LABELS), self._initial_palette)
@@ -273,8 +273,8 @@ class SettingsDialog(QDialog):
             logger.warning("Could not go back to the microphone %r: %s", self._initial_input_device, error)
 
     def _build_library_controls(self) -> None:
-        """La carpeta de la biblioteca: donde van los proyectos y las obras rápidas. Se elige con un selector de
-        carpetas; clic derecho vuelve a la de por defecto. Si ZAPADA_LIBRARY_DIR manda, el selector queda apagado."""
+        """The library folder: where projects and quick works go. It is chosen with a folder picker; right click goes
+        back to the default. If ZAPADA_LIBRARY_DIR is set, the picker is disabled."""
         self.library_folder = locations.library_dir()
         self._saved_library_folder = self.library_folder
         self.has_library_changed = False
@@ -298,7 +298,7 @@ class SettingsDialog(QDialog):
                                     lambda: str(locations.default_library_dir()))
 
     def _show_library_caption(self) -> None:
-        """Dónde quedan los proyectos y las obras rápidas: las carpetas reales, no un nombre fijo."""
+        """Where projects and quick works end up: the real folders, not a fixed name."""
         if self.library_folder == self._saved_library_folder:
             projects, quick = locations.projects_dir(), locations.quick_dir()
         else:
@@ -322,8 +322,8 @@ class SettingsDialog(QDialog):
         self._show_library_caption()
 
     def _build_audio_input_controls(self) -> None:
-        """Micrófono del afinador y de la evaluación, y la calibración de su latencia (clics por los parlantes que
-        vuelven por el micrófono)."""
+        """Microphone for the tuner and the evaluation, and the calibration of its latency (clicks through the
+        speakers that come back through the microphone)."""
         self.input_device_combo = QComboBox()
         self.latency_label = QLabel()
         self.calibrate_button = QPushButton(self.tr("Calibrate"))
@@ -338,7 +338,7 @@ class SettingsDialog(QDialog):
                                                      "the microphone, and use the median offset."))
         self.tap_calibrate_button.clicked.connect(self.calibrate_latency_by_tapping)
         row_layout.addWidget(self.tap_calibrate_button)
-        self._calibration = LatestTask("calibración de la latencia de entrada", self)
+        self._calibration = LatestTask("calibrate the input latency", self)
         self._calibration.finished.connect(self._show_calibration_result)
         self._calibration.failed.connect(self._show_calibration_failure)
         enable_reset_on_right_click(self.latency_row, self._reset_latency, self.tr("not calibrated"))
@@ -372,7 +372,7 @@ class SettingsDialog(QDialog):
         self._show_latency()
 
     def calibrate_latency(self) -> None:
-        """Mide con el micrófono elegido ahora (sin guardarlo todavía) en segundo plano: dura unos 4 segundos."""
+        """Measures in the background with the microphone chosen now (not saved yet): it takes about 4 seconds."""
         if self.audio_input is None or self._calibration.is_running:
             return
         if not self._select_input_device_for_calibration():
@@ -382,8 +382,8 @@ class SettingsDialog(QDialog):
         self._calibration.start(self._measure_latency, self.audio_input)
 
     def calibrate_latency_by_tapping(self) -> None:
-        """Abre la calibración a mano; si la persona usa el valor, queda como la latencia de entrada y se guarda en
-        el acto, sin pasar por Guardar."""
+        """Opens the manual calibration; if the user takes the value, it becomes the input latency and is saved right
+        away, without going through Save."""
         if not self._select_input_device_for_calibration():
             return
         dialog = TapCalibrationDialog(self.audio_input, self.midi, parent=self)
@@ -406,7 +406,7 @@ class SettingsDialog(QDialog):
 
     @staticmethod
     def _measure_latency(audio_input: AudioInput) -> tuple[float, str]:
-        """La latencia en ms y el texto de la falla (vacío si midió); corre en el hilo de fondo."""
+        """The latency in ms and the failure text (empty if it measured); runs in the background thread."""
         try:
             return calibrate_input_latency(audio_input), ""
         except CodedError as error:
@@ -428,7 +428,7 @@ class SettingsDialog(QDialog):
         self.status_label.setText(message)
 
     def _fill_midi_combos(self) -> None:
-        """Puertos conectados ahora; la elección guardada se conserva aunque el aparato no esté enchufado."""
+        """Ports connected now; the saved choice is kept even if the device is not plugged in."""
         try:
             inputs, outputs = list_ports()
         except CodedError as error:
@@ -458,8 +458,8 @@ class SettingsDialog(QDialog):
                                     str(DEFAULT_GUIDE_CHANNEL))
 
     def _build_parallel_controls(self) -> None:
-        """Trabajos en paralelo: automático (por omisión) o manual con cupos de GPU y de CPU. Los cupos solo valen en
-        manual; clic derecho vuelve cada control a su valor por omisión."""
+        """Parallel jobs: automatic (default) or manual with GPU and CPU slots. The slots only apply in manual; right
+        click resets each control to its default."""
         self.parallel_combo = self._choice_combo(
             resource_budget.PARALLEL_MODES, translated_by(PARALLEL_LABELS), self.settings.parallel_mode)
         self.parallel_label = QLabel()
@@ -503,7 +503,7 @@ class SettingsDialog(QDialog):
                        "(NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.")
 
     def save(self) -> bool:
-        """Guarda lo elegido; devuelve True si cambió el idioma (la ventana lo aplica al instante)."""
+        """Saves the choices; returns True if the language changed (the window applies it at once)."""
         language = self.language_combo.currentData()
         has_language_changed = language != self.settings.language
         self.settings.language = language
@@ -527,7 +527,7 @@ class SettingsDialog(QDialog):
         return has_language_changed
 
     def _save_library_folder(self) -> None:
-        """Escribe la carpeta elegida en config.toml; las obras que ya existen se quedan donde están."""
+        """Writes the chosen folder to config.toml; works that already exist stay where they are."""
         if self.library_folder == self._saved_library_folder or not self.library_row.isEnabled():
             return
         is_default = self.library_folder == locations.default_library_dir()

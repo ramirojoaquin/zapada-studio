@@ -1,5 +1,5 @@
-"""Piezas comunes de los paneles (barra lateral de la obra, mezclador, diálogos): botón, lista, etiqueta, leyenda,
-título de sección, fila con interruptor, lista con estado vacío y el margen de un panel."""
+"""Common panel pieces (work sidebar, mixer, dialogs): button, list, label, legend, section title, row with a switch,
+list with an empty state and a panel's margin."""
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
@@ -48,14 +48,14 @@ def make_caption(text: Text, object_name: str = "Muted") -> QLabel:
 
 
 def set_caption_text(label: QLabel, text: str) -> None:
-    """Pone el texto de una etiqueta de estado y la oculta si queda vacía, para que no deje un hueco en el panel."""
+    """Sets the text of a status label and hides it if it ends up empty, so it does not leave a gap in the panel."""
     label.setText(text)
     label.setVisible(bool(text))
 
 
 class SwitchRow(QWidget):
-    """Fila con el rótulo a la izquierda y un `ToggleSwitch` a la derecha: el único estilo de interruptor de los
-    paneles. Un clic en el rótulo también lo cambia."""
+    """Row with the label on the left and a `ToggleSwitch` on the right: the only switch style in the panels. A click
+    on the label also toggles it."""
 
     toggled = Signal(bool)
 
@@ -85,7 +85,7 @@ class SwitchRow(QWidget):
 
 
 def make_section_title(text: Text, button: IconButton | None = None) -> QWidget:
-    """Título de sección; con un `button` de ícono a la derecha en la misma fila."""
+    """Section title; with an icon `button` on the right in the same row."""
     row = QWidget()
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
@@ -96,7 +96,7 @@ def make_section_title(text: Text, button: IconButton | None = None) -> QWidget:
 
 
 class ListWithEmptyState(QWidget):
-    """Lista que, vacía, muestra en su lugar un ícono y un texto centrados."""
+    """List that, when empty, shows a centered icon and text in its place."""
 
     def __init__(self, list_widget: QListWidget, icon_name: str, text: Text, parent: QWidget | None = None) -> None:
         super().__init__(parent)

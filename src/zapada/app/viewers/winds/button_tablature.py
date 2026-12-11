@@ -55,7 +55,7 @@ def build_lane_notes(viewer: str, line: FingeringLine, context: PanelContext) ->
         labels = [str(note.button.number) for note in notes]
         colors = [context.note_rgba] * len(notes)
     else:
-        raise ValueError(f"el visor {viewer!r} no tiene tablatura de botones")
+        raise ValueError(f"the viewer {viewer!r} has no button tablature")
     return LaneNotes(rows, np.array(indexes, dtype=np.int32), line.note_starts, line.note_ends, tuple(labels),
                      tuple(colors))
 
@@ -71,7 +71,7 @@ def build_ring_targets(viewer: str, line: FingeringLine, context: PanelContext) 
         places = [(note.button.row, note.button.number) for note in notes]
         colors = [context.note_rgba] * len(notes)
     else:
-        raise ValueError(f"el visor {viewer!r} no tiene anillos")
+        raise ValueError(f"the viewer {viewer!r} has no rings")
     order = np.argsort(line.note_starts, kind="stable")
     return RingTargets(line.note_starts[order], tuple(places[index] for index in order),
                        tuple(colors[index] for index in order))

@@ -1,5 +1,5 @@
-"""Cámara falsa para las pruebas: nunca abre una cámara real. Al parar escribe con ffmpeg un video de color liso con el
-largo del tiempo que estuvo grabando."""
+"""Fake camera for the tests: it never opens a real camera. On stop it writes, with ffmpeg, a solid-color video as
+long as the time it was recording."""
 from __future__ import annotations
 
 import subprocess

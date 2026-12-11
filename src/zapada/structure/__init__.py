@@ -1,2 +1,1 @@
-"""Estructura de la canción: secciones por novedad sobre la autosimilitud por compás, y su documento
-analysis/structure.json."""
+"""Song structure: sections by novelty over the per-bar self-similarity, and their analysis/structure.json document."""

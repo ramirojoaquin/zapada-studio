@@ -1,4 +1,4 @@
-"""Estructura de la canción (COMP-13): secciones, etiquetas, documento y correcciones a mano."""
+"""Song structure (COMP-13): sections, labels, document and hand corrections."""
 from __future__ import annotations
 
 import json

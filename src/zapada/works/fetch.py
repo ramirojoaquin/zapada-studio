@@ -1,7 +1,7 @@
-"""Descarga un video (URL o archivo local) y arma la carpeta de obra. Contrato en docs/formats.md.
+"""Downloads a video (URL or local file) and builds the work folder. Contract in docs/formats.md.
 
-El progreso sale por el protocolo de zapada.progress: bytes en las descargas (plantilla de progreso de yt-dlp)
-y segundos de medio procesados en cada paso de ffmpeg (-progress contra la duración conocida).
+Progress goes through the zapada.progress protocol: bytes in downloads (yt-dlp's progress template) and seconds of
+media processed in each ffmpeg step (-progress against the known duration).
 """
 from __future__ import annotations
 
@@ -70,21 +70,21 @@ logger = logging.getLogger(__name__)
 
 VIDEO_FORMAT = "bestvideo[vcodec^=avc1][height<=1080]/bestvideo[height<=1080]/bestvideo"
 AUDIO_FORMAT = "bestaudio[acodec=opus]/bestaudio"
-# Original de una obra de solo audio sacada de un archivo de video: su pista de audio, sin recodificar.
+# Original of an audio-only work taken from a video file: its audio track, without re-encoding.
 AUDIO_TRACK_ORIGINAL = "original.mka"
 
-# Grupos de pasos: la interfaz muestra cada grupo como una fila y deja los pasos para desplegar (docs/formats.md).
+# Step groups: the interface shows each group as a row and leaves the steps to unfold (docs/formats.md).
 GROUP_DOWNLOAD = "download"
 GROUP_READ_FILE = "read-file"
 GROUP_PREPARE_VIDEO = "prepare-video"
 GROUP_READ_SCORE = "read-score"
-# What fetch produces in obra.json. Redoing fetch replaces only these and keeps everything else the work gathered
+# What fetch produces in work.json. Redoing fetch replaces only these and keeps everything else the work gathered
 # afterwards: the title and artist the user edited, its creation date (the library order), its mode, mixer, lyrics
 # language and import choices.
 FETCHED_FIELDS = ("version", "id", "source_url", "uploader", "duration", "fps", "width", "height", "kind", "original",
                   "proxy", "audio")
 
-# Pesos relativos de cada paso en la barra general del trabajo (costo aproximado, no tiempo prometido).
+# Relative weights of each step in the job's overall bar (approximate cost, not promised time).
 URL_PLAN = (
     PlannedStep("metadata", 2, GROUP_DOWNLOAD), PlannedStep("download-video", 30, GROUP_DOWNLOAD),
     PlannedStep("download-audio", 10, GROUP_DOWNLOAD), PlannedStep("audio-wav", 4, GROUP_DOWNLOAD),
@@ -105,7 +105,7 @@ MIDI_FILE_PLAN = (
     PlannedStep("read-midi", 2, GROUP_READ_FILE), PlannedStep("render-midi", 10, GROUP_READ_FILE),
     PlannedStep("work-file", 1, GROUP_READ_FILE),
 )
-# Partitura: los pasos del motor OMR (engines/omr) se anuncian acá y fetch reenvía sus eventos tal cual.
+# Score: the steps of the OMR engine (engines/omr) are announced here and fetch forwards its events as they are.
 SCORE_OPTICAL_PLAN = (
     PlannedStep("probe-source", 1, GROUP_READ_FILE), PlannedStep("copy-source", 1, GROUP_READ_FILE),
     PlannedStep("audiveris", 30, GROUP_READ_SCORE), PlannedStep("extract", 1, GROUP_READ_SCORE),
@@ -121,7 +121,7 @@ SCORE_ENGINE_STEPS = {
     True: ("audiveris", "extract", "repair", "write-midi", "engrave"),
     False: ("convert-score", "write-midi", "engrave"),
 }
-# El motor sale con 2 cuando las notas quedaron pero MuseScore no pudo grabar el PDF (el borrador no es obligatorio).
+# The engine exits with 2 when the notes were left but MuseScore could not write the PDF (the draft is not mandatory).
 ENGINE_EXIT_PDF_FAILED = 2
 SPOTIFY_PLAN = (
     PlannedStep("read-spotify", 2, GROUP_DOWNLOAD), PlannedStep("find-youtube", 10, GROUP_DOWNLOAD),
@@ -144,14 +144,15 @@ def proxy_path_for(work_id: str) -> Path:
 
 
 def info_file_for(paths: WorkPaths) -> Path:
-    """El JSON de la lectura de metadatos, que las descargas de la misma corrida reusan (se borra al terminar)."""
+    """The JSON of the metadata reading, which the downloads of the same run reuse (deleted at the end)."""
     return paths.video_dir / ".info.json"
 
 
 def create_original_from_url(url: str, paths: WorkPaths, duration: float | None, force: bool,
                              reporter: ProgressReporter) -> None:
-    """Baja video y audio en paralelo. En cuanto baja el audio saca audio.wav y avisa el hito "audio" (la app ya puede
-    transcribir y analizar) mientras el video sigue bajando; al final une ambos en original.mkv."""
+    """Downloads video and audio in parallel. As soon as the audio is down it extracts audio.wav and reports the "audio"
+    milestone (the app can already transcribe and analyze) while the video keeps downloading; at the end it joins both
+    into original.mkv."""
     download_dir = paths.video_dir / ".descarga"
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
@@ -187,7 +188,7 @@ def create_original_from_url(url: str, paths: WorkPaths, duration: float | None,
 
 def create_original_from_file(source: Path, paths: WorkPaths, duration: float | None, force: bool,
                               reporter: ProgressReporter) -> None:
-    """El remux y la extracción de audio.wav leen el archivo de origen a la vez: el audio queda listo sin esperar."""
+    """The remux and the audio.wav extraction read the source file at once: the audio is ready without waiting."""
     def remux() -> None:
         with reporter.step("remux"), atomic_destination(paths.video_dir / "original.mkv") as destination:
             run_ffmpeg_checked(build_remux_command(source, destination), "remux", duration, reporter)
@@ -217,7 +218,7 @@ def build_work_document(
         "kind": kind.value,
         "original": original,
         "proxy": str(proxy) if proxy is not None else "",
-        "audio": "Transcripcion/audio.wav",
+        "audio": "Transcription/audio.wav",
         "created": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
 
@@ -237,8 +238,8 @@ def identity_from_file(local_file: Path, title_override: str | None) -> dict:
 
 
 def artist_from_metadata(metadata: dict) -> str:
-    """El artista que declara el sitio: `artist` (SoundCloud, Bandcamp, YouTube Music), si no `artists` o `creator`.
-    Sin ninguno queda vacío: el canal que subió el video (`uploader`) no es el artista."""
+    """The artist the site declares: `artist` (SoundCloud, Bandcamp, YouTube Music), otherwise `artists` or `creator`.
+    With none it stays empty: the channel that uploaded the video (`uploader`) is not the artist."""
     artists = metadata.get("artists")
     if metadata.get("artist"):
         return str(metadata["artist"])
@@ -248,8 +249,8 @@ def artist_from_metadata(metadata: dict) -> str:
 
 
 def identity_from_metadata(source: str, metadata: dict, title_override: str | None) -> dict:
-    """Título, artista y canal de la ficha de yt-dlp. Con `track` y artista (YouTube Music, Bandcamp) el título es el
-    nombre de la canción, sin el "Artista - " ni el "(Official Video)" que suele traer el título del video."""
+    """Title, artist and channel from the yt-dlp record. With `track` and artist (YouTube Music, Bandcamp) the title
+    is the song's name, without the "Artist - " or the "(Official Video)" the video title usually carries."""
     artist = artist_from_metadata(metadata)
     title = metadata.get("track") if artist and metadata.get("track") else metadata.get("title", metadata["id"])
     return {
@@ -263,8 +264,8 @@ def identity_from_metadata(source: str, metadata: dict, title_override: str | No
 
 def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, force: bool,
                       reporter: ProgressReporter) -> None:
-    """audio.wav desde `source` (el audio bajado, el archivo local o el original), leyéndolo entero: los errores de
-    decodificación hacen fallar el paso. Al terminar avisa el hito "audio" (también si ya existía)."""
+    """audio.wav from `source` (the downloaded audio, the local file or the original), reading it whole: decoding errors
+    make the step fail. At the end it reports the "audio" milestone (also if it already existed)."""
     if should_run(paths.audio_file, force):
         with reporter.step("audio-wav"), atomic_destination(paths.audio_file) as destination:
             run_ffmpeg_checked(build_audio_command(source, destination), "audio-wav", duration, reporter,
@@ -275,7 +276,7 @@ def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, fo
 
 
 def merge_fetched_fields(document: dict, fetched: dict) -> None:
-    """`document` (obra.json as it is) with the FETCHED_FIELDS of `fetched`, in the order of a new obra.json. A new
+    """`document` (work.json as it is) with the FETCHED_FIELDS of `fetched`, in the order of a new work.json. A new
     work takes all of `fetched`."""
     kept = {key: value for key, value in document.items() if key not in FETCHED_FIELDS}
     document.clear()
@@ -285,8 +286,8 @@ def merge_fetched_fields(document: dict, fetched: dict) -> None:
 
 def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path | None, kind: MediaKind,
                    original: Path, force: bool, reporter: ProgressReporter) -> None:
-    """Writes obra.json, or with `force` updates what fetch produces in it (merge_fetched_fields). An unreadable
-    obra.json is replaced: redoing fetch is how the user repairs it (the redo already backed it up)."""
+    """Writes work.json, or with `force` updates what fetch produces in it (merge_fetched_fields). An unreadable
+    work.json is replaced: redoing fetch is how the user repairs it (the redo already backed it up)."""
     if not should_run(paths.work_file, force):
         reporter.skip("work-file")
         return
@@ -307,14 +308,14 @@ def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path 
 
 
 def read_existing_work(paths: WorkPaths, force: bool) -> dict | None:
-    """The obra.json of a work fetched before, which a fetch without `force` reuses; None for a new work or a redo."""
+    """The work.json of a work fetched before, which a fetch without `force` reuses; None for a new work or a redo."""
     if paths.work_file.is_file() and not force:
         return read_work_document(paths)
     return None
 
 
 def resolve_source(source: str) -> tuple[Path | None, UrlKind | None, MediaKind | None]:
-    """(archivo local, tipo de URL, tipo de medio) de lo que el usuario dio: un archivo que existe o una URL."""
+    """(local file, URL kind, media kind) of what the user gave: an existing file or a URL."""
     candidate = Path(source).expanduser()
     if candidate.is_file():
         return candidate, None, detect_media_kind(candidate)
@@ -339,8 +340,9 @@ def plan_for(local_file: Path | None, url_kind: UrlKind | None, media_kind: Medi
 
 def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, title: str | None, force: bool,
                      existing_work: dict | None, reporter: ProgressReporter, is_video_wanted: bool = True) -> None:
-    """Un video local o una URL de cualquier sitio de yt-dlp. Si la URL es solo audio, o se pidió solo el audio
-    (`is_video_wanted` falso), sigue el camino del audio: no baja el video ni hace proxy ni miniatura."""
+    """A local video or a URL from any yt-dlp site. If the URL is audio-only, or only the audio was requested
+    (`is_video_wanted` false), it follows the audio path: it does not download the video or make a proxy or
+    thumbnail."""
     first_step = "probe-source" if local_file is not None else "metadata"
     duration: float | None = None
     has_video = True
@@ -404,8 +406,8 @@ def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:
 
 def fetch_audio_url_work(source: str, paths: WorkPaths, identity: dict, duration: float | None, force: bool,
                          reporter: ProgressReporter) -> None:
-    """Una URL que solo tiene audio (SoundCloud, Bandcamp...): se baja el audio, sin proxy; la miniatura es la
-    carátula que da el sitio (COMP-24)."""
+    """A URL that only has audio (SoundCloud, Bandcamp...): the audio is downloaded, with no proxy; the thumbnail is the
+    cover art the site gives (COMP-24)."""
     skip_steps(reporter, ("download-video", "merge", "proxy"))
     original = paths.find_original()
     if original is None or force:
@@ -418,8 +420,9 @@ def fetch_audio_url_work(source: str, paths: WorkPaths, identity: dict, duration
 
 
 def make_site_thumbnail(info_file: Path, target: Path, force: bool, reporter: ProgressReporter) -> None:
-    """La carátula del sitio (`thumbnail` de la ficha de yt-dlp) como miniatura de la obra. Es un adorno: si no hay
-    ficha, enlace o imagen, la obra queda sin miniatura (la biblioteca dibuja el ícono) y el paso no falla."""
+    """The site's cover art (`thumbnail` of the yt-dlp record) as the work's thumbnail. It is decoration: if there is no
+    record, link or image, the work is left without a thumbnail (the library draws the icon) and the step does not
+    fail."""
     if not should_run(target, force) or not info_file.is_file():
         reporter.skip("thumbnail")
         return
@@ -433,12 +436,13 @@ def make_site_thumbnail(info_file: Path, target: Path, force: bool, reporter: Pr
             cover.write_bytes(download_thumbnail_bytes(cover_url))
             make_thumbnail(cover, target, 0.0, is_still=True)
         except (FetchError, OSError, ValueError) as error:
-            logger.warning("Sin carátula del sitio para %s: %s", target.parent.parent, error)
+            logger.warning("No cover from the site for %s: %s", target.parent.parent, error)
 
 
 def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReporter,
                             info_file: Path | None = None) -> Path:
-    """Baja solo el audio a Video/original.<extensión del audio> y borra el original anterior de otra extensión."""
+    """Downloads only the audio to Video/original.<audio extension> and deletes the previous original of another
+    extension."""
     download_dir = paths.video_dir / ".descarga"
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
@@ -463,8 +467,9 @@ def finish_audio_work(paths: WorkPaths, original: Path, identity: dict, force: b
 
 def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
                           existing_work: dict | None, reporter: ProgressReporter, is_video_file: bool = False) -> None:
-    """Un archivo de audio local: se copia tal cual a Video/original.<ext>, sin proxy ni miniatura. Un archivo de video
-    del que solo se pidió el audio (`is_video_file`) copia su pista de audio, sin recodificar, a Video/original.mka."""
+    """A local audio file: it is copied as is to Video/original.<ext>, without proxy or thumbnail. A video file of
+    which only the audio was requested (`is_video_file`) copies its audio track, without re-encoding, to
+    Video/original.mka."""
     if existing_work is not None:
         identity = existing_work
         duration = float(existing_work.get("duration") or 0) or None
@@ -492,7 +497,7 @@ def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None,
 
 def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
                     existing_work: dict | None, reporter: ProgressReporter) -> None:
-    """Un .mid: sus notas son la fuente "midi" y su audio se renderiza con FluidSynth (si se puede)."""
+    """A .mid: its notes are the "midi" source and its audio is rendered with FluidSynth (if possible)."""
     if existing_work is not None:
         identity = existing_work
         reporter.skip("probe-source")
@@ -518,15 +523,16 @@ def fetch_midi_work(local_file: Path, paths: WorkPaths, title: str | None, force
 
 
 def run_score_engine(score: Path, paths: WorkPaths, reporter: ProgressReporter) -> None:
-    """Corre engines/omr (import-score) y reenvía sus eventos. Si las notas quedaron pero el PDF grabado falló, el
-    evento fail de "engrave" ya salió por `reporter` y fetch sigue; cualquier otra falla lanza el error del motor."""
+    """Runs engines/omr (import-score) and forwards its events. If the notes were left but the engraved PDF failed, the
+    "engrave" fail event already went out through `reporter` and fetch continues; any other failure raises the engine's
+    error."""
     run_engine_command(engines.omr_invocation("import_score",
                                               [str(score), str(paths.transcription_dir), "--work-folder"]),
                        reporter)
 
 
 def run_engine_command(invocation: engines.Invocation, reporter: ProgressReporter) -> None:
-    """Corre un comando de engines/omr y reenvía sus eventos de progreso (menos el plan, que anuncia quien lo llama)."""
+    """Runs an engines/omr command and forwards its progress events (except the plan, which the caller announces)."""
     try:
         process = subprocess.Popen(invocation.command, env=invocation.environment, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True)
@@ -553,7 +559,7 @@ def run_engine_command(invocation: engines.Invocation, reporter: ProgressReporte
 
 def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, force: bool,
                      existing_work: dict | None, reporter: ProgressReporter) -> None:
-    """Una partitura: el motor OMR la convierte a MusicXML, MIDI, notes.json y PDF; el audio se renderiza con
+    """A score: the OMR engine converts it to MusicXML, MIDI, notes.json and PDF; the audio is rendered with
     FluidSynth."""
     is_optical = is_optical_score(local_file)
     source = "omr" if is_optical else "notation"
@@ -585,12 +591,12 @@ def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, forc
 
 
 def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter, source: str = MIDI_SOURCE) -> None:
-    """audio.wav de una obra con notas de `source` (MIDI o partitura). Sin FluidSynth o soundfont la obra igual se abre
-    con sus notas: el aviso va por stderr y la app lo muestra al abrirla."""
+    """audio.wav of a work with notes from `source` (MIDI or score). Without FluidSynth or a soundfont the work still
+    opens with its notes: the warning goes to stderr and the app shows it when opening it."""
     if not should_run(paths.audio_file, force):
         reporter.skip("render-midi")
     elif (reason := missing_renderer_reason()) is not None:
-        print(f"Aviso: no se renderizó el audio del MIDI: {reason}", file=sys.stderr)
+        print(f"Warning: the audio of the MIDI was not rendered: {reason}", file=sys.stderr)
         reporter.skip("render-midi")
     else:
         with reporter.step("render-midi"), atomic_destination(paths.audio_file) as destination:
@@ -601,8 +607,8 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter,
 
 def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: bool,
                        existing_work: dict | None, reporter: ProgressReporter) -> None:
-    """Una canción de Spotify: Spotify no se puede descargar, así que se lee su ficha pública y se baja el audio de la
-    mejor coincidencia de YouTube Music o YouTube."""
+    """A Spotify song: Spotify cannot be downloaded, so its public record is read and the audio of the best match on
+    YouTube Music or YouTube is downloaded."""
     reference = parse_spotify_reference(source)
     if reference is None:
         raise FetchError("spotify-track-invalid", source=source)
@@ -634,12 +640,12 @@ def fetch_spotify_work(source: str, paths: WorkPaths, title: str | None, force: 
 
 
 def work_has_no_video(document: dict | None) -> bool:
-    """La obra ya importada es de solo audio (kind audio)."""
+    """The already imported work is audio-only (kind audio)."""
     return document is not None and document.get("kind", MediaKind.VIDEO.value) == MediaKind.AUDIO.value
 
 
 def record_import_choices(paths: WorkPaths, is_video_wanted: bool, is_lyrics_wanted: bool) -> None:
-    """Anota en obra.json lo que se pidió no procesar (solo lo que se desmarcó: sin la clave vale true)."""
+    """Records in work.json what was asked not to be processed (only what was unchecked: without the key it is true)."""
     choices = {key: False for key, is_wanted in (("is_video_wanted", is_video_wanted),
                                                   ("is_lyrics_wanted", is_lyrics_wanted)) if not is_wanted}
     if choices:
@@ -655,12 +661,12 @@ def fetch_work(
     is_video_wanted: bool = True,
     is_lyrics_wanted: bool = True,
 ) -> WorkPaths:
-    """Arma la carpeta de obra desde una URL (cualquier sitio de yt-dlp o una canción de Spotify) o un archivo local
-    (video, audio, MIDI o partitura) y devuelve sus rutas.
+    """Builds the work folder from a URL (any yt-dlp site or a Spotify song) or a local file (video, audio, MIDI or
+    score) and returns its paths.
 
-    Con `is_video_wanted` falso una fuente con video se importa como obra de solo audio. `is_lyrics_wanted` falso queda
-    anotado en obra.json para que la letra no se transcriba sola. Anuncia el plan de pasos y su avance por `reporter`
-    (por omisión, stdout). Lanza FetchError si algún paso falla.
+    With `is_video_wanted` false a source with video is imported as an audio-only work. `is_lyrics_wanted` false is
+    noted in work.json so the lyrics are not transcribed on their own. It announces the step plan and its progress
+    through `reporter` (by default, stdout). It raises FetchError if any step fails.
     """
     reporter = reporter or ProgressReporter()
     local_file, url_kind, media_kind = resolve_source(source)
@@ -689,14 +695,16 @@ def fetch_work(
 
 def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="fetch", description="Baja un video y arma la carpeta de obra (original, proxy, audio.wav, obra.json)."
+        prog="fetch",
+        description="Downloads a video and builds the work folder (original, proxy, audio.wav, work.json).",
     )
-    parser.add_argument("source", help="URL del video o ruta de un archivo local")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
-    parser.add_argument("--title", help="título de la obra (por defecto el del video)")
-    parser.add_argument("--force", action="store_true", help="rehacer todos los pasos aunque existan")
-    parser.add_argument("--audio-only", action="store_true", help="no bajar el video: importar solo el audio")
-    parser.add_argument("--no-lyrics", action="store_true", help="anotar que la letra no se transcribe sola")
+    parser.add_argument("source", help="URL of the video or path of a local file")
+    parser.add_argument("work_dir", type=Path, help="work folder")
+    parser.add_argument("--title", help="title of the work (the video's by default)")
+    parser.add_argument("--force", action="store_true", help="redo every step even if it exists")
+    parser.add_argument("--audio-only", action="store_true", help="do not download the video: import only the audio")
+    parser.add_argument("--no-lyrics", action="store_true",
+                        help="record that the lyrics are not transcribed automatically")
     return parser.parse_args(arguments)
 
 

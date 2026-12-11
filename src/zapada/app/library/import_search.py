@@ -234,8 +234,8 @@ class ImportSearchPanel(QWidget):
         self.selection_changed.emit()
 
     def _update_selected_label(self) -> None:
-        self.selected_label.setText(self.tr("{count} of {total} selected").format(
-            count=len(self.checked_entries()), total=self.results.count()))
+        self.selected_label.setText(self.tr("%n of {total} selected", None, len(self.checked_entries())).format(
+            total=self.results.count()))
 
     def checked_entries(self) -> list[ListedEntry]:
         """The checked results, in list order."""

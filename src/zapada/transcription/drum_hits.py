@@ -1,20 +1,20 @@
-"""Golpes de batería (TRN-04): un detector de inicios con su intensidad sobre cada pista de DrumSep. Sin modelos.
+"""Drum hits (TRN-04): an onset detector with its intensity over each DrumSep track. Without models.
 
-Cada pista de DrumSep (kick, snare, toms, hi_hat, ride, crash) es una sola pieza, así que alcanza con encontrar dónde
-empieza cada golpe y qué tan fuerte es:
+Each DrumSep track (kick, snare, toms, hi_hat, ride, crash) is a single piece, so it is enough to find where each hit
+starts and how strong it is:
 
-1. Candidatos por pista: picos del flujo espectral (librosa), con el pico de amplitud de cada uno y la forma de su
-   espectro (energía por bandas, sin el nivel).
-2. Filtración entre piezas: la separación deja en cada pista un eco más bajo de las otras piezas. Un candidato que cae
-   junto con un golpe mucho más fuerte de otra pista es ese eco si además es débil para su propia pista, o si su
-   espectro se parece más a los golpes propios de la otra pista que a los de la suya. El hi-hat que suena junto con
-   el bombo tiene espectro de hi-hat y se queda.
-3. Compuerta de nivel: lo que queda muy por debajo de los golpes fuertes de su pista, o por debajo del piso absoluto,
-   es ruido, y una pista sin golpes fuertes no tiene la pieza.
+1. Candidates per track: spectral flux peaks (librosa), with each one's amplitude peak and the shape of its spectrum
+   (energy per band, without the level).
+2. Filtering between pieces: the separation leaves in each track a lower echo of the other pieces. A candidate that
+   falls together with a much stronger hit of another track is that echo if it is also weak for its own track, or if
+   its spectrum resembles the other track's own hits more than those of its own. The hi-hat that sounds together with
+   the kick has a hi-hat spectrum and stays.
+3. Level gate: what remains far below the strong hits of its track, or below the absolute floor, is noise, and a track
+   without strong hits does not have the piece.
 
-La intensidad sale del pico de amplitud relativo a los golpes fuertes de la misma pista. Los toms se reparten entre
-grave, medio y agudo por la frecuencia dominante de cada golpe. Las notas son General MIDI de percusión (canal 10),
-las de `instruments/data/percussion_pieces.toml`.
+Intensity comes from the amplitude peak relative to the strong hits of the same track. The toms are split between low,
+mid and high by each hit's dominant frequency. The notes are General MIDI percussion (channel 10), those of
+`instruments/data/percussion_pieces.toml`.
 """
 from __future__ import annotations
 
@@ -29,74 +29,74 @@ import soundfile
 
 from zapada.instruments import percussion
 
-# Pistas de DrumSep y su carril en la tabla de piezas (la pista se llama hi_hat; el carril, hihat).
+# DrumSep tracks and their lane in the pieces table (the track is called hi_hat; the lane, hihat).
 LANE_BY_STEM = {"kick": "kick", "snare": "snare", "toms": "toms", "hi_hat": "hihat", "ride": "ride", "crash": "crash"}
 HOP_LENGTH = 256
-# Selección de picos del flujo espectral (segundos): máximo local en ±30 ms, media local en 100 ms antes y después,
-# y al menos 40 ms entre dos golpes de la misma pieza (fusas a 140 negras por minuto quedan a 54 ms).
+# Spectral flux peak picking (seconds): local maximum within ±30 ms, local mean in 100 ms before and after, and at least
+# 40 ms between two hits of the same piece (32nd notes at 140 quarter notes per minute are 54 ms apart).
 PEAK_MAX_SECONDS = 0.03
 PEAK_AVERAGE_SECONDS = 0.10
 MIN_GAP_SECONDS = 0.04
-# Umbral sobre el flujo normalizado (1 = el percentil 99 del flujo de la pista).
+# Threshold over the normalized flux (1 = the track flux's 99th percentile).
 ONSET_DELTA = 0.07
-# El pico y el espectro de un golpe se miden entre 10 ms antes y 50 ms después del inicio.
+# A hit's peak and spectrum are measured from 10 ms before to 50 ms after the onset.
 PEAK_BEFORE_SECONDS = 0.01
 PEAK_AFTER_SECONDS = 0.05
-# Forma del espectro: energía en 24 bandas logarítmicas de 40 Hz a 16 kHz, en dB, sin la media (sin el nivel).
+# Spectrum shape: energy in 24 logarithmic bands from 40 Hz to 16 kHz, in dB, without the mean (without the level).
 PROFILE_BANDS = 24
 PROFILE_LOW_HZ = 40.0
 PROFILE_HIGH_HZ = 16000.0
 PROFILE_FFT = 4096
-# Filtración: otra pista tiene un golpe a ±25 ms y al menos 6 dB más fuerte. Es eco si le gana por 15 dB y queda
-# 12 dB debajo de los golpes fuertes de su pista (por nivel), o si le gana por 12 dB, queda 6 dB debajo y su espectro se
-# parece más al de la otra pista (por timbre). Elegido sobre la batería de referencia con filtración de -30 a -18 dB.
+# Bleed: another track has a hit within ±25 ms and at least 6 dB stronger. It is an echo if it beats it by 15 dB and
+# sits 12 dB below the strong hits of its track (by level), or if it beats it by 12 dB, sits 6 dB below and its spectrum
+# resembles the other track's more (by timbre). Chosen on the reference drums with bleed from -30 to -18 dB.
 BLEED_WINDOW_SECONDS = 0.025
 BLEED_MARGIN_DB = 6.0
 LEVEL_BLEED_MARGIN_DB = 15.0
 LEVEL_BLEED_BELOW_DB = 12.0
 SPECTRAL_BLEED_MARGIN_DB = 12.0
 SPECTRAL_BLEED_BELOW_DB = 6.0
-# Golpes propios de una pista (para su espectro típico): los que no coinciden con uno más fuerte de otra pista, a
-# menos de 20 dB de los más fuertes de la pista (percentil 99). Con menos de 3 así, los que quedan a menos de 12 dB.
+# A track's own hits (for its typical spectrum): those that do not coincide with a stronger one from another track,
+# within 20 dB of the track's strongest (99th percentile). With fewer than 3 such, those within 12 dB.
 LOUDEST_PERCENTILE = 99
 OWN_HIT_RANGE_DB = 20.0
 FALLBACK_OWN_RANGE_DB = 12.0
 MIN_OWN_HITS = 3
-# Compuerta: golpes de referencia en el percentil 90 de los picos; lo que queda 30 dB por debajo, o con el pico por
-# debajo de -60 dBFS, es ruido. Una pista cuyos golpes de referencia no llegan a -40 dBFS no tiene la pieza (en una
-# obra de banda el crash vacío dejó 215 golpes de eco con referencia en -47,7 dBFS; el ride real, -22,4).
+# Gate: reference hits at the 90th percentile of the peaks; what sits 30 dB below, or with its peak below -60 dBFS, is
+# noise. A track whose reference hits do not reach -40 dBFS does not have the piece (in a band work the empty crash left
+# 215 echo hits with a reference at -47.7 dBFS; the real ride, -22.4).
 REFERENCE_PERCENTILE = 90
 GATE_DB = 30.0
 FLOOR_DBFS = -60.0
 SILENT_REFERENCE_DBFS = -40.0
-# Intensidad: el golpe de referencia vale 100 y cada dB menos resta 99/30 (a 30 dB debajo, 1). Lo de arriba llega a 127.
+# Intensity: the reference hit is worth 100 and each dB less subtracts 99/30 (at 30 dB below, 1). What is above reaches
+# 127.
 REFERENCE_VELOCITY = 100
 VELOCITY_PER_DB = (REFERENCE_VELOCITY - 1) / GATE_DB
 MAX_VELOCITY = 127
-# Duración de una nota de percusión: hasta el golpe siguiente de la pista, como mucho 0,1 s.
+# Duration of a percussion note: until the track's next hit, at most 0.1 s.
 HIT_SECONDS = 0.1
-# Toms: la fundamental se busca entre 50 y 500 Hz en los primeros 80 ms; cada tom necesita al menos 2 golpes. Dos
-# alturas a menos de 0,15 octavas (casi 2 semitonos) son el mismo tambor (lo usa la medición de la referencia).
+# Toms: the fundamental is searched between 50 and 500 Hz in the first 80 ms; each tom needs at least 2 hits. Two
+# pitches within 0.15 octaves (almost 2 semitones) are the same drum (the reference measurement uses it).
 TOM_LOW_HZ = 50.0
 TOM_HIGH_HZ = 500.0
 TOM_ANALYSIS_SECONDS = 0.08
 TOM_GAP_OCTAVES = 0.15
 TOM_MIN_GROUP_HITS = 2
 MAX_TOMS = 3
-# Toms: la fundamental de cada golpe es el pico más grave del espectro a menos de 10 dB del más fuerte (un parcial de
-# arriba suele sonar más que la fundamental, y el eco del bombo queda más de 10 dB abajo). Los toms son los picos del
-# histograma de las fundamentales (casillas de 1/24 de octava suavizadas con una campana de 1 casilla); un pico con
-# menos del 15 % de los golpes es eco de otra pieza o un error de altura. Elegido sobre la referencia
-# (scripts/measure-drum-hits.py).
+# Toms: each hit's fundamental is the lowest spectrum peak within 10 dB of the strongest (a partial above often sounds
+# louder than the fundamental, and the kick's echo sits more than 10 dB down). The toms are the peaks of the histogram
+# of fundamentals (1/24 octave bins smoothed with a 1-bin bell); a peak with less than 15 % of the hits is an echo of
+# another piece or a pitch error. Chosen on the reference (scripts/measure-drum-hits.py).
 TOM_FUNDAMENTAL_DB = 10.0
 TOM_FFT = 8192
 TOM_HISTOGRAM_BIN_OCTAVES = 1 / 24
 TOM_HISTOGRAM_SMOOTH_BINS = 1.0
 TOM_MIN_GROUP_SHARE = 0.15
-# Hi-hat abierto o cerrado: la banda desde 5 kHz, en cuadros de 5 ms; se compara el pico de los primeros 20 ms con el
-# nivel 150 ms después (o 15 ms antes del golpe siguiente, llevado a 150 ms). En la referencia (scripts/
-# measure-drum-hits.py, 4 bancos) el abierto cae de 3,6 a 8,9 dB y el cerrado 14,5 dB o más; el corte va en 10 dB,
-# cerca del abierto, porque en una pista real el eco de ride y crash alarga lo que suena después de un cerrado.
+# Open or closed hi-hat: the band from 5 kHz, in 5 ms frames; the peak of the first 20 ms is compared with the level 150
+# ms later (or 15 ms before the next hit, brought to 150 ms). On the reference (scripts/measure-drum-hits.py, 4 banks)
+# the open one drops from 3.6 to 8.9 dB and the closed one 14.5 dB or more; the cut is at 10 dB, close to the open one,
+# because in a real track the ride and crash echo lengthens what sounds after a closed one.
 HAT_FFT = 1024
 HAT_HOP = 220
 HAT_BAND_LOW_HZ = 5000.0
@@ -111,7 +111,7 @@ SILENCE_DBFS = -120.0
 
 @dataclass(frozen=True)
 class DrumHit:
-    """Un golpe: inicio en segundos, nota GM y pico en dBFS."""
+    """A hit: onset in seconds, GM note and peak in dBFS."""
 
     start: float
     gm_note: int
@@ -120,7 +120,7 @@ class DrumHit:
 
 @dataclass
 class Candidates:
-    """Candidatos a golpe de una pista: inicios (s), picos (dBFS) y forma del espectro (una fila por candidato)."""
+    """Hit candidates of a track: onsets (s), peaks (dBFS) and spectrum shape (one row per candidate)."""
 
     onsets: np.ndarray
     levels: np.ndarray
@@ -136,7 +136,7 @@ def read_mono(path: Path) -> tuple[np.ndarray, int]:
 
 
 def detect_onsets(samples: np.ndarray, sample_rate: int) -> np.ndarray:
-    """Inicios de golpe en segundos: picos del flujo espectral, normalizado por su percentil 99."""
+    """Hit onsets in seconds: spectral flux peaks, normalized by its 99th percentile."""
     envelope = librosa.onset.onset_strength(y=samples, sr=sample_rate, hop_length=HOP_LENGTH)
     scale = float(np.percentile(envelope, 99)) if envelope.size else 0.0
     if scale <= 0:
@@ -151,7 +151,7 @@ def detect_onsets(samples: np.ndarray, sample_rate: int) -> np.ndarray:
 
 
 def hit_window(samples: np.ndarray, sample_rate: int, onset: float, next_onset: float | None = None) -> np.ndarray:
-    """Las muestras de un golpe; termina antes del golpe siguiente de la pista para no medir su pico."""
+    """A hit's samples; it ends before the track's next hit so as not to measure its peak."""
     first = max(0, int((onset - PEAK_BEFORE_SECONDS) * sample_rate))
     end = onset + PEAK_AFTER_SECONDS
     if next_onset is not None:
@@ -160,14 +160,14 @@ def hit_window(samples: np.ndarray, sample_rate: int, onset: float, next_onset: 
 
 
 def band_edges(sample_rate: int) -> np.ndarray:
-    """Bordes de las bandas del perfil, en bins de una FFT de PROFILE_FFT puntos."""
+    """Edges of the profile bands, in bins of an FFT of PROFILE_FFT points."""
     high = min(PROFILE_HIGH_HZ, sample_rate / 2)
     edges_hz = np.geomspace(PROFILE_LOW_HZ, high, PROFILE_BANDS + 1)
     return np.round(edges_hz * PROFILE_FFT / sample_rate).astype(int)
 
 
 def spectral_profile(window: np.ndarray, edges: np.ndarray) -> np.ndarray:
-    """Energía por banda en dB sin la media: dice qué pieza suena, no qué tan fuerte."""
+    """Energy per band in dB without the mean: it says which piece sounds, not how loud."""
     if window.size == 0:
         return np.zeros(PROFILE_BANDS)
     power = np.abs(np.fft.rfft(window * np.hanning(window.size), n=PROFILE_FFT)) ** 2
@@ -177,7 +177,7 @@ def spectral_profile(window: np.ndarray, edges: np.ndarray) -> np.ndarray:
 
 
 def find_candidates(samples: np.ndarray, sample_rate: int) -> Candidates:
-    """Inicios de golpe de una pista con su pico en dBFS y su perfil espectral, sin filtrar nada."""
+    """Hit onsets of a track with their peak in dBFS and their spectral profile, without filtering anything."""
     onsets = detect_onsets(samples, sample_rate)
     edges = band_edges(sample_rate)
     levels, profiles = [], []
@@ -191,8 +191,8 @@ def find_candidates(samples: np.ndarray, sample_rate: int) -> Candidates:
 
 
 def louder_neighbors(candidates: dict[str, Candidates], stem: str) -> list[tuple[str | None, float]]:
-    """Por candidato de `stem`, la otra pista con el golpe más fuerte a ±BLEED_WINDOW_SECONDS y cuántos dB le gana; si
-    ninguna le gana por BLEED_MARGIN_DB o más, (None, 0)."""
+    """Per candidate of `stem`, the other track with the strongest hit within ±BLEED_WINDOW_SECONDS and by how many dB
+    it beats it; if none beats it by BLEED_MARGIN_DB or more, (None, 0)."""
     own = candidates[stem]
     neighbors: list[tuple[str | None, float]] = []
     for onset, level in zip(own.onsets, own.levels, strict=True):
@@ -208,7 +208,7 @@ def louder_neighbors(candidates: dict[str, Candidates], stem: str) -> list[tuple
 
 
 def own_template(found: Candidates, neighbors: list[tuple[str | None, float]]) -> np.ndarray | None:
-    """Espectro típico de los golpes propios de una pista (mediana de sus perfiles), o None si no tiene golpes."""
+    """Typical spectrum of a track's own hits (median of their profiles), or None if it has no hits."""
     if found.onsets.size == 0:
         return None
     loudest = float(np.percentile(found.levels, LOUDEST_PERCENTILE))
@@ -224,10 +224,10 @@ def profile_distance(profile: np.ndarray, template: np.ndarray) -> float:
 
 
 def suppress_bleed(candidates: dict[str, Candidates]) -> dict[str, Candidates]:
-    """Saca de cada pista los candidatos que son eco de otra pieza. Un candidato que cae junto con un golpe más fuerte
-    de otra pista es eco si le gana por LEVEL_BLEED_MARGIN_DB y queda LEVEL_BLEED_BELOW_DB debajo de los golpes fuertes
-    de su pista, o si le gana por SPECTRAL_BLEED_MARGIN_DB, queda SPECTRAL_BLEED_BELOW_DB debajo y su espectro está más
-    cerca del típico de la otra pista que del de la suya."""
+    """Removes from each track the candidates that are an echo of another piece. A candidate that falls together with a
+    stronger hit of another track is an echo if it beats it by LEVEL_BLEED_MARGIN_DB and sits LEVEL_BLEED_BELOW_DB below
+    the strong hits of its track, or if it beats it by SPECTRAL_BLEED_MARGIN_DB, sits SPECTRAL_BLEED_BELOW_DB below
+    and its spectrum is closer to the other track's typical one than to its own."""
     neighbors = {stem: louder_neighbors(candidates, stem) for stem in candidates}
     templates = {stem: own_template(found, neighbors[stem]) for stem, found in candidates.items()}
     kept = {}
@@ -249,7 +249,7 @@ def suppress_bleed(candidates: dict[str, Candidates]) -> dict[str, Candidates]:
 
 
 def gate_hits(found: Candidates) -> tuple[Candidates, float]:
-    """Deja los golpes a menos de GATE_DB del de referencia y sobre el piso; devuelve los golpes y la referencia."""
+    """Keeps the hits within GATE_DB of the reference one and above the floor; returns the hits and the reference."""
     if found.onsets.size == 0:
         return found, 0.0
     reference = float(np.percentile(found.levels, REFERENCE_PERCENTILE))
@@ -259,14 +259,14 @@ def gate_hits(found: Candidates) -> tuple[Candidates, float]:
 
 
 def velocity_for(level_dbfs: float, reference_dbfs: float) -> int:
-    """Intensidad MIDI de un golpe según su pico relativo al golpe de referencia de la pista."""
+    """MIDI intensity of a hit according to its peak relative to the track's reference hit."""
     velocity = REFERENCE_VELOCITY + (level_dbfs - reference_dbfs) * VELOCITY_PER_DB
     return int(min(MAX_VELOCITY, max(1, round(velocity))))
 
 
 def tom_fundamental(samples: np.ndarray, sample_rate: int, onset: float) -> float:
-    """Fundamental de un golpe de tom en Hz: el pico más grave entre TOM_LOW_HZ y TOM_HIGH_HZ a menos de
-    TOM_FUNDAMENTAL_DB del más fuerte, en los primeros TOM_ANALYSIS_SECONDS (0 si no hay)."""
+    """Fundamental of a tom hit in Hz: the lowest peak between TOM_LOW_HZ and TOM_HIGH_HZ within TOM_FUNDAMENTAL_DB of
+    the strongest, in the first TOM_ANALYSIS_SECONDS (0 if there is none)."""
     first = max(0, int(onset * sample_rate))
     window = samples[first:first + int(TOM_ANALYSIS_SECONDS * sample_rate)]
     if window.size < 64:
@@ -285,7 +285,7 @@ def tom_fundamental(samples: np.ndarray, sample_rate: int, onset: float) -> floa
 
 
 def high_band_envelope(samples: np.ndarray, sample_rate: int) -> tuple[np.ndarray, float]:
-    """Nivel en dB por cuadro de la banda aguda del hi-hat (desde HAT_BAND_LOW_HZ) y cuadros por segundo."""
+    """Level in dB per frame of the hi-hat's high band (from HAT_BAND_LOW_HZ) and frames per second."""
     spectrum = np.abs(librosa.stft(samples, n_fft=HAT_FFT, hop_length=HAT_HOP, center=True)) ** 2
     frequencies = librosa.fft_frequencies(sr=sample_rate, n_fft=HAT_FFT)
     energy = spectrum[frequencies >= HAT_BAND_LOW_HZ].sum(axis=0)
@@ -293,9 +293,9 @@ def high_band_envelope(samples: np.ndarray, sample_rate: int) -> tuple[np.ndarra
 
 
 def hat_sustain_db(envelope: np.ndarray, frames_per_second: float, onset: float, next_onset: float | None) -> float:
-    """Cuántos dB cae la banda aguda de un golpe de hi-hat desde su pico (primeros HAT_PEAK_SECONDS) hasta
-    HAT_SUSTAIN_SECONDS después, o hasta poco antes del golpe siguiente si llega antes. El cerrado se apaga enseguida
-    (cae mucho); el abierto sigue sonando (cae poco)."""
+    """How many dB a hi-hat hit's high band drops from its peak (first HAT_PEAK_SECONDS) until HAT_SUSTAIN_SECONDS
+    later, or until shortly before the next hit if it arrives earlier. The closed one dies out quickly (drops a lot);
+    the open one keeps sounding (drops little)."""
     first = round(onset * frames_per_second)
     peak_end = first + max(1, round(HAT_PEAK_SECONDS * frames_per_second))
     if first >= len(envelope):
@@ -307,7 +307,7 @@ def hat_sustain_db(envelope: np.ndarray, frames_per_second: float, onset: float,
     elapsed = max(measured - onset, HAT_PEAK_SECONDS)
     frame = min(len(envelope) - 1, round((onset + elapsed) * frames_per_second))
     drop = peak - float(envelope[max(peak_end, frame - 1):frame + 2].mean()) if frame >= peak_end else 0.0
-    # Un golpe medido antes de tiempo (el siguiente llega pronto) cae menos: se lleva la caída a HAT_SUSTAIN_SECONDS.
+    # A hit measured early (the next one arrives soon) drops less: the drop is brought to HAT_SUSTAIN_SECONDS.
     return drop * HAT_SUSTAIN_SECONDS / elapsed
 
 
@@ -316,10 +316,10 @@ def is_open_hat(sustain_drop_db: float) -> bool:
 
 
 def group_toms(frequencies: list[float]) -> list[int]:
-    """Índice de tom de cada golpe (0 el más grave). Los toms son los picos del histograma de las fundamentales (en
-    octavas, suavizado): hasta MAX_TOMS picos, cada uno con al menos TOM_MIN_GROUP_SHARE de los golpes a su alrededor
-    (y TOM_MIN_GROUP_HITS); cada golpe va al pico más cercano. Un pico chico es eco de otra pieza o un error de
-    altura, y sus golpes van al tom más cercano."""
+    """Tom index of each hit (0 the lowest). The toms are the peaks of the histogram of fundamentals (in octaves,
+    smoothed): up to MAX_TOMS peaks, each with at least TOM_MIN_GROUP_SHARE of the hits around it (and
+    TOM_MIN_GROUP_HITS); each hit goes to the nearest peak. A small peak is an echo of another piece or a pitch error,
+    and its hits go to the nearest tom."""
     if not frequencies:
         return []
     octaves = np.log2(np.maximum(np.array(frequencies), 1.0))
@@ -344,7 +344,7 @@ def group_toms(frequencies: list[float]) -> list[int]:
 
 
 def tom_notes(group_count: int) -> list[int]:
-    """Notas GM de los toms de grave a agudo según cuántos se encontraron (las piezas del carril toms de la tabla)."""
+    """GM notes of the toms from low to high according to how many were found (the pieces of the table's toms lane)."""
     notes = sorted(piece.gm_note for piece in percussion.load_pieces() if piece.lane == "toms")
     if group_count >= len(notes):
         return notes
@@ -354,7 +354,7 @@ def tom_notes(group_count: int) -> list[int]:
 
 
 def name_hits(samples: np.ndarray, sample_rate: int, stem: str, found: Candidates) -> list[DrumHit]:
-    """Nota GM de cada golpe de una pista; los toms, por su fundamental, y el hi-hat, abierto o cerrado."""
+    """GM note of each hit of a track; the toms, by their fundamental, and the hi-hat, open or closed."""
     lane = LANE_BY_STEM[stem]
     if lane == "toms":
         groups = group_toms([tom_fundamental(samples, sample_rate, onset) for onset in found.onsets])
@@ -373,12 +373,12 @@ def name_hits(samples: np.ndarray, sample_rate: int, stem: str, found: Candidate
 
 def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
                     on_stem_read: Callable[[int, int], None] | None = None) -> dict[str, tuple[list[DrumHit], float]]:
-    """Golpes de cada pista de DrumSep (nombre a muestras mono y frecuencia), sin el eco de las otras piezas. Devuelve
-    por pista sus golpes y su nivel de referencia en dBFS (para la intensidad). `on_stem_read(hechas, total)` avisa
-    cada pista analizada (lo que más tarda)."""
+    """Hits of each DrumSep track (name to mono samples and frequency), without the echo of the other pieces. Returns
+    per track its hits and its reference level in dBFS (for the intensity). `on_stem_read(done, total)` reports each
+    analyzed track (what takes longest)."""
     unknown = sorted(set(stems) - set(LANE_BY_STEM))
     if unknown:
-        raise ValueError(f"pistas de batería desconocidas: {unknown}")
+        raise ValueError(f"unknown drum tracks: {unknown}")
     candidates = {}
     for stem, (samples, sample_rate) in stems.items():
         candidates[stem] = find_candidates(samples, sample_rate)
@@ -393,8 +393,7 @@ def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
 
 
 def hits_to_notes(hits: list[DrumHit], reference_dbfs: float) -> list[dict]:
-    """Notas de notes.json para los golpes de una pista: cada una dura hasta el golpe siguiente, como mucho
-    HIT_SECONDS."""
+    """notes.json notes for a track's hits: each lasts until the next hit, at most HIT_SECONDS."""
     ordered = sorted(hits, key=lambda hit: hit.start)
     notes = []
     for index, hit in enumerate(ordered):

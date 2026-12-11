@@ -1,5 +1,5 @@
-"""Curación de las 6 pistas de SW (curate-stems), niveles de sensibilidad y regla de batería o percusión, con datos
-sintéticos: envolventes armadas a mano y tonos generados, ninguna obra."""
+"""Curation of the 6 SW tracks (curate-stems), sensitivity levels and drums-or-percussion rule, with synthetic
+data: hand-built envelopes and generated tones, no work."""
 from __future__ import annotations
 
 import json
@@ -44,7 +44,7 @@ FRAMES = 100
 
 
 def band(seed: int, low: int, high: int) -> np.ndarray:
-    """Potencia por banda de una fuente que suena solo entre las bandas `low` y `high`."""
+    """Power per band of a source that sounds only between the `low` and `high` bands."""
     values = np.zeros((FRAMES, 40), dtype=np.float32)
     values[:, low:high] = np.random.default_rng(seed).random((FRAMES, high - low)) + 0.5
     return values
@@ -54,7 +54,7 @@ def stem_head(stem: str, level_db: float, power: np.ndarray, active_pct: float =
     return curation.Head(stem_key(stem), stem, "mix", level_db, -14.0, power, None, 60.0, active_pct)
 
 
-# Niveles de sensibilidad.
+# Sensitivity levels.
 
 def test_the_default_sensitivity_is_exactly_todays_thresholds():
     assert DEFAULT_SENSITIVITY == "normal" and SENSITIVITIES[0] == DEFAULT_SENSITIVITY
@@ -91,14 +91,14 @@ def test_an_unknown_sensitivity_is_a_programming_error():
 
 
 def test_the_mega_keeps_every_head_the_most_permissive_level_could_keep(monkeypatch):
-    """separate-others guarda el audio de las cabezas por encima de HEAD_LEVEL_FLOOR_DB: tiene que alcanzar para
-    recuperar todo lo que la sensibilidad más permisiva pueda dejar, sin separar de nuevo."""
+    """separate-others saves the audio of the heads above HEAD_LEVEL_FLOOR_DB: it has to be enough to
+    recover everything the most permissive sensitivity can leave, without separating again."""
     monkeypatch.syspath_prepend(str(ENGINE_DIR))
     import mega_others
     assert min(thresholds_for(level).empty_level_db for level in SENSITIVITIES) >= mega_others.HEAD_LEVEL_FLOOR_DB
 
 
-# Curación de las pistas de SW: su propia escala, contra la mezcla.
+# Curation of the SW tracks: their own scale, against the mix.
 
 def curate_sw(heads, level: str = DEFAULT_SENSITIVITY) -> list[dict]:
     return curation.curate_stems(heads, stem_thresholds_for(level), STEM_LEAK_CEILING_DB)
@@ -114,7 +114,7 @@ def test_the_sw_scale_is_its_own_and_the_mega_one_does_not_change():
 
 
 def test_a_real_track_at_minus_15_db_with_sustained_activity_stays_in_normal():
-    """Regresión: la guitarra de un quinteto suena 15 dB bajo la mezcla y es una pista real."""
+    """Regression: the guitar of a quintet sounds 15 dB below the mix and is a real track."""
     heads = {stem_key("vocals"): stem_head("vocals", -3.0, band(1, 0, 10)),
              stem_key("guitar"): stem_head("guitar", -15.0, band(2, 20, 30), active_pct=85.0)}
     assert curate_sw(heads) == []
@@ -155,7 +155,7 @@ def test_the_highest_level_keeps_a_leak_that_is_only_a_little_lower():
 
 
 def test_a_higher_level_never_drops_a_track_that_a_lower_one_keeps():
-    """Niveles monótonos: lo que descarta cada nivel está dentro de lo que descarta el anterior."""
+    """Monotonic levels: what each level discards is inside what the previous one discards."""
     power = band(7, 0, 20)
     tracks = [("vocals", -2.0, power, 80.0), ("drums", -17.0, power, 60.0), ("bass", -24.0, band(8, 30, 40), 0.7),
               ("guitar", -33.0, band(9, 20, 30), 40.0), ("piano", -45.0, power, 20.0),
@@ -174,7 +174,7 @@ def test_the_sw_keys_are_their_own_pass():
     assert stem_of_key("other/violin") is None and stem_of_key("mix/") is None
 
 
-# Batería o percusión.
+# Drums or percussion.
 
 KIT = {"Drum kit": 0.6, "Snare drum": 0.4, "Bass drum": 0.3, "Hi-hat": 0.2, "Cymbal": 0.1, "Timpani": 0.01,
        "Silence": 0.01}
@@ -219,7 +219,7 @@ def _stem_part(levels, discarded, drums_kind):
     return stem_curation_part(levels, discarded, drums_kind)
 
 
-# Curar de nuevo una obra desde lo que hay en disco.
+# Curate a work again from what is on disk.
 
 def write_tone(path: Path, frequency: float, level_db: float, seconds: float = 4.0) -> None:
     t = np.arange(int(seconds * RATE)) / RATE
@@ -227,8 +227,8 @@ def write_tone(path: Path, frequency: float, level_db: float, seconds: float = 4
     soundfile.write(str(path), np.stack([tone, tone], axis=1), RATE, subtype="PCM_24")
 
 
-# Pista a (frecuencia, nivel en dBFS); la mezcla queda en -14 dBFS.
-# La guitarra queda 15 dB bajo la mezcla (una pista real), el piano 36 dB y otros 46 dB.
+# Track as (frequency, level in dBFS); the mix stays at -14 dBFS.
+# The guitar stays 15 dB below the mix (a real track), the piano 36 dB and others 46 dB.
 SW_TONES = {"vocals": (220.0, -16.0), "drums": (3000.0, -20.0), "bass": (60.0, -18.0), "guitar": (1200.0, -29.0),
             "piano": (500.0, -50.0), "other": (8000.0, -60.0)}
 
@@ -339,10 +339,10 @@ def test_a_broken_curation_cannot_be_curated_again(sw_work):
 
 
 def test_the_mega_heads_are_curated_again_from_their_saved_audio_at_each_sensitivity(tmp_path):
-    """Una obra con la curación de Otros anterior a los niveles (sin `measured` ni envolventes): la primera vez se
-    miden las cabezas guardadas y quedan en heads/features.npz. La viola, 17 dB bajo Otros, está vacía en Normal y
-    desde Alta ya no (sus tonos sintéticos se parecen a los de otras cabezas: queda como filtración o igual a otra);
-    las campanas, sin audio guardado, siguen vacías en todos los niveles."""
+    """A work with the Others curation from before the levels (without `measured` or envelopes): the first time the
+    saved heads are measured and stay in heads/features.npz. The viola, 17 dB below Others, is empty in Normal and
+    no longer from High on (its synthetic tones resemble those of other heads: it stays as leakage or equal to another);
+    the bells, without saved audio, stay empty at all levels."""
     from curated_work import write_curation
     from mix_work import make_mix_work
 

@@ -1,11 +1,11 @@
 """Work package `.zapada` (COMP-30): a zip with what it takes to bring a work to another machine or another person,
 and its import.
 
-It carries all of `Transcripcion/` except what is regenerated or transient (analysis cache, backups, part renders,
+It carries all of `Transcription/` except what is regenerated or transient (analysis cache, backups, part renders,
 temporaries of interrupted writes and locks): metadata, mixer and view state (`view.json`), markers and loops,
 annotations, notes, lyrics, chords and structure (score, tempo, reports). The audio (the original in `Video/`,
 `audio.wav` and the separated tracks) is optional. Importing a package without audio creates the work with its
-`source_url` and the app downloads the audio with the `fetch` step. Format in docs/formats.md ("Paquete de obra").
+`source_url` and the app downloads the audio with the `fetch` step. Format in docs/formats.md ("Work package").
 """
 from __future__ import annotations
 
@@ -22,7 +22,16 @@ from zapada.files import atomic_destination, is_lock_file, is_partial_file
 from zapada.project import read_version
 from zapada.runtime import locations
 from zapada.works.library import sanitize_work_name
-from zapada.works.work import TRANSCRIPTION_DIR_NAME, VIDEO_DIR_NAME, WORK_FILE_NAME, WorkPaths, require_work_document
+from zapada.works.work import (
+    LEGACY_TRANSCRIPTION_DIR_NAME,
+    LEGACY_WORK_FILE_NAME,
+    TRANSCRIPTION_DIR_NAME,
+    VIDEO_DIR_NAME,
+    WORK_FILE_NAME,
+    WorkPaths,
+    migrate_legacy_layout,
+    require_work_document,
+)
 
 PACKAGE_EXTENSION = ".zapada"
 MANIFEST_NAME = "package.json"
@@ -95,7 +104,7 @@ def packaged_files(work_root: Path, include_audio: bool) -> list[Path]:
 
 
 def portable_work_document(document: dict) -> dict:
-    """obra.json without what is only valid on this machine: the absolute path of the editing proxy."""
+    """work.json without what is only valid on this machine: the absolute path of the editing proxy."""
     return {**document, "proxy": ""}
 
 
@@ -148,10 +157,10 @@ def read_manifest(archive: zipfile.ZipFile, source: Path) -> PackageManifest:
 
 def safe_member_path(name: str, source: Path) -> PurePosixPath:
     """The path of a zip member, never leaving the destination folder nor touching anything outside `Video/` and
-    `Transcripcion/`."""
+    `Transcription/` (or the legacy `Transcripcion/` of an older package, migrated after extracting)."""
     relative = PurePosixPath(name)
     if relative.is_absolute() or ".." in relative.parts or "\\" in name or relative.parts[0] not in (
-            VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME):
+            VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME, LEGACY_TRANSCRIPTION_DIR_NAME):
         raise PackageError("package-unsafe-entry", name, path=str(source), entry=name)
     return relative
 
@@ -179,8 +188,10 @@ def import_package(source: Path, projects_root: Path | None = None) -> ImportedP
         manifest = read_manifest(archive, source)
         members = [(info, safe_member_path(info.filename, source)) for info in archive.infolist()
                    if not info.is_dir() and info.filename != MANIFEST_NAME]
-        if not any(relative.as_posix() == f"{TRANSCRIPTION_DIR_NAME}/{WORK_FILE_NAME}" for _, relative in members):
-            raise PackageError("package-unreadable", "obra.json is missing", path=str(source))
+        work_files = {f"{directory}/{name}" for directory in (TRANSCRIPTION_DIR_NAME, LEGACY_TRANSCRIPTION_DIR_NAME)
+                      for name in (WORK_FILE_NAME, LEGACY_WORK_FILE_NAME)}
+        if not any(relative.as_posix() in work_files for _, relative in members):
+            raise PackageError("package-unreadable", "work.json is missing", path=str(source))
         root = free_work_directory(manifest.title, projects_root)
         staging = projects_root / f".{root.name}.importing"
         try:
@@ -191,6 +202,7 @@ def import_package(source: Path, projects_root: Path | None = None) -> ImportedP
                 with archive.open(info) as member, target.open("wb") as output:
                     shutil.copyfileobj(member, output, length=1024 * 1024)
             os.replace(staging, root)
+            migrate_legacy_layout(root)
         except (OSError, zipfile.BadZipFile) as error:
             shutil.rmtree(staging, ignore_errors=True)
             raise PackageError("package-unwritable", str(error), path=str(root)) from error

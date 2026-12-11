@@ -1,4 +1,4 @@
-"""Correcciones a mano de las secciones (renombrar, mover un límite): funciones puras sobre el documento."""
+"""Manual corrections of the sections (rename, move a boundary): pure functions over the document."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -9,7 +9,7 @@ MIN_SECTION_SECONDS = 2.0
 
 
 def rename_section(document: StructureDocument, index: int, label: str) -> StructureDocument:
-    """Cambia el nombre de la sección `index`. Un nombre vacío o una sección que no existe dejan el documento igual."""
+    """Renames section `index`. An empty name or a section that does not exist leave the document unchanged."""
     name = label.strip()
     if not name or not 0 <= index < len(document.sections):
         return document
@@ -19,8 +19,8 @@ def rename_section(document: StructureDocument, index: int, label: str) -> Struc
 
 
 def move_boundary(document: StructureDocument, index: int, seconds: float) -> StructureDocument:
-    """Mueve el límite entre la sección `index` y la siguiente a `seconds`, sin dejar a ninguna de las 2 en menos de
-    MIN_SECTION_SECONDS. Un límite que no existe, o un movimiento que no cabe, deja el documento igual."""
+    """Moves the boundary between section `index` and the next one to `seconds`, leaving neither of the 2 shorter than
+    MIN_SECTION_SECONDS. A boundary that does not exist, or a move that does not fit, leaves the document unchanged."""
     sections = document.sections
     if not 0 <= index < len(sections) - 1:
         return document

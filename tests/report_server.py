@@ -1,6 +1,7 @@
-"""Servidor HTTP local (en un hilo) que simula el receptor de reportes: GET /challenge entrega un desafío ALTCHA v2 de
-los vectores de altcha-lib y POST /reports lo valida (que el payload resuelva ese desafío) y responde con el estado
-pedido."""
+"""Local HTTP server (in a thread) that simulates the report receiver: GET /challenge delivers an ALTCHA v2 challenge
+from
+the altcha-lib vectors and POST /reports validates it (that the payload solves that challenge) and responds with the
+requested status."""
 from __future__ import annotations
 
 import base64
@@ -18,7 +19,7 @@ def load_vectors() -> dict[str, Any]:
 
 
 class ReportServer:
-    """Guarda cada reporte recibido en `reports`; `status` es lo que responde POST /reports (201 por omisión)."""
+    """Saves each received report in `reports`; `status` is what POST /reports answers (201 by default)."""
 
     def __init__(self, challenge_name: str = "sha256_cost_100", status: int = 201) -> None:
         self.challenge = load_vectors()["cases"][challenge_name]["challenge"]

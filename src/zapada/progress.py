@@ -1,14 +1,14 @@
-"""Protocolo de progreso de los trabajos: líneas JSON con un prefijo fijo en stdout. Contrato en docs/formats.md.
+"""Jobs' progress protocol: JSON lines with a fixed prefix on stdout. Contract in docs/formats.md.
 
-Solo usa la biblioteca estándar para que lo importen todos los entornos (la raíz, engines/transkun y engines/omr
-ponen src/ en el PYTHONPATH). Desde bash se emite con `python -m zapada.progress <evento> <paso> [error]`.
+It only uses the standard library so every environment can import it (the root, engines/transkun and engines/omr put
+src/ on the PYTHONPATH). From bash it is emitted with `python -m zapada.progress <event> <step> [error]`.
 
-Cada trabajo anuncia primero su plan (ids de paso estables, un peso relativo para la barra general y, si
-corresponde, el grupo de pasos que la interfaz muestra como una sola fila) y después, por paso: start, progress
-(hecho y total en una unidad, con ritmo y tiempo restante medidos), done, skip o fail. Un trabajo puede además
-avisar un hito (`ready`): algo que otros trabajos esperaban de él ya está disponible aunque él siga corriendo
-(fetch avisa que el audio ya está), y qué procesador usa un paso (`device`: gpu o cpu). La interfaz traduce los ids a
-textos: el CLI nunca manda la etiqueta visible.
+Each job first announces its plan (stable step ids, a relative weight for the overall bar and, if applicable, the group
+of steps the interface shows as a single row) and then, per step: start, progress (done and total in a unit, with
+measured rate and remaining time), done, skip or fail. A job can also announce a milestone (`ready`): something other
+jobs were waiting for from it is already available even though it keeps running (fetch announces that the audio is
+already there), and which processor a step uses (`device`: gpu or cpu). The interface translates the ids into texts: the
+CLI never sends the visible label.
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ logger = logging.getLogger(__name__)
 PREFIX = "@@zapada-progress "
 EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "ready", "device", "subject")
 DEVICES = ("gpu", "cpu")
-# Qué nombra un evento `subject`: pistas (ids de stems.json), cabezas de la curación (ids de mega_model) o el
-# instrumento que se transcribe (id de track_notes), junto al motor que lo lee.
+# What a `subject` event names: tracks (stems.json ids), heads of the curation (mega_model ids) or the instrument being
+# transcribed (track_notes id), along with the engine that reads it.
 SUBJECT_KINDS = ("tracks", "heads", "instrument")
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks")
 MIN_INTERVAL_SECONDS = 0.2
@@ -39,12 +39,12 @@ RATE_SMOOTHING = 0.3
 
 
 class ProtocolError(ValueError):
-    """Una línea con el prefijo del protocolo que no es un evento válido."""
+    """A line with the protocol's prefix that is not a valid event."""
 
 
 @dataclass(frozen=True)
 class PlannedStep:
-    """`group` es el id del grupo de pasos que la interfaz junta en una fila; vacío, el paso es su propio grupo."""
+    """`group` is the id of the group of steps the interface gathers in one row; empty, the step is its own group."""
 
     id: str
     weight: float = 1.0
@@ -53,7 +53,7 @@ class PlannedStep:
 
 @dataclass
 class _Throughput:
-    """Último punto informado y ritmo suavizado de un paso; sin punto todavía, last_done es None."""
+    """Last reported point and smoothed rate of a step; with no point yet, last_done is None."""
 
     last_time: float
     last_done: float | None = None
@@ -76,14 +76,45 @@ def _raise_cancelled(_number: int, _frame: object) -> None:
     raise JobCancelled()
 
 
+def _cancel_signals() -> list[int]:
+    return [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]
+
+
+@contextmanager
+def cancellation_checkpoints() -> Iterator[Callable[[], None]]:
+    """Inside a cancellable job, defers the cancel to explicit checkpoints while the block runs: the signal only
+    records the request, and the function this yields raises JobCancelled when called after it. On leaving the block
+    the raising handler is back, and a request not checked yet is raised there.
+
+    For code that takes locks on the main thread at a high rate (multiprocessing queues and their threads). The
+    handler raises between any 2 bytecodes, also right after a lock's `__enter__` returned and before the `with`
+    block protects it: the lock stays taken, and the cleanup that needs it (closing the queue, again at interpreter
+    exit) waits on it forever, with the children of the job still alive."""
+    requested = threading.Event()
+
+    def record(_number: int, _frame: object) -> None:
+        requested.set()
+
+    def raise_if_cancelled() -> None:
+        if requested.is_set():
+            raise JobCancelled()
+
+    previous = {number: signal.signal(number, record) for number in _cancel_signals()}
+    try:
+        yield raise_if_cancelled
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+    raise_if_cancelled()
+
+
 def run_cancellable_job(job: Callable[[], object], reporter: ProgressReporter, current_step: Callable[[], str],
                         subject: str, write_error: Callable[[OSError], ErrorInfo] = ErrorInfo.from_exception) -> int:
     """Runs the job of an export or render CLI and returns its exit code: 0 when it ends; 1 when it is cancelled
     (nothing is reported: the app asked for it) or fails, reported on `current_step()` with its code. `write_error`
     turns a disk error into the code of that CLI; any other unexpected error keeps its text."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    numbers = [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]
-    previous = {number: signal.signal(number, _raise_cancelled) for number in numbers}
+    previous = {number: signal.signal(number, _raise_cancelled) for number in _cancel_signals()}
     try:
         job()
     except JobCancelled:
@@ -108,12 +139,12 @@ def run_cancellable_job(job: Callable[[], object], reporter: ProgressReporter, c
 
 
 class ProgressReporter:
-    """Emite el protocolo; seguro entre hilos (fetch baja video y audio a la vez).
+    """Emits the protocol; thread-safe (fetch downloads video and audio at once).
 
-    `update` se limita a una línea cada MIN_INTERVAL_SECONDS por paso, salvo la primera (pasa la barra a
-    determinada) y la que llega al total, y omite las que repiten el último valor. El ritmo se mide desde el primer
-    punto con avance mayor que cero: lo que tarda una herramienta en arrancar (yt-dlp resolviendo el formato, los
-    procesos de lectura levantando) no es ritmo de trabajo y daría un restante absurdo.
+    `update` is limited to one line every MIN_INTERVAL_SECONDS per step, except the first (it turns the bar
+    determinate) and the one that reaches the total, and it omits those that repeat the last value. The rate is
+    measured from the first point with progress greater than zero: how long a tool takes to start (yt-dlp resolving
+    the format, the reading processes coming up) is not work rate and would give an absurd remainder.
     """
 
     def __init__(self, stream: TextIO | None = None, clock: Callable[[], float] = time.monotonic) -> None:
@@ -135,12 +166,12 @@ class ProgressReporter:
 
     def update(self, step: str, done: float, total: float | None, unit: str) -> None:
         if unit not in UNITS:
-            raise ProtocolError(f"Unidad desconocida: {unit}")
+            raise ProtocolError(f"Unknown unit: {unit}")
         now = self.clock()
         with self._lock:
             state = self._throughput.get(step)
             if state is None:
-                raise ProtocolError(f"Progreso de un paso que no empezó: {step}")
+                raise ProtocolError(f"Progress of a step that did not start: {step}")
             is_final = total is not None and done >= total
             elapsed = now - state.last_time
             is_throttled = state.has_reported and elapsed < MIN_INTERVAL_SECONDS and not is_final
@@ -172,27 +203,27 @@ class ProgressReporter:
         self._write({"event": "skip", "step": step})
 
     def fail(self, step: str, error: ErrorInfo | str) -> None:
-        """`error` es la carga estructurada (código, parámetros, detalle); un texto suelto viaja como detalle."""
+        """`error` is the structured payload (code, parameters, detail); a loose text travels as the detail."""
         info = ErrorInfo(detail=error) if isinstance(error, str) else error
         self._forget(step)
         self._write({"event": "fail", "step": step, "error": info.to_payload()})
 
     def ready(self, milestone: str) -> None:
-        """Hito del trabajo: lo que otros pasos esperaban (por ejemplo, "audio") ya está en disco."""
+        """Job milestone: what other steps were waiting for (for example, "audio") is already on disk."""
         self._write({"event": "ready", "milestone": milestone})
 
     def device(self, step: str, device: str) -> None:
-        """Procesador con el que corre el paso (`gpu` o `cpu`): la interfaz lo muestra junto al avance."""
+        """Processor the step runs on (`gpu` or `cpu`): the interface shows it next to the progress."""
         if device not in DEVICES:
-            raise ProtocolError(f"Procesador desconocido: {device}")
+            raise ProtocolError(f"Unknown processor: {device}")
         self._write({"event": "device", "step": step, "device": device})
 
     def subject(self, step: str, kind: str, items: Sequence[str], pass_number: int | None = None,
                 passes: int | None = None, engine: str = "") -> None:
-        """Qué saca o lee el paso (los instrumentos que separa, las cabezas de una pasada, el instrumento que
-        transcribe y con qué motor): la interfaz lo muestra en la fila del paso."""
+        """What the step takes out or reads (the instruments it separates, the heads of one pass, the instrument it
+        transcribes and with which engine): the interface shows it in the step's row."""
         if kind not in SUBJECT_KINDS:
-            raise ProtocolError(f"Tipo de sujeto desconocido: {kind}")
+            raise ProtocolError(f"Unknown subject kind: {kind}")
         event = {"event": "subject", "step": step, "kind": kind, "items": list(items)}
         if pass_number is not None and passes is not None:
             event.update({"pass": pass_number, "passes": passes})
@@ -201,14 +232,14 @@ class ProgressReporter:
         self._write(event)
 
     def forward(self, event: dict) -> None:
-        """Reenvía tal cual un evento que emitió otro proceso (por ejemplo el motor OMR): fetch lo anuncia en su
+        """Forwards as is an event another process emitted (for example the OMR engine): fetch announces it in its
         plan."""
         self._write(event)
 
     @contextmanager
     def step(self, step: str) -> Iterator[None]:
-        """start al entrar, done al salir bien; ante una excepción emite fail con su error estructurado y la deja
-        pasar."""
+        """start on entering, done on a clean exit; on an exception it emits fail with its structured error and lets
+        it through."""
         self.start(step)
         try:
             yield
@@ -231,7 +262,7 @@ class ProgressReporter:
 
 
 def describe_event(event: dict) -> str:
-    """Línea legible para una terminal (cuando stdout no es la app)."""
+    """Human-readable line for a terminal (when stdout is not the app)."""
     kind = event["event"]
     if kind == "plan":
         return "plan: " + ", ".join(step["id"] for step in event["steps"])
@@ -254,48 +285,48 @@ def describe_event(event: dict) -> str:
 
 
 def parse_line(line: str) -> dict | None:
-    """Evento de una línea del protocolo; None si la línea es salida común del programa.
+    """Event of a protocol line; None if the line is ordinary program output.
 
-    Lanza ProtocolError si la línea tiene el prefijo pero no es un evento válido.
+    Raises ProtocolError if the line has the prefix but is not a valid event.
     """
     if not line.startswith(PREFIX):
         return None
     try:
         event = json.loads(line[len(PREFIX):])
     except json.JSONDecodeError as error:
-        raise ProtocolError(f"JSON inválido en la línea de progreso: {error}") from error
+        raise ProtocolError(f"Invalid JSON in the progress line: {error}") from error
     if not isinstance(event, dict) or event.get("event") not in EVENTS:
-        raise ProtocolError(f"Evento desconocido: {line[len(PREFIX):][:80]}")
+        raise ProtocolError(f"Unknown event: {line[len(PREFIX):][:80]}")
     if event["event"] == "plan":
         steps = event.get("steps")
         if not isinstance(steps, list) or not all(isinstance(step, dict) and isinstance(step.get("id"), str)
                                                   for step in steps):
-            raise ProtocolError("El plan necesita una lista de pasos con id")
+            raise ProtocolError("The plan needs a list of steps with an id")
         return event
     if event["event"] == "ready":
         if not isinstance(event.get("milestone"), str):
-            raise ProtocolError("El evento ready necesita el hito")
+            raise ProtocolError("The ready event needs the milestone")
         return event
     if not isinstance(event.get("step"), str):
-        raise ProtocolError(f"El evento {event['event']} necesita el id del paso")
+        raise ProtocolError(f"The event {event['event']} needs the id of the step")
     if event["event"] == "subject":
         items = event.get("items")
         if event.get("kind") not in SUBJECT_KINDS or not isinstance(items, list) or not all(
                 isinstance(item, str) for item in items):
-            raise ProtocolError(f"Sujeto inválido: {line[len(PREFIX):][:80]}")
+            raise ProtocolError(f"Invalid subject: {line[len(PREFIX):][:80]}")
         return event
     if event["event"] == "device" and event.get("device") not in DEVICES:
-        raise ProtocolError(f"Procesador inválido: {line[len(PREFIX):][:80]}")
+        raise ProtocolError(f"Invalid processor: {line[len(PREFIX):][:80]}")
     if event["event"] == "progress" and (
             event.get("unit") not in UNITS or not isinstance(event.get("done"), (int, float))):
-        raise ProtocolError(f"Progreso inválido: {line[len(PREFIX):][:80]}")
+        raise ProtocolError(f"Invalid progress: {line[len(PREFIX):][:80]}")
     return event
 
 
 def main(arguments: list[str]) -> int:
-    """Emisor para scripts de bash: start, done, skip o fail de un paso ya anunciado en el plan."""
+    """Emitter for bash scripts: start, done, skip or fail of a step already announced in the plan."""
     if len(arguments) < 2 or arguments[0] not in ("start", "done", "skip", "fail"):
-        print("Uso: python -m zapada.progress start|done|skip|fail <paso> [código-de-error [detalle]]",
+        print("Usage: python -m zapada.progress start|done|skip|fail <step> [error-code [detail]]",
               file=sys.stderr)
         return 2
     event, step = arguments[0], arguments[1]

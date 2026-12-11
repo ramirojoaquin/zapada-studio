@@ -1,8 +1,8 @@
-"""Exportaciones y paquete de obra con clics reales sobre la ventana entera (COMP-20, COMP-30): anotar un instante en el
-panel Anotaciones, verlo en la regla del multipista, editarlo con un clic en la regla, exportar el paquete `.zapada` y
-el DAWproject con los botones del panel Obra, e importar el paquete en una biblioteca vacía y ver sus anotaciones.
+"""Exports and work package with real clicks on the whole window (COMP-20, COMP-30): annotate an instant in the
+Annotations panel, see it in the multitrack ruler, edit it with a click on the ruler, export the `.zapada` package and
+the DAWproject with the Work panel buttons, and import the package into an empty library and see its annotations.
 
-El trabajo `export-work` corre de verdad como subproceso de la cola."""
+The `export-work` job really runs as a subprocess of the queue."""
 from __future__ import annotations
 
 import zipfile
@@ -13,13 +13,7 @@ from PySide6.QtCore import QPoint, QPointF, QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 from test_mix_ui_e2e import click
-from test_multitrack_e2e import (
-    band_work,  # noqa: F401
-    multitrack,
-    open_band_work,
-    paint,
-    process_pool,  # noqa: F401
-)
+from test_multitrack_e2e import band_work, multitrack, open_band_work, paint  # noqa: F401
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -29,6 +23,8 @@ from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.works.annotations import read_annotations_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 JOB_TIMEOUT_MS = 60000
@@ -59,7 +55,8 @@ def window(qtbot, tmp_path):
 
 
 def answer_annotation_dialog(qtbot, text: str, author: str) -> None:
-    """Programa las respuestas al diálogo modal que abrirá el próximo clic: escribe y aprieta Aceptar con el ratón."""
+    """Schedules the answers to the modal dialog that the next click will open: types and presses Accept with the
+    mouse."""
     def fill() -> None:
         dialog = QApplication.activeModalWidget()
         if dialog is None or dialog.objectName() != "AnnotationDialog":
@@ -90,7 +87,7 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
     view = window.work_view
     panel = view.annotations_panel
 
-    # Anotar: el botón Agregar del panel abre el diálogo; Aceptar la guarda y la regla la dibuja.
+    # Annotate: the panel's Add button opens the dialog; Accept saves it and the ruler draws it.
     view.sidebar.show_page("annotations")
     view.controller.seek(4.0)
     answer_annotation_dialog(qtbot, "Entra el bajo", "Ana")
@@ -101,7 +98,7 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
     assert panel.annotation_list.count() == 1
     assert "Entra el bajo" in panel.annotation_list.item(0).text()
 
-    # La regla del multipista la muestra y un clic sobre ella la abre para editarla.
+    # The multitrack ruler shows it and a click on it opens it for editing.
     canvas = multitrack(window).canvas
     paint(window)
     point = QPointF(canvas.x_of(saved.start), RULER_BARS_HEIGHT - 4.0)
@@ -111,7 +108,7 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
     qtbot.waitUntil(lambda: read_annotations_file(view.paths.annotations_file)[0].text == "Entra el bajo y el bombo",
                     timeout=3000)
 
-    # Exportar el DAWproject y el paquete con los botones del panel Obra.
+    # Export the DAWproject and the package with the Work panel buttons.
     view.sidebar.show_page("work")
     daw = tmp_path / "salida" / "banda.dawproject"
     package = tmp_path / "salida" / "banda.zapada"
@@ -128,7 +125,7 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
     with zipfile.ZipFile(package) as archive:
         assert "package.json" in archive.namelist()
 
-    # Importarlo en una biblioteca vacía: la obra aparece y trae su anotación.
+    # Import it into an empty library: the work appears and brings its annotation.
     window.show_library()
     imported = tmp_path / "library" / "projects"
     assert not imported.exists()

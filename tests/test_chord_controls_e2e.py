@@ -1,20 +1,24 @@
-"""Los controles de acordes de la vista Notes con clics reales: leer los acordes del audio, fuente, estilo y
-simplificado, con el clic derecho que vuelve a la omisión, lo guardado en view.json y lo que se restaura al reabrir."""
+"""The chord controls of the Notes view with real clicks: reading the chords from the audio, source, style and
+simplified, with the right click that goes back to the default, what is saved in view.json and what is restored on
+reopening."""
 from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from test_mix_ui_e2e import right_click
 from test_notes_view_e2e import D_MAJOR_NOTES, make_kind_work, view_file
-from test_staff_pane import click_header, english, open_work, process_pool, window  # noqa: F401
+from test_staff_pane import click_header, open_work, window  # noqa: F401
 
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
+
 LEFT = Qt.MouseButton.LeftButton
-# Do mayor en bloques de 5 s: C, Am, F, G.
+# C major in 5 s blocks: C, Am, F, G.
 PROGRESSION = [("C", 0, ""), ("Am", 9, "m"), ("F", 5, ""), ("G", 7, "")]
 
 

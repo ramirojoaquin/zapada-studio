@@ -19,12 +19,7 @@ from zapada.app.tasks.jobs import apply_event
 from zapada.errors import ErrorInfo
 from zapada.progress import PREFIX
 
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("english")
 
 
 @pytest.fixture
@@ -102,7 +97,7 @@ def test_waiting_jobs_add_a_counter(window, tmp_path):
     assert indicator(window).chip.text().endswith("10% +2")
 
 
-def test_a_clic_opens_the_jobs_panel(window, tmp_path):
+def test_a_click_opens_the_jobs_panel(window, tmp_path):
     job = enqueue_part_transcription(window, tmp_path)
     report(window, job, 0.3)
     assert window.jobs_dock.isHidden()
@@ -133,7 +128,7 @@ def test_a_failed_job_stays_red_with_its_reason_until_dismissed(window, tmp_path
     assert window.jobs_dock.isHidden()
 
 
-def test_a_clic_on_a_failed_job_opens_the_panel_and_clears_the_indicator(window, tmp_path):
+def test_a_click_on_a_failed_job_opens_the_panel_and_clears_the_indicator(window, tmp_path):
     job = enqueue_part_transcription(window, tmp_path)
     report(window, job, 0.6)
     fail(window, job)

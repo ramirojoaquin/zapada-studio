@@ -1,4 +1,4 @@
-"""Ajustes de vista por obra: valores por omisión, ida y vuelta, escritura atómica y errores explícitos."""
+"""View settings per work: defaults, round trip, atomic writing and explicit errors."""
 import json
 
 import pytest
@@ -27,7 +27,7 @@ def test_without_a_file_the_settings_are_the_defaults(tmp_path):
 
 
 def test_round_trip_with_manual_alignment_and_panels(tmp_path):
-    path = tmp_path / "Transcripcion" / "view.json"
+    path = tmp_path / "Transcription" / "view.json"
     settings = ViewSettings(keyboard_mode="manual", manual_alignment=ManualAlignment(0.01, 0.99, 21, 108),
                             lookahead_seconds=7.5, roll_mode="falling",
                             panels={"spectrogram": True, "inspector": False})
@@ -199,7 +199,7 @@ def test_string_viewer_options_round_trip(tmp_path):
                "woodwind": {"pitch": "concert"}}
     write_view_file(path, ViewSettings(viewer_options=options))
     document = json.loads(path.read_text(encoding="utf-8"))
-    # Solo se escriben las opciones que no son las de omisión, con su tipo.
+    # Only the options that are not the defaults are written, with their type.
     assert document["stage"]["viewer_options"]["guitar"] == {"tuning": "Drop D", "capo": 2, "position": 5,
                                                              "labels": "intervals", "compact": True}
     assert document["stage"]["viewer_options"]["violin"] == {"instrument": "cello", "position": 3, "labels": "notes"}
@@ -218,8 +218,8 @@ def test_default_options_are_not_stored(tmp_path):
 
 
 def test_string_options_stored_apart_are_still_read(tmp_path):
-    """F9a guardaba las opciones de cuerdas en `stage.string_viewers`, con todas las opciones: se leen como
-    `viewer_options`, que gana si las dos tienen el mismo visor, y se vuelven a guardar solo ahí."""
+    """F9a saved the string options in `stage.string_viewers`, with all the options: they are read as
+    `viewer_options`, which wins if both have the same viewer, and are saved again only there."""
     path = tmp_path / "view.json"
     legacy = {"guitar": {"instrument": "", "tuning": "", "capo": 3, "position": 0, "labels": "notes", "lane": "",
                          "pattern": "suggested", "compact": False},
@@ -244,7 +244,7 @@ def test_without_string_options_they_are_the_defaults(tmp_path):
 
 
 def test_drum_voice_and_staff_options_round_trip(tmp_path):
-    """F9c: un objeto por visor en `viewer_options`, como los de cuerdas y digitación, sin las de omisión."""
+    """F9c: one object per viewer in `viewer_options`, like those of strings and fingering, without the defaults."""
     path = tmp_path / "view.json"
     stage = {"viewer_options": {"drum-kit": {"layout": "staff", "hidden_lanes": ["ride"]},
                                 "voice": {"lyrics": True, "original_curve": False},
@@ -260,8 +260,8 @@ def test_drum_voice_and_staff_options_round_trip(tmp_path):
 
 
 def test_f9c_options_stored_in_options_are_still_read(tmp_path):
-    """F9c guardaba en `stage.options` todas las opciones de batería, voz y pentagrama: se leen como `viewer_options`,
-    que gana si las dos tienen el mismo visor, y se vuelven a guardar solo ahí."""
+    """F9c saved in `stage.options` all the drums, voice and staff options: they are read as `viewer_options`,
+    which wins if both have the same viewer, and are saved again only there."""
     path = tmp_path / "view.json"
     stage = {"options": {"drum-kit": {"layout": "lanes", "hidden_lanes": ["crash", "ride"]},
                          "voice": {"lyrics": False, "original_curve": True}, "staff": {"pitch": "concert"}},

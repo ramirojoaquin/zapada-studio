@@ -1,6 +1,6 @@
-"""Obras de prueba para la exportación de video: pistas sintéticas (voz, bajo y piano), audio.wav, notas del piano
-y del bajo, y si se pide un video corto de fondo; con `with_song`, también la batería con sus golpes, la voz con su
-curva y la letra (los visores de F9c). Las usan las pruebas y la medición de docs/app.md."""
+"""Test works for the video export: synthetic tracks (voice, bass and piano), audio.wav, piano and bass notes,
+and a short background video if requested; with `with_song`, also the drums with their hits, the voice with its
+curve and the lyrics (the F9c viewers). Used by the tests and by the measurement in docs/app.md."""
 from __future__ import annotations
 
 import json
@@ -18,7 +18,7 @@ TONES = {"vocals": 220.0, "bass": 110.0, "piano": 440.0}
 
 
 def piano_notes(seconds: float) -> list[dict]:
-    """Un arpegio con las 2 manos que dura toda la obra: notas que caen y teclas que se encienden en cada cuadro."""
+    """An arpeggio with both hands that lasts the whole work: falling notes and keys that light up on every frame."""
     notes = []
     step = 0.25
     for index in range(int(seconds / step)):
@@ -36,7 +36,7 @@ def bass_notes(seconds: float) -> list[dict]:
 
 
 def drum_notes(seconds: float) -> list[dict]:
-    """Corcheas de hi-hat con bombo en 1 y 3 y caja en 2 y 4 (notas GM, como las de `transcribe-track`)."""
+    """Hi-hat eighth notes with kick on 1 and 3 and snare on 2 and 4 (GM notes, like those of `transcribe-track`)."""
     notes = []
     for index in range(int(seconds / 0.25)):
         start = index * 0.25
@@ -52,9 +52,10 @@ def vocal_notes(seconds: float) -> list[dict]:
 
 
 def song_lyrics(seconds: float) -> dict:
-    """Un verso de 3 palabras ("la", "lu" y "li", la última a los 1,4 s) cada 2 segundos, con los tiempos de las notas
-    de la voz; los versos van completos aunque pasen del final del audio, y son 3 palabras para que la regla de líneas
-    (`arrange_lines`) no los una."""
+    """A verse of 3 words ("la", "lu" and "li", the last at 1.4 s) every 2 seconds, with the times of the voice
+    notes; the verses are kept whole even if they go past the end of the audio, and there are 3 words so that the line
+    rule
+    (`arrange_lines`) does not join them."""
     verses = []
     for verse in range(0, int(seconds), 2):
         words = [{"text": text, "start": second, "end": second + length, "score": 0.9,
@@ -67,7 +68,7 @@ def song_lyrics(seconds: float) -> dict:
 
 def make_video_work(root: Path, seconds: float, with_video: bool = False, stage: list[dict] | None = None,
                     with_song: bool = False) -> WorkPaths:
-    """Obra separada con notas de piano y de bajo; `stage` son los visores de view.json (por omisión el piano)."""
+    """Separated work with piano and bass notes; `stage` are the viewers of view.json (the piano by default)."""
     tones = {**TONES, "drums": 80.0} if with_song else TONES
     paths = make_mix_work(root, seconds, tones, work_id=root.name, with_video=with_video)
     mixture = sum(soundfile.read(str(paths.stems_dir / f"{name}.wav"), dtype="float32")[0] for name in tones)
@@ -93,8 +94,8 @@ def make_video_work(root: Path, seconds: float, with_video: bool = False, stage:
 
 
 if __name__ == "__main__":
-    # Uso: python tests/video_work.py <carpeta> <segundos> [--video] [--song]: la obra de prueba de la medición; con
-    # --song, el escenario es el karaoke y la batería.
+    # Usage: python tests/video_work.py <folder> <seconds> [--video] [--song]: the test work of the measurement; with
+    # --song, the stage is the karaoke and the drums.
     is_song = "--song" in sys.argv
     make_video_work(Path(sys.argv[1]), float(sys.argv[2]), with_video="--video" in sys.argv,
                     stage=[{"viewer": "karaoke", "part": ""}, {"viewer": "drum-kit", "part": "drums"}] if is_song

@@ -1,4 +1,4 @@
-"""Obras de prueba para el mezclador: pistas sintéticas con su manifiesto y, si se pide, un video corto."""
+"""Test works for the mixer: synthetic tracks with their manifest and, if requested, a short video."""
 import json
 import subprocess
 from pathlib import Path
@@ -20,7 +20,7 @@ def write_tone(path: Path, frequency: float, seconds: float, rate: int = RATE) -
 
 
 def write_impulses(path: Path, seconds: float, every: float, rate: int = RATE) -> None:
-    """Un impulso de un cuadro cada `every` segundos: sirve para medir dónde cae cada muestra de la obra."""
+    """A one-frame impulse every `every` seconds: used to measure where each sample of the work lands."""
     signal = np.zeros(int(seconds * rate), dtype=np.float32)
     signal[::int(every * rate)] = 0.9
     soundfile.write(str(path), np.stack([signal, signal], axis=1), rate, subtype="FLOAT")
@@ -28,7 +28,7 @@ def write_impulses(path: Path, seconds: float, every: float, rate: int = RATE) -
 
 def make_mix_work(root: Path, seconds: float = 8.0, tones: dict[str, float] | None = None,
                   work_id: str = "obra-prueba", with_video: bool = False) -> WorkPaths:
-    """Carpeta de obra con obra.json, las pistas en Transcripcion/stems y su manifiesto."""
+    """Work folder with work.json, the tracks in Transcription/stems and their manifest."""
     paths = WorkPaths(root)
     paths.stems_dir.mkdir(parents=True)
     entries = []
@@ -47,7 +47,7 @@ def make_mix_work(root: Path, seconds: float = 8.0, tones: dict[str, float] | No
 
 
 def make_video(path: Path, seconds: float) -> None:
-    """Video chico all-intra (saltos exactos y rápidos) con audio, como el proxy de una obra."""
+    """Small all-intra video (exact and fast seeks) with audio, like a work's proxy."""
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=size=160x90:rate=25:duration={seconds}",
          "-f", "lavfi", "-i", f"sine=frequency=440:sample_rate={RATE}:duration={seconds}",

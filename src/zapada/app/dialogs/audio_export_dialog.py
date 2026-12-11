@@ -1,7 +1,7 @@
-"""Diálogo Exportar audio (COMP-19): la mezcla actual y/o pistas separadas, en WAV de 24 bits, FLAC o MP3, de la obra
-entera o del loop A-B, en una carpeta y con un nombre. El audio de la mezcla es el de hoy (Yo toco, volúmenes,
-silencios, panorama y ecualizador) con la velocidad y la transposición de la vista; el diálogo lo dice y no lo cambia.
-Al aceptar, `request()` arma el pedido del trabajo `export-audio` (zapada.works.audio_export)."""
+"""Export audio dialog (COMP-19): the current mix and/or separated tracks, as 24-bit WAV, FLAC or MP3, of the whole
+work or of the A-B loop, in a folder and with a name. The mix audio is today's (I play, volumes, mutes, pan and
+equalizer) with the view's speed and transposition; the dialog says so and does not change it. On accept,
+`request()` builds the `export-audio` job request (zapada.works.audio_export)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -36,8 +36,8 @@ RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
 
 @dataclass(frozen=True)
 class AudioExportContext:
-    """Lo que la vista de obra sabe hoy y la exportación respeta. `gains` son las ganancias de la mezcla de pistas
-    (None: suena el original); `tracks`, las pistas separadas que se pueden exportar una por una."""
+    """What the work view knows today and the export honors. `gains` are the track mix gains (None: the original
+    plays); `tracks` are the separated tracks that can be exported one by one."""
 
     work_root: Path
     title: str
@@ -54,7 +54,7 @@ class AudioExportContext:
 
 
 def default_name(title: str, folder: Path, audio_format: str = DEFAULT_FORMAT) -> str:
-    """El título de la obra, con un número si ya hay un archivo de la mezcla con ese nombre en la carpeta."""
+    """The work title, with a number if the folder already has a mix file with that name."""
     name = safe_file_stem(title)
     extension = AUDIO_FORMATS[audio_format].extension
     candidate, number = name, 2
@@ -65,7 +65,7 @@ def default_name(title: str, folder: Path, audio_format: str = DEFAULT_FORMAT) -
 
 
 class AudioExportDialog(ValidatedDialog):
-    """Exportar audio: arma el pedido y lo valida; la vista de obra lo encola como trabajo."""
+    """Export audio: builds the request and validates it; the work view queues it as a job."""
 
     def __init__(self, context: AudioExportContext, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -189,13 +189,13 @@ class AudioExportDialog(ValidatedDialog):
                                                    "pan and equalizer)")
         details = [translate("AudioExportDialog", "at {percent}% speed").format(percent=context.speed_percent)]
         if context.transpose:
-            details.append(translate("AudioExportDialog", "transposed {semitones:+d} semitones").format(
-                semitones=context.transpose))
+            details.append(translate("AudioExportDialog", "transposed {semitones:+d} semitones", None,
+                                     abs(context.transpose)).format(semitones=context.transpose))
         if context.is_coupled:
             details.append(translate("AudioExportDialog", "pitch and tempo coupled"))
         return f"{sound}, {', '.join(details)}."
 
-    # Elección del destino y validación -------------------------------------------------------------------------------
+    # Destination choice and validation -------------------------------------------------------------------------------
 
     def choose_folder(self) -> None:
         folder = QFileDialog.getExistingDirectory(
@@ -204,7 +204,7 @@ class AudioExportDialog(ValidatedDialog):
             self.folder_edit.setText(folder)
 
     def output_folder(self) -> Path | None:
-        """La carpeta de destino; None mientras lo escrito no es la ruta completa de una carpeta."""
+        """The destination folder; None while what is typed is not the full path of a folder."""
         text = self.folder_edit.text().strip()
         path = Path(text).expanduser()
         if not text or not path.is_absolute() or path.is_file():
@@ -215,7 +215,7 @@ class AudioExportDialog(ValidatedDialog):
         return tuple(track for track, check in self.track_checks.items() if check.isChecked())
 
     def problem(self) -> str:
-        """Por qué no se puede exportar todavía (vacío si se puede)."""
+        """Why it cannot be exported yet (empty if it can)."""
         if not self.mix_check.isChecked() and not self.selected_tracks():
             return translate("AudioExportDialog", "Choose the mix or at least one track")
         folder = self.output_folder()
@@ -229,7 +229,7 @@ class AudioExportDialog(ValidatedDialog):
         return ""
 
     def request(self) -> AudioExportRequest:
-        """El pedido del trabajo export-audio con lo elegido y la mezcla, la velocidad y la transposición actuales."""
+        """The export-audio job request with the chosen options and the current mix, speed and transposition."""
         context = self.context
         start_seconds, end_seconds = selected_loop(context.loop, self.range.current() == RANGE_LOOP)
         return AudioExportRequest(

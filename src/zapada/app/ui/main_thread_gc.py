@@ -1,15 +1,15 @@
-"""Recolección de ciclos de basura solo en el hilo de la interfaz.
+"""Garbage collection of cycles only on the interface thread.
 
-La recolección automática de Python corre en el hilo que hace la asignación que supera el umbral, y en la app hay
-varios hilos de Python que asignan todo el tiempo: el de eventos de mpv, los que leen las respuestas del mezclador y
-del piano en vivo, el QThreadPool de fondo. Un widget cerrado que quede en un ciclo de referencias (un hijo que guarda
-algo que menciona a su dueño) es basura cíclica con objetos Qt adentro. Si ese ciclo lo libera un hilo de fondo, PySide
-difiere el borrado del objeto Qt al hilo principal sobre objetos que Qt ya destruyó y el proceso termina con segfault
-en Shiboken::BindingManager::runDeletionInMainThread.
+Python's automatic collection runs on the thread that makes the allocation that exceeds the threshold, and the app
+has several Python threads that allocate all the time: mpv's event thread, the ones that read the mixer's and the
+live piano's replies, the background QThreadPool. A closed widget left in a reference cycle (a child that stores
+something that mentions its owner) is cyclic garbage with Qt objects inside. If a background thread frees that
+cycle, PySide defers deleting the Qt object to the main thread on objects Qt already destroyed and the process
+ends with a segfault in Shiboken::BindingManager::runDeletionInMainThread.
 
-La vista de obra y la ventana principal ya no dejan ciclos (docs/app.md); esto es la red para el próximo: la app apaga
-la recolección automática y recolecta en el hilo principal con un QTimer, por generaciones y con los mismos umbrales
-de Python. El costo es el mismo que el de la recolección automática, solo cambia el hilo."""
+The work view and the main window no longer leave cycles (docs/app.md); this is the safety net for the next one:
+the app turns off automatic collection and collects on the main thread with a QTimer, by generations and with
+Python's same thresholds. The cost is the same as automatic collection's, only the thread changes."""
 from __future__ import annotations
 
 import gc
@@ -24,9 +24,9 @@ COLLECT_INTERVAL_MS = 250
 
 
 def collect_due_generation() -> int:
-    """Recolecta la generación que habría alcanzado la recolección automática con lo asignado desde la vuelta anterior
-    (una ráfaga entre dos vueltas cuenta como las recolecciones jóvenes que habría disparado); devuelve los objetos
-    liberados, 0 si ninguna generación lo pedía."""
+    """Collects the generation that automatic collection would have reached with what was allocated since the
+    previous pass (a burst between two passes counts as the young collections it would have triggered); returns
+    the freed objects, 0 if no generation asked for it."""
     thresholds = gc.get_threshold()
     counts = gc.get_count()
     if counts[0] <= thresholds[0]:
@@ -43,7 +43,7 @@ def collect_due_generation() -> int:
 
 
 class MainThreadCollector(QObject):
-    """Con la recolección automática apagada, revisa los umbrales cada COLLECT_INTERVAL_MS en el hilo principal."""
+    """With automatic collection off, checks the thresholds every COLLECT_INTERVAL_MS on the main thread."""
 
     def __init__(self, parent: QObject) -> None:
         super().__init__(parent)
@@ -55,12 +55,12 @@ class MainThreadCollector(QObject):
 
 
 def install_main_thread_collector(application: QCoreApplication) -> MainThreadCollector:
-    """Una vez por QApplication, desde el hilo principal."""
+    """Once per QApplication, from the main thread."""
     if threading.current_thread() is not threading.main_thread():
-        raise RuntimeError("La recolección de basura se instala desde el hilo principal")
+        raise RuntimeError("The garbage collection is installed from the main thread")
     existing = application.findChild(MainThreadCollector)
     if existing is not None:
         return existing
-    logger.info("Recolección de basura automática apagada: se recolecta en el hilo principal cada %d ms",
+    logger.info("Automatic garbage collection off: collecting on the main thread every %d ms",
                 COLLECT_INTERVAL_MS)
     return MainThreadCollector(application)

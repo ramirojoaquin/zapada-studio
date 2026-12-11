@@ -332,7 +332,7 @@ class LyricsEditorDialog(QDialog):
         try:
             write_lyrics_document(self.lyrics_file, self.session.document)
         except OSError as error:
-            logger.error("No se pudo guardar la letra %s: %s", self.lyrics_file, error)
+            logger.error("Could not save the lyrics %s: %s", self.lyrics_file, error)
             self.status.setText(translate("LyricsEditor", "Could not save the lyrics: {error}").format(
                 error=exception_text(error)))
             return

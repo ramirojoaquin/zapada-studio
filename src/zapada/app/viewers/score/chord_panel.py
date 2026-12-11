@@ -82,15 +82,11 @@ def describe_quality(reading: ChordReading) -> str:
 
 
 def describe_sounding(played: int, held: int) -> str:
-    """"1 played · 4 with pedal", "7 played" or "4 with pedal"; without a Qt plural form, the text is chosen by the
-    count."""
-    if played == 1:
-        text = translate("ChordPanel", "{count} played", "one").format(count=played)
-    else:
-        text = translate("ChordPanel", "{count} played", "many").format(count=played)
+    """"1 played · 4 with pedal", "7 played" or "4 with pedal", each count with the plural form of its language."""
+    text = translate("ChordPanel", "%n played", None, played)
     if not held:
         return text
-    with_pedal = translate("ChordPanel", "{count} with pedal").format(count=held)
+    with_pedal = translate("ChordPanel", "%n with pedal", None, held)
     return with_pedal if played == 0 else f"{text} \u00b7 {with_pedal}"
 
 

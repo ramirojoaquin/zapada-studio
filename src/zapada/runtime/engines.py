@@ -197,10 +197,10 @@ def run_invocation(invocation: Invocation) -> int:
     try:
         process = subprocess.Popen(invocation.command, env=invocation.environment, **_new_group_options())
     except FileNotFoundError as error:
-        print(f"No se encontró {invocation.command[0]}: {error}", file=sys.stderr)
+        print(f"Not found: {invocation.command[0]}: {error}", file=sys.stderr)
         return EXIT_NOT_FOUND
     except OSError as error:
-        print(f"No se pudo ejecutar {invocation.command[0]}: {error}", file=sys.stderr)
+        print(f"Could not run {invocation.command[0]}: {error}", file=sys.stderr)
         return EXIT_NOT_EXECUTABLE
 
     def cancel(_number: int, _frame: object) -> None:
@@ -229,7 +229,7 @@ def _new_group_options() -> dict[str, Any]:
 def work_argument(arguments: Sequence[str], usage: str) -> Path | None:
     """The work folder of arguments that must be exactly 1; None (with the usage on stderr) otherwise."""
     if len(arguments) != 1:
-        print(f"Uso: {usage}", file=sys.stderr)
+        print(f"Usage: {usage}", file=sys.stderr)
         return None
     return Path(arguments[0]).resolve()
 
@@ -237,7 +237,7 @@ def work_argument(arguments: Sequence[str], usage: str) -> Path | None:
 def require_file(path: Path, first_step: str) -> bool:
     if path.is_file():
         return True
-    print(f"No existe {path}: corré primero zapada-studio {first_step}", file=sys.stderr)
+    print(f"{path} does not exist: run zapada-studio {first_step} first", file=sys.stderr)
     return False
 
 
@@ -245,11 +245,11 @@ def run_transkun(arguments: Sequence[str]) -> int:
     """transcribe-audio and transcribe-piano-stem: audio to notes with Transkun and then to MIDI. `audio` transcribes
     the mix; `piano-stem`, the piano track the separation left."""
     if not 1 <= len(arguments) <= 2:
-        print("Uso: transcribe-audio <carpeta-obra> [audio|piano-stem]", file=sys.stderr)
+        print("Usage: transcribe-audio <work-folder> [audio|piano-stem]", file=sys.stderr)
         return EXIT_FAILURE
     work_root, source = Path(arguments[0]).resolve(), arguments[1] if len(arguments) == 2 else "audio"
     if source not in TRANSKUN_SOURCES:
-        print(f"Fuente desconocida: {source}", file=sys.stderr)
+        print(f"Unknown source: {source}", file=sys.stderr)
         return EXIT_FAILURE
     audio_of, first_step = TRANSKUN_SOURCES[source]
     paths = WorkPaths(work_root)
@@ -273,7 +273,7 @@ def run_transkun(arguments: Sequence[str]) -> int:
 def run_transkun_piano_stem(arguments: Sequence[str]) -> int:
     """transcribe-piano-stem: Transkun on the work's separated piano track."""
     if not arguments:
-        print("Uso: transcribe-piano-stem <carpeta-obra>", file=sys.stderr)
+        print("Usage: transcribe-piano-stem <work-folder>", file=sys.stderr)
         return EXIT_FAILURE
     return run_transkun([arguments[0], "piano-stem"])
 
@@ -296,7 +296,7 @@ def write_midi(notes_file: Path, midi_file: Path) -> int:
 def run_separation(stage: str, arguments: Sequence[str]) -> int:
     """separate-stems (the mix), curate-stems (the curation of its 6 tracks), separate-vocals and separate-drums
     (after the curation) and separate-others."""
-    work_root = work_argument(arguments, f"{stage} <carpeta-obra>")
+    work_root = work_argument(arguments, f"{stage} <work-folder>")
     if work_root is None:
         return EXIT_FAILURE
     paths = WorkPaths(work_root)
@@ -337,7 +337,7 @@ def parse_lyrics_arguments(arguments: Sequence[str]) -> argparse.Namespace | Non
     try:
         return parser.parse_args(arguments)
     except (argparse.ArgumentError, SystemExit):
-        print("Uso: lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]", file=sys.stderr)
+        print("Usage: lyrics <work-folder> [--provided | --realign-verse <n>] [--replace-edited]", file=sys.stderr)
         return None
 
 
@@ -359,7 +359,7 @@ def run_lyrics(arguments: Sequence[str]) -> int:
 def run_import_score(arguments: Sequence[str]) -> int:
     """import-score: a score (PDF, image or digital notation) to MusicXML, MIDI, notes.json and PDF."""
     if len(arguments) < 2:
-        print("Uso: import-score <archivo> <carpeta-salida> [--work-folder]", file=sys.stderr)
+        print("Usage: import-score <file> <output-folder> [--work-folder]", file=sys.stderr)
         return EXIT_FAILURE
     return run_invocation(omr_invocation("import_score", arguments))
 
@@ -367,6 +367,6 @@ def run_import_score(arguments: Sequence[str]) -> int:
 def run_score(arguments: Sequence[str]) -> int:
     """score: notes.json to a draft MusicXML and PDF."""
     if not arguments:
-        print("Uso: score <carpeta-obra> [fuente]", file=sys.stderr)
+        print("Usage: score <work-folder> [source]", file=sys.stderr)
         return EXIT_FAILURE
     return run_invocation(omr_invocation("score_cli", arguments))

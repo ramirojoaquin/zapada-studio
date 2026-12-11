@@ -1,4 +1,4 @@
-"""El panorama en el video exportado: lo guardado en obra.json y lo pedido por el CLI llegan al plan de audio."""
+"""The pan in the exported video: what is saved in work.json and what is requested by the CLI reach the audio plan."""
 from mix_work import make_mix_work
 
 from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state

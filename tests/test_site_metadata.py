@@ -1,5 +1,6 @@
-"""Artista y carátula del sitio (COMP-24), con fichas `info.json` de yt-dlp de 3 sitios (SoundCloud y YouTube grabadas,
-Bandcamp reducida a mano con la misma forma) y sin red."""
+"""Artist and cover of the site (COMP-24), with yt-dlp `info.json` profiles from 3 sites (SoundCloud and YouTube
+recorded,
+Bandcamp trimmed by hand with the same shape) and without network."""
 import io
 import json
 import subprocess
@@ -88,7 +89,7 @@ def test_the_site_cover_becomes_the_thumbnail_when_there_is_no_video(tmp_path, m
 
 def test_a_failed_cover_download_does_not_fail_the_import(tmp_path, monkeypatch):
     def fail(url):
-        raise media_listing.FetchError("thumbnail-download-failed", "sin red", url=url)
+        raise media_listing.FetchError("thumbnail-download-failed", "no network", url=url)
 
     monkeypatch.setattr(fetch, "download_thumbnail_bytes", fail)
     info_file = tmp_path / ".info.json"
@@ -99,7 +100,7 @@ def test_a_failed_cover_download_does_not_fail_the_import(tmp_path, monkeypatch)
 
 
 def test_an_existing_thumbnail_is_not_downloaded_again(tmp_path, monkeypatch):
-    monkeypatch.setattr(fetch, "download_thumbnail_bytes", lambda url: pytest.fail("no debe bajar nada"))
+    monkeypatch.setattr(fetch, "download_thumbnail_bytes", lambda url: pytest.fail("must not download anything"))
     info_file = tmp_path / ".info.json"
     info_file.write_text((FIXTURES / "info-soundcloud.json").read_text(encoding="utf-8"), encoding="utf-8")
     target = tmp_path / "thumb.jpg"

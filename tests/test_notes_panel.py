@@ -1,4 +1,4 @@
-"""Piezas sin ventana del panel Notes: cómo se apilan las anotaciones del pentagrama y el texto de "Sonando"."""
+"""Window-less pieces of the Notes panel: how the staff annotations stack and the text of "Sounding"."""
 from __future__ import annotations
 
 from zapada.app.viewers.score.chord_panel import describe_sounding

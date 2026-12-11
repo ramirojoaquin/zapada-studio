@@ -1,7 +1,7 @@
-"""Semilla de los id de Verovio.
+"""Seed of the Verovio ids.
 
-Verovio inventa un `xml:id` al azar para cada elemento que el MusicXML no nombra, distinto en cada carga. Con una
-semilla fija los mismos elementos reciben los mismos id siempre, sea cual sea la disposición o la transposición de la
-página, y así el `score_id` que el motor guarda en notes.json es el id de la nota que la app dibuja."""
+Verovio invents a random `xml:id` for each element the MusicXML does not name, different on each load. With a fixed
+seed the same elements always receive the same ids, whatever the page layout or transposition, so the `score_id` the
+engine saves in notes.json is the id of the note the app draws."""
 
 XML_ID_SEED = 7

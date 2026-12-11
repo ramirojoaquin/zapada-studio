@@ -1,1 +1,1 @@
-"""Instrumentos de Zapada Studio: fichas de datos (data/) y algoritmos de digitación por familia. Sin interfaz Qt."""
+"""Zapada Studio instruments: data sheets (data/) and fingering algorithms per family. No Qt interface."""

@@ -1,4 +1,4 @@
-"""Canciones sintéticas con secciones y acordes conocidos, para medir y probar el análisis (no es un test)."""
+"""Synthetic songs with known sections and chords, to measure and test the analysis (not a test)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ NOTE_NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 @dataclass(frozen=True)
 class SectionStyle:
-    """Cómo suena una sección: acordes (uno por compás, se repiten), armónicos del timbre, volumen y pulso."""
+    """How a section sounds: chords (one per measure, repeated), timbre harmonics, volume and pulse."""
 
     progression: tuple[str, ...]
     harmonics: int
@@ -26,7 +26,7 @@ CHORUS = SectionStyle(("F", "G", "C", "Am"), 7, 0.5, True)
 BRIDGE = SectionStyle(("Em", "Bm", "Dm", "G"), 4, 0.35)
 OUTRO = SectionStyle(("C",), 2, 0.12)
 
-# Una canción típica: nombre de cada sección, su estilo y su largo en compases.
+# A typical song: name of each section, its style and its length in measures.
 POP_SONG = (("intro", INTRO, 4), ("verse", VERSE, 8), ("chorus", CHORUS, 8), ("verse", VERSE, 8),
             ("chorus", CHORUS, 8), ("bridge", BRIDGE, 8), ("chorus", CHORUS, 8), ("outro", OUTRO, 4))
 
@@ -52,7 +52,7 @@ def chord_samples(symbol: str, style: SectionStyle, seconds: float) -> np.ndarra
 
 
 def render_song(sections=POP_SONG) -> tuple[np.ndarray, list[tuple[str, float, float]]]:
-    """El audio y la lista (nombre, inicio, fin) de sus secciones."""
+    """The audio and the list (name, start, end) of its sections."""
     pieces, truth, cursor = [], [], 0.0
     for name, style, bars in sections:
         pieces.extend(chord_samples(style.progression[bar % len(style.progression)], style, BAR_SECONDS)

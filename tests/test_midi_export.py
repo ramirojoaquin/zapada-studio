@@ -1,4 +1,4 @@
-"""MIDI de todas las partes de una obra (COMP-20), leído de vuelta con mido y con music21."""
+"""MIDI of all the parts of a work (COMP-20), read back with mido and with music21."""
 import mido
 import pytest
 from sample_work import make_sample_work

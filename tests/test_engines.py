@@ -139,14 +139,14 @@ def test_the_engine_exit_code_is_propagated():
 def test_a_missing_engine_exits_with_127(capsys, tmp_path):
     invocation = engines.Invocation([str(tmp_path / "no-existe")], dict(os.environ))
     assert engines.run_invocation(invocation) == engines.EXIT_NOT_FOUND
-    assert "No se encontró" in capsys.readouterr().err
+    assert "Not found" in capsys.readouterr().err
 
 
 def test_an_engine_that_cannot_run_exits_with_126(capsys, tmp_path):
     archive = tmp_path / "datos"
     archive.write_text("no es un programa", encoding="utf-8")
     assert engines.run_invocation(engines.Invocation([str(archive)], dict(os.environ))) == engines.EXIT_NOT_EXECUTABLE
-    assert "No se pudo ejecutar" in capsys.readouterr().err
+    assert "Could not run" in capsys.readouterr().err
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="signals between processes are POSIX")
@@ -167,25 +167,25 @@ def test_an_engine_killed_by_a_signal_exits_with_128_plus_the_signal():
 
 
 def test_the_work_folder_requires_exactly_one_argument(capsys, tmp_path):
-    assert engines.work_argument([], "uso") is None
-    assert engines.work_argument(["a", "b"], "uso") is None
-    assert "Uso: uso" in capsys.readouterr().err
-    assert engines.work_argument([str(tmp_path)], "uso") == tmp_path.resolve()
+    assert engines.work_argument([], "usage") is None
+    assert engines.work_argument(["a", "b"], "usage") is None
+    assert "Usage: usage" in capsys.readouterr().err
+    assert engines.work_argument([str(tmp_path)], "usage") == tmp_path.resolve()
 
 
 def test_transcribe_audio_validates_the_arguments_and_requires_the_previous_step(capsys, tmp_path):
     assert engines.run_transkun([]) == engines.EXIT_FAILURE
     assert engines.run_transkun([str(tmp_path), "video"]) == engines.EXIT_FAILURE
-    assert "Fuente desconocida: video" in capsys.readouterr().err
+    assert "Unknown source: video" in capsys.readouterr().err
     assert engines.run_transkun([str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio fetch" in capsys.readouterr().err
+    assert "run zapada-studio fetch first" in capsys.readouterr().err
     assert engines.run_transkun([str(tmp_path), "piano-stem"]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio separate-stems" in capsys.readouterr().err
+    assert "run zapada-studio separate-stems first" in capsys.readouterr().err
     assert engines.run_transkun_piano_stem([]) == engines.EXIT_FAILURE
 
 
 def test_transcribe_audio_leaves_the_notes_and_the_midi_or_the_engine_code(tmp_path, monkeypatch, capsys):
-    audio = tmp_path / "Transcripcion" / "audio.wav"
+    audio = tmp_path / "Transcription" / "audio.wav"
     audio.parent.mkdir(parents=True)
     audio.write_bytes(b"")
     ran = []
@@ -198,7 +198,7 @@ def test_transcribe_audio_leaves_the_notes_and_the_midi_or_the_engine_code(tmp_p
 
     monkeypatch.setattr(engines, "run_invocation", fake_engine)
     assert engines.run_transkun([str(tmp_path)]) == 0
-    midi_dir = tmp_path / "Transcripcion" / "midi"
+    midi_dir = tmp_path / "Transcription" / "midi"
     assert (midi_dir / "audio.mid").is_file() and (midi_dir / "audio.notes.json").is_file()
     assert not (midi_dir / "audio.notes.json.tmp").exists()
     assert ran[0][0] == str(audio) and ran[0][-2:] == ["--source", "audio"]
@@ -216,13 +216,13 @@ def test_write_midi_reports_the_failure_with_its_code(tmp_path, capsys):
 def test_separation_requires_the_previous_steps(capsys, tmp_path):
     assert engines.run_separation("separate-stems", []) == engines.EXIT_FAILURE
     assert engines.run_separation("separate-stems", [str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio fetch" in capsys.readouterr().err
+    assert "run zapada-studio fetch first" in capsys.readouterr().err
     assert engines.run_separation("separate-drums", [str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio separate-stems" in capsys.readouterr().err
+    assert "run zapada-studio separate-stems first" in capsys.readouterr().err
 
 
 def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch):
-    stems = tmp_path / "Transcripcion" / "stems"
+    stems = tmp_path / "Transcription" / "stems"
     stems.mkdir(parents=True)
     (stems / "stems.json").write_text("{}", encoding="utf-8")
     seen = []
@@ -231,16 +231,16 @@ def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch)
     assert seen == [[str(engines.ENGINES["separation"].directory / "separate.py"), "vocals", str(stems)]]
 
 
-def test_letra_e_importar_partitura_validan_sus_argumentos(capsys, tmp_path):
+def test_lyrics_and_import_score_validate_their_arguments(capsys, tmp_path):
     assert engines.run_lyrics([]) == engines.EXIT_FAILURE
     assert engines.run_lyrics([str(tmp_path)]) == engines.EXIT_FAILURE
-    assert "corré primero zapada-studio separate-vocals" in capsys.readouterr().err
+    assert "run zapada-studio separate-vocals first" in capsys.readouterr().err
     assert engines.run_import_score(["solo-uno"]) == engines.EXIT_FAILURE
     assert engines.run_score([]) == engines.EXIT_FAILURE
 
 
 def test_lyrics_accept_the_flag_to_override_the_corrected_text_and_pass_it_to_the_engine(monkeypatch, tmp_path):
-    vocals = tmp_path / "Transcripcion" / "stems" / "lead_vocals.flac"
+    vocals = tmp_path / "Transcription" / "stems" / "lead_vocals.flac"
     vocals.parent.mkdir(parents=True)
     vocals.write_bytes(b"")
     seen = []
@@ -314,4 +314,4 @@ def test_lyrics_arguments_accept_the_valid_forms_and_reject_the_rest(capsys):
     for invalid in ([], ["obra", "--realign-verse"], ["obra", "--realign-verse", "x"],
                     ["obra", "--provided", "--realign-verse", "2"], ["obra", "--unknown"]):
         assert parse(invalid) is None
-    assert "Uso: lyrics" in capsys.readouterr().err
+    assert "Usage: lyrics" in capsys.readouterr().err

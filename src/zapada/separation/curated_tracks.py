@@ -1,11 +1,11 @@
-"""Pistas curadas para el mezclador: lo que dejaron curate-stems (las 6 pistas de SW) y separate-others (las cabezas
-de "otros") en curation.json, con las decisiones del usuario aplicadas (MEGA-09 a MEGA-14). Sin Qt. Contrato en
-docs/formats.md ("Curación").
+"""Curated tracks for the mixer: what curate-stems (the 6 SW tracks) and separate-others (the heads of "others") left
+in curation.json, with the user's decisions applied (MEGA-09 to MEGA-14). No Qt. Contract in docs/formats.md
+("Curation").
 
-`read_curated_tracks` arma las unidades (hijas de Otros, y las de una familia hijas de su familia), los
-pliegues en las pistas SW, las descartadas (pistas de SW y cabezas) y la pregunta de la batería, sin volver a curar.
-`record_curation_decision` guarda lo que el usuario decide desde el panel Pistas en `user_decisions`, sin tocar el
-resto del archivo."""
+`read_curated_tracks` builds the units (children of Others, and those of a family as children of their family), the
+folds into the SW tracks, the discarded ones (SW tracks and heads) and the drums question, without curating again.
+`record_curation_decision` saves what the user decides from the Tracks panel in `user_decisions`, without touching
+the rest of the file."""
 from __future__ import annotations
 
 import json
@@ -37,16 +37,16 @@ from zapada.separation.stem_curation import (
 )
 from zapada.separation.stems import OTHERS_STEM, STEM_FORMAT
 
-# Acciones de user_decisions y el par al que pertenece cada una: por cabeza vale la última de cada par.
+# Actions of user_decisions and the pair each one belongs to: per head, the last of each pair applies.
 DECISION_PAIRS = {"recover": "membership", "remove": "membership", "unfold": "fold", "fold": "fold",
                   "answer": "answer", "confirm": "confirm"}
-# Campos del Mega: un curation.json sin "heads" solo tiene la parte de SW (separate-others todavía no corrió).
+# Mega fields: a curation.json without "heads" only has the SW part (separate-others has not run yet).
 MEGA_REQUIRED_FIELDS = ("heads", "units", "discarded", "folds")
-# Tipo de una descartada que sacó el usuario (las demás vienen de la curación: empty, leak, redundant, minor).
+# Kind of a discarded track the user removed (the others come from the curation: empty, leak, redundant, minor).
 REMOVED_KIND = "removed"
-# Raíz de la taxonomía de los vientos: sus cabezas de familia, solas, toman la ficha de su cabeza más fuerte.
+# Root of the winds taxonomy: its family heads, alone, take the entry of their strongest head.
 WIND_GROUP = "wind"
-# Fichas del catálogo que puede ser una cabeza sin ficha propia (o con variantes): la primera es la sugerida.
+# Catalog entries a head without its own entry (or with variants) can be: the first is the suggested one.
 HEAD_INSTRUMENTS = {
     "saxophone": ("alto-sax", "tenor-sax", "soprano-sax", "baritone-sax"),
     "trumpet": ("trumpet-bb", "trumpet-c", "flugelhorn"),
@@ -85,7 +85,7 @@ class CuratedUnit:
 
 @dataclass(frozen=True)
 class FoldedHead:
-    """Una cabeza de Otros plegada en una pista SW (MEGA-07); `is_folded` False si el usuario la devolvió a Otros."""
+    """An Others head folded into an SW track (MEGA-07); `is_folded` False if the user returned it to Others."""
 
     key: str
     name: str
@@ -95,7 +95,7 @@ class FoldedHead:
 
 @dataclass(frozen=True)
 class CuratedFold:
-    """Lo que Otros suma a una pista SW: la ganancia sumada (`delta_db`) y sus cabezas."""
+    """What Others adds to an SW track: the summed gain (`delta_db`) and its heads."""
 
     target: str
     delta_db: float
@@ -118,9 +118,9 @@ class DiscardedHead:
 
 @dataclass(frozen=True)
 class CuratedTracks:
-    """Las unidades de Otros, los pliegues, las descartadas (cabezas y pistas de SW, estas con clave "mix/<pista>"),
-    la curación de las pistas de SW (`stems`, None en una obra anterior a curate-stems), la pregunta de la batería
-    (`drums_question`, si EfficientAT dudó y el usuario no contestó) y la sensibilidad con que se curó."""
+    """The Others units, the folds, the discarded tracks (heads and SW tracks, the latter with key "mix/<track>"), the
+    curation of the SW tracks (`stems`, None in a work older than curate-stems), the drums question (`drums_question`,
+    if EfficientAT doubted and the user did not answer) and the sensitivity it was curated with."""
 
     units: tuple[CuratedUnit, ...] = ()
     folds: tuple[CuratedFold, ...] = ()
@@ -130,7 +130,7 @@ class CuratedTracks:
     sensitivity: str = DEFAULT_SENSITIVITY
 
     def is_stem_kept(self, stem: str) -> bool:
-        """La pista de SW es una fila del mezclador (sin curación de SW, todas lo son)."""
+        """The SW track is a mixer row (without SW curation, all of them are)."""
         return self.stems is None or self.stems.is_kept(stem)
 
     @property
@@ -138,14 +138,14 @@ class CuratedTracks:
         return self.stems is not None and self.stems.is_percussion
 
     def all_units(self) -> tuple[CuratedUnit, ...]:
-        """Todas las unidades, cada familia seguida de sus hijas."""
+        """All units, each family followed by its children."""
         return tuple(unit for top in self.units for unit in (top, *top.children))
 
     def unit(self, key: str) -> CuratedUnit | None:
         return next((unit for unit in self.all_units() if unit.key == key), None)
 
     def questions(self) -> tuple[CuratedUnit, ...]:
-        """Las preguntas que el usuario todavía no contestó: la de la batería y las unidades dudosas (MEGA-10)."""
+        """The questions the user has not answered yet: the drums one and the doubtful units (MEGA-10)."""
         drums = (self.drums_question,) if self.drums_question is not None else ()
         return (*drums, *(unit for unit in self.all_units() if unit.is_doubtful))
 
@@ -153,7 +153,7 @@ class CuratedTracks:
         return next((fold for fold in self.folds if fold.target == target), None)
 
     def mix(self) -> CuratedMix:
-        """Lo que el mezclador necesita: madre de cada unidad, pista SW de cada cabeza plegada."""
+        """What the mixer needs: parent of each unit, SW track of each folded head."""
         return CuratedMix(
             parents={unit.key: unit.parent for unit in self.all_units()},
             folds={head.key: fold.target for fold in self.folds for head in fold.heads if head.is_folded})
@@ -173,7 +173,7 @@ def _catalog_ids_by_name() -> dict[str, str]:
 
 
 def instrument_for_name(name: str) -> str | None:
-    """Id de la ficha del catálogo con ese nombre exacto ("Bandoneón" da "bandoneon"); None si no hay."""
+    """Id of the catalog entry with that exact name ("Bandoneón" gives "bandoneon"); None if there is none."""
     return _catalog_ids_by_name().get(name)
 
 
@@ -199,7 +199,7 @@ def _lead_instruments(head: str, levels: dict[str, float]) -> tuple[str, ...]:
     those of its loudest specific head. The Winds of a funk work are a lone sax (the saxophone head at -15 dB, just
     discarded) and without an entry they went to the polyphonic roll, which added harmonics and ghost notes. A
     section with children (the Winds of a band work: trumpet and sax) is a family with children and stays in the
-    roll. Without measured specific heads, none: see docs/app.md, "Vientos y violín de una obra de funk"."""
+    roll. Without measured specific heads, none: see docs/app.md, "Winds and violin of a funk work"."""
     entry = TAXONOMY.get(head)
     if entry is None or not entry.is_family or (head != WIND_GROUP and not _is_under(head, WIND_GROUP)):
         return ()
@@ -215,7 +215,7 @@ def _head_name(head: str) -> str:
 
 @dataclass
 class _Decisions:
-    """La última decisión de cada par por cabeza."""
+    """The last decision of each per-head pair."""
 
     membership: dict[str, str] = field(default_factory=dict)
     fold: dict[str, str] = field(default_factory=dict)
@@ -229,7 +229,7 @@ def _read_decisions(raw: list) -> _Decisions:
         key, action = str(decision["key"]), decision["action"]
         pair = DECISION_PAIRS.get(action)
         if pair is None:
-            raise ValueError(f"acción desconocida {action!r}")
+            raise ValueError(f"unknown action {action!r}")
         if pair == "membership":
             decisions.membership[key] = action
         elif pair == "fold":
@@ -245,8 +245,8 @@ def _read_decisions(raw: list) -> _Decisions:
 def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_recovered: bool = False,
                children: tuple[CuratedUnit, ...] = (),
                head_levels: dict[str, float] | None = None) -> CuratedUnit:
-    """Una unidad con sus fichas. `head_levels` (el nivel de cada cabeza) solo en una unidad que suena sola: una
-    cabeza de familia de vientos toma ahí las fichas de su cabeza específica más fuerte (`_lead_instruments`)."""
+    """A unit with its entries. `head_levels` (the level of each head) only in a unit that sounds alone: a winds family
+    head takes there the entries of its strongest specific head (`_lead_instruments`)."""
     key, head = str(track["key"]), str(track["head"])
     instruments = _head_instruments(head) or (_lead_instruments(head, head_levels) if head_levels else ())
     answer = decisions.answers.get(key)
@@ -265,8 +265,8 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
 
 
 def _recovered_track(discarded: dict) -> dict:
-    """Una descartada que vuelve como unidad: su nombre y familia de la taxonomía; si es ambigua, dudosa con su
-    pregunta (una viola descartada vuelve preguntando "¿viola o violín?")."""
+    """A discarded track that returns as a unit: its name and family from the taxonomy; if it is ambiguous, doubtful
+    with its question (a discarded viola returns asking "viola or violin?")."""
     head = str(discarded["head"])
     entry = TAXONOMY.get(head)
     ambiguity = AMBIGUOUS.get(head)
@@ -279,12 +279,12 @@ def _recovered_track(discarded: dict) -> dict:
 
 def _unit_file(files: dict[str, str], key: str) -> str:
     if key not in files:
-        raise KeyError(f"la unidad {key} no tiene archivo en heads")
+        raise KeyError(f"the unit {key} has no file in heads")
     return files[key]
 
 
 def _stem_discards(stems: StemCuration | None) -> list[DiscardedHead]:
-    """Las pistas de SW en Descartadas: siguen sonando en la mezcla y se pueden recuperar todas."""
+    """The SW tracks in Discarded: they keep sounding in the mix and all of them can be recovered."""
     if stems is None:
         return []
     return [DiscardedHead(str(entry["key"]), str(entry["stem_name"]), str(entry["kind"]), str(entry["reason"]),
@@ -293,7 +293,7 @@ def _stem_discards(stems: StemCuration | None) -> list[DiscardedHead]:
 
 
 def _drums_question(stems: StemCuration | None) -> CuratedUnit | None:
-    """La pregunta "¿batería o percusión?" como una unidad dudosa (sin madre: no es una fila del mezclador)."""
+    """The question "drum kit or percussion?" as a doubtful unit (without a parent: it is not a mixer row)."""
     if stems is None or not stems.is_drums_doubtful or not stems.is_kept("drums"):
         return None
     return CuratedUnit(key=stem_key("drums"), name=DRUMS_DOUBT_NAME, head="drums", family="percussion",
@@ -303,7 +303,7 @@ def _drums_question(stems: StemCuration | None) -> CuratedUnit | None:
 
 
 def build_curated_tracks(payload: dict) -> CuratedTracks:
-    """Unidades, pliegues y descartadas de un curation.json ya leído, con las decisiones del usuario aplicadas."""
+    """Units, folds and discarded tracks of an already read curation.json, with the user's decisions applied."""
     stems = stem_curation_from_payload(payload)
     sensitivity = str(payload.get("sensitivity", DEFAULT_SENSITIVITY))
     if "heads" not in payload:
@@ -354,14 +354,14 @@ def build_curated_tracks(payload: dict) -> CuratedTracks:
 
 
 def read_curated_tracks(path: Path) -> CuratedTracks | None:
-    """Las pistas curadas de una obra; None si no tiene curation.json (obra v1 o etapas sin correr). Un archivo roto, de
-    otra versión o sin un campo es CodedError("curation-unreadable")."""
+    """The curated tracks of a work; None if it has no curation.json (v1 work or stages not run). A broken file, one
+    from another version or one missing a field is CodedError("curation-unreadable")."""
     if not path.is_file():
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") not in READABLE_CURATION_VERSIONS:
-            raise ValueError(f"versión {payload.get('version')!r}")
+            raise ValueError(f"version {payload.get('version')!r}")
         required = ("user_decisions", *(MEGA_REQUIRED_FIELDS if "heads" in payload or "mix" not in payload else ()))
         missing = [name for name in required if name not in payload]
         if missing:
@@ -373,15 +373,15 @@ def read_curated_tracks(path: Path) -> CuratedTracks | None:
 
 def record_curation_decision(path: Path, key: str, action: str, choice: str | None = None,
                              instrument: str | None = None, at: datetime | None = None) -> None:
-    """Guarda una decisión del usuario en `user_decisions` (bajo el candado del archivo: lectura, cambio y escritura a
-    un temporal que se renombra). Borra la anterior del mismo par para esa cabeza o pista. `recover` solo vale para
-    cabezas con audio guardado y para las pistas de SW ("mix/<pista>", siempre tienen audio); `answer` necesita
-    `choice`; lo demás es un error de programación (ValueError)."""
+    """Saves a user decision in `user_decisions` (under the file lock: read, change and write to a temporary file that
+    is renamed). Deletes the previous one of the same pair for that head or track. `recover` only applies to heads with
+    saved audio and to SW tracks ("mix/<track>", which always have audio); `answer` needs `choice`; anything else is a
+    programming error (ValueError)."""
     pair = DECISION_PAIRS.get(action)
     if pair is None:
-        raise ValueError(f"acción desconocida {action!r}")
+        raise ValueError(f"unknown action {action!r}")
     if action == "answer" and not choice:
-        raise ValueError("una respuesta necesita el candidato elegido")
+        raise ValueError("an answer needs the chosen candidate")
     with file_lock(path):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -390,7 +390,7 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise CodedError("curation-unreadable", str(error), path=str(path)) from error
         if action == "recover" and key not in files and stem_of_key(key) is None:
-            raise ValueError(f"la cabeza {key} no guardó audio: no se puede recuperar")
+            raise ValueError(f"the head {key} kept no audio: it cannot be recovered")
         decision = {"key": key, "action": action, "at": (at or datetime.now()).isoformat(timespec="seconds")}
         if action == "answer":
             decision.update(choice=choice, instrument=instrument)

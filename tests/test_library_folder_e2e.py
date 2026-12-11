@@ -5,9 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QPoint, QSettings, Qt
-from PySide6.QtGui import QContextMenuEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QSettings, Qt
+from ui_clicks import right_click
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.i18n import install_language
@@ -33,10 +32,6 @@ def make_dialog(qtbot, tmp_path) -> SettingsDialog:
     qtbot.addWidget(dialog)
     dialog.show()
     return dialog
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def test_the_picker_shows_the_current_folder_and_the_real_paths(qtbot, tmp_path, config):

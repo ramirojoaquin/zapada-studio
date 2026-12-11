@@ -29,9 +29,9 @@ MUSESCORE = locations.bin_dir() / "MuseScore4.AppImage"
 FIXTURE_PITCHES = [41, 48, 52, 55, 55, 72, 74, 76, 77, 79, 81, 84, 86]
 RIGHT_HAND_PITCHES = [72, 74, 76, 77, 79, 81, 84, 86]
 
-needs_engine = pytest.mark.skipif(not HAS_OMR_ENGINE, reason="falta el extra omr (uv sync --extra engines)")
+needs_engine = pytest.mark.skipif(not HAS_OMR_ENGINE, reason="needs the omr extra (uv sync --extra engines)")
 needs_audiveris = pytest.mark.skipif(not (HAS_OMR_ENGINE and AUDIVERIS.exists() and MUSESCORE.is_file()),
-                                     reason="hacen falta Audiveris y MuseScore")
+                                     reason="needs Audiveris and MuseScore")
 
 
 @pytest.mark.parametrize("suffix", SCORE_OPTICAL_SUFFIXES + SCORE_NOTATION_SUFFIXES)
@@ -108,7 +108,7 @@ def test_an_unreadable_score_fails_with_a_coded_error(tmp_path, monkeypatch):
 def render_png_from_fixture(target: Path) -> Path:
     """Image of the test score, exported by MuseScore (300 dpi, the resolution Audiveris expects)."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    # El entorno del motor mantiene lo que escriben Qt y MuseScore fuera de ~
+    # The engine environment keeps what Qt and MuseScore write outside ~
     subprocess.run([str(MUSESCORE), "-r", "300", "-o", str(target), str(FIXTURE)], env=engines.omr_environment(),
                    check=True, capture_output=True, timeout=180)
     return next(target.parent.glob(f"{target.stem}*.png"))

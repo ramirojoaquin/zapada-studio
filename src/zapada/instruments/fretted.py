@@ -1,8 +1,8 @@
-"""Cuerdas con trastes (VIS-11): cuerda y traste por nota con Viterbi y costos de tocabilidad. Lógica pura.
+"""Fretted strings (VIS-11): string and fret per note with Viterbi and playability costs. Pure logic.
 
-Un evento (acorde o nota suelta) es un grupo de notas que suenan juntas. Cada estado es una asignación de cuerda y
-traste a esas notas, sin cuerdas repetidas. Entre eventos el costo mide cuánto se mueve la mano. Las alternativas de
-cada nota son las demás posiciones posibles, ordenadas por cuánto empeoran el camino.
+An event (chord or single note) is a group of notes that sound together. Each state is an assignment of string and
+fret to those notes, without repeated strings. Between events the cost measures how much the hand moves. The
+alternatives of each note are the other possible positions, sorted by how much they worsen the path.
 """
 from __future__ import annotations
 
@@ -12,20 +12,20 @@ from itertools import product
 
 from zapada.instruments.viterbi import cheapest_path
 
-MAX_COMFORTABLE_STRETCH = 3  # trastes que la mano abarca dentro de un acorde sin esfuerzo
-STRETCH_COST = 2.0  # por traste de estiramiento por encima de MAX_COMFORTABLE_STRETCH, dentro de un evento
-FRET_COST = 0.15  # por traste, prefiere la posición baja
-OPEN_STRING_COST = 0.2  # cuerda al aire o en la cejilla
-POSITION_CHANGE_COST = 0.8  # por traste de cambio del centro de la mano entre eventos
-FREE_POSITION_CHANGE = 2  # los cambios de hasta estos trastes no cuestan
-BEAM_WIDTH = 64  # estados por evento que sobreviven (poda por costo propio del evento)
+MAX_COMFORTABLE_STRETCH = 3  # frets the hand spans within a chord without effort
+STRETCH_COST = 2.0  # per fret of stretch above MAX_COMFORTABLE_STRETCH, within an event
+FRET_COST = 0.15  # per fret, prefers the low position
+OPEN_STRING_COST = 0.2  # open string or on the barre
+POSITION_CHANGE_COST = 0.8  # per fret of change of the hand's center between events
+FREE_POSITION_CHANGE = 2  # changes of up to this many frets cost nothing
+BEAM_WIDTH = 64  # states per event that survive (pruned by the event's own cost)
 SUGGESTION_ALTERNATIVES = 3
-HAND_SPAN_FRETS = 3  # un dedo por traste: del dedo 1 al 4 hay 3 trastes
+HAND_SPAN_FRETS = 3  # one finger per fret: from finger 1 to 4 there are 3 frets
 
 
 @dataclass(frozen=True)
 class StringPosition:
-    """Cuerda (índice en la afinación, orden de la ficha) y traste absoluto. open = al aire o en la cejilla."""
+    """String (index in the tuning, sheet order) and absolute fret. open = open string or on the barre."""
 
     string: int
     fret: int
@@ -34,7 +34,7 @@ class StringPosition:
 
 @dataclass(frozen=True)
 class NoteFingering:
-    """Posición sugerida para una nota y las demás posiciones posibles, de mejor a peor."""
+    """Suggested position for a note and the other possible positions, from best to worst."""
 
     midi: int
     position: StringPosition
@@ -42,7 +42,7 @@ class NoteFingering:
 
 
 def candidate_positions(midi: int, tuning: tuple[int, ...], max_fret: int, capo: int = 0) -> tuple[StringPosition, ...]:
-    """Todas las cuerdas y trastes que suenan esa nota. Con cejilla, la cejilla hace de cuerda al aire."""
+    """All the strings and frets that sound that note. With a capo, the capo acts as the open string."""
     positions = []
     for string_index, open_midi in enumerate(tuning):
         relative = midi - (open_midi + capo)
@@ -56,8 +56,8 @@ def candidate_positions(midi: int, tuning: tuple[int, ...], max_fret: int, capo:
 
 
 def prefer_zone(positions: tuple[StringPosition, ...], zone: tuple[int, int] | None) -> tuple[StringPosition, ...]:
-    """Las posiciones dentro de la zona del mástil elegida (trastes de `zone`, con las cuerdas al aire), o todas si
-    ninguna entra o no hay zona."""
+    """The positions within the chosen zone of the neck (frets of `zone`, with the open strings), or all of them if none
+    fits or there is no zone."""
     if zone is None:
         return positions
     inside = tuple(position for position in positions if position.open or zone[0] <= position.fret <= zone[1])
@@ -65,7 +65,7 @@ def prefer_zone(positions: tuple[StringPosition, ...], zone: tuple[int, int] | N
 
 
 def _event_cost(positions: tuple[StringPosition, ...]) -> float:
-    """Costo de tocar juntas esas posiciones: trastes, cuerdas al aire y estiramiento de la mano."""
+    """Cost of playing those positions together: frets, open strings and hand stretch."""
     cost = 0.0
     fretted = []
     for position in positions:
@@ -81,7 +81,7 @@ def _event_cost(positions: tuple[StringPosition, ...]) -> float:
 
 
 def _hand_center(positions: tuple[StringPosition, ...]) -> float | None:
-    """Centro de la mano en un evento: el traste medio de las notas pisadas. None si todo es al aire."""
+    """Center of the hand in an event: the mean fret of the fretted notes. None if everything is open."""
     fretted = [position.fret for position in positions if not position.open]
     return sum(fretted) / len(fretted) if fretted else None
 
@@ -96,7 +96,7 @@ def _transition_cost(previous: tuple[StringPosition, ...], current: tuple[String
 
 
 def _event_states(candidates: list[tuple[StringPosition, ...]]) -> list[tuple[StringPosition, ...]]:
-    """Asignaciones válidas del evento (una cuerda por nota), con la poda del haz por costo propio."""
+    """Valid assignments of the event (one string per note), with beam pruning by own cost."""
     states = []
     for combination in product(*candidates):
         strings = [position.string for position in combination]
@@ -113,7 +113,7 @@ def _alternatives_for_note(
     previous: tuple[StringPosition, ...] | None,
     following: tuple[StringPosition, ...] | None,
 ) -> tuple[StringPosition, ...]:
-    """Otras posiciones de la misma nota, sin cuerdas repetidas, ordenadas por el costo local que suman."""
+    """Other positions of the same note, without repeated strings, sorted by the local cost they add."""
     used_strings = {position.string for index, position in enumerate(chosen) if index != note_index}
 
     def local_cost(event: tuple[StringPosition, ...]) -> float:
@@ -141,11 +141,12 @@ def assign_frets(
     capo: int = 0,
     zone: tuple[int, int] | None = None,
 ) -> tuple[tuple[NoteFingering, ...], ...]:
-    """Asigna cuerda y traste a cada nota de cada evento (lista de MIDI que suenan juntas) con el camino de menor costo.
+    """Assigns string and fret to each note of each event (list of MIDI notes that sound together) with the lowest-cost
+    path.
 
-    tuning: notas sonoras de las cuerdas, en el orden de la ficha. max_fret: último traste. capo: traste de la cejilla.
-    zone: trastes (desde, hasta) donde se prefiere armar la digitación (Posición del visor), None es automática.
-    Lanza ValueError si una nota no se puede tocar en ese instrumento.
+    tuning: sounding notes of the strings, in sheet order. max_fret: last fret. capo: fret of the capo.
+    zone: frets (from, to) where the fingering is preferably built (the viewer's Position), None is automatic.
+    Raises ValueError if a note cannot be played on that instrument.
     """
     if not groups:
         return ()
@@ -155,7 +156,7 @@ def assign_frets(
         for midi in group:
             options = prefer_zone(candidate_positions(midi, tuning, max_fret, capo), zone)
             if not options:
-                raise ValueError(f"nota {midi} fuera del mástil de este instrumento")
+                raise ValueError(f"note {midi} is off the neck of this instrument")
             candidates.append(options)
         event_candidates.append(candidates)
     event_states = [_event_states(candidates) for candidates in event_candidates]
@@ -177,9 +178,9 @@ def assign_frets(
 
 
 def hand_positions(events: Sequence[Sequence[StringPosition]]) -> list[int]:
-    """Traste del dedo 1 en cada evento (0 antes de la primera nota pisada). Un acorde apoya la mano en su nota pisada
-    más grave. Una nota sola deja la mano donde está si entra en sus 4 trastes; si no, la mueve lo justo: hacia abajo
-    hasta la nota (dedo 1) o hacia arriba hasta que la nota caiga en el dedo 4."""
+    """Fret of finger 1 in each event (0 before the first fretted note). A chord rests the hand on its lowest fretted
+    note. A single note leaves the hand where it is if it fits within its 4 frets; otherwise it moves it just enough:
+    down to the note (finger 1) or up until the note falls on finger 4."""
     position = 0
     positions = []
     for event in events:
@@ -195,16 +196,16 @@ def hand_positions(events: Sequence[Sequence[StringPosition]]) -> list[int]:
 
 
 def finger_for(place: StringPosition, hand_position: int) -> int:
-    """Dedo de la mano izquierda (1 a 4, un dedo por traste desde la posición de la mano); 0 al aire."""
+    """Left-hand finger (1 to 4, one finger per fret from the hand position); 0 for open."""
     if place.open:
         return 0
     return max(1, min(HAND_SPAN_FRETS + 1, place.fret - hand_position + 1))
 
 
 def event_fingers(places: Sequence[StringPosition], hand_position: int) -> list[int]:
-    """Dedos de un evento: un dedo por traste y, si 2 notas pisadas piden el mismo dedo, la de la cuerda más aguda
-    pasa al dedo libre siguiente (el la menor abierto: 2, 3 y 1; el re: 1, 3 y 2). Con más de 4 notas pisadas el dedo
-    1 hace cejilla en el traste más bajo (el fa: 1 en las 3 cuerdas del traste 1)."""
+    """Fingers of an event: one finger per fret and, if 2 fretted notes ask for the same finger, the one on the higher
+    string moves to the next free finger (open A minor: 2, 3 and 1; D: 1, 3 and 2). With more than 4 fretted notes
+    finger 1 barres at the lowest fret (F: 1 across the 3 strings of fret 1)."""
     fingers = [finger_for(place, hand_position) for place in places]
     fretted = [index for index, place in enumerate(places) if not place.open]
     is_barre = len(fretted) > HAND_SPAN_FRETS + 1

@@ -1,5 +1,5 @@
-"""Créditos de Acerca de (OSS-10): cada motor, dependencia y modelo de engines/ y cada fuente externa de las fichas
-de instrumentos tiene que figurar en zapada.app.dialogs.credits."""
+"""About credits (OSS-10): each engine, dependency and model of engines/ and each external source of the instrument
+profiles has to appear in zapada.app.dialogs.credits."""
 from __future__ import annotations
 
 import ast
@@ -18,9 +18,9 @@ from zapada.runtime.model_downloads import load_models
 ENGINES_DIRECTORY = Path(__file__).resolve().parents[1] / "engines"
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 NON_ENGINE_EXTRAS = {"cuda", "cpu", "rocm", "xpu", "engines"}
-# Herramientas de desarrollo de los motores: no se distribuyen con la app.
+# Development tools of the engines: they are not distributed with the app.
 DEVELOPMENT_PACKAGES = {"pytest"}
-# Constantes de engines/ que nombran un modelo o sus pesos (MIX_MODEL, MODEL_NAME, MEGA_CHECKPOINT_NAME, CHECKPOINT).
+# Constants of engines/ that name a model or its weights (MIX_MODEL, MODEL_NAME, MEGA_CHECKPOINT_NAME, CHECKPOINT).
 MODEL_CONSTANT = re.compile(r"(MODEL|CHECKPOINT)(_NAME)?$")
 
 
@@ -33,13 +33,13 @@ def credited_identifiers() -> set[str]:
 
 
 def engine_python_files() -> list[Path]:
-    """El código de los motores que está en el repo (sin entornos, programas instalados ni estado de corrida)."""
+    """The engine code that is in the repo (without environments, installed programs or run state)."""
     ignored = {".venv", "vendor", "state", "__pycache__"}
     return [path for path in ENGINES_DIRECTORY.rglob("*.py") if not ignored & set(path.parts)]
 
 
 def local_module_names() -> set[str]:
-    """Módulos propios de los motores (archivos y paquetes dentro de engines/) y el paquete zapada."""
+    """Own modules of the engines (files and packages inside engines/) and the zapada package."""
     names = {"zapada"}
     for path in engine_python_files():
         names.add(path.stem)
@@ -63,8 +63,8 @@ def imported_third_party_modules() -> set[str]:
 
 
 def declared_engine_dependencies() -> set[str]:
-    """Las dependencias de los extras de motores del pyproject raíz (todos menos los que eligen el PyTorch, cuda y cpu,
-    y `engines`, que solo junta a los demás)."""
+    """The dependencies of the engine extras of the root pyproject (all except those that choose PyTorch, cuda and cpu,
+    and `engines`, which only gathers the others)."""
     with PYPROJECT.open("rb") as handle:
         extras = tomllib.load(handle)["project"]["optional-dependencies"]
     dependencies = set()
@@ -77,8 +77,8 @@ def declared_engine_dependencies() -> set[str]:
 
 
 def model_names_in_engines() -> set[str]:
-    """Valores de las constantes de modelo de engines/ (un str, o el nombre de archivo de un Path("...")) y los pesos
-    del manifiesto de separación (zapada/runtime/separation_models.json)."""
+    """Values of the model constants of engines/ (a str, or the file name of a Path("...")) and the weights
+    of the separation manifest (zapada/runtime/separation_models.json)."""
     names = {model.weights.name for model in load_models().values()}
     for path in engine_python_files():
         for node in ast.parse(path.read_text(encoding="utf-8")).body:
@@ -93,21 +93,21 @@ def model_names_in_engines() -> set[str]:
     return names
 
 
-def test_cada_modulo_que_importan_los_motores_figura_en_los_creditos():
+def test_each_module_the_engines_import_is_in_the_credits():
     modules = imported_third_party_modules()
     assert {"audio_separator", "whisperx", "basic_pitch", "music21", "transformers"} <= modules
     missing = sorted(module for module in modules if normalized(module) not in credited_identifiers())
     assert missing == []
 
 
-def test_cada_dependencia_de_los_motores_figura_en_los_creditos():
+def test_each_engine_dependency_is_in_the_credits():
     dependencies = declared_engine_dependencies()
     assert {"transkun", "basic-pitch", "beat-this"} <= dependencies
     missing = sorted(name for name in dependencies if normalized(name) not in credited_identifiers())
     assert missing == []
 
 
-def test_cada_modelo_de_los_motores_figura_en_los_creditos():
+def test_each_engine_model_is_in_the_credits():
     names = model_names_in_engines()
     assert {"BS-Roformer-SW.ckpt", "bs_roformer_karaoke_frazer_becruily.ckpt", "MDX23C-DrumSep-aufr33-jarredou.ckpt",
             "mvsep_mega_model_bs_roformer_53_stems_v1.ckpt", "laion/larger_clap_general", "large-v3",
@@ -116,20 +116,20 @@ def test_cada_modelo_de_los_motores_figura_en_los_creditos():
     assert missing == []
 
 
-def test_un_modelo_nuevo_sin_credito_hace_fallar_la_prueba(monkeypatch):
+def test_a_new_model_without_credit_fails_the_test(monkeypatch):
     monkeypatch.setattr(sys.modules[__name__], "credited_identifiers", lambda: set())
     with pytest.raises(AssertionError):
-        test_cada_modelo_de_los_motores_figura_en_los_creditos()
+        test_each_engine_model_is_in_the_credits()
 
 
-def test_cada_fuente_externa_de_las_fichas_figura_en_los_creditos():
+def test_each_external_source_of_the_profiles_is_in_the_credits():
     urls = {source.url for instrument in load_catalog().instruments for source in instrument.sources
             if source.url.startswith("http")}
     assert urls
     assert urls <= {credit.url for credit in CREDITS}
 
 
-def test_cada_credito_tiene_seccion_licencia_y_enlace_https():
+def test_each_credit_has_a_section_license_and_https_link():
     for credit in CREDITS:
         assert credit.section in SECTIONS, credit.name
         assert credit.license, credit.name
@@ -138,18 +138,18 @@ def test_cada_credito_tiene_seccion_licencia_y_enlace_https():
     assert len({credit.name for credit in CREDITS}) == len(CREDITS)
 
 
-def test_cada_repositorio_de_alineacion_figura_en_los_creditos():
+def test_each_alignment_repository_is_in_the_credits():
     credited = {identifier for credit in credits_in(SECTION_ALIGNMENT) for identifier in credit.identifiers}
     assert {model.repository for model in ALIGN_MODELS} <= credited
 
 
-def test_ningun_credito_de_alineacion_nombra_un_repositorio_fuera_de_la_tabla():
+def test_no_alignment_credit_names_a_repository_outside_the_table():
     repositories = {model.repository for model in ALIGN_MODELS}
     credited = {identifier for credit in credits_in(SECTION_ALIGNMENT) for identifier in credit.identifiers}
     assert credited <= repositories
 
 
-def test_los_modelos_sin_licencia_declarada_quedan_a_la_vista():
+def test_models_without_a_declared_license_stay_visible():
     without_license = {credit.name for credit in CREDITS if credit.license == NO_LICENSE}
     assert {"BS-Roformer-SW (jarredou)", "BS-RoFormer Karaoke (frazer, becruily)",
             "MDX23C DrumSep (aufr33, jarredou)"} <= without_license

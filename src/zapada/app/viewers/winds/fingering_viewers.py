@@ -441,9 +441,8 @@ class FingeringOptions(QWidget):
             self.rows_control = SegmentedControl()
             for rows in button_accordion.ROW_COUNTS:
                 self.rows_control.add_option(
-                    str(rows), lambda rows=rows: translate("FingeringViewers", "{rows} rows").format(rows=rows),
-                    lambda rows=rows: translate("FingeringViewers", "Keyboard with {rows} rows of buttons").format(
-                        rows=rows))
+                    str(rows), lambda rows=rows: translate("FingeringViewers", "%n rows", None, rows),
+                    lambda rows=rows: translate("FingeringViewers", "Keyboard with %n rows of buttons", None, rows))
             self.rows_control.selected.connect(lambda rows: self.option_chosen.emit(OPTION_ROWS, rows))
             enable_reset_on_right_click(self.rows_control, lambda: self.option_chosen.emit(OPTION_ROWS, ""),
                                         lambda: translate("FingeringViewers", "the number of rows"))
@@ -668,8 +667,7 @@ class FingeringViewers(QObject):
             texts.append(translate("FingeringViewers", "Octave shift {octaves:+d}: some notes do not fit this "
                                                        "instrument").format(octaves=facts.octave_shift))
         if facts.uncovered:
-            texts.append(translate("FingeringViewers", "{count} notes without a fingering").format(
-                count=facts.uncovered))
+            texts.append(translate("FingeringViewers", "%n notes without a fingering", None, facts.uncovered))
         return "  ·  ".join(texts)
 
     def repaint(self, is_shown) -> None:

@@ -43,7 +43,7 @@ def clap(piano: float = 0.0, orchestra: float = 0.0, band: float = 0.0) -> dict[
     (0.41, 0.60, True),
     (0.61, 0.39, False),
     (0.50, 0.50, True),
-], ids=["banda-fuera-del-margen", "banda-dentro-del-margen", "orquesta-fuera-del-margen", "empate"])
+], ids=["band-outside-the-margin", "band-inside-the-margin", "orchestra-outside-the-margin", "tie"])
 def test_the_margin_between_band_and_orchestra_decides_safe_or_doubtful(orchestra, band, is_doubtful):
     choice = decide_mode(clap(orchestra=orchestra, band=band), None)
     assert choice.doubtful is is_doubtful
@@ -191,7 +191,7 @@ def test_changing_the_detected_mode_records_the_users_choice(session):
      "80 % confidence). After separating a short excerpt, the piano carries 92 % of the sound."),
     (MODE_BAND, True, {"clap": {"piano": 0.0, "orchestra": 0.45, "many": 0.55}}, "55 % like a band and 45 % like an "
                                                                                  "orchestra"),
-], ids=["banda", "orquesta", "piano-solo", "dudosa"])
+], ids=["band", "orchestra", "solo-piano", "doubtful"])
 def test_the_reason_quotes_what_the_detection_measured(mode, is_doubtful, scores, expected):
     assert expected in detection_reason(mode, is_doubtful, scores)
 

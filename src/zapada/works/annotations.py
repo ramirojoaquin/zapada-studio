@@ -1,7 +1,7 @@
-"""Anotaciones de una obra: notas de texto ancladas a un instante o un tramo, con autor y parte opcional.
+"""Annotations of a work: text notes anchored to an instant or a stretch, with author and optional part.
 
-Lectura y escritura atómica de `Transcripcion/annotations.json` (docs/formats.md), sin Qt para que las use también el
-paquete `.zapada` y el CLI.
+Atomic reading and writing of `Transcription/annotations.json` (docs/formats.md), without Qt so the `.zapada` package
+and the CLI can use it too.
 """
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ FORMAT_VERSION = 1
 
 
 class AnnotationsError(CodedError):
-    """El archivo de anotaciones no se pudo leer o escribir."""
+    """The annotations file could not be read or written."""
 
 
 @dataclass(frozen=True)
 class Annotation:
-    """`end` igual a `start` es una nota de un instante; `part` vacío es una nota de toda la obra."""
+    """`end` equal to `start` is a note of one instant; an empty `part` is a note of the whole work."""
 
     id: str
     start: float
@@ -40,7 +40,7 @@ class Annotation:
 
 
 def build_annotation_identifier(taken: set[str]) -> str:
-    """Id con la forma a-<milisegundos>; si ya existe suma un milisegundo."""
+    """Id of the form a-<milliseconds>; if it already exists, a millisecond is added."""
     stamp = int(time.time() * 1000)
     while f"a-{stamp}" in taken:
         stamp += 1
@@ -82,7 +82,7 @@ def build_annotations_document(annotations: list[Annotation]) -> dict:
 
 
 def read_annotations_file(path: Path) -> list[Annotation]:
-    """Lee annotations.json; un archivo que no existe es una lista vacía."""
+    """Reads annotations.json; a file that does not exist is an empty list."""
     if not path.is_file():
         return []
     try:
@@ -92,7 +92,7 @@ def read_annotations_file(path: Path) -> list[Annotation]:
 
 
 def write_annotations_file(path: Path, annotations: list[Annotation]) -> None:
-    """Escritura atómica: archivo temporal en la misma carpeta y rename."""
+    """Atomic write: temporary file in the same folder and rename."""
     try:
         write_json_atomically(path, build_annotations_document(annotations))
     except OSError as error:
@@ -101,7 +101,7 @@ def write_annotations_file(path: Path, annotations: list[Annotation]) -> None:
 
 def add_annotation(annotations: list[Annotation], start: float, end: float, text: str, author: str = "",
                    part: str = "") -> tuple[list[Annotation], Annotation]:
-    """Devuelve la lista con la anotación nueva (ordenada por tiempo) y la anotación."""
+    """Returns the list with the new annotation (sorted by time) and the annotation."""
     moment = current_timestamp()
     low = max(0.0, min(start, end))
     annotation = Annotation(id=build_annotation_identifier({entry.id for entry in annotations}), start=low,
@@ -111,7 +111,7 @@ def add_annotation(annotations: list[Annotation], start: float, end: float, text
 
 
 def edit_annotation(annotations: list[Annotation], annotation_id: str, **changes: object) -> list[Annotation]:
-    """Cambia `text`, `author`, `part`, `start` o `end` de una anotación y actualiza su fecha."""
+    """Changes `text`, `author`, `part`, `start` or `end` of an annotation and updates its date."""
     edited = []
     for annotation in annotations:
         if annotation.id == annotation_id:

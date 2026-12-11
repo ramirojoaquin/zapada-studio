@@ -1,1 +1,1 @@
-"""Notas: lectura y escritura, transcripción por pista, motores de altura y batería, manos y líneas de sección."""
+"""Notes: reading and writing, per-track transcription, pitch and drum engines, hands and section lines."""

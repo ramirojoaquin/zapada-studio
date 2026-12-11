@@ -1,5 +1,5 @@
-"""Cómo suenan las líneas de una sección (Coro 1, Trompeta 2) en el mezclador: por diferencia con su sección, y Yo toco
-en una línea que no es limpia calla la sección entera y hace sonar las hermanas en MIDI (docs/formats.md)."""
+"""How the lines of a section (Chorus 1, Trumpet 2) sound in the mixer: by difference with their section, and Play along
+on a line that is not clean silences the whole section and makes the sibling lines sound in MIDI (docs/formats.md)."""
 from __future__ import annotations
 
 import pytest

@@ -123,7 +123,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "Could not read the lyrics file {path}: it must be a text or .lrc file"),
     "lyrics-provided-missing": lambda: translate(
         "Errors", "The chosen lyrics are missing or damaged ({path}): choose them again"),
-    "lyrics-lrclib-busy": lambda: translate("Errors", "LRCLIB asked to wait: try again in {seconds} seconds"),
+    "lyrics-lrclib-busy": lambda: translate("Errors", "LRCLIB asked to wait: try again in {seconds} s"),
     "lyrics-lrclib-unreachable": lambda: translate("Errors",
                                                    "Could not reach LRCLIB at {url}: check the internet connection and "
                                                    "try again"),
@@ -217,7 +217,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "notes-empty": lambda: translate("Errors", "The notes of {source} are empty"),
     "notes-outside-tempo-span": lambda: translate("Errors", "The notes fall outside the span of the tempo map"),
     "musescore-missing": lambda: translate("Errors", "MuseScore is not installed ({path})"),
-    "musescore-timeout": lambda: translate("Errors", "MuseScore did not finish in {seconds} seconds"),
+    "musescore-timeout": lambda: translate("Errors", "MuseScore did not finish in {seconds} s"),
     "musescore-failed": lambda: translate("Errors", "MuseScore failed (exit code {exit_code})"),
     "audiveris-missing": lambda: translate("Errors", "Audiveris is not installed ({path})"),
     "audiveris-failed": lambda: translate("Errors", "Audiveris failed (exit code {exit_code})"),
@@ -259,6 +259,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "package-unsafe-entry": lambda: translate("Errors", "The package has an unsafe entry ({entry}) and was not opened"),
     "package-unwritable": lambda: translate("Errors", "Could not create the work in {path}"),
     "work-file-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
+    "work-layout-conflict": lambda: translate(
+        "Errors", "The work {path} has both a Transcripcion and a Transcription folder: keep only one"),
     "tempo-map-unreadable": lambda: translate("Errors", "Could not read the tempo map {path}"),
     "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
     "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),

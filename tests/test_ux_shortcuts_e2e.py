@@ -1,5 +1,5 @@
-"""Atajos nuevos del paquete E con teclas reales sobre la ventana con una obra abierta: Ctrl+R graba una toma (micrófono
-falso), Ctrl+Shift+K recorre la cuenta previa y Ctrl+Shift+M abre la anotación en la posición actual."""
+"""New shortcuts of package E with real keys on the window with a work open: Ctrl+R records a take (fake microphone),
+Ctrl+Shift+K cycles the count-in and Ctrl+Shift+M opens the annotation at the current position."""
 from __future__ import annotations
 
 import pytest
@@ -7,12 +7,14 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog
 
-# Las pruebas reutilizan la ventana, el micrófono y la cámara falsos de las tomas.
-from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, process_pool, window  # noqa: F401
+# The tests reuse the fake window, microphone and camera of the takes.
+from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, window  # noqa: F401
 from video_work import make_video_work
 
 from zapada.app.work.annotations_panel import AnnotationDialog
 from zapada.audio.takes import read_takes
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 CTRL = Qt.KeyboardModifier.ControlModifier
 CTRL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
@@ -29,7 +31,7 @@ def work_view(qtbot, window, tmp_path):
     return view
 
 
-def test_ctrl_r_empieza_y_termina_una_toma(qtbot, window, work_view, backend):
+def test_ctrl_r_starts_and_ends_a_take(qtbot, window, work_view, backend):
     QTest.keyClick(window, Qt.Key.Key_R, CTRL)
     qtbot.waitUntil(lambda: work_view.takes.is_recording(), timeout=5000)
     play_into_microphone(qtbot, backend)
@@ -38,7 +40,7 @@ def test_ctrl_r_empieza_y_termina_una_toma(qtbot, window, work_view, backend):
     assert not work_view.takes.is_recording() and backend.running_streams == 0
 
 
-def test_ctrl_shift_k_recorre_la_cuenta_previa(window, work_view):
+def test_ctrl_shift_k_cycles_the_count_in(window, work_view):
     controller = work_view.controller
     first = controller.click_settings().count_in_bars
     QTest.keyClick(window, Qt.Key.Key_K, CTRL_SHIFT)
@@ -48,7 +50,7 @@ def test_ctrl_shift_k_recorre_la_cuenta_previa(window, work_view):
     assert controller.click_settings().count_in_bars not in (second,)
 
 
-def test_ctrl_shift_m_abre_la_anotacion_en_la_posicion_actual(qtbot, window, work_view):
+def test_ctrl_shift_m_opens_the_annotation_at_the_current_position(qtbot, window, work_view):
     work_view.controller.seek(2.0)
     opened: list[AnnotationDialog] = []
 

@@ -1,7 +1,8 @@
-"""Tema claro de punta a punta: Ajustes con clics y teclas reales sobre la ventana con una obra de banda abierta.
-Elegir Claro y Guardar cambia en vivo, sin reiniciar, la paleta de la ventana, el fondo, los chips, el transporte, el
-logo del encabezado y los visores; volver a Oscuro los devuelve. La acción de la paleta de comandos pasa por los
-tres."""
+"""Light theme end to end: Settings with real clicks and keys on the window with a band work open.
+Choosing Light and Save changes live, without restarting, the window palette, the background, the chips, the transport,
+the
+header logo and the viewers; going back to Dark restores them. The command palette action goes through all
+three."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,7 +15,7 @@ from PySide6.QtGui import QImage, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QWidget
 from test_color_palette_e2e import open_settings
-from test_curated_tracks_e2e import SECONDS, WORK_ID, english, process_pool, window  # noqa: F401
+from test_curated_tracks_e2e import SECONDS, WORK_ID, window  # noqa: F401
 from test_mix_integration_e2e import TONES, open_band_work
 from test_mix_ui_e2e import click
 
@@ -24,6 +25,8 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.viewers.drums.drum_viewer import OffscreenDrums
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
+
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +48,7 @@ def band_work(window, qtbot, tmp_path, monkeypatch) -> Path:
 
 
 def choose_theme(qtbot, dialog: SettingsDialog, name: str) -> None:
-    """Abre la lista del combo con un clic y elige la opción con las flechas y Enter (como choose_palette)."""
+    """Opens the combo list with a click and chooses the option with the arrows and Enter (like choose_palette)."""
     combo = dialog.theme_combo
     click(combo)
     popup = combo.view()
@@ -63,11 +66,11 @@ def choose_theme(qtbot, dialog: SettingsDialog, name: str) -> None:
 def save_settings(dialog: SettingsDialog) -> None:
     click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save))
     assert dialog.result() == SettingsDialog.DialogCode.Accepted
-    dialog.save()  # lo que hace MainWindow.show_settings al volver de exec()
+    dialog.save()  # what MainWindow.show_settings does when returning from exec()
 
 
 def mean_lightness(widget: QWidget) -> float:
-    """La luminosidad media (0 a 255) del widget tal como se pinta."""
+    """The mean lightness (0 to 255) of the widget as it is painted."""
     QApplication.processEvents()
     image = widget.grab().toImage().convertToFormat(QImage.Format.Format_RGB888)
     raw = np.frombuffer(image.constBits(), dtype=np.uint8, count=image.bytesPerLine() * image.height())
@@ -85,7 +88,7 @@ def snapshot(window) -> dict:
             "falling": work_view.stage.falling.palette().background.name()}
 
 
-def test_ajustes_claro_y_guardar_cambia_todo_en_vivo_y_oscuro_lo_devuelve(qtbot, window, band_work, tmp_path):
+def test_settings_light_and_save_changes_everything_live_and_dark_restores_it(qtbot, window, band_work, tmp_path):
     dark = snapshot(window)
     assert dark["window"] == "#14100d" and dark["logo"] == brand.WORDMARK_PATH
     dialog = open_settings(qtbot, window)
@@ -114,7 +117,7 @@ def test_ajustes_claro_y_guardar_cambia_todo_en_vivo_y_oscuro_lo_devuelve(qtbot,
         assert abs(back[name] - dark[name]) < 4, name
 
 
-def test_cancelar_devuelve_el_tema_de_antes(qtbot, window, band_work):
+def test_cancel_restores_the_previous_theme(qtbot, window, band_work):
     dialog = open_settings(qtbot, window)
     choose_theme(qtbot, dialog, theme.LIGHT)
     assert theme.is_light()
@@ -123,8 +126,8 @@ def test_cancelar_devuelve_el_tema_de_antes(qtbot, window, band_work):
     assert window.settings.theme == theme.SYSTEM
 
 
-def test_los_visores_propios_se_repintan_sin_reiniciar(qapp):
-    """Un visor ya dibujado (con su batería en caché) toma los colores nuevos en el cuadro siguiente."""
+def test_the_own_viewers_repaint_without_restarting(qapp):
+    """A viewer already drawn (with its drum kit cached) takes the new colors on the next frame."""
     scene = OffscreenDrums()
     scene.set_note_color(theme.ACCENT)
     scene.place_offscreen(640, 240, 1.0, 1.0)
@@ -135,7 +138,7 @@ def test_los_visores_propios_se_repintan_sin_reiniciar(qapp):
     assert render_frame(QuadFrame(scene), 640, 240, 1.0) == dark
 
 
-def test_la_accion_de_la_paleta_de_comandos_pasa_por_los_tres_temas(qtbot, window, band_work):
+def test_the_command_palette_action_cycles_through_the_three_themes(qtbot, window, band_work):
     assert "cycle_theme" in SHORTCUTS_BY_ID and not SHORTCUTS_BY_ID["cycle_theme"].keys
     action = window.actions_by_id["cycle_theme"]
     seen = []

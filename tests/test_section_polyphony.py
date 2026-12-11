@@ -1,5 +1,5 @@
-"""Polifonía de una pista (TRN-06): voces por cuadro de la salida de Basic Pitch y la regla de sección, más cuándo una
-pista se mide y qué modo le da la medida."""
+"""Polyphony of a track (TRN-06): voices per frame of the Basic Pitch output and the section rule, plus when a
+track is measured and which mode the measurement gives it."""
 import numpy as np
 import pytest
 

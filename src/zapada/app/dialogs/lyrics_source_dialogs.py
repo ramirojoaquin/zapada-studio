@@ -1,5 +1,5 @@
-"""Diálogos para elegir la letra (COMP-16): búsqueda en LRCLIB con el título y el artista que el usuario ve y puede
-cambiar, y texto pegado. La búsqueda corre en segundo plano y solo sale cuando el usuario aprieta Buscar."""
+"""Dialogs to choose the lyrics (COMP-16): LRCLIB search with the title and artist the user sees and can change, and
+pasted text. The search runs in the background and goes out only when the user presses Search."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
@@ -29,7 +29,7 @@ RESULT_ROLE = Qt.ItemDataRole.UserRole
 
 
 def result_text(result: LrclibResult) -> str:
-    """Una línea de la lista de resultados: título, artista, álbum, duración y si la letra trae tiempos."""
+    """One line of the results list: title, artist, album, duration and whether the lyrics carry timestamps."""
     parts = [result.title, result.artist]
     if result.album:
         parts.append(result.album)
@@ -45,7 +45,7 @@ def result_text(result: LrclibResult) -> str:
 
 
 class LrclibSearchDialog(QDialog):
-    """Título y artista editables, botón Buscar y la lista de resultados; `chosen_result()` es el que se eligió."""
+    """Editable title and artist, Search button and the results list; `chosen_result()` is the one that was picked."""
 
     def __init__(self, title: str, artist: str, duration: float | None, client: LrclibClient | None = None,
                  parent: QWidget | None = None) -> None:
@@ -57,7 +57,7 @@ class LrclibSearchDialog(QDialog):
         self.setMinimumWidth(560)
         self._duration = duration
         self._client = client or LrclibClient()
-        self.search_task = LatestTask("buscar la letra en LRCLIB", self)
+        self.search_task = LatestTask("search the lyrics in LRCLIB", self)
         self.search_task.finished.connect(self._show_results)
         self.search_task.failed.connect(self._show_failure)
         self.title_edit = QLineEdit(title)
@@ -108,7 +108,7 @@ class LrclibSearchDialog(QDialog):
         self.buttons.rejected.connect(self.reject)
 
     def search(self) -> None:
-        """Pide a LRCLIB lo que dicen hoy los campos."""
+        """Asks LRCLIB for what the fields say now."""
         title, artist = self.title_edit.text(), self.artist_edit.text()
         if not title.strip():
             self.status.setText(translate("LyricsSourceDialog", "Type the title of the song first."))
@@ -144,8 +144,8 @@ class LrclibSearchDialog(QDialog):
         if not results:
             self.status.setText(translate("LyricsSourceDialog", "LRCLIB has no lyrics for that title and artist."))
             return
-        self.status.setText(translate("LyricsSourceDialog", "{count} results. The ones closest in length to this "
-                                                              "work come first.").format(count=len(results)))
+        self.status.setText(translate("LyricsSourceDialog", "%n results. The ones closest in length to this work "
+                                                              "come first.", None, len(results)))
         usable = next((row for row in range(self.results.count())
                        if self.results.item(row).flags() & Qt.ItemFlag.ItemIsEnabled), -1)
         if usable >= 0:
@@ -173,7 +173,7 @@ class LrclibSearchDialog(QDialog):
 
 
 class PasteLyricsDialog(QDialog):
-    """Un cuadro de texto para pegar la letra, un verso por línea; también acepta marcas de tiempo `[mm:ss.xx]`."""
+    """A text box to paste the lyrics, one verse per line; it also accepts `[mm:ss.xx]` timestamps."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)

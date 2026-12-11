@@ -1,4 +1,4 @@
-"""Proceso del mezclador: órdenes, informes de posición y niveles, proxy y cierre, con la salida nula (sin placa)."""
+"""Mixer process: commands, position and level reports, proxy and shutdown, with the null output (no sound card)."""
 import multiprocessing
 import os
 import threading
@@ -36,7 +36,7 @@ def wait_for_report(host: MixHost, timeout: float = 2.0) -> tuple:
         if report is not None:
             return report
         time.sleep(0.01)
-    raise AssertionError("el mezclador no informó la posición")
+    raise AssertionError("the mixer did not report the position")
 
 
 def test_orders_before_loading_are_ignored():

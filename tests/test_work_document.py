@@ -1,4 +1,4 @@
-"""obra.json has a single owner (zapada.works.work): validated reads, and updates under an inter-process lock."""
+"""work.json has a single owner (zapada.works.work): validated reads, and updates under an inter-process lock."""
 import json
 import multiprocessing
 
@@ -19,13 +19,13 @@ from zapada.works.work import (
 
 
 def make_work(root, document) -> WorkPaths:
-    """A work whose obra.json is exactly `document` (text for the broken ones)."""
+    """A work whose work.json is exactly `document` (text for the broken ones)."""
     paths = create_work(root)
     paths.work_file.write_text(document if isinstance(document, str) else json.dumps(document), encoding="utf-8")
     return paths
 
 
-def test_a_work_without_obra_json_reads_as_empty_but_is_required_elsewhere(tmp_path):
+def test_a_work_without_work_json_reads_as_empty_but_is_required_elsewhere(tmp_path):
     paths = WorkPaths(tmp_path)
     assert read_work_document(paths) == {}
     with pytest.raises(CodedError) as caught:
@@ -34,7 +34,7 @@ def test_a_work_without_obra_json_reads_as_empty_but_is_required_elsewhere(tmp_p
 
 
 @pytest.mark.parametrize("content", ["{broken", "[]", "3", "\"text\""])
-def test_an_obra_json_that_is_not_an_object_is_a_coded_error(tmp_path, content):
+def test_an_work_json_that_is_not_an_object_is_a_coded_error(tmp_path, content):
     paths = make_work(tmp_path, content)
     with pytest.raises(CodedError) as caught:
         load_work(tmp_path)
@@ -44,10 +44,10 @@ def test_an_obra_json_that_is_not_an_object_is_a_coded_error(tmp_path, content):
 
 def test_update_keeps_the_rest_of_the_document(tmp_path):
     paths = make_work(tmp_path, {"title": "Nocturno", "mode": {"value": "band"}})
-    written = update_work_document(paths, lambda document: document.update(title="Balada"))
-    assert written == read_work_document(paths) == {"title": "Balada", "mode": {"value": "band"}}
+    written = update_work_document(paths, lambda document: document.update(title="Sample ballad"))
+    assert written == read_work_document(paths) == {"title": "Sample ballad", "mode": {"value": "band"}}
     assert sorted(entry.name for entry in paths.transcription_dir.iterdir() if not entry.name.startswith(".")) == [
-        "obra.json"]
+        "work.json"]
 
 
 def test_update_needs_the_file_unless_creating_it(tmp_path):

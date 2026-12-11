@@ -1,6 +1,6 @@
-"""Parte una sección transcripta (coros, trompetas) en líneas: notas, MIDI, audio y entradas de tracks.json.
+"""Splits a transcribed section (choirs, trumpets) into lines: notes, MIDI, audio and tracks.json entries.
 
-Formato en docs/formats.md ("Líneas de una sección"); reparto en zapada.transcription.section_lines y audio en
+Format in docs/formats.md ("Lines of a section"); split in zapada.transcription.section_lines and audio in
 zapada.transcription.line_audio.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ ORIGIN_SECTION_LINE = "section-line"
 LINES_DIR = "lines"
 REST_FILE = "rest.flac"
 STEP_ID = "split-lines"
-# La voz cuenta como sección (los coros); la principal casi nunca pasa SECTION_SHARE y queda en 1 línea.
+# The voice counts as a section (the choirs); the lead almost never passes SECTION_SHARE and stays at 1 line.
 LINE_FAMILIES = SECTION_FAMILIES | {"voice"}
 
 
@@ -56,8 +56,8 @@ def section_of(track: str) -> str:
 
 
 def is_section_instrument(instrument: Instrument, track: str, has_children: bool = False) -> bool:
-    """Si una pista con esa ficha puede partirse en líneas: voz, metales, maderas o cuerdas frotadas; nunca la batería,
-    una línea ni una familia curada con hijas (Vientos se parte en sus cabezas, no en líneas)."""
+    """Whether a track with that sheet can be split into lines: voice, brass, woodwinds or bowed strings; never the
+    drums, a single line nor a curated family with children (Winds is split into its heads, not into lines)."""
     return (track != DRUM_TRACK and not is_line_track(track) and not has_children
             and transcription_family(instrument) in LINE_FAMILIES)
 
@@ -92,8 +92,8 @@ def remove_lines(paths: WorkPaths, section: str) -> None:
 
 
 def split_section(paths: WorkPaths, section: str) -> int:
-    """Cuenta las líneas de la sección con sus notas activas y, con 2 o más, escribe cada línea; con 1 borra las que
-    hubiera. Devuelve la cantidad de líneas."""
+    """Counts the section's lines with their active notes and, with 2 or more, writes each line; with 1 it deletes any
+    there were. Returns the number of lines."""
     started = time.monotonic()
     entry = read_tracks_manifest(paths)["tracks"].get(section)
     if not isinstance(entry, dict):
@@ -141,13 +141,14 @@ def split_section(paths: WorkPaths, section: str) -> int:
 
 
 def line_files(manifest: dict) -> dict[str, str]:
-    """El audio de cada línea de tracks.json, relativo a la carpeta de la obra (para zapada.audio.mix_proxy)."""
+    """Each line's audio from tracks.json, relative to the work folder (for zapada.audio.mix_proxy)."""
     return {track: entry["origin"]["files"][0] for track, entry in manifest.get("tracks", {}).items()
             if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE}
 
 
 def section_lines_of(manifest: dict) -> tuple[dict[str, str], frozenset[str]]:
-    """Las líneas de tracks.json con su sección, y las que no son limpias (para zapada.audio.mix_state.CuratedMix)."""
+    """The lines of tracks.json with their section, and those that are not clean (for
+    zapada.audio.mix_state.CuratedMix)."""
     lines = {track: entry["origin"]["section"] for track, entry in manifest.get("tracks", {}).items()
              if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE}
     dirty = frozenset(track for track in lines if not manifest["tracks"][track].get("is_clean", False))

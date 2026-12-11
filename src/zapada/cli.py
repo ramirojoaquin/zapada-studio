@@ -14,9 +14,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from zapada.runtime import addons, engine_environment, engine_setup, engines, installers
+from zapada.runtime import addons, engine_environment, engine_setup, engines, installers, processes
 
-DESCRIPTION = "zapada-studio: sacar temas de oído desde videos, audios, MIDI y partituras"
+DESCRIPTION = "zapada-studio: learn songs by ear from videos, audio, MIDI and scores"
 # Every PyTorch engine on the GPU reserves memory in expandable segments: less fragmentation and fewer out of memory
 # failures when sharing the card (what torch's own error suggests). A value from the environment wins.
 CUDA_ALLOCATOR_VARIABLE = "PYTORCH_CUDA_ALLOC_CONF"
@@ -66,82 +66,82 @@ def module_command(usage: str, summary: str, module: str) -> Command:
 
 
 COMMANDS: dict[str, Command] = {
-    "fetch": module_command("fetch <url|archivo> <carpeta-obra> [--title T]",
-                            "Baja el video, arma proxy all-intra y audio.wav", "zapada.works.fetch"),
-    "app": module_command("app", "Abre la app de escritorio (biblioteca, reproductor, piano roll)", "zapada.app"),
-    "transcribe-audio": Command("transcribe-audio <carpeta-obra>", "Audio a MIDI (Transkun, GPU)",
+    "fetch": module_command("fetch <url|file> <work-folder> [--title T]",
+                            "Downloads the video and builds the all-intra proxy and audio.wav", "zapada.works.fetch"),
+    "app": module_command("app", "Opens the desktop app (library, player, piano roll)", "zapada.app"),
+    "transcribe-audio": Command("transcribe-audio <work-folder>", "Audio to MIDI (Transkun, GPU)",
                                 engines.run_transkun),
-    "transcribe-piano-stem": Command("transcribe-piano-stem <carpeta-obra>",
-                                     "Transkun sobre la pista de piano separada (GPU)",
+    "transcribe-piano-stem": Command("transcribe-piano-stem <work-folder>",
+                                     "Transkun on the separated piano track (GPU)",
                                      engines.run_transkun_piano_stem),
-    "detect-mode": module_command("detect-mode <carpeta-obra>",
-                                  "Detecta el modo (piano solo, banda u orquesta) y lo guarda en obra.json",
+    "detect-mode": module_command("detect-mode <work-folder>",
+                                  "Detects the mode (solo piano, band or orchestra) and saves it in work.json",
                                   "zapada.works.detect_mode"),
-    "separate-stems": Command("separate-stems <carpeta-obra>",
-                              "Separa los instrumentos en Transcripcion/stems (GPU)",
+    "separate-stems": Command("separate-stems <work-folder>",
+                              "Separates the instruments into Transcription/stems (GPU)",
                               partial(engines.run_separation, "separate-stems")),
-    "curate-stems": Command("curate-stems <carpeta-obra>",
-                            "Cura las 6 pistas separadas y distingue batería de percusión (CPU)",
+    "curate-stems": Command("curate-stems <work-folder>",
+                            "Curates the 6 separated tracks and tells a drum kit from percussion (CPU)",
                             partial(engines.run_separation, "curate-stems")),
-    "separate-vocals": Command("separate-vocals <carpeta-obra>", "Separa la voz en voz principal y coros (GPU)",
+    "separate-vocals": Command("separate-vocals <work-folder>", "Splits the vocals into lead and backing vocals (GPU)",
                                partial(engines.run_separation, "separate-vocals")),
-    "separate-drums": Command("separate-drums <carpeta-obra>", "Separa la batería en sus 6 piezas (GPU)",
+    "separate-drums": Command("separate-drums <work-folder>", "Splits the drums into their 6 pieces (GPU)",
                               partial(engines.run_separation, "separate-drums")),
-    "lyrics": Command("lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]",
-                      "Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas",
+    "lyrics": Command("lyrics <work-folder> [--provided | --realign-verse <n>] [--replace-edited]",
+                      "Lyrics of the lead vocals with Whisper (GPU): verses, words and syllables",
                       engines.run_lyrics),
-    "separate-others": Command("separate-others <carpeta-obra>", 'Mega de 53 cabezas sobre "otros" y curación (GPU)',
+    "separate-others": Command("separate-others <work-folder>", '53 head Mega on "other" and curation (GPU)',
                                partial(engines.run_separation, "separate-others")),
-    "analyze": module_command("analyze <carpeta-obra>", "Espectrograma CQT para la app", "zapada.audio.analyze"),
-    "analyze-track": module_command("analyze-track <carpeta-obra> --track <pista> [--force]",
-                                    "Espectrograma CQT de una pista separada, a pedido (analysis/tracks/<pista>)",
+    "analyze": module_command("analyze <work-folder>", "CQT spectrogram for the app", "zapada.audio.analyze"),
+    "analyze-track": module_command("analyze-track <work-folder> --track <track> [--force]",
+                                    "CQT spectrogram of a separated track, on request (analysis/tracks/<track>)",
                                     "zapada.audio.analyze_track"),
-    "chords": module_command("chords <carpeta-obra>",
-                             "Acordes del audio (NNLS Chroma y Chordino portados a NumPy) en analysis/chords.json",
+    "chords": module_command("chords <work-folder>",
+                             "Chords of the audio (NNLS Chroma and Chordino ported to NumPy) in analysis/chords.json",
                              "zapada.chords.analyze"),
-    "structure": module_command("structure <carpeta-obra> [--replace-edited]",
-                                "Secciones de la canción (novedad sobre la autosimilitud por compás) en "
+    "structure": module_command("structure <work-folder> [--replace-edited]",
+                                "Sections of the song (novelty on the self-similarity per bar) in "
                                 "analysis/structure.json",
                                 "zapada.structure.analyze"),
-    "import-score": Command("import-score <archivo> <carpeta-salida>",
-                            "Partitura (PDF, imagen o notación digital) a MusicXML y MIDI", engines.run_import_score),
-    "set-tempo": module_command("set-tempo <carpeta-obra> <negras-por-minuto>",
-                                "Cambia el tempo de una obra de partitura y vuelve a renderizar su audio",
+    "import-score": Command("import-score <file> <output-folder>",
+                            "Score (PDF, image or digital notation) to MusicXML and MIDI", engines.run_import_score),
+    "set-tempo": module_command("set-tempo <work-folder> <quarter-notes-per-minute>",
+                                "Changes the tempo of a score work and renders its audio again",
                                 "zapada.score.set_tempo"),
-    "score": Command("score <carpeta-obra> [fuente]", "MIDI a MusicXML y PDF (borrador)", engines.run_score),
-    "mix-proxy": module_command("mix-proxy <carpeta-obra> --output <archivo> ...",
-                                "Renderiza la mezcla de pistas actual a un proxy (Optimizar)",
+    "score": Command("score <work-folder> [source]", "MIDI to MusicXML and PDF (draft)", engines.run_score),
+    "mix-proxy": module_command("mix-proxy <work-folder> --output <file> ...",
+                                "Renders the current track mix to a proxy (Optimize)",
                                 "zapada.audio.mix_proxy"),
     "transcribe-track": module_command(
-        "transcribe-track <carpeta-obra> --track <pista> --instrument <id> [--engine <motor>]",
-        "Notas de una pista separada según su instrumento", "zapada.transcription.track_transcription"),
-    "transcribe-tracks": module_command("transcribe-tracks <carpeta-obra> [--redo]",
-                                        "Notas de todas las pistas separadas, después de toda la separación",
+        "transcribe-track <work-folder> --track <track> --instrument <id> [--engine <engine>]",
+        "Notes of a separated track for its instrument", "zapada.transcription.track_transcription"),
+    "transcribe-tracks": module_command("transcribe-tracks <work-folder> [--redo]",
+                                        "Notes of every separated track, after the whole separation",
                                         "zapada.transcription.tracks_transcription"),
-    "export-video": module_command("export-video <carpeta-obra> --output <archivo.mp4> ...",
-                                   "Video MP4 de los visores con la mezcla actual (docs/formats.md)",
+    "export-video": module_command("export-video <work-folder> --output <file.mp4> ...",
+                                   "MP4 video of the viewers with the current mix (docs/formats.md)",
                                    "zapada.app.export.video_export"),
     "export-audio": module_command(
-        "export-audio <carpeta-obra> --output-dir <carpeta> --name <nombre> [--format wav|flac|mp3] [--mix] "
-        "[--track <pista> ...]", "Audio de la mezcla actual y de pistas separadas en WAV 24 bits, FLAC o MP3 "
+        "export-audio <work-folder> --output-dir <folder> --name <name> [--format wav|flac|mp3] [--mix] "
+        "[--track <track> ...]", "Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 "
         "(docs/formats.md)", "zapada.works.audio_export"),
     "clean-audio": module_command(
-        "clean-audio <carpeta-obra> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60] [--amount 0-1]",
-        "Limpia el audio original sin IA (zumbido de red, ruido y clics) en un archivo aparte (docs/formats.md)",
+        "clean-audio <work-folder> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60] [--amount 0-1]",
+        "Cleans the original audio without AI (mains hum, noise and clicks) into a separate file (docs/formats.md)",
         "zapada.works.clean_audio"),
     "export-work": module_command(
-        "export-work <carpeta-obra> --format midi|daw|package --output <archivo> [--no-audio]",
-        "MIDI de todas las partes, DAWproject o paquete .zapada de la obra",
+        "export-work <work-folder> --format midi|daw|package --output <file> [--no-audio]",
+        "MIDI of every part, DAWproject or .zapada package of the work",
         "zapada.works.export_job"),
-    "render-parts": module_command("render-parts <carpeta-obra> [--part <pista>]",
-                                   "Audio MIDI de cada parte con el sonido de su instrumento (caché en midi/renders)",
+    "render-parts": module_command("render-parts <work-folder> [--part <track>]",
+                                   "MIDI audio of each part with the sound of its instrument (cached in midi/renders)",
                                    "zapada.audio.part_audio"),
     "install-piano-sound": Command("install-piano-sound",
-                                   "Instala el piano abierto (Salamander) y compila sfizz (Linux y macOS)",
+                                   "Installs the open piano (Salamander) and builds sfizz (Linux and macOS)",
                                    installers.run_install_piano_sound),
-    "install-tessdata": Command("install-tessdata", "Instala el modelo de texto completo de Audiveris (tessdata)",
+    "install-tessdata": Command("install-tessdata", "Installs the full text model of Audiveris (tessdata)",
                                 installers.run_install_tessdata),
-    "install-desktop": Command("install-desktop", "Instala el lanzador en el menú de aplicaciones (solo Linux)",
+    "install-desktop": Command("install-desktop", "Installs the launcher in the applications menu (Linux only)",
                                installers.run_install_desktop),
     "install-addon": Command("install-addon <audiveris|musescore>",
                              "Installs Audiveris (with its tessdata) or MuseScore 4 in the data folder",
@@ -156,7 +156,8 @@ COMMANDS: dict[str, Command] = {
                                 "Checks an installed app without a window: Qt, libmpv, Rubber Band, sfizz, PortAudio, "
                                 "FFmpeg and FluidSynth", "zapada.app.self_test"),
     "update-translations": Command("update-translations",
-                                   "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
+                                   "Extracts the interface texts to a .ts per language and compiles the finished "
+                                   "ones (development)",
                                    installers.run_update_translations),
 }
 
@@ -169,7 +170,7 @@ def usage_text() -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     return argparse.ArgumentParser(
-        prog="zapada-studio", usage="zapada-studio <comando> [argumentos]   (zapada-studio <comando> -h: su ayuda)",
+        prog="zapada-studio", usage="zapada-studio <command> [arguments]   (zapada-studio <command> -h: its help)",
         description=f"{DESCRIPTION}\n\n{usage_text()}", formatter_class=argparse.RawDescriptionHelpFormatter)
 
 
@@ -183,9 +184,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 0
     if received[0] not in COMMANDS:
-        print(f"Comando desconocido: {received[0]}", file=sys.stderr)
+        print(f"Unknown command: {received[0]}", file=sys.stderr)
         parser.print_help(sys.stderr)
         return EXIT_USAGE
+    processes.exit_with_parent_from_environment()
     engine_environment.activate()
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
     os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")

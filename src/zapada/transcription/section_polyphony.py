@@ -1,23 +1,22 @@
-"""Cuántas voces a la vez tiene una pista (TRN-06): si una cabeza curada de cuerdas frotadas es un solista o una
-sección.
+"""How many voices at once a track has (TRN-06): whether a curated bowed strings head is a soloist or a section.
 
-Se mide sobre la salida "nota" de Basic Pitch (probabilidad por cuadro y semitono, 88 semitonos desde el la 0). En
-cada cuadro donde la pista suena (a menos de ACTIVE_BELOW_PEAK_DB de su cuadro más fuerte y con alguna altura sobre
-PEAK_THRESHOLD) se cuentan las alturas que son un máximo local sobre ese umbral, de la más fuerte a la más débil,
-sin contar las que caen a 1 semitono de otra ya contada ni un armónico arriba de una más fuerte (los semitonos de
-zapada.transcription.basic_pitch_notes). La polifonía es la parte de esos cuadros con 2 voces o más.
+It is measured on Basic Pitch's "note" output (probability per frame and semitone, 88 semitones from A0). In each
+frame where the track sounds (within ACTIVE_BELOW_PEAK_DB of its strongest frame and with some pitch above
+PEAK_THRESHOLD) the pitches that are a local maximum above that threshold are counted, from the strongest to the
+weakest, not counting those within 1 semitone of one already counted nor a harmonic above a stronger one (the semitones
+of zapada.transcription.basic_pitch_notes). Polyphony is the share of those frames with 2 voices or more.
 
-Medido en las pistas sueltas de URMP (docs/app.md, "Secciones de cuerdas"): los 62 instrumentos solos dan de 0,00 a
-0,30 (el segundo violín de K515, con dobles cuerdas) y las 13 sumas de 2 a 5 instrumentos dan de 0,56 a 0,91. Con
-SECTION_POLYPHONY a mitad de camino, la pista es una sección y va a Basic Pitch con varias voces; si no, es una
-línea sola y sigue en SwiftF0.
+Measured on URMP's separate tracks (docs/app.md, "String sections"): the 62 solo instruments give 0.00 to 0.30
+(K515's second violin, with double stops) and the 13 sums of 2 to 5 instruments give 0.56 to 0.91. With
+SECTION_POLYPHONY halfway, the track is a section and goes to Basic Pitch with several voices; otherwise it is a
+single line and stays on SwiftF0.
 
-En una sección de cuerdas frotadas Basic Pitch también escribe, más suaves, los armónicos altos de las notas (la 12.ª,
-las 2 octavas, la 17.ª y la 19.ª: un fa6 y un do7 sobre un fa4), que el visor del violín tomaba como la melodía. De las
-notas de una sección se quitan las que caen uno de esos intervalos arriba de otra más fuerte que suena a la vez
-(`drop_high_overtones`); la octava queda, porque en una sección es un doblaje real (medido en docs/app.md).
+In a bowed strings section Basic Pitch also writes, softer, the notes' high harmonics (the 12th, the 2 octaves, the
+17th and the 19th: an F6 and a C7 over an F4), which the violin viewer took as the melody. From a section's notes those
+that fall one of those intervals above another stronger one sounding at the same time are removed
+(`drop_high_overtones`); the octave stays, because in a section it is a real doubling (measured in docs/app.md).
 
-Solo usa numpy: lo importa el motor de altura (extra `pitch`) y lo prueba la app.
+It only uses numpy: the pitch engine (extra `pitch`) imports it and the app tests it.
 """
 from __future__ import annotations
 
@@ -30,15 +29,16 @@ from zapada.transcription.basic_pitch_notes import OVERTONE_SEMITONES
 PEAK_THRESHOLD = 0.3
 ACTIVE_BELOW_PEAK_DB = 35.0
 SECTION_POLYPHONY = 0.45
-# Menos cuadros activos que esto (0,6 s a 86 cuadros por segundo) no alcanzan para medir: la pista cuenta como solista.
+# Fewer active frames than this (0.6 s at 86 frames per second) are not enough to measure: the track counts as a
+# soloist.
 MIN_ACTIVE_FRAMES = 50
-# Los armónicos que se quitan de una sección: todos los de zapada.transcription.basic_pitch_notes menos la octava.
+# The harmonics removed from a section: all those of zapada.transcription.basic_pitch_notes except the octave.
 HIGH_OVERTONE_SEMITONES = OVERTONE_SEMITONES - {12}
 
 
 def frame_voices(frame: np.ndarray) -> int:
-    """Las voces de un cuadro: máximos locales sobre PEAK_THRESHOLD que no son vecinos ni armónicos de uno más
-    fuerte."""
+    """A frame's voices: local maxima above PEAK_THRESHOLD that are neither neighbors nor harmonics of a stronger
+    one."""
     padded = np.concatenate(([-1.0], frame, [-1.0]))
     is_peak = (frame >= PEAK_THRESHOLD) & (frame >= padded[:-2]) & (frame >= padded[2:])
     kept: list[int] = []
@@ -50,9 +50,9 @@ def frame_voices(frame: np.ndarray) -> int:
 
 
 def measure_polyphony(note: np.ndarray, frame_db: np.ndarray) -> float:
-    """La parte de los cuadros activos con 2 voces o más (0 si hay menos de MIN_ACTIVE_FRAMES activos).
+    """The share of active frames with 2 voices or more (0 if there are fewer than MIN_ACTIVE_FRAMES active).
 
-    `note` es la salida "nota" de Basic Pitch (cuadros por 88 semitonos) y `frame_db` el nivel de cada cuadro en dB."""
+    `note` is Basic Pitch's "note" output (frames by 88 semitones) and `frame_db` each frame's level in dB."""
     frames = min(len(note), len(frame_db))
     if frames == 0:
         return 0.0
@@ -65,7 +65,7 @@ def measure_polyphony(note: np.ndarray, frame_db: np.ndarray) -> float:
 
 
 def frame_levels(audio: np.ndarray, hop: float, frames: int) -> np.ndarray:
-    """El nivel RMS en dB de cada cuadro del modelo (2 saltos de audio desde su inicio)."""
+    """The RMS level in dB of each model frame (2 audio hops from its start)."""
     width = round(2 * hop)
     levels = np.empty(frames, dtype=np.float64)
     for index in range(frames):
@@ -80,8 +80,8 @@ def is_section(polyphony: float) -> bool:
 
 
 def drop_high_overtones(events: list[dict]) -> list[dict]:
-    """Los eventos (`pitch`, `start`, `end`, `amplitude`) sin los que caen un armónico alto (HIGH_OVERTONE_SEMITONES)
-    arriba de otro más fuerte que suena a la vez. Mantiene el orden."""
+    """The events (`pitch`, `start`, `end`, `amplitude`) without those that fall a high harmonic
+    (HIGH_OVERTONE_SEMITONES) above another stronger one sounding at the same time. It keeps the order."""
     ordered = sorted(events, key=lambda event: event["start"])
     starts = [event["start"] for event in ordered]
 

@@ -1,7 +1,7 @@
-"""Track mixer and Yo toco in the work view: it joins the Tracks panel, the Yo toco switch and panel and the header
-chips with the mix player.
+"""Track mixer and Play along in the work view: it joins the Tracks panel, the Play along switch and panel and the
+header chips with the mix player.
 
-The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of obra.json
+The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of work.json
 (decision 15): the interface asks it for each change through its API and redraws on each `mix_state_changed`.
 """
 from __future__ import annotations
@@ -148,7 +148,7 @@ class WorkChips(QWidget):
 
     def _retranslate(self) -> None:
         count = max(1, len(self._tracks))
-        self.tracks_chip.setText(self.tr("1 track") if count == 1 else self.tr("{count} tracks").format(count=count))
+        self.tracks_chip.setText(self.tr("%n tracks", None, count))
         self.tracks_chip.setToolTip(
             ", ".join(track_label(track) for track in self._tracks) if self._tracks
             else self.tr("Recording without separating: Separate instruments in the Work panel"))
@@ -160,7 +160,7 @@ class WorkChips(QWidget):
 
 
 def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: str | None) -> str:
-    """The name of the Yo toco part in the current language: the chosen instrument if it has no track of its own; a
+    """The name of the Play along part in the current language: the chosen instrument if it has no track of its own; a
     curated unit, with its name even if it carries its suggested instrument. The header asks for it again when the
     language changes."""
     if track is None:
@@ -174,7 +174,7 @@ def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: s
 
 class MixSection(QObject):
     """Everything about the mixer in the work view. Without more than one separated track (a Piano solo work or one not
-    separated) there is no Tracks or Yo toco."""
+    separated) there is no Tracks or Play along."""
 
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)
@@ -372,7 +372,7 @@ class MixSection(QObject):
                 for command in self.panel.curation_commands()]
 
     def _on_curation_changed(self) -> None:
-        """The curation changed: the tracks of the panel and of Yo toco are rebuilt with the new units."""
+        """The curation changed: the tracks of the panel and of Play along are rebuilt with the new units."""
         if self.paths is None or not self.is_available():
             return
         self._show_work(self.paths, self._parts_with_notes, self._has_score)
@@ -392,7 +392,7 @@ class MixSection(QObject):
         return True
 
     def _is_play_along_blocked(self) -> bool:
-        """The Yo toco actions in a work with a mixer but a single kept track say why they do nothing."""
+        """The Play along actions in a work with a mixer but a single kept track say why they do nothing."""
         if self._is_blocked():
             return True
         if self._is_play_along_possible:
@@ -424,7 +424,7 @@ class MixSection(QObject):
         self.player.set_play_along(is_enabled)
 
     def toggle_enabled(self) -> None:
-        """Y shortcut: turns Yo toco on or off; without a chosen part it opens the panel to choose it."""
+        """Y shortcut: turns Play along on or off; without a chosen part it opens the panel to choose it."""
         if self._is_play_along_blocked():
             return
         self.set_enabled(not self.player.mix_state().is_your_part_enabled)
@@ -445,7 +445,7 @@ class MixSection(QObject):
             anchor = self.panel.presets
         self.popover.popup_below(anchor)
 
-    # Undo and redo (TRK-04): M, S, volumes, shortcuts and Yo toco, only within the session.
+    # Undo and redo (TRK-04): M, S, volumes, shortcuts and Play along, only within the session.
 
     def can_undo(self) -> bool:
         return self.is_available() and self.player.can_undo_mix()

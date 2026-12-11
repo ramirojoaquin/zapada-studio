@@ -1,7 +1,7 @@
-"""Paleta para daltónicos de punta a punta (COMP-28): la ventana principal con una obra de banda abierta y el diálogo
-de Ajustes con clics y teclas reales. Elegir la paleta cambia en vivo, sin reiniciar, el color de los carriles de la
-multipista, de las filas del panel Pistas y de los visores; Cancelar la devuelve, Guardar la recuerda, el clic derecho
-vuelve a Estándar y la acción de la paleta de comandos la alterna."""
+"""Color-blind palette end to end (COMP-28): the main window with a band work open and the Settings dialog
+with real clicks and keys. Choosing the palette changes live, without restarting, the color of the multitrack
+lanes, of the Tracks panel rows and of the viewers; Cancel reverts it, Save remembers it, right click
+goes back to Standard and the command palette action toggles it."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,7 +11,7 @@ from mix_work import make_mix_work
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialogButtonBox
-from test_curated_tracks_e2e import SECONDS, WORK_ID, controller, english, lane, process_pool, window  # noqa: F401
+from test_curated_tracks_e2e import SECONDS, WORK_ID, controller, lane, window  # noqa: F401
 from test_mix_integration_e2e import TONES, open_band_work
 from test_mix_ui_e2e import click, right_click
 
@@ -19,6 +19,8 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import color_palettes, theme
+
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
 
 STANDARD_BASS = "#52d0b3"
 COLORBLIND_BASS = "#009e73"
@@ -40,7 +42,7 @@ def band_work(window, qtbot, tmp_path, monkeypatch) -> Path:
 
 
 def bass_bar_color(window) -> str:
-    """El color de la barra de la cabecera del carril del bajo, tal como está pintado (hoja de estilos)."""
+    """The color of the bass lane header bar, as it is painted (style sheet)."""
     return lane(window, "bass").color_bar.styleSheet().split("background: ")[1].split(";")[0]
 
 
@@ -52,8 +54,9 @@ def open_settings(qtbot, window) -> SettingsDialog:
 
 
 def choose_palette(qtbot, dialog: SettingsDialog, name: str) -> None:
-    """Abre la lista del combo con un clic, baja o sube con las flechas hasta la opción y la elige con Enter (un clic
-    recién abierta la lista Qt lo ignora durante el intervalo de doble clic)."""
+    """Opens the combo list with a click, goes down or up with the arrows to the option and chooses it with Enter (a
+    click
+    right after the list opens is ignored by Qt during the double-click interval)."""
     combo = dialog.palette_combo
     click(combo)
     popup = combo.view()
@@ -68,7 +71,7 @@ def choose_palette(qtbot, dialog: SettingsDialog, name: str) -> None:
     qtbot.waitUntil(lambda: combo.currentData() == name)
 
 
-def test_el_combo_de_ajustes_cambia_los_colores_en_vivo_y_cancelar_los_devuelve(qtbot, window, band_work):
+def test_the_settings_combo_changes_the_colors_live_and_cancel_restores_them(qtbot, window, band_work):
     assert bass_bar_color(window) == STANDARD_BASS
     dialog = open_settings(qtbot, window)
     assert dialog.palette_combo.currentData() == color_palettes.STANDARD
@@ -83,7 +86,7 @@ def test_el_combo_de_ajustes_cambia_los_colores_en_vivo_y_cancelar_los_devuelve(
     assert window.settings.color_palette == color_palettes.STANDARD
 
 
-def test_guardar_recuerda_la_paleta_y_el_clic_derecho_vuelve_a_estandar(qtbot, window, band_work, tmp_path):
+def test_save_remembers_the_palette_and_right_click_goes_back_to_standard(qtbot, window, band_work, tmp_path):
     dialog = open_settings(qtbot, window)
     choose_palette(qtbot, dialog, color_palettes.COLORBLIND)
     right_click(dialog.palette_combo)
@@ -94,14 +97,14 @@ def test_guardar_recuerda_la_paleta_y_el_clic_derecho_vuelve_a_estandar(qtbot, w
     save = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save)
     click(save)
     assert dialog.result() == SettingsDialog.DialogCode.Accepted
-    dialog.save()  # lo que hace MainWindow.show_settings al volver de exec()
+    dialog.save()  # what MainWindow.show_settings does when returning from exec()
     assert window.settings.color_palette == color_palettes.COLORBLIND
     reopened = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     assert reopened.color_palette == color_palettes.COLORBLIND
     assert bass_bar_color(window) == COLORBLIND_BASS
 
 
-def test_los_visores_y_el_mezclador_toman_la_paleta_al_instante(qtbot, window, band_work):
+def test_the_viewers_and_the_mixer_take_the_palette_instantly(qtbot, window, band_work):
     work_view = window.work_view
     standard_hand = work_view.stage.keyboard.palette().right_hand.name()
     assert standard_hand == theme.RIGHT_HAND.name() == "#fa9b1d"
@@ -113,7 +116,7 @@ def test_los_visores_y_el_mezclador_toman_la_paleta_al_instante(qtbot, window, b
     assert COLORBLIND_BASS in strip.color_bar.styleSheet()
 
 
-def test_la_accion_de_la_paleta_de_comandos_alterna_y_su_marca_la_sigue(qtbot, window, band_work):
+def test_the_command_palette_action_toggles_and_its_check_mark_follows(qtbot, window, band_work):
     assert "toggle_colorblind_palette" in SHORTCUTS_BY_ID
     action = window.actions_by_id["toggle_colorblind_palette"]
     assert action.isCheckable() and not action.isChecked()

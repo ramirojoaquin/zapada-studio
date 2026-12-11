@@ -65,7 +65,7 @@ def test_measure_starts_and_pickup():
     starts = measure_starts(beats, [1.0, 3.0, 5.0])
     assert starts == [2, 6, 10]
     lengths = measure_lengths(starts, 12)
-    assert lengths[0] == (0, 2)  # anacrusa de 2 pulsos
+    assert lengths[0] == (0, 2)  # pickup of 2 beats
     assert lengths[1] == (2, 4)
 
 
@@ -94,6 +94,6 @@ def test_notatable_length_keeps_start_and_end_on_one_grid():
 def test_is_writable_cuts_at_beats_and_needs_one_grid_per_piece():
     from omr_tools.grid import is_writable
     assert is_writable(Fraction(3, 4), Fraction(4, 3))  # a sixteenth and then a third of the next beat
-    assert not is_writable(Fraction(5, 4), Fraction(5, 3))  # mezcla cuartos y tercios en el mismo pulso
+    assert not is_writable(Fraction(5, 4), Fraction(5, 3))  # mixes quarters and thirds on the same beat
     assert is_writable(Fraction(0), Fraction(2))
     assert not is_writable(Fraction(1), Fraction(1))

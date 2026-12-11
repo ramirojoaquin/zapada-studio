@@ -15,14 +15,14 @@ from zapada.works.markers import read_markers_file
 
 
 @pytest.fixture(autouse=True)
-def ajustes_aislados(tmp_path):
+def isolated_settings(tmp_path):
     """The preferences (QSettings) go to a temporary folder, never to ~/.config."""
     from PySide6.QtCore import QSettings
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "config"))
 
 
 @pytest.fixture
-def espanol(qapp):
+def spanish(qapp):
     """The interface in Spanish (the app starts in English); restored at the end."""
     assert install_language("es")
     yield
@@ -86,7 +86,7 @@ def test_reads_unsorted_downbeats_and_sorts_them(qtbot, tmp_path):
     assert [d.time for d in read_markers_file(path).downbeats] == [1.0, 9.0]
 
 
-def test_the_panel_counts_and_asks_for_confirmation(qtbot, tmp_path, monkeypatch, espanol):
+def test_the_panel_counts_and_asks_for_confirmation(qtbot, tmp_path, monkeypatch, spanish):
     document = MarkersDocument(tmp_path / "markers.json")
     panel = MarkersPanel()
     qtbot.addWidget(panel)

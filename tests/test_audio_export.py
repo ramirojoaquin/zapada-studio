@@ -1,5 +1,5 @@
-"""Exportación de audio (COMP-19): cada formato, la mezcla igual a la que suena, pistas separadas, el loop, la
-velocidad y los errores explícitos."""
+"""Audio export (COMP-19): each format, the mix equal to what sounds, separated tracks, the loop, the
+speed and the explicit errors."""
 from __future__ import annotations
 
 import io
@@ -58,7 +58,7 @@ def test_each_format_is_written_with_its_container_and_depth(tmp_path, audio_for
     assert (info.format, info.subtype, info.channels, info.samplerate) == (container, subtype, 2, RATE)
     assert info.duration == pytest.approx(SECONDS, abs=0.1)
     audio, _rate = soundfile.read(str(written[0]), dtype="float32")
-    # Dos senoidales de amplitud 0,2 suenan con un RMS de 0,2 (la suma de sus potencias).
+    # Two sines of amplitude 0.2 sound with an RMS of 0.2 (the sum of their powers).
     assert rms(audio) == pytest.approx(SOURCE_LEVEL, rel=0.1)
 
 

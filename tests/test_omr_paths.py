@@ -8,7 +8,7 @@ from omr_tools.paths import resolve_omr_outputs
 
 
 def test_transcription_folder_uses_the_contract_layout(tmp_path):
-    (tmp_path / "obra.json").write_text("{}")
+    (tmp_path / "work.json").write_text("{}")
     outputs = resolve_omr_outputs(tmp_path)
     assert outputs.musicxml == tmp_path / "score" / "omr.musicxml"
     assert outputs.midi == tmp_path / "midi" / "omr.mid"

@@ -1,6 +1,6 @@
-"""Sensibilidad y motor por pista: el puntaje del umbral de presencia, el corte por sensibilidad (el de por
-defecto es exactamente el de TRN-07), los candidatos por motor, la reescritura de las notas activas y las obras
-viejas sin candidatos."""
+"""Sensitivity and engine per track: the presence threshold score, the cut by sensitivity (the default
+one is exactly that of TRN-07), the candidates per engine, the rewriting of the active notes and the old
+works without candidates."""
 import io
 import json
 
@@ -58,7 +58,7 @@ from zapada.transcription.track_transcription import transcribe_track
 from zapada.works.pipeline import Resource
 from zapada.works.work import WorkPaths
 
-# --- El corte de TRN-07, tal como era antes de la sensibilidad y el motor por pista (la referencia)
+# --- The TRN-07 cut, as it was before sensitivity and the per-track engine (the reference)
 # --------------------------------------------
 
 def legacy_is_bleed(note_: dict, spectrum: NoteSpectrum, source, below_db: float) -> bool:
@@ -92,8 +92,8 @@ def legacy_gate_notes(notes, track, mix_levels=None, source=None, bleed_below_db
 
 
 def busy_track() -> tuple[np.ndarray, np.ndarray, list[dict]]:
-    """Una pista con de todo (pasajes fuertes y suaves, silencio, ruido, el eco de otra pista) y notas al azar que
-    caen cerca y lejos de cada corte; la otra pista es la fuente del sangrado."""
+    """A track with everything (loud and soft passages, silence, noise, the echo of another track) and random notes that
+    fall near and far from each cut; the other track is the source of the bleed."""
     rng = np.random.default_rng(11)
     lead = np.concatenate([played(60, 4.0, -15.0), silence(2.0), played(67, 4.0, -18.0), silence(6.0)])
     own = np.concatenate([played(57, 3.0, -20.0), noise(2.0, -45.0), played(64, 3.0, -42.0), silence(1.0),
@@ -149,7 +149,7 @@ def test_the_failed_check_follows_the_order_of_trn07():
     assert score.failed_check(-5) is None and PresenceScores(4, 4, 1).failed_check(2) == "noise"
 
 
-# --- Candidatos y elección
+# --- Candidates and choice
 # ---------------------------------------------------------------------------------------------
 
 def candidates_of(notes: list[dict], scores: list[PresenceScores], mode: str = "polyphonic") -> NoteCandidates:
@@ -202,7 +202,8 @@ def test_unreadable_candidates_are_a_coded_error(tmp_path, payload):
     assert caught.value.info.code == "note-candidates-unreadable"
 
 
-# --- Motores por ficha y cola ---------------------------------------------------------------------------------------
+# --- Engines per profile and queue
+# ---------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("instrument_id, engines", [
     ("tenor", ["swift-f0", "basic-pitch", "transkun"]), ("bass-4-string", ["swift-f0", "basic-pitch", "transkun"]),
@@ -218,7 +219,8 @@ def test_a_transkun_job_takes_the_gpu_slot_even_when_the_sheet_recommends_anothe
     assert transcription_resource(build_arguments(tmp_path, "guitar", "guitar")) == Resource.CPU
 
 
-# --- La etapa y la reescritura del activo --------------------------------------------------------------------------
+# --- The stage and the rewriting of the active one
+# --------------------------------------------------------------------------
 
 def bass_work(tmp_path) -> WorkPaths:
     paths = make_work(tmp_path / "obra", {"bass": -20.0}, seconds=8.0)
@@ -247,7 +249,7 @@ def test_a_transcription_keeps_every_candidate_and_writes_the_default_cut(tmp_pa
     assert active_pitches(paths) == [45]
     assert (entry["dropped_silent"], entry["dropped_bleed"], entry["dropped_noise"]) == (1, 0, 2)
     assert entry["sensitivity"] == 0 and entry["engine"] == entry["recommended_engine"] == "swift-f0"
-    assert entry["candidates"]["swift-f0"]["file"] == "Transcripcion/midi/track-bass.swift-f0.candidates.json"
+    assert entry["candidates"]["swift-f0"]["file"] == "Transcription/midi/track-bass.swift-f0.candidates.json"
     candidates = read_candidates(candidates_file(paths, "bass", "swift-f0"))
     assert len(candidates.notes) + len(candidates.discarded) == len(BASS_EVENTS)
     assert candidates.mode == "monophonic" and candidates.instrument == "bass-4-string"
@@ -296,7 +298,7 @@ def test_an_engine_the_sheet_does_not_take_is_refused(tmp_path):
 def test_a_closer_echo_of_the_lead_comes_back_when_the_sensitivity_goes_up(tmp_path):
     paths = make_work(tmp_path / "obra", {"lead_vocals": -20.0, "backing_vocals": -30.0})
     lead = np.concatenate([silence(1.0, RATE), played(60, 2.0, -15.0, RATE), silence(1.0, RATE)])
-    # El eco 18 dB por debajo: con el corte de 15 dB es sangrado; 3 niveles más permisivo, ya no.
+    # The echo 18 dB below: with the 15 dB cut it is bleed; 3 levels more permissive, it no longer is.
     choir = lead * 10 ** (-18 / 20) + np.concatenate([silence(2.0, RATE), played(64, 1.0, -22.0, RATE),
                                                        silence(1.0, RATE)])
     write_stem(paths.stems_dir / "lead_vocals.flac", lead)
@@ -311,7 +313,7 @@ def test_a_closer_echo_of_the_lead_comes_back_when_the_sensitivity_goes_up(tmp_p
 
 def test_an_old_entry_without_candidates_cannot_be_adjusted_but_still_reads(tmp_path):
     paths = WorkPaths(tmp_path)
-    old = {"source": "track-bass", "file": "Transcripcion/midi/track-bass.notes.json", "instrument": "bass-4-string",
+    old = {"source": "track-bass", "file": "Transcription/midi/track-bass.notes.json", "instrument": "bass-4-string",
            "mode": "monophonic", "engine": "swift-f0", "notes": 3}
     record_track(paths, "bass", old)
     assert not has_candidates(old) and has_candidates({"candidates": {"swift-f0": {"file": "x"}}})
@@ -325,4 +327,4 @@ def test_the_backup_takes_the_candidates_of_the_engine_being_redone(tmp_path):
     paths = bass_work(tmp_path)
     transcribe(paths)
     target = backup_track_outputs(paths, "bass", engine="swift-f0")
-    assert (target / "Transcripcion" / "midi" / "track-bass.swift-f0.candidates.json").is_file()
+    assert (target / "Transcription" / "midi" / "track-bass.swift-f0.candidates.json").is_file()

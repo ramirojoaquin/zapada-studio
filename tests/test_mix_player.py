@@ -201,7 +201,7 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
         seconds, stamp = reports[-1]
         drifts.append(abs(controller.video_drift(seconds, stamp)))
         assert abs(controller.clock.now() - seconds - (time.monotonic() - stamp) * controller.clock.speed) < 0.05
-    logger.info("Desfase video-mezcla tras %d saltos: mediana %.1f ms, máximo %.1f ms, %d correcciones", SEEK_COUNT,
+    logger.info("Video to mix offset after %d seeks: median %.1f ms, maximum %.1f ms, %d corrections", SEEK_COUNT,
                 statistics.median(drifts) * 1000, max(drifts) * 1000, controller.sync_corrections)
     assert statistics.median(drifts) < 0.04
     assert max(drifts) < 0.1

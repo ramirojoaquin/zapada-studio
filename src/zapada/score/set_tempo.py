@@ -1,6 +1,5 @@
-"""Cambia el tempo de una obra de partitura: el motor OMR reescribe el MIDI y notes.json desde el MusicXML y acá se
-vuelve a renderizar el audio.wav. Corre como trabajo de la cola (zapada-studio set-tempo <carpeta-obra>
-<negras-por-minuto>)."""
+"""Changes the tempo of a score work: the OMR engine rewrites the MIDI and notes.json from the MusicXML and here the
+audio.wav is rendered again. Runs as a queue job (zapada-studio set-tempo <work-folder> <quarter-notes-per-minute>)."""
 from __future__ import annotations
 
 import argparse
@@ -26,9 +25,9 @@ def set_score_tempo(work_root: Path, bpm: float, reporter: ProgressReporter | No
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="set-tempo", description="Cambia el tempo de una obra de partitura")
-    parser.add_argument("work", type=Path, help="Carpeta de la obra")
-    parser.add_argument("bpm", type=float, help="Negras por minuto")
+    parser = argparse.ArgumentParser(prog="set-tempo", description="Changes the tempo of a score work")
+    parser.add_argument("work", type=Path, help="Work folder")
+    parser.add_argument("bpm", type=float, help="Quarter notes per minute")
     parsed = parser.parse_args(arguments)
 
     def run() -> int:

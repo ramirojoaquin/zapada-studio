@@ -17,28 +17,23 @@ from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+pytestmark = pytest.mark.usefixtures("english")
+
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
          for index in range(6)]
 MISSING_TOOLTIP = ("Runs in order: Analyze spectrogram, Generate score, Read the chords from the audio, "
                    "Find the song sections")
 
 
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
-
-
 def make_piano_work(root: Path) -> Path:
     """An audio work in Piano mode with the transcription done: the analysis and the score are missing."""
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     document = {"title": "Obra", "duration": 2.0, "kind": "audio", "proxy": "", "original": "Video/original.wav",
                 "mode": {"value": "piano", "chosen_by": "user"}}
-    (transcription / "obra.json").write_text(json.dumps(document), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps(document), encoding="utf-8")
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
                     str(transcription / "audio.wav")], check=True)
     shutil.copy(transcription / "audio.wav", root / "Video" / "original.wav")

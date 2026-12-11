@@ -131,7 +131,7 @@ def redo_message(paths: WorkPaths, stage: str) -> str:
     impact = pipeline.redo_impact(paths, stage)
     parts = []
     if impact.backed_up:
-        parts.append(translate("PipelineView", "Replaces {files}. A copy goes to Transcripcion/backups first.").format(
+        parts.append(translate("PipelineView", "Replaces {files}. A copy goes to Transcription/backups first.").format(
             files=describe_files(list(impact.backed_up), paths.root)))
     if impact.replaced_without_backup:
         parts.append(translate("PipelineView", "{files} are made again from the source, without a copy.").format(

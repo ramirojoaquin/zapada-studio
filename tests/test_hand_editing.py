@@ -1,5 +1,5 @@
-"""Corrección manual de manos: selección con el mouse en el rollo y en la cascada, atajos, menú, deshacer,
-guardado, barra de estadísticas y exportación. Los clics son eventos reales de QTest."""
+"""Manual hand correction: selection with the mouse in the roll and in the falling view, shortcuts, menu, undo,
+saving, statistics bar and export. The clicks are real QTest events."""
 from __future__ import annotations
 
 import json
@@ -11,15 +11,15 @@ from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtTest import QTest
 from work_view_support import wait_for_notes
 
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex, build_note_arrays
 from zapada.app.viewers.piano.hand_editing import HandEditor, finish_gesture, select_for_context_menu
 from zapada.app.viewers.piano.note_selection import GESTURE_IDLE, PointerGesture
-from zapada.app.work import work_loader
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_notes_file
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 NOTES = [
     {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},
@@ -32,23 +32,10 @@ CTRL = Qt.KeyboardModifier.ControlModifier
 BUTTON = Qt.MouseButton.LeftButton
 
 
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
-
-
 def make_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
     write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
     return root
 
@@ -95,7 +82,7 @@ def drag_box(widget, modifier, points: list[QPoint]) -> None:
     QTest.mouseRelease(widget, BUTTON, modifier, end)
 
 
-def test_editor_seleccion_mover_intercambiar_y_deshacer(tmp_path):
+def test_editor_selection_move_swap_and_undo(tmp_path):
     notes_path = tmp_path / "audio.notes.json"
     write_notes_file(notes_path, "audio", NOTES, [])
     index = HandNoteIndex.from_arrays(build_note_arrays(NOTES))
@@ -120,7 +107,7 @@ def test_editor_seleccion_mover_intercambiar_y_deshacer(tmp_path):
     assert not editor.has_selection()
 
 
-def test_clic_y_rectangulo_en_el_rollo(qtbot, view, tmp_path):
+def test_click_and_rectangle_on_the_roll(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     editor, roll = view.hand_editor, view.roll
     points = [roll_point(view, position) for position in range(3)]
@@ -139,7 +126,7 @@ def test_clic_y_rectangulo_en_el_rollo(qtbot, view, tmp_path):
     assert roll.note_at(QPointF(roll.width() - 3, 3)) is None
 
 
-def test_clic_y_rectangulo_en_la_cascada(qtbot, view, tmp_path):
+def test_click_and_rectangle_on_the_falling_view(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     view.stage.set_roll_mode("falling")
     view.controller.clock.jump(0.5)
@@ -154,7 +141,7 @@ def test_clic_y_rectangulo_en_la_cascada(qtbot, view, tmp_path):
     assert list(editor.selected_positions()) == [0, 1, 2]
 
 
-def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
+def test_shortcuts_bar_statistics_and_persistence(qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
     open_work(qtbot, view, root)
     editor = view.hand_editor
@@ -176,14 +163,14 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
     assert view.statistics_bar.primary.left.label.text() == "Left 2"
     callbacks["redo_hands"]()
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
-    # Ctrl+Z de la obra (Edit > Undo) deshace la última corrección de mano si fue lo último que se hizo.
+    # The work's Ctrl+Z (Edit > Undo) undoes the last hand correction if it was the last thing done.
     callbacks["undo"]()
     assert hands(view) == [HAND_LEFT, HAND_LEFT, HAND_RIGHT]
     callbacks["redo"]()
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
     callbacks["clear_selection"]()
     assert not editor.has_selection() and not view.stage.selection_bar.isVisible()
-    saved = root / "Transcripcion" / "midi" / "audio.hands.json"
+    saved = root / "Transcription" / "midi" / "audio.hands.json"
     assert [(entry.pitch, entry.hand) for entry in read_hand_overrides(saved).entries()] == [(60, "R")]
     view.open_work(root)
     wait_for_notes(qtbot, view)
@@ -191,9 +178,9 @@ def test_atajos_barra_estadisticas_y_persistencia(qtbot, view, tmp_path):
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
 
 
-def test_menu_contextual_y_el_mid_usa_las_manos_corregidas(qtbot, view, tmp_path):
+def test_context_menu_and_the_mid_use_the_corrected_hands(qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
-    midi = root / "Transcripcion" / "midi" / "audio.mid"
+    midi = root / "Transcription" / "midi" / "audio.mid"
     from zapada.transcription.notes_io import write_midi_file
     write_midi_file(midi, NOTES, [])
     open_work(qtbot, view, root)
@@ -206,7 +193,7 @@ def test_menu_contextual_y_el_mid_usa_las_manos_corregidas(qtbot, view, tmp_path
     assert {note["pitch"]: note["hand"] for note in exported}[72] == "L"
 
 
-def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp_path, monkeypatch):
+def test_esc_with_the_window_clears_the_selection_without_full_screen(qtbot, tmp_path, monkeypatch):
     from zapada.app import main_window
     from zapada.works import library
 
@@ -227,7 +214,7 @@ def test_esc_con_la_ventana_limpia_la_seleccion_sin_pantalla_completa(qtbot, tmp
     assert not editor.has_selection()
 
 
-def test_la_barra_de_seleccion_flota_sobre_el_rollo_sin_ensanchar_la_barra_de_herramientas(qtbot, view, tmp_path):
+def test_the_selection_bar_floats_over_the_roll_without_widening_the_toolbar(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     toolbar, bar, stack = view.stage.roll_toolbar, view.stage.selection_bar, view.stage.roll_stack
     width_without_selection = toolbar.minimumSizeHint().width()
@@ -239,7 +226,7 @@ def test_la_barra_de_seleccion_flota_sobre_el_rollo_sin_ensanchar_la_barra_de_he
     assert abs(bar.geometry().center().x() - stack.rect().center().x()) <= 1
 
 
-def test_la_barra_de_seleccion_muestra_el_resumen_completo(qtbot, view, tmp_path):
+def test_the_selection_bar_shows_the_full_summary(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     bar = view.stage.selection_bar
     view.hand_editor.select([0, 1, 2], "replace")
@@ -250,7 +237,7 @@ def test_la_barra_de_seleccion_muestra_el_resumen_completo(qtbot, view, tmp_path
     assert bar.width() >= bar.sizeHint().width()
 
 
-def test_la_barra_de_seleccion_sigue_encima_al_cambiar_de_vista(qtbot, view, tmp_path):
+def test_the_selection_bar_stays_on_top_when_changing_view(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     bar, stack = view.stage.selection_bar, view.stage.roll_stack
     view.hand_editor.select([0, 1], "replace")

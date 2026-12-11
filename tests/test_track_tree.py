@@ -1,4 +1,4 @@
-"""Árbol de pistas del mezclador y reglas de Yo toco, sin Qt."""
+"""Mixer track tree and Play along rules, without Qt."""
 from __future__ import annotations
 
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, meter_gains, source_gains
@@ -54,8 +54,8 @@ def sw_curated(discarded: tuple[str, ...], *decisions: dict):
 
 
 def test_play_along_needs_two_kept_tracks_and_the_mixer_stays_to_recover_them():
-    """Yo toco solo con al menos 2 pistas que quedaron, en cualquier modo; con 1 sola (un piano solo donde lo demás
-    se descartó) el panel Pistas sigue, para recuperar desde Descartadas o subir la Sensibilidad."""
+    """Play along only with at least 2 remaining tracks, in any mode; with a single one (a lone piano where the rest
+    was discarded) the Tracks panel stays, to recover from Discarded or raise the Sensitivity."""
     others = tuple(name for name in STEMS_FROM_MIX if name != "piano")
     curated = sw_curated(others)
     tree = build_track_tree(manifest(*STEMS_FROM_MIX), frozenset(), curated)
@@ -107,7 +107,7 @@ def test_an_instrument_of_a_track_the_song_has_uses_that_track_without_notice():
 
 
 def test_a_curated_unit_with_the_instrument_id_wins():
-    """F7 suma las unidades curadas al árbol: un saxo aislado se apaga solo, sin tocar Otros."""
+    """F7 adds the curated units to the tree: an isolated sax turns off alone, without touching Others."""
     curated = (*build_track_tree(manifest("other", "piano")), TrackNode("alto-sax"))
     assert choose_instrument(ALTO_SAX, curated) == PartChoice("alto-sax", "alto-sax")
 
@@ -148,7 +148,7 @@ def test_active_preset_describes_the_state():
 
 
 def audible(state: MixState, tree) -> frozenset[str]:
-    """Las pistas que suenan según las ganancias reales de la mezcla (la única regla)."""
+    """The tracks that sound according to the real mix gains (the only rule)."""
     names = [node.id for node in tree_nodes(tree) if node.unit is None]
     return audible_tracks(tree, source_gains(state, names), meter_gains(state, names))
 
@@ -165,7 +165,7 @@ def test_audible_tracks_follow_mute_solo_and_play_along():
     assert audible(MixState(), tree) == everything
     muted = audible(MixState(tracks={"drums": TrackSettings(is_muted=True)}), tree)
     assert muted == everything - {"drums", "kick", "snare", "toms", "hi_hat", "ride", "crash"}
-    # Con un S suena la pista, su madre (por ella) y nada más; un S en la madre hace sonar a sus hijas.
+    # With an S the track sounds, its parent (through it) and nothing else; an S on the parent makes its children sound.
     assert audible(MixState(tracks={"lead_vocals": TrackSettings(is_soloed=True)}), tree) == {
         "vocals", "lead_vocals"}
     assert audible(MixState(tracks={"vocals": TrackSettings(is_soloed=True)}), tree) == {

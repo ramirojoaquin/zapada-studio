@@ -1,4 +1,4 @@
-"""Pipeline del mezclador: una sola instancia de Rubber Band, sincronía tras búsqueda, M en vivo y final de la obra."""
+"""Mixer pipeline: a single Rubber Band instance, sync after seeking, live M and end of the work."""
 import itertools
 from pathlib import Path
 
@@ -131,7 +131,7 @@ def write_impulse(path: Path, at_seconds: float, seconds: float) -> None:
     (True, 1.0, -5),
 ])
 def test_after_a_seek_each_sample_sounds_where_the_media_time_says(tmp_path, is_coupled, speed, pitch):
-    """El preámbulo del estirador se descarta: un impulso en 2 s sale cuando media_frame dice 2 s (error < 5 ms)."""
+    """The stretcher preamble is discarded: an impulse at 2 s comes out when media_frame says 2 s (error < 5 ms)."""
     write_impulse(tmp_path / "imp.wav", 2.0, 4.0)
     pipeline = MixPipeline({"a": StemSource("a", tmp_path / "imp.wav", RATE)}, RATE, RATE * 4, speed, pitch, is_coupled)
     pipeline.seek(RATE)

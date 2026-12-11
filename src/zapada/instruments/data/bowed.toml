@@ -1,4 +1,4 @@
-# Fichas de la familia bowed. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+# Entries of the bowed family. Generated from the prototype catalog; see docs/instruments.md.
 
 [[instrument]]
 id = "violin"
@@ -18,7 +18,7 @@ strings = ["G3", "D4", "A4", "E5"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
@@ -45,7 +45,7 @@ strings = ["C3", "G3", "D4", "A4"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
@@ -72,7 +72,7 @@ strings = ["C2", "G2", "D3", "A3"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
@@ -99,7 +99,7 @@ strings = ["E1", "A1", "D2", "G2"]
 [[instrument.source]]
 name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requisitos.md"
+url = "docs/spec/requirements.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]

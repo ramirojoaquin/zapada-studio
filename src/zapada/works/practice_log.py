@@ -1,6 +1,6 @@
-"""Historial de práctica de una obra sin Qt: tiempo tocado por día, por loop y a qué velocidad, precisión del modo
-espera, racha de días y ajustes del clic. Vive en `practice.json` de la carpeta de obra (docs/formats.md) y solo se
-guarda en la máquina."""
+"""Practice history of a work without Qt: time played per day, per loop and at what speed, wait mode accuracy, day
+streak and click settings. It lives in `practice.json` of the work folder (docs/formats.md) and is only saved on the
+machine."""
 from __future__ import annotations
 
 import json
@@ -19,18 +19,18 @@ LOOP_MATCH_SECONDS = 0.001
 
 
 class PracticeLogError(CodedError):
-    """practice.json no se pudo leer o escribir."""
+    """practice.json could not be read or written."""
 
 
 @dataclass
 class PracticeSettings:
     click: ClickSettings = field(default_factory=ClickSettings)
-    tolerance_ms: int | None = None  # tolerancia del modo espera fuera de un loop guardado; None, la de por omisión
+    tolerance_ms: int | None = None  # wait mode tolerance outside a saved loop; None, the default
 
 
 @dataclass
 class PracticeEntry:
-    """Un tramo de práctica: cuánto sonó, a qué velocidad, en qué loop y cómo salió el modo espera."""
+    """A practice stretch: how long it played, at what speed, in which loop and how the wait mode went."""
 
     day: date
     seconds: float
@@ -61,13 +61,13 @@ def total_seconds(entries: list[PracticeEntry]) -> float:
 
 
 def week_seconds(entries: list[PracticeEntry], today: date) -> float:
-    """Tiempo de los últimos 7 días, hoy incluido."""
+    """Time of the last 7 days, today included."""
     first_day = today - timedelta(days=WEEK_DAYS - 1)
     return sum(entry.seconds for entry in entries if first_day <= entry.day <= today)
 
 
 def day_streak(entries: list[PracticeEntry], today: date) -> int:
-    """Días seguidos con práctica hasta hoy; si hoy todavía no se practicó, cuenta desde ayer."""
+    """Consecutive days with practice up to today; if there has been no practice today yet, it counts from yesterday."""
     days = {entry.day for entry in entries if entry.seconds > 0}
     current = today if today in days else today - timedelta(days=1)
     streak = 0
@@ -78,8 +78,8 @@ def day_streak(entries: list[PracticeEntry], today: date) -> int:
 
 
 def summarize_loops(entries: list[PracticeEntry]) -> list[LoopSummary]:
-    """Una fila por loop (los tramos sin loop van juntos al final): tiempo, la velocidad más alta y la precisión de
-    acordes del modo espera."""
+    """One row per loop (stretches without a loop go together at the end): time, the highest speed and the wait mode's
+    chord accuracy."""
     groups: list[tuple[tuple[float, float] | None, list[PracticeEntry]]] = []
     for entry in entries:
         for loop, members in groups:
@@ -151,7 +151,7 @@ def build_practice_document(data: PracticeData) -> dict:
 
 
 def read_practice_file(path: Path) -> PracticeData:
-    """Lee practice.json; un archivo que no existe es un historial vacío con los ajustes por omisión."""
+    """Reads practice.json; a file that does not exist is an empty history with the default settings."""
     if not path.is_file():
         return PracticeData()
     try:
@@ -161,7 +161,7 @@ def read_practice_file(path: Path) -> PracticeData:
 
 
 def write_practice_file(path: Path, data: PracticeData) -> None:
-    """Escritura atómica: archivo temporal en la misma carpeta y rename."""
+    """Atomic write: temporary file in the same folder and rename."""
     try:
         write_json_atomically(path, build_practice_document(data))
     except OSError as error:

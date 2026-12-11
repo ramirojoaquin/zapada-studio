@@ -1,4 +1,4 @@
-"""ScoreView: grabado de la partitura de prueba, cursor y notas que suenan, clic para saltar, vistas y zoom."""
+"""ScoreView: engraving of the test score, cursor and sounding notes, click to jump, views and zoom."""
 import json
 from pathlib import Path
 
@@ -120,7 +120,7 @@ def test_sounding_notes_are_drawn_in_the_hand_colors(view):
 
 
 def test_an_off_segment_looks_much_fainter_than_an_active_one(qtbot) -> None:
-    """Pages y Strip apagados: texto e icono a ~35 % de opacidad, muy por debajo del segmento activo."""
+    """Pages and Strip turned off: text and icon at ~35 % opacity, well below the active segment."""
     install_language("en")
     view = ScoreView(PlaybackClock())
     qtbot.addWidget(view)
@@ -137,7 +137,7 @@ def test_an_off_segment_looks_much_fainter_than_an_active_one(qtbot) -> None:
 
 
 def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, tmp_path, qtbot):
-    """Con clics reales: elegir una parte en el combo la graba sola; el clic derecho vuelve a todas."""
+    """With real clicks: choosing a part in the combo engraves only it; the right click goes back to all."""
     import json
 
     from PySide6.QtCore import QPoint

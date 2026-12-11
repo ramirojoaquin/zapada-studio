@@ -207,9 +207,9 @@ class StringViewerOptions(QWidget):
         if suggestion is None:
             self.suggest_capo_hint = ""
         else:
-            self.suggest_capo_hint = self.tr("Capo {fret}: {shapes} ({open} of {total} chords open)").format(
-                fret=suggestion.fret, shapes=" ".join(suggestion.shapes[:8]), open=suggestion.open_count,
-                total=suggestion.total_count)
+            self.suggest_capo_hint = self.tr("Capo {fret}: {shapes} ({open} of %n chords open)", None,
+                                             suggestion.total_count).format(
+                fret=suggestion.fret, shapes=" ".join(suggestion.shapes[:8]), open=suggestion.open_count)
         self.suggest_capo_button.setToolTip(self._capo_tooltip())
 
     def _combo(self, tooltip) -> FittedComboBox:

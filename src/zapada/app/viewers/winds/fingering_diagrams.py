@@ -179,10 +179,8 @@ def _woodwind_lines(context: PanelContext, step: WoodwindStep) -> StepLines:
     else:
         fingering = step.fingering.label or translate("FingeringViewers", "Register {register}").format(
             register=step.fingering.register)
-        if step.alternates == 1:
-            fingering += "  " + translate("FingeringViewers", "(1 alternate)")
-        elif step.alternates:
-            fingering += "  " + translate("FingeringViewers", "({count} alternates)").format(count=step.alternates)
+        if step.alternates:
+            fingering += "  " + translate("FingeringViewers", "(%n alternates)", None, step.alternates)
         if step.fingering.is_doubtful:
             warnings.append((translate("FingeringViewers", "In doubt: {reason}").format(
                 reason=step.fingering.doubt), DOUBT_COLOR.rgba()))
@@ -206,8 +204,8 @@ def _harmonica_lines(context: PanelContext, step: HarmonicaStep) -> StepLines:
 
 
 def _accordion_lines(context: PanelContext, step: ButtonAccordionStep) -> StepLines:
-    other = translate("FingeringViewers", "System {system}, {rows} rows").format(system=context.system,
-                                                                                 rows=context.row_count)
+    other = translate("FingeringViewers", "System {system}, %n rows", None, context.row_count).format(
+        system=context.system)
     return top_notes_text(step.notes), other, _accordion_fingering_text(step), []
 
 
@@ -282,11 +280,8 @@ def _brass_fingering_text(context: PanelContext, step: BrassStep) -> str:
 def _harmonica_fingering_text(option: HarmonicaOption) -> str:
     action = (translate("FingeringViewers", "Blow") if option.blow else translate("FingeringViewers", "Draw"))
     text = f"{harmonica_text(option)}  {action}"
-    if option.bend_semitones == 1:
-        text += ", " + translate("FingeringViewers", "bend 1 semitone")
-    elif option.is_bend:
-        text += ", " + translate("FingeringViewers", "bend {semitones} semitones").format(
-            semitones=option.bend_semitones)
+    if option.is_bend:
+        text += ", " + translate("FingeringViewers", "bend %n semitones", None, option.bend_semitones)
     if option.slide:
         text += ", " + translate("FingeringViewers", "slide in")
     return text
@@ -794,8 +789,9 @@ def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContex
     painter.setPen(QPen(theme.BORDER, 1.0))
     painter.setBrush(theme.SURFACE)
     painter.drawRoundedRect(geometry.background, 10, 10)
-    _draw_line(painter, rect, rect.top(), translate("FingeringViewers", "System {system}, {rows} rows").format(
-        system=context.system, rows=context.row_count), _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium),
+    system_text = translate("FingeringViewers", "System {system}, %n rows", None, context.row_count).format(
+        system=context.system)
+    _draw_line(painter, rect, rect.top(), system_text, _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium),
                theme.TEXT_MUTED)
     for row, point in geometry.row_labels.items():
         _centered_text(painter, point, str(row), _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold),

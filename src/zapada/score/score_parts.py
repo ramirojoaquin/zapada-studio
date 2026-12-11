@@ -1,13 +1,13 @@
-"""Qué partes lleva la partitura completa y cómo se escribe cada una: orden de partitura, clave, transposición y tipo
-de pentagrama. Lógica pura, sin música ni archivos de notas (el motor de partitura, engines/omr, arma el MusicXML con
-esto). Los datos de cada instrumento salen de la ficha del catálogo, sin tablas propias.
+"""Which parts the full score carries and how each one is written: score order, clef, transposition and staff type.
+Pure logic, with no music or note files (the score engine, engines/omr, builds the MusicXML with this). Each
+instrument's data comes from the catalog sheet, with no tables of its own.
 
-Orden de partitura (SCORE_FAMILY_ORDER): vientos, percusión, voz, teclados, cuerdas pulsadas, bajo, cuerdas
-frotadas. Dentro de cada grupo manda el orden del catálogo y, si empata, el nombre de la pista.
+Score order (SCORE_FAMILY_ORDER): winds, percussion, voice, keyboards, plucked strings, bass, bowed strings. Within
+each group the catalog order rules and, on a tie, the track name.
 
-Transposición: la ficha dice sonido real menos escrito, en semitonos. Si es de octavas (guitarra y bajo, -12), las
-notas se guardan a su altura real y la clave lleva la octava (8vb); si no (clarinete en Si bemol, saxos), la parte se
-escribe en su tono, con `<transpose>` en el MusicXML y la armadura corrida."""
+Transposition: the sheet says real sound minus written, in semitones. If it is in octaves (guitar and bass, -12), the
+notes are stored at their real pitch and the clef carries the octave (8vb); otherwise (B flat clarinet, saxophones),
+the part is written in its own key, with `<transpose>` in the MusicXML and the key signature shifted."""
 from __future__ import annotations
 
 import sys
@@ -28,7 +28,7 @@ STAFF_SINGLE = "single"
 STAFF_PERCUSSION = "percussion"
 SINGLE_STAFF_KEYBOARDS = frozenset({"melodica"})
 FIXED_CLEF_SIGN = {"guitar": "G", "voice": "G", "bass": "F"}
-CLEF_SPLIT_PITCH = 60  # el do central: desde ahí hacia arriba, clave de sol
+CLEF_SPLIT_PITCH = 60  # middle C: from there upward, treble clef
 ALTO_INSTRUMENTS = frozenset({"viola"})
 OCTAVE = 12
 LYRICS_TRACKS = ("lead_vocals", "vocals")
@@ -38,7 +38,7 @@ FALLBACK_INSTRUMENT = "roll"
 
 @dataclass(frozen=True)
 class ClefSpec:
-    """sign: G, F, C o percussion; line: la línea del pentagrama donde cae; octave_change: 8vb es -1."""
+    """sign: G, F, C or percussion; line: the staff line where it falls; octave_change: 8vb is -1."""
 
     sign: str
     line: int
@@ -47,9 +47,9 @@ class ClefSpec:
 
 @dataclass(frozen=True)
 class ScorePart:
-    """Una parte de la partitura. `source` es la fuente de sus notas. `transposition` es la de la ficha (sonido real
-    menos escrito) cuando no es de octavas y la parte se escribe en otro tono; si es de octavas va en la clave
-    (`clef.octave_change`) y aquí queda en 0."""
+    """A part of the score. `source` is the source of its notes. `transposition` is the sheet's (real sound minus
+    written) when it is not in octaves and the part is written in another key; if it is in octaves it goes in the clef
+    (`clef.octave_change`) and stays 0 here."""
 
     track: str
     source: str
@@ -63,7 +63,7 @@ class ScorePart:
 
 
 def score_family(instrument: Instrument) -> str:
-    """El grupo de la partitura al que pertenece una ficha (SCORE_FAMILY_ORDER)."""
+    """The score group a sheet belongs to (SCORE_FAMILY_ORDER)."""
     transcribed = transcription_family(instrument)
     if transcribed == "bass":
         return "bass"
@@ -73,7 +73,7 @@ def score_family(instrument: Instrument) -> str:
 
 
 def split_transposition(semitones: int) -> tuple[int, int]:
-    """(octavas, semitonos restantes) de una transposición de la ficha: -14 es (-1, -2)."""
+    """(octaves, remaining semitones) of a sheet's transposition: -14 is (-1, -2)."""
     octaves = int(semitones / OCTAVE)
     return octaves, semitones - octaves * OCTAVE
 
@@ -87,16 +87,16 @@ def part_staff(instrument: Instrument) -> str:
 
 
 def written_midpoint(instrument: Instrument, pitches: list[int]) -> float | None:
-    """La altura escrita media de una parte: la de su rango (estable aunque cambien las notas) o, sin rango, la de sus
-    notas."""
+    """The mean written pitch of a part: that of its range (stable even if the notes change) or, without a range, that
+    of its notes."""
     if instrument.range_low is not None and instrument.range_high is not None:
         return (instrument.range_low + instrument.range_high) / 2 - instrument.transposition
     return median(pitches) - instrument.transposition if pitches else None
 
 
 def clef_for(instrument: Instrument, pitches: list[int] | None = None) -> ClefSpec:
-    """La clave de una parte. Guitarra y voz van en sol, el bajo en fa, la batería en su clave; el resto según su
-    altura escrita (la viola en do). La octava sale de la transposición cuando es de octavas."""
+    """A part's clef. Guitar and voice go in treble, the bass in bass clef, the drums in their own clef; the rest by
+    their written pitch (the viola in alto). The octave comes from the transposition when it is in octaves."""
     if part_staff(instrument) == STAFF_PERCUSSION:
         return ClefSpec("percussion", 2)
     octaves, remainder = split_transposition(instrument.transposition)
@@ -126,7 +126,7 @@ def build_score_part(track: str, source: str, name: str, instrument: Instrument,
 
 
 def number_repeated_names(parts: list[ScorePart]) -> list[ScorePart]:
-    """Dos partes con el mismo nombre (dos guitarras) se numeran para distinguirlas en la partitura."""
+    """Two parts with the same name (two guitars) are numbered to tell them apart in the score."""
     totals: dict[str, int] = {}
     for part in parts:
         totals[part.name] = totals.get(part.name, 0) + 1
@@ -141,20 +141,19 @@ def number_repeated_names(parts: list[ScorePart]) -> list[ScorePart]:
 
 
 def known_instrument(instrument_id: str) -> Instrument:
-    """La ficha de un instrumento; si ya no existe en el catálogo, la genérica (con aviso)."""
+    """An instrument's sheet; if it no longer exists in the catalog, the generic one (with a warning)."""
     catalog = load_catalog()
     try:
         return catalog.get(instrument_id)
     except InstrumentNotFoundError:
-        print(f"Aviso: no hay ficha de {instrument_id!r}; la parte se escribe como {FALLBACK_INSTRUMENT}",
+        print(f"Warning: no instrument entry {instrument_id!r}; the part is written as {FALLBACK_INSTRUMENT}",
               file=sys.stderr)
         return catalog.get(FALLBACK_INSTRUMENT)
 
 
 def select_score_parts(paths: WorkPaths) -> list[ScorePart]:
-    """Las partes de la partitura de una obra, en orden de partitura. Una pista entra si tiene notas y no está
-    silenciada. Sin pistas transcritas (un piano solo, un MIDI) queda una sola parte, el piano, con las notas de
-    la fuente principal, como antes."""
+    """The parts of a work's score, in score order. A track is included if it has notes and is not muted. Without
+    transcribed tracks (a solo piano, a MIDI) a single part remains, the piano, with the notes of the main source."""
     catalog = load_catalog()
     candidates = [part for part in available_parts(paths.root)
                   if part.track != MIX_PART and part.has_notes and part.reason != REASON_SILENT and not part.line]

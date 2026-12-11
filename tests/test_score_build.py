@@ -20,8 +20,8 @@ FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
 
 
 def load_fixture_score():
-    beats_doc = json.loads((FIXTURE / "Transcripcion" / "score" / "audio.beats.json").read_text())
-    notes = json.loads((FIXTURE / "Transcripcion" / "midi" / "audio.notes.json").read_text())["notes"]
+    beats_doc = json.loads((FIXTURE / "Transcription" / "score" / "audio.beats.json").read_text())
+    notes = json.loads((FIXTURE / "Transcription" / "midi" / "audio.notes.json").read_text())["notes"]
     for note, hand in zip(notes, split_hands(notes), strict=True):
         note["hand"] = hand
     beats = fit_beats_to_notes(notes, beats_doc["beats"])
@@ -42,7 +42,7 @@ def test_key_of_the_fixture_is_g_minor():
 def test_spelling_uses_flats_in_g_minor():
     tonality = music21.key.Key("g", "minor")
     assert spell_pitch(70, tonality).name == "B-"
-    assert spell_pitch(66, tonality).name == "F#"  # sensible en sol menor
+    assert spell_pitch(66, tonality).name == "F#"  # sensible in G minor
 
 
 def test_chords_are_cut_at_the_next_onset():

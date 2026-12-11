@@ -1,5 +1,5 @@
-"""El panorama de las unidades curadas y de las cabezas plegadas suena de verdad (MTK-10): la unidad panea su archivo
-aunque su ganancia no supere a la de su madre, y silenciar una sub-unidad de una familia paneada deja residuo 0."""
+"""The pan of the curated units and of the folded heads really sounds (MTK-10): the unit pans its file
+even if its gain does not exceed that of its parent, and muting a sub-unit of a panned family leaves a residue of 0."""
 from pathlib import Path
 
 import numpy as np
@@ -30,8 +30,8 @@ def write_tone(path: Path, frequency: float, channels: int) -> np.ndarray:
 
 
 def make_sources(tmp_path: Path, channels: int) -> tuple[dict[str, StemSource], dict[str, np.ndarray]]:
-    """Otros = saxo + resto + guitarra eléctrica; la familia de metales es el saxo; la guitarra eléctrica plegada es
-    la misma señal que la pista SW de la guitarra."""
+    """Others = sax + rest + electric guitar; the brass family is the sax; the folded electric guitar is
+    the same signal as the SW guitar track."""
     tones = {"sax": write_tone(tmp_path / "sax.wav", 330.0, channels),
              "rest": write_tone(tmp_path / "rest.wav", 110.0, channels),
              "guitar": write_tone(tmp_path / "guitar.wav", 220.0, channels)}
@@ -44,7 +44,7 @@ def make_sources(tmp_path: Path, channels: int) -> tuple[dict[str, StemSource], 
 
 
 def mixed(sources, state: MixState, curated: CuratedMix, stems: tuple[str, ...]) -> np.ndarray:
-    """La mezcla de las pistas `stems` (y de sus unidades curadas); las otras fuentes quedan fuera."""
+    """The mix of the `stems` tracks (and of their curated units); the other sources stay out."""
     names = {*stems, *curated.parents, *curated.folds}
     return render_block({name: source for name, source in sources.items() if name in names},
                         source_gains(state, stems, curated), 0, FRAMES, pans=source_pans(state, stems, curated))
@@ -65,7 +65,7 @@ def test_a_unit_panned_hard_left_inside_a_centered_other_sounds_only_on_the_left
     sources, tones = make_sources(tmp_path, 1)
     state = MixState(tracks={"other/saxophone": TrackSettings(pan_percent=-100)})
     result = mixed(sources, state, curated, OTHER_ONLY)
-    # La derecha pierde el saxo y solo queda el resto; la izquierda lo lleva con la ley de potencia (raíz de 2).
+    # The right loses the sax and only the rest remains; the left carries it with the power law (square root of 2).
     others = tones["rest"] + tones["guitar"]
     assert np.max(np.abs(result[1] - others)) < 1e-5
     assert np.max(np.abs(result[0] - (others + np.sqrt(2.0) * tones["sax"]))) < 1e-5
@@ -86,7 +86,7 @@ def test_a_folded_head_follows_the_pan_of_its_sw_track(tmp_path):
     sources, tones = make_sources(tmp_path, 1)
     state = MixState(tracks={"guitar": TrackSettings(pan_percent=100)})
     result = mixed(sources, state, curated, STEMS)
-    # La guitarra SW suena a la derecha y la cabeza plegada (su misma señal dentro de Otros) la acompaña.
+    # The SW guitar sounds on the right and the folded head (its same signal inside Others) goes along with it.
     others = tones["sax"] + tones["rest"]
     assert np.max(np.abs(result[0] - others)) < 1e-5
     assert np.max(np.abs(result[1] - (others + 2 * np.sqrt(2.0) * tones["guitar"]))) < 1e-5

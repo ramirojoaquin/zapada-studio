@@ -3,7 +3,7 @@
 The stage curate-stems measures each SW track against the mix and sends the empty ones and the leaks to Discarded with
 the same rules as the heads of the Mega (zapada.separation.curation); it also classifies the drums track as a drum kit
 or percussion (EfficientAT). This module reads that part of curation.json with the user's decisions applied, so the
-pipeline, the engines and the app know which tracks stayed without loading numpy (docs/formats.md, "Curación").
+pipeline, the engines and the app know which tracks stayed without loading numpy (docs/formats.md, "Curation").
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class Thresholds:
 
 # Sensitivity of the curation, from the strictest (today's thresholds) to the most permissive: each level keeps
 # fainter tracks. Only the emptiness and the leak rules change; the fusion by similarity and the family and child
-# rules are the same in every level (measured by ear on 12 works, docs/app.md, "Sensibilidad de la curación").
+# rules are the same in every level (measured by ear on 12 works, docs/formats.md, "Sensitivity and curating again").
 SENSITIVITY_NORMAL = "normal"
 SENSITIVITY_OVERRIDES: dict[str, dict[str, float]] = {
     SENSITIVITY_NORMAL: {},

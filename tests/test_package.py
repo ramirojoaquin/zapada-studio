@@ -1,4 +1,4 @@
-"""Paquete de obra `.zapada` (COMP-30): ida y vuelta con y sin audio, y las entradas peligrosas."""
+"""`.zapada` work package (COMP-30): round trip with and without audio, and the dangerous entries."""
 import json
 import zipfile
 from pathlib import Path
@@ -18,8 +18,8 @@ def tree(root: Path) -> dict[str, bytes]:
 
 
 def normalized(files: dict[str, bytes]) -> dict[str, object]:
-    """Los JSON se comparan por su contenido (el paquete reescribe obra.json sin el proxy de esta máquina)."""
-    work_file = f"{TRANSCRIPTION_DIR_NAME}/obra.json"
+    """The JSON files are compared by their content (the package rewrites work.json without this machine's proxy)."""
+    work_file = f"{TRANSCRIPTION_DIR_NAME}/work.json"
     parsed = {name: json.loads(content) if name.endswith(".json") else content for name, content in files.items()}
     parsed[work_file] = {**parsed[work_file], "proxy": ""}
     return parsed
@@ -67,7 +67,7 @@ def test_an_entry_that_escapes_the_work_folder_is_rejected(tmp_path):
     package = tmp_path / "malo.zapada"
     with zipfile.ZipFile(package, "w") as archive:
         archive.writestr("package.json", json.dumps({"version": 1, "title": "Malo"}))
-        archive.writestr("Transcripcion/obra.json", "{}")
+        archive.writestr("Transcription/work.json", "{}")
         archive.writestr("../escapa.txt", "x")
     with pytest.raises(PackageError) as error:
         import_package(package, tmp_path / "library")
@@ -94,8 +94,8 @@ def test_export_work_job_writes_each_format(tmp_path):
 
 def test_a_package_never_carries_temporaries_or_locks(tmp_path):
     original = make_sample_work(tmp_path / "source" / "Obra de prueba")
-    (original.transcription_dir / ".obra.json.0a1b2c3d.part.json").write_text("{half")
-    (original.transcription_dir / ".obra.json.lock").write_text("")
+    (original.transcription_dir / ".work.json.0a1b2c3d.part.json").write_text("{half")
+    (original.transcription_dir / ".work.json.lock").write_text("")
     (original.root / "Video" / ".audio.wav.0a1b2c3d.part.wav").write_bytes(b"half")
     package = tmp_path / "obra.zapada"
     export_package(original.root, package)

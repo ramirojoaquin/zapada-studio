@@ -1,9 +1,9 @@
-"""Detecta el modo de una obra (piano solo, banda u orquesta) y lo guarda en obra.json. Contrato en docs/formats.md.
+"""Detects a work's mode (solo piano, band or orchestra) and saves it in work.json. Contract in docs/formats.md.
 
-Corre como trabajo de la cola (zapada-studio detect-mode <carpeta-obra>). Primero CLAP escucha 6 ventanas de la pieza
-(engines/separation, entorno de audio-tagging). Solo si CLAP ve piano solo se separa un tramo corto con
-BS-Roformer-SW (entorno de audio-separation) para confirmarlo con la energía por pista. La regla es
-modes.decide_mode; CLAP se usa solo para esto, no para transcribir.
+It runs as a queue job (zapada-studio detect-mode <work-folder>). First CLAP listens to 6 windows of the piece
+(engines/separation, audio-tagging environment). Only if CLAP sees solo piano is a short stretch separated with
+BS-Roformer-SW (audio-separation environment) to confirm it with the energy per track. The rule is modes.decide_mode;
+CLAP is used only for this, not for transcribing.
 """
 from __future__ import annotations
 
@@ -25,8 +25,8 @@ from zapada.works.pipeline import record_mode
 from zapada.works.stages import DETECT_MODE_STAGE
 from zapada.works.work import WorkPaths
 
-# Largo del tramo que se separa para confirmar el piano solo: alcanza para la proporción de energía y cuesta un
-# cuarto del tiempo de una obra corta (docs/app.md).
+# Length of the stretch separated to confirm solo piano: enough for the energy ratio and it costs a quarter of the time
+# of a short work (docs/app.md).
 EXCERPT_SECONDS = 20.0
 GROUP = DETECT_MODE_STAGE
 PLAN = (PlannedStep("listen", 3, GROUP), PlannedStep("check-stems", 4, GROUP), PlannedStep("decide", 1, GROUP))
@@ -35,8 +35,8 @@ EngineRunner = Callable[[engines.Invocation], None]
 
 
 def run_engine(invocation: engines.Invocation) -> None:
-    """Corre un comando del motor de separación. Un fallo que el motor informó con el protocolo conserva su código
-    (memoria de GPU insuficiente, sin GPU); cualquier otro es detection-failed con la cola de su salida."""
+    """Runs a separation engine command. A failure the engine reported with the protocol keeps its code (insufficient
+    GPU memory, no GPU); any other is detection-failed with the tail of its output."""
     try:
         result = subprocess.run(invocation.command, env=invocation.environment, capture_output=True, text=True,
                                 check=False)
@@ -55,7 +55,8 @@ def run_engine(invocation: engines.Invocation) -> None:
 
 
 def excerpt_start(duration: float) -> float:
-    """Inicio del tramo a separar: el centro de la pieza (una pieza más corta que el tramo usa desde el principio)."""
+    """Start of the stretch to separate: the center of the piece (a piece shorter than the stretch uses it from the
+    start)."""
     return max(0.0, (duration - EXCERPT_SECONDS) / 2)
 
 
@@ -63,11 +64,11 @@ def read_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        raise CodedError("detection-failed", f"no se pudo leer {path.name}: {error}") from error
+        raise CodedError("detection-failed", f"could not read {path.name}: {error}") from error
 
 
 def detect_mode(paths: WorkPaths, reporter: ProgressReporter, engine: EngineRunner = run_engine) -> ModeChoice:
-    """Mide, decide y guarda el modo de la obra. Devuelve lo que decidió."""
+    """Measures, decides and saves the work's mode. Returns what it decided."""
     reporter.plan(PLAN)
     with tempfile.TemporaryDirectory(prefix="zapada-detect-") as scratch:
         scratch_dir = Path(scratch)
@@ -92,8 +93,8 @@ def detect_mode(paths: WorkPaths, reporter: ProgressReporter, engine: EngineRunn
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="detect-mode", description="Detecta el modo de una obra")
-    parser.add_argument("work", type=Path, help="Carpeta de la obra")
+    parser = argparse.ArgumentParser(prog="detect-mode", description="Detects the mode of a work")
+    parser.add_argument("work", type=Path, help="Work folder")
     parsed = parser.parse_args(arguments)
     paths = WorkPaths(parsed.work.expanduser().resolve())
     choice = detect_mode(paths, ProgressReporter())

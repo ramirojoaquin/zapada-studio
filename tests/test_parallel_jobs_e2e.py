@@ -2,8 +2,8 @@
 real events."""
 from job_queue_double import enqueue_stage, idle_queue, job_process
 from PySide6.QtCore import QPoint, QRect, QSettings, Qt, QThread
-from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSpinBox
+from ui_clicks import right_click
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
@@ -75,10 +75,6 @@ def test_the_scheduling_pass_never_reads_the_machine_in_the_ui_thread(qtbot, tmp
     assert second.status == JobStatus.QUEUED and queue.is_reading_machine
     qtbot.waitUntil(lambda: second.status == JobStatus.RUNNING, timeout=5000)
     assert reading_threads and QApplication.instance().thread() not in reading_threads
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def up_arrow_center(spin) -> QPoint:

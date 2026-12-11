@@ -287,7 +287,7 @@ def test_the_panel_shows_counts_summary_and_restarts(scene, qtbot):
     scene.controller.play_to(1.0)
     scene.play(61)
     scene.play(60)
-    qtbot.waitUntil(lambda: "1 hits, 1 wrong, 50 %" in wait_panel.stats_label.text(), timeout=2000)
+    qtbot.waitUntil(lambda: "hits 1, wrong 1, 50 %" in wait_panel.stats_label.text(), timeout=2000)
     scene.controller.play_to(2.0)
     for pitch in (64, 67):
         scene.play(pitch)
@@ -319,7 +319,7 @@ def test_with_two_keyboards_the_panel_says_none_is_chosen(qtbot):
 def test_picture_of_the_keyboard_with_the_feedback(tmp_path):
     folder = os.environ.get("ZAPADA_PNG_DIR")
     if not folder:
-        pytest.skip("sin carpeta de capturas")
+        pytest.skip("no screenshots folder")
     widget = KeyboardWidget()
     widget.resize(1040, 120)
     widget.set_geometry_mode("full")

@@ -1,4 +1,4 @@
-"""Los design tokens de la marca (assets/brand/tokens) siguen a la app y cumplen el contraste que promete el manual."""
+"""The brand's design tokens (assets/brand/tokens) follow the app and meet the contrast the manual promises."""
 import importlib.util
 import json
 from pathlib import Path
@@ -58,11 +58,11 @@ def contrast(first, second):
 
 
 @pytest.mark.parametrize("path", list(BASE_COLORS_FROM_APP))
-def test_los_colores_de_base_son_los_de_la_app(path):
+def test_the_base_colors_are_those_of_the_app(path):
     assert color(*path) == BASE_COLORS_FROM_APP[path].name()
 
 
-def test_los_colores_de_pistas_y_familias_son_los_de_la_app():
+def test_the_track_and_family_colors_are_those_of_the_app():
     for key, token in TOKENS["color"]["track"].items():
         if not key.startswith("$"):
             assert token["$value"] == theme.TRACK_COLORS[key.replace("-", "_")].name(), key
@@ -71,14 +71,14 @@ def test_los_colores_de_pistas_y_familias_son_los_de_la_app():
             assert token["$value"] == theme.FAMILY_COLORS[key].name(), key
 
 
-def test_tokens_css_esta_al_dia_con_tokens_json():
+def test_tokens_css_is_up_to_date_with_tokens_json():
     rendered = load_build_script().render_tokens_css(TOKENS)
     assert (TOKENS_DIRECTORY / "tokens.css").read_text() == rendered
 
 
 @pytest.mark.parametrize("theme_name", ["dark", "light"])
 @pytest.mark.parametrize("foreground", ["text", "text-muted", "text-faint", "link", "structure"])
-def test_el_texto_llega_al_contraste_aa_sobre_el_fondo(theme_name, foreground):
+def test_the_text_reaches_aa_contrast_on_the_background(theme_name, foreground):
     tokens = TOKENS["semantic"][theme_name]
     minimum = 3.0 if (theme_name, foreground) == ("dark", "text-faint") else 4.5
     for background in ("background", "surface"):
@@ -86,5 +86,5 @@ def test_el_texto_llega_al_contraste_aa_sobre_el_fondo(theme_name, foreground):
         assert ratio >= minimum, f"{theme_name} {foreground} sobre {background}: {ratio:.2f}"
 
 
-def test_el_texto_sobre_ambar_llega_al_contraste_aa():
+def test_the_text_on_amber_reaches_aa_contrast():
     assert contrast(color("amber", "950"), color("amber", "500")) >= 4.5

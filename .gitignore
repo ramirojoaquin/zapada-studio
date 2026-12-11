@@ -9,7 +9,7 @@ engines/*/state
 .claude/
 .ruff_cache/
 
-# Entornos, estado y descargas locales
+# Local environments, state and downloads
 state/
 vendor/
 engines/*/state/
@@ -17,7 +17,7 @@ engines/*/vendor/
 .venv/
 engines/*/.venv/
 
-# Configuración y cachés locales de la app (viven fuera del repo; por si se apuntan aquí)
+# Local configuration and caches of the app (they live outside the repo; in case they are pointed here)
 config.toml
 *.log
 .cache/

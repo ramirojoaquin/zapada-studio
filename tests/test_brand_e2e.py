@@ -1,15 +1,18 @@
-"""La marca en la ventana real: ícono de la aplicación, logo en el encabezado de la biblioteca (y título de la obra al
-abrir una), y el logo del Acerca de abierto con un clic real."""
+"""The brand in the real window: application icon, logo in the library header (and work title when
+opening one), and the About logo opened with a real click."""
 from __future__ import annotations
 
+import pytest
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel
-from test_staff_pane import make_work, open_work, process_pool, reliable_score, window  # noqa: F401
+from test_staff_pane import make_work, open_work, reliable_score, window  # noqa: F401
 
 from zapada.app import main_window
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.i18n import install_language
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 
@@ -18,12 +21,12 @@ def visible_texts(widget) -> list[str]:
     return [label.text() for label in widget.findChildren(QLabel) if label.isVisibleTo(widget)]
 
 
-def test_la_aplicacion_tiene_el_icono_de_la_marca(qtbot):
+def test_the_application_has_the_brand_icon(qtbot):
     main_window.identify_application(QApplication.instance())
     assert not QApplication.windowIcon().isNull()
 
 
-def test_el_encabezado_muestra_el_logo_en_la_biblioteca_y_el_titulo_en_una_obra(qtbot, tmp_path, window):
+def test_the_header_shows_the_logo_in_the_library_and_the_title_in_a_work(qtbot, tmp_path, window):
     install_language("en")
     header = window.header
     assert header.logo_label.isVisible()
@@ -42,7 +45,7 @@ def test_el_encabezado_muestra_el_logo_en_la_biblioteca_y_el_titulo_en_una_obra(
     assert "Zapada Studio" not in visible_texts(header)
 
 
-def test_el_acerca_de_muestra_el_logo_tras_un_clic_en_el_boton_de_informacion(qtbot, window):
+def test_the_about_dialog_shows_the_logo_after_a_click_on_the_info_button(qtbot, window):
     install_language("en")
     seen: list[tuple[bool, str, bool]] = []
 

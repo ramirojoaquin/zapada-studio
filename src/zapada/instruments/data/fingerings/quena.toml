@@ -1,9 +1,9 @@
-# Tabla de digitación: quena en Sol, 6 agujeros adelante y 1 atrás, de Sol4 a La6.
-# Fuente: Zapada Studio, elaboración propia (GPL-3.0-or-later), escrita desde el conocimiento del instrumento, sin copiar
-# ninguna tabla de terceros. A revisar con un músico: las digitaciones con `doubt` quedan marcadas en duda.
-# Notas escritas (lo que lee el músico). keys = llaves apretadas o agujeros tapados; half = agujeros a medio tapar.
-# x e y son posiciones dibujadas del diagrama (x a lo ancho, y a lo largo del cuerpo, desde la boquilla).
-# Formato: docs/instruments.md.
+# Fingering table: quena in G, 6 holes in front and 1 at the back, from G4 to A6.
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
 
 
 name = "Quena en Sol"

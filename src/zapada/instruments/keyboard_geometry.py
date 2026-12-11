@@ -1,11 +1,11 @@
-"""Geometría de las 88 teclas para el teclado dibujado y la cascada de notas (lógica pura, sin Qt).
+"""Geometry of the 88 keys for the drawn keyboard and the note waterfall (pure logic, no Qt).
 
-Todas las disposiciones son una transformación afín de una disposición unitaria (tecla blanca de ancho 1,
-borde izquierdo de La0 en 0): `x = origen + x_unitario * escala`. Los dos modos solo cambian origen y escala:
+All layouts are an affine transformation of a unit layout (white key of width 1, left edge of A0 at 0):
+`x = origin + unit_x * scale`. The two modes only change origin and scale:
 
-- full: las 88 teclas llenan el ancho del widget.
-- manual: dos referencias en coordenadas normalizadas del video (0 a 1 del ancho), por ejemplo el borde izquierdo
-  de La0 y el derecho de Do8, o los de dos teclas elegidas.
+- full: the 88 keys fill the widget's width.
+- manual: two references in normalized video coordinates (0 to 1 of the width), for example the left edge of A0 and
+  the right edge of C8, or those of two chosen keys.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ KEY_COUNT = HIGHEST_PITCH - LOWEST_PITCH + 1
 BLACK_KEY_REMAINDERS = frozenset({1, 3, 6, 8, 10})
 BLACK_KEY_WIDTH_RATIO = 0.6
 WHITE_KEY_COUNT = 52
-# Posición del centro de la tecla negra respecto al límite entre sus dos blancas, en anchos de blanca.
+# Position of the black key's center relative to the boundary between its two white keys, in white key widths.
 BLACK_OFFSET_FRACTIONS = {1: -0.083, 3: 0.096, 6: -0.141, 8: -0.006, 10: 0.134}
 
 KEYBOARD_MODES: tuple[str, ...] = ("full", "manual")
@@ -29,12 +29,12 @@ def is_black_key(pitch: int) -> bool:
 
 
 class GeometryError(ValueError):
-    """Alineación inválida."""
+    """Invalid alignment."""
 
 
 @dataclass(frozen=True)
 class KeyRect:
-    """Tecla en píxeles del widget; `width` 0 si la tecla queda fuera del área visible."""
+    """Key in widget pixels; `width` 0 if the key falls outside the visible area."""
 
     x: float
     width: float
@@ -50,7 +50,7 @@ class KeyRect:
 
 
 def _build_unit_layout() -> tuple[tuple[float, float], ...]:
-    """(x, ancho) de cada tecla con la blanca de ancho 1 y el borde izquierdo de La0 en 0."""
+    """(x, width) of each key with the white key of width 1 and the left edge of A0 at 0."""
     layout: list[tuple[float, float]] = []
     white_index = 0
     for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
@@ -68,7 +68,7 @@ UNIT_LAYOUT = _build_unit_layout()
 
 def _check_pitch(pitch: int) -> None:
     if not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
-        raise GeometryError(f"Altura fuera de rango (21 a 108): {pitch}")
+        raise GeometryError(f"Pitch out of range (21 to 108): {pitch}")
 
 
 def unit_left_edge(pitch: int) -> float:
@@ -84,7 +84,7 @@ def unit_right_edge(pitch: int) -> float:
 
 @dataclass(frozen=True)
 class VideoRect:
-    """Rectángulo del widget donde se ve el video."""
+    """Widget rectangle where the video is shown."""
 
     x: float
     y: float
@@ -93,7 +93,7 @@ class VideoRect:
 
 
 def fit_video_rect(widget_width: float, widget_height: float, frame_width: float, frame_height: float) -> VideoRect:
-    """Dónde queda el video dentro del widget conservando la proporción (bandas arriba y abajo o a los lados)."""
+    """Where the video sits inside the widget keeping its aspect ratio (bands above and below or at the sides)."""
     if min(widget_width, widget_height, frame_width, frame_height) <= 0:
         return VideoRect(0.0, 0.0, max(widget_width, 0.0), max(widget_height, 0.0))
     scale = min(widget_width / frame_width, widget_height / frame_height)
@@ -103,10 +103,10 @@ def fit_video_rect(widget_width: float, widget_height: float, frame_width: float
 
 @dataclass(frozen=True)
 class ManualAlignment:
-    """Dos referencias en coordenadas normalizadas del video (0 a 1 del ancho).
+    """Two references in normalized video coordinates (0 to 1 of the width).
 
-    `left_x` es el borde izquierdo de la tecla `left_pitch` y `right_x` el borde derecho de `right_pitch`;
-    por omisión La0 y Do8, o sea el teclado entero.
+    `left_x` is the left edge of key `left_pitch` and `right_x` the right edge of `right_pitch`; by default A0 and C8,
+    that is, the whole keyboard.
     """
 
     left_x: float
@@ -118,9 +118,9 @@ class ManualAlignment:
         _check_pitch(self.left_pitch)
         _check_pitch(self.right_pitch)
         if unit_right_edge(self.right_pitch) <= unit_left_edge(self.left_pitch):
-            raise GeometryError("La referencia derecha debe quedar a la derecha de la izquierda")
+            raise GeometryError("The right reference must be to the right of the left one")
         if self.right_x <= self.left_x:
-            raise GeometryError("right_x debe ser mayor que left_x")
+            raise GeometryError("right_x must be greater than left_x")
 
     @classmethod
     def from_dict(cls, document: dict) -> ManualAlignment:
@@ -133,7 +133,7 @@ class ManualAlignment:
         except (KeyError, TypeError, ValueError) as error:
             if isinstance(error, GeometryError):
                 raise
-            raise GeometryError(f"Alineación manual inválida: {error}") from error
+            raise GeometryError(f"Invalid manual alignment: {error}") from error
 
     def to_dict(self) -> dict:
         return {
@@ -142,7 +142,7 @@ class ManualAlignment:
         }
 
     def unit_origin(self) -> tuple[float, float]:
-        """(origen, escala) en unidades normalizadas del video."""
+        """(origin, scale) in normalized video units."""
         unit_left = unit_left_edge(self.left_pitch)
         scale = (self.right_x - self.left_x) / (unit_right_edge(self.right_pitch) - unit_left)
         return self.left_x - unit_left * scale, scale
@@ -155,11 +155,11 @@ class ManualAlignment:
 
 
 class KeyGeometry:
-    """x, ancho y color de las teclas 21 a 108 para un widget de `width` píxeles, recortadas a [0, width]."""
+    """x, width and color of keys 21 to 108 for a widget of `width` pixels, clipped to [0, width]."""
 
     def __init__(self, width: float, origin: float, scale: float, mode: str = "full") -> None:
         if width <= 0 or scale <= 0:
-            raise GeometryError("El ancho y la escala deben ser positivos")
+            raise GeometryError("The width and the scale must be positive")
         self.width = float(width)
         self.origin = origin
         self.scale = scale
@@ -169,7 +169,7 @@ class KeyGeometry:
                             for offset, (x, w) in enumerate(UNIT_LAYOUT))
 
     def layout(self) -> tuple:
-        """Lo que define dónde queda cada tecla: dos geometrías con el mismo layout dibujan igual."""
+        """What defines where each key sits: two geometries with the same layout draw the same."""
         return (self.width, self.origin, self.scale)
 
     def _clip(self, x: float, width: float, is_black: bool) -> KeyRect:
@@ -195,17 +195,17 @@ class KeyGeometry:
         return self.key(pitch).width > 0
 
     def keys(self) -> tuple[KeyRect, ...]:
-        """Las 88 teclas ordenadas por altura (índice 0 es La0)."""
+        """The 88 keys sorted by pitch (index 0 is A0)."""
         return self._rects
 
     def edge_position(self, pitch: int, side: Literal["left", "right"]) -> float:
-        """Posición sin recortar del borde de una tecla; sirve para ubicar los tiradores de alineación."""
+        """Unclipped position of a key's edge; useful for placing the alignment handles."""
         _check_pitch(pitch)
         unit = unit_left_edge(pitch) if side == "left" else unit_right_edge(pitch)
         return self.origin + unit * self.scale
 
     def pitch_at(self, x: float, in_black_zone: bool = True) -> int | None:
-        """Altura de la tecla bajo `x`; las negras tienen prioridad solo en su zona (parte alta de la tecla)."""
+        """Pitch of the key under `x`; black keys take priority only in their zone (upper part of the key)."""
         if in_black_zone:
             for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
                 rect = self._rects[pitch - LOWEST_PITCH]
@@ -220,12 +220,12 @@ class KeyGeometry:
 
 def build_geometry(mode: str, width: float, manual: ManualAlignment | None,
                    video_rect: VideoRect | None = None) -> KeyGeometry:
-    """Geometría según el modo pedido; sin referencias manuales cae al teclado completo.
+    """Geometry for the requested mode; without manual references it falls back to the full keyboard.
 
-    Solo importan el x y el ancho de `video_rect`; sin él se supone que el video ocupa todo el ancho.
+    Only the x and width of `video_rect` matter; without it the video is assumed to fill the whole width.
     """
     if mode not in KEYBOARD_MODES:
-        raise GeometryError(f"Modo de teclado desconocido: {mode}")
+        raise GeometryError(f"Unknown keyboard mode: {mode}")
     rect = video_rect or VideoRect(0.0, 0.0, width, 0.0)
     if mode == "manual" and manual is not None:
         return KeyGeometry.manual(width, manual, rect)

@@ -1,5 +1,5 @@
-"""Tabla única de acciones y atajos: la usan las acciones de la ventana, la paleta de comandos, la ayuda y la
-prueba contra docs/app.md. Los textos están en inglés y se traducen con el contexto "Shortcuts"."""
+"""Single table of actions and shortcuts: used by the window actions, the command palette, the help and the test
+against docs/app.md. The texts are in English and are translated with the "Shortcuts" context."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -320,7 +320,12 @@ def translated(text: str) -> str:
 
 
 def display_keys(spec: ShortcutSpec) -> str:
-    return QCoreApplication.translate("Shortcuts", " or ").join(spec.keys)
+    """The keys of a shortcut as text: one key as it is, two as a whole translated phrase ("Ctrl+Y or Ctrl+Shift+Z")
+    so each language orders and joins them its own way. No shortcut has more than 2 keys."""
+    if len(spec.keys) == 2:
+        first, second = spec.keys
+        return QCoreApplication.translate("Shortcuts", "{first} or {second}").format(first=first, second=second)
+    return "".join(spec.keys)
 
 
 def display_keys_hint(action_id: str) -> str:

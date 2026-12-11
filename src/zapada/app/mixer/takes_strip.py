@@ -20,7 +20,7 @@ from zapada.audio.track_tree import track_settings
 
 
 class TakeRow(QFrame):
-    """Una toma: nombre, M, S, volumen y borrar."""
+    """One take: name, M, S, volume and delete."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)

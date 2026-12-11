@@ -1,5 +1,5 @@
-"""Modos de obra y separación: regla de detección, manifiesto de pistas, estado y requisitos de los pasos, elección
-de la fuente de notas y la etapa de separación completa con un separador de mentira (sin modelos ni GPU)."""
+"""Work modes and separation: detection rule, track manifest, state and requirements of the steps, choice
+of the notes source and the complete separation stage with a fake separator (no models or GPU)."""
 from __future__ import annotations
 
 import json
@@ -42,8 +42,8 @@ def make_work(root: Path, mode: ModeChoice | None = None) -> WorkPaths:
 
 
 def write_stems(paths: WorkPaths, piano_dbfs: float) -> None:
-    """Las 6 pistas de SW (el piano en `piano_dbfs`, las demás en -30) y su curación: el piano va a Descartadas si
-    está más de 15 dB abajo de la mezcla (en -20 dBFS)."""
+    """The 6 SW tracks (the piano at `piano_dbfs`, the others at -30) and their curation: the piano goes to Discarded if
+    it is more than 15 dB below the mix (at -20 dBFS)."""
     levels = {name: piano_dbfs if name == "piano" else -30.0 for name in stems.STEMS_FROM_MIX}
     manifest = stems.StemsManifest(44100, [stems.StemEntry(name, f"{name}.flac", "m", level)
                                            for name, level in levels.items()])
@@ -56,7 +56,7 @@ def write_stems(paths: WorkPaths, piano_dbfs: float) -> None:
     os.utime(features, (paths.stems_manifest_file.stat().st_mtime + 1,) * 2)
 
 
-# Regla de detección.
+# Detection rule.
 
 def test_piano_solo_needs_clap_and_the_stem_check():
     clap = {"piano": 0.9, "orchestra": 0.05, "many": 0.05}
@@ -106,7 +106,7 @@ def test_a_document_without_a_valid_mode_has_none():
     assert modes.mode_value({"mode": {"value": MODE_BAND, "chosen_by": CHOSEN_BY_USER}}) == MODE_BAND
 
 
-# Detección con un motor de mentira.
+# Detection with a fake engine.
 
 def fake_engine(clap: dict, energy: dict | None):
     calls: list[str] = []
@@ -161,7 +161,7 @@ def test_a_failing_engine_stops_the_detection_with_its_code(silent_audio):
     assert "mode" not in pipeline.read_work_document(silent_audio)
 
 
-# Manifiesto de pistas.
+# Track manifest.
 
 def test_manifest_round_trips(tmp_path):
     manifest = stems.StemsManifest(
@@ -208,7 +208,7 @@ def test_a_child_track_is_audible_above_the_silence_threshold(tmp_path, level, i
     assert not stems.is_child_stem_audible(manifest, "backing_vocals")
 
 
-# Estado y requisitos de los pasos.
+# State and requirements of the steps.
 
 def test_a_band_work_uses_the_separated_piano_and_not_the_mix(tmp_path):
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
@@ -276,7 +276,7 @@ def test_the_import_steps_follow_the_mode_and_every_mode_separates():
     assert pipeline.steps_after_detection("") == ["transcribe-audio", "score"]
 
 
-# Fuente de las notas.
+# Source of the notes.
 
 def test_the_separated_piano_is_the_preferred_note_source(tmp_path):
     paths = make_work(tmp_path)
@@ -298,7 +298,7 @@ def test_the_score_needs_one_of_the_two_transcriptions(tmp_path):
     assert pipeline.missing_requirements("score", pipeline.derive_stage_states(paths), set()) == ["transcribe-tracks"]
 
 
-# La etapa de separación completa, con un separador de mentira.
+# The complete separation stage, with a fake separator.
 
 @pytest.fixture
 def fake_environment(tmp_path):
@@ -399,7 +399,7 @@ def test_redoing_the_separation_backs_up_only_the_manifest(tmp_path, fake_enviro
     assert paths.stems_dir / "piano.flac" in impact.replaced_without_backup
 
 
-# Las etapas que separan la voz y la batería en sus hijas, con el separador de mentira.
+# The stages that separate the voice and the drums into their children, with the fake separator.
 
 SPLIT_STAGES = ("separate-vocals", "separate-drums")
 
@@ -468,7 +468,7 @@ def test_each_split_stage_adds_its_own_stems_to_the_same_manifest(tmp_path, fake
      {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_PERCUSSION}, stems.STEMS_FROM_DRUMS),
     ("separate-drums", {"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"},
      {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_DOUBTFUL_DRUMS}, stems.STEMS_FROM_DRUMS),
-], ids=["sin-voz", "sin-bateria", "percusion", "bateria-dudosa"])
+], ids=["no-voice", "no-drums", "percussion", "doubtful-drums"])
 def test_a_split_stage_with_a_silent_source_skips_its_model_and_is_done(tmp_path, fake_environment, stage, levels,
                                                                          skipped, missing_stems):
     paths = separated_work(tmp_path, fake_environment, **levels)
@@ -490,7 +490,7 @@ def add_decision(paths: WorkPaths, decision: dict) -> None:
 @pytest.mark.parametrize("levels, decision", [
     ({"FAKE_SEPARATOR_DRUMS_DBFS": "-80"}, {"action": "recover", "key": "mix/drums"}),
     ({"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"}, {"action": "answer", "key": "mix/drums", "choice": "Batería"}),
-], ids=["recuperada", "respondida"])
+], ids=["recovered", "answered"])
 def test_a_skipped_drum_split_is_missing_again_when_the_user_keeps_a_drum_kit(tmp_path, fake_environment, levels,
                                                                               decision):
     paths = separated_work(tmp_path, fake_environment, **levels)
@@ -529,7 +529,7 @@ def test_a_split_stage_reports_a_memory_failure_and_stays_pending(tmp_path, fake
 
 
 def test_a_work_refined_before_the_split_counts_as_done_in_both_stages(tmp_path):
-    """Obras de la etapa única refine-stems: su marca, o las hijas ya presentes, valen por las dos etapas."""
+    """Works of the single refine-stems stage: its mark, or the children already present, count for both stages."""
     paths = make_work(tmp_path, ModeChoice(MODE_BAND, CHOSEN_BY_USER))
     write_stems(paths, -28.0)
     old_manifest = stems.read_manifest(paths.stems_manifest_file)

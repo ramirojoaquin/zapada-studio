@@ -250,7 +250,7 @@ def confirm_work_recreation(title: str, parent: QWidget | None = None) -> bool:
                           title=title), QMessageBox.StandardButton.NoButton, parent)
     box.setInformativeText(QCoreApplication.translate(
         "LibraryView", "The source is imported again and every step runs again. A copy of the previous results "
-                       "goes to Transcripcion/backups first."))
+                       "goes to Transcription/backups first."))
     recreate_button = box.addButton(QCoreApplication.translate("LibraryView", "Recreate"),
                                     QMessageBox.ButtonRole.AcceptRole)
     recreate_button.setProperty("variant", "primary")

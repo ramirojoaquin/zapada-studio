@@ -183,7 +183,7 @@ class VisualScene:
     def set_geometry_mode(self, mode: str) -> None:
         """"full" or "manual" (chosen references)."""
         if mode not in KEYBOARD_MODES:
-            raise GeometryError(f"Modo de teclado desconocido: {mode}")
+            raise GeometryError(f"Unknown keyboard mode: {mode}")
         self._mode = mode
         self._invalidate_geometry()
 
@@ -348,7 +348,7 @@ class KeyboardScene(VisualScene):
     def set_style(self, style: str) -> None:
         """"normal" (opaque keyboard) or "overlay" (translucent, to draw over the video keyboard)."""
         if style not in ("normal", "overlay"):
-            raise ValueError(f"Estilo de teclado desconocido: {style}")
+            raise ValueError(f"Unknown keyboard style: {style}")
         self._style = style
         self.update()
 

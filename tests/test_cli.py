@@ -30,7 +30,7 @@ def test_each_command_is_written_with_its_name_first():
 
 def test_without_arguments_it_shows_the_help_and_exits_with_1(capsys):
     assert cli.main([]) == cli.EXIT_USAGE
-    assert "zapada-studio <comando>" in capsys.readouterr().out
+    assert "zapada-studio <command>" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("word", cli.HELP_WORDS)
@@ -42,7 +42,7 @@ def test_the_help_lists_every_command_and_exits_with_0(word, capsys):
 
 def test_an_unknown_command_exits_with_1_and_says_so_on_stderr(capsys):
     assert cli.main(["no-existe"]) == cli.EXIT_USAGE
-    assert "Comando desconocido: no-existe" in capsys.readouterr().err
+    assert "Unknown command: no-existe" in capsys.readouterr().err
 
 
 def test_it_dispatches_the_command_with_the_rest_of_the_arguments(monkeypatch):

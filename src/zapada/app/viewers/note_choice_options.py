@@ -3,8 +3,8 @@
 `NoteChoiceOptions` is the row of controls (slider, engine combo and, in an older work, the notice with its button);
 `NoteChoiceController` decides what each row shows and does what the person asks: the slider moves the notes live
 while dragging (without touching the disk) and on release rewrites the active notes of the track; an engine already
-transcribed becomes active at once and a new one is transcribed through the job queue (docs/app.md, "Sensibilidad y
-motor de una parte").
+transcribed becomes active at once and a new one is transcribed through the job queue (docs/app.md, "Sensitivity and
+engine of a part").
 """
 from __future__ import annotations
 
@@ -298,7 +298,7 @@ class NoteChoiceController(QObject):
         try:
             return read_note_choice_state(self.paths, part, is_transcribing)
         except CodedError as error:
-            logger.error("No se pudo leer tracks.json de %s: %s", self.paths.root, error)
+            logger.error("Could not read tracks.json of %s: %s", self.paths.root, error)
             return None
 
     def _candidates_of(self, track: str, engine: str) -> NoteCandidates:
@@ -397,7 +397,7 @@ class NoteChoiceController(QObject):
         self.refresh()
 
     def _report(self, error: Exception) -> None:
-        logger.error("No se pudieron elegir las notas en %s: %s", self.paths.root if self.paths else "", error)
+        logger.error("Could not choose the notes in %s: %s", self.paths.root if self.paths else "", error)
         self.message_posted.emit(self.tr("Could not change the notes of the part: {error}").format(
             error=exception_text(error)))
 

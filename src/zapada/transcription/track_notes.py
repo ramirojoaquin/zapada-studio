@@ -1,6 +1,6 @@
-"""Notas por pista (docs/formats.md, "Notas por pista"): nombres, manifiesto tracks.json y qué ficha se transcribe
-cómo. Liviano a propósito (sin audio ni modelos): lo usan la etapa transcribe-track, el menú Parte (zapada.works.parts)
-y la cola de trabajos de la app para encolarla.
+"""Notes per track (docs/formats.md, "Notes per track"): names, the tracks.json manifest and which sheet is transcribed
+how. Light on purpose (without audio or models): the transcribe-track stage, the Part menu (zapada.works.parts) and the
+app's job queue use it to enqueue it.
 """
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ SOURCE_PREFIX = "track-"
 MANIFEST_VERSION = 1
 CANDIDATES_SUFFIX = ".candidates.json"
 DRUM_TRACK = "drums"
-# Quién eligió la ficha de una parte (`instrument_choice` de tracks.json): la persona a propósito, o la sugerencia
-# automática vigente en ese momento (que al retranscribir se vuelve a calcular).
+# Who chose a part's sheet (`instrument_choice` of tracks.json): the person on purpose, or the automatic suggestion in
+# force at that moment (which is recomputed when retranscribing).
 CHOICE_USER = "user"
 CHOICE_SUGGESTED = "suggested"
 INSTRUMENT_CHOICES = (CHOICE_USER, CHOICE_SUGGESTED)
@@ -33,42 +33,43 @@ DRUM_KIT = "drum-kit"
 MONOPHONIC = "monophonic"
 POLYPHONIC = "polyphonic"
 DRUM_HITS = "drum-hits"
-# Familias y fichas que tocan una nota a la vez (el resto de las que tienen altura se transcribe polifónico).
+# Families and sheets that play one note at a time (the rest of those with pitch are transcribed polyphonically).
 MONOPHONIC_FAMILIES = frozenset({"bowed", "woodwind", "brass", "harmonica", "voice"})
 BASS_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass"})
 GUITAR_INSTRUMENTS = frozenset({"guitar", "guitar-7-string", "guitar-12-string"})
 MONOPHONIC_INSTRUMENTS = BASS_INSTRUMENTS | {"timpani"}
-# Familias de fichas monofónicas cuyas cabezas curadas pueden ser una sección: ver can_be_section.
+# Families of monophonic sheets whose curated heads can be a section: see can_be_section.
 SECTION_FAMILIES = frozenset({"bowed", "woodwind", "brass"})
 POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
 
-# Motores de notas (TRN-02, TRN-03). Cada uno corre en su entorno: Basic Pitch y SwiftF0 en engines/pitch (CPU),
-# Transkun en engines/transkun y YourMT3 en engines/yourmt3 (GPU si hay, por eso ocupan el cupo de GPU de la cola).
+# Note engines (TRN-02, TRN-03). Each runs in its own environment: Basic Pitch and SwiftF0 in engines/pitch (CPU),
+# Transkun in engines/transkun and YourMT3 in engines/yourmt3 (GPU if there is one, which is why they take the queue's
+# GPU slot).
 BASIC_PITCH = "basic-pitch"
 SWIFT_F0 = "swift-f0"
 TRANSKUN = "transkun"
 YOURMT3 = "yourmt3"
-# El motor de cada familia de transcripción, elegido por la medición de docs/app.md ("Calidad de la transcripción por
-# familia"): SwiftF0 más su segmentación gana en la voz, el bajo y los metales; YourMT3 gana en las cuerdas frotadas
-# (violín y viola; el violonchelo y el contrabajo siguen con SwiftF0: el contrabajo le saca 0,852 contra 0,669). La
-# guitarra va con Basic Pitch más el umbral de presencia: Transkun, un modelo de piano, ganaba en la guitarra limpia de
-# Guitar-TECHS pero sobre la guitarra separada y distorsionada de una obra real cubre el 5 % de lo que suena ("Umbral de
-# presencia (TRN-07)"). Las maderas (la flauta sale una octava abajo con SwiftF0), la armónica (sin medir) y el resto
-# siguen con Basic Pitch. Transkun queda solo para el piano, en su propia etapa (piano-stem).
+# The engine of each transcription family, chosen by the measurement in docs/app.md ("Transcription quality per
+# family"): SwiftF0 plus its segmentation wins on voice, bass and brass; YourMT3 wins on bowed strings (violin and
+# viola; the cello and the double bass stay with SwiftF0: the double bass gets 0.852 against 0.669 from it). The guitar
+# goes with Basic Pitch plus the presence threshold: Transkun, a piano model, won on Guitar-TECHS's clean guitar but on
+# the separated, distorted guitar of a real work it covers 5 % of what sounds ("Presence threshold (TRN-07)"). The
+# woodwinds (the flute comes out an octave down with SwiftF0), the harmonica (unmeasured) and the rest stay with Basic
+# Pitch. Transkun is left only for the piano, in its own stage (piano-stem).
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
-# Fichas que no siguen el motor de su familia. Los saxos son maderas, pero en URMP SwiftF0 les da nota F1 de 0,895
-# contra 0,772 de Basic Pitch (que parte las notas largas y suma armónicos): ver docs/app.md, "Vientos y violín de
-# una obra de funk". El contrabajo y el violonchelo son de las cuerdas frotadas, pero YourMT3 le da al contrabajo 0,669
-# contra 0,852 de SwiftF0, y en el violonchelo suave de una obra de funk cubre 0,10 de lo que suena contra más de 0,8
-# de SwiftF0 ("YourMT3 en las cuerdas frotadas").
+# Sheets that do not follow their family's engine. The saxophones are woodwinds, but on URMP SwiftF0 gives them a note
+# F1 of 0.895 against 0.772 from Basic Pitch (which splits the long notes and adds harmonics): see docs/app.md,
+# "Winds and violin of a funk work". The double bass and the cello are bowed strings, but YourMT3 gives the
+# double bass 0.669 against SwiftF0's 0.852, and on the soft cello of a funk work it covers 0.10 of what sounds
+# against more than 0.8 from SwiftF0 ("YourMT3 on the bowed strings").
 SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
 ENGINE_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0), "double-bass": SWIFT_F0, "cello": SWIFT_F0}
 DEFAULT_ENGINE = BASIC_PITCH
 ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
 
-# De dónde sale el audio de una pista transcripta (`origin.kind` en tracks.json): una pista de stems.json, las 6 piezas
-# de la batería o una unidad curada de Otros (MEGA-09), cuya clave lleva barra ("other/saxophone").
+# Where a transcribed track's audio comes from (`origin.kind` in tracks.json): a stems.json track, the drums' 6 pieces
+# or a curated unit of Others (MEGA-09), whose key carries a slash ("other/saxophone").
 ORIGIN_STEM = "stem"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"
@@ -76,14 +77,14 @@ UNIT_SEPARATOR = "/"
 
 
 def is_curated_unit(track: str) -> bool:
-    """Una unidad curada de Otros se nombra por su clave ("other/saxophone"); las pistas de stems.json no llevan barra
-    y una línea de sección (`other/trumpet~1`, zapada.transcription.section_split) no es una unidad."""
+    """A curated unit of Others is named by its key ("other/saxophone"); stems.json tracks carry no slash and a
+    section line (`other/trumpet~1`, zapada.transcription.section_split) is not a unit."""
     return UNIT_SEPARATOR in track and "~" not in track
 
 
 def track_source(track: str) -> str:
-    """La fuente de notas de una pista: `track-<pista>`, con la barra de una unidad curada como guion
-    (`track-other-saxophone`), porque la fuente es también el nombre de su archivo."""
+    """A track's note source: `track-<track>`, with a curated unit's slash as a hyphen (`track-other-saxophone`),
+    because the source is also the name of its file."""
     return f"{SOURCE_PREFIX}{track.replace(UNIT_SEPARATOR, '-')}"
 
 
@@ -96,14 +97,14 @@ def track_midi_file(paths: WorkPaths, track: str) -> Path:
 
 
 def candidates_file(paths: WorkPaths, track: str, engine: str) -> Path:
-    """Los candidatos de un motor para una pista (zapada.transcription.note_choices):
-    `track-<pista>.<motor>.candidates.json`."""
+    """An engine's candidates for a track (zapada.transcription.note_choices):
+    `track-<track>.<engine>.candidates.json`."""
     return paths.midi_dir / f"{track_source(track)}.{engine}{CANDIDATES_SUFFIX}"
 
 
 def transcription_mode(instrument: Instrument) -> str | None:
-    """Cómo se transcribe una ficha: monophonic, polyphonic, drum-hits, o None si no tiene cómo (percusión sin altura
-    que no es la batería)."""
+    """How a sheet is transcribed: monophonic, polyphonic, drum-hits, or None if there is no way (unpitched percussion
+    that is not the drums)."""
     if instrument.id == DRUM_KIT:
         return DRUM_HITS
     if instrument.range_low is None and instrument.family == "percussion":
@@ -116,8 +117,8 @@ def transcription_mode(instrument: Instrument) -> str | None:
 
 
 def transcription_family(instrument: Instrument) -> str:
-    """La familia con la que se elige el motor: la de la ficha, salvo los bajos y las guitarras, que en el catálogo
-    son de la familia `fretted` y se transcriben distinto."""
+    """The family the engine is chosen with: the sheet's, except basses and guitars, which in the catalog are of the
+    `fretted` family and are transcribed differently."""
     if instrument.id in BASS_INSTRUMENTS:
         return "bass"
     if instrument.id in GUITAR_INSTRUMENTS:
@@ -126,9 +127,9 @@ def transcription_family(instrument: Instrument) -> str:
 
 
 def transcription_engine(instrument: Instrument) -> str | None:
-    """El motor que transcribe una ficha (ENGINE_BY_INSTRUMENT, si no ENGINE_BY_FAMILY), `drum-hits` en la batería o
-    None si no tiene cómo.
-    SwiftF0 sigue una sola altura: en una ficha polifónica de su familia (el coro) va Basic Pitch."""
+    """The engine that transcribes a sheet (ENGINE_BY_INSTRUMENT, otherwise ENGINE_BY_FAMILY), `drum-hits` for the
+    drums or None if there is no way.
+    SwiftF0 follows a single pitch: on a polyphonic sheet of its family (the choir) Basic Pitch is used."""
     mode = transcription_mode(instrument)
     if mode is None or mode == DRUM_HITS:
         return mode
@@ -138,25 +139,25 @@ def transcription_engine(instrument: Instrument) -> str | None:
 
 
 def can_be_section(instrument: Instrument, track: str) -> bool:
-    """Si la pista puede ser una sección de varias voces aunque su ficha sea monofónica: las cabezas curadas de las
-    familias de SECTION_FAMILIES (el violín de una obra de funk son varios violines). Su motor mide la polifonía
-    (zapada.transcription.section_polyphony) antes de transcribir."""
+    """Whether the track can be a section of several voices even if its sheet is monophonic: the curated heads of the
+    SECTION_FAMILIES families (the violin of a funk work is several violins). Its engine measures the polyphony
+    (zapada.transcription.section_polyphony) before transcribing."""
     return (is_curated_unit(track) and transcription_mode(instrument) == MONOPHONIC
             and transcription_family(instrument) in SECTION_FAMILIES)
 
 
 def section_mode(mode: str, polyphony: float | None, engine: str) -> str:
-    """El modo de una pista con su polifonía medida: una sección va con varias voces, salvo con SwiftF0, que sigue
-    una sola altura."""
+    """The mode of a track with its polyphony measured: a section goes with several voices, except with SwiftF0, which
+    follows a single pitch."""
     if mode == MONOPHONIC and polyphony is not None and is_section(polyphony) and engine != SWIFT_F0:
         return POLYPHONIC
     return mode
 
 
 def available_engines(instrument: Instrument) -> list[str]:
-    """Los motores que pueden transcribir una ficha (el "Motor" del visor de la parte): SwiftF0 sigue una sola
-    altura, así que solo en las monofónicas; YourMT3, entrenado en cuerdas frotadas, solo en esa familia; Basic Pitch y
-    Transkun en todas las que tienen altura. La batería y las fichas sin modo no tienen."""
+    """The engines that can transcribe a sheet (the part viewer's "Motor"): SwiftF0 follows a single pitch, so only on
+    the monophonic ones; YourMT3, trained on bowed strings, only on that family; Basic Pitch and Transkun on all those
+    with pitch. The drums and sheets without a mode have none."""
     mode = transcription_mode(instrument)
     if mode is None or mode == DRUM_HITS:
         return []
@@ -165,7 +166,7 @@ def available_engines(instrument: Instrument) -> list[str]:
 
 
 def option_argument(arguments: list[str], option: str) -> str | None:
-    """El valor de una opción en unos argumentos del CLI armados con build_arguments (None si no la tienen)."""
+    """The value of an option in CLI arguments built with build_arguments (None if they do not have it)."""
     if option not in arguments:
         return None
     index = arguments.index(option) + 1
@@ -181,8 +182,8 @@ def engine_argument(arguments: list[str]) -> str | None:
 
 
 def requested_engine(arguments: list[str]) -> str | None:
-    """El motor con que corre un trabajo de transcribe-track: el pedido con --engine o el recomendado para su ficha
-    (None si la ficha no está en el catálogo: el trabajo falla enseguida con `instrument-unknown`)."""
+    """The engine a transcribe-track job runs with: the request with --engine or the one recommended for its sheet
+    (None if the sheet is not in the catalog: the job fails right away with `instrument-unknown`)."""
     engine = engine_argument(arguments)
     if engine is not None:
         return engine
@@ -195,7 +196,8 @@ def requested_engine(arguments: list[str]) -> str | None:
 
 
 def transcription_resource(arguments: list[str]) -> Resource:
-    """Con qué compite en la cola un trabajo de transcribe-track: la GPU si va con Transkun o YourMT3, si no la CPU."""
+    """What a transcribe-track job competes for in the queue: the GPU if it goes with Transkun or YourMT3, otherwise
+    the CPU."""
     return ENGINE_RESOURCES.get(requested_engine(arguments), Resource.CPU)
 
 
@@ -204,7 +206,7 @@ def is_drum_track(track: str) -> bool:
 
 
 def read_tracks_manifest(paths: WorkPaths) -> dict:
-    """tracks.json como diccionario; uno vacío si la obra todavía no transcribió pistas."""
+    """tracks.json as a dictionary; an empty one if the work has not transcribed tracks yet."""
     path = paths.tracks_manifest_file
     if not path.is_file():
         return {"version": MANIFEST_VERSION, "tracks": {}}
@@ -214,7 +216,7 @@ def read_tracks_manifest(paths: WorkPaths) -> dict:
         raise CodedError("tracks-manifest-unreadable", str(error), path=str(path)) from error
     if not isinstance(payload, dict) or payload.get("version") != MANIFEST_VERSION or not isinstance(
             payload.get("tracks"), dict):
-        raise CodedError("tracks-manifest-unreadable", "versión o forma inesperada", path=str(path))
+        raise CodedError("tracks-manifest-unreadable", "unexpected version or shape", path=str(path))
     return payload
 
 
@@ -234,7 +236,7 @@ def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
 
 
 def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: dict | None) -> None:
-    """notes.json de una pista: el formato de siempre, sin pedal, más la curva de altura si es una voz."""
+    """A track's notes.json: the usual format, without pedal, plus the pitch curve if it is a voice."""
     payload = {"version": 1, "source": source, "notes": [note_entry(note) for note in sort_notes(notes)], "pedal": []}
     if pitch_curve is not None:
         payload["pitch_curve"] = pitch_curve
@@ -242,15 +244,16 @@ def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: d
 
 
 def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
-    """El .mid de una pista, con las mismas notas que su notes.json: tempo fijo de 120 negras por minuto como cualquier
-    `<fuente>.mid`, y la batería en el canal 10 de percusión de General MIDI."""
+    """A track's .mid, with the same notes as its notes.json: fixed tempo of 120 quarter notes per minute like any
+    `<source>.mid`, and the drums on General MIDI's percussion channel 10."""
     write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode == DRUM_HITS else 0)
 
 
 def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None,
                     instrument_choice: str = CHOICE_USER) -> list[str]:
-    """Argumentos del CLI para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado.
-    `instrument_choice` dice si la ficha la eligió la persona o es la sugerida (queda en tracks.json)."""
+    """CLI arguments to enqueue the stage (the app's job queue uses them); without an engine, the recommended one.
+    `instrument_choice` says whether the sheet was chosen by the person or is the suggested one (it stays in
+    tracks.json)."""
     return ([TRACK_TRANSCRIPTION_STAGE, str(work_root), "--track", track, "--instrument", instrument_id,
              "--instrument-choice", instrument_choice]
             + (["--engine", engine] if engine is not None else []))
@@ -262,9 +265,9 @@ def track_argument(arguments: list[str]) -> str | None:
 
 def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None,
                          engine: str | None = None) -> Path | None:
-    """Antes de rehacer una pista: copia sus notas, su .mid, los candidatos del motor que se rehace (`engine`) y
-    tracks.json a backups/<fecha>-transcribe-track-<pista>/ (la barra de una unidad curada como guion), con sus rutas
-    relativas a la obra. Devuelve la carpeta, o None si no había nada. Lanza OSError si la copia falla."""
+    """Before redoing a track: copies its notes, its .mid, the candidates of the engine being redone (`engine`) and
+    tracks.json to backups/<date>-transcribe-track-<track>/ (a curated unit's slash as a hyphen), with their paths
+    relative to the work. Returns the folder, or None if there was nothing. Raises OSError if the copy fails."""
     if not track_notes_file(paths, track).is_file():
         return None
     candidates = (candidates_file(paths, track, engine),) if engine is not None else ()

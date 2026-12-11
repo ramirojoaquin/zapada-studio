@@ -1,9 +1,9 @@
-"""Un torch simulado por backend, para probar la detección y el presupuesto sin tener la GPU."""
+"""A torch simulated per backend, to test detection and the budget without having the GPU."""
 import types
 
 
 class FakeAccelerator:
-    """El módulo de torch de una GPU (`torch.cuda`, `torch.xpu`): disponibilidad, memoria y caché."""
+    """The torch module of a GPU (`torch.cuda`, `torch.xpu`): availability, memory and cache."""
 
     def __init__(self, is_available: bool, free_bytes: int = 0, total_bytes: int = 0) -> None:
         self._is_available = is_available
@@ -25,7 +25,7 @@ class FakeAccelerator:
 
 
 class FakeTorch:
-    """Un torch simulado por backend: `cuda` (NVIDIA), `rocm` (cuda con torch.version.hip), `xpu`, `mps` o `cpu`."""
+    """A torch simulated per backend: `cuda` (NVIDIA), `rocm` (cuda with torch.version.hip), `xpu`, `mps` or `cpu`."""
 
     def __init__(self, backend: str = "cpu") -> None:
         is_cuda_api = backend in ("cuda", "rocm")
@@ -33,7 +33,7 @@ class FakeTorch:
         self.xpu = FakeAccelerator(backend == "xpu", 10 << 30, 16 << 30)
         self.version = types.SimpleNamespace(hip="7.14" if backend == "rocm" else None)
         self.backends = types.SimpleNamespace(mps=FakeAccelerator(backend == "mps"))
-        # torch.mps no tiene mem_get_info ni max_memory_allocated: Apple comparte la memoria con el sistema.
+        # torch.mps has no mem_get_info or max_memory_allocated: Apple shares the memory with the system.
         self.mps = types.SimpleNamespace(empty_cache=lambda: None)
         self.threads = 0
 

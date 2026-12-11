@@ -17,7 +17,7 @@ from zapada.score.score_report import read_report, report_path, write_report
 from zapada.works.work import WorkPaths
 
 needs_engine = pytest.mark.skipif(not engines.ENGINES["omr"].is_available(),
-                                  reason="falta el extra omr (uv sync --extra engines)")
+                                  reason="needs the omr extra (uv sync --extra engines)")
 
 NOTES = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
                 for _ in range(4))
@@ -144,7 +144,7 @@ def test_the_step_detail_warns_if_notes_were_cut(qtbot, window, tmp_path):
     window.open_work(make_score_work(tmp_path, {"tempo": DEFAULT_TEMPO, "repair": repair}))
     label = expand_import_row(qtbot, window).quality_label
     assert label.isVisible()
-    assert "3 measures repaired, 2 tuplets inferred, 4 notes cut" in label.text()
+    assert "measures repaired 3, tuplets inferred 2, notes cut 4" in label.text()
     assert "check the score" in label.text()
 
 
