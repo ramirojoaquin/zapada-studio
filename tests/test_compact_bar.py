@@ -65,7 +65,8 @@ def live_widget_item_wrappers() -> int:
     layout's wrapper, and Qt deletes the item in C++ without telling Shiboken: each one is a stale address waiting to
     be reused by another C++ object."""
     gc.collect()
-    return sum(isinstance(candidate, QWidgetItem) for candidate in gc.get_objects())
+    # By type and not isinstance: isinstance reads __class__, which raises on a weakref.proxy whose object died.
+    return sum(issubclass(type(candidate), QWidgetItem) for candidate in gc.get_objects())
 
 
 class CountingLayout(QHBoxLayout):
