@@ -8,7 +8,6 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
 from zapada.app.tasks.jobs import JobQueue
@@ -20,12 +19,7 @@ from zapada.app.work.work_view import WorkView
 from zapada.audio.midi_io import PedalEvent
 from zapada.works.view_state import NOTES_MODES, NOTES_OWN
 
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("english")
 
 
 @pytest.fixture

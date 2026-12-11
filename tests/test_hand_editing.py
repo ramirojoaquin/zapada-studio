@@ -11,15 +11,15 @@ from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
 from PySide6.QtTest import QTest
 from work_view_support import wait_for_notes
 
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HandNoteIndex, build_note_arrays
 from zapada.app.viewers.piano.hand_editing import HandEditor, finish_gesture, select_for_context_menu
 from zapada.app.viewers.piano.note_selection import GESTURE_IDLE, PointerGesture
-from zapada.app.work import work_loader
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, read_midi_file, write_notes_file
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 NOTES = [
     {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},
@@ -30,19 +30,6 @@ LEFT = Qt.KeyboardModifier.NoModifier
 SHIFT = Qt.KeyboardModifier.ShiftModifier
 CTRL = Qt.KeyboardModifier.ControlModifier
 BUTTON = Qt.MouseButton.LeftButton
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_work(root: Path) -> Path:

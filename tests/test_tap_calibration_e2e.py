@@ -10,12 +10,14 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_curation_palette_e2e import run_from_palette
 from test_tap_calibration import FakeOutput
-from test_tuning_e2e import backend, click, english, process_pool, right_click, window  # noqa: F401
+from test_tuning_e2e import backend, click, english, right_click, window  # noqa: F401
 
 from zapada.app.dialogs import settings_dialog as settings_dialog_module
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.dialogs.tap_calibration_dialog import SOURCE_KEYBOARD, SOURCE_MICROPHONE, TapCalibrationDialog
 from zapada.audio.tap_calibration import CLICK_COUNT
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LATENCY_MS = 62.0
 JITTER_MS = [31.0, -22.0, 3.0, -2.0, 1.0, 0.0, -3.0, 2.0, -1.0, 0.0, 70.0, 2.0, -1.0, 1.0]

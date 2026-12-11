@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QMenu
 from test_chord_sheet_e2e import open_sheet
 from test_harmony_e2e import LEFT, NO_MODIFIER, chord_texts, enqueued_stages, write_harmony_files  # noqa: F401
-from test_multitrack_e2e import band_work, multitrack, open_band_work, paint, process_pool, window  # noqa: F401
+from test_multitrack_e2e import band_work, multitrack, open_band_work, paint, window  # noqa: F401
 
 from zapada.app.i18n import install_language
 from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
@@ -18,6 +19,8 @@ from zapada.app.mixer.multitrack_section import harmony_status_text
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work.annotations_panel import AnnotationDialog
 from zapada.works.stages import CHORDS_STAGE, STRUCTURE_STAGE
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def button_center(window, key: str) -> QPoint:

@@ -19,12 +19,7 @@ from zapada.app.tasks.jobs import apply_event
 from zapada.errors import ErrorInfo
 from zapada.progress import PREFIX
 
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("english")
 
 
 @pytest.fixture

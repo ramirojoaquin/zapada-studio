@@ -15,14 +15,14 @@ from PySide6.QtCore import QSettings
 from test_mix_ui_e2e import click, drag_slider, mixer_controls, right_click
 
 from zapada.app import main_window
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_loader
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, load_mix_state
 from zapada.works import work
 from zapada.works.stages import MIX_PROXY_STAGE
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 WORK_ID = "banda"
 SECONDS = 20.0
@@ -33,19 +33,6 @@ TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(
 DRUM_PIECES = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
 SAVE_TIMEOUT_MS = 3000
 OPTIMIZE_TIMEOUT_MS = 120000
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture

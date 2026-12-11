@@ -15,11 +15,10 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QWidget
+from ui_clicks import click
 
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, JobStatus
-from zapada.app.work import work_loader
 from zapada.audio import analyze, analyze_track
 from zapada.audio.track_spectrogram import track_spectrogram_dir
 from zapada.errors import ErrorInfo
@@ -28,21 +27,10 @@ from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.stages import TRACK_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
 SECONDS = 2.0
 LEFT = Qt.MouseButton.LeftButton
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_band_work(root) -> WorkPaths:
@@ -78,12 +66,6 @@ def opened(qtbot, tmp_path):
     qtbot.waitUntil(lambda: view.stage.roll_toolbar.isVisible(), timeout=5000)
     yield view, queue, paths
     view.shutdown()
-
-
-def click(widget: QWidget) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, widget.rect().center())
 
 
 def right_click(widget: QWidget) -> None:

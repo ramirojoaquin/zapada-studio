@@ -24,19 +24,14 @@ from zapada.app.player.live_piano import LivePiano
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.ui import main_thread_gc
-from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 OPEN_CLOSE_ROUNDS = 3
 ALLOCATIONS_PER_ROUND = 200_000
 COLLECT_TIMEOUT_MS = 5000
 LOAD_TIMEOUT_MS = 15000
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture

@@ -20,18 +20,20 @@ from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent, QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
+from ui_clicks import click
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
@@ -65,12 +67,6 @@ while not release.exists():
 shutil.copy({notes!r}, root / "Transcripcion" / "midi" / f"track-{{track}}.notes.json")
 reporter.done("transcribe-track")
 '''
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)
@@ -151,12 +147,6 @@ def open_work_in_part(qtbot, window, root: Path, track: str | None = None) -> No
         qtbot.waitUntil(lambda: bool(view.multitrack.view.headers), timeout=15000)
         headers = view.multitrack.view.headers
         open_lane_part(qtbot, window, track or ("piano" if "piano" in headers else next(iter(headers))))
-
-
-def click(widget: QWidget, position: QPoint | None = None) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
 
 
 def click_menu_action(qtbot, menu, action) -> None:

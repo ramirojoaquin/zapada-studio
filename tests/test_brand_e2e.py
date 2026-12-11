@@ -2,14 +2,17 @@
 opening one), and the About logo opened with a real click."""
 from __future__ import annotations
 
+import pytest
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel
-from test_staff_pane import make_work, open_work, process_pool, reliable_score, window  # noqa: F401
+from test_staff_pane import make_work, open_work, reliable_score, window  # noqa: F401
 
 from zapada.app import main_window
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.i18n import install_language
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 

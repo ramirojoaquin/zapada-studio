@@ -11,7 +11,7 @@ from mix_work import make_mix_work
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialogButtonBox
-from test_curated_tracks_e2e import SECONDS, WORK_ID, controller, english, lane, process_pool, window  # noqa: F401
+from test_curated_tracks_e2e import SECONDS, WORK_ID, controller, lane, window  # noqa: F401
 from test_mix_integration_e2e import TONES, open_band_work
 from test_mix_ui_e2e import click, right_click
 
@@ -19,6 +19,8 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import color_palettes, theme
+
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
 
 STANDARD_BASS = "#52d0b3"
 COLORBLIND_BASS = "#009e73"

@@ -22,13 +22,14 @@ from test_multitrack_e2e import (  # noqa: F401
     is_soloed,
     multitrack,
     open_band_work,
-    process_pool,
     state,
     window,
 )
 
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier

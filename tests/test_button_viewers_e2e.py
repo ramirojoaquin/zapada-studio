@@ -7,12 +7,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_fingering_viewers_e2e import SAX_NOTES, make_sax_work, right_click
-from test_stage_e2e import (  # noqa: F401 (the fixtures are used by name)
+from test_stage_e2e import (  # noqa: F401
     bar,
     click,
     click_in_popup,
@@ -21,12 +22,13 @@ from test_stage_e2e import (  # noqa: F401 (the fixtures are used by name)
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
     window,
 )
 
 from zapada.app.viewers.winds.fingering_lines import OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def open_button_viewer(qtbot, window, viewer: str, root: Path):

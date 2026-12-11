@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication, QGraphicsScene, QWidget
-from test_multitrack_e2e import band_work, open_band_work, process_pool, window  # noqa: F401
+from test_multitrack_e2e import band_work, open_band_work, window  # noqa: F401
 
 from zapada.app import i18n
 from zapada.app.dialogs.settings_dialog import SettingsDialog
@@ -20,6 +20,8 @@ from zapada.app.viewers.score.static_staff import StaticStaff
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.runtime.installers import update_translations
 from zapada.runtime.translation_languages import TRANSLATION_TARGETS
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT_TO_RIGHT = Qt.LayoutDirection.LeftToRight
 RIGHT_TO_LEFT = Qt.LayoutDirection.RightToLeft

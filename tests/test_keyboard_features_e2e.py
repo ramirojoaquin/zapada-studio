@@ -5,14 +5,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import pytest
 from gpu_raster import render_scene
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QContextMenuEvent
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
 from test_curation_palette_e2e import run_from_palette
 from test_midi_io import FakeBackend
-from test_staff_pane import english, make_work, open_work, process_pool, window  # noqa: F401
+from test_staff_pane import make_work, open_work, window  # noqa: F401
+from ui_clicks import right_click
 
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
@@ -22,12 +23,10 @@ from zapada.audio.midi_io import AUTO_PORT
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
+
 LEFT_BUTTON = Qt.MouseButton.LeftButton
 OUTPUT_PORT = "Salida:Salida 30:0"
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def saved_fingering(root: Path) -> bool:

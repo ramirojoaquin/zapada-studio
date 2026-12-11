@@ -16,13 +16,12 @@ from PySide6.QtCore import QBuffer, QIODevice, QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QToolButton
+from ui_clicks import click
 
 from zapada.app import main_window
-from zapada.app.i18n import install_language
 from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 from zapada.progress import ProgressReporter
 from zapada.works import fetch, library, media_listing
@@ -30,6 +29,8 @@ from zapada.works.media import MediaKind
 from zapada.works.media_listing import Listing
 from zapada.works.modes import MODE_PIANO_SOLO
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 LEFT = Qt.MouseButton.LeftButton
 FIXTURES = Path(__file__).parent / "fixtures" / "ytdlp"
@@ -46,19 +47,6 @@ def make_png() -> bytes:
 
 
 PNG = make_png()
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture
@@ -105,12 +93,6 @@ def fake_site(monkeypatch):
     monkeypatch.setattr(media_listing, "read_listing", read)
     monkeypatch.setattr(media_listing, "download_thumbnail_bytes", download)
     return calls
-
-
-def click(widget) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, widget.rect().center())
 
 
 def click_radio(radio) -> None:

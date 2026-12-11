@@ -3,7 +3,10 @@ respected on reopening. Real clicks on the sidebar rail, with the window and the
 test_stage_e2e."""
 from __future__ import annotations
 
-from test_stage_e2e import click, english, make_band_work, open_work, process_pool, window  # noqa: F401
+import pytest
+from test_stage_e2e import click, english, make_band_work, open_work, window  # noqa: F401
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def rail_button(window, key: str):

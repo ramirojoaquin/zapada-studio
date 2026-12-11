@@ -18,7 +18,6 @@ from test_stage_e2e import (
     make_band_work,
     open_lane_part,
     open_work,
-    process_pool,
     window,
 )
 
@@ -26,7 +25,9 @@ from zapada.app.i18n import install_language
 from zapada.works.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
 from zapada.works.work import WorkPaths
 
-__all__ = ["english", "process_pool", "window"]
+pytestmark = pytest.mark.usefixtures("process_pool")
+
+__all__ = ["english", "window"]
 
 PIANO_PART_TEXTS = {"keyboard": {"en": "Show the keyboard", "es": "Mostrar el teclado"},
                     "roll": {"en": "Show the notes", "es": "Mostrar las notas"}}

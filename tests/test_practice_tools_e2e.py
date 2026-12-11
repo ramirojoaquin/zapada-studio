@@ -3,15 +3,18 @@
 The player is the real one (mpv with ao=null) and the microphone, the fake one of tests/fake_audio_input.py."""
 from __future__ import annotations
 
+import pytest
 from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 from test_mix_ui_e2e import click, right_click
-from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, process_pool, window  # noqa: F401
+from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, window  # noqa: F401
 from video_work import make_video_work
 
 from zapada.app.player.practice_tools import ClickBlock, ClickPopup, click_block, format_record_time
 from zapada.audio.takes import read_takes
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 WINDOW_SIZE = (1500, 900)
 

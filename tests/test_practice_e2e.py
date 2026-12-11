@@ -5,10 +5,13 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QMessageBox
-from test_stage_e2e import click, make_band_work, open_work, process_pool, window  # noqa: F401
+from test_stage_e2e import click, make_band_work, open_work, window  # noqa: F401
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def right_click(widget) -> None:

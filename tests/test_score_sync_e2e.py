@@ -8,13 +8,15 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_notes_view_e2e import make_kind_work
-from test_staff_pane import click_header, english, open_work, process_pool, window  # noqa: F401
+from test_staff_pane import click_header, open_work, window  # noqa: F401
 
 from zapada.app.viewers.score.score_loading import ScoreSources
 from zapada.app.viewers.score.score_view import ScoreView
 from zapada.app.work.undo_order import UndoOrder
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.score_sync import ORIGIN_AUTO, ORIGIN_MANUAL, drag_seconds, read_sync_file
+
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
 MEASURE_STARTS = [0.0, 3.0, 7.0, 9.0]  # the real tempo of the recording, which the 120 per minute one does not follow

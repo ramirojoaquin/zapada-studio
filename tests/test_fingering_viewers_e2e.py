@@ -8,11 +8,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QContextMenuEvent
+import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
-from test_stage_e2e import (  # noqa: F401 (the fixtures are used by name)
+from test_stage_e2e import (  # noqa: F401
     bar,
     click,
     click_in_popup,
@@ -21,14 +20,16 @@ from test_stage_e2e import (  # noqa: F401 (the fixtures are used by name)
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
     window,
 )
+from ui_clicks import right_click
 
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
 from zapada.instruments.notes import parse_note
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 SAX_NOTES = [{"pitch": parse_note(name), "start": 0.5 + index * 0.5, "end": 0.9 + index * 0.5, "velocity": 90,
               "hand": None} for index, name in enumerate(("C#4", "E4", "G4", "A4", "C5"))]
@@ -57,10 +58,6 @@ def choose_in_combo(combo, value: str) -> None:
     for _ in range(abs(steps)):
         QTest.keyClick(popup, key)
     QTest.keyClick(popup, Qt.Key.Key_Return)
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window, tmp_path):

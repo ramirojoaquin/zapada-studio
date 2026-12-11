@@ -11,13 +11,11 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
-from zapada.app.i18n import install_language
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
 from zapada.app.viewers.piano.keyboard import KeyboardWidget
 from zapada.app.viewers.piano.piano_roll import KEYBOARD_WIDTH, PianoRollWidget, RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
-from zapada.app.work import work_loader
 from zapada.app.work.notes_statistics import compute_statistics
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import KeyGeometry
@@ -29,6 +27,8 @@ from zapada.transcription.notes_io import (
     write_notes_file,
 )
 
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
 NOTES = [
     {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},
     {"pitch": 60, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "R"},
@@ -37,19 +37,6 @@ NOTES = [
 INFO = SpectrogramInfo(duration=10.0, pixels_per_second=40.0, tile_seconds=10.0, tiles=("a.png",))
 BUTTON = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_roll(notes, clock=None) -> PianoRollWidget:

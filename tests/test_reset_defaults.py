@@ -3,6 +3,7 @@ import pytest
 from PySide6.QtCore import QObject, QPoint, QSettings, Signal
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
+from ui_clicks import right_click
 
 from zapada.app.player.controller import DEFAULT_MIX_BALANCE
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
@@ -16,10 +17,6 @@ from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGR
 @pytest.fixture(autouse=True)
 def isolated_settings(tmp_path):
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "config"))
-
-
-def right_click(widget: QWidget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def assert_track(*widgets: QWidget) -> None:

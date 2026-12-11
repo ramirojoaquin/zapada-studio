@@ -31,7 +31,6 @@ from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.viewer_engine import OffscreenImages
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.mix_state import PartMode
 from zapada.score.harmony import find_key
@@ -39,6 +38,8 @@ from zapada.transcription.notes_io import write_notes_file
 from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 SECONDS = 20.0
 TONES = {name: 110.0 + 40.0 * index for index, name in enumerate(
@@ -77,12 +78,6 @@ if track == "guitar":
 write_notes_file(root / "Transcripcion" / "midi" / f"track-{{track}}.notes.json", f"track-{{track}}", {notes!r}, [])
 reporter.done("transcribe-track")
 '''
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)

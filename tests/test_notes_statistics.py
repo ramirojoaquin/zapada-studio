@@ -14,10 +14,11 @@ from work_view_support import wait_for_notes
 from zapada.app.i18n import install_language
 from zapada.app.ui import style_sheet
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
-from zapada.app.work import work_loader
 from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, pitch_name
 from zapada.app.work.stage_bars import RollToolbar
 from zapada.works.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 AUDIO_NOTES = [
     {"pitch": 33, "start": 1.0, "end": 2.0, "velocity": 80, "hand": "L"},
@@ -28,19 +29,6 @@ AUDIO_NOTES = [
     {"pitch": 60, "start": 8.0, "end": 9.0, "velocity": 80, "hand": "R"},
 ]
 OMR_NOTES = AUDIO_NOTES[:2]
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_work(root: Path) -> Path:

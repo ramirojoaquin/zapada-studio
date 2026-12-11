@@ -23,7 +23,6 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
-from zapada.app.work import work_loader
 from zapada.works import library, pipeline
 from zapada.works.modes import (
     CHOSEN_BY_DETECTION,
@@ -37,14 +36,10 @@ from zapada.works.modes import (
 )
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 AUDIO_SECONDS = 30.0
 SAMPLE_RATE = 22050
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture

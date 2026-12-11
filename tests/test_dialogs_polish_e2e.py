@@ -12,7 +12,7 @@ from test_import_queue_e2e import window as import_window  # noqa: F401
 from test_lyrics_sources_e2e import lrclib_server  # noqa: F401
 from test_mix_ui_e2e import catalog, click, make_band_work, open_work, right_click  # noqa: F401
 from test_mix_ui_e2e import window as fake_player_window  # noqa: F401
-from test_mixer_e2e import band_work, open_band_work, open_mixer, process_pool, strip, window  # noqa: F401
+from test_mixer_e2e import band_work, open_band_work, open_mixer, strip, window  # noqa: F401
 
 from zapada.app.dialogs.audio_export_dialog import AudioExportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
@@ -23,6 +23,8 @@ from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.ui.controls import ElidedLabel
 from zapada.app.ui.data_names import track_name
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier

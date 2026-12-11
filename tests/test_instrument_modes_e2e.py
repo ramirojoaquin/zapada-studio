@@ -21,7 +21,6 @@ from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobQueue, JobStatus
-from zapada.app.work import work_loader
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
@@ -37,13 +36,9 @@ from zapada.works.modes import (
 )
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 SOURCE_URL = "https://example.com/video"
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture

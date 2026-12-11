@@ -8,7 +8,6 @@ import time
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.i18n import install_language
 from zapada.app.mixer import mixer_controls
 from zapada.app.mixer.mixer_controls import (
     ChannelFader,
@@ -22,12 +21,7 @@ from zapada.app.mixer.mixer_controls import (
     position_to_percent,
 )
 
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("english")
 
 
 def test_the_track_fader_is_linear_in_amplitude_and_the_master_is_cubic():

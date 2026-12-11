@@ -19,7 +19,8 @@ from mix_player_double import FakeMixPlayer
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox
+from ui_clicks import click
 from video_work import make_video_work
 
 from zapada.app import main_window
@@ -27,19 +28,15 @@ from zapada.app.export.video_export import build_arguments
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_export, work_loader
+from zapada.app.work import work_export
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 LEFT = Qt.MouseButton.LeftButton
 STAGE = [{"viewer": "piano", "part": ""}, {"viewer": "tablature", "part": "bass"}]
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)
@@ -74,12 +71,6 @@ def open_work(qtbot, window, root: Path) -> None:
     window.open_work(root)
     qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
     qtbot.wait(100)
-
-
-def click(widget: QWidget, position: QPoint | None = None) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
 
 
 def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:

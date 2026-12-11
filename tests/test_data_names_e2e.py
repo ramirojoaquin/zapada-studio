@@ -18,20 +18,8 @@ from test_stage_e2e import open_lane_part, open_part_menu
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
 
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 
 @pytest.fixture

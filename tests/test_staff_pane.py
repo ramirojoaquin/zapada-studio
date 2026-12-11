@@ -13,33 +13,20 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
 from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"},
          {"pitch": 48, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "L"}]
 LEFT_BUTTON = Qt.MouseButton.LeftButton
 PARTS = ("video", "keyboard", "roll", "score")
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_work(root: Path, view_document: dict | None = None) -> Path:

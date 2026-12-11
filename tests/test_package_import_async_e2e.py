@@ -13,17 +13,11 @@ from sample_work import make_sample_work
 from test_mix_ui_e2e import click
 
 from zapada.app import main_window
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.errors import CodedError
 from zapada.works.package import PackageError, export_package, import_package
 
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
+pytestmark = pytest.mark.usefixtures("english")
 
 
 @pytest.fixture

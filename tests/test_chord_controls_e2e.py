@@ -5,14 +5,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from test_mix_ui_e2e import right_click
 from test_notes_view_e2e import D_MAJOR_NOTES, make_kind_work, view_file
-from test_staff_pane import click_header, english, open_work, process_pool, window  # noqa: F401
+from test_staff_pane import click_header, open_work, window  # noqa: F401
 
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 # C major in 5 s blocks: C, Am, F, G.

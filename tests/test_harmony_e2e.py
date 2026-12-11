@@ -11,7 +11,7 @@ from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 from test_lyrics_sources_e2e import with_open_palette
-from test_multitrack_e2e import band_work, multitrack, open_band_work, process_pool, window  # noqa: F401
+from test_multitrack_e2e import band_work, multitrack, open_band_work, window  # noqa: F401
 
 from zapada.app.mixer.multitrack_canvas import RULER_BARS_HEIGHT, RULER_CHORDS_HEIGHT
 from zapada.app.tasks.task_session import TaskSession
@@ -19,6 +19,8 @@ from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_fi
 from zapada.structure.document import Section, StructureDocument, read_structure_file, write_structure_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier

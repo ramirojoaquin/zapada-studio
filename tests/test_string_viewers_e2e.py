@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QContextMenuEvent
+import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox
-from test_stage_e2e import (  # noqa: F401 (window fixtures)
+from PySide6.QtWidgets import QComboBox
+from test_stage_e2e import (  # noqa: F401
     BASS_NOTES,
     HEADER,
     bar,
@@ -25,15 +25,17 @@ from test_stage_e2e import (  # noqa: F401 (window fixtures)
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
     window,
 )
+from ui_clicks import right_click
 
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.instruments.catalog import load_catalog
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 # A minor and C major open, strummed 2 times each.
 GUITAR_CHORDS = [[45, 52, 57, 60, 64], [48, 52, 55, 60, 64]]
@@ -74,10 +76,6 @@ def choose_index(combo: QComboBox, index: int) -> None:
     for _ in range(abs(steps)):
         QTest.keyClick(popup, key)
     QTest.keyClick(popup, Qt.Key.Key_Return)
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def sounding_pitches(widget) -> list[int]:

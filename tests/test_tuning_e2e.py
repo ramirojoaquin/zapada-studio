@@ -13,33 +13,26 @@ import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
 from mix_player_double import FakeMixPlayer
-from PySide6.QtCore import QPoint, QSettings, Qt
-from PySide6.QtGui import QContextMenuEvent
-from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtCore import QSettings, Qt
 from test_curation_palette_e2e import run_from_palette
+from ui_clicks import click, right_click
 
 from zapada.app import main_window
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput
 from zapada.errors import CodedError
 from zapada.transcription.notes_io import write_notes_file
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 LEFT = Qt.MouseButton.LeftButton
 SAMPLE_RATE = 48_000
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"}]
 CALIBRATION_DELAY_MS = 62.5
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture(autouse=True)
@@ -67,16 +60,6 @@ def window(qtbot, tmp_path, monkeypatch, backend):
     yield window
     window.work_view.shutdown()
     window.audio_input.close()
-
-
-def click(widget: QWidget) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, widget.rect().center())
-
-
-def right_click(widget: QWidget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def make_work(root: Path) -> Path:

@@ -34,9 +34,10 @@ from zapada.transcription.track_notes import record_track, track_notes_file, wri
 from zapada.works.view_state import StageSlot
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 # The fixtures of test_stage_e2e (the window and the automatic English), which pytest finds by name in the module.
 english = test_stage_e2e.english
-process_pool = test_stage_e2e.process_pool
 window = test_stage_e2e.window
 
 SECTION = "other"

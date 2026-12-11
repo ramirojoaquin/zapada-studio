@@ -13,11 +13,13 @@ from PySide6.QtWidgets import QMessageBox
 from test_curation_palette_e2e import run_from_palette
 from test_export_dialog_e2e import replace_text
 from test_mix_ui_e2e import click, right_click
-from test_multitrack_e2e import band_work, english, open_band_work, process_pool, window  # noqa: F401
+from test_multitrack_e2e import band_work, english, open_band_work, window  # noqa: F401
 
 from zapada.app.dialogs.audio_export_dialog import MUSIC_DIR, default_name
 from zapada.app.tasks.jobs import JobStatus
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 CONTROL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
 

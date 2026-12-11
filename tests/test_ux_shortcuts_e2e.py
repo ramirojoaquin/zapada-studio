@@ -8,11 +8,13 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog
 
 # The tests reuse the fake window, microphone and camera of the takes.
-from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, process_pool, window  # noqa: F401
+from test_takes_e2e import SECONDS, backend, camera, english, play_into_microphone, window  # noqa: F401
 from video_work import make_video_work
 
 from zapada.app.work.annotations_panel import AnnotationDialog
 from zapada.audio.takes import read_takes
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 CTRL = Qt.KeyboardModifier.ControlModifier
 CTRL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier

@@ -9,22 +9,21 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
-from PySide6.QtGui import QContextMenuEvent, QWheelEvent
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_song_viewers_e2e import choose_part, choose_viewer, make_song_work, window  # noqa: F401
-from test_stage_e2e import bar, english, open_work_in_part, process_pool  # noqa: F401 (autouse fixtures of the module)
+from test_stage_e2e import bar, english, open_work_in_part  # noqa: F401 (autouse fixtures of the module)
+from ui_clicks import right_click
 
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 # The viewer, the part that feeds it and from which viewer it is reached (the stage opens on the piano).
 VIEWERS = (("roll", "piano"), ("tablature", "other"), ("guitar", "other"), ("woodwind", "other"),
            ("voice", "lead_vocals"), ("drum-kit", "drums"))
 LEFT = Qt.MouseButton.LeftButton
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def wheel(widget, delta: int) -> None:

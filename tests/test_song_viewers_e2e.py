@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 from mix_player_double import FakeMixPlayer
-from PySide6.QtCore import QPoint, QSettings, Qt
-from PySide6.QtGui import QColor, QContextMenuEvent, QImage, QPainter
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QSpinBox
-from test_stage_e2e import (  # noqa: F401 (process_pool and english are autouse fixtures of the module)
+from test_stage_e2e import (  # noqa: F401
     bar,
     click,
     click_in_popup,
@@ -28,8 +28,8 @@ from test_stage_e2e import (  # noqa: F401 (process_pool and english are autouse
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
 )
+from ui_clicks import right_click
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
@@ -42,6 +42,8 @@ from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.work.work_view import WorkView
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 DRUM_NOTES = [{"pitch": pitch, "start": start, "end": start + 0.1, "velocity": 110, "hand": None}
               for start, pitch in ((1.0, 36), (1.5, 42), (2.0, 38), (2.5, 46), (3.0, 50), (3.2, 45))]
@@ -378,10 +380,6 @@ def test_karaoke_keeps_the_current_line_centered_and_the_syllable_fills_with_tim
     later = scene_image(karaoke)
     assert fill_count(later, fill) > fill_count(early, fill)
     assert window.actions_by_id["toggle_karaoke"].isChecked()
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def set_spin(spin: QSpinBox, value: int) -> None:

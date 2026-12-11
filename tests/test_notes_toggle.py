@@ -7,27 +7,21 @@ from pathlib import Path
 
 import pytest
 from gpu_raster import render_scene
-from PySide6.QtCore import QPoint
-from PySide6.QtGui import QColor, QContextMenuEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QColor
+from ui_clicks import right_click
 from work_view_support import wait_for_notes
 
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
-from zapada.app.work import work_loader
 from zapada.app.work.stage_bars import RollToolbar
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 NOTES = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"}]
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 def count_lit_pixels(image) -> int:
@@ -78,10 +72,6 @@ def test_with_both_layers_off_only_the_grid_is_left(qtbot):
         roll.set_notes_visible(False)
         roll.set_spectrogram_visible(False)
         assert not render_scene(roll).isNull()
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def test_the_notes_switch_starts_on_and_right_click_resets_it(qtbot):

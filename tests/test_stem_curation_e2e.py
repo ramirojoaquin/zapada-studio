@@ -19,13 +19,13 @@ from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
 from test_mix_ui_e2e import click
 
 from zapada.app import main_window
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
 from zapada.audio.mix_state import MixPreset
 from zapada.separation import recuration
 from zapada.separation.stems import STEMS_FROM_MIX, read_manifest
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 WORK_ID = "banda-sw-curada"
 SECONDS = 20.0
@@ -33,19 +33,6 @@ QUIET_PIANO_DB = -35.0
 # Far from the tones of the other tracks: if it shared bands with Others, from High on it would be a leak of its own.
 PIANO_FREQUENCY = 3000.0
 RECURATION_TIMEOUT_MS = 15000
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_sw_curated_work(tmp_path: Path, drums: dict | None = None) -> Path:

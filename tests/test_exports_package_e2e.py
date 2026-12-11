@@ -13,13 +13,7 @@ from PySide6.QtCore import QPoint, QPointF, QSettings, Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 from test_mix_ui_e2e import click
-from test_multitrack_e2e import (
-    band_work,  # noqa: F401
-    multitrack,
-    open_band_work,
-    paint,
-    process_pool,  # noqa: F401
-)
+from test_multitrack_e2e import band_work, multitrack, open_band_work, paint  # noqa: F401
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -29,6 +23,8 @@ from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.works.annotations import read_annotations_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 LEFT = Qt.MouseButton.LeftButton
 JOB_TIMEOUT_MS = 60000

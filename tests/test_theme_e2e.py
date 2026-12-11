@@ -15,7 +15,7 @@ from PySide6.QtGui import QImage, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QWidget
 from test_color_palette_e2e import open_settings
-from test_curated_tracks_e2e import SECONDS, WORK_ID, english, process_pool, window  # noqa: F401
+from test_curated_tracks_e2e import SECONDS, WORK_ID, window  # noqa: F401
 from test_mix_integration_e2e import TONES, open_band_work
 from test_mix_ui_e2e import click
 
@@ -25,6 +25,8 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.viewers.drums.drum_viewer import OffscreenDrums
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
+
+pytestmark = pytest.mark.usefixtures("english", "process_pool")
 
 
 @pytest.fixture(autouse=True)
