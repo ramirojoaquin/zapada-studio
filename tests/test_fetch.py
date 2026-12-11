@@ -364,7 +364,7 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
     monkeypatch.setattr(fetch, "run_ffmpeg_checked", fake_ffmpeg)
     fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, reporter)
     assert order == ["audio-downloaded", "audio-wav", "video-downloaded", "merge"]
-    assert not (paths.video_dir / ".descarga").exists()
+    assert not (paths.video_dir / fetch.DOWNLOAD_DIR_NAME).exists()
 
 
 def test_a_url_import_fails_as_soon_as_one_download_fails(tmp_path, monkeypatch):
@@ -389,7 +389,7 @@ def test_a_url_import_fails_as_soon_as_one_download_fails(tmp_path, monkeypatch)
     assert caught.value.info.code == "command-failed" and caught.value.info.params["operation"] == "download-audio"
     events = [parse_line(line) for line in stream.getvalue().splitlines()]
     assert [event["step"] for event in events if event and event["event"] == "fail"] == ["download-audio"]
-    assert not (paths.video_dir / ".descarga").exists()
+    assert not (paths.video_dir / fetch.DOWNLOAD_DIR_NAME).exists()
 
 
 def test_plans_group_their_steps_and_have_no_verify_step():
@@ -424,3 +424,15 @@ def test_redoing_fetch_replaces_an_unreadable_work_json(tmp_path):
     fetch.save_work_file(paths, identity, summary, None, fetch.MediaKind.AUDIO, paths.video_dir / "original.flac",
                          True, ProgressReporter(io.StringIO()))
     assert json.loads(paths.work_file.read_text(encoding="utf-8"))["title"] == "Site title"
+
+
+def test_a_new_download_clears_what_an_interrupted_one_left_in_either_folder(tmp_path):
+    paths = fetch.WorkPaths(tmp_path / "work")
+    for name in (fetch.DOWNLOAD_DIR_NAME, fetch.LEGACY_DOWNLOAD_DIR_NAME):
+        (paths.video_dir / name).mkdir(parents=True)
+        (paths.video_dir / name / "video.part").write_bytes(b"half")
+
+    folder = fetch.fresh_download_dir(paths)
+
+    assert folder == paths.video_dir / ".download" and not folder.exists()
+    assert not (paths.video_dir / fetch.LEGACY_DOWNLOAD_DIR_NAME).exists()

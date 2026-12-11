@@ -54,8 +54,8 @@ def test_the_diagnostic_carries_no_personal_paths_or_environment_variables(monke
 def test_anonymizes_the_home_and_the_user(monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: Path("/home/maria")))
     monkeypatch.setattr(problem_report.getpass, "getuser", lambda: "maria")
-    text = "falló /home/maria/Documentos/work.json de maria (maria2 no es ella)"
-    assert problem_report.anonymize(text) == "falló ~/Documentos/work.json de <usuario> (maria2 no es ella)"
+    text = "failed /home/maria/Documents/work.json of maria (maria2 is not her)"
+    assert problem_report.anonymize(text) == "failed ~/Documents/work.json of <user> (maria2 is not her)"
     assert problem_report.anonymize_value({"a": ["/home/maria/x"], "n": 3}) == {"a": ["~/x"], "n": 3}
 
 
@@ -162,7 +162,7 @@ def test_anonymize_falls_back_to_the_home_name_when_the_system_has_no_user_entry
 
     monkeypatch.setattr(problem_report.getpass, "getuser", no_entry)
     monkeypatch.setattr(problem_report.Path, "home", classmethod(lambda cls: tmp_path / "lucia"))
-    assert problem_report.anonymize("falló lucia en /srv/lucia/x") == "falló <usuario> en /srv/<usuario>/x"
+    assert problem_report.anonymize("failed lucia in /srv/lucia/x") == "failed <user> in /srv/<user>/x"
 
 
 def test_anonymize_ignores_the_case_of_the_home_on_windows(monkeypatch):

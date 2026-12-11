@@ -33,7 +33,7 @@ REQUEST_TIMEOUT_SECONDS = 20
 # challenge.
 SOLVE_COUNTER_LIMIT = 200_000
 HOME_PLACEHOLDER = "~"
-USER_PLACEHOLDER = "<usuario>"
+USER_PLACEHOLDER = "<user>"
 # Maximum length of a prefilled issue's URL: beyond it, GitHub or the browser rejects it.
 ISSUE_URL_MAX_LENGTH = 6000
 ISSUE_TITLE_MAX_LENGTH = 80

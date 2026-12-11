@@ -459,7 +459,7 @@ def main(arguments: list[str]) -> int:
     options = parser.parse_args(arguments)
     entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter(),
                              engine=options.engine, instrument_choice=options.instrument_choice)
-    print(f"Listo: {entry['file']} ({entry['notes']} notas, {entry['seconds']} s)", file=sys.stderr)
+    print(f"Done: {entry['file']} ({entry['notes']} notes, {entry['seconds']} s)", file=sys.stderr)
     return 0
 
 
