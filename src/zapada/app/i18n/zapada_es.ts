@@ -8816,12 +8816,12 @@
         <location filename="../mixer/recording_controls.py" line="50"/>
         <source>R</source>
         <comment>record arm</comment>
-        <translation>G</translation>
+        <translation>R</translation>
     </message>
     <message>
         <location filename="../mixer/recording_controls.py" line="51"/>
         <source>Arm this track: Record goes into it</source>
-        <translation>Arma esta pista: Grabar graba en ella</translation>
+        <translation>Armar esta pista: lo que grabes va a ella</translation>
     </message>
     <message>
         <location filename="../mixer/recording_controls.py" line="125"/>
