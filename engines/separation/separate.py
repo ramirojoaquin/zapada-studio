@@ -51,6 +51,7 @@ from zapada.runtime.device import (
     CPU,
     MPS,
     empty_cache,
+    progress_device,
     read_preference,
     resolve_backend,
     select_device,
@@ -70,12 +71,14 @@ from zapada.separation.recuration import (
 )
 from zapada.separation.stem_curation import DEFAULT_SENSITIVITY, read_stem_curation, split_skip_reason, stem_of_key
 from zapada.separation.stems import (
+    DRUMS_STEM,
     OTHERS_STEM,
     SILENCE_DBFS,
     SPLIT_MODEL_FILES,
     STEM_CHILDREN,
     STEM_FORMAT,
     STEMS_FROM_MIX,
+    VOCALS_STEM,
     StemEntry,
     StemsManifest,
     read_manifest,
@@ -90,8 +93,8 @@ import mega_others
 # Weights folder: Zapada Studio's XDG cache or ZAPADA_SEPARATOR_MODELS; they are missing until first use (OSS-06).
 MODEL_DIR = models_directory()
 MIX_MODEL = "BS-Roformer-SW.ckpt"
-VOCALS_MODEL = SPLIT_MODEL_FILES["vocals"]
-DRUMS_MODEL = SPLIT_MODEL_FILES["drums"]
+VOCALS_MODEL = SPLIT_MODEL_FILES[VOCALS_STEM]
+DRUMS_MODEL = SPLIT_MODEL_FILES[DRUMS_STEM]
 # Id of each model in the weights manifest (zapada/runtime/separation_models.json).
 MODEL_IDS = {MIX_MODEL: "bs-roformer-sw", VOCALS_MODEL: "bs-roformer-karaoke", DRUMS_MODEL: "mdx23c-drumsep",
              drums_kind.EFFICIENTAT_CHECKPOINT_NAME: drums_kind.EFFICIENTAT_MODEL_ID}
@@ -106,6 +109,8 @@ MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
 VRAM_SAMPLE_SECONDS = 0.3
+# The step a failure of the excerpt command names: the caller (detect_mode) keeps only its error code.
+EXCERPT_STEP = "excerpt"
 MIX_GROUP = "separate-stems"
 MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
             PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
@@ -200,10 +205,6 @@ def read_free_vram_if_gpu() -> int | None:
     """Free VRAM in MB if the separation runs on a GPU that reports it; None on the CPU and on Apple (mps), which
     shares memory with the system and does not report it."""
     return resource_budget.read_free_vram_mb(can_import_torch=True) if uses_gpu() else None
-
-
-def device_label() -> str:
-    return "gpu" if uses_gpu() else "cpu"
 
 
 def prepare_device() -> None:
@@ -321,7 +322,7 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     reporter = ProgressReporter()
     reporter.plan(MIX_PLAN)
     download_models(reporter, [MODEL_IDS[MIX_MODEL]])
-    reporter.device("separate-mix", device_label())
+    reporter.device("separate-mix", progress_device(gpu_backend()))
     reporter.subject("separate-mix", "tracks", STEMS_FROM_MIX)
     with reporter.step("check-memory"):
         require_gpu_memory(vram_needed_mb("separate-stems"))
@@ -363,7 +364,7 @@ def run_split(stems_dir: Path, source: str) -> int:
     try:
         if not skip_reason:
             download_models(reporter, [MODEL_IDS[split.model]])
-            reporter.device(split.stage, device_label())
+            reporter.device(split.stage, progress_device(gpu_backend()))
             with reporter.step("check-memory"):
                 require_gpu_memory(vram_needed_mb(split.stage))
             with VramPeak() as vram:
@@ -558,7 +559,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
         require_gpu_memory(vram_needed_mb("separate-others", pass_size))
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
-    reporter.device("separate-others", device_label())
+    reporter.device("separate-others", progress_device(gpu_backend()))
     sources = {OTHERS_STEM: (stems_dir / f"{OTHERS_STEM}.{STEM_FORMAT}", head_names)}
     for stem, path in (extra_sources or {}).items():
         sources[stem] = (path, list(DEV_SOURCE_HEADS))
@@ -593,12 +594,13 @@ def add_stems(manifest: StemsManifest, stems_dir: Path, produced: list[tuple[dic
 
 def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
     """BS-Roformer-SW over a stretch and the energy (sum of squares) of each track, to decide solo piano.
-    If the GPU or memory is missing it reports the error through the protocol: the caller (detect_mode) keeps it."""
+    If the GPU or memory is missing it reports the error through the protocol under this command's own step: the
+    caller keeps the error code of any failure, whatever step it names."""
     try:
         require_gpu_memory(vram_needed_mb("separate-stems"))
         download_models(None, [MODEL_IDS[MIX_MODEL]])
     except CodedError as error:
-        ProgressReporter().fail("check-stems", error.info)
+        ProgressReporter().fail(EXCERPT_STEP, error.info)
         raise
     with tempfile.TemporaryDirectory(prefix="zapada-excerpt-") as scratch:
         scratch_dir = Path(scratch)
