@@ -44,8 +44,8 @@ def test_an_obra_json_that_is_not_an_object_is_a_coded_error(tmp_path, content):
 
 def test_update_keeps_the_rest_of_the_document(tmp_path):
     paths = make_work(tmp_path, {"title": "Nocturno", "mode": {"value": "band"}})
-    written = update_work_document(paths, lambda document: document.update(title="Balada"))
-    assert written == read_work_document(paths) == {"title": "Balada", "mode": {"value": "band"}}
+    written = update_work_document(paths, lambda document: document.update(title="Sample ballad"))
+    assert written == read_work_document(paths) == {"title": "Sample ballad", "mode": {"value": "band"}}
     assert sorted(entry.name for entry in paths.transcription_dir.iterdir() if not entry.name.startswith(".")) == [
         "obra.json"]
 

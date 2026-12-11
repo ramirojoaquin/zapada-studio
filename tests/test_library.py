@@ -38,7 +38,7 @@ def test_find_works_skips_a_work_with_broken_json(tmp_path):
 
 
 def test_sanitize_work_name_removes_separators():
-    assert library.sanitize_work_name('  .Chopin: "Balada/1"  ') == "Chopin Balada 1"
+    assert library.sanitize_work_name('  .Composer: "Ballad/1"  ') == "Composer Ballad 1"
     with pytest.raises(library.LibraryError):
         library.sanitize_work_name(" / ")
 
