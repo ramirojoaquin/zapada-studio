@@ -167,6 +167,7 @@ DRUM_HITS_ENGINE = "drum-hits"
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
 IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
 SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
+CHANGE_MODE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Change the mode")
 GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 
 BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
