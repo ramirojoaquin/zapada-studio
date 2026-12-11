@@ -1,13 +1,11 @@
 """Thumbnail of a score work: the top of the first page (title and first systems).
 
-By original: a PDF is rasterized with pdftoppm, an image is read as is and the digital notation is engraved with
-Verovio from its MusicXML. The library builds it in a background thread for each score work that does not have it
-yet: it uses only QImage, QPainter and QSvgRenderer (no widgets or QPixmap).
+By original: a PDF is rasterized with PDFium (pypdfium2), an image is read as is and the digital notation is engraved
+with Verovio from its MusicXML. The library builds it in a background thread for each score work that does not have
+it yet: it uses only QImage, QPainter and QSvgRenderer (no widgets or QPixmap).
 """
 from __future__ import annotations
 
-import subprocess
-import tempfile
 from enum import Enum
 from pathlib import Path
 
@@ -28,7 +26,7 @@ SUPERSAMPLING = 2  # it is rasterized at twice the width and shrunk with a smoot
 JPEG_QUALITY = 88
 PAPER = QColor("white")
 INK = "#000000"
-PDFTOPPM = "pdftoppm"
+PAPER_RGBA = (255, 255, 255, 255)
 
 
 class ScoreThumbnailError(CodedError):
@@ -74,19 +72,25 @@ def fit_to_card(page: QImage) -> QImage:
 
 
 def rasterize_pdf(pdf: Path) -> QImage:
-    """Page 1 with pdftoppm at twice the thumbnail width."""
-    with tempfile.TemporaryDirectory(prefix="zapada-thumb-") as folder:
-        prefix = Path(folder) / "page"
-        command = [PDFTOPPM, "-png", "-singlefile", "-f", "1", "-l", "1", "-scale-to-x",
-                   str(library.THUMBNAIL_WIDTH * SUPERSAMPLING), "-scale-to-y", "-1", str(pdf), str(prefix)]
-        try:
-            completed = subprocess.run(command, capture_output=True, text=True, check=False)
-        except OSError as error:
-            raise ScoreThumbnailError("command-not-run", str(error), tool=PDFTOPPM) from error
-        if completed.returncode != 0:
-            raise ScoreThumbnailError("command-failed", completed.stderr.strip()[-300:], operation="thumbnail",
-                                      exit_code=completed.returncode)
-        return read_image(prefix.with_suffix(".png"), pdf.name)
+    """Page 1 with PDFium at twice the thumbnail width, on white paper. PDFium comes inside the pypdfium2 wheel, so it
+    is there on every system without a separate program."""
+    import pypdfium2
+
+    try:
+        document = pypdfium2.PdfDocument(pdf)
+    except pypdfium2.PdfiumError as error:
+        raise ScoreThumbnailError("score-thumbnail-failed", str(error), name=pdf.name) from error
+    try:
+        if len(document) == 0:
+            raise ScoreThumbnailError("score-thumbnail-failed", "the PDF has no pages", name=pdf.name)
+        page = document[0]
+        scale = library.THUMBNAIL_WIDTH * SUPERSAMPLING / page.get_width()
+        bitmap = page.render(scale=scale, fill_color=PAPER_RGBA, rev_byteorder=True, prefer_bgrx=True)
+        # The bitmap's memory belongs to PDFium: the copy keeps the pixels after the document closes.
+        return QImage(bitmap.buffer, bitmap.width, bitmap.height, bitmap.stride,
+                      QImage.Format.Format_RGBX8888).copy()
+    finally:
+        document.close()
 
 
 def read_image(path: Path, name: str) -> QImage:

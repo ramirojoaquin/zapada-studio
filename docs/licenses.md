@@ -56,6 +56,7 @@ The installers (AppImage, MSI and dmg) redistribute GPL binaries (FFmpeg, libmpv
 | python-soundfile | BSD-3-Clause | PyPI and GitHub API |
 | libsndfile | LGPL-2.1 | GitHub API of libsndfile/libsndfile |
 | Verovio | LGPL-3.0-only | PyPI and GitHub API |
+| pypdfium2 5.15.2, with PDFium inside the wheel (first page of a PDF score for its thumbnail) | Apache-2.0 OR BSD-3-Clause (PDFium: BSD-3-Clause) | PyPI `pypdfium2` 5.15.2 (`License-Expression`) and `LICENSE` of pdfium |
 | QtAwesome | MIT | PyPI and README of spyder-ide/qtawesome |
 | FluidSynth | LGPL-2.1-or-later | GitHub API; `copyright` of the `libfluidsynth3` package |
 | sfizz | BSD-2-Clause | GitHub API of sfztools/sfizz |
