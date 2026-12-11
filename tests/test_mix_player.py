@@ -233,9 +233,16 @@ def test_the_loop_reaches_the_mix(mix_player, qtbot):
     positions = []
     controller.track_mixer.position_reported.connect(lambda seconds, _stamp, _levels,
                                                      _master: positions.append(seconds))
+    # Counted from the first report inside the loop: the ones before it may still be from before the seek, as many as
+    # the mixer process takes to apply it on a loaded machine.
+    def reports_in_loop() -> list[float]:
+        start = next((index for index, seconds in enumerate(positions) if 2.0 <= seconds <= 3.0), len(positions))
+        return positions[start:]
+
     # 2 passes of the 1 s loop at about 30 reports a second.
-    qtbot.waitUntil(lambda: len(positions) >= 60, timeout=10000)
-    assert all(1.9 <= seconds <= 3.05 for seconds in positions[3:])
+    qtbot.waitUntil(lambda: len(reports_in_loop()) >= 60, timeout=10000)
+    outside = [seconds for seconds in reports_in_loop() if not 1.9 <= seconds <= 3.05]
+    assert not outside, positions
 
 
 def test_optimize_renders_plays_the_proxy_and_is_invalidated_by_a_change(mix_player, qtbot):
