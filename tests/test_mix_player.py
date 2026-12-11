@@ -353,6 +353,19 @@ def test_the_real_mixer_process_starts_loads_and_shuts_down(tmp_path, qtbot):
     mixer.shutdown()
 
 
+def test_positions_reported_before_the_last_jump_arrived_are_dropped(qtbot):
+    """A position still in the Pipe when the app jumps elsewhere would pull the clock and the video back."""
+    mixer = TrackMixer(host_starter=start_thread_host)
+    reported = []
+    mixer.position_reported.connect(lambda seconds, _stamp, _levels, _master: reported.append(seconds))
+    mixer.send("seek", 4.0, False)
+    mixer.send("seek", 6.0, False)
+    for seconds, seeks_received in ((2.0, 0), (4.0, 1), (6.0, 2)):
+        mixer._replied.emit(("position", seconds, time.monotonic(), {}, (0.0, 0.0), seeks_received))
+    assert reported == [6.0]
+    mixer.shutdown()
+
+
 class KillableHosts:
     """Starts the mixer in a thread like `start_thread_host` and lets it be killed: the thread ends and closes its end
     of the Pipe, as when the process dies."""

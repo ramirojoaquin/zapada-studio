@@ -32,12 +32,17 @@ class TrackMixer(QObject):
         super().__init__(parent)
         self._host = HostProcess("mixer", host_starter, self._replied.emit)
         self.is_closed = False
+        # Jumps sent to the current process: a position it reports having received fewer is from before the last
+        # jump (it was still in the Pipe) and would pull the clock and the video back to where playback no longer is.
+        self._seeks_sent = 0
         self._replied.connect(self._on_reply)
 
     def _on_reply(self, reply: tuple) -> None:
         name, *arguments = reply
         if name == "position":
-            self.position_reported.emit(*arguments)
+            *position, seeks_received = arguments
+            if seeks_received == self._seeks_sent:
+                self.position_reported.emit(*position)
         elif name == "loaded":
             self.loaded.emit(arguments[0])
         elif name == "failed":
@@ -62,6 +67,9 @@ class TrackMixer(QObject):
             return
         if not self._host.is_running:
             self._host.start()
+            self._seeks_sent = 0
+        if command[0] == "seek":
+            self._seeks_sent += 1
         self._host.send(command)
 
     def shutdown(self) -> None:

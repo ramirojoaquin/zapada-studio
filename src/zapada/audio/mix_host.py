@@ -6,9 +6,9 @@ The app sends orders through a multiprocessing Pipe (tuples: load a work's track
 cutting (a curated unit recovered or removed), gains, speed and pitch, loop, volume, jump, hold, play, switch to the
 Optimizar proxy, the click's grid and settings, the count-in, open and close the output) and receives replies: loaded,
 failed, output opened or closed, count-in finished and, about 30 times per second while it sounds, the position that
-is heard (in work seconds, with its monotonic instant, which is the same in both processes) and the level of each
-track and of the output, per channel (left, right). If the app dies, the process notices through the closed Pipe or
-through os.getppid()."""
+is heard (in work seconds, with its monotonic instant, which is the same in both processes), the level of each
+track and of the output, per channel (left, right), and how many jumps it had received by then. If the app dies, the
+process notices through the closed Pipe or through os.getppid()."""
 from __future__ import annotations
 
 import logging
@@ -69,9 +69,14 @@ class MixHost:
         self._click_grid: ClickGrid | None = None
         self._click = ClickSettings()
         self._last_report = 0.0
+        # Every jump order received, applied or not (with nothing loaded it is dropped): the app counts the ones it
+        # sent and discards the positions reported before its last jump arrived.
+        self.seeks_received = 0
 
     def handle(self, command: tuple) -> tuple | None:
         name, *arguments = command
+        if name == "seek":
+            self.seeks_received += 1
         handlers = {
             "load": self._load, "unload": self._unload, "sources": self._set_sources, "gains": self._set_gains,
             "audio": self._set_audio,
@@ -243,7 +248,7 @@ class MixHost:
         seconds = self.output.media_frame(now) / self._sample_rate
         levels = {name: (0.0, 0.0) for name in self._stem_paths} | track_levels(self.output.take_peaks(),
                                                                                 self._children_of)
-        return ("position", seconds, now, levels, self.output.take_master_peaks())
+        return ("position", seconds, now, levels, self.output.take_master_peaks(), self.seeks_received)
 
     def poll_seconds(self) -> float:
         """How long the service loop waits for an order: short while the output is open, so the position is reported
