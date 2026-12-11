@@ -7,6 +7,7 @@ import io
 import json
 import lzma
 import stat
+import sys
 import tarfile
 from pathlib import Path
 
@@ -95,6 +96,8 @@ def test_only_the_members_under_the_archive_root_are_kept(name, expected):
     assert addons.strip_root(name, "opt/audiveris") == expected
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="a .deb add-on exists only on Linux (Windows installs the .msi), "
+                    "and Windows has no executable bit")
 @pytest.mark.parametrize("compression", ["zst", "xz"])
 def test_a_deb_is_unpacked_without_its_root_and_keeps_executables_and_links(tmp_path, compression):
     destination = tmp_path / "audiveris"

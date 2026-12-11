@@ -52,8 +52,9 @@ def test_the_sounds_folder_changes_alone_without_moving_the_data_folder(environm
 
 
 def test_an_invalid_entry_of_the_file_is_ignored_with_a_warning(environment, tmp_path, caplog):
-    write_config(environment, f'[paths]\nproxies = "relativa/carpeta"\nclave_que_no_existe = "{tmp_path}"\n'
-                              f'quick = 3\ncache = "{tmp_path / "cache"}"\n')
+    write_config(environment, f'[paths]\nproxies = "relativa/carpeta"\n'
+                              f'clave_que_no_existe = {json.dumps(str(tmp_path))}\n'
+                              f'quick = 3\ncache = {json.dumps(str(tmp_path / "cache"))}\n')
     with caplog.at_level("WARNING"):
         configured = locations.read_configured_paths(environment)
     assert configured == {locations.CACHE: tmp_path / "cache"}
