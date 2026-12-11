@@ -1,6 +1,5 @@
-"""The options of the drums, voice and karaoke viewers and the staff pitch, in the bar of each viewer (VIS-16,
-VIS-17, VIS-18, LYR-07), and the karaoke settings dialog. Each control goes back to its default value with a right
-click."""
+"""The options of the drums, voice and karaoke viewers and the staff pitch, in the bar of each viewer, and the karaoke
+settings dialog. Each control goes back to its default value with a right click."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -219,7 +218,7 @@ class VoiceOptions(QWidget):
 
 
 class StaffPitchOptions(QWidget):
-    """Written or concert pitch on the staff (VIS-18): it only changes something for a transposing instrument."""
+    """Written or concert pitch on the staff: it only changes something for a transposing instrument."""
 
     pitch_chosen = Signal(str)
 
@@ -313,7 +312,7 @@ class ColorButton(QPushButton):
 
 
 class KaraokeSettingsDialog(QDialog):
-    """Karaoke settings (LYR-07): lines before and after, sizes and colors. Each change is applied and saved at once;
+    """Karaoke settings: lines before and after, sizes and colors. Each change is applied and saved at once;
     Reset takes everything back to factory and a right click, a single value."""
 
     style_changed = Signal(object)

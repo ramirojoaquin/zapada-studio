@@ -22,7 +22,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -49,7 +49,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -76,7 +76,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -103,7 +103,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]

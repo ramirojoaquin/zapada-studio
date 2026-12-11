@@ -1,4 +1,4 @@
-"""Work package `.zapada` (COMP-30): a zip with what it takes to bring a work to another machine or another person,
+"""Work package `.zapada`: a zip with what it takes to bring a work to another machine or another person,
 and its import.
 
 It carries all of `Transcription/` except what is regenerated or transient (analysis caches, backups, part renders,

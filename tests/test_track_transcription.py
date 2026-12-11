@@ -1,4 +1,4 @@
-"""transcribe-track stage (TRN-06): range per profile, a single voice, pitch curve, manifest, errors and the simulated
+"""transcribe-track stage: range per profile, a single voice, pitch curve, manifest, errors and the simulated
 pitch engine (the real one only if engines/pitch is installed)."""
 import io
 import json

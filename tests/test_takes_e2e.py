@@ -1,4 +1,4 @@
-"""Recording yourself playing with real clicks on the whole window (COMP-04): the real player (mpv with ao=null and the
+"""Recording yourself playing with real clicks on the whole window: the real player (mpv with ao=null and the
 mixer with the null output of conftest.py) and a fake microphone (tests/fake_audio_input.py) that delivers a tone in
 real time. 2 takes are recorded, renamed, muted, soloed and their volume moved, one is deleted with its confirmation
 and the exported MP4 carries the tone of the one left. No test opens a real microphone or speaker."""

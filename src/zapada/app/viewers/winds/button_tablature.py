@@ -1,4 +1,4 @@
-"""Button tablature (VIS-23, VIS-27): what the time lane of the bandoneon and the button accordion shows.
+"""Button tablature: what the time lane of the bandoneon and the button accordion shows.
 
 - Bandoneon: 4 rows, the right hand on top (opening and closing) and the left below, as the 2 keyboards of the
   instrument sit. Each note is the button number of its hand (the one of `data/layouts/bandoneon_142.toml`); the row

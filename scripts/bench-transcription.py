@@ -1,4 +1,4 @@
-"""Measures the app per-track transcription (TRN-02, TRN-03) against public sets with hand-annotated notes.
+"""Measures the app per-track transcription against public sets with hand-annotated notes.
 
 Each track goes through the same thing as in `zapada-studio transcribe-track`: the engine of its instrument sheet
 according to the app table (`track_notes.transcription_engine`: SwiftF0, Basic Pitch or YourMT3), through
@@ -9,9 +9,9 @@ candidates (voice, sax), the one that covers the most notes of the annotation.
 
 mir_eval metrics (onset tolerance 50 ms, pitch 50 cents), averaged per track:
 - onset: F1 of note onsets ignoring pitch;
-- note: F1 of onset plus pitch (the TRN-02 measure);
+- note: F1 of onset plus pitch (the note engine benchmark measure);
 - note with offset: F1 of onset, pitch and offset (20 % of the length or 50 ms).
-On guitar it also measures the string and fret chosen by the Tablature viewer (VIS-11, `build_tab_notes`) over the
+On guitar it also measures the string and fret chosen by the Tablature viewer (`build_tab_notes`) over the
 annotated notes, against the string they were played on (Guitar-TECHS annotates each string on its MIDI channel).
 
 The CPU engines (SwiftF0 and Basic Pitch) run in `--jobs` processes with 1 thread each; Transkun (only to compare on
@@ -310,7 +310,7 @@ def score_notes(reference: Reference, notes: list[dict]) -> dict[str, float]:
             "note_offset_f1": offset_f1, "reference_notes": len(reference.pitches), "estimated_notes": len(notes)}
 
 
-# --- String and fret (VIS-11) against the annotated string ---
+# --- String and fret against the annotated string ---
 
 def score_tablature(reference: Reference, instrument: Instrument) -> dict[str, int]:
     """How many annotated notes `build_tab_notes` puts on the string they were played on, and the same with the naive

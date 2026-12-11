@@ -1,4 +1,4 @@
-"""Evaluation with the microphone (COMP-05): generated in-tune and out-of-tune melodies (sine waves and a synthetic
+"""Evaluation with the microphone: generated in-tune and out-of-tune melodies (sine waves and a synthetic
 voice with
 vibrato) go through the analyzer and are compared with the notes of the part: hits, deviation in cents and latency
 compensation. No test opens a real microphone."""

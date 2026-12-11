@@ -1,4 +1,4 @@
-"""The staff offscreen (VIS-18, input of F10): the Notes view (the annotated chord over the fixed staff) drawn frame by
+"""The staff offscreen (input of F10): the Notes view (the annotated chord over the fixed staff) drawn frame by
 frame, given a time and without a window.
 
 It is a `NotesView` of its own, never shown on screen (`WA_DontShowOnScreen`), with the same notes, pedal, key and

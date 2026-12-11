@@ -1,11 +1,11 @@
-"""Wind and bellows viewers (F9b): Keys (saxophones and other woodwinds, VIS-14, VIS-24), Valves (trumpet and other
-valve brass, VIS-15, VIS-24), Slide (trombones, VIS-20), Harmonica (VIS-22) and Bandoneon (VIS-23).
+"""Wind and bellows viewers (F9b): Keys (saxophones and other woodwinds), Valves (trumpet and other
+valve brass), Slide (trombones), Harmonica and Bandoneon.
 
 Each viewer is a scene of the F6 engine: on top the panel with the big note and the diagram of the instrument with what
 is pressed lit (`fingering_diagrams`, `FingeringPanel`), at the bottom the time lane passing the playhead (`time_lane`:
 `ChipLane` on the winds, `TimeLane` on the button ones). The panel only changes with the note, so it is painted with
 QPainter into an image uploaded to the GPU once per note; the lane is rectangles of a `QuadBatch`, like the tablature
-(PERF-06). A section split into lines stacks one panel per line on the left and one lane row per line on the right. The
+. A section split into lines stacks one panel per line on the left and one lane row per line on the right. The
 same scene is drawn offscreen, given a time (`OffscreenFingering`), for the video export.
 
 `FingeringViewers` gathers the 5: their widgets and options (the instrument the part is read with, Written or Concert

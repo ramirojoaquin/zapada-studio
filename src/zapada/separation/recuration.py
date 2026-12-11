@@ -143,7 +143,7 @@ def mega_heads(payload: dict, features: dict[str, tuple[np.ndarray, np.ndarray]]
 # ---------------------------------------------------------------- folds
 
 def sum_folds(manifest: StemsManifest, stems_dir: Path, folds: list[dict]) -> list[dict]:
-    """Adds each fold to its SW track and writes the summed track (folded/<track>.flac) with its levels (MEGA-07); a
+    """Adds each fold to its SW track and writes the summed track (folded/<track>.flac) with its levels; a
     summed track no fold needs any more is removed."""
     sums = []
     by_target: dict[str, list[dict]] = {}

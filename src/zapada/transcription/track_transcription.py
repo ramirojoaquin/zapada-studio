@@ -1,4 +1,4 @@
-"""Stage transcribe-track (TRN-06): the notes of one separated track, on request, by its instrument.
+"""Stage transcribe-track: the notes of one separated track, on request, by its instrument.
 
 `zapada-studio transcribe-track <work> --track <track> --instrument <instrument-id>` writes
 `Transcription/midi/track-<track>.notes.json`, the same content in `track-<track>.mid` and its entry in
@@ -10,7 +10,7 @@ pieces or the curated unit of Other (`--track other/saxophone`, its curation.jso
   Basic Pitch, Transkun or YourMT3), each in its own subprocess (engines/pitch, engines/transkun or engines/yourmt3)
   whose progress events are forwarded; here the notes outside the instrument range are dropped, monophonic
   instruments keep a single voice and the amplitude becomes MIDI velocity. Voices add the continuous pitch curve
-  (TRN-05). Every note the engine gave is scored by the presence check (zapada.transcription.note_presence, TRN-07)
+ . Every note the engine gave is scored by the presence check (zapada.transcription.note_presence)
   instead of being discarded: notes where the track is silent, echoes of another track (backing vocals of the lead,
   a curated unit of its parent Other) and separation noise score low. All of them are kept with their score in
   `track-<track>.<engine>.candidates.json` (zapada.transcription.note_choices), so the person can move the

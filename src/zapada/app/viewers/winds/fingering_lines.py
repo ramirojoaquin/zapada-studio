@@ -1,4 +1,4 @@
-"""Fingering lines of the wind and bellows viewers (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23, VIS-24), without interface:
+"""Fingering lines of the wind and bellows viewers, without interface:
 what is played on each note of a part read on an instrument of the catalog.
 
 Each viewer reads the part on an instrument of its family:
@@ -14,7 +14,7 @@ Each viewer reads the part on an instrument of its family:
 
 Winds play one note at a time: from a part with chords the highest of each attack remains (the melody), cut where the
 next one starts. The bandoneon plays chords with both hands and reads every note. Before fingering, each note is
-shifted by the app transposition (TRK-13) and, if it does not fit the instrument, by octaves (VIS-06).
+shifted by the app transposition and, if it does not fit the instrument, by octaves.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ FINGERING_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER, SLIDE_VIEWER, HARMONICA_VIE
                      BUTTON_ACCORDION_VIEWER)
 # Viewers that play chords and light every sounding button, with their button tablature and their rings.
 BUTTON_VIEWERS = (BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER)
-# Instrument each viewer reads a part with when it is not of its family (VIS-15: the B flat trumpet by default).
+# Instrument each viewer reads a part with when it is not of its family (the B flat trumpet by default).
 DEFAULT_INSTRUMENT = {VALVES_VIEWER: "trumpet-bb", SLIDE_VIEWER: "trombone-tenor",
                       HARMONICA_VIEWER: "diatonic-harmonica", BANDONEON_VIEWER: "bandoneon",
                       BUTTON_ACCORDION_VIEWER: "button-accordion"}
@@ -250,8 +250,7 @@ def fingering_viewer_for(instrument: Instrument) -> str | None:
 
 @dataclass(frozen=True)
 class ResolvedInstrument:
-    """The instrument the viewer reads the part with and whether it is a suggestion of the app (the saxophone type,
-    VIS-14)."""
+    """The instrument the viewer reads the part with and whether it is a suggestion of the app (the saxophone type)."""
 
     instrument: Instrument
     is_suggested: bool = False

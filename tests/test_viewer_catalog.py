@@ -1,4 +1,4 @@
-"""Viewer catalog (VIS-04): the native one of each part, "read on another instrument" with the reason for what does not
+"""Viewer catalog: the native one of each part, "read on another instrument" with the reason for what does not
 work, the user's part and the viewer that is added when splitting."""
 from zapada.app.viewers.viewer_catalog import (
     REASON_ALREADY_SHOWN,
@@ -35,7 +35,7 @@ def test_each_family_has_its_native_viewer():
     assert native_viewer("guitar") == "guitar" and native_viewer("bass-4-string") == "bass-4-string"
     assert native_viewer("tenor") == "voice" and native_viewer("choir") == "voice"
     assert native_viewer("drum-kit") == "drum-kit"
-    # VIS-24: the mallets on the keyboard; unpitched percussion that is not the drums, on the roll.
+    # the mallets on the keyboard; unpitched percussion that is not the drums, on the roll.
     assert native_viewer("marimba") == "piano" and native_viewer("glockenspiel") == "piano"
     assert native_viewer("congas") == "roll" and native_viewer("cajon") == "roll"
     assert native_viewer("roll") == "roll" and native_viewer("instrument-that-does-not-exist") == "roll"
@@ -52,7 +52,7 @@ def test_winds_and_bellows_have_their_fingering_viewer():
 
 
 def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
-    """The acceptance of VIS-04: the sax on the guitar tablature; the drum viewer, grayed out with its reason; the
+    """The acceptance: the sax on the guitar tablature; the drum viewer, grayed out with its reason; the
     drums, in their viewer and on the roll, and the pitched viewers grayed out for them."""
     sax = viewer_choices("alto-sax")
     assert sax[0].viewer == "woodwind" and sax[0].is_native
@@ -108,7 +108,7 @@ def test_the_tablature_reads_with_the_part_instrument_or_the_guitar():
 
 
 def test_each_string_instrument_goes_to_its_viewer():
-    """VIS-10, VIS-13, VIS-19, VIS-21 and VIS-24: the group comes from the profile, without a list of ids."""
+    """the group comes from the profile, without a list of ids."""
     groups = {viewer: [instrument.id for instrument in string_viewer_instruments(viewer)]
               for viewer in ("guitar", "bass-4-string", "ukulele", "violin")}
     assert groups["guitar"] == ["guitar", "guitar-7-string", "guitar-12-string"]

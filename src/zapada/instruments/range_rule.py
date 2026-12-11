@@ -1,4 +1,4 @@
-"""Range rule (VIS-06): if a note does not fit the viewer's range, it is shown in the octave that fits and a notice is
+"""Range rule: if a note does not fit the viewer's range, it is shown in the octave that fits and a notice is
 given."""
 from __future__ import annotations
 

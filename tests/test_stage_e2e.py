@@ -1,4 +1,4 @@
-"""Stage with real clicks on the whole window (VIS-03 to VIS-09, VIS-25): the Viewer menu, Split with its proportion
+"""Stage with real clicks on the whole window: the Viewer menu, Split with its proportion
 saved per work, the Part menu with "Transcribe" (it queues transcribe-track with a simulated engine and shows in the
 jobs panel with its progress and Cancel), "Back to my part" and the viewers saved per work.
 
@@ -43,7 +43,7 @@ PIANO_NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "
                {"pitch": 48, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "L"}]
 BASS_NOTES = [{"pitch": pitch, "start": 0.5 + index, "end": 1.3 + index, "velocity": 90, "hand": None}
               for index, pitch in enumerate((28, 33, 38, 40, 43))]
-# Position of each button in the header (VIS-08): video, Viewer, Split and sidebar.
+# Position of each button in the header: video, Viewer, Split and sidebar.
 HEADER = {"video": 0, "viewer": 1, "split": 2, "sidebar": 3}
 FAKE_ENGINE = '''#!{python}
 """Fake engine: announces the step, goes halfway and waits for the `release` file to write the notes."""
@@ -134,7 +134,7 @@ def open_work(qtbot, window, root: Path) -> None:
 
 
 def open_lane_part(qtbot, window, track: str) -> None:
-    """A band work opens in the multitrack (MTK-01): the stage appears when Open is pressed on the lane."""
+    """A band work opens in the multitrack: the stage appears when Open is pressed on the lane."""
     view = window.work_view
     qtbot.waitUntil(lambda: track in view.multitrack.view.headers, timeout=15000)
     assert view.multitrack.view.isVisible() and not view.stage.isVisible()

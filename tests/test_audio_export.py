@@ -1,4 +1,4 @@
-"""Audio export (COMP-19): each format, the mix equal to what sounds, separated tracks, the loop, the
+"""Audio export: each format, the mix equal to what sounds, separated tracks, the loop, the
 speed and the explicit errors."""
 from __future__ import annotations
 

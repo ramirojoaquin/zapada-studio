@@ -151,7 +151,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Omar Caccia, layout del bandoneón de 142 voces (PDF)"
+name = "Omar Caccia, 142-voice bandoneon layout (PDF)"
 license = "CC BY 4.0"
 url = "https://omarcaccia.com/wp-content/uploads/2024/08/142-bisonoric-bandoneon-keyboard-layout.pdf"
 covers = ["range", "layout"]

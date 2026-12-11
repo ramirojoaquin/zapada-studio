@@ -90,7 +90,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drums_kind
 import mega_others
 
-# Weights folder: Zapada Studio's XDG cache or ZAPADA_SEPARATOR_MODELS; they are missing until first use (OSS-06).
+# Weights folder: Zapada Studio's XDG cache or ZAPADA_SEPARATOR_MODELS; they are missing until first use.
 MODEL_DIR = models_directory()
 MIX_MODEL = "BS-Roformer-SW.ckpt"
 VOCALS_MODEL = SPLIT_MODEL_FILES[VOCALS_STEM]
@@ -100,7 +100,7 @@ MODEL_IDS = {MIX_MODEL: "bs-roformer-sw", VOCALS_MODEL: "bs-roformer-karaoke", D
              drums_kind.EFFICIENTAT_CHECKPOINT_NAME: drums_kind.EFFICIENTAT_MODEL_ID}
 MEGA_MODEL_ID = mega_others.MEGA_MODEL_ID
 SAMPLE_RATE = 44100
-# Passes (overlap) of the karaoke model: set here and not inherited from the model's YAML (SEP-03, decision 16).
+# Passes (overlap) of the karaoke model: set here and not inherited from the model's YAML.
 VOCALS_PASSES = 4
 MDXC_DEFAULT_PARAMS = {"segment_size": 256, "override_model_segment_size": False, "batch_size": None, "overlap": None,
                        "pitch_shift": 0}
@@ -448,7 +448,7 @@ def chunked(items: list[str], size: int) -> list[list[str]]:
 
 def collect_head(stem: str, head: str, signal: np.ndarray, input_db: float, stems_dir: Path) -> curation.Head:
     """Measures a head. Only above -30 dB relative to the input is it written to disk and its envelope measured
-    (MEGA-03); the rest stays as a head without content, which every sensitivity discards as empty (its most
+   ; the rest stays as a head without content, which every sensitivity discards as empty (its most
     permissive level starts at -28 dB). The active time is measured by the curation, with each level's floor."""
     level = round(curation.signal_level_db(signal) - input_db, 2)
     key = f"{stem}/{head}"
@@ -476,7 +476,7 @@ def run_pass(model, batch: list[str], stem: str, mix: np.ndarray, input_db: floa
 
 def mega_payload(previous: dict, manifest: StemsManifest, heads: dict[str, curation.Head], other_input_db: float,
                  sources: dict[str, Path]) -> dict:
-    """curation.json with what the Mega measured (MEGA-13): the saved heads with their file, every measured head and
+    """curation.json with what the Mega measured: the saved heads with their file, every measured head and
     the reference heads. The SW part and the user's decisions about the SW tracks stay; those about the heads of a
     previous Mega are dropped (its heads were replaced)."""
     measured = [{"key": head.key, "head": head.head, "stem": head.stem, "level_db": head.level_db,
@@ -500,7 +500,7 @@ def mega_payload(previous: dict, manifest: StemsManifest, heads: dict[str, curat
 
 
 def download_models(reporter: ProgressReporter | None, model_ids: list[str], directory: Path = MODEL_DIR) -> None:
-    """First use (OSS-06): downloads the weights missing in `directory` from their origin and verifies the others by
+    """First use: downloads the weights missing in `directory` from their origin and verifies the others by
     sha256. With `reporter`, the `download-model` step shows progress in bytes and is skipped if there was nothing to
     download."""
     files = model_files(*model_ids)

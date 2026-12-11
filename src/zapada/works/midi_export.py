@@ -1,4 +1,4 @@
-"""Export the MIDI of all of a work's parts (COMP-20): a type 1 file with one track per part that has notes, plus the
+"""Export the MIDI of all of a work's parts: a type 1 file with one track per part that has notes, plus the
 tempo track and the markers.
 
 It is also the source of the parts with notes, the tempo and the markers that the DAWproject export uses.

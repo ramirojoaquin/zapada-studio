@@ -1,4 +1,4 @@
-"""Import queue, YouTube search and playlists (COMP-22, COMP-23 and COMP-24) with real clicks on the new work dialog
+"""Import queue, YouTube search and playlists with real clicks on the new work dialog
 and the jobs panel. The searchers and listers are fakes with recorded yt-dlp outputs (no network) and the
 queue starts no processes."""
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """Per-word lyrics alignment models: one per language, all with a license that allows commercial use and
-redistribution (OSS-07), downloaded from their official Hugging Face repository at a pinned revision and verified
+redistribution, downloaded from their official Hugging Face repository at a pinned revision and verified
 by sha256.
 
 WhisperX picks torchaudio's VoxPopuli ASR by default for Spanish, French, German and Italian (CC BY-NC 4.0,

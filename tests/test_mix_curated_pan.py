@@ -1,4 +1,4 @@
-"""The pan of the curated units and of the folded heads really sounds (MTK-10): the unit pans its file
+"""The pan of the curated units and of the folded heads really sounds: the unit pans its file
 even if its gain does not exceed that of its parent, and muting a sub-unit of a panned family leaves a residue of 0."""
 from pathlib import Path
 

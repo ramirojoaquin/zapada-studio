@@ -360,7 +360,7 @@ class MixControlMixin:
 
     def is_original_active(self) -> bool:
         """The original audio sounds: there are no separated tracks or the mixer state leaves everything as recorded
-        (TRK-05). It does not depend on what is heard (Original, MIDI or Both)."""
+       . It does not depend on what is heard (Original, MIDI or Both)."""
         return not self._take_files and is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
 
     def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
@@ -431,7 +431,7 @@ class MixControlMixin:
         self._change_mix(state)
 
     def record_curation(self, key: str, action: str, choice: str | None = None, instrument: str | None = None) -> None:
-        """What the user decides about the curation (MEGA-10, MEGA-11, MEGA-14): recover, remove, fold, return, answer
+        """What the user decides about the curation: recover, remove, fold, return, answer
         or confirm. It is saved in curation.json and the mix keeps sounding with the new tracks."""
         if self._mix_paths is None or self._curated is None:
             raise ValueError("The open work has no curation")

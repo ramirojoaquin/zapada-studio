@@ -1,11 +1,11 @@
-"""Voice viewer (VIS-17): the notes of the voice as target bars over a pitch grid (one row per semitone), the original
+"""Voice viewer: the notes of the voice as target bars over a pitch grid (one row per semitone), the original
 voice curve (`pitch_curve` of `track-<track>.notes.json`), the lyrics of the work with the current syllable marked over
 its bar, and the range of the instrument.
 
-- **Range and octave** (VIS-06): the instrument of the part gives the range (the outer rows are darker). If the part
+- **Range and octave**: the instrument of the part gives the range (the outer rows are darker). If the part
   does not fit, the whole part is shifted by the octaves that leave the most notes inside (`fit_voice_octave`; a melody
   is not cut note by note) and the bar says so. The curve shifts the same.
-- **Transposition** (TRK-13): notes and curve shift like the audio.
+- **Transposition**: notes and curve shift like the audio.
 - **Lyrics**: each syllable goes at its time, over the bar sounding when it starts or, if it falls on none, in the band
   at the bottom. The one sung now goes in the accent color and its bar lights.
 - **Keyboard** (instrument viewer philosophy): on the left, a vertical keyboard aligned with the grid rows; the keys of
@@ -13,13 +13,13 @@ its bar, and the range of the instrument.
   the light blue range band sits on its right.
 - **Mode** (Roll, Karaoke or Both): chosen and saved by `song_viewers`; the scene only draws the roll. The karaoke is
   that of `karaoke.py`, beside it (`voice_panel.py` on screen and `viewer_engine.SplitFrame` in the video).
-- **My voice** (COMP-05): the live microphone pitch, as a thick line over the bars in the grid. It is placed at the time
+- **My voice**: the live microphone pitch, as a thick line over the bars in the grid. It is placed at the time
   it was sung (calibrated latency already removed by `MicrophoneService`) and in the octave of the sounding bar (the
   melody counts the same an octave up or down); green within 50 cents of the note, red otherwise, white where there is
   no bar. It is not drawn in the piano roll (Scroll and Falling).
 - **Options**: Lyrics, Original curve and My voice turn on and off.
 
-It is a GPU scene like the tablature (PERF-06), in its QRhi widget and offscreen (F10).
+It is a GPU scene like the tablature, in its QRhi widget and offscreen (F10).
 """
 from __future__ import annotations
 

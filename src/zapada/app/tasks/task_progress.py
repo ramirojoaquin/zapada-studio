@@ -181,7 +181,7 @@ class TaskProgressDialog(QDialog):
         layout.setSpacing(theme.SPACE_3)
         layout.addLayout(header)
         layout.addWidget(self.overall)
-        # The import waits for the mode decision (IMP-04): the dialog is brought to the front and opens the box.
+        # The import waits for the mode decision: the dialog is brought to the front and opens the box.
         self.mode_panel: ModeDecisionPanel | None = None
         if isinstance(session, ImportSession):
             self.mode_panel = ModeDecisionPanel(session)

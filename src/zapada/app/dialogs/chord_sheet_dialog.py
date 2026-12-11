@@ -1,4 +1,4 @@
-"""Chord sheet (COMP-14): the song lyrics with each chord above the syllable where it changes, by section. It follows
+"""Chord sheet: the song lyrics with each chord above the syllable where it changes, by section. It follows
 playback (highlights the sounding verse and keeps it in view), honors transport and capo, and is written as PDF,
 plain text or ChordPro, or printed. Without lyrics, it shows the chords per bar. The calculations live in
 `zapada.chords.sheet`; the drawing, in `chord_sheet_paint`."""

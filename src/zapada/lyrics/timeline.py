@@ -1,4 +1,4 @@
-"""The work's lyrics (`lyrics.json`, docs/formats.md) ready for the karaoke and voice viewers (LYR-06, VIS-17): verses
+"""The work's lyrics (`lyrics.json`, docs/formats.md) ready for the karaoke and voice viewers: verses
 with syllables that always have a start and an end.
 
 `lyrics.json` can carry `null` times: lyrics by verses (`alignment: verse`) have no time per word, and a word or a

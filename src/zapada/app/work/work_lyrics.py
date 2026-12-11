@@ -1,4 +1,4 @@
-"""Lyrics of the open work (COMP-16 and COMP-17): their language, choosing their source (LRCLIB, pasted text, a
+"""Lyrics of the open work: their language, choosing their source (LRCLIB, pasted text, a
 `.lrc` file or back to Whisper) and correcting them in the editor. What runs in the engine is queued with the
 `--provided` and `--realign-verse` arguments of the `lyrics` stage (docs/formats.md, "Lyrics")."""
 from __future__ import annotations

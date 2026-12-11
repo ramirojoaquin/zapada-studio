@@ -1,4 +1,4 @@
-"""How Basic Pitch's outputs become notes (TRN-02): thresholds, the 2 passes and the merging of their events.
+"""How Basic Pitch's outputs become notes: thresholds, the 2 passes and the merging of their events.
 
 Basic Pitch gives per frame the probability of a note onset and of a note sounding; its function
 `model_output_to_notes` opens a note where the onset passes `ONSET_THRESHOLD` and follows it while the note passes the

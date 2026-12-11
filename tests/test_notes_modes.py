@@ -1,4 +1,4 @@
-"""The Notes choice per viewer (VIS-28): the control, its cycle, what is saved in view.json and to whom a widget
+"""The Notes choice per viewer: the control, its cycle, what is saved in view.json and to whom a widget
 belongs."""
 from __future__ import annotations
 

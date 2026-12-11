@@ -1,4 +1,4 @@
-"""Synchronization of a score with the recording (COMP-15): a table of anchors (bar, audio second).
+"""Synchronization of a score with the recording: a table of anchors (bar, audio second).
 
 Each anchor says at which second of the recording a bar of the score starts. Between two anchors time runs linearly
 in quarter notes, and outside them it follows the slope of the nearest stretch, so the cursor interpolates. The

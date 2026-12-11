@@ -42,7 +42,7 @@ MONOPHONIC_INSTRUMENTS = BASS_INSTRUMENTS | {"timpani"}
 SECTION_FAMILIES = frozenset({"bowed", "woodwind", "brass"})
 POLYPHONIC_INSTRUMENTS = frozenset({"choir"})
 
-# Note engines (TRN-02, TRN-03). Each runs in its own environment: Basic Pitch and SwiftF0 in engines/pitch (CPU),
+# Note engines. Each runs in its own environment: Basic Pitch and SwiftF0 in engines/pitch (CPU),
 # Transkun in engines/transkun and YourMT3 in engines/yourmt3 (GPU if there is one, which is why they take the queue's
 # GPU slot).
 BASIC_PITCH = "basic-pitch"
@@ -53,7 +53,7 @@ YOURMT3 = "yourmt3"
 # family"): SwiftF0 plus its segmentation wins on voice, bass and brass; YourMT3 wins on bowed strings (violin and
 # viola; the cello and the double bass stay with SwiftF0: the double bass gets 0.852 against 0.669 from it). The guitar
 # goes with Basic Pitch plus the presence threshold: Transkun, a piano model, won on Guitar-TECHS's clean guitar but on
-# the separated, distorted guitar of a real work it covers 5 % of what sounds ("Presence threshold (TRN-07)"). The
+# the separated, distorted guitar of a real work it covers 5 % of what sounds ("Presence threshold"). The
 # woodwinds (the flute comes out an octave down with SwiftF0), the harmonica (unmeasured) and the rest stay with Basic
 # Pitch. Transkun is left only for the piano, in its own stage (piano-stem).
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
@@ -69,7 +69,7 @@ ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
 
 # Where a transcribed track's audio comes from (`origin.kind` in tracks.json): a stems.json track, the drums' 6 pieces
-# or a curated unit of Others (MEGA-09), whose key carries a slash ("other/saxophone").
+# or a curated unit of Others, whose key carries a slash ("other/saxophone").
 ORIGIN_STEM = "stem"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"

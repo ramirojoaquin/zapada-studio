@@ -1,5 +1,5 @@
 """Curated tracks for the mixer: what curate-stems (the 6 SW tracks) and separate-others (the heads of "others") left
-in curation.json, with the user's decisions applied (MEGA-09 to MEGA-14). No Qt. Contract in docs/formats.md
+in curation.json, with the user's decisions applied. No Qt. Contract in docs/formats.md
 ("Curation").
 
 `read_curated_tracks` builds the units (children of Others, and those of a family as children of their family), the
@@ -85,7 +85,7 @@ class CuratedUnit:
 
 @dataclass(frozen=True)
 class FoldedHead:
-    """An Others head folded into an SW track (MEGA-07); `is_folded` False if the user returned it to Others."""
+    """An Others head folded into an SW track; `is_folded` False if the user returned it to Others."""
 
     key: str
     name: str
@@ -106,7 +106,7 @@ class CuratedFold:
 class DiscardedHead:
     """A head that is not a track: the curation's kind and reason text (or the `removed` kind, without a reason, when
     the user took it out: its sound stays inside Other) and whether it can be recovered (only the ones that kept
-    audio, MEGA-03)."""
+    audio)."""
 
     key: str
     name: str
@@ -145,7 +145,7 @@ class CuratedTracks:
         return next((unit for unit in self.all_units() if unit.key == key), None)
 
     def questions(self) -> tuple[CuratedUnit, ...]:
-        """The questions the user has not answered yet: the drums one and the doubtful units (MEGA-10)."""
+        """The questions the user has not answered yet: the drums one and the doubtful units."""
         drums = (self.drums_question,) if self.drums_question is not None else ()
         return (*drums, *(unit for unit in self.all_units() if unit.is_doubtful))
 

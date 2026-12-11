@@ -1,4 +1,4 @@
-"""Lyrics editor (COMP-17): the list of verses, the text of the chosen verse, a time strip where the whole verse, its
+"""Lyrics editor: the list of verses, the text of the chosen verse, a time strip where the whole verse, its
 edges or each word are dragged, joining and splitting verses, aligning a verse with the voice again and undo.
 
 Each change is saved at once in `lyrics.json` (`is_edited`), so closing the editor loses nothing. The logic lives in

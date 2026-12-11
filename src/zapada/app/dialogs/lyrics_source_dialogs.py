@@ -1,4 +1,4 @@
-"""Dialogs to choose the lyrics (COMP-16): LRCLIB search with the title and artist the user sees and can change, and
+"""Dialogs to choose the lyrics: LRCLIB search with the title and artist the user sees and can change, and
 pasted text. The search runs in the background and goes out only when the user presses Search."""
 from __future__ import annotations
 

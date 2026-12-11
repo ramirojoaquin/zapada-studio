@@ -1,4 +1,4 @@
-"""`.zapada` work package (COMP-30): round trip with and without audio, and the dangerous entries."""
+"""`.zapada` work package: round trip with and without audio, and the dangerous entries."""
 import json
 import shutil
 import zipfile

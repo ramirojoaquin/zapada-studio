@@ -1,4 +1,4 @@
-"""Lit keys (COMP-09) without Qt: which keys of a keyboard with guide lights must be on at each instant.
+"""Lit keys without Qt: which keys of a keyboard with guide lights must be on at each instant.
 
 The notes of the part being practiced are sent as MIDI notes on the guide channel of the keyboard and turned off when
 they end. Unlike the accompaniment (`wait_mode.AccompanimentScheduler`), which goes silent on pause, the lights follow

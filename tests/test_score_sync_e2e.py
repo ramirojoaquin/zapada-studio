@@ -1,4 +1,4 @@
-"""Score sync (COMP-15) with real clicks: tapping measures while it sounds, dragging an anchor, removing it with the
+"""Score sync with real clicks: tapping measures while it sounds, dragging an anchor, removing it with the
 right button, undo and redo, and the cursor following the recording after syncing."""
 import json
 from pathlib import Path

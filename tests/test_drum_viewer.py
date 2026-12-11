@@ -1,4 +1,4 @@
-"""Drum viewer (VIS-16): each GM hit in its lane or in its place on the staff, the numbered toms, the open
+"""Drum viewer: each GM hit in its lane or in its place on the staff, the numbered toms, the open
 hi-hat marked, the hollow ghost notes, the "1 and 2 and" ruler and the hidden lanes; an off-screen frame
 depends only on the time."""
 import numpy as np

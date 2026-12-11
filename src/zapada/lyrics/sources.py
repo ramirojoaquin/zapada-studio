@@ -1,4 +1,4 @@
-"""Where the lyrics come from (COMP-16): Whisper by default, and on request LRCLIB, pasted text or a `.lrc` file.
+"""Where the lyrics come from: Whisper by default, and on request LRCLIB, pasted text or a `.lrc` file.
 
 What needs no network or Qt lives here: the source names, reading a `.lrc` and the `lyrics/provided.json` file with
 the chosen lyrics, which the engine reads to align them with the audio. It only uses the standard library.

@@ -188,7 +188,7 @@ def test_instrument_that_is_not_text_is_an_error():
 
 
 
-# Mixer undo (TRK-04)
+# Mixer undo
 
 
 class FakeClock:

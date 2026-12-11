@@ -1,6 +1,6 @@
 """The GPU drawing primitives on their own: runs of the quad batch, clipping and snapping of rectangles, and the text
 atlas, whose texture coordinates must match the image it hands to the renderer even when it grows or empties in the
-middle of a frame (VIS-03)."""
+middle of a frame."""
 from __future__ import annotations
 
 import numpy as np

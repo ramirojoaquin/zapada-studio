@@ -1,4 +1,4 @@
-"""Woodwinds (VIS-14 and the other woodwinds): written and sounding note, fingering per note and saxophone type
+"""Woodwinds (the other woodwinds): written and sounding note, fingering per note and saxophone type
 suggestion.
 
 The fingering comes from the sheet's table (data/fingerings, see docs/instruments.md), in written pitch. The timbre

@@ -1,4 +1,4 @@
-"""Bisonoric 142-voice bandoneon (VIS-23): button, hand and bellows direction per note, with a lowest-cost path.
+"""Bisonoric 142-voice bandoneon: button, hand and bellows direction per note, with a lowest-cost path.
 
 The layout comes from data/layouts/bandoneon_142.toml (Caccia, CC BY 4.0). Costs: changing bellows direction 3.0,
 changing hand 1.0, and 0.01 extra for using the left hand (so the right hand wins ties).

@@ -1,5 +1,5 @@
 """The notes, the lyrics and the options of the drums, voice and karaoke viewers and the written or concert pitch of
-the staff (VIS-16, VIS-17, VIS-18, LYR-06, LYR-07). The work view passes it on each layer change which part and which
+the staff. The work view passes it on each layer change which part and which
 notes each viewer shows; this class builds what each one draws, caches it, tells the notice of each bar and saves
 their options (those of the viewers, per work in view.json `stage.viewer_options` like the other family viewers;
 those of the karaoke, in the app settings)."""
@@ -76,7 +76,7 @@ def voice_instrument(part: Part | None) -> Instrument | None:
 
 def build_part_voice_notes(index: HandNoteIndex | None, instrument: Instrument | None, transpose: int,
                            line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> VoiceNotes:
-    """The bars of the voice viewer with the notes of the part (TRK-13: transposed); without notes, empty. With a
+    """The bars of the voice viewer with the notes of the part (transposed); without notes, empty. With a
     split section (`line_indexes`, the highest first), the notes of its lines, each with its number."""
     loaded = [(line, notes) for line, notes in enumerate(line_indexes, 1) if notes is not None and len(notes.starts)]
     if loaded:
@@ -320,7 +320,7 @@ class SongViewers(QObject):
 
     def apply(self, paths: WorkPaths | None, parts: dict[str, Part | None], indexes: dict[str, HandNoteIndex | None],
               transpose: int, line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> None:
-        """What each viewer on the stage shows: the part of its slot with its notes (TRK-13: transposed) and, in the
+        """What each viewer on the stage shows: the part of its slot with its notes (transposed) and, in the
         voice, the lines of the section if the part is split."""
         shown = self.stage.shown_viewers()
         if KARAOKE_VIEWER in shown or VOICE_VIEWER in shown:

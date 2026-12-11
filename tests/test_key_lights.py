@@ -1,4 +1,4 @@
-"""Light keys (COMP-09) with a fake MIDI backend: it only goes out through the chosen port, on the guide channel, turns
+"""Light keys with a fake MIDI backend: it only goes out through the chosen port, on the guide channel, turns
 off in time and sends nothing without a chosen output. No real ports."""
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
 """Play along: the header switch with the chosen part and the panel where it is chosen.
 
-The switch starts off (TRK-08). The panel offers the song's tracks (keys 1 to 6), the 9 families of the catalog with
+The switch starts off. The panel offers the song's tracks (keys 1 to 6), the 9 families of the catalog with
 their count and a search box; an instrument without a track of its own sounds inside another one and says so
-(TRK-10). Below, how the part sounds (Muted or Low guide, with its level from 5 to 50 %) and "Open my notes in their
+. Below, how the part sounds (Muted or Low guide, with its level from 5 to 50 %) and "Open my notes in their
 viewer", disabled until the viewer engine exists.
 """
 from __future__ import annotations
@@ -265,7 +265,7 @@ class PlayAlongPopover(QFrame):
         self._refresh_checked()
 
     def show_notice(self, choice: PartChoice) -> None:
-        """TRK-10: the chosen instrument has no track of its own and sounds inside another."""
+        """the chosen instrument has no track of its own and sounds inside another."""
         if choice.sounds_inside is None or choice.instrument is None:
             self.notice.hide()
             return

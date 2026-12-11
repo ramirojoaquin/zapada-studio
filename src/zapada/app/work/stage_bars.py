@@ -323,7 +323,7 @@ VIEWER_BAR_TEXT_LEVELS = 4
 
 
 class ViewerBar(CompactBar):
-    """The bar of a viewer of the stage (VIS-03): "Part in Viewer", the notice of the viewer (shifted octave, no notes),
+    """The bar of a viewer of the stage: "Part in Viewer", the notice of the viewer (shifted octave, no notes),
     its options, "Back to my part", split and the X. If it does not fit its width it compacts by levels, like the
     transport, and the options that do not fit go to the More menu: no text is cut and the bar never widens the
     window."""
@@ -339,7 +339,7 @@ class ViewerBar(CompactBar):
         super().__init__(parent)
         self.setObjectName("ViewerBar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        # Breadcrumb of the part opened from the multitrack (MTK-05): "All parts ›" before the Part chip, which still
+        # Breadcrumb of the part opened from the multitrack: "All parts ›" before the Part chip, which still
         # opens the Part menu.
         self.is_crumbs = False
         self.all_parts_button = ChipButton(lambda: self.tr("All parts"), "ph.stack",

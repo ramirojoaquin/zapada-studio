@@ -1,4 +1,4 @@
-"""Button accordion and button tablature (VIS-23, VIS-27): the button choice of the C and B systems, the
+"""Button accordion and button tablature: the button choice of the C and B systems, the
 tablature numbering, the ring size by time, the time lane and the off-screen frames of the bandoneon and
 the accordion (no window: QT_QPA_PLATFORM=offscreen)."""
 import itertools

@@ -797,7 +797,7 @@ class ScoreView(QWidget):
                       if rect.contains(position)]
         return self._current.timing.measure_index(min(containing)[1]) if containing else None
 
-    # --- sync of the score with the recording (COMP-15)
+    # --- sync of the score with the recording
 
     @property
     def is_syncing(self) -> bool:

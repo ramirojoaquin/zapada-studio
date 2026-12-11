@@ -1,4 +1,4 @@
-"""Chord sheet drawing (COMP-14): lays out the lines of `zapada.chords.sheet` into rows with their position and
+"""Chord sheet drawing: lays out the lines of `zapada.chords.sheet` into rows with their position and
 paints them on screen or on a printed page (QPrinter, PDF). A single drawing rule for both destinations."""
 from __future__ import annotations
 

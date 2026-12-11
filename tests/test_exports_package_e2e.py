@@ -1,4 +1,4 @@
-"""Exports and work package with real clicks on the whole window (COMP-20, COMP-30): annotate an instant in the
+"""Exports and work package with real clicks on the whole window: annotate an instant in the
 Annotations panel, see it in the multitrack ruler, edit it with a click on the ruler, export the `.zapada` package and
 the DAWproject with the Work panel buttons, and import the package into an empty library and see its annotations.
 

@@ -1,4 +1,4 @@
-"""Annotations of the work (COMP-30): the dialog to create and edit them and the panel with their list."""
+"""Annotations of the work: the dialog to create and edit them and the panel with their list."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal

@@ -1,4 +1,4 @@
-"""Strip of the jobs panel with the import queue (COMP-22): the work being imported and those waiting their turn, each
+"""Strip of the jobs panel with the import queue: the work being imported and those waiting their turn, each
 with its X to cancel, and a "Cancel all" that empties the queue. The running one shows its bar and percentage. It
 only shows when there is something."""
 from __future__ import annotations

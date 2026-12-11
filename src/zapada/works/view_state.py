@@ -31,18 +31,18 @@ DEFAULT_STATISTICS_VISIBLE = True
 MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
-# Stage viewers (VIS-03, VIS-04, VIS-25): "piano" is the keyboard with the roll or the waterfall; "staff", "roll" and
+# Stage viewers: "piano" is the keyboard with the roll or the waterfall; "staff", "roll" and
 # "tablature" are the generic viewers (their sheets in the catalog). The string ones (F9a, string_viewer) have their
 # sheet's id: guitar, bass, ukulele (and small plucked strings) and bowed strings. The fingering ones (F9b,
 # fingering_lines) read the part in a sheet of their family: "woodwind" (keys), "valves" (pistons), "slide" (slide),
-# "harmonica", "bandoneon" and "button-accordion". "drum-kit" is the drums (VIS-16), "voice" the voice (VIS-17) and
-# "karaoke" the work's lyrics (LYR-06), from F9c.
+# "harmonica", "bandoneon" and "button-accordion". "drum-kit" is the drums, "voice" the voice and
+# "karaoke" the work's lyrics, from F9c.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
            "bandoneon", "button-accordion", "drum-kit", "voice",
            "karaoke")
 MAX_STAGE_SLOTS = 2
-# Ratio between the top and the bottom viewer when the stage is split (VIS-07).
+# Ratio between the top and the bottom viewer when the stage is split.
 DEFAULT_SPLIT_SIZES = (1, 1)
 # Heights remembered in the app settings per roll mode: video, viewers and, within the piano viewer, the two parts in
 # the mode's order (scroll: keyboard and notes; falling: notes and keyboard).
@@ -340,7 +340,7 @@ class ViewSettings:
     tablature_instrument: str = ""  # sheet the tablature reads with; empty, the part's (or the guitar's)
     # Options of each viewer (the string, fingering, drums, voice and staff ones); without an entry, the defaults.
     viewer_options: ViewerOptions = field(default_factory=dict)
-    # The part opened from the multitrack (its track); empty, all parts (MTK-05).
+    # The part opened from the multitrack (its track); empty, all parts.
     open_part_track: str = ""
     # The mixer docked under the multitrack: open, its height in pixels (0, the default) and whether it takes
     # the whole work area.

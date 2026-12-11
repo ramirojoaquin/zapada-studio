@@ -1,4 +1,4 @@
-"""Artist and cover of the site (COMP-24), with yt-dlp `info.json` profiles from 3 sites (SoundCloud and YouTube
+"""Artist and cover of the site, with yt-dlp `info.json` profiles from 3 sites (SoundCloud and YouTube
 recorded,
 Bandcamp trimmed by hand with the same shape) and without network."""
 import io

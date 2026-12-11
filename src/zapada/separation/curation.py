@@ -704,7 +704,7 @@ def signal_level_db(signal: np.ndarray) -> float:
 
 
 def fold_into(base: np.ndarray, added: list[np.ndarray]) -> tuple[np.ndarray, dict]:
-    """Adds the folded heads to a SW track (MEGA-07); signals shaped (samples, channels).
+    """Adds the folded heads to a SW track; signals shaped (samples, channels).
 
     Returns the summed track, ready to write, and its levels: `before_db` and `after_db` are the track's level before
     and after the sum, `delta_db` the added gain the app shows (what "other" brings, the same measure as

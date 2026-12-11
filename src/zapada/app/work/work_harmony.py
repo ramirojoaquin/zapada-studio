@@ -1,4 +1,4 @@
-"""Chords of the audio and song sections of the open work (COMP-11 to COMP-13): reading their files
+"""Chords of the audio and song sections of the open work: reading their files
 (`analysis/chords.json` and `analysis/structure.json`), asking for the `chords` and `structure` stages, saving what the
 person chooses in the Notes view and what they correct on the multitrack ruler (renaming a section, moving a
 boundary)."""

@@ -1,4 +1,4 @@
-"""Export video with real clicks on the whole window (VID-01, VID-04): the Work panel button and Ctrl+E open the
+"""Export video with real clicks on the whole window: the Work panel button and Ctrl+E open the
 dialog; orientation, frames per second, the second viewer with its part, the background video and the destination are
 chosen; the
 export-video job really runs (libx264) and shows in the jobs panel until Done. The staff comes out

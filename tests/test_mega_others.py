@@ -1,4 +1,4 @@
-"""53-head Mega: verification of the official checkpoint (MEGA-02), overlap window and the separate-others
+"""53-head Mega: verification of the official checkpoint, overlap window and the separate-others
 stage over a manifest (the silent "others" track does not apply; the rest is tested with the fake separator)."""
 import json
 import sys

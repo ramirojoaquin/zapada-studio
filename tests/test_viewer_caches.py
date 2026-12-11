@@ -1,5 +1,5 @@
 """The viewers rebuild what they draw when the work view hands them new notes, even when the new index has as many
-notes as the old one and the old one was already freed (VIS-02)."""
+notes as the old one and the old one was already freed."""
 from __future__ import annotations
 
 from unittest.mock import MagicMock

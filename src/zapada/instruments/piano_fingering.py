@@ -1,4 +1,4 @@
-"""Suggested piano fingering (COMP-10): one finger from 1 (thumb) to 5 (pinky) per note and per hand, with the
+"""Suggested piano fingering: one finger from 1 (thumb) to 5 (pinky) per note and per hand, with the
 lowest-cost path (the Viterbi of `viterbi.py`, the same as for the strings). Own algorithm; pianoplayer (MIT) was
 only a reference for which costs are worth measuring. Pure logic, no Qt.
 

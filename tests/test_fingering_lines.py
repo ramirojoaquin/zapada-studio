@@ -1,5 +1,5 @@
-"""Fingering lines of the wind and bellows viewers (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23, VIS-24): the
-melody of a part, the app transposition, the shifted octave (VIS-06), the profile fingering and what the
+"""Fingering lines of the wind and bellows viewers: the
+melody of a part, the app transposition, the shifted octave, the profile fingering and what the
 table does not cover or leaves in doubt, without inventing anything."""
 import numpy as np
 import pytest
@@ -155,7 +155,7 @@ def test_the_bandoneon_assigns_button_and_direction_with_chords():
 
 
 def test_each_woodwind_and_brass_in_the_catalog_has_its_viewer():
-    """VIS-24: the woodwinds, brass, harmonicas and the bandoneon of the catalog open a fingering viewer."""
+    """the woodwinds, brass, harmonicas and the bandoneon of the catalog open a fingering viewer."""
     expected = {"woodwind": WOODWIND_VIEWER, "harmonica": HARMONICA_VIEWER}
     for instrument in CATALOG.instruments:
         viewer = fingering_viewer_for(instrument)
@@ -189,7 +189,7 @@ def test_each_profile_reads_its_whole_range_without_error(viewer):
 
 
 def test_the_sax_is_suggested_by_register_and_can_be_changed():
-    """VIS-14: a sax part (or of another instrument) is read on the sax that best covers its register; what is chosen
+    """a sax part (or of another instrument) is read on the sax that best covers its register; what is chosen
     in the bar rules; a woodwind that is not a sax is read in its own profile."""
     low_melody = np.array([parse_note(name) for name in ("A2", "C3", "E3", "G3", "C4")])
     resolved = resolve_instrument(WOODWIND_VIEWER, "alto-sax", "", low_melody)
@@ -206,7 +206,7 @@ def test_the_sax_is_suggested_by_register_and_can_be_changed():
 
 
 def test_the_button_accordion_picks_a_button_per_note_and_reads_the_chords():
-    """VIS-27: each note of the chord has its button; with 3 rows there are no alternatives and with 5 the repeated note
+    """each note of the chord has its button; with 3 rows there are no alternatives and with 5 the repeated note
     brings them."""
     instrument = CATALOG.get("button-accordion")
     starts = np.array([0.0, 0.0, 1.0])

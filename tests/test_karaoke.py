@@ -1,4 +1,4 @@
-"""Karaoke (LYR-06, LYR-07): the lyrics with all their times (also those of a per-verse lyric, without per-word
+"""Karaoke: the lyrics with all their times (also those of a per-verse lyric, without per-word
 time), the current line in the center with the smooth scroll that comes only from the time, the syllable that is painted
 while it is sung, and the look with its limits saved in the settings."""
 import json

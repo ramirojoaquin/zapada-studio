@@ -1,4 +1,4 @@
-"""Tuner (COMP-02): listens to the microphone chosen in Settings and shows the nearest note and how many cents it
+"""Tuner: listens to the microphone chosen in Settings and shows the nearest note and how many cents it
 deviates, with a needle. Chromatic, or with the open strings of an instrument sheet (the target note is the
 nearest string). The reference A (415 to 466 Hz) is saved in Settings. It only listens while the window is open."""
 from __future__ import annotations

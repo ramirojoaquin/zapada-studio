@@ -1,4 +1,4 @@
-"""Drums viewer (VIS-16): the hits of an unpitched part (the GM notes `transcribe-track` writes for the drums,
+"""Drums viewer: the hits of an unpitched part (the GM notes `transcribe-track` writes for the drums,
 docs/formats.md) in lanes per piece or on the percussion staff.
 
 - **Lanes**, from top to bottom: crash, ride, hi-hat, toms, snare and kick (`DRUM_LANES`). The strength of the hit is
@@ -11,10 +11,10 @@ docs/formats.md) in lanes per piece or on the percussion staff.
 - **Kit** (`drum_kit.py`): the drawing of the drums left of the lanes or the staff, with each piece lit when it sounds;
   it can be hidden (option `kit`).
 - **Show pieces**: hidden lanes are not drawn in either mode.
-- **Falling** (Notes option, VIS-28): each piece is a column and its hits fall toward the kit, which sits at the bottom,
+- **Falling** (Notes option): each piece is a column and its hits fall toward the kit, which sits at the bottom,
   instead of passing from right to left; the Scroll mode is the one above.
 
-It is a GPU scene like the tablature (PERF-06): one batch per frame, in its QRhi widget and offscreen with the viewer
+It is a GPU scene like the tablature: one batch per frame, in its QRhi widget and offscreen with the viewer
 engine (F10).
 """
 from __future__ import annotations
@@ -383,7 +383,7 @@ class DrumScene(ScrollingScene):
         batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
 
     def _paint_falling(self, batch: QuadBatch, renderer: ImageSink, ratio: float) -> None:
-        """Columns per piece with the hits falling toward the kit at the bottom (VIS-28)."""
+        """Columns per piece with the hits falling toward the kit at the bottom."""
         width, height = float(self.width()), float(self.height())
         now = self.clock.now()
         line_y = self.hit_line_y()

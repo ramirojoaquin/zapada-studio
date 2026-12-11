@@ -1,4 +1,4 @@
-"""About credits (OSS-10): each engine, dependency and model of engines/ and each external source of the instrument
+"""About credits: each engine, dependency and model of engines/ and each external source of the instrument
 profiles has to appear in zapada.app.dialogs.credits."""
 from __future__ import annotations
 

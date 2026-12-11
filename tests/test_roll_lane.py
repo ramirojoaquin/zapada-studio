@@ -1,4 +1,4 @@
-"""The roll lane (VIS-28): pitch range, key columns, tones per line, the time of a point and the
+"""The roll lane: pitch range, key columns, tones per line, the time of a point and the
 batch it draws in Scroll and in Falling."""
 from __future__ import annotations
 

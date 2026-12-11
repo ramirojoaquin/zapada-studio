@@ -52,7 +52,7 @@ CLOSING_COLOR = theme.VIOLET
 DOUBT_COLOR = theme.ACCENT
 UNCOVERED_COLOR = theme.DANGER
 BEND_MARK = "'"
-# Provisional convention for the chromatic slide button (the one for harmonica signs is still open, decision 8).
+# Provisional convention for the chromatic slide button (the one for harmonica signs is still open).
 SLIDE_MARK = "<"
 # Size in the coordinates of the tables and of the bandoneon layout.
 WOODWIND_KEY_RADIUS = 7.0

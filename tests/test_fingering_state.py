@@ -1,4 +1,4 @@
-"""Fingers (COMP-10) without a window: the note index computes them once and recomputes them if the hand changes; the
+"""Fingers without a window: the note index computes them once and recomputes them if the hand changes; the
 value is
 saved in view.json per work and the viewer bar starts turned off."""
 from __future__ import annotations

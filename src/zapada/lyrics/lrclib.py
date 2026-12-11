@@ -1,4 +1,4 @@
-"""Lyrics search on LRCLIB (COMP-16, decision 20): a single network call, the one the user asks for.
+"""Lyrics search on LRCLIB: a single network call, the one the user asks for.
 
 The search carries only the title and artist the user sees and can change in the dialog, and the User-Agent LRCLIB
 asks for (`Zapada Studio/<version> (https://zapada.com.ar)`): no audio, no identifier, no path. It goes one at a

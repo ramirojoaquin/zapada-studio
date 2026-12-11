@@ -1,7 +1,7 @@
-"""Takes (COMP-04): what the user records with the microphone while the work plays. Without Qt.
+"""Takes: what the user records with the microphone while the work plays. Without Qt.
 
 `TakeRecorder` gathers the audio input's blocks and, for each one, the work position playback was at. `align_capture`
-subtracts the calibrated latency (COMP-06) and brings the take to the work's timeline, and `save_take` saves it as a
+subtracts the calibrated latency and brings the take to the work's timeline, and `save_take` saves it as a
 mono FLAC with the silence in front, so the mixer reads it like any other track (same frame zero as the work).
 `takes.json` lists the takes (docs/formats.md, "takes.json").
 """

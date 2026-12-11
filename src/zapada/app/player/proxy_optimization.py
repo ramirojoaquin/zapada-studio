@@ -1,4 +1,4 @@
-"""Optimize (TRK-07) from the player controller: it queues the proxy of the current mix, switches to it when it is ready
+"""Optimize from the player controller: it queues the proxy of the current mix, switches to it when it is ready
 and drops it when the mix changes."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The drum kit drawing (VIS-16) beside the lanes: kick, snare, toms, hi-hat, ride and crash seen from the front from
+"""The drum kit drawing beside the lanes: kick, snare, toms, hi-hat, ride and crash seen from the front from
 the drummer, painted with QPainter (vector, without images). Each piece lights at the instant of its hit with a
 brightness that comes from the velocity and goes out with a short decay.
 

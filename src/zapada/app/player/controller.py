@@ -102,7 +102,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     # The Other curation of the open work changed (a unit was recovered, removed, answered or confirmed): the panel
     # tracks are rebuilt with `curated_tracks()`.
     curation_changed = Signal()
-    # The user made a new change in the mixer (a new step to undo, TRK-04).
+    # The user made a new change in the mixer (a new step to undo).
     mix_edited = Signal()
     optimize_ready = Signal()
     optimize_invalidated = Signal()
@@ -393,7 +393,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         return self.transpose_semitones + fine_tuning_semitones(self.fine_cents, self.reference_hz)
 
     def set_fine_tuning(self, cents: int, reference_hz: int) -> None:
-        """Fine tuning (COMP-03): cents from -50 to +50 and reference A from 415 to 466 Hz. It only moves the audio."""
+        """Fine tuning: cents from -50 to +50 and reference A from 415 to 466 Hz. It only moves the audio."""
         self.fine_cents = clamp_fine_cents(cents)
         self.reference_hz = clamp_reference_hz(reference_hz)
         self._apply_audio()

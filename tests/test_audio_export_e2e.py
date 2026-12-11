@@ -1,4 +1,4 @@
-"""Export audio with real clicks on the whole window (COMP-19): the Work panel button, Ctrl+Shift+E and the palette
+"""Export audio with real clicks on the whole window: the Work panel button, Ctrl+Shift+E and the palette
 open the dialog; the mix and/or tracks, the format, the range, the folder and the name are chosen; cancelling queues
 nothing;
 on accept the export-audio job really runs and writes the files. Right click goes back to the default."""

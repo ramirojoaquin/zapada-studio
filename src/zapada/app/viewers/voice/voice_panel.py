@@ -1,4 +1,4 @@
-"""The body of the voice viewer (VIS-17): the roll with its keyboard and, beside it, the karaoke of `karaoke.py` (the
+"""The body of the voice viewer: the roll with its keyboard and, beside it, the karaoke of `karaoke.py` (the
 same component as the Karaoke viewer, with the app settings). By mode one, the other or both show with an adjustable
 splitter; the share of both together is `VOICE_BOTH_WEIGHTS` (the same the video uses)."""
 from __future__ import annotations

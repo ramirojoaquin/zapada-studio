@@ -1,4 +1,4 @@
-"""Confident or doubtful decision of the mode detection and the import wait (IMP-04), without processes: the queue
+"""Confident or doubtful decision of the mode detection and the import wait, without processes: the queue
 starts nothing and its clock is a list the test advances."""
 from __future__ import annotations
 

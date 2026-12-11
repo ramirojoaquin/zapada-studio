@@ -1,6 +1,6 @@
-"""Import queue (COMP-22): several works (a playlist, several search results) are imported in series, each one whole
+"""Import queue: several works (a playlist, several search results) are imported in series, each one whole
 (download, process and wait for the mode decision) before the next one starts. Steps are never grouped by model
-across works (PERF-01): the job queue only sees the current import.
+across works: the job queue only sees the current import.
 
 What waits lives only in the app's memory: closing it loses it (what was already imported stays in the library).
 """

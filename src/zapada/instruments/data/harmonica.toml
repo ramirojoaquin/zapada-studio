@@ -21,7 +21,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument.source]]
-name = "Zapada Studio, elaboración propia (disposición de agujeros, bendas y corredera)"
+name = "Zapada Studio, own work (hole layout, bends and slide)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["layout"]
@@ -47,7 +47,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument.source]]
-name = "Zapada Studio, elaboración propia (disposición de agujeros, bendas y corredera)"
+name = "Zapada Studio, own work (hole layout, bends and slide)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["layout"]
@@ -73,7 +73,7 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
 
 [[instrument.source]]
-name = "Zapada Studio, elaboración propia (disposición de agujeros, bendas y corredera)"
+name = "Zapada Studio, own work (hole layout, bends and slide)"
 license = "GPL-3.0-or-later"
 url = "docs/instruments.md"
 covers = ["layout"]

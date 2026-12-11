@@ -1,4 +1,4 @@
-"""Chromatic button accordion, right hand (VIS-27): button per note with a lowest-cost path (Viterbi).
+"""Chromatic button accordion, right hand: button per note with a lowest-cost path (Viterbi).
 
 Layout (sources: Dan Lindgren, "Piano Accordion vs. Chromatic Button Accordion", cited by Wikipedia,
 https://en.wikipedia.org/wiki/Chromatic_button_accordion; Nydana, "CBA-C vs. CBA-B", https://nydana.se/accordion.html;

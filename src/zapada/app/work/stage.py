@@ -1,5 +1,5 @@
 """Center of the work view: the stage. The video on top; below, up to 2 viewers (piano, staff, roll or tablature),
-each with its bar (VIS-03). The piano viewer has the keyboard and the notes, which reorder by the notes view (scroll:
+each with its bar. The piano viewer has the keyboard and the notes, which reorder by the notes view (scroll:
 keyboard and notes; falling: falling notes and keyboard) and are shown or hidden separately. In full screen the
 transport and, as chosen, a keyboard over the keys of the video or a separate floating keyboard go over the video. With
 the mouse over the video a full screen button appears in the corner."""
@@ -87,9 +87,9 @@ class ViewerPane(QFrame):
 
 
 class Stage(QWidget):
-    """The stage (VIS-03, VIS-07): the video on top and below up to 2 viewers, each with its bar. The viewers are piano
-    (keyboard with the roll or the falling notes, VIS-09), staff (VIS-18), roll, tablature (VIS-25), the string and
-    fingering ones, drums (VIS-16), voice (VIS-17) and karaoke (LYR-06); each one has a single pane, ordered and shown
+    """The stage: the video on top and below up to 2 viewers, each with its bar. The viewers are piano
+    (keyboard with the roll or the falling notes), staff, roll, tablature, the string and
+    fingering ones, drums, voice and karaoke; each one has a single pane, ordered and shown
     by the slots (`slots`). Inside the piano, the keyboard and the notes are shown or hidden separately
     (`visible_parts`). Which part each slot shows is decided by the work view; the stage only shows it and tells what
     the person asks for."""
@@ -199,7 +199,7 @@ class Stage(QWidget):
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
             self.panes[viewer].bar.add_options(options)
-        # Notes: the own representation or the piano roll in Scroll or Falling, in the viewers with pitches (VIS-28).
+        # Notes: the own representation or the piano roll in Scroll or Falling, in the viewers with pitches.
         notes_canvases = {viewer: bodies[viewer] for viewer in NOTES_VIEWERS}
         notes_canvases[VOICE_VIEWER] = self.voice
         self.notes_options = {viewer: NotesModeOptions(viewer) for viewer in NOTES_VIEWERS}

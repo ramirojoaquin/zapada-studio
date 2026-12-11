@@ -1,9 +1,9 @@
-"""Search box and song list of the new work dialog (COMP-22 and COMP-23).
+"""Search box and song list of the new work dialog.
 
 A single field: what is typed is a URL (used as is or listed, if it is a playlist or an album) or a text (searched on
 YouTube with yt-dlp, `ytsearch`, without an account or key). The results show with thumbnail, title, channel and
 length and the ones to import are checked, with a click anywhere on the row. Only the searched text or the list URL
-travels (OTR-11); the user answers for the rights of what they download (decision 25), and the notice shows next to
+travels; the user answers for the rights of what they download, and the notice shows next to
 the search box.
 """
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Stage menus: Viewer (VIS-04) and Part (VIS-05).
+"""Stage menus: Viewer and Part.
 
 The Viewer menu lists first the native viewer of the part and then, under "Read in another instrument", the others;
 the one that does not fit that part shows disabled with its reason. The Part menu lists the tracks of the work

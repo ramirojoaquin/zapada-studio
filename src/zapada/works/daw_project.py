@@ -1,4 +1,4 @@
-"""Export a work as DAWproject (COMP-20), Bitwig's open format (MIT): a zip with `project.xml`, `metadata.xml` and the
+"""Export a work as DAWproject, Bitwig's open format (MIT): a zip with `project.xml`, `metadata.xml` and the
 audio.
 
 It carries the separated tracks as audio tracks (if the work has them and they are requested), each part's notes as a

@@ -1,4 +1,4 @@
-"""VIS-24: each instrument of the catalog opens a viewer of its family without error. For each profile its native viewer
+"""each instrument of the catalog opens a viewer of its family without error. For each profile its native viewer
 is built
 (`viewer_catalog.native_viewer`) off screen with the export constructor (`video_frames`) and a part
 of that profile with notes, and 1 frame is drawn: the drums with their hits, the voices with their curve and their

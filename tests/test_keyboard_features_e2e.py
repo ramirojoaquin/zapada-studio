@@ -1,4 +1,4 @@
-"""Light up keys (COMP-09) and Fingers (COMP-10) with real clicks: the button, the right click to the default value, the
+"""Light up keys and Fingers with real clicks: the button, the right click to the default value, the
 palette action, what is saved per work and what goes out through the fake MIDI port. Captures of the three views."""
 from __future__ import annotations
 

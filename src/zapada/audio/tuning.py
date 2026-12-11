@@ -1,4 +1,4 @@
-"""Tuner (COMP-02): the pitch of what comes in through the microphone as a note and deviation in cents, without Qt.
+"""Tuner: the pitch of what comes in through the microphone as a note and deviation in cents, without Qt.
 
 SwiftF0 (MIT, on CPU) gives the coarse pitch and whether there is a pitched sound; its 16 ms frames are off by up to
 about 10 cents with a pure tone, so the pitch is refined on the audio at its original frequency with the spectrum's peak

@@ -1,4 +1,4 @@
-"""Video export (VID-01 to VID-04): the building of the frames (time of each frame, video strip, stacked
+"""Video export: the building of the frames (time of each frame, video strip, stacked
 viewers, transposition), the round-trip request through the CLI, the choice of viewers and audio, and the whole job
 on a 5 s work that leaves a valid MP4 (NVENC if the GPU is free, otherwise libx264) or that is cancelled
 leaving no intermediates."""

@@ -423,7 +423,7 @@ def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:
 def fetch_audio_url_work(source: str, paths: WorkPaths, identity: dict, duration: float | None, force: bool,
                          reporter: ProgressReporter) -> None:
     """A URL that only has audio (SoundCloud, Bandcamp...): the audio is downloaded, with no proxy; the thumbnail is the
-    cover art the site gives (COMP-24)."""
+    cover art the site gives."""
     skip_steps(reporter, ("download-video", "merge", "proxy"))
     original = paths.find_original()
     if original is None or force:

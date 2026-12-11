@@ -1,4 +1,4 @@
-"""Audio cleaning without AI (COMP-21): 50 or 60 Hz mains hum with its harmonics, background noise with a spectral gate
+"""Audio cleaning without AI: 50 or 60 Hz mains hum with its harmonics, background noise with a spectral gate
 (noisereduce, MIT) and clicks. It is pure signal processing (numpy and scipy), without Qt or files: the `clean-audio`
 step (zapada.works.clean_audio) runs it and writes the output separately, never touching the original.
 

@@ -1,4 +1,4 @@
-"""Recording yourself playing (COMP-04): the session that joins the microphone, the player and the takes folder of the
+"""Recording yourself playing: the session that joins the microphone, the player and the takes folder of the
 open work. The mixer strip only shows and asks; here it records, saves aligned with the calibrated latency and tells."""
 from __future__ import annotations
 

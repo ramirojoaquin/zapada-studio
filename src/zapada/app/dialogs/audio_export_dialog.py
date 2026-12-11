@@ -1,4 +1,4 @@
-"""Export audio dialog (COMP-19): the current mix and/or separated tracks, as 24-bit WAV, FLAC or MP3, of the whole
+"""Export audio dialog: the current mix and/or separated tracks, as 24-bit WAV, FLAC or MP3, of the whole
 work or of the A-B loop, in a folder and with a name. The mix audio is today's (I play, volumes, mutes, pan and
 equalizer) with the view's speed and transposition; the dialog says so and does not change it. On accept,
 `request()` builds the `export-audio` job request (zapada.works.audio_export)."""

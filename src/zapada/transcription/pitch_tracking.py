@@ -1,4 +1,4 @@
-"""Notes and pitch curve of a pitch tracker (SwiftF0, TRN-02) from its frames.
+"""Notes and pitch curve of a pitch tracker (SwiftF0) from its frames.
 
 The tracker gives per frame a pitch (Hz), a confidence (0 to 1, with voice from 0.5) and a level (dB); SwiftF0's
 segmentation (`segment_notes`) splits those frames into notes with onset, end and pitch. Here that is turned into the

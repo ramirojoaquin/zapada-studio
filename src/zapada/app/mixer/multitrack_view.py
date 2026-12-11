@@ -1,4 +1,4 @@
-"""Multitrack view (VIS-30 to VIS-35): the top bar, the header column and the lane canvas.
+"""Multitrack view: the top bar, the header column and the lane canvas.
 
 - **Bar**: "All parts" with the number of tracks, the double click hint, "Lane height" (40 to 140 px, right click
   goes back to 56), the time zoom with the visible seconds and "Follow playhead".

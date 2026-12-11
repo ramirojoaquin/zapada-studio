@@ -1,4 +1,4 @@
-"""The drawing of the drum kit next to the lanes (VIS-16): which pieces light up at a given time with their decay and
+"""The drawing of the drum kit next to the lanes: which pieces light up at a given time with their decay and
 velocity, the work's toms, the hidden pieces turned off, repainting only when something changes and the same frame
 off screen."""
 import numpy as np

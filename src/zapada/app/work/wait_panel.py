@@ -89,7 +89,7 @@ class WaitPanel(QWidget):
                                      round(MAX_TOLERANCE_SECONDS * MILLISECONDS))
         self.tolerance_spin.setSuffix(" ms")
         self.tolerance_spin.setValue(DEFAULT_TOLERANCE_MS)
-        # What moves the wait forward: the MIDI keyboard or, with an audio input, the microphone (COMP-05).
+        # What moves the wait forward: the MIDI keyboard or, with an audio input, the microphone.
         self.source_combo = QComboBox()
         # The names are long: the combo shrinks to the width of the panel instead of widening it.
         self.source_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)

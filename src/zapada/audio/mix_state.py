@@ -35,7 +35,7 @@ BASE_TERM_SUFFIX = "#base"
 # The MIDI audio of a part (zapada.audio.part_audio) is another mixer source: its track's key plus this suffix
 # (`part_term`).
 PART_TERM_SUFFIX = "#midi"
-# Mixer undo (TRK-04): how many changes the session keeps, and within how long the consecutive steps of one slider
+# Mixer undo: how many changes the session keeps, and within how long the consecutive steps of one slider
 # (a track's volume, the guide level) count as a single change.
 MIX_HISTORY_LIMIT = 100
 MIX_HISTORY_MERGE_SECONDS = 1.0
@@ -585,7 +585,7 @@ def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
 
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
                     curated: CuratedMix = NO_CURATION) -> bool:
-    """Everything sounds as in the recording: then the original audio plays, not the sum of tracks (TRK-05)."""
+    """Everything sounds as in the recording: then the original audio plays, not the sum of tracks."""
     if not stem_names:
         return True
     rules = _MixRules(state, stem_names, curated)

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 HIGH_QUALITY_RESAMPLER = "resampler=soxr,precision=33"
 SEMITONES_PER_OCTAVE = 12.0
 CENTS_PER_SEMITONE = 100.0
-# Fine tuning (COMP-03): up to half a semitone either way and the reference A between 415 Hz (baroque) and 466 Hz. Works
+# Fine tuning: up to half a semitone either way and the reference A between 415 Hz (baroque) and 466 Hz. Works
 # are assumed recorded with A = 440 Hz: choosing another A takes them to that tuning.
 MIN_FINE_CENTS = -50
 MAX_FINE_CENTS = 50

@@ -1,10 +1,10 @@
-"""Notes of a separated track with Transkun, for the transcribe-track stage (TRN-03: the guitar).
+"""Notes of a separated track with Transkun, for the transcribe-track stage (for the guitar).
 
 It runs inside the isolated environment of engines/transkun with the same functions as transcribe_audio.py (the model
 2.0 shipped in the package, loaded once, on the GPU if there is one or on the CPU with ZAPADA_DEVICE=cpu). It writes the
 raw events that zapada.transcription.track_transcription expects, the same ones engines/pitch gives (`pitch`, `start`,
 `end` and `amplitude`, Transkun's intensity over 127); the range of the instrument sheet is applied by the stage in the
-root environment and the string and fret of each note are computed by the viewers (VIS-11). The pedal is not used.
+root environment and the string and fret of each note are computed by the viewers. The pedal is not used.
 
 Progress goes out through the zapada.progress protocol: the plan is announced by whoever launches the engine; here the
 steps load-model, read-audio, transcribe (Transkun segments) and find-notes are reported.

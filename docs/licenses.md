@@ -1,7 +1,7 @@
 # Third-party licenses
 
 What Zapada Studio uses from other people, under which license and where it was checked. It backs the list in **About
-Zapada Studio** (`src/zapada/app/dialogs/credits.py`, OSS-10). Checked on 2026-12-03 (application, engines, models and data) and on 2026-12-08 (evaluation and candidates) against the primary source of each component:
+Zapada Studio** (`src/zapada/app/dialogs/credits.py`). Checked on 2026-12-03 (application, engines, models and data) and on 2026-12-08 (evaluation and candidates) against the primary source of each component:
 package metadata on PyPI, repository license in the GitHub API, Hugging Face model card, official page of the dataset
 or the text of the file itself. What could not be verified is marked "unconfirmed", in the app too.
 
@@ -18,7 +18,7 @@ None of these was removed: they stay listed as a known risk; the weights are not
 | BS-Roformer-SW (jarredou) | No declared license (without a license all rights are reserved: it does not allow redistribution or commercial use). The original Hugging Face repository `jarredou/BS-ROFO-SW-Fixed` no longer answers (401) and the copy `enerjazzer/BS-ROFO-SW-Fixed` says `license: unknown`. The origin of the checkpoint jarredou edited is not documented. | https://huggingface.co/api/models/jarredou/BS-ROFO-SW-Fixed, https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed/raw/main/README.md | `separate-stems`, every work |
 | BS-RoFormer Karaoke (frazer, becruily) | No declared license: the repository has no README or license field. | https://huggingface.co/api/models/becruily/bs-roformer-karaoke | `separate-vocals` (lead and backing vocals) |
 | MDX23C DrumSep (aufr33, jarredou) | No declared license. The GitHub account `jarredou` no longer exists (404), so there is no official origin. | `gh api users/jarredou` (404) | `separate-drums` (6 drum pieces) |
-| The 3 above | Today the only public copy of BS-Roformer-SW and DrumSep is the `model-configs` release of python-audio-separator (a third-party store); the karaoke model is downloaded first from its origin on Hugging Face. The app downloads them on first use (OSS-06) with a fixed sha256 in `src/zapada/runtime/separation_models.json`; asking the authors for permission is still pending. | https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs | `download-model` |
+| The 3 above | Today the only public copy of BS-Roformer-SW and DrumSep is the `model-configs` release of python-audio-separator (a third-party store); the karaoke model is downloaded first from its origin on Hugging Face. The app downloads them on first use with a fixed sha256 in `src/zapada/runtime/separation_models.json`; asking the authors for permission is still pending. | https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs | `download-model` |
 | MAESTRO v3 (training data) | CC BY-NC-SA 4.0. Transkun (MIT) and Basic Pitch (Apache-2.0) were trained on it. The license of the weights is free; whether the dataset's license reaches the weights is an open legal question. | https://magenta.tensorflow.org/datasets/maestro; https://github.com/Yujia-Yan/Transkun (README: trained on Maestro V3); `spotify/basic-pitch` model card | `transcribe-audio`, `transcribe-track` |
 | MusicNet, MIR-ST500, ENST-Drums, EGMD, URMP (training data of YourMT3, together with Slakh2100, GuitarSet and MAESTRO) | The code and weights of YourMT3 are Apache-2.0 (model card and `mimbres` Space). MAESTRO is CC BY-NC-SA 4.0 and ENST-Drums has restricted access; MIR-ST500 and URMP declare no license that could be confirmed. Whether the licenses of those datasets reach the weights is the same open legal question as MAESTRO. | https://huggingface.co/mimbres/YourMT3; https://github.com/mimbres/YourMT3 (README, dataset table) | `transcribe-track` (violin and viola) |
 | pitch-benchmark (training data of SwiftF0) | CC BY-NC-SA 4.0, "research use". The code and model of SwiftF0 are MIT; whether the dataset's license reaches the weights is the same open legal question as MAESTRO. | https://huggingface.co/datasets/lars1234/pitch-benchmark; README of lars76/swift-f0-training | `transcribe-track` (voice, bass, brass, bowed strings) |
@@ -193,7 +193,7 @@ their authors.
 
 | Dataset | License | Source consulted | Use |
 | --- | --- | --- | --- |
-| GuitarSet (Xi et al., ISMIR 2018) | CC-BY-4.0 | Zenodo API, record 3371780 (`license: cc-by-4.0`, 2026-12-08) | `scripts/evaluate-chords-guitarset.py`: chords from the audio against those from the notes (COMP-11). It is downloaded to a working folder outside the repository; attribution: Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018. |
+| GuitarSet (Xi et al., ISMIR 2018) | CC-BY-4.0 | Zenodo API, record 3371780 (`license: cc-by-4.0`, 2026-12-08) | `scripts/evaluate-chords-guitarset.py`: chords from the audio against those from the notes. It is downloaded to a working folder outside the repository; attribution: Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018. |
 
 ### Sounds, fonts, icons and instrument data
 
@@ -224,8 +224,8 @@ Used only to run or validate the tests.
 
 | Component | License and source |
 | --- | --- |
-| Project.xsd and MetaData.xsd of DAWproject (Bitwig) | MIT, not applicable, `tests/fixtures/dawproject/`, only to validate the export in the tests, COMP-20 |
-| lxml | BSD-3-Clause, not applicable, PyPI (development only: validates the DAWproject against the schema in the tests), COMP-20 |
+| Project.xsd and MetaData.xsd of DAWproject (Bitwig) | MIT, not applicable, `tests/fixtures/dawproject/`, only to validate the export in the tests |
+| lxml | BSD-3-Clause, not applicable, PyPI (development only: validates the DAWproject against the schema in the tests) |
 | pytest-xdist (and execnet) | MIT, not applicable, PyPI `pytest-xdist` 3.8.0 (development only: runs the suite in parallel, without entering the app), Suitable |
 | pytest, pytest-qt | MIT, `METADATA` of `pytest-qt` 4.5.0 |
 | Ruff | MIT, `METADATA` of `ruff` 0.17.6 |
@@ -238,7 +238,7 @@ Checked before implementing each of these features. Those already in the code (C
 
 | Component | Code | Weights and data | Source consulted | Decision |
 | --- | --- | --- | --- | --- |
-| NNLS Chroma and Chordino (Matthias Mauch) | GPL-2.0-or-later ("or (at your option) any later version" in the headers) | no weights or data | `COPYING`, headers of `NNLSChroma.cpp` and `Chordino.cpp` in c4dm/nnls-chroma | Suitable: ported to NumPy for COMP-11 |
+| NNLS Chroma and Chordino (Matthias Mauch) | GPL-2.0-or-later ("or (at your option) any later version" in the headers) | no weights or data | `COPYING`, headers of `NNLSChroma.cpp` and `Chordino.cpp` in c4dm/nnls-chroma | Suitable: ported to NumPy for the chord sheet |
 | vamp (Python host) | MIT | not applicable | PyPI `vamp` 1.1.0 | Not needed if ported |
 | BTC (jayg996/BTC-ISMIR19) | MIT | weights without a declared license; Isophonics and UsPop annotations without a visible license | GitHub API and README | Not suitable |
 | Essentia models (MTG) | AGPL-3.0 | CC-BY-NC-SA-4.0 | https://essentia.upf.edu/models.html | Not suitable |
@@ -248,10 +248,10 @@ Checked before implementing each of these features. Those already in the code (C
 | MSAF | MIT | no weights | GitHub API and PyPI `msaf` 0.1.84 | Only as a reference: it does not declare Python 3.12 and depends on old packages |
 | Apollo (JusperLee) | CC-BY-SA-4.0 | CC-BY-SA-4.0, trained on MUSDB18 (academic use only) | LICENSE, model card `JusperLee/Apollo`, https://sigsep.github.io/datasets/musdb.html | Not suitable |
 | DeepFilterNet, resemble-enhance | MIT (and Apache-2.0 in DeepFilterNet) | speech models; data unconfirmed | PyPI; model card `ResembleAI/resemble-enhance` | Not used: they are for speech, not music |
-| noisereduce | MIT | no weights | GitHub API and PyPI `noisereduce` 3.0.3 | Suitable for COMP-21 |
-| LRCLIB | MIT server (`LICENSE` of github.com/tranxuanthang/lrclib) | data without a declared license or published terms (https://lrclib.net/terms has no text); the documentation asks to identify the client with a User-Agent (name, version and link) and to respect Retry-After; Zapada Studio does both. Sending one request at a time is the app's own rule, not LRCLIB's. Registering an app (Lrclib-App-Id) is optional and only raises the limit | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Only on the user's request (COMP-16); credit verified, with the note that the lyrics belong to their authors |
-| DAWproject (Bitwig) | MIT | not applicable | GitHub API of bitwig/dawproject | Suitable for COMP-20 |
-| pianoplayer | MIT | uses no data; the PIG dataset has no confirmed license | GitHub API of marcomusy/pianoplayer | Only as a reference: COMP-10 uses our own Viterbi |
+| noisereduce | MIT | no weights | GitHub API and PyPI `noisereduce` 3.0.3 | Suitable for the audio cleanup |
+| LRCLIB | MIT server (`LICENSE` of github.com/tranxuanthang/lrclib) | data without a declared license or published terms (https://lrclib.net/terms has no text); the documentation asks to identify the client with a User-Agent (name, version and link) and to respect Retry-After; Zapada Studio does both. Sending one request at a time is the app's own rule, not LRCLIB's. Registering an app (Lrclib-App-Id) is optional and only raises the limit | https://lrclib.net/docs; github.com/tranxuanthang/lrclib | Only on the user's request; credit verified, with the note that the lyrics belong to their authors |
+| DAWproject (Bitwig) | MIT | not applicable | GitHub API of bitwig/dawproject | Suitable for the DAWproject export |
+| pianoplayer | MIT | uses no data; the PIG dataset has no confirmed license | GitHub API of marcomusy/pianoplayer | Only as a reference: the piano fingering uses our own Viterbi |
 
 ### Services queried on request
 

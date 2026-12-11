@@ -1,4 +1,4 @@
-"""How many voices at once a track has (TRN-06): whether a curated bowed strings head is a soloist or a section.
+"""How many voices at once a track has: whether a curated bowed strings head is a soloist or a section.
 
 It is measured on Basic Pitch's "note" output (probability per frame and semitone, 88 semitones from A0). In each
 frame where the track sounds (within ACTIVE_BELOW_PEAK_DB of its strongest frame and with some pitch above

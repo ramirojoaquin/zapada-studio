@@ -1,4 +1,4 @@
-"""Roll of an instrument viewer (VIS-28): replaces the time lane with the notes in a small piano roll, in its 2
+"""Roll of an instrument viewer: replaces the time lane with the notes in a small piano roll, in its 2
 versions, Scroll (horizontal, time runs to the left) and Falling (the notes fall toward the instrument panel). It meets
 the lane interface of `time_lane` (`set_notes`, `preferred_height`, `paint`, `time_at_x`) and adds `time_at_point`,
 because in Falling time runs vertically.

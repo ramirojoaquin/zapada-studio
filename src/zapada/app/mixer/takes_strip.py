@@ -1,4 +1,4 @@
-"""The "Takes" strip of the mixer (COMP-04): the record button and one lane per recorded take, with its editable name,
+"""The "Takes" strip of the mixer: the record button and one lane per recorded take, with its editable name,
 M, S, volume and delete (with confirmation). It only shows and asks; whoever uses it (WorkView with TakesSession and
 the player) acts."""
 from __future__ import annotations

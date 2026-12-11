@@ -1,4 +1,4 @@
-"""142-voice bandoneon (VIS-23): complete layout and regression against the prototype phrase."""
+"""142-voice bandoneon: complete layout and regression against the prototype phrase."""
 import pytest
 
 from zapada.instruments.bandoneon import assign_bandoneon, load_layout

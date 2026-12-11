@@ -1,4 +1,4 @@
-"""Decision box of the detected mode (IMP-04) and the import dialog (IMP-05, IMP-11), with real clicks in the
+"""Decision box of the detected mode and the import dialog, with real clicks in the
 offscreen main window. The queue starts no processes: each job is finished by hand. "Listen 10 s" sounds
 with mpv on the null output."""
 from __future__ import annotations

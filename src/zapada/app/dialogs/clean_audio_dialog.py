@@ -1,4 +1,4 @@
-"""Clean audio dialog (COMP-21): removes mains hum, background noise and clicks from the original audio, without AI,
+"""Clean audio dialog: removes mains hum, background noise and clicks from the original audio, without AI,
 into a separate file (the original is untouched). Then it lets the user listen to 10 s from the middle with A
 (original) and B (clean) and discard the cleanup. The work view queues the `clean-audio` job
 (zapada.works.clean_audio) and reports when it finishes with `refresh()`."""

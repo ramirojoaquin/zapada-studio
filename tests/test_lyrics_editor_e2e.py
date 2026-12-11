@@ -1,4 +1,4 @@
-"""Lyrics editor with real clicks (COMP-17): choose a line, correct its text, drag the line, an edge and a word on the
+"""Lyrics editor with real clicks: choose a line, correct its text, drag the line, an edge and a word on the
 time strip, join and split lines, ask to align one again, undo (button and Ctrl+Z), the palette and that the
 corrections stay when the work opens again.
 

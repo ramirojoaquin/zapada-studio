@@ -28,7 +28,7 @@ def test_each_woodwind_has_its_own_zapada_table_and_is_left_for_review(instrumen
     assert instrument.musician_review
     sources = [source for source in instrument.sources if "fingering_table" in source.covers]
     assert [source.license for source in sources] == ["GPL-3.0-or-later"]
-    assert "Zapada Studio, elaboración propia" in sources[0].name
+    assert "Zapada Studio, own work" in sources[0].name
 
 
 @pytest.mark.parametrize("instrument", WOODWINDS, ids=lambda instrument: instrument.id)

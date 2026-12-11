@@ -1,4 +1,4 @@
-"""Approach rings (VIS-23, VIS-27): over the drawing of the bandoneon and the button accordion, each coming note shows a
+"""Approach rings: over the drawing of the bandoneon and the button accordion, each coming note shows a
 ring that shrinks over its button and reaches the exact size of the button at the instant of the attack. A chord has
 several at once.
 

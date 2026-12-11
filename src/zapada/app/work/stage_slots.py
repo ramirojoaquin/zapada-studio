@@ -1,4 +1,4 @@
-"""The slots of the stage (VIS-03, VIS-04, VIS-05, VIS-07): which viewer and which part each one shows, the Viewer and
+"""The slots of the stage: which viewer and which part each one shows, the Viewer and
 Part menus, split, close, "Back to my part" and the transcription of a part on request.
 
 This class decides; the stage (`stage.Stage`) shows and the work view puts the notes in each viewer (it listens to
@@ -88,7 +88,7 @@ class StageSlots(QObject):
         self.work_title = weak_callable(work_title, "")
         self.work_root: Path | None = None
         self.parts: list[Part] = []
-        # The part opened from the multitrack (MTK-05): the top viewer carries the breadcrumb "All parts › Part".
+        # The part opened from the multitrack: the top viewer carries the breadcrumb "All parts › Part".
         self.open_part_track = ""
         self.part_menu = PartMenu(stage)
         self.viewer_menu = ViewerMenu(stage)
@@ -257,7 +257,7 @@ class StageSlots(QObject):
         self.refresh_bars()
 
     def show_part_in_its_viewer(self, track: str) -> bool:
-        """"Open my notes in their viewer" (Play along, TRK-09): the part on top, in its native viewer. False if the
+        """"Open my notes in their viewer" (Play along): the part on top, in its native viewer. False if the
         work does not have that part."""
         part = self.find_part(track)
         if part is None:
@@ -323,7 +323,7 @@ class StageSlots(QObject):
         return read_lane_transcription(part, self.last_job(part), tracks_job)
 
     def transcriptions(self) -> dict[str, TrackTranscription]:
-        """The state of the notes button of each part in the Tracks panel (TRN-06): with notes, transcribing with its
+        """The state of the notes button of each part in the Tracks panel: with notes, transcribing with its
         progress, the error of the last attempt, transcribable, or why not."""
         states = {}
         for part in self.parts:

@@ -1,4 +1,4 @@
-"""Annotations in the work view (COMP-30): the document of the open work, the multitrack ruler and the panel."""
+"""Annotations in the work view: the document of the open work, the multitrack ruler and the panel."""
 from __future__ import annotations
 
 import logging

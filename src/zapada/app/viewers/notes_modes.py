@@ -1,5 +1,5 @@
 """How each viewer with pitches shows the notes: its own representation (tablature, chips, bars...) or the piano roll
-in Scroll or Falling (VIS-28). A control in the bar of each viewer (`NotesModeOptions`) and the keeper of the choice
+in Scroll or Falling. A control in the bar of each viewer (`NotesModeOptions`) and the keeper of the choice
 per work (`NotesModes`, in view.json `stage.viewer_options.<viewer>.notes`), which hands it to its canvas."""
 from __future__ import annotations
 

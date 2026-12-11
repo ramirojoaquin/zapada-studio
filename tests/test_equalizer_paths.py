@@ -1,4 +1,4 @@
-"""The equalizer sounds the same on the 3 render paths (COMP-18): the live mix, the Optimize proxy and the video
+"""The equalizer sounds the same on the 3 render paths: the live mix, the Optimize proxy and the video
 export audio, with the gain of each band measured with sines to within ±0.5 dB."""
 from __future__ import annotations
 

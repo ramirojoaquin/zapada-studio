@@ -1,4 +1,4 @@
-"""Video export (VID-01 to VID-04): an H.264 MP4 with AAC of the stage viewers and the current mix, built apart from the
+"""Video export: an H.264 MP4 with AAC of the stage viewers and the current mix, built apart from the
 live view. Contract in docs/formats.md ("Video export").
 
 The job runs on 3 fronts at once:
@@ -120,7 +120,7 @@ class FramePlan:
     staff_key: str = ""
     # Options of the viewers (strings, fingering, drums, voice and staff), those of view.json (`stage.viewer_options`).
     viewer_options: dict[str, dict[str, str | int | bool | list[str]]] = field(default_factory=dict)
-    # The look of the karaoke (the app settings, LYR-07); what is missing takes the factory value.
+    # The look of the karaoke (the app settings); what is missing takes the factory value.
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     transpose: int = 0
     video_band_height: int = 0

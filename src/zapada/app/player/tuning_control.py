@@ -1,4 +1,4 @@
-"""Fine tuning (COMP-03) in the transport bar: a chip with the cents and the reference A that opens a panel with 2
+"""Fine tuning in the transport bar: a chip with the cents and the reference A that opens a panel with 2
 steppers. The viewers only move by semitones; this tunes the audio (the cents) or takes it to another A (415 to 466
 Hz, for example 432 or the baroque 415). Right click on each stepper brings it back to its value; on the chip, both."""
 from __future__ import annotations

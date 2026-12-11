@@ -7,8 +7,9 @@ without a model, the lyrics come out by verses with Whisper's timing) and writes
 loads each model once and frees Whisper before loading the alignment one.
 
 With `--provided` it does not transcribe: it aligns the lyrics the user chose (lyrics/provided.json: LRCLIB, pasted
-text or `.lrc`, COMP-16) with the voice using only the alignment model of the language. With `--realign-verse N`
-(COMP-17) it aligns again the text of verse N of lyrics.json in its window of the voice. Neither loads Whisper.
+text or `.lrc`) with the voice using only the alignment model of the language. With `--realign-verse N`
+(the lyrics editor) it aligns again the text of verse N of lyrics.json in its window of the voice.
+Neither loads Whisper.
 """
 from __future__ import annotations
 
@@ -125,7 +126,7 @@ def detect_language(model, audio) -> tuple[str, float]:
 
 
 def ensure_align_model(model: align_models.AlignModel, reporter: ProgressReporter) -> Path:
-    """Folder of the alignment model with its weights verified; the first use of the language downloads it (OSS-06)."""
+    """Folder of the alignment model with its weights verified; the first use of the language downloads it."""
     if align_models.is_downloaded(model, locations.align_models_dir()):
         reporter.skip("download-model")
     else:

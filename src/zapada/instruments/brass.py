@@ -1,4 +1,4 @@
-"""Brass (VIS-15, VIS-20): valves and slide by harmonic series. Pure logic.
+"""Brass: valves and slide by harmonic series. Pure logic.
 
 The open tube sounds its harmonics. The sheet gives the second open harmonic (harmonic_base). Each valve or slide
 position lowers the pitch by semitones. For a note, the combinations and the harmonic number that give it within the
