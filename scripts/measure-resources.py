@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Measures the real cost of a zapada-studio CLI step: peak VRAM, peak RAM and time.
 
-Usage: uv run python scripts/measure-resources.py --label detect-mode --device auto|cpu --output measurements.jsonl -- detect-mode <work>
-Everything after `--` is the zapada-studio arguments. A GPU step takes the machine-wide shared lock (a filelock on the
-file of `--lock` or ZAPADA_GPU_LOCK, which is a flock and coexists with the flock command) while it runs and releases it
-when done. The VRAM peak is that of the process and those it launched (nvidia-smi per pid, every 0.2 s), without what
-the other processes on the card do (measuring the whole card minus the baseline polluted the figure with the desktop
-and other programs); the RAM is the highest resident size of the sum of the process and its children (psutil, every
-0.2 s). Writes one JSON line per measurement.
+Usage: uv run python scripts/measure-resources.py --label detect-mode --device auto|cpu --output measurements.jsonl --
+detect-mode <work> Everything after `--` is the zapada-studio arguments. A GPU step takes the machine-wide shared lock
+(a filelock on the file of `--lock` or ZAPADA_GPU_LOCK, which is a flock and coexists with the flock command) while it
+runs and releases it when done. The VRAM peak is that of the process and those it launched (nvidia-smi per pid, every
+0.2 s), without what the other processes on the card do (measuring the whole card minus the baseline polluted the figure
+with the desktop and other programs); the RAM is the highest resident size of the sum of the process and its children
+(psutil, every 0.2 s). Writes one JSON line per measurement.
 """
 from __future__ import annotations
 
@@ -22,10 +22,9 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from zapada.runtime import locations, resource_budget
+from zapada.runtime import resource_budget
 
 CLI_PROGRAM = [sys.executable, "-m", "zapada"]
-GPU_LOCK_VARIABLE = "ZAPADA_GPU_LOCK"
 SAMPLE_SECONDS = 0.2
 
 
@@ -69,8 +68,7 @@ def main() -> int:
     parser.add_argument("--label", required=True)
     parser.add_argument("--device", choices=("auto", "cpu"), default="auto")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--lock", type=Path,
-                        default=Path(os.environ.get(GPU_LOCK_VARIABLE) or locations.resolve(locations.CACHE) / "gpu.lock"))
+    parser.add_argument("--lock", type=Path, default=resource_budget.gpu_lock_file())
     parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--audio-seconds", type=float, default=60.0)
     parser.add_argument("arguments", nargs=argparse.REMAINDER)

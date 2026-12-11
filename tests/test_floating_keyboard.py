@@ -222,17 +222,20 @@ def test_the_keys_of_the_panel_reach_from_edge_to_edge_and_to_the_bottom(qtbot):
     assert keyboard_widget.bottom() == panel.height() - 1
 
 
-def test_the_transport_at_1920_in_full_screen_shows_the_full_speed_and_chip(qtbot):
+def test_the_transport_at_1920_in_full_screen_shows_the_full_speed_and_chip(qtbot, dark_theme):
     from zapada.app.player.transport import TransportBar
+    from zapada.app.work.video_frame import TRANSPORT_OVERLAY_MARGIN
     transport_bar = TransportBar(PlaybackClock())
     qtbot.addWidget(transport_bar)
     transport_bar.set_keyboard_placement("floating")
     transport_bar.set_overlay(True)
-    transport_bar.resize(1888, 90)
+    transport_bar.resize(1920 - 2 * TRANSPORT_OVERLAY_MARGIN, 90)
     transport_bar.show()
     qtbot.waitExposed(transport_bar)
-    # With the labels of the practice tools, at 1888 px only the record and tuner ones become icons.
+    # With the style sheet of the app, a Full HD screen only drops the small captions: the 5 s jumps, the speed
+    # slider and the labels of the practice tools stay.
     assert transport_bar.compact_level <= 1
+    assert transport_bar.back_button.isVisible() and transport_bar.forward_button.isVisible()
     assert transport_bar.speed_control.slider.isVisible() and transport_bar.speed_control.minus_button.isVisible()
     assert transport_bar.speed_control.plus_button.isVisible() and transport_bar.keyboard_button.isVisible()
     assert transport_bar.keyboard_button.width() >= transport_bar.keyboard_button.sizeHint().width()

@@ -13,18 +13,17 @@ from __future__ import annotations
 import argparse
 import logging
 import re
-import signal
 import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline
-from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_proxy import add_mix_options, mix_arguments, write_mix_range
 from zapada.audio.track_mix import open_sources
-from zapada.errors import CodedError, ErrorInfo
+from zapada.errors import CodedError
 from zapada.files import atomic_destination
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.stages import EXPORT_AUDIO_STAGE
@@ -32,7 +31,6 @@ from zapada.works.work import WorkPaths, require_work_document
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = EXPORT_AUDIO_STAGE
 WRITE_STEP = "write-audio"
 DEFAULT_FORMAT = "wav"
 UNSAFE_NAME = re.compile(r"[/\\\x00-\x1f]+")
@@ -52,10 +50,6 @@ AUDIO_FORMATS = {
     "flac": AudioFormat("FLAC", "PCM_24", ".flac"),
     "mp3": AudioFormat("MP3", "MPEG_LAYER_III", ".mp3"),
 }
-
-
-class AudioExportCancelled(Exception):
-    """La exportación se cortó con SIGTERM: no deja el archivo a medio escribir."""
 
 
 @dataclass
@@ -186,7 +180,8 @@ def export_audio(request: AudioExportRequest, reporter: ProgressReporter) -> lis
 # Argumentos ---------------------------------------------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Exporta la mezcla y/o pistas separadas a audio")
+    parser = argparse.ArgumentParser(prog=EXPORT_AUDIO_STAGE,
+                                     description="Exporta la mezcla y/o pistas separadas a audio")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--name", required=True)
@@ -195,14 +190,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--track", action="append", default=[], help="una pista separada en su propio archivo")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
-    parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=int, default=0)
-    parser.add_argument("--fine", type=float, default=0.0)
-    parser.add_argument("--coupled", action="store_true")
-    parser.add_argument("--gain", type=parse_gain, action="append")
-    parser.add_argument("--pan", type=parse_gain, action="append")
-    parser.add_argument("--eq", type=parse_eq, action="append")
-    parser.add_argument("--original-audio", action="store_true")
+    add_mix_options(parser, is_export=True)
     return parser
 
 
@@ -219,53 +207,29 @@ def request_from_arguments(arguments: list[str] | None = None) -> AudioExportReq
 
 def build_arguments(request: AudioExportRequest) -> list[str]:
     """Argumentos del CLI para encolar la exportación (la inversa de `request_from_arguments`)."""
-    arguments = [STAGE_ID, str(request.work_root), "--output-dir", str(request.output_dir), "--name", request.name,
-                 "--format", request.audio_format, "--speed", repr(float(request.speed)),
-                 "--pitch", str(request.pitch_semitones), "--fine", repr(float(request.fine_semitones))]
+    arguments = [EXPORT_AUDIO_STAGE, str(request.work_root), "--output-dir", str(request.output_dir),
+                 "--name", request.name, "--format", request.audio_format]
     if request.is_mix:
         arguments.append("--mix")
     for track in request.tracks:
         arguments += ["--track", track]
     numbers = (("--start", request.start_seconds), ("--end", request.end_seconds))
     arguments += [item for flag, value in numbers if value is not None for item in (flag, repr(float(value)))]
-    if request.is_coupled:
-        arguments.append("--coupled")
-    if request.is_original_audio:
-        arguments.append("--original-audio")
-    for name, gain in sorted((request.gains or {}).items()):
-        arguments += ["--gain", f"{name}={gain!r}"]
-    for name, pan in sorted((request.pans or {}).items()):
-        if pan != 0.0:
-            arguments += ["--pan", f"{name}={pan!r}"]
-    arguments += eq_arguments(request.equalizers)
-    return arguments
-
-
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise AudioExportCancelled()
+    return arguments + mix_arguments(request.speed, str(request.pitch_semitones), request.is_coupled, request.gains,
+                                     request.pans, request.equalizers, fine_semitones=request.fine_semitones,
+                                     is_original_audio=request.is_original_audio)
 
 
 def main(arguments: list[str] | None = None) -> int:
     request = request_from_arguments(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(WRITE_STEP)])
-    try:
+
+    def export() -> None:
         written = export_audio(request, reporter)
-    except AudioExportCancelled:
-        logger.info("Exportación de audio cancelada: %s", request.output_dir)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo exportar el audio: %s", error.info)
-        reporter.fail(WRITE_STEP, error.info)
-        return 1
-    except (OSError, RuntimeError, ValueError) as error:
-        logger.error("No se pudo exportar el audio: %s", error)
-        reporter.fail(WRITE_STEP, ErrorInfo.from_exception(error))
-        return 1
-    logger.info("Audio exportado: %s", ", ".join(str(path) for path in written))
-    return 0
+        logger.info("Audio exported: %s", ", ".join(str(path) for path in written))
+
+    return run_cancellable_job(export, reporter, lambda: WRITE_STEP, f"the audio export to {request.output_dir}")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """Cuerdas con trastes (VIS-11): cuerda y traste por nota con Viterbi y costos de tocabilidad. Lógica pura.
 
-Un evento (acorde o nota suelta) es un grupo de notas que suenan juntas. Cada estado es una asignación de cuerda y traste
-a esas notas, sin cuerdas repetidas. Entre eventos el costo mide cuánto se mueve la mano. Las alternativas de cada nota
-son las demás posiciones posibles, ordenadas por cuánto empeoran el camino.
+Un evento (acorde o nota suelta) es un grupo de notas que suenan juntas. Cada estado es una asignación de cuerda y
+traste a esas notas, sin cuerdas repetidas. Entre eventos el costo mide cuánto se mueve la mano. Las alternativas de
+cada nota son las demás posiciones posibles, ordenadas por cuánto empeoran el camino.
 """
 from __future__ import annotations
 

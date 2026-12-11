@@ -287,7 +287,8 @@ def test_a_step_running_beside_the_one_that_failed_is_cancelled_and_the_failed_o
     assert job.step("download-video").status == StepStatus.CANCELLED
 
 
-# --- Cancelling a running step ------------------------------------------------------------------------------------------
+# --- Cancelling a running step
+# ------------------------------------------------------------------------------------------
 
 def test_a_cancelled_ai_step_keeps_the_gpu_until_its_process_ends(qapp, tmp_path):
     queue = idle_queue(create_process=StubbornProcess)
@@ -338,7 +339,8 @@ def test_cancelling_a_queued_step_of_a_group_does_not_run_what_needed_it(queue_t
     assert score.error == ErrorInfo("step-not-run")
 
 
-# --- Transcription on the CPU ------------------------------------------------------------------------------------------
+# --- Transcription on the CPU
+# ------------------------------------------------------------------------------------------
 
 def test_two_transcriptions_on_the_cpu_never_run_together(qapp, tmp_path):
     queue = idle_queue(has_gpu=lambda: False)
@@ -400,7 +402,8 @@ def test_the_device_event_stays_in_the_step_and_is_shown(qapp):
     assert "on CPU (slower)" in group_detail(job_groups(job)[0], 3.0)
 
 
-# --- Transcription of one track on demand (TRN-06) ---------------------------------------------------------------------
+# --- Transcription of one track on demand (TRN-06)
+# ---------------------------------------------------------------------
 
 def test_transcribing_a_track_is_queued_with_its_arguments_and_found_by_track(queue_without_processes, tmp_path):
     queue = queue_without_processes

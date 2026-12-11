@@ -60,7 +60,7 @@ def test_midi_mode_plays_each_part_render_with_the_lane_controls(midi_player, qt
     controller.set_track_solo("vocals", True)
     assert controller._mixer_gains()[part_term("bass")] == 0.0
     controller.set_track_solo("vocals", False)
-    controller.set_track_pan("bass", -1.0)
+    controller.set_track_pan_percent("bass", -100)
     assert controller._mixer_pans()[part_term("bass")] == -1.0
     controller.set_listening_mode(ListeningMode.BOTH)
     controller.set_mix_balance(0.75)
@@ -69,7 +69,7 @@ def test_midi_mode_plays_each_part_render_with_the_lane_controls(midi_player, qt
     assert not controller.start_optimize()
     controller.set_listening_mode(ListeningMode.ORIGINAL)
     assert not controller.is_part_midi_wanted() and controller.is_original_active() is False
-    controller.set_track_pan("bass", 0.0)
+    controller.set_track_pan_percent("bass", 0)
     qtbot.waitUntil(lambda: not controller.is_mix_sounding, timeout=3000)
     controller.attach_part_renders({})
     assert controller.part_render_tracks() == ()

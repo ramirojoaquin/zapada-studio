@@ -109,7 +109,8 @@ def test_save_take_writes_leading_silence_and_manifest(paths):
     assert rate == WORK_RATE and samples.ndim == 1
     assert len(samples) == pytest.approx(3.0 * WORK_RATE, abs=2)
     assert np.max(np.abs(samples[:2 * WORK_RATE - 10])) < 1e-6 and samples[2 * WORK_RATE + 1000] > 0.2
-    assert take.id == "20261208-153012" and take.start_seconds == 2.0 and take.duration_seconds == pytest.approx(1.0, abs=0.001)
+    assert take.id == "20261208-153012" and take.start_seconds == 2.0
+    assert take.duration_seconds == pytest.approx(1.0, abs=0.001)
     assert [entry.id for entry in read_takes(paths)] == [take.id]
     assert take_sources(paths, [take]) == {take_term(take.id): paths.takes_dir / take.file}
 
@@ -200,7 +201,8 @@ def test_recorder_end_to_end_with_calibrated_latency(paths):
     assert abs(found - CLICK_WORK_SECONDS) * 1000 < TOLERANCE_MS
 
 
-@pytest.mark.parametrize(("position", "latency_ms", "expected"), [(2.0, 40.0, 1.96), (0.0, 40.0, -0.04), (3.5, 0.0, 3.5),
+@pytest.mark.parametrize(("position", "latency_ms", "expected"),
+                         [(2.0, 40.0, 1.96), (0.0, 40.0, -0.04), (3.5, 0.0, 3.5),
                                                                   (1.0, -20.0, 1.0)])
 def test_the_camera_start_is_moved_earlier_by_the_calibrated_latency(position, latency_ms, expected):
     assert align_video_start(position, latency_ms / 1000) == pytest.approx(expected)

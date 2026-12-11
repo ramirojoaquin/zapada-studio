@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from curated_work import write_stem_curation
 from mix_player_double import FakeMixPlayer
 from mix_work import make_mix_work, write_tone
 from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
@@ -19,11 +20,12 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMess
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library.library_view import NewWorkDialog
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
+from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import fetch, library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
@@ -77,7 +79,8 @@ def click_radio(radio) -> None:
 
 def right_click(widget) -> None:
     center = widget.rect().center()
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, center, widget.mapToGlobal(center)))
+    QApplication.sendEvent(widget,
+                           QContextMenuEvent(QContextMenuEvent.Reason.Mouse, center, widget.mapToGlobal(center)))
 
 
 def accept(dialog: NewWorkDialog) -> None:
@@ -115,6 +118,19 @@ def finish_fetch(window, session, document: dict | None = None) -> None:
                                encoding="utf-8")
     session.fetch_job.status = JobStatus.DONE
     window._on_job_finished(session.fetch_job)
+
+
+def finish_separation(window, session) -> None:
+    """separate-stems and curate-stems end with the 6 tracks kept: what follows is queued."""
+    paths = WorkPaths(session.root)
+    paths.stems_dir.mkdir(parents=True)
+    write_manifest(paths.stems_manifest_file, StemsManifest(44100, [StemEntry(name, f"{name}.flac", "prueba", -20.0)
+                                                                     for name in STEMS_FROM_MIX]))
+    write_stem_curation(paths, {name: -6.0 for name in STEMS_FROM_MIX}, drums_kind="drum-kit")
+    for stage in ("separate-stems", "curate-stems"):
+        job = next(job for job in session.jobs if job.stage == stage)
+        job.status = JobStatus.DONE
+        window._on_job_finished(job)
 
 
 def queued_stages(session) -> list[str]:
@@ -232,13 +248,8 @@ def test_unchecked_lyrics_is_not_queued_after_the_separation_and_is_requestable_
     assert "lyrics" not in session.pending_stages
     assert "--no-lyrics" in session.fetch_job.arguments
     finish_fetch(window, session, {"is_lyrics_wanted": False})
-    assert queued_stages(session) == ["separate-stems", "analyze"]
-    separate_job = next(job for job in session.jobs if job.stage == "separate-stems")
-    stems = WorkPaths(session.root).stems_dir
-    stems.mkdir(parents=True)
-    (stems / "stems.json").write_text("{}", encoding="utf-8")
-    separate_job.status = JobStatus.DONE
-    window._on_job_finished(separate_job)
+    assert queued_stages(session) == ["separate-stems", "curate-stems", "analyze"]
+    finish_separation(window, session)
     stages = queued_stages(session)
     assert "lyrics" not in stages and "separate-vocals" in stages
     assert "lyrics" not in pipeline.announced_steps(MODE_BAND, wants_lyrics=False)
@@ -249,12 +260,7 @@ def test_checked_lyrics_is_still_queued_after_the_separation(qtbot, window, monk
                           lambda dialog: click_radio(dialog.mode_radios[MODE_BAND]))
     assert session.request.is_lyrics_wanted and "--no-lyrics" not in session.fetch_job.arguments
     finish_fetch(window, session)
-    separate_job = next(job for job in session.jobs if job.stage == "separate-stems")
-    stems = WorkPaths(session.root).stems_dir
-    stems.mkdir(parents=True)
-    (stems / "stems.json").write_text("{}", encoding="utf-8")
-    separate_job.status = JobStatus.DONE
-    window._on_job_finished(separate_job)
+    finish_separation(window, session)
     assert "lyrics" in queued_stages(session)
 
 

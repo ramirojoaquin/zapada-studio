@@ -1,5 +1,5 @@
-"""La basura cíclica con objetos Qt se recolecta solo en el hilo principal (app/ui/main_thread_gc.py), y la vista de obra
-y la ventana principal cerradas no dejan ciclos: se liberan en el acto, en el hilo principal.
+"""La basura cíclica con objetos Qt se recolecta solo en el hilo principal (app/ui/main_thread_gc.py), y la vista de
+obra y la ventana principal cerradas no dejan ciclos: se liberan en el acto, en el hilo principal.
 
 El escenario que tiraba la suite con segfault: una vista de obra con el mezclador (su proceso y el hilo que lee sus
 respuestas) y el piano en vivo (en un hilo, con el sintetizador y la salida falsos) se abre y se cierra varias veces,
@@ -217,7 +217,8 @@ def test_a_closed_main_window_with_the_mixer_is_freed_at_once_without_a_collecti
     window.resize(1600, 1000)
     window.show()
     window.open_work(root)
-    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=LOAD_TIMEOUT_MS)  # noqa: F821 (la ventana se borra después)
+    # La ventana se borra después: F821 en la lambda.
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=LOAD_TIMEOUT_MS)  # noqa: F821
     qtbot.waitUntil(window.work_view.controller.is_mix_loaded, timeout=LOAD_TIMEOUT_MS)
     sidebar = window.work_view.sidebar
     if sidebar.current_page() != "tracks" or sidebar.is_collapsed():

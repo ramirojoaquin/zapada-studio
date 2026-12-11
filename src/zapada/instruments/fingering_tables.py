@@ -113,7 +113,8 @@ def _parse_fingering(raw: dict, context: str) -> WoodwindFingering:
     )
 
 
-def parse_fingering_table(table_id: str, raw: dict[str, Any], parent_raw: dict[str, Any] | None = None) -> FingeringTable:
+def parse_fingering_table(table_id: str, raw: dict[str, Any],
+                          parent_raw: dict[str, Any] | None = None) -> FingeringTable:
     """Valida la tabla. Con parent_raw (la tabla de `extends`) hereda sus llaves y digitaciones: drop_keys quita llaves
     del diagrama y una nota escrita en la tabla hija reemplaza todas las digitaciones de esa nota en la madre."""
     context = f"fingerings/{table_id}.toml"
@@ -133,7 +134,8 @@ def parse_fingering_table(table_id: str, raw: dict[str, Any], parent_raw: dict[s
     unknown_dropped = dropped - {key.id for key in parent_keys}
     if unknown_dropped:
         raise _fail(context, f"drop_keys nombra llaves que la tabla madre no tiene: {sorted(unknown_dropped)}")
-    keys = [key for key in parent_keys if key.id not in dropped] + [_parse_key(entry, context) for entry in raw.get("key", [])]
+    keys = [key for key in parent_keys if key.id not in dropped] + [_parse_key(entry, context)
+                                                                    for entry in raw.get("key", [])]
     key_ids = [key.id for key in keys]
     if len(set(key_ids)) != len(key_ids):
         raise _fail(context, f"ids de llave repetidos: {sorted({key for key in key_ids if key_ids.count(key) > 1})}")
@@ -141,7 +143,8 @@ def parse_fingering_table(table_id: str, raw: dict[str, Any], parent_raw: dict[s
     own_notes = {fingering.written_midi for fingering in own}
     inherited = [_parse_fingering(entry, context) for entry in (parent_raw or {}).get("fingering", [])]
     fingerings = [
-        fingering for fingering in inherited if fingering.written_midi not in own_notes and low <= fingering.written_midi <= high
+        fingering for fingering in inherited if fingering.written_midi not in own_notes and low
+        <= fingering.written_midi <= high
     ] + own
     register_keys = tuple(raw.get("register_keys", (parent_raw or {}).get("register_keys", [])))
     _check_table(context, low, high, set(key_ids), register_keys, fingerings)
@@ -180,4 +183,5 @@ def _check_table(
             if fingering.written_midi == written_midi and not fingering.is_alternate
         ]
         if len(primaries) != 1:
-            raise _fail(context, f"{format_note(written_midi)} necesita una digitación principal, tiene {len(primaries)}")
+            raise _fail(context,
+                        f"{format_note(written_midi)} necesita una digitación principal, tiene {len(primaries)}")

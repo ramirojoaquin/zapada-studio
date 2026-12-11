@@ -26,6 +26,7 @@ from zapada.app.viewers.score.score_view import ScoreSources
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import StageStatus
+from zapada.works.stages import SCORE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -78,7 +79,8 @@ class ScoreActions(QObject):
             self._export_midi(root, title)
             return
         self._with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
-                         lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
+                         lambda: translate("ScoreActions",
+                                           "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def show_in_view(self, root: Path, title: str, show) -> None:
         """For the viewer of the work: if the score is missing it builds it with the progress dialog and, when it ends
@@ -91,15 +93,16 @@ class ScoreActions(QObject):
         if not musicxml.is_file():
             return None
         notes = paths.notes_file(musicxml.stem) if self.is_score_work(paths) else None
-        return ScoreSources(musicxml, paths.score_dir / f"{musicxml.stem}.tempo.json", paths.midi_file(musicxml.stem), notes,
-                            paths.score_dir / f"{musicxml.stem}.parts.json",
-                            paths.score_dir / f"{musicxml.stem}.sync.json", paths.markers_file)
+        source = musicxml.stem
+        return ScoreSources(musicxml, paths.tempo_file(source), paths.midi_file(source), notes,
+                            paths.parts_file(source),
+                            paths.sync_file(source), paths.markers_file)
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
         """The file of the score: the imported one (a score work) or the one built from the notes."""
         if self.is_score_work(paths):
-            return paths.score_dir / f"{pipeline.imported_score_source(paths)}.{score_format.value}"
-        return paths.score_dir / f"{pipeline.score_source(paths) or pipeline.NOTE_SOURCE_ORDER[0]}.{score_format.value}"
+            return paths.score_file(pipeline.imported_score_source(paths), score_format.value)
+        return paths.score_file(pipeline.default_score_source(paths), score_format.value)
 
     def is_score_work(self, paths: WorkPaths) -> bool:
         return work_kind(pipeline.read_work_document(paths)) == MediaKind.SCORE
@@ -107,7 +110,7 @@ class ScoreActions(QObject):
     def _with_score(self, root: Path, title: str, action, final_label) -> None:
         paths = WorkPaths(root)
         document = pipeline.read_work_document(paths)
-        state = pipeline.derive_stage_state(paths, "score", work_kind(document))
+        state = pipeline.derive_stage_state(paths, SCORE_STAGE, work_kind(document))
         if state.status == StageStatus.DONE or self.is_score_work(paths):
             action(paths)
             return
@@ -115,16 +118,16 @@ class ScoreActions(QObject):
             self.message_posted.emit(translate("ScoreActions", "This work cannot make a score."), "info")
             return
         self.task_requested.emit(TaskRequest(
-            root, title, lambda: task_heading("score", False), lambda: self._enqueue_score(root, title),
+            root, title, lambda: task_heading(SCORE_STAGE, False), lambda: self._enqueue_score(root, title),
             final_label, lambda: action(WorkPaths(root)), finishes_itself=True))
 
     def _enqueue_score(self, root: Path, title: str) -> list[Job]:
         """Queues the score and, if there are no notes to build it from yet, first what produces them."""
         states = self.runner.states(root)
-        missing = pipeline.missing_requirements("score", states, self.runner.queue.active_stages(root))
+        missing = pipeline.missing_requirements(SCORE_STAGE, states, self.runner.queue.active_stages(root))
         if not missing:
-            return [self.runner.run_stage(root, "score")]
-        group = self.runner.run_full_pipeline(root, [*missing, "score"], title, GENERATE_SCORE_LABEL)
+            return [self.runner.run_stage(root, SCORE_STAGE)]
+        group = self.runner.run_full_pipeline(root, [*missing, SCORE_STAGE], title, GENERATE_SCORE_LABEL)
         return group.jobs
 
     def _open_pdf(self, paths: WorkPaths) -> None:

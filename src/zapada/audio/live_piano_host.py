@@ -19,7 +19,7 @@ from zapada.audio.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine
 from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import SfizzSynth, find_libsfizz, load_library
 from zapada.audio.soundfont import PIANO_POLYPHONY, PIANO_RESAMPLING_QUALITY, find_piano_sfz
-from zapada.errors import CodedError
+from zapada.errors import CodedError, ErrorInfo
 from zapada.runtime.resource_budget import read_peak_resident_mb
 
 logger = logging.getLogger(__name__)
@@ -125,6 +125,12 @@ def serve_piano(connection: Connection, parent_pid: int, synth_loader: Callable[
         synth = synth_loader()
     except CodedError as error:
         connection.send(("failed", error.info))
+        return
+    except Exception as error:
+        # Any other failure of the loader (a broken library, an unexpected sfizz error) still gets an answer: without
+        # it the app would only see the process end.
+        logger.exception("The live piano could not start")
+        connection.send(("failed", ErrorInfo("live-piano-start-failed", detail=str(error) or type(error).__name__)))
         return
     resident_after = read_peak_resident_mb()
     connection.send(("ready", time.perf_counter() - began, (resident_after - resident_before) * float(1 << 20)))

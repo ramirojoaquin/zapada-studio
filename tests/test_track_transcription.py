@@ -11,14 +11,14 @@ import mido
 import numpy as np
 import pytest
 import soundfile
-from curated_work import write_curation
+from curated_work import write_curation, write_stem_curation
 from work_factory import create_work
 
 from zapada.errors import CodedError
 from zapada.instruments.catalog import load_catalog
 from zapada.progress import PREFIX, ProgressReporter
 from zapada.runtime import engines
-from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.transcription import track_transcription
 from zapada.transcription.note_choices import reduce_to_one_voice
 from zapada.transcription.notes_io import read_midi_file
@@ -280,6 +280,21 @@ def test_a_guitar_track_keeps_its_chords(tmp_path):
     assert entry["engine"] == "basic-pitch" and entry["engine_version"] == "0.4.0"
 
 
+def test_percussion_is_checked_as_a_pitched_track_and_a_drum_kit_as_hits(tmp_path):
+    paths = make_work(tmp_path / "obra", {"drums": -20.0})
+    timpani = load_catalog().get("timpani")
+    write_stem_curation(paths, {"drums": 0.0}, drums_kind="percussion")
+    mode, files, _ = track_transcription.check_track(paths, "drums", timpani)
+    assert mode == "monophonic" and files == {"drums": paths.stems_dir / "drums.flac"}
+    with pytest.raises(CodedError) as caught:
+        track_transcription.check_track(paths, "drums", load_catalog().get("drum-kit"))
+    assert caught.value.info.code == "instrument-not-transcribable"
+    write_stem_curation(paths, {"drums": 0.0}, drums_kind="drum-kit")
+    with pytest.raises(CodedError) as caught:
+        track_transcription.check_track(paths, "drums", timpani)
+    assert caught.value.info.code == "instrument-not-transcribable"
+
+
 @pytest.mark.parametrize("tracks, track, instrument, code", [
     ({"bass": -20.0}, "bass", "kazoo", "instrument-unknown"),
     ({"bass": -20.0}, "guitar", "guitar", "track-missing"),
@@ -293,6 +308,9 @@ def test_a_guitar_track_keeps_its_chords(tmp_path):
 def test_a_track_that_cannot_be_transcribed_fails_the_check_step_with_its_code(tmp_path, tracks, track, instrument,
                                                                                code):
     paths = make_work(tmp_path / "obra", tracks)
+    # The SW tracks more than 15 dB under the mix (at -20 dBFS) went to Discarded.
+    levels = {name: level + 20.0 for name, level in tracks.items() if name in STEMS_FROM_MIX}
+    write_stem_curation(paths, levels, discarded=tuple(name for name, level in levels.items() if level < -15.0))
     stream = io.StringIO()
     with pytest.raises(CodedError) as caught:
         transcribe_track(paths.root, track, instrument, ProgressReporter(stream), FakeEngine([]))

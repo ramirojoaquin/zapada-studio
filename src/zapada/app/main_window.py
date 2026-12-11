@@ -8,8 +8,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QDockWidget,
@@ -23,18 +23,17 @@ from PySide6.QtWidgets import (
 
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
+from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.dialogs.tuner_dialog import TunerDialog
 from zapada.app.header_bar import HEADER_PART_ACTIONS, HeaderBar
 from zapada.app.i18n import install_language
-from zapada.app.library.file_filters import media_file_filters
-from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.library.library_folder import ask_library_folder
-from zapada.app.library.library_view import (
+from zapada.app.library.library_view import LibraryView
+from zapada.app.library.work_dialogs import (
     EditWorkDialog,
-    LibraryView,
     NewWorkDialog,
     confirm_work_deletion,
     confirm_work_recreation,
@@ -42,6 +41,7 @@ from zapada.app.library.library_view import (
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, ShortcutSpec, tooltip_for, translated
 from zapada.app.tasks.error_messages import error_text, exception_text
+from zapada.app.tasks.import_session import NewWorkRequest
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
@@ -49,6 +49,7 @@ from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.ui.controls import PanelCloseButton, PanelTitleBar
 from zapada.app.ui.dialog_runner import run_dialog
+from zapada.app.ui.file_filters import media_file_filters
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
@@ -60,13 +61,20 @@ from zapada.app.work.work_loader import shutdown_process_pool, start_process_poo
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
-from zapada.runtime import locations, resource_budget
+from zapada.runtime import addons, bundle, engine_setup, installers, locations, resource_budget, updates
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
 from zapada.works.package import ImportedPackage, import_package
+from zapada.works.stages import FETCH_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
+
+# A step that failed because a program is missing offers to install it with one click.
+ADDON_FOR_ERROR = {"musescore-missing": addons.MUSESCORE, "audiveris-missing": addons.AUDIVERIS}
+ADDON_NAMES = {addons.MUSESCORE: "MuseScore", addons.AUDIVERIS: "Audiveris"}
+# The first update check waits for the start to settle; then once a day.
+UPDATE_FIRST_CHECK_MILLISECONDS = 10_000
 
 
 def move_path_to_trash(path: Path) -> bool:
@@ -246,10 +254,10 @@ class MainWindow(QMainWindow):
         self.queue.job_milestone.connect(self.tasks.on_milestone)
         self.queue.job_added.connect(lambda _job: self._update_activity())
         self.queue.job_changed.connect(lambda _job: self._update_activity())
-        self.queue.jobs_removed.connect(lambda _jobs: self._update_activity())
 
     def toggle_automatic_parallelism(self) -> None:
-        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en Settings)."""
+        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en
+        Settings)."""
         is_automatic = self.settings.parallel_mode == resource_budget.AUTOMATIC
         self.settings.parallel_mode = resource_budget.MANUAL if is_automatic else resource_budget.AUTOMATIC
         self.queue.reschedule()
@@ -324,13 +332,13 @@ class MainWindow(QMainWindow):
             if job.work_root is None or (job.work_root in activity and job.status != JobStatus.RUNNING):
                 continue
             activity[job.work_root] = self._job_fraction(job) if job.status == JobStatus.RUNNING else 0.0
-            if job.stage == "fetch" and job.work_root not in known:
+            if job.stage == FETCH_STAGE and job.work_root not in known:
                 importing[job.work_root] = job.work_title or job.label
         return activity, importing
 
     def _update_job_indicator(self, active: list[Job], running: Job | None) -> None:
-        """The header indicator: what runs (or waits) with its progress; with nothing active, the failure nobody has seen
-        yet; otherwise nothing."""
+        """The header indicator: what runs (or waits) with its progress; with nothing active, the failure nobody has
+        seen yet; otherwise nothing."""
         indicator = self.header.job_indicator
         if active:
             shown = running if running is not None else active[0]
@@ -530,8 +538,9 @@ class MainWindow(QMainWindow):
             library.trash_work(root, move_path_to_trash)
         except (library.LibraryError, OSError) as error:
             logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
-            self.toasts.show_message(lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
-                title=title, error=exception_text(failure)), "error")
+            self.toasts.show_message(
+                lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
+                    title=title, error=exception_text(failure)), "error")
             return
         self.settings.forget_work(root)
         self.tasks.forget_root(root)
@@ -584,7 +593,7 @@ class MainWindow(QMainWindow):
             return
         if self.work_view.paths is not None and self.work_view.paths.root == root.resolve():
             self.show_library()
-        fetch = self.runner.request(root, "fetch", document)
+        fetch = self.runner.request(root, FETCH_STAGE, document)
         job = self.queue.enqueue(self.tr("Recreate: {name}").format(name=title), fetch.arguments, root, "fetch",
                                  fetch.before_start, title)
         request = NewWorkRequest(source, title, library.is_quick_work(root), kind=work_kind(document),
@@ -601,7 +610,8 @@ class MainWindow(QMainWindow):
         self._ask_new_work(is_url=True)
 
     def start_open_local(self) -> None:
-        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), media_file_filters())
+        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()),
+                                                    media_file_filters())
         if path:
             self._ask_new_work(is_url=False, source=path)
 
@@ -642,7 +652,8 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(self.tr("Work \"{title}\" imported from the package.").format(
             title=outcome.manifest.title or outcome.root.name), "info")
         if outcome.needs_audio_download:
-            self.tasks.start_task(self.runner.stage_task(outcome.root, "fetch", outcome.manifest.title or outcome.root.name))
+            self.tasks.start_task(self.runner.stage_task(outcome.root, FETCH_STAGE,
+                                                         outcome.manifest.title or outcome.root.name))
 
     def _fail_package_import(self, message: str) -> None:
         self._close_package_import_toast()
@@ -684,7 +695,10 @@ class MainWindow(QMainWindow):
 
     def _notify_job_end(self, job: Job) -> None:
         """With the panel in view the toast is redundant (and would cover the cards): the panel already shows how the
-        job ended."""
+        job ended. A step that failed for a missing program always offers to install it."""
+        addon = ADDON_FOR_ERROR.get(job.error.code) if job.status == JobStatus.FAILED else None
+        if addon is not None:
+            self.offer_addon(addon)
         is_panel_visible = self.jobs_dock.isVisible()
         if job.status == JobStatus.FAILED and not is_panel_visible:
             self.has_unseen_failure = True
@@ -694,6 +708,53 @@ class MainWindow(QMainWindow):
                                      self.tr("Show details"), lambda: self.show_jobs(job))
         elif job.status == JobStatus.DONE and not is_panel_visible:
             self.toasts.show_message(self.tr("Job finished: {label}").format(label=job.label), "success")
+
+    def offer_addon(self, addon: str) -> None:
+        name = ADDON_NAMES[addon]
+        toast = self.toasts.show_message(
+            self.tr("{name} is needed for this step and is not installed. Zapada Studio can install it for you.")
+            .format(name=name), "info", self.tr("Install {name}").format(name=name),
+            lambda: self.install_addon(addon))
+        toast.keep_open()
+
+    def install_addon(self, addon: str) -> Job:
+        return self.queue.enqueue(self.tr("Install {name}").format(name=ADDON_NAMES[addon]), ["install-addon", addon],
+                                  stage="install-addon")
+
+    def start_installed_app_tasks(self) -> None:
+        """What only an installed app does when it starts: the AppImage adds itself to the applications menu, the
+        first start downloads the AI engine, and new releases are looked for once a day."""
+        if installers.ensure_appimage_desktop_entry():
+            self.toasts.show_message(self.tr("Zapada Studio was added to the applications menu."), "success")
+        if engine_setup.needs_setup():
+            self.show_engine_setup()
+        if bundle.is_bundled():
+            self.update_task = LatestTask("look for a new Zapada Studio release", self)
+            self.update_task.finished.connect(self._offer_update)
+            self.update_task.failed.connect(lambda message: logger.warning("Update check failed: %s", message))
+            self.update_timer = QTimer(self)
+            self.update_timer.setInterval(updates.CHECK_INTERVAL_SECONDS * 1000)
+            self.update_timer.timeout.connect(self.check_for_updates)
+            self.update_timer.start()
+            QTimer.singleShot(UPDATE_FIRST_CHECK_MILLISECONDS, self, self.check_for_updates)
+
+    def show_engine_setup(self) -> EngineSetupDialog:
+        dialog = EngineSetupDialog(self.queue, self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
+        logger.info("First start: the AI engine window is open")
+        return dialog
+
+    def check_for_updates(self) -> None:
+        self.update_task.start(updates.check_for_update)
+
+    def _offer_update(self, update: updates.Update | None) -> None:
+        if update is None:
+            return
+        toast = self.toasts.show_message(
+            self.tr("Zapada Studio {version} is available.").format(version=update.version), "info",
+            self.tr("Download"), lambda: QDesktopServices.openUrl(QUrl(update.page)))
+        toast.keep_open()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.queue.has_active_jobs():
@@ -739,6 +800,7 @@ def run() -> int:
     start_process_pool()
     window = MainWindow(settings)
     window.show()
+    window.start_installed_app_tasks()
     window.work_view.live_piano.start_loading()
     # Lo que existe al arrancar (módulos, la ventana y sus vistas) vive toda la ejecución: congelado, la recolección
     # completa solo recorre lo creado después.

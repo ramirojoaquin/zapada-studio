@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl
+from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF, lane_label
@@ -80,7 +80,8 @@ class DrumOptions(QWidget):
             bind_text(action, lambda name=lane: lane_label(name))
             action.toggled.connect(lambda _checked: self.hidden_lanes_changed.emit(self.hidden_lanes()))
             self.lane_actions[lane] = action
-        self.pieces_button = ChipButton(lambda: self.tr("Pieces"), "ph.eye", lambda: self.tr("Choose which pieces to show"))
+        self.pieces_button = ChipButton(lambda: self.tr("Pieces"), "ph.eye",
+                                        lambda: self.tr("Choose which pieces to show"))
         self.pieces_button.setMenu(self.pieces_menu)
         self.pieces_button.setPopupMode(ChipButton.ToolButtonPopupMode.InstantPopup)
         enable_reset_on_right_click(self.pieces_button, lambda: self._reset_pieces(), lambda: self.tr("All pieces"))
@@ -131,11 +132,14 @@ class VoiceOptions(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.mode_control = SegmentedControl()
-        self.mode_control.add_option("roll", lambda: self.tr("Roll"), lambda: self.tr("The notes on a pitch grid with the keyboard"),
+        self.mode_control.add_option("roll", lambda: self.tr("Roll"),
+                                     lambda: self.tr("The notes on a pitch grid with the keyboard"),
                                      "ph.keyboard")
-        self.mode_control.add_option("karaoke", lambda: self.tr("Karaoke"), lambda: self.tr("The lyrics, karaoke style"),
+        self.mode_control.add_option("karaoke", lambda: self.tr("Karaoke"),
+                                     lambda: self.tr("The lyrics, karaoke style"),
                                      "ph.text-aa")
-        self.mode_control.add_option("both", lambda: self.tr("Both"), lambda: self.tr("The roll with the karaoke beside it"),
+        self.mode_control.add_option("both", lambda: self.tr("Both"),
+                                     lambda: self.tr("The roll with the karaoke beside it"),
                                      "ph.columns")
         self.mode_control.set_current("both")
         self.mode_control.selected.connect(self.mode_chosen)
@@ -188,10 +192,7 @@ class VoiceOptions(QWidget):
         if is_blocked:
             self.my_voice_button.setChecked(False)
         self.my_voice_button.setCheckable(not is_blocked)
-        self.my_voice_button.setProperty("blocked", is_blocked)
-        style = self.my_voice_button.style()
-        style.unpolish(self.my_voice_button)
-        style.polish(self.my_voice_button)
+        set_property(self.my_voice_button, "blocked", is_blocked)
         self._refresh_my_voice_tooltip()
 
     def _on_my_voice_clicked(self) -> None:

@@ -99,8 +99,8 @@ ROLL_TOOLBAR_LEVELS = 4
 
 
 class RollToolbar(CompactBar):
-    """The bar of the piano notes: source, compare, notes, spectrogram, score, lookahead, Scroll or Falling, zoom and the
-    menu. If it does not fit its width it compacts by levels, like the transport."""
+    """The bar of the piano notes: source, compare, notes, spectrogram, score, lookahead, Scroll or Falling, zoom and
+    the menu. If it does not fit its width it compacts by levels, like the transport."""
 
     lookahead_requested = Signal(float)
     statistics_toggled = Signal(bool)
@@ -123,7 +123,8 @@ class RollToolbar(CompactBar):
         self.is_fingering_blocked = False
         self.fingering_check = ChipButton(lambda: self.tr("Fingers"), "ph.hand", self._fingering_tooltip, True)
         self.fingering_check.setChecked(DEFAULT_FINGERING_VISIBLE)
-        self.spectrogram_check = ChipButton(lambda: self.tr("Spectrogram"), "ph.waves", lambda: tip("toggle_spectrogram"), True)
+        self.spectrogram_check = ChipButton(lambda: self.tr("Spectrogram"), "ph.waves",
+                                            lambda: tip("toggle_spectrogram"), True)
         self.spectrogram_slider = QSlider(Qt.Orientation.Horizontal)
         self.spectrogram_slider.setRange(10, 100)
         self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT)
@@ -219,7 +220,8 @@ class RollToolbar(CompactBar):
         return tip("toggle_fingering")
 
     def set_has_hands(self, has_hands: bool) -> None:
-        """The Fingers chip turns off with its reason when no note has a hand: without a hand there are no fingers to show."""
+        """The Fingers chip turns off with its reason when no note has a hand: without a hand there are no fingers to
+        show."""
         if self.is_fingering_blocked == (not has_hands):
             return
         self.is_fingering_blocked = not has_hands
@@ -417,7 +419,8 @@ class ViewerBar(CompactBar):
         self.viewer_button.setIcon(viewer_icon)
 
     def set_notice(self, text: str) -> None:
-        """The notice goes back to the row or below depending on whether it fits: below, its length does not change the width of the row."""
+        """The notice goes back to the row or below depending on whether it fits: below, its length does not change the
+        width of the row."""
         self.notice_label.setText(text)
         self.notice_label.setVisible(bool(text))
         self.refresh_soon()

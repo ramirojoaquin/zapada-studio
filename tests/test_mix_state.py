@@ -35,7 +35,8 @@ def test_missing_block_gives_the_defaults():
 
 def test_round_trip_keeps_every_field():
     state = MixState(tracks={"voz": TrackSettings(60, is_muted=True), "bajo": TrackSettings(100, is_soloed=True)},
-                     expanded=["bateria"], your_part=YourPart("guitarra", PartMode.GUIDE, 35), is_your_part_enabled=True)
+                     expanded=["bateria"], your_part=YourPart("guitarra", PartMode.GUIDE, 35),
+                     is_your_part_enabled=True)
     assert read_mix_state({"mix": state.to_payload()}) == state
 
 
@@ -104,7 +105,8 @@ def test_volume_and_mute_change_only_their_track():
 
 
 def test_solo_leaves_only_the_soloed_tracks_and_mute_wins():
-    state = MixState(tracks={"bass": TrackSettings(is_soloed=True), "piano": TrackSettings(is_muted=True, is_soloed=True)})
+    state = MixState(tracks={"bass": TrackSettings(is_soloed=True),
+                             "piano": TrackSettings(is_muted=True, is_soloed=True)})
     gains = source_gains(state, BAND)
     assert gains == {"vocals": 0.0, "drums": 0.0, "bass": 1.0, "guitar": 0.0, "piano": 0.0, "other": 0.0}
 

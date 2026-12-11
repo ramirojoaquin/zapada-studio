@@ -1,6 +1,6 @@
-"""Pesos de los modelos de separación (OSS-06): el manifiesto es la fuente única y la descarga del origen se prueba contra
-un servidor HTTP local (sin internet): baja, verifica por sha256, rechaza un hash malo, reintenta, retoma y prueba la
-URL siguiente."""
+"""Pesos de los modelos de separación (OSS-06): el manifiesto es la fuente única y la descarga del origen se prueba
+contra un servidor HTTP local (sin internet): baja, verifica por sha256, rechaza un hash malo, reintenta, retoma y
+prueba la URL siguiente."""
 from __future__ import annotations
 
 import hashlib
@@ -217,15 +217,15 @@ def test_the_models_directory_follows_the_data_folder_unless_overridden(tmp_path
 def test_the_manifest_lists_every_model_the_engines_download():
     models = model_downloads.load_models()
     assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53",
-                           "yourmt3-moe-multi"}
+                           "efficientat-mn10-as", "yourmt3-moe-multi"}
     for model in models.values():
         assert model.license and model.origin.startswith("https://")
-        assert len(model.files) == (1 if model.role == "transcription" else 2)
+        assert len(model.files) == (1 if model.role in ("transcription", "tagging") else 2)
         for model_file in model.files:
             assert re.fullmatch(r"[0-9a-f]{64}", model_file.sha256)
             assert model_file.size > 0 and model_file.urls
             assert all(url.startswith("https://") for url in model_file.urls)
-        assert model.weights.name.endswith((".ckpt", ".pth"))
+        assert model.weights.name.endswith((".ckpt", ".pth", ".pt"))
 
 
 def test_the_engine_model_names_are_manifest_files():
@@ -247,6 +247,18 @@ def test_a_local_disk_error_is_not_retried_as_if_it_were_the_network(monkeypatch
     with pytest.raises(OSError):
         model_downloads._retrying(fail_on_disk, "descarga")
     assert len(calls) == 1
+
+
+def test_a_full_disk_while_downloading_has_its_own_error(monkeypatch, tmp_path):
+    def fail_on_disk(*_arguments) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(model_downloads, "_download_from", fail_on_disk)
+    model_file = next(iter(model_downloads.load_models().values())).weights
+    with pytest.raises(CodedError) as error:
+        model_downloads.download_model_file(model_file, tmp_path, lambda _count: None)
+    assert error.value.info.code == "model-write-failed"
+    assert error.value.info.params == {"name": model_file.name, "path": str(tmp_path)}
 
 
 def test_network_errors_are_retried_and_a_permanent_http_code_is_not(monkeypatch):

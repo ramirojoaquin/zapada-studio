@@ -1,0 +1,65 @@
+"""The installed app's folder: PATH, the libraries opened with ctypes, certificates and the bundled soundfont."""
+from __future__ import annotations
+
+import ctypes.util
+from pathlib import Path
+
+import pytest
+
+from zapada.audio import soundfont
+from zapada.runtime import bundle
+
+
+@pytest.fixture
+def fake_bundle(tmp_path, monkeypatch) -> Path:
+    root = tmp_path / "Zapada Studio"
+    for name in ("libmpv.so.2", "librubberband.so.3", "libsfizz.so.1"):
+        (root / "lib").mkdir(parents=True, exist_ok=True)
+        (root / "lib" / name).write_bytes(b"\x7fELF")
+    (root / "bin").mkdir()
+    (root / "share" / "soundfonts").mkdir(parents=True)
+    (root / "share" / "soundfonts" / "MuseScore_General.sf3").write_bytes(b"sf")
+    monkeypatch.setattr(bundle, "_original_find_library", None)
+    monkeypatch.setattr(ctypes.util, "find_library", ctypes.util.find_library)
+    return root
+
+
+def test_a_checkout_is_not_a_bundle_and_nothing_changes():
+    environ = {"PATH": "/usr/bin"}
+    assert bundle.activate(environ) is None
+    assert environ == {"PATH": "/usr/bin"}
+    assert bundle.soundfont_candidates(environ) == ()
+
+
+def test_the_bundle_comes_first_for_programs_and_libraries(fake_bundle):
+    environ = {"ZAPADA_BUNDLE_DIR": str(fake_bundle), "PATH": "/usr/bin", "ZAPADA_LIBSFIZZ": "/mine/libsfizz.so"}
+    assert bundle.activate(environ, "linux") == fake_bundle
+    assert environ["PATH"].split(":")[0] == str(fake_bundle / "bin")
+    assert environ["ZAPADA_LIBRUBBERBAND"] == str(fake_bundle / "lib" / "librubberband.so.3")
+    assert environ["ZAPADA_LIBSFIZZ"] == "/mine/libsfizz.so"
+    assert environ["SSL_CERT_FILE"].endswith(".pem")
+    assert ctypes.util.find_library("mpv") == str(fake_bundle / "lib" / "libmpv.so.2")
+    assert ctypes.util.find_library("c") is not None
+    bundle.activate(environ, "linux")
+    assert environ["PATH"].count(str(fake_bundle / "bin")) == 1
+
+
+def test_on_windows_the_libraries_folder_also_goes_on_path(fake_bundle):
+    environ = {"ZAPADA_BUNDLE_DIR": str(fake_bundle), "PATH": r"C:\Windows"}
+    bundle.activate(environ, "win32")
+    assert environ["PATH"].split(";" if ";" in environ["PATH"] else ":")[:2] == [
+        str(fake_bundle / "lib"), str(fake_bundle / "bin")]
+
+
+def test_the_bundled_soundfont_comes_after_generaluser_and_before_the_system_ones(fake_bundle, tmp_path, monkeypatch):
+    environ = {"ZAPADA_BUNDLE_DIR": str(fake_bundle), "ZAPADA_SOUNDS_DIR": str(tmp_path / "sounds")}
+    bundled = fake_bundle / "share" / "soundfonts" / "MuseScore_General.sf3"
+    system = tmp_path / "system.sf2"
+    system.write_bytes(b"sf")
+    monkeypatch.setattr(soundfont, "SOUNDFONT_CANDIDATES", (system,))
+    assert soundfont.find_soundfont_file(environ) == bundled
+    generaluser = tmp_path / "sounds" / soundfont.GENERALUSER_SOUNDFONT
+    generaluser.parent.mkdir(parents=True)
+    generaluser.write_bytes(b"sf")
+    assert soundfont.find_soundfont_file(environ) == generaluser
+    assert bundle.engine_manifests_dir(environ) == fake_bundle / "share" / "engines"

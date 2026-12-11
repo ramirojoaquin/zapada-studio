@@ -8,8 +8,8 @@ los coros un fantasma de la voz principal. Esto no se arregla en el motor sino m
    el mayor entre el piso absoluto (FLOOR_DBFS), el piso de ruido local más FLOOR_MARGIN_DB y la envolvente de pico
    local menos PEAK_RANGE_DB. El piso local es el percentil FLOOR_PERCENTILE del nivel en FLOOR_WINDOW_SECONDS; en
    una pista que toca sin parar ese percentil ya es música, así que el término del piso no pasa de la envolvente
-   menos FLOOR_CAP_DB, y lo que distingue ruido de música son las pruebas de la nota (3). Con histéresis: el tramo abre con
-   el umbral y cierra HYSTERESIS_DB más abajo. Además la pista no puede quedar MIX_RANGE_DB o más por debajo de la
+   menos FLOOR_CAP_DB, y lo que distingue ruido de música son las pruebas de la nota (3). Con histéresis: el tramo abre
+   con el umbral y cierra HYSTERESIS_DB más abajo. Además la pista no puede quedar MIX_RANGE_DB o más por debajo de la
    mezcla (ahí no se oye). Los huecos de hasta GAP_SECONDS se cierran y los tramos más cortos que el mínimo de su
    familia (MIN_SPAN_SECONDS) se descartan. Una nota tiene que superponerse con los tramos MIN_OVERLAP_SECONDS (o la
    mitad de su largo).
@@ -22,9 +22,9 @@ los coros un fantasma de la voz principal. Esto no se arregla en el motor sino m
    motor no entra: medida, no separa (las notas en silencio de Basic Pitch tienen más confianza que las reales).
 
 Puntaje: cada nota se puntúa en vez de descartarse, para que la persona mueva el umbral después sin volver a
-transcribir (zapada.transcription.note_choices). El puntaje de una prueba es el nivel de exigencia más alto que la nota todavía pasa,
-de note_choices.MIN_LEVEL (mucho más permisivo) a note_choices.MAX_LEVEL (mucho más estricto); el nivel 0 es
-exactamente el corte de arriba. Cada nivel corre los números de su prueba un paso: el umbral de los tramos y el rango
+transcribir (zapada.transcription.note_choices). El puntaje de una prueba es el nivel de exigencia más alto que la nota
+todavía pasa, de note_choices.MIN_LEVEL (mucho más permisivo) a note_choices.MAX_LEVEL (mucho más estricto); el nivel 0
+es exactamente el corte de arriba. Cada nivel corre los números de su prueba un paso: el umbral de los tramos y el rango
 contra la mezcla ACTIVE_DB_PER_LEVEL, el sangrado BLEED_DB_PER_LEVEL, la relación señal a ruido SNR_DB_PER_LEVEL, la
 planitud FLATNESS_DB_PER_LEVEL y la estabilidad STABLE_SHARE_PER_LEVEL. Una nota pasa en un nivel si sus 3 puntajes
 (tramos, sangrado y ruido) llegan a ese nivel.

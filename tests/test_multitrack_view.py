@@ -52,7 +52,8 @@ def view(qtbot):
     widget.resize(1200, 700)
     widget.set_lanes([make_lane("vocals", "voice"), make_lane("drums", "drums"), make_lane("bass")])
     widget.set_timeline(DURATION, np.arange(0.0, 60.0, 2.0), np.arange(1, 31))
-    widget.set_chords([ChordSpan(float(start), float(start) + 2, "Am") for start in range(0, 60, 2)], find_key("A minor"))
+    widget.set_chords([ChordSpan(float(start), float(start) + 2, "Am") for start in range(0, 60, 2)],
+                      find_key("A minor"))
     widget.show()
     QTest.qWaitForWindowExposed(widget)
     return widget
@@ -208,7 +209,7 @@ def test_the_4_lane_states_without_notes_and_their_buttons(view, qtbot):
              make_lane("missing", state=LaneNotes.MISSING, has_notes=False)]
     view.set_lanes(lanes)
     assert [lane_state_text(lane.transcription) for lane in lanes] == [
-        "Queued for transcription", "Transcribing... 42 %", "Could not transcribe", "No notes yet"]
+        "Queued for transcription", "Transcribing... 42%", "Could not transcribe", "No notes yet"]
     assert [lane_action_text(lane.transcription) for lane in lanes] == ["", "", "Retry", "Transcribe"]
     paint(view)
     buttons = {track: rect for rect, track in view.canvas.button_rects() if not track.startswith("@")}

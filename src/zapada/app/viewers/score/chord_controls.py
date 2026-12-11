@@ -47,7 +47,8 @@ class ChordControls(QWidget):
         self.analyze_button.setCursor(Qt.CursorShape.PointingHandCursor)
         bind_text(self.analyze_button, lambda: translate("ChordControls", "Read chords from audio"))
         bind_tooltip(self.analyze_button, lambda: translate(
-            "ChordControls", "Find the chords in the recording (runs in the background, takes about a second a minute)"))
+            "ChordControls",
+            "Find the chords in the recording (runs in the background, takes about a second a minute)"))
         self.analyze_button.clicked.connect(self.analyze_requested)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)

@@ -4,8 +4,8 @@ instrumento").
 Cada ficha (o, si la ficha es genérica, la familia de su parte) tiene un sonido: un instrumento muestreado en SFZ, que
 se renderiza con sfizz, y como respaldo siempre disponible un programa General MIDI, que se renderiza con FluidSynth y
 el soundfont del sistema. El SFZ se busca bajo la carpeta de sonidos (la ubicación `sounds` de
-zapada.runtime.locations), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar más que el
-segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
+zapada.runtime.locations), en `<familia>/<biblioteca>/<archivo>.sfz`: instalar una biblioteca es copiarla ahí, sin tocar
+más que el segundo argumento de gm() en INSTRUMENT_SOUNDS (o FAMILY_SOUNDS). Sin Qt."""
 from __future__ import annotations
 
 import hashlib
@@ -101,7 +101,8 @@ TROMBONE = gm(58, VSCO + "TromboneSus.sfz", sampled_range=(34, 65))
 INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "piano": gm(1, PIANO_SAMPLED_SOUND),
     "organ": gm(17),
-    "synthesizer": gm(90, "synth/caveman-cosmonaut/Programs/main.sfz", samples_dir="synth/caveman-cosmonaut/Samples", controllers=((15, 0), (19, 0), (21, 0)),
+    "synthesizer": gm(90, "synth/caveman-cosmonaut/Programs/main.sfz", samples_dir="synth/caveman-cosmonaut/Samples",
+                      controllers=((15, 0), (19, 0), (21, 0)),
                       sampled_range=(24, 84)),
     "harpsichord": gm(7, VCSL + "Chordophones/Zithers/Harpsichord, English - Normal.sfz", sampled_range=(34, 89)),
     "melodica": gm(23),

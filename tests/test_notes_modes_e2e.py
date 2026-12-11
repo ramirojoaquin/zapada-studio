@@ -37,7 +37,8 @@ def click_to_seek(view, canvas) -> bool:
     width, height = canvas.width(), canvas.height()
     for fraction_y in (0.1, 0.3, 0.5, 0.7, 0.9):
         view.controller.seek(0.0)
-        QTest.mouseClick(canvas, LEFT, Qt.KeyboardModifier.NoModifier, QPoint(int(width * 0.8), int(height * fraction_y)))
+        QTest.mouseClick(canvas, LEFT, Qt.KeyboardModifier.NoModifier,
+                         QPoint(int(width * 0.8), int(height * fraction_y)))
         if view.controller.clock.now() > 0.4:
             return True
     return False
@@ -65,7 +66,8 @@ def show_viewer(qtbot, window, viewer: str, part: str) -> None:
 
 
 @pytest.mark.parametrize("viewer,part", VIEWERS)
-def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_saved(qtbot, window, tmp_path, viewer, part):
+def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_saved(
+        qtbot, window, tmp_path, viewer, part):
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage

@@ -13,7 +13,6 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
-from zapada.app.library.import_quality import read_quality
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES, PlayerController
@@ -26,6 +25,7 @@ from zapada.app.player.transport import TransportBar
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 from zapada.app.tasks.error_messages import exception_text
+from zapada.app.tasks.import_quality import read_quality
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.ui import theme
@@ -84,7 +84,7 @@ from zapada.works.view_state import (
     read_view_file,
     write_view_file,
 )
-from zapada.works.work import WorkPaths, load_work
+from zapada.works.work import WorkPaths, declared_proxy, load_work, playback_video
 
 logger = logging.getLogger(__name__)
 NOTES_MODE_ACTIONS = {"own": NOTES_OWN, "scroll": ROLL_MODES[0], "falling": ROLL_MODES[1]}
@@ -782,7 +782,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             view = read_view_file(path) if path.is_file() else defaults
         except ViewStateError as error:
             logger.error("Could not read %s: %s", path, error)
-            self.message_posted.emit(self.tr("Could not read the saved view: {error}").format(error=exception_text(error)))
+            self.message_posted.emit(
+                self.tr("Could not read the saved view: {error}").format(error=exception_text(error)))
             view = defaults
         self.view_settings = view
         self.stage.set_manual_alignment(view.manual_alignment)
@@ -917,19 +918,17 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
         if self.work_kind != MediaKind.VIDEO:
             return self._resolve_audio_only(paths, self.work_kind)
-        proxy = Path(document.get("proxy", ""))
-        if proxy.is_file():
-            return proxy
-        original = paths.root / document.get("original", "Video/original.mkv")
-        if original.is_file():
+        video = playback_video(paths, document)
+        proxy = document.get("proxy", "")
+        if video is None:
+            self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
+                                             "Run zapada-studio fetch again.").format(proxy=proxy))
+            logger.error("No proxy nor original for %s", paths.root)
+        elif video != declared_proxy(document):
             self.message_posted.emit(self.tr("The editing proxy is missing: playing the original "
                                              "(frame steps will not be instant)."))
-            logger.warning("No proxy %s, playing the original %s", proxy, original)
-            return original
-        self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
-                                         "Run zapada-studio fetch again.").format(proxy=proxy))
-        logger.error("No proxy nor original for %s", paths.root)
-        return None
+            logger.warning("No proxy %s, playing the original %s", proxy, video)
+        return video
 
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "

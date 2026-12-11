@@ -61,7 +61,8 @@ def _check_fingering_table(instrument: Instrument, data_directory: Path) -> None
     try:
         table = load_fingering_table(instrument.fingering_table, data_directory)
     except FileNotFoundError as error:
-        raise InstrumentDataError(f"ficha {instrument.id!r}: no existe la tabla {instrument.fingering_table!r}") from error
+        message = f"ficha {instrument.id!r}: no existe la tabla {instrument.fingering_table!r}"
+        raise InstrumentDataError(message) from error
     written_low = instrument.range_low - instrument.transposition
     written_high = instrument.range_high - instrument.transposition
     if not written_low <= table.low <= table.high <= written_high:

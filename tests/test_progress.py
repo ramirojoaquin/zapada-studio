@@ -121,8 +121,9 @@ def test_terminal_gets_readable_lines():
 
 def test_bash_emitter_cli(capsys):
     assert progress.main(["fail", "write-midi", "write-midi-failed", "no", "pudo"]) == 0
-    assert parse_line(capsys.readouterr().out.strip()) == {"event": "fail", "step": "write-midi",
-                                                              "error": {"code": "write-midi-failed", "params": {}, "detail": "no pudo"}}
+    assert parse_line(capsys.readouterr().out.strip()) == {
+        "event": "fail", "step": "write-midi",
+        "error": {"code": "write-midi-failed", "params": {}, "detail": "no pudo"}}
     assert progress.main(["progress", "x"]) == 2
 
 
@@ -140,3 +141,58 @@ def test_subject_names_what_a_step_separates_or_reads():
     with pytest.raises(ProtocolError):
         parse_line(PREFIX + json.dumps({"event": "subject", "step": "x", "kind": "tracks", "items": "bass"}))
     assert progress.describe_event(events[0]) == "[separate-others] heads: organ, violin (2/7)"
+
+
+def fail_events(stream: io.StringIO) -> list[dict]:
+    events = [parse_line(line) for line in stream.getvalue().splitlines()]
+    return [event for event in events if event and event["event"] == "fail"]
+
+
+def test_a_cancellable_job_reports_its_coded_failure_on_the_current_step():
+    from zapada.errors import CodedError
+
+    stream = io.StringIO()
+
+    def job() -> None:
+        raise CodedError("export-no-audio")
+
+    assert progress.run_cancellable_job(job, ProgressReporter(stream), lambda: "write", "a test") == 1
+    assert [(event["step"], event["error"]["code"]) for event in fail_events(stream)] == [("write", "export-no-audio")]
+
+
+def test_a_cancellable_job_turns_a_disk_error_into_its_own_code():
+    from zapada.errors import ErrorInfo
+
+    stream = io.StringIO()
+
+    def job() -> None:
+        raise OSError(28, "No space left on device")
+
+    code = progress.run_cancellable_job(job, ProgressReporter(stream), lambda: "write", "a test",
+                                        lambda error: ErrorInfo("export-unwritable", {"path": "x"}, str(error)))
+    assert code == 1 and fail_events(stream)[0]["error"]["code"] == "export-unwritable"
+
+
+def test_a_cancelled_job_ends_its_steps_without_reporting_a_failure():
+    """SIGTERM from the queue: the step in progress is left without a failure of its own and the writers' cleanup
+    runs; the handler of the signal is given back afterwards."""
+    import os
+    import signal
+    import time
+
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    cleaned = []
+
+    def job() -> None:
+        with reporter.step("write"):
+            try:
+                os.kill(os.getpid(), signal.SIGTERM)
+                time.sleep(5)
+            finally:
+                cleaned.append(True)
+
+    previous = signal.getsignal(signal.SIGTERM)
+    assert progress.run_cancellable_job(job, reporter, lambda: "write", "a test") == 1
+    assert cleaned == [True] and fail_events(stream) == []
+    assert signal.getsignal(signal.SIGTERM) is previous

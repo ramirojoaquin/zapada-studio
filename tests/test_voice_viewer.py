@@ -149,7 +149,8 @@ def test_the_side_by_side_frames_share_the_width_by_their_weights():
 
 
 def part(instrument: str) -> Part:
-    return Part("sax", instrument, instrument, "track-sax", True, True, "", "transcribe-track")
+    return Part(track="sax", suggested_instrument=instrument, instrument=instrument, notes_source="track-sax",
+                has_notes=True, reason="", stage="transcribe-track")
 
 
 def test_the_written_pitch_shifts_the_staff_as_the_instrument_asks():
@@ -202,7 +203,8 @@ def sing_on_scene(scene: OffscreenVoice, midi: float, first: float, last: float)
 
 
 def is_near(color: QColor, reference: QColor) -> bool:
-    return abs(color.red() - reference.red()) + abs(color.green() - reference.green()) + abs(color.blue() - reference.blue()) < 110
+    return (abs(color.red() - reference.red()) + abs(color.green() - reference.green())
+            + abs(color.blue() - reference.blue()) < 110)
 
 
 def has_color_near(image: QImage, scene: OffscreenVoice, seconds: float, midi: float, reference: QColor) -> bool:

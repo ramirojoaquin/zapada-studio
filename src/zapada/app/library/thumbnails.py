@@ -13,6 +13,7 @@ from PySide6.QtGui import QImage, QPixmap
 
 from zapada.app.library.score_thumbnail import make_score_thumbnail
 from zapada.app.ui.workers import KeyedTasks
+from zapada.files import partial_path
 from zapada.works import library
 from zapada.works.media import MediaKind
 from zapada.works.work import WorkPaths
@@ -44,6 +45,7 @@ class ThumbnailMaker:
         self.pending: list[library.WorkEntry] = []
         self.process: QProcess | None = None
         self.current: library.WorkEntry | None = None
+        self._partial: Path | None = None
         self.readers = KeyedTasks("leer una miniatura", parent)
         self.readers.finished.connect(self._on_thumbnail_read)
         self.readers.failed.connect(self._on_thumbnail_failed)
@@ -96,7 +98,8 @@ class ThumbnailMaker:
         self.current = self.pending.pop(0)
         target = library.thumbnail_file(self.current.paths)
         target.parent.mkdir(parents=True, exist_ok=True)
-        command = library.build_thumbnail_command(self.ffmpeg, self.current.video, target,
+        self._partial = partial_path(target)
+        command = library.build_thumbnail_command(self.ffmpeg, self.current.video, self._partial,
                                                   library.thumbnail_seconds(self.current.duration))
         self.process = QProcess(self._parent())
         self.process.finished.connect(self._on_finished)
@@ -108,10 +111,9 @@ class ThumbnailMaker:
 
     def _finish_current(self, is_ok: bool) -> None:
         """Keeps the thumbnail ffmpeg wrote (or drops its partial file) and starts the next one."""
-        entry, process = self.current, self.process
-        self.process, self.current = None, None
+        entry, process, partial = self.current, self.process, self._partial
+        self.process, self.current, self._partial = None, None, None
         target = library.thumbnail_file(entry.paths)
-        partial = library.partial_thumbnail(target)
         if is_ok and partial.is_file():
             try:
                 partial.replace(target)

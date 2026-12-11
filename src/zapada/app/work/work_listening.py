@@ -183,7 +183,7 @@ class WorkListeningMixin(WorkViewHost):
             self._explain_missing_audio()
         self._rerender_current_mode()
 
-    def _on_render_failed(self, message: str) -> None:
+    def _on_render_failed(self, error: ErrorInfo) -> None:
         self._fall_back_to_original()
-        self.audio_panel.set_status(message)
-        self.message_posted.emit(message)
+        self.audio_panel.set_status(error_text(error))
+        self.message_posted.emit(error_text(error))

@@ -16,8 +16,8 @@ from zapada.app.i18n import install_language
 from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_section import harmony_status_text
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.app.work.annotations_panel import AnnotationDialog
+from zapada.works.stages import CHORDS_STAGE, STRUCTURE_STAGE
 
 
 def button_center(window, key: str) -> QPoint:
@@ -112,8 +112,8 @@ def test_the_status_of_a_job_in_an_empty_row_says_queued_then_the_progress():
     running = SimpleNamespace(status=JobStatus.RUNNING, overall_fraction=lambda: 0.42)
     assert harmony_status_text(CHORDS_STAGE, queued) == "Chords queued"
     assert harmony_status_text(STRUCTURE_STAGE, queued) == "Sections queued"
-    assert harmony_status_text(CHORDS_STAGE, running) == "Reading chords... 42 %"
-    assert harmony_status_text(STRUCTURE_STAGE, running) == "Finding sections... 42 %"
+    assert harmony_status_text(CHORDS_STAGE, running) == "Reading chords... 42%"
+    assert harmony_status_text(STRUCTURE_STAGE, running) == "Finding sections... 42%"
 
 
 def test_opening_the_staff_in_notes_does_not_widen_the_window(qtbot, window, band_work):

@@ -42,7 +42,8 @@ def process_pool() -> ProcessPoolExecutor:
 
 
 def warm_up() -> None:
-    """Nothing: each process that runs it has already imported this module (numpy, mido, the geometry), the slow part."""
+    """Nothing: each process that runs it has already imported this module (numpy, mido, the geometry), the slow
+    part."""
 
 
 def start_process_pool() -> list[Future]:

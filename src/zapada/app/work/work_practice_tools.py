@@ -164,7 +164,7 @@ class WorkPracticeToolsMixin(WorkViewHost):
         if inputs == self._click_inputs:
             return
         self._click_inputs = inputs
-        tempo_paths = [self.paths.score_dir / f"{name}.tempo.json" for name in library.NOTE_SOURCES]
+        tempo_paths = [self.paths.tempo_file(name) for name in library.NOTE_SOURCES]
         try:
             grid = build_click_grid(bpm, downbeats, tempo_paths, self.controller.clock.duration)
         except CodedError as error:
@@ -208,8 +208,8 @@ class WorkPracticeToolsMixin(WorkViewHost):
             strip.record_requested.connect(self.request_take_recording)
             strip.mute_requested.connect(controller.set_track_muted)
             strip.solo_requested.connect(controller.set_track_solo)
-            strip.volume_requested.connect(lambda term, percent: controller.set_track_gain(term, percent / 100))
-            strip.pan_requested.connect(lambda term, percent: controller.set_track_pan(term, percent / 100))
+            strip.volume_requested.connect(controller.set_track_volume_percent)
+            strip.pan_requested.connect(controller.set_track_pan_percent)
             strip.camera_selected.connect(self._on_take_camera_selected)
             strip.rename_requested.connect(takes.rename)
             strip.delete_requested.connect(takes.delete)

@@ -1,4 +1,5 @@
-"""Las 75 fichas cargan y cumplen el formato: rango, transposición, fuente y licencia; y el validador rechaza lo roto."""
+"""Las 75 fichas cargan y cumplen el formato: rango, transposición, fuente y licencia; y el validador rechaza lo
+roto."""
 import shutil
 from pathlib import Path
 
@@ -103,7 +104,8 @@ def test_rechaza_una_familia_que_no_coincide_con_el_archivo(tmp_path):
 def test_rechaza_ids_repetidos(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "keyboard", 'id = "organ"', 'id = "piano"')
-    _replace_in_family(data, "keyboard", 'icon = "assets/instruments/organ.svg"', 'icon = "assets/instruments/piano.svg"')
+    _replace_in_family(data, "keyboard", 'icon = "assets/instruments/organ.svg"',
+                       'icon = "assets/instruments/piano.svg"')
     with pytest.raises(InstrumentDataError, match="repetidos"):
         load_catalog.__wrapped__(data)
 

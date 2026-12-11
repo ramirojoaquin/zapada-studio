@@ -18,10 +18,13 @@ from zapada.works.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_
 # What the own representation of each viewer is called in its control.
 OWN_LABELS = {
     "roll": QT_TRANSLATE_NOOP("NotesModeOptions", "Roll"), "tablature": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
-    "guitar": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"), "bass-4-string": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
+    "guitar": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
+    "bass-4-string": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
     "ukulele": QT_TRANSLATE_NOOP("NotesModeOptions", "Strum"), "violin": QT_TRANSLATE_NOOP("NotesModeOptions", "Notes"),
-    "woodwind": QT_TRANSLATE_NOOP("NotesModeOptions", "Chips"), "valves": QT_TRANSLATE_NOOP("NotesModeOptions", "Chips"),
-    "slide": QT_TRANSLATE_NOOP("NotesModeOptions", "Chips"), "harmonica": QT_TRANSLATE_NOOP("NotesModeOptions", "Holes"),
+    "woodwind": QT_TRANSLATE_NOOP("NotesModeOptions", "Chips"),
+    "valves": QT_TRANSLATE_NOOP("NotesModeOptions", "Chips"),
+    "slide": QT_TRANSLATE_NOOP("NotesModeOptions", "Chips"),
+    "harmonica": QT_TRANSLATE_NOOP("NotesModeOptions", "Holes"),
     "bandoneon": QT_TRANSLATE_NOOP("NotesModeOptions", "Buttons"),
     "button-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Buttons"),
     "drum-kit": QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"), "voice": QT_TRANSLATE_NOOP("NotesModeOptions", "Bars"),

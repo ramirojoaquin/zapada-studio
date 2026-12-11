@@ -3,12 +3,16 @@ notes and whether they can be transcribed.
 
 A part is a separated track that can be shown with notes. Rules:
 
-- Without separation, the work has a single part, `mix` (piano over the mix, stage transcribe-audio).
+- Without separation, the work has a single part, `mix` (piano over the mix, stage transcribe-audio). Piano solo and
+  orchestra too: they are separated (to listen to each track) but their notes come from the mix.
 - The separated piano uses its own stage (transcribe-piano-stem, source piano-stem).
 - Vocals show as their children (`lead_vocals`, `backing_vocals`) when they exist; otherwise as `vocals`.
 - The drum kit is a single part, `drums`, even when separated into 6 tracks: its hits come from all of them together,
   and without those tracks it cannot be transcribed (`drums-not-separated`).
-- A silent track (stems.is_stem_audible) is listed but not transcribed (`track-silent`).
+- A SW track the curation sent to Discarded is not listed; a silent child track (stems.is_child_stem_audible) is
+  listed but not transcribed (`track-silent`).
+- Drums the curation took for orchestral percussion are not split: the part is the whole track, with the timpani as
+  suggested instrument (transcribed with pitch, not as hits).
 - The instrument is the one the person chose (`instrument_choice` `user` in tracks.json); if it was the automatic
   suggestion (`suggested`), or the track was not transcribed, it is the current suggestion (by the track name or the
   curation). See resolve_instrument for entries without `instrument_choice`.
@@ -26,22 +30,24 @@ from pathlib import Path
 
 from zapada.separation import stems
 from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks
+from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
 from zapada.transcription.section_split import ORIGIN_SECTION_LINE
 from zapada.transcription.track_notes import (
     CHOICE_SUGGESTED,
     CHOICE_USER,
     DRUM_TRACK,
-    STAGE_ID,
     read_tracks_manifest,
     track_notes_file,
     track_source,
 )
-from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
-from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
+from zapada.works.modes import MODE_ORCHESTRA, MODE_PIANO_SOLO, mode_value
+from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACK_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
+from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths, read_work_document
 
 MIX_PART = "mix"
 PIANO_INSTRUMENT = "piano"
 FALLBACK_INSTRUMENT = "roll"
+PERCUSSION_INSTRUMENT = "timpani"
 SUGGESTED_INSTRUMENTS = {
     "vocals": "tenor",
     "lead_vocals": "tenor",
@@ -56,21 +62,21 @@ REASON_SILENT = "track-silent"
 REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
 REASON_TRACK_MISSING = "track-missing"
 REASON_LINE = "track-is-line"
+REASON_AUDIO_MISSING = "audio-missing"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Part:
     """A row of the Part menu. `reason` is the error code of why it cannot be transcribed (empty if it can); `stage` is
     the stage that transcribes it and `notes_source` the source of its notes (docs/formats.md). A curated unit carries
     its name (`name`), its catalog family (`family`) and the unit itself (`unit`), used to show its name in the current
-    language; the tracks of stems.json leave them empty. Built with keywords: positions are easy to swap."""
+    language; the tracks of stems.json leave them empty."""
 
     track: str
     suggested_instrument: str
     instrument: str
     notes_source: str
     has_notes: bool
-    can_transcribe: bool
     reason: str
     stage: str
     name: str = ""
@@ -81,18 +87,24 @@ class Part:
     line: int = 0
     section_unit: CuratedUnit | None = None
 
+    @property
+    def can_transcribe(self) -> bool:
+        return not self.reason
+
 
 def mix_part(paths: WorkPaths) -> Part:
     """The only part of a work without separation: the best notes there are of the mix."""
     source = next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), "audio")
     return Part(track=MIX_PART, suggested_instrument=PIANO_INSTRUMENT, instrument=PIANO_INSTRUMENT, notes_source=source,
-                has_notes=paths.notes_file(source).is_file(), can_transcribe=paths.audio_file.is_file(), reason="",
-                stage=TRANSCRIBE_AUDIO_STAGE)
+                has_notes=paths.notes_file(source).is_file(),
+                reason="" if paths.audio_file.is_file() else REASON_AUDIO_MISSING, stage=TRANSCRIBE_AUDIO_STAGE)
 
 
-def listed_tracks(manifest: stems.StemsManifest) -> list[str]:
-    """The tracks that are parts, in the order of stems.ALL_STEMS and then the unknown ones."""
-    names = [stem.name for stem in manifest.stems]
+def listed_tracks(manifest: stems.StemsManifest, curation: StemCuration | None = None) -> list[str]:
+    """The tracks that are parts, in the order of stems.ALL_STEMS and then the unknown ones, without the SW tracks
+    the curation sent to Discarded."""
+    names = [stem.name for stem in manifest.stems
+             if curation is None or stem.name not in stems.STEMS_FROM_MIX or curation.is_kept(stem.name)]
     hidden = set(stems.STEMS_FROM_DRUMS)
     if any(child in names for child in stems.STEMS_FROM_VOCALS):
         hidden.add("vocals")
@@ -103,11 +115,23 @@ def listed_tracks(manifest: stems.StemsManifest) -> list[str]:
     return [name for name in ordered if name not in hidden]
 
 
-def transcribe_block_reason(manifest: stems.StemsManifest, track: str) -> str:
-    """Why a track cannot be transcribed (error code), or empty if it can."""
-    if manifest.entry(track) is not None and not stems.is_stem_audible(manifest, track):
+def is_percussion_track(curation: StemCuration | None, track: str) -> bool:
+    """The drums track holds orchestral percussion: it is transcribed whole, with pitch."""
+    return track == DRUM_TRACK and curation is not None and curation.is_percussion
+
+
+def transcribe_block_reason(manifest: stems.StemsManifest, track: str, curation: StemCuration | None = None) -> str:
+    """Why a listed track cannot be transcribed (error code), or empty if it can: a silent child track, a SW track of
+    a work not curated yet that is below the old silence level, or a drum kit not split into its pieces (the SW
+    tracks in Discarded are not listed)."""
+    entry = manifest.entry(track)
+    if track in stems.STEMS_FROM_MIX:
+        if entry is not None and curation is None and not is_stem_kept(manifest, None, track):
+            return REASON_SILENT
+    elif entry is not None and not stems.is_child_stem_audible(manifest, track):
         return REASON_SILENT
-    if track == DRUM_TRACK and any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
+    if (track == DRUM_TRACK and not is_percussion_track(curation, track)
+            and any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS)):
         return REASON_DRUMS_NOT_SEPARATED
     return ""
 
@@ -126,18 +150,20 @@ def resolve_instrument(entry: dict, suggested: str) -> tuple[str, str]:
     return recorded, CHOICE_USER
 
 
-def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dict, track: str) -> Part:
-    suggested = SUGGESTED_INSTRUMENTS.get(track, FALLBACK_INSTRUMENT)
-    reason = transcribe_block_reason(manifest, track)
+def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dict, track: str,
+               curation: StemCuration | None = None) -> Part:
+    suggested = (PERCUSSION_INSTRUMENT if is_percussion_track(curation, track)
+                 else SUGGESTED_INSTRUMENTS.get(track, FALLBACK_INSTRUMENT))
+    reason = transcribe_block_reason(manifest, track, curation)
     if track == stems.PIANO_STEM:
         has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()
         return Part(track=track, suggested_instrument=suggested, instrument=suggested, notes_source=PIANO_STEM_SOURCE,
-                    has_notes=has_notes, can_transcribe=not reason, reason=reason,
+                    has_notes=has_notes, reason=reason,
                     stage=PIANO_STEM_TRANSCRIPTION_STAGE)
     instrument, choice = resolve_instrument(transcribed.get(track, {}), suggested)
     return Part(track=track, suggested_instrument=suggested, instrument=instrument, notes_source=track_source(track),
-                has_notes=track_notes_file(paths, track).is_file(), can_transcribe=not reason, reason=reason,
-                stage=STAGE_ID, instrument_choice=choice)
+                has_notes=track_notes_file(paths, track).is_file(), reason=reason,
+                stage=TRACK_TRANSCRIPTION_STAGE, instrument_choice=choice)
 
 
 def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
@@ -146,7 +172,7 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
     reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
     return Part(track=unit.key, suggested_instrument=suggested, instrument=instrument,
                 notes_source=track_source(unit.key), has_notes=track_notes_file(paths, unit.key).is_file(),
-                can_transcribe=not reason, reason=reason, stage=STAGE_ID, name=unit.name, family=unit.family,
+                reason=reason, stage=TRACK_TRANSCRIPTION_STAGE, name=unit.name, family=unit.family,
                 unit=unit, instrument_choice=choice)
 
 
@@ -154,10 +180,12 @@ def available_parts(work_root: Path) -> list[Part]:
     """The parts of the work for the Part menu. Raises CodedError if tracks.json or curation.json are broken."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-    if manifest is None:
+    if manifest is None or mode_value(read_work_document(paths)) in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
         return [mix_part(paths)]
     transcribed = read_tracks_manifest(paths)["tracks"]
-    parts = [track_part(paths, manifest, transcribed, track) for track in listed_tracks(manifest)]
+    curation = read_stem_curation(paths.curation_file)
+    parts = [track_part(paths, manifest, transcribed, track, curation)
+             for track in listed_tracks(manifest, curation)]
     curated = read_curated_tracks(paths.curation_file)
     if curated is None:
         return with_lines(paths, parts, transcribed)
@@ -173,7 +201,7 @@ def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]
                    and entry["origin"].get("section") == section.track)
     return [Part(track=track, suggested_instrument=section.instrument, instrument=section.instrument,
                  notes_source=track_source(track), has_notes=track_notes_file(paths, track).is_file(),
-                 can_transcribe=False, reason=REASON_LINE, stage=STAGE_ID, family=section.family,
+                 reason=REASON_LINE, stage=TRACK_TRANSCRIPTION_STAGE, family=section.family,
                  instrument_choice=section.instrument_choice, section=section.track, line=line,
                  section_unit=section.unit)
             for line, track in lines]

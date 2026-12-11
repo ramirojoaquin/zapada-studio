@@ -1,6 +1,6 @@
-"""Cola de importación, búsqueda de YouTube y listas (COMP-22, COMP-23 y COMP-24) con clics reales sobre el cuadro de obra
-nueva y el panel de trabajos. Los buscadores y listadores son falsos con salidas de yt-dlp grabadas (sin red) y la cola
-no arranca procesos."""
+"""Cola de importación, búsqueda de YouTube y listas (COMP-22, COMP-23 y COMP-24) con clics reales sobre el cuadro de
+obra nueva y el panel de trabajos. Los buscadores y listadores son falsos con salidas de yt-dlp grabadas (sin red) y la
+cola no arranca procesos."""
 from __future__ import annotations
 
 import functools
@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QTool
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library.library_view import NewWorkDialog
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader
@@ -121,7 +121,8 @@ def check_result(dialog: NewWorkDialog, row: int) -> None:
     """Marca un resultado con un clic sobre su casilla."""
     results = dialog.search_panel.results
     rect = results.visualItemRect(results.item(row))
-    QTest.mouseClick(results.viewport(), LEFT, Qt.KeyboardModifier.NoModifier, QPoint(rect.left() + CHECKBOX_LEFT, rect.center().y()))
+    QTest.mouseClick(results.viewport(), LEFT, Qt.KeyboardModifier.NoModifier,
+                     QPoint(rect.left() + CHECKBOX_LEFT, rect.center().y()))
 
 
 def drive_dialog(window, qtbot, steps) -> None:
@@ -141,14 +142,14 @@ def drive_dialog(window, qtbot, steps) -> None:
 
 
 def finish_session(window, session) -> None:
-    """La importación termina entera: el fetch deja la obra y cada paso encolado termina bien."""
+    """La importación termina entera: el fetch deja la obra y cada paso encolado termina bien, también los que se
+    encolan al terminar otro (lo que sigue a la curación de las pistas)."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": session.title, "kind": "audio"}), encoding="utf-8")
     window.queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
-    for job in list(session.jobs):
-        if job.is_active:
-            window.queue._finish(job, JobStatus.DONE, exit_code=0)
+    while active := [job for job in session.jobs if job.is_active]:
+        window.queue._finish(active[0], JobStatus.DONE, exit_code=0)
 
 
 def search_and_wait(dialog: NewWorkDialog, qtbot, text: str) -> None:
@@ -272,7 +273,8 @@ def test_the_palette_actions_exist_and_the_search_one_opens_the_dialog_on_the_se
 
     def inspect() -> None:
         dialog = QApplication.activeModalWidget()
-        seen["focus"] = dialog.search_panel.search_edit.hasFocus() or dialog.focusWidget() is dialog.search_panel.search_edit
+        search_edit = dialog.search_panel.search_edit
+        seen["focus"] = search_edit.hasFocus() or dialog.focusWidget() is search_edit
         dialog.reject()
 
     QTimer.singleShot(50, inspect)

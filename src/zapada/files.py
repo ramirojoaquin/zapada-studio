@@ -1,9 +1,10 @@
 """Atomic file writes and inter-process locks for the files Zapada keeps (contract in docs/formats.md, "Escrituras").
 
 Every writer goes through a temporary next to the target, `.<name>.<random>.part<extension>` (the extension of the
-target, so a tool that picks the format from it still can), renamed over the target only once it is complete: a reader sees the previous file or the new one, never half of one, and two processes writing
-the same file never share a temporary. A read-modify-write of a file that several processes update (obra.json,
-midi/tracks.json) also holds `file_lock`, so neither loses the other's change.
+target, so a tool that picks the format from it still can), renamed over the target only once it is complete: a reader
+sees the previous file or the new one, never half of one, and two processes writing the same file never share a
+temporary. A read-modify-write of a file that several processes update (obra.json, midi/tracks.json) also holds
+`file_lock`, so neither loses the other's change.
 """
 from __future__ import annotations
 
@@ -32,13 +33,19 @@ def is_lock_file(name: str) -> bool:
     return name.startswith(".") and name.endswith(LOCK_SUFFIX)
 
 
+def partial_path(path: Path) -> Path:
+    """A fresh temporary name next to `path`, `.<name>.<random>.part<extension>`, for a writer that renames it over
+    `path` once complete."""
+    return path.with_name(f".{path.name}.{secrets.token_hex(4)}{PARTIAL_MARKER}{path.suffix}")
+
+
 @contextmanager
 def atomic_destination(path: Path) -> Iterator[Path]:
     """A temporary path next to `path` for a writer that needs a file name (a zip, an external tool). When the block
     ends normally the temporary replaces `path`; when it raises, the temporary is removed and the error propagates.
     The folder of `path` is created if missing, and a replaced file keeps its permissions."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f".{path.name}.{secrets.token_hex(4)}{PARTIAL_MARKER}{path.suffix}")
+    temporary = partial_path(path)
     try:
         yield temporary
         if path.exists():

@@ -21,6 +21,16 @@ RIGHT_CLEF = ClefSpec("G", 2)
 LEFT_CLEF = ClefSpec("F", 4)
 
 
+@dataclass(frozen=True)
+class DraftLabels:
+    """The texts the draft writes, in the app's language (the app passes them; English when run by hand): the composer
+    line and the staff name of each hand of a keyboard, where `{part}` is the part's name."""
+
+    composer: str = "Automatic draft"
+    right_hand: str = "{part}, right hand"
+    left_hand: str = "{part}, left hand"
+
+
 @dataclass
 class PartInput:
     """A part with its already quantized notes (with the hand on those of a keyboard)."""
@@ -113,7 +123,8 @@ def transposing_instrument(part: ScorePart) -> instrument.Instrument:
 def build_pitched_part(part: ScorePart, notes: list[QuantizedNote], measures: list[tuple[int, int]],
                        tonality: key.Key, clef_spec: ClefSpec, name: str) -> stream.Part:
     """A pitched part. If the instrument sheet asks for another key (clarinet, saxophones), the notes and the key
-    signature are written in that key and the MusicXML carries `<transpose>`; otherwise the notes stay at their real pitch."""
+    signature are written in that key and the MusicXML carries `<transpose>`; otherwise the notes stay at their real
+    pitch."""
     shift = part.transposition
     written_key = tonality.transpose(-shift) if shift else tonality
     written = [QuantizedNote(q.pitch - shift, q.start, q.end, q.velocity, q.hand, q.lyric) for q in notes]
@@ -134,15 +145,18 @@ def build_drum_part(part: ScorePart, notes: list[QuantizedNote], measures: list[
                       instruments=list(pieces.values()))
 
 
-def build_part_staves(entry: PartInput, measures: list[tuple[int, int]], tonality: key.Key) -> list[stream.Part]:
+def build_part_staves(entry: PartInput, measures: list[tuple[int, int]], tonality: key.Key,
+                      labels: DraftLabels) -> list[stream.Part]:
     part = entry.part
     if part.staff == STAFF_PERCUSSION:
         return [build_drum_part(part, entry.notes, measures, tonality)]
     if part.staff == STAFF_GRAND:
         right = [quantized for quantized in entry.notes if quantized.hand != "L"]
         left = [quantized for quantized in entry.notes if quantized.hand == "L"]
-        return [build_pitched_part(part, right, measures, tonality, RIGHT_CLEF, f"{part.name}, mano derecha"),
-                build_pitched_part(part, left, measures, tonality, LEFT_CLEF, f"{part.name}, mano izquierda")]
+        right_name = labels.right_hand.replace("{part}", part.name)
+        left_name = labels.left_hand.replace("{part}", part.name)
+        return [build_pitched_part(part, right, measures, tonality, RIGHT_CLEF, right_name),
+                build_pitched_part(part, left, measures, tonality, LEFT_CLEF, left_name)]
     return [build_pitched_part(part, entry.notes, measures, tonality, part.clef, part.name)]
 
 
@@ -151,15 +165,15 @@ def clef_label(spec: ClefSpec) -> str:
 
 
 def build_full_score(inputs: list[PartInput], measures: list[tuple[int, int]], beats: list[float], title: str,
-                     tonality: key.Key) -> tuple[stream.Score, list[dict]]:
+                     tonality: key.Key, labels: DraftLabels = DraftLabels()) -> tuple[stream.Score, list[dict]]:
     """The score with all the parts in order. Also returns, per part, which `<part>` of the MusicXML are its own
     (a keyboard has 2, one per hand) so the viewer can show just one."""
     score = stream.Score()
-    score.metadata = metadata.Metadata(title=title, composer="Borrador automático")
+    score.metadata = metadata.Metadata(title=title, composer=labels.composer)
     built_parts: list[stream.Part] = []
     rows: list[dict] = []
     for entry in inputs:
-        staves = build_part_staves(entry, measures, tonality)
+        staves = build_part_staves(entry, measures, tonality, labels)
         if entry.part.staff == STAFF_GRAND:
             score.insert(0, layout.StaffGroup(staves, name=entry.part.name, symbol="brace"))
         rows.append({"track": entry.part.track, "name": entry.part.name, "instrument": entry.part.instrument,

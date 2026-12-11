@@ -1,7 +1,8 @@
 """Reparto de las notas de una sección (coro, trompetas, cuerdas...) en líneas: Coro 1, Coro 2... Lógica pura.
 
 Una sección es una pista con varias voces del mismo timbre. Sus notas se reparten en líneas por registro y
-continuidad, como zapada.transcription.hands reparte las del piano entre las manos, pero con N líneas y la 1 la más aguda:
+continuidad, como zapada.transcription.hands reparte las del piano entre las manos, pero con N líneas y la 1 la más
+aguda:
 
 - `count_lines`: cuántas líneas tiene la sección. Es la menor cantidad k tal que el tiempo con más de k notas a la
   vez no llega a LINE_OVERFLOW_SHARE del tiempo con notas, entre 1 y MAX_LINES.
@@ -39,8 +40,8 @@ OVERLAP_TOLERANCE = 0.04
 
 def count_voices(sounding: list[tuple[int, int]]) -> int:
     """Las voces entre las notas (altura, intensidad) que suenan juntas: de la más fuerte a la más suave, sin contar
-    las que caen a 1 semitono de otra ya contada ni un armónico (zapada.transcription.basic_pitch_notes) arriba de una más fuerte,
-    la misma regla que zapada.transcription.section_polyphony.frame_voices aplica a la salida del modelo."""
+    las que caen a 1 semitono de otra ya contada ni un armónico (zapada.transcription.basic_pitch_notes) arriba de una
+    más fuerte, la misma regla que zapada.transcription.section_polyphony.frame_voices aplica a la salida del modelo."""
     kept: list[int] = []
     for pitch, _ in sorted(sounding, key=lambda pair: -pair[1]):
         if any(abs(pitch - other) <= 1 or pitch - other in OVERTONE_SEMITONES for other in kept):

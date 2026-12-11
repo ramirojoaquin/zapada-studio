@@ -14,7 +14,6 @@ from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.dialogs.lyrics_source_dialogs import LrclibSearchDialog, PasteLyricsDialog
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobStatus
-from zapada.app.tasks.pipeline_runner import LYRICS_STAGE
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.voice.lyrics_editor import LyricsEditorDialog
 from zapada.app.work.lyrics_language import language_name, ordered_languages
@@ -29,6 +28,7 @@ from zapada.lyrics.sources import (
     write_provided,
 )
 from zapada.works import pipeline
+from zapada.works.stages import LYRICS_STAGE
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -36,9 +36,6 @@ else:
     WorkViewHost = object
 
 logger = logging.getLogger(__name__)
-
-PROVIDED_FILE_NAME = "provided.json"
-
 
 class WorkLyricsMixin(WorkViewHost):
     """The lyrics actions of WorkView."""
@@ -59,12 +56,12 @@ class WorkLyricsMixin(WorkViewHost):
 
     # What the Work panel shows.
     def _refresh_lyrics_language(self) -> None:
-        """The lyrics language is offered where there can be lyrics: works with a recording that are or can be
-        separated (not solo piano nor orchestra). It shows the language fixed in obra.json and the one the lyrics
-        were made with."""
+        """The lyrics language is offered where there can be lyrics: works with a recording that are or can be a band
+        (not solo piano nor orchestra). It shows the language fixed in obra.json and the one the lyrics were made
+        with."""
         section = self.actions_panel.lyrics_language
         state = pipeline.derive_stage_state(self.paths, LYRICS_STAGE, self.work_kind)
-        is_possible = state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_SEPARATION)
+        is_possible = state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_LYRICS)
         section.setVisible(is_possible)
         self.actions_panel.lyrics_source.setVisible(is_possible)
         self.refresh_lyrics_source()
@@ -163,7 +160,7 @@ class WorkLyricsMixin(WorkViewHost):
         try:
             if language != known_language:
                 pipeline.record_lyrics_language(self.paths, language)
-            write_provided(self.paths.lyrics_file.parent / PROVIDED_FILE_NAME, provided)
+            write_provided(self.paths.provided_lyrics_file, provided)
         except (CodedError, OSError) as error:
             self._report_lyrics_error(error)
             return

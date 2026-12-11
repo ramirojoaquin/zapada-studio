@@ -23,7 +23,8 @@ STEMS = ("vocals", "drums", "bass", "guitar", "piano", "other", "lead_vocals", "
 CHOIR = CuratedMix(
     parents={"other/trumpet": "other"},
     lines={"backing_vocals~1": "backing_vocals", "backing_vocals~2": "backing_vocals",
-           "backing_vocals~3": "backing_vocals", "other/trumpet~1": "other/trumpet", "other/trumpet~2": "other/trumpet"},
+           "backing_vocals~3": "backing_vocals", "other/trumpet~1": "other/trumpet",
+           "other/trumpet~2": "other/trumpet"},
     dirty_lines=frozenset({"backing_vocals~1"}))
 
 

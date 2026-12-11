@@ -1,4 +1,5 @@
-"""Optical music recognition (PDF or image) with Audiveris and the step from MusicXML to MIDI and notes.json with Verovio.
+"""Optical music recognition (PDF or image) with Audiveris and the step from MusicXML to MIDI and notes.json with
+Verovio.
 
 Audiveris progress goes out through the zapada.progress protocol and is read from its log (how many sheets the book
 has and each StepMonitoring step that finishes per sheet). The complete command (with digital notation and the
@@ -17,10 +18,9 @@ from omr_tools.score_notes import DEFAULT_VELOCITY, read_score
 from omr_tools.tempo_marking import TempoChoice, choose_tempo, read_tempo_marks
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
+from zapada.runtime import addons
 from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH, TempoMap, write_midi_file, write_notes_file
 
-ENGINE_DIR = Path(__file__).resolve().parent.parent
-AUDIVERIS_BIN = ENGINE_DIR / "vendor" / "audiveris" / "bin" / "Audiveris"
 # Resolution at which Audiveris rasterizes the vector PDF (its default is 300)
 PDF_RESOLUTION_DPI = int(os.environ.get("ZAPADA_OMR_PDF_DPI", "300"))
 # No hairpins: when the rhythm of a measure fails, the Audiveris 5.11 exporter throws a NullPointerException while
@@ -72,10 +72,12 @@ class AudiverisProgress:
 
 def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) -> Path:
     """Runs Audiveris in batch over a PDF or an image, reporting processed sheets, and returns the exported .mxl."""
-    if not AUDIVERIS_BIN.is_file():
-        raise CodedError("audiveris-missing", path=str(AUDIVERIS_BIN))
+    audiveris = addons.find_executable(addons.AUDIVERIS)
+    if audiveris is None:
+        raise CodedError("audiveris-missing", path=str(addons.addon_dir(addons.AUDIVERIS)))
     constants = [argument for key, value in AUDIVERIS_CONSTANTS.items() for argument in ("-constant", f"{key}={value}")]
-    command = [str(AUDIVERIS_BIN), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants, str(score_path)]
+    command = [str(audiveris), "-batch", "-transcribe", "-export", "-output", str(work_dir), *constants,
+               str(score_path)]
     progress = AudiverisProgress()
     tail: deque[str] = deque(maxlen=LOG_TAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -93,7 +95,8 @@ def run_audiveris(score_path: Path, work_dir: Path, reporter: ProgressReporter) 
 
 def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str = "omr",
                          tempo_override: float | None = None) -> dict:
-    """MusicXML to notes.json and MIDI with the notes Verovio reads, the same reader that draws the staff (score_notes.py).
+    """MusicXML to notes.json and MIDI with the notes Verovio reads, the same reader that draws the staff
+    (score_notes.py).
 
     The time in quarter notes comes from Verovio; the seconds, from the tempo map of the score: the initial tempo
     (metronome mark, tempo word or 120, tempo_marking.py) and each metronome or word change, at its position with the
@@ -105,7 +108,8 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
     points = [(0.0, initial.bpm)]
     marks = read_tempo_marks(musicxml_path)
     for measure, start in reading.measure_starts:
-        points.extend((start + mark.offset, mark.bpm) for mark in marks if mark.measure == measure and start + mark.offset > 0)
+        points.extend((start + mark.offset, mark.bpm) for mark in marks if mark.measure == measure and start
+                      + mark.offset > 0)
     tempo_map = TempoMap(points)
     choice = initial
     if tempo_override:
@@ -116,7 +120,8 @@ def write_midi_and_notes(musicxml_path: Path, outputs: OmrOutputs, source: str =
              for note in reading.notes if MIN_PITCH <= note.pitch <= MAX_PITCH]
     if not notes:
         raise CodedError("score-no-notes", name=musicxml_path.name)
-    pedal = [{"start": tempo_map.seconds_at(span.start), "end": tempo_map.seconds_at(span.end)} for span in reading.pedal]
+    pedal = [{"start": tempo_map.seconds_at(span.start), "end": tempo_map.seconds_at(span.end)}
+             for span in reading.pedal]
     write_notes_file(outputs.notes, source, notes, pedal)
     write_midi_file(outputs.midi, notes, pedal, tempo_map)
     return {"notes": len(notes), "measures": reading.measures, "staves": reading.staves, "tempo": choice}

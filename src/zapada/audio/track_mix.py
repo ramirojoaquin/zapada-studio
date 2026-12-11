@@ -124,9 +124,12 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
     panorama de cada pista (`pan_gains`); sin él, o en 0, la pista suena centrada. Con `peaks`, guarda ahí el pico de
     cada canal (izquierdo, derecho) de cada pista que se lee, el máximo entre lo que tenía y este bloque, ya con
     su ganancia y su panorama o, si está en `meter_gains`, con la ganancia con que se oye (la de una unidad curada,
-    que suena por diferencia). Con `equalizers`, cada pista se ecualiza apenas se lee (antes de los picos, la ganancia y el
-    panorama), con el mismo código en la mezcla en vivo, el proxy y la exportación."""
+    que suena por diferencia). Con `equalizers`, cada pista se ecualiza apenas se lee (antes de los picos, la ganancia y
+    el panorama), con el mismo código en la mezcla en vivo, el proxy y la exportación."""
     mix = np.zeros((2, frame_count), dtype=np.float32)
+    # One work buffer for the whole block, whatever the number of tracks: each track is scaled into it and added.
+    scaled = np.empty((2, frame_count), dtype=np.float32)
+    envelope: np.ndarray | None = None
     if (previous_gains is None and previous_pans is None) or ramp_frames <= 0:
         ramp_frames = 0
     for name, source, is_base_term in _terms(sources):
@@ -143,15 +146,18 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
         if equalizers is not None:
             block = equalizers.process(name, block, start_frame, ramp_frames)
         if (before == target and pan_before == pan_target) or ramp_frames == 0:
-            mix += block * np.array([[left_target], [right_target]], dtype=np.float32) * target
+            np.multiply(block[0], target * left_target, out=scaled[0])
+            np.multiply(block[1], target * right_target, out=scaled[1])
         else:
+            if envelope is None:
+                envelope = np.empty((2, frame_count), dtype=np.float32)
             ramp_length = min(ramp_frames, frame_count)
-            envelope = np.empty((2, frame_count), dtype=np.float32)
             envelope[0, :ramp_length] = np.linspace(before * left_before, target * left_target, ramp_length)
             envelope[1, :ramp_length] = np.linspace(before * right_before, target * right_target, ramp_length)
             envelope[0, ramp_length:] = target * left_target
             envelope[1, ramp_length:] = target * right_target
-            mix += block * envelope
+            np.multiply(block, envelope, out=scaled)
+        mix += scaled
         if peaks is not None and frame_count > 0 and not is_base_term:
             if meter_gains and name in meter_gains:
                 scale_left = scale_right = abs(meter_gains[name])
@@ -162,7 +168,8 @@ def render_block(sources: dict[str, StemSource], gains: dict[str, float], start_
                 scale_right = max(abs(before * right_before), abs(target * right_target))
             peak_left, peak_right = np.abs(block).max(axis=1)
             old_left, old_right = peaks.get(name, (0.0, 0.0))
-            peaks[name] = (max(old_left, float(peak_left) * scale_left), max(old_right, float(peak_right) * scale_right))
+            peaks[name] = (max(old_left, float(peak_left) * scale_left),
+                           max(old_right, float(peak_right) * scale_right))
     return mix
 
 

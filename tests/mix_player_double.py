@@ -31,6 +31,7 @@ from zapada.audio.mix_state import (
 from zapada.audio.track_tree import active_preset
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
+from zapada.separation.recuration import recurate_work
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
 
@@ -71,7 +72,7 @@ class FakeMixPlayer(QObject):
         self.paths = paths
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         self.names = () if manifest is None else tuple(stem.name for stem in manifest.stems)
-        self.curation = read_curated_tracks(paths.curation_file) if "other" in self.names else None
+        self.curation = read_curated_tracks(paths.curation_file) if self.names else None
         try:
             self.state = load_mix_state(paths)
         except CodedError:
@@ -113,6 +114,17 @@ class FakeMixPlayer(QObject):
         self.curation_changed.emit()
         self.mix_state_changed.emit(self.mix_state())
 
+    def set_sensitivity(self, sensitivity: str) -> None:
+        """Como el reproductor, pero en el mismo hilo: cura de nuevo y avisa."""
+        recurate_work(self.paths.stems_dir, sensitivity)
+        self.curation = read_curated_tracks(self.paths.curation_file)
+        self.calls.append(("set_sensitivity", sensitivity))
+        self.curation_changed.emit()
+        self.mix_state_changed.emit(self.mix_state())
+
+    def is_recurating(self) -> bool:
+        return False
+
     def track_names(self) -> tuple[str, ...]:
         return self.names
 
@@ -151,13 +163,13 @@ class FakeMixPlayer(QObject):
     def _track(self, track_id: str) -> TrackSettings:
         return self.state.tracks.setdefault(track_id, TrackSettings())
 
-    def set_track_gain(self, track_id: str, gain: float) -> None:
-        self._track(track_id).volume_percent = round(gain * 100)
-        self._changed("set_track_gain", track_id, gain, slider=volume_slider(track_id))
+    def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
+        self._track(track_id).volume_percent = round(volume_percent)
+        self._changed("set_track_volume_percent", track_id, volume_percent, slider=volume_slider(track_id))
 
-    def set_track_pan(self, track_id: str, pan: float) -> None:
-        self._track(track_id).pan_percent = round(pan * 100)
-        self._changed("set_track_pan", track_id, pan, slider=pan_slider(track_id))
+    def set_track_pan_percent(self, track_id: str, pan_percent: float) -> None:
+        self._track(track_id).pan_percent = round(pan_percent)
+        self._changed("set_track_pan_percent", track_id, pan_percent, slider=pan_slider(track_id))
 
     def set_track_eq(self, track_id: str, band: str, value: float) -> None:
         field_names = {"low": "low_db", "mid": "mid_db", "mid_hz": "mid_hz", "high": "high_db",
@@ -203,7 +215,8 @@ class FakeMixPlayer(QObject):
         self.state.expanded = list(track_ids)
         self._changed("set_expanded_tracks", tuple(track_ids))
 
-    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los picos.
+    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los
+    # picos.
     is_mix_sounding = True
     volume_percent = 100
 

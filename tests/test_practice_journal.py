@@ -48,7 +48,8 @@ class FakeWaitSession(QObject):
 
 
 def test_the_tolerance_of_a_loop_round_trips_in_markers_json():
-    journal_data = MarkersData(loops=[SavedLoop("l-1", 1.0, 2.0, "a", tolerance_ms=45), SavedLoop("l-2", 3.0, 4.0, "b")])
+    journal_data = MarkersData(loops=[SavedLoop("l-1", 1.0, 2.0, "a", tolerance_ms=45),
+                                      SavedLoop("l-2", 3.0, 4.0, "b")])
     document = build_markers_document(journal_data)
     assert document["loops"][0]["tolerance_ms"] == 45
     assert "tolerance_ms" not in document["loops"][1]

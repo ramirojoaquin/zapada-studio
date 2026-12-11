@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QLabel, QMessageBox
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library import library_view
+from zapada.app.library import work_dialogs
 from zapada.app.library.library_view import LibraryView
 from zapada.app.settings import AppSettings, work_key
 from zapada.app.tasks.jobs import JobQueue
@@ -198,7 +198,7 @@ def test_the_confirmation_names_the_work_and_uses_the_danger_button(qtbot, monke
         captured["cancelar"] = box.defaultButton().text()
 
     monkeypatch.setattr(QMessageBox, "exec", run_action)
-    assert library_view.confirm_work_deletion("Nocturno 9") is False
+    assert work_dialogs.confirm_work_deletion("Nocturno 9") is False
     assert "Nocturno 9" in captured["texto"] and "trash" in captured["texto"]
     assert len(captured["peligro"]) == 1
     assert captured["cancelar"].replace("&", "") == "Cancel"
@@ -228,12 +228,11 @@ def test_sends_the_optimize_proxies_of_the_work_to_the_trash(tmp_path, proxies, 
     (root / "Transcripcion" / "obra.json").write_text(json.dumps({**document, "id": "abc"}))
     proxies.mkdir()
     own_files = [work.mix_proxy_path(root, "abc", "111111111111"), work.mix_proxy_path(root, "abc", "222222222222")]
-    old = proxies / "abc-mix-333333333333.flac"
-    foreign_files = [proxies / "otra-mix-444444444444.flac",
+    foreign_files = [proxies / "abc-mix-333333333333.flac", proxies / "otra-mix-444444444444.flac",
                      work.mix_proxy_path(tmp_path / "otra" / "q1", "abc", "555555555555")]
-    for path in [*own_files, old, *foreign_files]:
+    for path in [*own_files, *foreign_files]:
         path.write_text("mezcla")
     trash = FakeTrash(tmp_path / "trash")
     library.trash_work(root, trash)
-    assert trash.moved == [root.resolve(), *sorted(own_files), old]
+    assert trash.moved == [root.resolve(), *sorted(own_files)]
     assert all(path.is_file() for path in foreign_files)

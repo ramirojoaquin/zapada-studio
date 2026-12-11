@@ -75,6 +75,7 @@ def pytest_unconfigure(config: pytest.Config) -> None:
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 from zapada.runtime.observed_costs import OBSERVED_COSTS_ENV
+from zapada.runtime.resource_budget import GPU_LOCK_VARIABLE
 
 
 @pytest.fixture(autouse=True)
@@ -108,6 +109,21 @@ def restore_application_style_sheet(qapp):
     yield
     if qapp.styleSheet() != previous:
         qapp.setStyleSheet(previous)
+
+
+@pytest.fixture
+def dark_theme(qapp):
+    """The theme of the app (Fusion, dark palette, its font and style sheet) while the test lasts, as in
+    main_window.run: without it the controls measure something else than in the app."""
+    style_name, palette, font, style_sheet = qapp.style().name(), qapp.palette(), qapp.font(), qapp.styleSheet()
+    from zapada.app.ui import theme
+
+    theme.apply_theme(theme.DARK, qapp)
+    yield
+    qapp.setStyleSheet(style_sheet)
+    qapp.setStyle(style_name)
+    qapp.setPalette(palette)
+    qapp.setFont(font)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -147,7 +163,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 def gpu_lock_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The GPU lock: the one in ZAPADA_GPU_LOCK if set (shared with other runs and the `flock` command), otherwise
     one in the pytest base folder that all xdist workers share."""
-    configured = os.environ.get("ZAPADA_GPU_LOCK")
+    configured = os.environ.get(GPU_LOCK_VARIABLE)
     if configured:
         return Path(configured)
     return tmp_path_factory.getbasetemp().parent / "gpu.lock"
@@ -168,8 +184,8 @@ def exclusive_gpu(request: pytest.FixtureRequest):
 
 @pytest.fixture
 def work_view_factory(qtbot, tmp_path):
-    """Builds a `WorkView` with its own settings in `tmp_path`, optionally sized and shown; every view built is shut down
-    when the test ends. Extra keyword arguments go to `WorkView` (live_piano_factory, audio_input, ...)."""
+    """Builds a `WorkView` with its own settings in `tmp_path`, optionally sized and shown; every view built is shut
+    down when the test ends. Extra keyword arguments go to `WorkView` (live_piano_factory, audio_input, ...)."""
     from PySide6.QtCore import QSettings
 
     from zapada.app.settings import AppSettings

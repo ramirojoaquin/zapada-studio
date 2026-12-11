@@ -96,6 +96,7 @@ def test_with_tempo_changes_the_staff_clock_and_the_roll_agree(application, tmp_
     for note in roll:
         assert from_timemap.start_seconds(note["score_id"]) == pytest.approx(note["start"], abs=1e-3)
         assert timing.start_seconds(note["score_id"]) == pytest.approx(note["start"], abs=1e-3)
-    assert [seconds for _id, seconds in from_timemap.measures] == pytest.approx([0.0, 4.0, 6.0, 6.0 + 240 / 184], abs=1e-3)
+    expected = [0.0, 4.0, 6.0, 6.0 + 240 / 184]
+    assert [seconds for _id, seconds in from_timemap.measures] == pytest.approx(expected, abs=1e-3)
     view.task.cancel()
     view.close()

@@ -27,11 +27,11 @@ import soundfile
 from zapada.chords.analyze import analyze_chords
 from zapada.chords.document import chord_spans_on_moments
 from zapada.progress import ProgressReporter
+from zapada.runtime.resource_budget import gpu_lock_file
 from zapada.score.harmony import parse_chord_symbol, simplified_symbol
 from zapada.works.multitrack import chord_moments, read_work_chords
 from zapada.works.work import WorkPaths
 
-GPU_LOCK = "la ruta de ZAPADA_GPU_LOCK"
 PITCH_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 METRICS = {"root": mir_eval.chord.root, "triads": mir_eval.chord.triads, "mirex": mir_eval.chord.mirex}
 
@@ -75,7 +75,8 @@ def score_estimate(reference: tuple[np.ndarray, list[str]], estimate: tuple[np.n
 
 
 def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
-    result = subprocess.run(["flock", GPU_LOCK, sys.executable, "-m", "zapada", "transcribe-audio", str(paths.root)],
+    result = subprocess.run(["flock", str(gpu_lock_file()), sys.executable, "-m", "zapada", "transcribe-audio",
+                             str(paths.root)],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
         print(f"  transcribe-audio failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
@@ -112,7 +113,8 @@ def summarize(rows: list[dict]) -> None:
     complete = [row for row in rows if "notes" in row]
     total = sum(row["duration"] for row in complete)
     print(f"takes: {len(complete)} of {len(rows)} ({total / 60:.1f} min of audio)")
-    print("source".ljust(8) + "".join(metric.rjust(10) for metric in METRICS) + "  (weighted by duration | mean per take)")
+    print("source".ljust(8) + "".join(metric.rjust(10) for metric in METRICS)
+          + "  (weighted by duration | mean per take)")
     for source in ("audio", "notes"):
         weighted = [sum(row[source][metric] * row["duration"] for row in complete) / total for metric in METRICS]
         mean = [float(np.mean([row[source][metric] for row in complete])) for metric in METRICS]

@@ -16,7 +16,7 @@ from omr_tools.align import ONSET_GROUP_SECONDS, AlignmentRejected, align_perfor
 from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import detect_key
 from omr_tools.engrave import engrave_pdf
-from omr_tools.full_score import PartInput, build_full_score
+from omr_tools.full_score import DraftLabels, PartInput, build_full_score
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from omr_tools.lyric_notes import attach_lyrics
 from omr_tools.score_reference import load_reference
@@ -116,7 +116,8 @@ def build_tempo_map(transcription_dir: Path, source: str, notes: list[dict]) -> 
     if len(taps) >= 2:
         return tempo_map_from_downbeats(taps, beats, downbeats if is_tracked else [])
     if not is_tracked:
-        print("Warning: there is no audio.wav, using a fixed tempo estimated from the notes (not following rubato)", file=sys.stderr)
+        print("Warning: there is no audio.wav, using a fixed tempo estimated from the notes (not following rubato)",
+              file=sys.stderr)
     return tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER if is_tracked else SOURCE_FIXED)
 
 
@@ -131,7 +132,8 @@ def load_part_notes(transcription_dir: Path, part: ScorePart, lyrics: dict | Non
     notes_path = transcription_dir / "midi" / f"{part.source}.notes.json"
     if not notes_path.is_file():
         return []
-    notes = sorted(json.loads(notes_path.read_text(encoding="utf-8"))["notes"], key=lambda item: (item["start"], item["pitch"]))
+    notes = sorted(json.loads(notes_path.read_text(encoding="utf-8"))["notes"],
+                   key=lambda item: (item["start"], item["pitch"]))
     if part.staff == STAFF_GRAND and notes:
         notes = assign_hands(notes_path, notes)
     if part.has_lyrics and lyrics is not None:
@@ -160,7 +162,7 @@ def parts_for(work_root: Path, name: str, requested: str | None) -> list[ScorePa
 
 
 def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], title: str,
-                reporter: ProgressReporter) -> tuple[Path, Path, dict]:
+                reporter: ProgressReporter, labels: DraftLabels = DraftLabels()) -> tuple[Path, Path, dict]:
     with reporter.step("read-notes"):
         lyrics = read_lyrics_document(transcription_dir / "lyrics" / "lyrics.json")
         loaded = [(part, load_part_notes(transcription_dir, part, lyrics)) for part in parts]
@@ -171,7 +173,8 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
         if not loaded:
             raise CodedError("notes-empty", source=name)
         primary = next((notes for part, notes in loaded if part.source == name), None)
-        tempo_notes = primary or sorted((note for part, notes in loaded if part.staff != STAFF_PERCUSSION for note in notes),
+        tempo_notes = primary or sorted((note for part, notes in loaded if part.staff != STAFF_PERCUSSION
+                                         for note in notes),
                                         key=lambda item: (item["start"], item["pitch"])) or loaded[0][1]
     with reporter.step("tempo-map"):
         tempo_map = build_tempo_map(transcription_dir, name, tempo_notes)
@@ -193,7 +196,7 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
     with reporter.step("build-score"):
         pitched = [note for entry in inputs if entry.part.staff != STAFF_PERCUSSION for note in entry.notes]
         tonality = detect_key(pitched) if pitched else key.Key("C")
-        score, rows = build_full_score(inputs, tempo_map.measures, tempo_map.beats, title, tonality)
+        score, rows = build_full_score(inputs, tempo_map.measures, tempo_map.beats, title, tonality, labels)
         for row, entry in zip(rows, inputs, strict=False):
             row["notes"] = len(entry.notes)
 
@@ -228,20 +231,34 @@ def describe_tempo_map(summary: dict) -> str:
     return text
 
 
-def main() -> int:
+def parse_arguments(argv: list[str] | None = None) -> tuple[argparse.Namespace, DraftLabels]:
+    """The command line of the score step and the draft texts it carries; the app adds the texts after the work
+    folder, so options and positionals may come in any order."""
     parser = argparse.ArgumentParser(prog="score", description="notes.json to a score draft (MusicXML and PDF)")
     parser.add_argument("work_dir", type=Path, help="Work folder (with Transcripcion/) or the Transcripcion folder")
     parser.add_argument("source", nargs="?", help="Source: audio or midi (by default the first one that exists)")
-    arguments = parser.parse_args()
+    defaults = DraftLabels()
+    parser.add_argument("--composer", default=defaults.composer, help="Composer line of the draft")
+    parser.add_argument("--right-hand", default=defaults.right_hand,
+                        help="Staff name of a keyboard's right hand ({part} is the part's name)")
+    parser.add_argument("--left-hand", default=defaults.left_hand,
+                        help="Staff name of a keyboard's left hand ({part} is the part's name)")
+    arguments = parser.parse_intermixed_args(argv)
+    return arguments, DraftLabels(arguments.composer, arguments.right_hand, arguments.left_hand)
+
+
+def main() -> int:
+    arguments, labels = parse_arguments()
     root = arguments.work_dir.expanduser().resolve()
     transcription_dir = root / "Transcripcion" if (root / "Transcripcion").is_dir() else root
     name = output_name(transcription_dir, arguments.source)
     work_file = transcription_dir / WORK_FILE_NAME
-    title = json.loads(work_file.read_text(encoding="utf-8")).get("title", root.name) if work_file.is_file() else root.name
+    title = json.loads(work_file.read_text(encoding="utf-8")).get("title",
+                                                                  root.name) if work_file.is_file() else root.name
     reporter = ProgressReporter()
     reporter.plan(PLAN)
     parts = parts_for(transcription_dir.parent, name, arguments.source)
-    musicxml_path, pdf_path, summary = draft_score(transcription_dir, name, parts, title, reporter)
+    musicxml_path, pdf_path, summary = draft_score(transcription_dir, name, parts, title, reporter, labels)
     print(f"Draft ready ({name}): {summary['parts']} parts, {summary['measures']} measures, {summary['notes']} notes, "
           f"key {summary['key']}", file=sys.stderr)
     print(f"  {describe_tempo_map(summary)}", file=sys.stderr)

@@ -125,7 +125,8 @@ def _parse_page(svg: str, ink: str, name: str) -> PageLayout:
         else:
             head = _TRANSLATE.search(svg, match.end(), match.end() + _TRANSLATE_REACH)
             if head is not None:
-                notes[element_id] = NoteGlyph(float(head.group(1)) * factor + origin_x, float(head.group(2)) * factor + origin_y,
+                notes[element_id] = NoteGlyph(float(head.group(1)) * factor + origin_x,
+                                              float(head.group(2)) * factor + origin_y,
                                               max(staff, 0), max(system, 0))
     return PageLayout(data, width, height, notes, tuple(measure_ids), tuple(system_ids), STAFF_SPACE * factor, factor,
                       origin_x, origin_y, ink)
@@ -223,6 +224,7 @@ def engrave(musicxml: Path, layout: str, transpose: int, ink: str, part_indices:
             filtered = Path(folder) / Path(musicxml).name
             filtered.write_bytes(select_parts(musicxml, part_indices))
             toolkit, page_count = _load_toolkit(filtered, build_options(layout, transpose))
-    pages = tuple(_parse_page(toolkit.renderToSVG(number), ink, Path(musicxml).name) for number in range(1, page_count + 1))
+    pages = tuple(_parse_page(toolkit.renderToSVG(number), ink, Path(musicxml).name)
+                  for number in range(1, page_count + 1))
     timemap = toolkit.renderToTimemap({"includeMeasures": True, "includeRests": False})
     return EngravedScore(pages, tuple(timemap), layout, transpose, part_indices)

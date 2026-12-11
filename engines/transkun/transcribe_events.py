@@ -30,7 +30,7 @@ from transcribe_audio import (
 
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
-from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
+from zapada.runtime.device import peak_memory_mb, progress_device, select_device
 from zapada.transcription.notes_io import write_text_atomically
 
 ENGINE = "transkun"
@@ -46,7 +46,7 @@ def find_events(model_events) -> list[dict]:
 
 def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) -> None:
     device = select_device(torch)
-    reporter.device("transcribe", "gpu" if is_gpu_device(device) else "cpu")
+    reporter.device("transcribe", progress_device(device))
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):
@@ -68,7 +68,8 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
     # The measurement of each run stays in the job log, as in transcribe_audio.py.
     peak_gpu_mb = peak_memory_mb(torch, device)
     print(f"Transkun on {device}: model {load_seconds:.1f} s, inference {infer_seconds:.1f} s for "
-          f"{len(audio) / model.fs:.1f} s of audio, {len(events)} notes, GPU peak {peak_gpu_mb:.0f} MB", file=sys.stderr)
+          f"{len(audio) / model.fs:.1f} s of audio, {len(events)} notes, GPU peak {peak_gpu_mb:.0f} MB",
+          file=sys.stderr)
 
 
 def main(arguments: list[str]) -> int:

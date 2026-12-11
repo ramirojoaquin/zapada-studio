@@ -3,10 +3,12 @@
 with the expected note and keeps waiting with a wrong one. No real microphone or player."""
 from __future__ import annotations
 
+import threading
+
 import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtTest import QTest
 from test_fingering_viewers_e2e import right_click
 from test_wait_session import KEYBOARD_PORT, NOTES, FakeBackend, FakeController
@@ -38,6 +40,12 @@ def silence(seconds: float = 0.4) -> np.ndarray:
     return np.zeros(int(seconds * SAMPLE_RATE), dtype=np.float32)
 
 
+def wait_for_the_analysis(qtbot, microphone: MicrophoneService) -> None:
+    """Waits until every block pushed so far is analyzed, then delivers the readings already posted to the UI thread."""
+    qtbot.waitUntil(microphone.is_idle, timeout=5000)
+    QCoreApplication.processEvents()
+
+
 @pytest.fixture
 def backend():
     return FakeInputBackend(SAMPLE_RATE)
@@ -56,10 +64,12 @@ def make_work_view(qtbot, tmp_path, backend) -> WorkView:
     return view
 
 
-def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases_the_microphone(qtbot, tmp_path, backend):
+def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases_the_microphone(
+        qtbot, tmp_path, backend):
     view = make_work_view(qtbot, tmp_path, backend)
     voice = view.stage.voice
-    voice.set_voice(build_voice_notes(np.array([-50.0]), np.array([100.0]), np.array([64]), find_instrument("tenor")), None)
+    voice.set_voice(build_voice_notes(np.array([-50.0]), np.array([100.0]), np.array([64]), find_instrument("tenor")),
+                    None)
     # Without mpv the clock of the work stops by itself: My voice and the microphone look at an own clock that plays.
     playing_clock = PlaybackClock()
     playing_clock.jump(10.0)
@@ -76,7 +86,7 @@ def test_my_voice_with_clicks_draws_what_is_sung_in_and_out_of_tune_and_releases
     _shown, cents = voice.my_voice_placement(times, midis)
     voiced = cents[~np.isnan(cents)]
     assert len(voiced) >= 3 and np.all(np.abs(voiced) <= 50)
-    qtbot.wait(500)  # what was left of the previous analysis finishes arriving
+    wait_for_the_analysis(qtbot, view.microphone)
     voice.clear_my_voice()
     stream.push(sine(64.8, 1.5))
     qtbot.waitUntil(lambda: len(voice.my_voice_points()[0]) >= 12, timeout=5000)
@@ -95,7 +105,7 @@ def test_my_voice_with_the_clock_stopped_does_not_draw(qtbot, tmp_path, backend)
     view.song_viewers.clock = PlaybackClock()
     left_click(view.stage.voice_options.my_voice_button)
     backend.active_stream.push(sine(64.0))
-    qtbot.wait(300)
+    wait_for_the_analysis(qtbot, view.microphone)
     assert len(view.stage.voice.my_voice_points()[0]) == 0
     view.stage.voice_options.my_voice_button.setChecked(False)
     assert backend.running_streams == 0
@@ -128,8 +138,7 @@ class MicrophoneScene:
         step = stream._block_frames * 8
         for start in range(0, len(samples), step):
             stream.push(samples[start:start + step])
-            while self.microphone._blocks.qsize() > 0:
-                qtbot.wait(2)
+            wait_for_the_analysis(qtbot, self.microphone)
 
 
 @pytest.fixture
@@ -207,3 +216,24 @@ def test_the_acoustic_piano_detects_the_expected_note_by_blocks(qtbot, mic_scene
     mic_scene.backend.active_stream.push(np.concatenate([silence(), chord, silence()]))
     qtbot.waitUntil(lambda: not mic_scene.session.is_waiting, timeout=5000)
     assert mic_scene.session.stats().hand(HAND_RIGHT).hits == 1
+
+
+def test_the_calibrated_latency_is_read_only_in_the_ui_thread_and_moves_the_reading_back(qtbot, backend):
+    reading_threads = []
+
+    def latency_seconds() -> float:
+        reading_threads.append(threading.current_thread())
+        return 0.5
+
+    clock = PlaybackClock()
+    late = MicrophoneService(AudioInput(backend), clock, latency_seconds)
+    pitches = []
+    late.pitch_received.connect(pitches.append)
+    assert late.acquire("test")
+    try:
+        backend.active_stream.push(np.concatenate([sine(64.0), silence()]))
+        qtbot.waitUntil(lambda: len(pitches) >= 3, timeout=5000)
+    finally:
+        late.release("test")
+    assert reading_threads and set(reading_threads) == {threading.main_thread()}
+    assert all(pitch.time < clock.now() - 0.4 for pitch in pitches)

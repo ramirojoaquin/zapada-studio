@@ -1,8 +1,8 @@
-"""Espectrograma CQT en teselas PNG para el visor. Contrato en docs/formats.md.
+"""CQT spectrogram in PNG tiles for the viewer. Contract in docs/formats.md.
 
-El CQT se calcula en bloques de BLOCK_SECONDS con BLOCK_PADDING_SECONDS de contexto a cada lado, alineados al
-salto: el resultado coincide con el de una sola pasada (diferencias de centésimas de dB, menos que un nivel de la
-imagen) y el avance se informa por bloque con el protocolo de zapada.progress.
+The CQT is computed in blocks of BLOCK_SECONDS with BLOCK_PADDING_SECONDS of context on each side, aligned to the
+hop: the result matches a single pass (differences of hundredths of a dB, less than one level of the image) and the
+progress is reported per block with the zapada.progress protocol.
 """
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ MIN_PITCH = 21
 MAX_PITCH = 108
 BINS_PER_SEMITONE = 3
 DYNAMIC_RANGE_DB = 80.0
-# 20480 Hz con salto de 512 muestras da exactamente 40 columnas por segundo, y 512 es
-# multiplo de 2^(octavas - 1) como exige librosa para el CQT.
+# 20480 Hz with a hop of 512 samples gives exactly 40 columns per second, and 512 is a multiple of 2^(octaves - 1)
+# as librosa requires for the CQT.
 ANALYSIS_SAMPLE_RATE = 20480
 HOP_LENGTH = ANALYSIS_SAMPLE_RATE // PIXELS_PER_SECOND
 BLOCK_SECONDS = 30
@@ -62,10 +62,10 @@ def count_blocks(sample_count: int) -> int:
 
 
 def compute_blocked_magnitude(samples: np.ndarray, on_block=None) -> np.ndarray:
-    """Magnitud del CQT bloque a bloque; on_block(hechos, total) después de cada uno.
+    """CQT magnitude block by block; on_block(done, total) after each one.
 
-    Los bordes de bloque y el contexto son múltiplos del salto, así cada columna cae en el mismo instante que en
-    el cálculo de una sola pasada (centrado, una columna cada HOP_LENGTH muestras más la del final).
+    Block edges and context are multiples of the hop, so each column falls at the same instant as in a single pass
+    (centered, one column every HOP_LENGTH samples plus the last one).
     """
     block = BLOCK_SECONDS * PIXELS_PER_SECOND * HOP_LENGTH
     padding = BLOCK_PADDING_SECONDS * PIXELS_PER_SECOND * HOP_LENGTH
@@ -84,7 +84,7 @@ def compute_blocked_magnitude(samples: np.ndarray, on_block=None) -> np.ndarray:
 
 
 def compute_cqt_image(samples: np.ndarray, duration: float, on_block=None) -> np.ndarray:
-    """Matriz uint8 (altura, columnas) en dB normalizados; la fila 0 es la nota mas aguda."""
+    """uint8 matrix (height, columns) in normalized dB; row 0 is the highest note."""
     magnitude = compute_blocked_magnitude(samples, on_block)
     decibels = librosa.amplitude_to_db(magnitude, ref=np.max, top_db=DYNAMIC_RANGE_DB)
     normalized = (decibels + DYNAMIC_RANGE_DB) / DYNAMIC_RANGE_DB
@@ -128,7 +128,7 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
     options = parser.parse_args(arguments)
 
-    # Solo necesita audio.wav: corre mientras fetch sigue con el video, cuando obra.json todavía no existe.
+    # Only audio.wav is needed: it runs while fetch is still on the video, before obra.json exists.
     paths = WorkPaths(options.work_dir.expanduser().resolve())
     reporter = ProgressReporter()
     reporter.plan(PLAN)

@@ -1,5 +1,5 @@
-"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones, créditos, accesos (encabezado, paleta,
-ayuda) y cambio de idioma en vivo."""
+"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones, créditos, accesos (encabezado,
+paleta, ayuda) y cambio de idioma en vivo."""
 from __future__ import annotations
 
 import pytest

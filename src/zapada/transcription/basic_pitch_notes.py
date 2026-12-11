@@ -7,8 +7,8 @@ pasadas sobre la misma salida del modelo (ver docs/app.md, "Cobertura de las not
 
 1. La de siempre: umbral de cuadro 0,3 con melodia (las notas sostenidas que no tienen un ataque claro).
 2. La de los ataques: las notas que abre un ataque siguen mientras el cuadro pase 0,15, sin melodia. En una pista
-   separada los golpes cortos (el órgano en contratiempo de una obra de banda, las voces de los coros) tienen el ataque claro pero
-   la nota repartida entre los sonidos del acorde, de 0,2 a 0,4, y con 0,3 se cortaban antes de durar 80 ms.
+   separada los golpes cortos (el órgano en contratiempo de una obra de banda, las voces de los coros) tienen el ataque
+   claro pero la nota repartida entre los sonidos del acorde, de 0,2 a 0,4, y con 0,3 se cortaban antes de durar 80 ms.
    Melodia con 0,15 armaba notas en silencio: por eso esta pasada va sin melodia.
 
 De la pasada de ataques se descartan las notas que la primera no tiene (ninguna de la misma altura las pisa) y que

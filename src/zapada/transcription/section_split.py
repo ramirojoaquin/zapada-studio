@@ -1,6 +1,7 @@
 """Parte una sección transcripta (coros, trompetas) en líneas: notas, MIDI, audio y entradas de tracks.json.
 
-Formato en docs/formats.md ("Líneas de una sección"); reparto en zapada.transcription.section_lines y audio en zapada.transcription.line_audio.
+Formato en docs/formats.md ("Líneas de una sección"); reparto en zapada.transcription.section_lines y audio en
+zapada.transcription.line_audio.
 """
 from __future__ import annotations
 

@@ -55,7 +55,8 @@ def test_lyrics_by_verses_split_the_verse_by_letters():
                            [syllable("roja", None, None, True)], [syllable("y", None, None, True)]]),
         {"start": None, "end": None, "words": [
             {"text": word, "syllables": [syllable(word, None, None, True)]} for word in ("hola", "que", "tal")]},
-        verse(20.0, 21.5, [[syllable("fin", 20.0, 20.5)], [syllable("del", 20.6, 21.0)], [syllable("juego", 21.1, 21.5)]]),
+        verse(20.0, 21.5,
+              [[syllable("fin", 20.0, 20.5)], [syllable("del", 20.6, 21.0)], [syllable("juego", 21.1, 21.5)]]),
     ]}
     lines = build_lyric_lines(document)
     first = lines[0].syllables
@@ -112,7 +113,8 @@ def colored_rows(image: QImage, color: QColor, top: int = 0, bottom: int = HEIGH
     for y in range(top, bottom):
         for x in range(0, image.width(), 2):
             pixel = image.pixelColor(x, y)
-            if abs(pixel.red() - color.red()) + abs(pixel.green() - color.green()) + abs(pixel.blue() - color.blue()) < 40:
+            if (abs(pixel.red() - color.red()) + abs(pixel.green() - color.green())
+                    + abs(pixel.blue() - color.blue()) < 40):
                 rows.append(y)
                 break
     return np.array(rows)
@@ -123,7 +125,8 @@ def colored_count(image: QImage, color: QColor) -> int:
     for y in range(image.height()):
         for x in range(image.width()):
             pixel = image.pixelColor(x, y)
-            if abs(pixel.red() - color.red()) + abs(pixel.green() - color.green()) + abs(pixel.blue() - color.blue()) < 40:
+            if (abs(pixel.red() - color.red()) + abs(pixel.green() - color.green())
+                    + abs(pixel.blue() - color.blue()) < 40):
                 count += 1
     return count
 

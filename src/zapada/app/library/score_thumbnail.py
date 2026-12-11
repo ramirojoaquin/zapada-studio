@@ -6,7 +6,6 @@ yet: it uses only QImage, QPainter and QSvgRenderer (no widgets or QPixmap).
 """
 from __future__ import annotations
 
-import os
 import subprocess
 import tempfile
 from enum import Enum
@@ -17,14 +16,14 @@ from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 from zapada.errors import CodedError
+from zapada.files import atomic_destination
 from zapada.works import library
 from zapada.works.media import SCORE_OPTICAL_SUFFIXES
-from zapada.works.work import WorkPaths
+from zapada.works.work import SCORE_NOTE_SOURCES, WorkPaths
 
 PDF_SUFFIX = ".pdf"
 IMAGE_SUFFIXES = tuple(suffix for suffix in SCORE_OPTICAL_SUFFIXES if suffix != PDF_SUFFIX)
 DIGITAL_MUSICXML_SUFFIXES = (".musicxml", ".xml", ".mxl")
-NOTATION_SOURCES = ("notation", "omr")
 SUPERSAMPLING = 2  # it is rasterized at twice the width and shrunk with a smooth filter: the thin staves are not lost
 JPEG_QUALITY = 88
 PAPER = QColor("white")
@@ -51,7 +50,8 @@ def choose_source(paths: WorkPaths, original: Path | None) -> tuple[ScoreSource,
         return ScoreSource.IMAGE, original
     suffix = original.suffix.lower() if original is not None else ""
     if suffix and suffix not in SCORE_OPTICAL_SUFFIXES:
-        converted = next((file for source in NOTATION_SOURCES if (file := paths.score_dir / f"{source}.musicxml").is_file()),
+        converted = next((file for source in SCORE_NOTE_SOURCES
+                          if (file := paths.score_file(source, "musicxml")).is_file()),
                          None)
         if converted is not None:
             return ScoreSource.DIGITAL, converted
@@ -126,11 +126,6 @@ def make_score_thumbnail(paths: WorkPaths, original: Path | None, target: Path) 
     """Writes the score thumbnail to `target` (JPEG), through a partial file renamed when done."""
     source, path = choose_source(paths, original)
     card = fit_to_card(render_first_page(source, path))
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = library.partial_thumbnail(target)
-    try:
+    with atomic_destination(target) as partial:
         if not card.save(str(partial), "JPG", JPEG_QUALITY):
             raise ScoreThumbnailError("score-thumbnail-failed", f"could not write {partial}", name=path.name)
-        os.replace(partial, target)
-    finally:
-        partial.unlink(missing_ok=True)

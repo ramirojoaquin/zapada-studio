@@ -1,6 +1,6 @@
 """Clic, cuenta previa, tolerancia por loop y puntaje con clics reales sobre la ventana entera (COMP-01, COMP-06 y
-COMP-07). El reproductor de la mezcla es un doble (tests/mix_player_double.py) y el teclado MIDI no se abre: nada toca un
-dispositivo de sonido."""
+COMP-07). El reproductor de la mezcla es un doble (tests/mix_player_double.py) y el teclado MIDI no se abre: nada toca
+un dispositivo de sonido."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,8 @@ from test_stage_e2e import click, make_band_work, open_work, process_pool, windo
 
 
 def right_click(widget) -> None:
-    """Clic derecho como lo entrega Qt: un evento de menú contextual por el ratón, que el control convierte en reinicio."""
+    """Clic derecho como lo entrega Qt: un evento de menú contextual por el ratón, que el control convierte en
+    reinicio."""
     QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 

@@ -55,7 +55,8 @@ def make_work(root: Path, view_document: dict | None = None) -> Path:
 
 @pytest.fixture(autouse=True)
 def reliable_score(monkeypatch):
-    """Estas pruebas son de los paneles y de Pages/Strip: la obra de prueba (sin tipo) cuenta como de partitura fiable."""
+    """Estas pruebas son de los paneles y de Pages/Strip: la obra de prueba (sin tipo) cuenta como de partitura
+    fiable."""
     monkeypatch.setattr(work_view_module, "find_unreliable_reason", lambda kind, original_midi: None)
 
 
@@ -205,8 +206,7 @@ def test_splitter_sizes_persist_per_roll_mode_and_survive_hiding(qtbot, window, 
 def make_long_score_work(root: Path, measures: int = 60) -> Path:
     """Una obra con una partitura de muchos compases de negras: la tira es mucho más ancha que el panel."""
     root = make_work(root)
-    notes = "".join("<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
-                    for _ in range(4))
+    notes = "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>" * 4
     header = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
     body = "".join(f'<measure number="{number}">{header if number == 1 else ""}{notes}</measure>'
                    for number in range(1, measures + 1))
@@ -214,7 +214,8 @@ def make_long_score_work(root: Path, measures: int = 60) -> Path:
         '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1">'
         f'<part-name>Piano</part-name></score-part></part-list><part id="P1">{body}</part></score-partwise>',
         encoding="utf-8")
-    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"title": "larga", "duration": 200.0}), encoding="utf-8")
+    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"title": "larga", "duration": 200.0}),
+                                                      encoding="utf-8")
     return root
 
 

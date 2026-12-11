@@ -50,6 +50,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
     "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
     "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the instrument (exit code {exit_code})"),
+    "midi-render-source-missing": lambda: translate("Errors", "{path} does not exist: this source has no MIDI file"),
+    "midi-render-normalize-failed": lambda: translate("Errors", "Could not normalize the rendered audio"),
+    "midi-render-write-failed": lambda: translate("Errors", "Could not save the rendered audio in {path}"),
+    "notes-load-failed": lambda: translate("Errors", "Could not load the notes of the work"),
     "render-parts-failed": lambda: translate(
         "Errors", "Could not render the MIDI of the parts (exit code {exit_code})"),
     "live-piano-library-missing": lambda: translate(
@@ -60,6 +64,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The open piano is not installed: playing the rendered audio instead"),
     "live-piano-load-failed": lambda: translate(
         "Errors", "The live piano could not load {path}: playing the rendered audio instead"),
+    "live-piano-start-failed": lambda: translate(
+        "Errors", "The live piano could not start: playing the rendered audio instead"),
     "live-piano-device-failed": lambda: translate(
         "Errors", "Could not open the audio output for the live piano: playing the rendered audio instead"),
     "live-piano-process-ended": lambda: translate(
@@ -73,44 +79,84 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "target-exists": lambda: translate("Errors", "{path} already exists"),
     "trash-failed": lambda: translate("Errors", "Could not move {path} to the trash"),
     "score-file-required": lambda: translate("Errors", "Importing a score needs the score file"),
-    "separation-no-gpu": lambda: translate("Errors", "Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only)"),
-    "separation-low-memory": lambda: translate("Errors", "The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB: close other programs that use it and try again"),
-    "gpu-out-of-memory": lambda: translate("Errors", "The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry"),
-    "lyrics-no-gpu": lambda: translate("Errors", "Transcribing the lyrics needs a GPU that reports its free memory, and none is available"),
-    "lyrics-low-memory": lambda: translate("Errors", "The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB: close other programs that use it and try again"),
-    "lyrics-bad-language": lambda: translate("Errors", "The lyrics language set in the work is not a valid language code"),
-    "lyrics-no-lead-vocals": lambda: translate("Errors", "The lead vocals track is missing, so there are no lyrics to transcribe"),
-    "lyrics-lead-vocals-silent": lambda: translate("Errors", "The lead vocals track is silent, so there are no lyrics to transcribe"),
-    "lyrics-align-model-download": lambda: translate("Errors", "Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again"),
-    "lyrics-align-model-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the model at {origin})"),
-    "lyrics-edited-protected": lambda: translate("Errors", "The lyrics in {path} were corrected by hand and are not replaced unless you ask for it"),
+    "separation-no-gpu": lambda: translate("Errors",
+                                           "Separating instruments needs a GPU that reports its free memory, and none "
+                                           "is available (or the processor is set to CPU only)"),
+    "separation-low-memory": lambda: translate("Errors",
+                                               "The GPU has {free_mb} MB free and separating instruments needs "
+                                               "{needed_mb} MB: close other programs that use it and try again"),
+    "gpu-out-of-memory": lambda: translate("Errors",
+                                           "The GPU ran out of memory: close the programs that use it (browsers, "
+                                           "games, video editors) and press Retry"),
+    "lyrics-no-gpu": lambda: translate("Errors",
+                                       "Transcribing the lyrics needs a GPU that reports its free memory, and none is "
+                                       "available"),
+    "lyrics-low-memory": lambda: translate("Errors",
+                                           "The GPU has {free_mb} MB free and transcribing the lyrics needs "
+                                           "{needed_mb} MB: close other programs that use it and try again"),
+    "lyrics-bad-language": lambda: translate("Errors",
+                                             "The lyrics language set in the work is not a valid language code"),
+    "lyrics-no-lead-vocals": lambda: translate(
+        "Errors", "The lead vocals track is missing, so there are no lyrics to transcribe"),
+    "lyrics-lead-vocals-silent": lambda: translate("Errors",
+                                                   "The lead vocals track is silent, so there are no lyrics to "
+                                                   "transcribe"),
+    "lyrics-align-model-download": lambda: translate("Errors",
+                                                     "Could not download the model that times the words of the lyrics "
+                                                     "from {url}: check the internet connection and try again"),
+    "lyrics-align-model-hash": lambda: translate("Errors",
+                                                 "The model file {path} is not the official one (its checksum does not "
+                                                 "match the model at {origin})"),
+    "lyrics-edited-protected": lambda: translate("Errors",
+                                                 "The lyrics in {path} were corrected by hand and are not replaced "
+                                                 "unless you ask for it"),
     "chords-failed": lambda: translate("Errors", "Could not read the chords from the audio"),
     "chords-unreadable": lambda: translate("Errors", "Could not read the chords file {path}"),
     "structure-failed": lambda: translate("Errors", "Could not find the song sections"),
     "structure-unreadable": lambda: translate("Errors", "Could not read the song sections file {path}"),
-    "structure-edited-protected": lambda: translate("Errors", "The song sections in {path} were corrected by hand and are not replaced unless you ask for it"),
+    "structure-edited-protected": lambda: translate("Errors",
+                                                    "The song sections in {path} were corrected by hand and are not "
+                                                    "replaced unless you ask for it"),
     "lyrics-unreadable": lambda: translate("Errors", "Could not read the lyrics file {path}"),
     "lyrics-text-empty": lambda: translate("Errors", "The lyrics text has no lines"),
-    "lyrics-file-unreadable": lambda: translate("Errors", "Could not read the lyrics file {path}: it must be a text or .lrc file"),
-    "lyrics-provided-missing": lambda: translate("Errors", "The chosen lyrics are missing or damaged ({path}): choose them again"),
+    "lyrics-file-unreadable": lambda: translate(
+        "Errors", "Could not read the lyrics file {path}: it must be a text or .lrc file"),
+    "lyrics-provided-missing": lambda: translate(
+        "Errors", "The chosen lyrics are missing or damaged ({path}): choose them again"),
     "lyrics-lrclib-busy": lambda: translate("Errors", "LRCLIB asked to wait: try again in {seconds} seconds"),
-    "lyrics-lrclib-unreachable": lambda: translate("Errors", "Could not reach LRCLIB at {url}: check the internet connection and try again"),
+    "lyrics-lrclib-unreachable": lambda: translate("Errors",
+                                                   "Could not reach LRCLIB at {url}: check the internet connection and "
+                                                   "try again"),
     "lyrics-lrclib-bad-response": lambda: translate("Errors", "LRCLIB answered something that is not a list of lyrics"),
-    "lyrics-text-needs-timing": lambda: translate("Errors", "Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model"),
-    "lyrics-language-required": lambda: translate("Errors", "Pick the language of the lyrics before using your own text"),
+    "lyrics-text-needs-timing": lambda: translate("Errors",
+                                                  "Lyrics without times cannot be placed in this language "
+                                                  "({language}): use a .lrc file with times or pick a language that "
+                                                  "has a timing model"),
+    "lyrics-language-required": lambda: translate("Errors",
+                                                  "Pick the language of the lyrics before using your own text"),
     "notes-curve-unreadable": lambda: translate("Errors", "Could not read the pitch of the voice in {path}"),
     "separation-failed": lambda: translate("Errors", "The separation did not produce all the instrument tracks"),
     "separation-bad-source": lambda: translate("Errors", "An extra separation source is not written as track=file"),
     "model-missing": lambda: translate("Errors", "The model file {path} is missing (official origin: {origin})"),
-    "model-hash": lambda: translate("Errors", "The model file {path} is not the official one (its checksum does not match the published one at {origin})"),
-    "model-download": lambda: translate("Errors", "Could not download the model file {name} from {url}: check the internet connection and try again"),
-    "model-no-space": lambda: translate("Errors", "There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free"),
+    "model-hash": lambda: translate("Errors",
+                                    "The model file {path} is not the official one (its checksum does not match the "
+                                    "published one at {origin})"),
+    "model-download": lambda: translate("Errors",
+                                        "Could not download the model file {name} from {url}: check the internet "
+                                        "connection and try again"),
+    "model-write-failed": lambda: translate(
+        "Errors",
+        "Could not save the model file {name} in {path}: check that the disk has free space and can be written"),
+    "model-no-space": lambda: translate("Errors",
+                                        "There is not enough disk space in {path} for the models: {needed_mb} MB "
+                                        "needed, {free_mb} MB free"),
     "detection-failed": lambda: translate("Errors", "Could not detect the kind of music of the work"),
     "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks: {path}"),
     "mix-stem-unreadable": lambda: translate(
         "Errors", "Could not read the instrument track {path}: playing the original audio instead"),
     "mix-stem-rate": lambda: translate(
-        "Errors", "The instrument track {path} has a different sample rate from the others: playing the original audio instead"),
+        "Errors",
+        "The instrument track {path} has a different sample rate from the others: playing the original audio instead"),
     "mix-stretch-unavailable": lambda: translate(
         "Errors", "The time stretcher (Rubber Band) is not available: playing the original audio instead"),
     "mix-device-failed": lambda: translate(
@@ -140,7 +186,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "clean-audio-write-failed": lambda: translate("Errors", "Could not save the cleaned audio in {path}"),
     "curation-unreadable": lambda: translate(
         "Errors", "Could not read the instruments found in Other ({path}): showing the separated tracks only"),
-    "tempo-out-of-range": lambda: translate("Errors", "The tempo must be between {minimum} and {maximum} beats per minute"),
+    "tempo-out-of-range": lambda: translate("Errors",
+                                            "The tempo must be between {minimum} and {maximum} beats per minute"),
     "score-musicxml-missing": lambda: translate("Errors", "The score has no MusicXML file yet: {path}"),
     "score-unreadable": lambda: translate("Errors", "Could not read the score {name}"),
     "score-no-notes": lambda: translate("Errors", "The score {name} has no piano notes"),
@@ -173,7 +220,15 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "musescore-failed": lambda: translate("Errors", "MuseScore failed (exit code {exit_code})"),
     "audiveris-missing": lambda: translate("Errors", "Audiveris is not installed ({path})"),
     "audiveris-failed": lambda: translate("Errors", "Audiveris failed (exit code {exit_code})"),
-    "mxl-unexpected-files": lambda: translate("Errors", "Audiveris produced {count} files instead of one"),
+    "addon-unsupported": lambda: translate("Errors", "{addon} cannot be installed on {platform}"),
+    "addon-unpack-failed": lambda: translate("Errors", "Could not unpack the downloaded program"),
+    "engine-manifest-unreadable": lambda: translate("Errors", "Could not read the AI engine list {path}"),
+    "engine-install-failed": lambda: translate("Errors", "Could not install the AI engine ({tool})"),
+    "engine-check-failed": lambda: translate("Errors",
+                                             "The AI engine was installed but does not work on this computer"),
+    "engine-no-space": lambda: translate("Errors",
+                                         "There is not enough disk space in {path} for the AI engine: {needed_mb} MB "
+                                         "needed, {free_mb} MB free"),
     "view-version-unsupported": lambda: translate("Errors", "The view file has an unsupported version ({version})"),
     "view-field-invalid": lambda: translate("Errors", "The view file has an invalid value in {field}: {value}"),
     "view-invalid": lambda: translate("Errors", "The view file is not valid"),
@@ -202,7 +257,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The package has an unsupported version ({version}): update Zapada Studio"),
     "package-unsafe-entry": lambda: translate("Errors", "The package has an unsafe entry ({entry}) and was not opened"),
     "package-unwritable": lambda: translate("Errors", "Could not create the work in {path}"),
-    "package-work-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
+    "work-file-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
     "tempo-map-unreadable": lambda: translate("Errors", "Could not read the tempo map {path}"),
     "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
     "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),
@@ -237,6 +292,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The camera recording failed: the take was saved with the audio only"),
     "export-no-take-video": lambda: translate("Errors", "None of the takes has a camera video to show"),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
+    "audio-missing": lambda: translate("Errors", "The work has no audio to transcribe"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),
     "track-is-line": lambda: translate(

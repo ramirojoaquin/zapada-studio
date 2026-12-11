@@ -7,8 +7,8 @@ from PySide6.QtGui import QFont, QFontMetrics, QMouseEvent, QPainter, QPainterPa
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.layout_direction import keep_left_to_right
-from zapada.app.viewers.piano.piano_roll import format_time
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.works.markers import MarkersData
 
@@ -141,7 +141,7 @@ class TimelineWidget(QWidget):
 
     def _paint_hover(self, painter: QPainter, duration: float, width: float) -> None:
         seconds = self._target_time(self.hover_x)
-        text = format_time(seconds)
+        text = format_clock(seconds)
         label = next((marker.label for marker in self.markers.markers
                       if abs(marker.time - seconds) < 1e-6 and marker.label), "")
         if label:

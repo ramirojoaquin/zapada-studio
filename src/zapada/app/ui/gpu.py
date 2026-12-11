@@ -91,7 +91,8 @@ def premultiplied(color: QColor) -> tuple[float, float, float, float]:
     return (color.redF() * alpha, color.greenF() * alpha, color.blueF() * alpha, alpha)
 
 
-def clip_rects(rects: np.ndarray, uvs: np.ndarray | None, clip: QRectF) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+def clip_rects(
+        rects: np.ndarray, uvs: np.ndarray | None, clip: QRectF) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
     """Clips rectangles (x, y, width, height) to `clip`, moves their texture coordinates in proportion and also
     returns the mask of the ones that keep some area."""
     left = np.maximum(rects[:, 0], clip.left())

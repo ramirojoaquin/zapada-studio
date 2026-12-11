@@ -19,13 +19,13 @@ logger = logging.getLogger(__name__)
 type Text = str | Callable[[], str]
 
 
-def translate(context: str, text: str, disambiguation: str | None = None) -> str:
+def translate(context: str, text: str, disambiguation: str | None = None, count: int = -1) -> str:
     """QCoreApplication.translate abreviado: lupdate extrae las llamadas translate("Contexto", "texto").
 
     Un texto que se guarda en un atributo (el título de una página, el estado de un panel) se arma con esto y no con
     `lambda: self.tr(...)`: la lambda que menciona a su dueño cierra un ciclo de referencias, y el widget cerrado
     queda esperando al recolector de basura en vez de liberarse en el acto."""
-    return QCoreApplication.translate(context, text, disambiguation)
+    return QCoreApplication.translate(context, text, disambiguation, count)
 
 
 _applies_by_owner: dict[int, list[Callable[[], None]]] = {}

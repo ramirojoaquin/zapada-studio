@@ -20,7 +20,8 @@ from zapada.works.work import WorkPaths
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
          for index in range(6)]
-MISSING_TOOLTIP = "Runs in order: Analyze spectrogram, Generate score, Read the chords from the audio, Find the song sections"
+MISSING_TOOLTIP = ("Runs in order: Analyze spectrogram, Generate score, Read the chords from the audio, "
+                   "Find the song sections")
 
 
 @pytest.fixture(autouse=True)
@@ -70,7 +71,7 @@ def opened(qtbot, tmp_path):
 
 
 @needs_ffmpeg
-def test_complete_missing_steps_is_off_with_its_reason_when_nothing_is_missing(opened):
+def test_complete_missing_steps_is_off_with_its_reason_when_nothing_is_missing(opened, qtbot):
     view, queue, requests, root = opened
     button = view.actions_panel.pipeline_button
     assert button.isVisible() and button.isEnabled()
@@ -80,7 +81,7 @@ def test_complete_missing_steps_is_off_with_its_reason_when_nothing_is_missing(o
     assert len(requests) == 1
     jobs = requests[0].enqueue()
     assert [job.stage for job in jobs] == ["analyze", "score", "chords", "structure"]
-    assert not button.isEnabled()
+    qtbot.waitUntil(lambda: not button.isEnabled(), timeout=2000)
     assert button.toolTip() == "Nothing else to run: the missing steps are already in the Jobs panel"
 
     paths = WorkPaths(root)
@@ -100,12 +101,12 @@ def test_complete_missing_steps_is_off_with_its_reason_when_nothing_is_missing(o
 
 
 @needs_ffmpeg
-def test_a_cancelled_missing_step_turns_complete_missing_steps_back_on(opened):
+def test_a_cancelled_missing_step_turns_complete_missing_steps_back_on(opened, qtbot):
     view, queue, requests, _root = opened
     button = view.actions_panel.pipeline_button
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     requests[0].enqueue()
-    assert not button.isEnabled()
+    qtbot.waitUntil(lambda: not button.isEnabled(), timeout=2000)
     queue.cancel_all()
     assert button.isEnabled()
     assert button.toolTip() == MISSING_TOOLTIP
@@ -135,3 +136,15 @@ def test_export_video_opens_without_an_audio_input(opened):
     assert view.export_dialog is not None and view.export_dialog.isVisible()
     assert not view.export_dialog.video_check.isEnabled()
     view.export_dialog.reject()
+
+
+def test_a_burst_of_queued_jobs_refreshes_complete_missing_steps_once(opened, qtbot, monkeypatch):
+    view, _queue, requests, _root = opened
+    QTest.mouseClick(view.actions_panel.pipeline_button, Qt.MouseButton.LeftButton)
+    refreshes = []
+    original = view.actions_panel.set_missing_steps
+    monkeypatch.setattr(view.actions_panel, "set_missing_steps", lambda *args: refreshes.append(1) or original(*args))
+    jobs = requests[0].enqueue()
+    assert len(jobs) > 1
+    qtbot.waitUntil(lambda: not view.actions_panel.pipeline_button.isEnabled(), timeout=2000)
+    assert len(refreshes) == 1

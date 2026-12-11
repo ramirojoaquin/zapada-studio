@@ -235,7 +235,8 @@ def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path)
     voice_stage = StageFrames(voice_plan)
     # La obra tiene letra: sin modo elegido la voz sale con el rollo y el karaoke al costado.
     side_by_side = voice_stage.frames[0]
-    assert isinstance(side_by_side, SplitFrame) and not side_by_side.is_vertical and side_by_side.weights == list(VOICE_BOTH_WEIGHTS)
+    assert isinstance(side_by_side,
+                      SplitFrame) and not side_by_side.is_vertical and side_by_side.weights == list(VOICE_BOTH_WEIGHTS)
     voice, voice_karaoke = (frame.scene for frame in side_by_side.frames)
     assert voice.curve is not None and not voice.is_lyrics_visible and len(voice_karaoke.lines) == 3
     # El tenor se escribe una octava arriba de como suena: en altura escrita el pentagrama no es el de la real.

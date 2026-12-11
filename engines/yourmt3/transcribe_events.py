@@ -25,13 +25,14 @@ from yourmt3_model import load_model, read_audio, slice_segments, transcribe_seg
 
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
-from zapada.runtime.device import is_gpu_device, peak_memory_mb, select_device
+from zapada.runtime.device import peak_memory_mb, progress_device, select_device
 from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 from zapada.transcription.notes_io import write_text_atomically
 
 
 def download_weights(reporter: ProgressReporter) -> Path:
-    """The verified weights file; the first time it downloads it from the origin and counts its bytes in the load-model step."""
+    """The verified weights file; the first time it downloads it from the origin and counts its bytes in the load-model
+    step."""
     model = load_models()[MODEL_ID]
     paths = ensure_model_files(list(model.files), models_directory(),
                                lambda done, total: reporter.update("load-model", done, total or None, "bytes"))
@@ -40,7 +41,7 @@ def download_weights(reporter: ProgressReporter) -> Path:
 
 def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) -> None:
     device = select_device(torch)
-    reporter.device("transcribe", "gpu" if is_gpu_device(device) else "cpu")
+    reporter.device("transcribe", progress_device(device))
     started = time.perf_counter()
     with reporter.step("load-model"):
         model = load_model(download_weights(reporter), device)

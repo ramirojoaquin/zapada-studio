@@ -102,6 +102,11 @@ def is_gpu_device(torch_device: str) -> bool:
     return torch_device != CPU
 
 
+def progress_device(torch_device: str) -> str:
+    """The processor of a torch device as the progress protocol names it (a value of `progress.DEVICES`)."""
+    return "gpu" if is_gpu_device(torch_device) else "cpu"
+
+
 def read_torch_build() -> str | None:
     """La versión de torch instalada con su sufijo local (`2.14.1+rocm7.14`), sin importarlo; None si no está."""
     try:
@@ -190,7 +195,8 @@ def read_nvidia_gpu() -> dict[str, str] | None:
 
 
 def read_amd_gpu() -> dict[str, str] | None:
-    """Nombre y driver de la GPU AMD según rocm-smi; si la herramienta no responde pero hay GPU, el backend sin nombre."""
+    """Nombre y driver de la GPU AMD según rocm-smi; si la herramienta no responde pero hay GPU, el backend sin
+    nombre."""
     output = run_tool(["rocm-smi", "--showproductname", "--showdriverversion", "--json"])
     try:
         report = json.loads(output or "")
@@ -207,7 +213,8 @@ def read_intel_gpu() -> dict[str, str] | None:
     output = run_tool(["xpu-smi", "discovery", "-j"])
     try:
         entry = json.loads(output or "")["device_list"][0]
-        return {"backend": XPU, "name": str(entry.get("device_name", "")), "driver": str(entry.get("driver_version", ""))}
+        return {"backend": XPU, "name": str(entry.get("device_name", "")),
+                "driver": str(entry.get("driver_version", ""))}
     except (ValueError, KeyError, IndexError, TypeError, AttributeError):
         pass
     if sys.platform == "win32":

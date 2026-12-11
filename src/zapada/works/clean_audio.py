@@ -13,28 +13,22 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import signal
 import sys
 from dataclasses import asdict
 from pathlib import Path
 
 from zapada.audio.clean_audio import DEFAULT_NOISE_REDUCTION, CleanOptions, CleanReport, clean_audio
-from zapada.errors import CodedError, ErrorInfo
+from zapada.errors import CodedError
 from zapada.files import atomic_destination, write_json_atomically
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.works.stages import CLEAN_AUDIO_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = CLEAN_AUDIO_STAGE
 CLEAN_STEP = CLEAN_AUDIO_STAGE
 REPORT_VERSION = 1
 MAINS_CHOICES = (50.0, 60.0)
-
-
-class CleanAudioCancelled(Exception):
-    """La limpieza se cortó con SIGTERM: no deja el archivo a medio escribir."""
 
 
 def has_clean_audio(paths: WorkPaths) -> bool:
@@ -69,7 +63,8 @@ def report_payload(options: CleanOptions, report: CleanReport, seconds: float) -
 
 
 def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: ProgressReporter) -> CleanReport:
-    """Limpia `audio.wav` y escribe el resultado y su informe. El archivo se arma como `.part` y se renombra al final."""
+    """Limpia `audio.wav` y escribe el resultado y su informe. El archivo se arma como `.part` y se renombra al
+    final."""
     import soundfile
 
     if not paths.audio_file.is_file():
@@ -92,7 +87,8 @@ def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: Progress
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Limpia el audio original sin IA en un archivo aparte")
+    parser = argparse.ArgumentParser(prog=CLEAN_AUDIO_STAGE,
+                                     description="Limpia el audio original sin IA en un archivo aparte")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--no-hum", action="store_true", help="no quita el zumbido de red")
     parser.add_argument("--no-noise", action="store_true", help="no baja el ruido de fondo")
@@ -114,7 +110,7 @@ def options_from_arguments(arguments: list[str] | None = None) -> tuple[Path, Cl
 
 def build_arguments(options: CleanOptions, work_root: Path) -> list[str]:
     """Argumentos del CLI para encolar la limpieza (la inversa de `options_from_arguments`)."""
-    arguments = [STAGE_ID, str(work_root), "--amount", repr(float(options.noise_reduction))]
+    arguments = [CLEAN_AUDIO_STAGE, str(work_root), "--amount", repr(float(options.noise_reduction))]
     if not options.is_hum_removed:
         arguments.append("--no-hum")
     if not options.is_noise_reduced:
@@ -126,31 +122,16 @@ def build_arguments(options: CleanOptions, work_root: Path) -> list[str]:
     return arguments
 
 
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise CleanAudioCancelled()
-
-
 def main(arguments: list[str] | None = None) -> int:
     work_root, options = options_from_arguments(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(CLEAN_STEP)])
-    try:
+
+    def clean() -> None:
         report = clean_work_audio(WorkPaths(work_root.expanduser().resolve()), options, reporter)
-    except CleanAudioCancelled:
-        logger.info("Limpieza de audio cancelada: %s", work_root)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo limpiar el audio: %s", error.info)
-        reporter.fail(CLEAN_STEP, error.info)
-        return 1
-    except (OSError, RuntimeError, ValueError) as error:
-        logger.error("No se pudo limpiar el audio: %s", error)
-        reporter.fail(CLEAN_STEP, ErrorInfo.from_exception(error))
-        return 1
-    logger.info("Audio limpio: zumbido %s Hz, %d clics", report.hum_hz, report.clicks_removed)
-    return 0
+        logger.info("Audio cleaned: hum %s Hz, %d clicks", report.hum_hz, report.clicks_removed)
+
+    return run_cancellable_job(clean, reporter, lambda: CLEAN_STEP, f"the audio cleaning of {work_root}")
 
 
 if __name__ == "__main__":

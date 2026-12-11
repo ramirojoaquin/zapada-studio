@@ -164,7 +164,8 @@ class CommandPalette(QDialog):
             action = actions.get(spec.action_id)
             if action is None or not action.isEnabled() or spec.action_id == "command_palette":
                 continue
-            entries.append(PaletteEntry(spec.action_id, translated(spec.label), translated(spec.menu), tuple(spec.keys), action))
+            entries.append(PaletteEntry(spec.action_id, translated(spec.label), translated(spec.menu), tuple(spec.keys),
+                                        action))
         for command in commands:
             action = QAction(command.label, self)
             action.triggered.connect(lambda _checked=False, run=command.run: run())

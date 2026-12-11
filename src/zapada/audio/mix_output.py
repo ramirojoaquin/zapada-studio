@@ -120,7 +120,6 @@ class MixOutput:
         self._first_heard: tuple[float, float] | None = None
         self.blocks = 0
         self.underflows = 0
-        self.busy_seconds = 0.0
         self.max_busy_seconds = 0.0
         self.latency = 0.0
         self.scheduling = NORMAL_SCHEDULING
@@ -340,5 +339,4 @@ class MixOutput:
         outdata[:] = out.T
         self.blocks += 1
         busy = time.perf_counter() - began
-        self.busy_seconds += busy
         self.max_busy_seconds = max(self.max_busy_seconds, busy)

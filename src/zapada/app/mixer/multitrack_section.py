@@ -20,7 +20,7 @@ from zapada.app.mixer.multitrack_view import MultitrackView
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
-from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.app.viewers.drums.drum_viewer import DrumHits
@@ -54,6 +54,7 @@ from zapada.works.multitrack import (
     read_chord_spans,
     read_work_chords,
 )
+from zapada.works.stages import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -121,7 +122,7 @@ def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneN
             notes_path = paths.notes_file(lane.notes_source)
             try:
                 source = read_note_source(lane.notes_source, notes_path,
-                                          paths.score_dir / f"{lane.notes_source}.tempo.json")
+                                          paths.tempo_file(lane.notes_source))
             except (CodedError, OSError, ValueError, KeyError, TypeError) as error:
                 logger.error("Work %s: could not read the notes of lane %s: %s", paths.root, lane.track, error)
             else:
@@ -160,10 +161,9 @@ def harmony_status_text(stage: str, job: Job) -> str:
     is_chords = stage == CHORDS_STAGE
     if job.status != JobStatus.RUNNING:
         return translate("Multitrack", "Chords queued") if is_chords else translate("Multitrack", "Sections queued")
-    percent = round((job.overall_fraction() or 0.0) * 100)
-    template = translate("Multitrack", "Reading chords... {percent} %") if is_chords else translate(
-        "Multitrack", "Finding sections... {percent} %")
-    return template.format(percent=percent)
+    template = translate("Multitrack", "Reading chords... {percent}") if is_chords else translate(
+        "Multitrack", "Finding sections... {percent}")
+    return template.format(percent=format_percent(job.overall_fraction() or 0.0))
 
 
 class MultitrackSection(QObject):
@@ -215,12 +215,11 @@ class MultitrackSection(QObject):
         view = self.view
         player = self.mix.player
         dock = self.dock
-        # The lane headers and the docked mixer show volume and pan in percent; the player takes fractions.
         for source in (view, dock):
             source.mute_toggled.connect(player.set_track_muted)
             source.solo_toggled.connect(player.set_track_solo)
-            source.volume_changed.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
-            source.pan_changed.connect(lambda track, percent: player.set_track_pan(track, percent / 100))
+            source.volume_changed.connect(player.set_track_volume_percent)
+            source.pan_changed.connect(player.set_track_pan_percent)
         view.mine_toggled.connect(self.set_mine)
         dock.eq_changed.connect(player.set_track_eq)
         dock.eq_reset_requested.connect(player.reset_track_eq)

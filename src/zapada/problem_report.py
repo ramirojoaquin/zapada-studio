@@ -46,7 +46,8 @@ KIND_SERVER = "server"
 
 
 class ReportError(Exception):
-    """El envío falló. `kind` es uno de los KIND_* (la interfaz lo traduce a un mensaje); `detail` es el motivo técnico."""
+    """El envío falló. `kind` es uno de los KIND_* (la interfaz lo traduce a un mensaje); `detail` es el motivo
+    técnico."""
 
     def __init__(self, kind: str, detail: str = "") -> None:
         super().__init__(f"{kind}: {detail}" if detail else kind)
@@ -203,9 +204,11 @@ def issue_title(description: str) -> str:
 
 
 def build_issue_url(description: str, diagnostics: dict[str, Any] | None = None) -> str:
-    """URL de un issue nuevo con título y cuerpo prellenados; el diagnóstico va solo si la URL no queda demasiado larga."""
+    """URL de un issue nuevo con título y cuerpo prellenados; el diagnóstico va solo si la URL no queda demasiado
+    larga."""
     def make_url(body: str) -> str:
-        return f"{project.ISSUES_URL}/new?" + urlencode({"title": issue_title(description), "body": body}, quote_via=quote)
+        return f"{project.ISSUES_URL}/new?" + urlencode({"title": issue_title(description), "body": body},
+                                                        quote_via=quote)
 
     plain_body = f"{description.strip()}\n\nZapada Studio {project.read_version()}"
     if diagnostics is not None:

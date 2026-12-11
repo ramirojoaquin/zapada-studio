@@ -7,15 +7,18 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app.ui.data_names import head_name, instrument_name
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
+from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
     "detect-mode": QT_TRANSLATE_NOOP("Pipeline", "Detect the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate instruments"),
+    "curate-stems": QT_TRANSLATE_NOOP("Pipeline", "Sort the separated tracks"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
@@ -34,6 +37,8 @@ STAGE_LABELS = {
     "export-audio": QT_TRANSLATE_NOOP("Pipeline", "Export audio"),
     "clean-audio": QT_TRANSLATE_NOOP("Pipeline", "Clean the audio"),
     "export-work": QT_TRANSLATE_NOOP("Pipeline", "Export the work"),
+    "install-engines": QT_TRANSLATE_NOOP("Pipeline", "Install the AI engine"),
+    "install-addon": QT_TRANSLATE_NOOP("Pipeline", "Install a program"),
 }
 
 # Short name of what a running job does, as a gerund, for the indicator of the top bar.
@@ -41,6 +46,7 @@ ACTIVE_STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
     "detect-mode": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Separating instruments"),
+    "curate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Sorting the separated tracks"),
     "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
     "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram"),
@@ -58,6 +64,8 @@ ACTIVE_STAGE_LABELS = {
     "export-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the audio"),
     "clean-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Cleaning the audio"),
     "export-work": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the work"),
+    "install-engines": QT_TRANSLATE_NOOP("ActiveJobs", "Installing the AI engine"),
+    "install-addon": QT_TRANSLATE_NOOP("ActiveJobs", "Installing a program"),
 }
 
 STEP_LABELS = {
@@ -83,6 +91,12 @@ STEP_LABELS = {
     "transcribe": QT_TRANSLATE_NOOP("Steps", "Transcribe the notes"),
     "write-notes": QT_TRANSLATE_NOOP("Steps", "Save the notes"),
     "write-midi": QT_TRANSLATE_NOOP("Steps", "Save the MIDI"),
+    "download-engine": QT_TRANSLATE_NOOP("Steps", "Download the AI engine"),
+    "install-engine": QT_TRANSLATE_NOOP("Steps", "Install the AI engine"),
+    "check-engine": QT_TRANSLATE_NOOP("Steps", "Check the AI engine"),
+    "download-models": QT_TRANSLATE_NOOP("Steps", "Download the separation models"),
+    "download-addon": QT_TRANSLATE_NOOP("Steps", "Download the program"),
+    "install-addon": QT_TRANSLATE_NOOP("Steps", "Install the program"),
     "cqt": QT_TRANSLATE_NOOP("Steps", "Compute the spectrogram"),
     "write-tiles": QT_TRANSLATE_NOOP("Steps", "Save the spectrogram tiles"),
     "read-notes": QT_TRANSLATE_NOOP("Steps", "Read the notes"),
@@ -106,6 +120,8 @@ STEP_LABELS = {
     "download-model": QT_TRANSLATE_NOOP("Steps", "Download the model (first time only)"),
     "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments in \"other\""),
     "write-curation": QT_TRANSLATE_NOOP("Steps", "Sort and save the found instruments"),
+    "measure-stems": QT_TRANSLATE_NOOP("Steps", "Measure each track against the mix"),
+    "classify-drums": QT_TRANSLATE_NOOP("Steps", "Tell a drum kit from orchestral percussion"),
     "load-models": QT_TRANSLATE_NOOP("Steps", "Load the lyrics models"),
     "transcribe-vocals": QT_TRANSLATE_NOOP("Steps", "Transcribe the vocals"),
     "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),
@@ -136,7 +152,8 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
 }
 STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "transcribe-piano-stem",
+    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "curate-stems",
+    "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })
 # Note engines named by the subject event (docs/formats.md): proper names, except the drum hits.
@@ -160,7 +177,7 @@ def stage_label(stage: str) -> str:
 def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
     """The short name of a running job ("Transcribing Winds"); a step without its own gerund uses `fallback`, the label
     it was queued with."""
-    if stage == "transcribe-track":
+    if stage == TRACK_TRANSCRIPTION_STAGE:
         track = track_argument(arguments)
         if track:
             return QCoreApplication.translate("ActiveJobs", "Transcribing {part}").format(part=part_label(track, {}))
@@ -223,9 +240,9 @@ def task_heading(stage: str, is_redo: bool) -> str:
     """Title of the progress dialog of a single step: what the user just asked for."""
     if is_redo:
         return translate("TaskProgress", "Redoing: {step}").format(step=stage_label(stage))
-    if stage == "score":
+    if stage == SCORE_STAGE:
         return translate("TaskProgress", "Generating score")
-    if stage == "import-score":
+    if stage == IMPORT_SCORE_STAGE:
         return translate("TaskProgress", "Importing score")
     return translate("TaskProgress", "Running: {step}").format(step=stage_label(stage))
 
@@ -236,14 +253,6 @@ def step_label(step: str) -> str:
     if step not in STEP_LABELS and STEP_SEPARATOR in step:
         step = step.rsplit(STEP_SEPARATOR, 1)[1]
     return QCoreApplication.translate("Steps", STEP_LABELS[step]) if step in STEP_LABELS else step
-
-
-def format_clock(seconds: float) -> str:
-    """1:05, 12:40 or 1:02:03 (digits, without units: it goes with a tabular font)."""
-    whole = max(0, round(seconds))
-    hours, rest = divmod(whole, 3600)
-    minutes, secs = divmod(rest, 60)
-    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
 def format_bytes(count: float, scale: tuple[int, str] | None = None) -> str:

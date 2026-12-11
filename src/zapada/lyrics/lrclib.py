@@ -61,7 +61,8 @@ class LrclibResult:
 
 def parse_results(payload: object, duration: float | None = None) -> list[LrclibResult]:
     """Los registros de la respuesta, los que traen letra primero y, dentro de cada grupo, los de duración más cercana
-    a la de la obra (`duration`). Un elemento que no es un objeto se salta; una respuesta que no es lista es un error."""
+    a la de la obra (`duration`). Un elemento que no es un objeto se salta; una respuesta que no es lista es un
+    error."""
     if not isinstance(payload, list):
         raise CodedError("lyrics-lrclib-bad-response")
     results = []

@@ -279,7 +279,8 @@ def test_the_sampled_midi_has_the_adjusted_notes_and_controllers_and_the_fallbac
     assert (messages[1].type, messages[1].control, messages[1].value) == ("control_change", 100, 127)
     assert [message.note for message in messages if message.type == "note_on"] == [54]
     fallback = part_audio.build_part_midi(notes, [], instrument_sounds.ResolvedSound(sound, None))
-    assert [message.type for message in fallback.tracks[1] if not message.is_meta] == ["program_change", "note_on", "note_off"]
+    types = [message.type for message in fallback.tracks[1] if not message.is_meta]
+    assert types == ["program_change", "note_on", "note_off"]
     assert [message.note for message in fallback.tracks[1] if message.type == "note_on"] == [30]
 
 
@@ -289,12 +290,14 @@ def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
     (library / "Samples").mkdir()
     (library / "Programs/main.sfz").write_text('#include "voice.sfz"\n')
     (library / "Programs/voice.sfz").write_text("<region> sample=$sample_dir/a.wav\n")
-    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz", samples_dir="guitar/lib/Samples")
+    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz",
+                                              samples_dir="guitar/lib/Samples")
     resolved = instrument_sounds.resolve_sound_for(sound, environ={SOUNDS_DIR_ENV: str(tmp_path / "sounds")})
     staged = instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")})
     assert staged.read_text().startswith(f"#define $sample_dir {library / 'Samples'}\n")
     assert (staged.parent / "voice.sfz").is_symlink() and (staged.parent.parent / "Samples").is_symlink()
-    assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
+    assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch",
+                                       {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
 
 
 def test_staging_an_sfz_without_symbolic_links_mirrors_it_with_hard_links(tmp_path, monkeypatch):
@@ -308,9 +311,11 @@ def test_staging_an_sfz_without_symbolic_links_mirrors_it_with_hard_links(tmp_pa
     (library / "Programs/main.sfz").write_text('#include "voice.sfz"\n')
     (library / "Programs/voice.sfz").write_text("<region> sample=$sample_dir/a.wav\n")
     (library / "Samples/deep/a.wav").write_bytes(b"samples")
-    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz", samples_dir="guitar/lib/Samples")
+    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz",
+                                              samples_dir="guitar/lib/Samples")
     environ = {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}
-    staged = instrument_sounds.stage_sfz(instrument_sounds.resolve_sound_for(sound, environ=environ), tmp_path / "scratch", environ)
+    staged = instrument_sounds.stage_sfz(instrument_sounds.resolve_sound_for(sound, environ=environ),
+                                         tmp_path / "scratch", environ)
     assert (staged.parent / "voice.sfz").read_text() == "<region> sample=$sample_dir/a.wav\n"
     assert (staged.parent.parent / "Samples/deep/a.wav").read_bytes() == b"samples"
 

@@ -16,7 +16,8 @@ STANDARD = load_catalog().get("guitar").strings  # E2 A2 D3 G3 B3 E4
 
 
 def _fingered_positions(groups, tuning=STANDARD, max_fret=19, capo=0):
-    return [[(note.position.string, note.position.fret) for note in event] for event in assign_frets(groups, tuning, max_fret, capo)]
+    return [[(note.position.string, note.position.fret) for note in event]
+            for event in assign_frets(groups, tuning, max_fret, capo)]
 
 
 def test_acorde_de_do_abierto_sale_en_la_forma_de_libro():
@@ -106,7 +107,8 @@ def test_un_dedo_por_traste_desde_la_posicion_de_la_mano():
     positions = hand_positions(events)
     # El do en el 8 deja la mano en la 5.ª (dedo 4), la sigue el 7 y el 5; al aire no la mueve; el 10 la sube al 7.
     assert positions == [5, 5, 5, 5, 7]
-    assert [finger_for(event[0], position) for event, position in zip(events, positions, strict=True)] == [4, 3, 1, 0, 4]
+    fingers = [finger_for(event[0], position) for event, position in zip(events, positions, strict=True)]
+    assert fingers == [4, 3, 1, 0, 4]
 
 
 @pytest.mark.parametrize(("shape", "fingers"), [

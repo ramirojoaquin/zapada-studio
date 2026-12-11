@@ -17,12 +17,12 @@ from test_instrument_modes_e2e import import_with_mode
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library.import_session import ModeQuestion
-from zapada.app.library.library_view import NewWorkDialog
-from zapada.app.library.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
 from zapada.app.work import work_loader
 from zapada.works import library, pipeline
 from zapada.works.modes import (
@@ -157,8 +157,8 @@ def test_continue_now_skips_the_rest_of_the_countdown(window, detected_import, c
     finish_detection(window, session, ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
     click(panel.follow_now_button)
     assert session.mode_question == ModeQuestion.NONE and not panel.isVisible()
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
-    assert "separate-stems" not in stages(session)
+    # Piano solo and orchestra transcribe the mix and are separated too (every mode separates).
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
 
 
 def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, detected_import, clock):
@@ -177,8 +177,8 @@ def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, d
     assert "separate-stems" not in stages(session), "la cuenta no sigue cuando pidió cambiar"
     click(decision.mode_buttons[MODE_ORCHESTRA])
     assert not decision.isVisible() and not panel.isVisible()
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
-    assert "separate-stems" not in stages(session)
+    # Piano solo and orchestra transcribe the mix and are separated too (every mode separates).
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
     assert (stored_mode(session).value, stored_mode(session).chosen_by) == (MODE_ORCHESTRA, CHOSEN_BY_USER)
 
 
@@ -245,10 +245,12 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert decision.headline.text() == "It looks like Band, but it could be an orchestra."
     assert "55 % like a band and 45 % like an orchestra" in decision.reason.text()
     assert decision.notice.text() == "Meanwhile, the steps that serve both are already running."
-    assert panel.message.text() == "It is not clear whether it is a band or an orchestra. It is waiting for your decision."
+    assert panel.message.text() == ("It is not clear whether it is a band or an orchestra. "
+                                    "It is waiting for your decision.")
     analyze = next(job for job in session.jobs if job.stage == "analyze")
     assert analyze.is_active, "el análisis, común a banda y orquesta, ya está en la cola"
-    assert "separate-stems" not in stages(session) and "transcribe-audio" not in stages(session)
+    # Band and orchestra both separate: the separation runs meanwhile, the transcription waits for the mode.
+    assert "separate-stems" in stages(session) and "transcribe-audio" not in stages(session)
     qtbot.wait(400)
     assert session.mode_question == ModeQuestion.DOUBTFUL
 
@@ -273,7 +275,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     click(decision.mode_buttons[MODE_BAND])
     assert not preview.is_playing, "elegir el modo frena la escucha"
     assert not panel.isVisible()
-    assert stages(session)[-1] == "separate-stems"
+    assert stages(session)[-2:] == ["separate-stems", "curate-stems"] and "transcribe-audio" not in stages(session)
     stored = stored_mode(session)
     assert (stored.value, stored.chosen_by, stored.doubtful) == (MODE_BAND, CHOSEN_BY_USER, False)
 

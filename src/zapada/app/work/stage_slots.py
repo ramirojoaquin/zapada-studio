@@ -180,8 +180,8 @@ class StageSlots(QObject):
         self.set_slots(slots)
 
     def choose_part(self, viewer: str | None, track: str) -> None:
-        """The part chosen in the Part menu; if the viewer does not suit it (the drums on the piano), it moves to its native
-        viewer. Choosing the own part leaves it as "my part" (it follows Play along)."""
+        """The part chosen in the Part menu; if the viewer does not suit it (the drums on the piano), it moves to its
+        native viewer. Choosing the own part leaves it as "my part" (it follows Play along)."""
         part = self.find_part(track)
         if part is None:
             return
@@ -257,8 +257,8 @@ class StageSlots(QObject):
         self.refresh_bars()
 
     def show_part_in_its_viewer(self, track: str) -> bool:
-        """"Open my notes in their viewer" (Play along, TRK-09): the part on top, in its native viewer. False if the work
-        does not have that part."""
+        """"Open my notes in their viewer" (Play along, TRK-09): the part on top, in its native viewer. False if the
+        work does not have that part."""
         part = self.find_part(track)
         if part is None:
             return False
@@ -283,7 +283,8 @@ class StageSlots(QObject):
         part = self.part_of(self._menu_viewer) if self._menu_viewer else resolve_part(
             self.parts, StageSlot(""), self.play_along_track())
         others = tuple(slot.viewer for slot in self.slots if slot.viewer != self._menu_viewer)
-        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else FALLBACK_INSTRUMENT, others), self._menu_viewer,
+        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else FALLBACK_INSTRUMENT, others),
+                                     self._menu_viewer,
                                     self._stage_part_choices())
         self.viewer_menu.popup(self._anchor_point(anchor, self._menu_viewer))
 
@@ -353,8 +354,8 @@ class StageSlots(QObject):
             self.part_menu.set_rows(self.part_rows(self._menu_viewer))
 
     def transcribe(self, track: str) -> None:
-        """"Transcribe" of the Part menu: the separated track queues transcribe-track with its instrument (it shows in the
-        jobs panel with its progress, its log and Cancel); the piano and the mix run their pipeline step."""
+        """"Transcribe" of the Part menu: the separated track queues transcribe-track with its instrument (it shows in
+        the jobs panel with its progress, its log and Cancel); the piano and the mix run their pipeline step."""
         part = self.find_part(track)
         if part is None or self.work_root is None or not part.can_transcribe:
             return

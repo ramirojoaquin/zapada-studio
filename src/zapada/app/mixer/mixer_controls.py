@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import bind_call, translate
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 
 FLOOR_DB = -60.0
 # The meter falls at this speed (fraction of the scale per second) and holds the peak a while before falling.
@@ -93,8 +93,7 @@ class ChannelMeter(QWidget):
 
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "Level meter, left and right. Click to clear the clip light")
-        hint_lines = self.toolTip().split("\n")[1:]
-        self.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self, tooltip)
 
     def shown(self) -> tuple[float, float]:
         return self._shown[0], self._shown[1]
@@ -214,8 +213,7 @@ class ChannelFader(QWidget):
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "{name}: {db} dB ({percent} %)").format(
             name=self._label_text(), db=format_db(self._percent, self.exponent), percent=f"{self._percent:.4g}")
-        hint_lines = self.toolTip().split("\n")[1:]
-        self.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self, tooltip)
 
     def _track_bounds(self) -> tuple[int, int]:
         half = self.HANDLE_HEIGHT // 2
@@ -313,8 +311,7 @@ class PanControl(QWidget):
 
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "Pan: {value}").format(value=pan_text(self._percent))
-        hint_lines = self.toolTip().split("\n")[1:]
-        self.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self, tooltip)
 
     def _x_of(self, percent: int) -> float:
         span = self.width() - 2 * self.MARGIN
@@ -465,8 +462,7 @@ class EqKnob(QWidget):
 
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "{name}: {value}").format(name=self._label(), value=self._format(self._value))
-        hint_lines = self.toolTip().split("\n")[1:]
-        self.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self, tooltip)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:

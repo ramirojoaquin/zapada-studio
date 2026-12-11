@@ -40,7 +40,8 @@ def test_states_done_missing_outdated_and_not_applicable(tmp_path):
 
 def test_an_empty_work_only_has_fetch_to_do(tmp_path):
     estados = pipeline.derive_stage_states(WorkPaths(tmp_path))
-    sin_modo = {"separate-stems", "separate-vocals", "separate-drums", "transcribe-tracks", "transcribe-piano-stem",
+    sin_modo = {"separate-stems", "curate-stems", "separate-vocals", "separate-drums", "transcribe-tracks",
+                "transcribe-piano-stem",
                "lyrics", "separate-others"}
     assert all(state.status == StageStatus.MISSING for stage, state in estados.items() if stage not in sin_modo)
     assert all(estados[stage].status == StageStatus.NOT_APPLICABLE for stage in sin_modo)
@@ -102,6 +103,16 @@ def test_arguments_of_each_step(tmp_path):
     assert rehacer == ["fetch", "https://example.com/v", str(paths.root), "--title", "Obra", "--force"]
     local = {"title": "L", "source_url": (tmp_path / "mi video.mp4").as_uri()}
     assert pipeline.stage_arguments("fetch", paths, local, False)[1] == str(tmp_path / "mi video.mp4")
+
+
+def test_the_score_step_carries_the_draft_texts_it_is_given(tmp_path):
+    paths = imported_work(tmp_path)
+    document = pipeline.read_work_document(paths)
+    labels = pipeline.ScoreDraftLabels("Borrador automático", "{part}, mano derecha", "{part}, mano izquierda")
+    assert pipeline.stage_arguments("score", paths, document, False, labels) == [
+        "score", str(paths.root), "--composer", "Borrador automático", "--right-hand", "{part}, mano derecha",
+        "--left-hand", "{part}, mano izquierda"]
+    assert pipeline.stage_arguments("score", paths, document, False) == ["score", str(paths.root)]
 
 
 def test_during_the_video_phase_the_audio_enables_the_steps_that_only_use_it(tmp_path):

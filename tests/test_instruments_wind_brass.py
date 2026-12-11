@@ -63,7 +63,8 @@ def test_el_puntaje_de_timbre_suma_su_peso_al_registro():
     favored = "tenor-sax"
     with_timbre = {
         item.instrument_id: item.score
-        for item in suggest_saxophones(melody, saxophones, timbre_score=lambda identifier: 1.0 if identifier == favored else 0.0)
+        for item in suggest_saxophones(melody, saxophones,
+                                       timbre_score=lambda identifier: 1.0 if identifier == favored else 0.0)
     }
     assert with_timbre[favored] - without[favored] == pytest.approx(TIMBRE_WEIGHT)
     assert with_timbre["alto-sax"] == pytest.approx(without["alto-sax"])

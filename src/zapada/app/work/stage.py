@@ -249,8 +249,8 @@ class Stage(QWidget):
         self._apply_visibility()
 
     def sizeHint(self) -> QSize:
-        """The stage asks only for its minimum height: it takes the rest by stretch, so the strip of the multitrack (which
-        asks for the height of all its lanes) does not shrink when there is room."""
+        """The stage asks only for its minimum height: it takes the rest by stretch, so the strip of the multitrack
+        (which asks for the height of all its lanes) does not shrink when there is room."""
         hint = super().sizeHint()
         hint.setHeight(self.minimumSizeHint().height())
         return hint
@@ -311,10 +311,6 @@ class Stage(QWidget):
         self.piano_body_layout.insertWidget(0, self.restore_buttons[first])
         self.piano_body_layout.addWidget(self.restore_buttons[second])
 
-    def ordered_parts(self) -> tuple[str, ...]:
-        """The video and, inside the piano viewer, the keyboard and the notes in the order of the mode."""
-        return ("video", *PIANO_PART_ORDER[self.roll_mode])
-
     # Viewers: which slot shows each one.
 
     def set_slots(self, slots: tuple[StageSlot, ...]) -> None:
@@ -367,22 +363,24 @@ class Stage(QWidget):
     # Heights: video and viewers, and inside the piano the keyboard and the notes.
 
     def sizes_to_save(self, saved: list[int]) -> list[int]:
-        """[video, viewers, first and second part of the piano in the order of the mode]: the ones shown now and, for the
-        hidden ones, the saved ones (or the defaults), so they get their height back when shown again."""
+        """[video, viewers, first and second part of the piano in the order of the mode]: the ones shown now and, for
+        the hidden ones, the saved ones (or the defaults), so they get their height back when shown again."""
         sizes = list(saved) if len(saved) == STAGE_SIZE_COUNT else list(DEFAULT_SIZES[self.roll_mode])
         video_size, viewers_size = self.splitter.sizes()
         if self.is_part_shown("video") and video_size > 0:
             sizes[0] = video_size
         if self.slots and viewers_size > 0:
             sizes[1] = viewers_size
-        for position, (name, size) in enumerate(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes(), strict=False)):
+        for position, (name,
+                       size) in enumerate(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes(),
+                                              strict=False)):
             if self.is_part_shown(name) and size > 0:
                 sizes[2 + position] = size
         return sizes
 
     def refresh_palette(self) -> None:
-        """The data palette changed: the keyboard, the falling notes and the full screen keyboards take the colors of the
-        theme again (the change invalidates their drawing caches)."""
+        """The data palette changed: the keyboard, the falling notes and the full screen keyboards take the colors of
+        the theme again (the change invalidates their drawing caches)."""
         for widget in (self.keyboard, self.falling, self.overlay_keyboard, self.floating_keyboard.keyboard):
             widget.set_palette(visual_palette())
         self.update()
@@ -405,8 +403,8 @@ class Stage(QWidget):
         self._apply_visibility()
 
     def set_video_collapsed(self, is_collapsed: bool) -> None:
-        """A work without video with a part open in the multitrack does not leave the black video frame above its viewer:
-        the player still carries the audio although the frame is not shown (as with the multitrack alone)."""
+        """A work without video with a part open in the multitrack does not leave the black video frame above its
+        viewer: the player still carries the audio although the frame is not shown (as with the multitrack alone)."""
         if is_collapsed != self.is_video_collapsed:
             self.is_video_collapsed = is_collapsed
             self._apply_visibility()
@@ -442,8 +440,8 @@ class Stage(QWidget):
         self.update_video_rect()
 
     def _apply_restore_buttons_visibility(self) -> None:
-        """The show-again strips: only out of full screen and only for what was closed (the video of a work without video
-        is not offered; without any viewer, the strip opens the Viewer menu)."""
+        """The show-again strips: only out of full screen and only for what was closed (the video of a work without
+        video is not offered; without any viewer, the strip opens the Viewer menu)."""
         can_restore = not self.is_fullscreen
         has_piano = PIANO_VIEWER in self.shown_viewers()
         self.restore_buttons["video"].setVisible(
@@ -453,8 +451,8 @@ class Stage(QWidget):
         self.viewer_restore_button.setVisible(can_restore and not self.slots)
 
     def is_part_shown(self, part: str) -> bool:
-        """In full screen the video shows and, if it goes below, the keyboard; the notes hide. The keyboard and the notes
-        show only with the piano viewer on the stage."""
+        """In full screen the video shows and, if it goes below, the keyboard; the notes hide. The keyboard and the
+        notes show only with the piano viewer on the stage."""
         if part == "video":
             return self.is_fullscreen or self.visible_parts["video"]
         if self.is_fullscreen:

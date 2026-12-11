@@ -27,18 +27,19 @@ from PySide6.QtWidgets import (
 
 from zapada.app.mixer.curation_widgets import CurationSection
 from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
+from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
-from zapada.app.ui.data_names import candidate_name, discarded_name, unit_name
+from zapada.app.ui.data_names import candidate_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
-from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.ui.track_visuals import node_color, node_icon, node_label, part_label, track_label
+from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
+from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label, track_label
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks
-from zapada.separation.stems import OTHERS_STEM
+from zapada.separation.stems import DRUMS_STEM, OTHERS_STEM, VOCALS_STEM
 
 DEFAULT_VOLUME_PERCENT = TrackSettings().volume_percent
 ROW_ICON_SIZE = 18
@@ -131,9 +132,7 @@ class TrackVolume(QWidget):
         self.volume_changed.emit(value)
 
     def _refresh_tooltip(self) -> None:
-        tooltip = self.tr("Volume: {percent} %").format(percent=self.slider.value())
-        hint_lines = self.slider.toolTip().split("\n")[1:]
-        self.slider.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self.slider, self.tr("Volume: {percent} %").format(percent=self.slider.value()))
 
 
 def make_toggle_letter(letter: Text, object_name: str, tooltip: Text) -> QToolButton:
@@ -206,7 +205,8 @@ class TrackRow(QFrame):
         # something folded from Other.
         self.options_button: IconButton | None = None
         if has_options:
-            self.options_button = IconButton("ph.dots-three-vertical", lambda: translate("TracksPanel", "What was found in Other"),
+            self.options_button = IconButton("ph.dots-three-vertical",
+                                             lambda: translate("TracksPanel", "What was found in Other"),
                                              size=CARET_SIZE)
             self.options_button.setObjectName("TrackOptions")
             self.options_button.clicked.connect(lambda: self.options_requested.emit(self.node.id))
@@ -324,8 +324,10 @@ class TracksPanel(QWidget):
     transcribe_requested = Signal(str)
     expanded_changed = Signal(tuple)
     optimize_requested = Signal()
-    # A decision about the Other curation: head, action of user_decisions and the candidate of an answer.
+    # A decision about the curation: head or SW track, action of user_decisions and the candidate of an answer.
     curation_requested = Signal(str, str, object)
+    # Another sensitivity for the curation of the work (stem_curation.SENSITIVITIES).
+    sensitivity_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -341,11 +343,13 @@ class TracksPanel(QWidget):
         self.presets = SegmentedControl()
         self.presets.setProperty("size", "large")
         self.presets.add_option(MixPreset.ALL, lambda: translate("TracksPanel", "All"),
-                                lambda: translate("TracksPanel", "Everything sounds: the original recording, with Play along off"))
+                                lambda: translate("TracksPanel",
+                                                  "Everything sounds: the original recording, with Play along off"))
+        self._is_play_along_possible = True
         self.presets.add_option(MixPreset.WITHOUT_MY_PART, lambda: translate("TracksPanel", "Without my part"),
-                                lambda: translate("TracksPanel", "Turns Play along on: your part goes quiet so you can play it"))
+                                lambda: self._part_preset_tooltip(MixPreset.WITHOUT_MY_PART))
         self.presets.add_option(MixPreset.ONLY_MY_PART, lambda: translate("TracksPanel", "Only my part"),
-                                lambda: translate("TracksPanel", "Only your part sounds, to learn it"))
+                                lambda: self._part_preset_tooltip(MixPreset.ONLY_MY_PART))
         self.presets.selected.connect(lambda key: self.preset_requested.emit(MixPreset(key)))
         enable_reset_on_right_click(self.presets, lambda: self.presets.choose(MixPreset.ALL),
                                     lambda: translate("TracksPanel", "All"))
@@ -359,6 +363,7 @@ class TracksPanel(QWidget):
             lambda key, choice: self.curation_requested.emit(key, "answer", choice))
         self.curation_section.recover_requested.connect(
             lambda key: self.curation_requested.emit(key, "recover", None))
+        self.curation_section.sensitivity_requested.connect(self.sensitivity_requested)
         self.rows_layout.addWidget(self.curation_section)
         self.rows_layout.addStretch(1)
         self.scroll = QScrollArea()
@@ -366,7 +371,8 @@ class TracksPanel(QWidget):
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(self.rows_widget)
-        self.optimize_button = make_button(lambda: translate("TracksPanel", "Optimize"), self._optimize_tooltip, "ph.lightning")
+        self.optimize_button = make_button(lambda: translate("TracksPanel", "Optimize"), self._optimize_tooltip,
+                                           "ph.lightning")
         self.optimize_notice = make_caption("", "MixNotice")
         self.optimize_notice.hide()
         self.optimize_status = make_caption("", "MixStatus")
@@ -393,6 +399,21 @@ class TracksPanel(QWidget):
         self._footer_position += 1
 
     # Tree and state
+
+    def set_play_along_possible(self, is_possible: bool) -> None:
+        """Without Yo toco (a single kept track) the shortcuts that need your part are off, with the reason."""
+        self._is_play_along_possible = is_possible
+        for preset in (MixPreset.WITHOUT_MY_PART, MixPreset.ONLY_MY_PART):
+            button = self.presets.button(preset)
+            button.setEnabled(is_possible)
+            button.setToolTip(self._part_preset_tooltip(preset))
+
+    def _part_preset_tooltip(self, preset: MixPreset) -> str:
+        if not self._is_play_along_possible:
+            return play_along_unavailable_text()
+        if preset == MixPreset.WITHOUT_MY_PART:
+            return translate("TracksPanel", "Turns Play along on: your part goes quiet so you can play it")
+        return translate("TracksPanel", "Only your part sounds, to learn it")
 
     def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = (),
                  curation: CuratedTracks | None = None) -> None:
@@ -515,10 +536,10 @@ class TracksPanel(QWidget):
         fold = self.curation.fold_of(track) if self.curation is not None else None
         for head in fold.heads if fold is not None else ():
             if head.is_folded:
-                text = self.tr("Return {name} to Other").format(name=discarded_name(head))
+                text = self.tr("Return {name} to Other").format(name=discarded_label(head))
                 commands.append(CurationCommand(head.key, "unfold", None, text, text))
             else:
-                text = self.tr("Add {name} back to {track}").format(name=discarded_name(head), track=node_label(node))
+                text = self.tr("Add {name} back to {track}").format(name=discarded_label(head), track=node_label(node))
                 commands.append(CurationCommand(head.key, "fold", None, text, text))
         return commands
 
@@ -534,7 +555,8 @@ class TracksPanel(QWidget):
                 unit.key, "answer", candidate, "",
                 self.tr("{name}: it is {candidate}").format(name=unit_name(unit), candidate=candidate_name(candidate)))
                 for candidate in unit.candidates)
-        commands.extend(CurationCommand(head.key, "recover", None, "", self.tr("Recover {name}").format(name=discarded_name(head)))
+        commands.extend(CurationCommand(head.key, "recover", None, "",
+                                        self.tr("Recover {name}").format(name=discarded_label(head)))
                         for head in self.curation.discarded if head.is_recoverable)
         return commands
 
@@ -563,18 +585,18 @@ class TracksPanel(QWidget):
     def _detail_for(self, node: TrackNode, state: MixState, is_mine: bool) -> Text:
         if is_mine and state.is_your_part_enabled:
             if state.your_part.mode == PartMode.GUIDE:
-                return lambda: translate("TracksPanel", "Low guide, {percent} %").format(percent=state.your_part.guide_percent)
+                return lambda: translate("TracksPanel", "Low guide, {percent} %").format(
+                    percent=state.your_part.guide_percent)
             return lambda: translate("TracksPanel", "Muted: you play it")
         if node.unit is not None:
             return self._unit_detail(node)
-        if node.id == "drums" and node.children:
-            return lambda: translate("TracksPanel", "{count} pieces").format(count=len(node.children))
-        if node.id == "vocals" and node.children:
+        if node.id == DRUMS_STEM and node.children:
+            return lambda: translate("TracksPanel", "%n pieces", None, len(node.children))
+        if node.id == VOCALS_STEM and node.children:
             return lambda: translate("TracksPanel", "Lead and backing")
         if node.id == OTHERS_STEM and node.children:
             count = sum(1 for unit in node.nodes() if unit is not node and not unit.children)
-            return lambda: translate("TracksPanel", "1 instrument") if count == 1 \
-                else translate("TracksPanel", "{count} instruments").format(count=count)
+            return lambda: translate("TracksPanel", "%n instruments", None, count)
         fold = self.curation.fold_of(node.id) if self.curation is not None else None
         if fold is not None and any(head.is_folded for head in fold.heads):
             return lambda: translate("TracksPanel", "{gain} dB from Other").format(gain=f"{fold.delta_db:+.1f}")
@@ -593,7 +615,7 @@ class TracksPanel(QWidget):
         if not unit.is_confirmed:
             return lambda: translate("TracksPanel", "Not confirmed")
         if node.children:
-            return lambda: translate("TracksPanel", "{count} instruments").format(count=len(node.children))
+            return lambda: translate("TracksPanel", "%n instruments", None, len(node.children))
         if unit.is_recovered:
             return lambda: translate("TracksPanel", "Recovered by you")
         if unit.also_in:
@@ -613,7 +635,8 @@ class TracksPanel(QWidget):
         else:
             self.source_label.setText(translate("TracksPanel", "Playing the mix of the tracks"))
         texts = {
-            "idle": (self.tr("Optimize"), self.tr("Mixing live. If playback stutters, Optimize plays a rendered file.")),
+            "idle": (self.tr("Optimize"),
+                     self.tr("Mixing live. If playback stutters, Optimize plays a rendered file.")),
             "running": (self.tr("Optimizing..."), self.tr("Rendering the mix to a file.")),
             "ready": (self.tr("Optimized"), self.tr("Playing the rendered file: the processor rests.")),
             "invalidated": (self.tr("Optimize again"), self.tr("Mixing live.")),

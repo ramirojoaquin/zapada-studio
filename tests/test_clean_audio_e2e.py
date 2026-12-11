@@ -22,13 +22,15 @@ RATE = 22050
 
 @pytest.fixture(autouse=True)
 def confirm_quit_with_jobs(monkeypatch):
-    """Si un trabajo sigue en curso al cerrar la ventana (por ejemplo, tras una aserción fallida), cerrar pregunta con un
-    cuadro modal y la prueba no terminaría nunca: responde que sí, como lo haría la persona, y la cola cancela el trabajo."""
+    """Si un trabajo sigue en curso al cerrar la ventana (por ejemplo, tras una aserción fallida), cerrar pregunta con
+    un cuadro modal y la prueba no terminaría nunca: responde que sí, como lo haría la persona, y la cola cancela el
+    trabajo."""
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **keywords: QMessageBox.StandardButton.Yes)
 
 
 def tick(check) -> None:
-    """Clic en el cuadro de marca (un QCheckBox solo responde sobre su cuadro y su texto, no sobre el resto de la fila)."""
+    """Clic en el cuadro de marca (un QCheckBox solo responde sobre su cuadro y su texto, no sobre el resto de la
+    fila)."""
     click(check, QPoint(6, check.height() // 2))
 
 

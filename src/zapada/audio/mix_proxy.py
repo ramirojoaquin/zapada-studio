@@ -2,10 +2,10 @@
 y modo) renderizada a un archivo, para que reproducirla cueste lo que cuesta leer un archivo. Sin Qt.
 
 El archivo vive en la carpeta de proxies (`zapada.works.work.mix_proxy_path`), con el id de la obra y una clave de la
-configuración en el nombre: `<id>-mix-<clave>.flac`. La clave cambia con cualquier cosa que cambie el sonido (y con el manifiesto de las
-pistas), así un proxy nunca suena con otra configuración. El render usa el mismo pipeline que la mezcla en vivo
-(el mismo R3 y las mismas opciones) desde el principio de la obra; el resultado dura la obra dividida por la
-velocidad.
+configuración en el nombre: `<id>-mix-<clave>.flac`. La clave cambia con cualquier cosa que cambie el sonido (y con el
+manifiesto de las pistas), así un proxy nunca suena con otra configuración. El render usa el mismo pipeline que la
+mezcla en vivo (el mismo R3 y las mismas opciones) desde el principio de la obra; el resultado dura la obra dividida por
+la velocidad.
 
 Uso (lo encola la app como trabajo de CPU): python -m zapada.audio.mix_proxy <carpeta-obra> --output <archivo>
 --speed 0.8 --pitch 0 [--coupled] --gain voces=1.0 --gain bajo=0.5 ... [--pan voces=-0.3 ...] [--eq bajo=<json> ...]"""
@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import json
 import logging
-import signal
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -26,7 +25,8 @@ from zapada.audio.equalizer import EqChain, chain_from_text, chain_to_text
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.files import atomic_destination
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.transcription.section_split import line_files, section_of
@@ -36,7 +36,6 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = MIX_PROXY_STAGE
 RENDER_STEP = "render-mix"
 RENDER_BLOCK_FRAMES = 16384
 PROXY_SUBTYPE = "PCM_24"
@@ -48,9 +47,11 @@ def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_
               manifest_stamp: int, pans: dict[str, float] | None = None,
               eqs: dict[str, EqChain] | None = None) -> str:
     """Clave de la configuración: ganancias (redondeadas), panoramas (solo los que no están al centro, así las claves
-    de las mezclas sin panorama no cambian), ecualizadores (solo los que no son planos), velocidad, transposición, modo y la fecha del manifiesto."""
+    de las mezclas sin panorama no cambian), ecualizadores (solo los que no son planos), velocidad, transposición, modo
+    y la fecha del manifiesto."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
-               "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled, "stems": manifest_stamp}
+               "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled,
+               "stems": manifest_stamp}
     off_center = {name: round(pan, GAIN_DIGITS) for name, pan in sorted((pans or {}).items()) if pan != 0.0}
     if off_center:
         payload["pans"] = off_center
@@ -63,17 +64,43 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
                     gains: dict[str, float], pans: dict[str, float] | None = None,
                     eqs: dict[str, EqChain] | None = None) -> list[str]:
     """Argumentos del CLI para encolar el render."""
-    arguments = [STAGE_ID, str(work_root), "--output", str(output), "--speed", repr(speed),
-                 "--pitch", repr(float(pitch_semitones))]
+    return [MIX_PROXY_STAGE, str(work_root), "--output", str(output),
+            *mix_arguments(speed, repr(float(pitch_semitones)), is_coupled, gains, pans, eqs)]
+
+
+def mix_arguments(speed: float, pitch: str, is_coupled: bool, gains: dict[str, float] | None,
+                  pans: dict[str, float] | None, eqs: dict[str, EqChain] | None, *, fine_semitones: float | None = None,
+                  is_original_audio: bool = False) -> list[str]:
+    """The mix options shared by the proxy and the exports (`add_mix_options` reads them back): speed, pitch as the
+    command line writes it, fine tuning and the original audio (exports only), and the gain, pan (only the off-center
+    ones) and equalizer of each track."""
+    arguments = ["--speed", repr(float(speed)), "--pitch", pitch]
+    if fine_semitones is not None:
+        arguments += ["--fine", repr(float(fine_semitones))]
     if is_coupled:
         arguments.append("--coupled")
-    for name, gain in sorted(gains.items()):
+    if is_original_audio:
+        arguments.append("--original-audio")
+    for name, gain in sorted((gains or {}).items()):
         arguments += ["--gain", f"{name}={gain!r}"]
     for name, pan in sorted((pans or {}).items()):
         if pan != 0.0:
             arguments += ["--pan", f"{name}={pan!r}"]
-    arguments += eq_arguments(eqs)
-    return arguments
+    return arguments + eq_arguments(eqs)
+
+
+def add_mix_options(parser: argparse.ArgumentParser, *, is_export: bool) -> None:
+    """Declares the options `mix_arguments` writes. An export takes the pitch in whole semitones plus `--fine`, and
+    `--original-audio`; the proxy takes the whole pitch as one number."""
+    parser.add_argument("--speed", type=float, default=1.0)
+    parser.add_argument("--pitch", type=int if is_export else float, default=0)
+    if is_export:
+        parser.add_argument("--fine", type=float, default=0.0)
+        parser.add_argument("--original-audio", action="store_true")
+    parser.add_argument("--coupled", action="store_true")
+    parser.add_argument("--gain", type=parse_gain, action="append")
+    parser.add_argument("--pan", type=parse_gain, action="append")
+    parser.add_argument("--eq", type=parse_eq, action="append")
 
 
 def eq_arguments(eqs: dict[str, EqChain] | None) -> list[str]:
@@ -119,10 +146,6 @@ def parse_eq(text: str) -> tuple[str, EqChain]:
         raise argparse.ArgumentTypeError(f"ecualizador inválido en {text!r}: {error.info.detail}") from error
 
 
-class RenderCancelled(Exception):
-    """El trabajo se canceló (SIGTERM de la cola): se borra el archivo a medio escribir."""
-
-
 def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
                  gains: dict[str, float], reporter: ProgressReporter, pans: dict[str, float] | None = None,
                  eqs: dict[str, EqChain] | None = None) -> None:
@@ -136,17 +159,15 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,
                           pans=pans, eqs=eqs)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_name(f".{output.name}.part")
     total_seconds = total / manifest.sample_rate
     try:
-        with soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE, format="FLAC") as target:
+        with (atomic_destination(output) as temporary,
+              soundfile.SoundFile(str(temporary), "w", manifest.sample_rate, 2, PROXY_SUBTYPE,
+                                  format="FLAC") as target):
             write_mix_range(pipeline, target, 0, total, lambda seconds: reporter.update(
                 RENDER_STEP, min(seconds, total_seconds), total_seconds, "seconds"))
-        temporary.replace(output)
     finally:
         pipeline.close()
-        temporary.unlink(missing_ok=True)
 
 
 def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: int,
@@ -164,42 +185,25 @@ def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: 
         report_seconds(pipeline.media_frame() / pipeline.sample_rate)
 
 
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise RenderCancelled()
-
-
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Renderiza la mezcla actual de las pistas a un proxy")
+    parser = argparse.ArgumentParser(prog=MIX_PROXY_STAGE,
+                                     description="Renderiza la mezcla actual de las pistas a un proxy")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=float, default=0.0)
-    parser.add_argument("--coupled", action="store_true")
-    parser.add_argument("--gain", type=parse_gain, action="append", default=[])
-    parser.add_argument("--pan", type=parse_gain, action="append", default=[])
-    parser.add_argument("--eq", type=parse_eq, action="append", default=[])
+    add_mix_options(parser, is_export=False)
     options = parser.parse_args(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(RENDER_STEP)])
-    reporter.start(RENDER_STEP)
-    try:
-        render_proxy(options.work_root, options.output, options.speed, options.pitch, options.coupled,
-                     dict(options.gain), reporter, dict(options.pan), dict(options.eq))
-    except RenderCancelled:
-        logger.info("Render del proxy cancelado: %s", options.output)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo renderizar el proxy %s: %s", options.output, error.info)
-        reporter.fail(RENDER_STEP, error.info)
-        return 1
-    except OSError as error:
-        logger.error("No se pudo escribir el proxy %s: %s", options.output, error)
-        reporter.fail(RENDER_STEP, ErrorInfo("mix-proxy-write-failed", {"path": str(options.output)}, str(error)))
-        return 1
-    reporter.done(RENDER_STEP)
-    return 0
+
+    def render() -> None:
+        reporter.start(RENDER_STEP)
+        render_proxy(options.work_root, options.output, options.speed, float(options.pitch), options.coupled,
+                     dict(options.gain or []), reporter, dict(options.pan or []), dict(options.eq or []))
+        reporter.done(RENDER_STEP)
+
+    return run_cancellable_job(render, reporter, lambda: RENDER_STEP, f"the mix proxy {options.output}",
+                               lambda error: ErrorInfo("mix-proxy-write-failed", {"path": str(options.output)},
+                                                       str(error)))
 
 
 if __name__ == "__main__":

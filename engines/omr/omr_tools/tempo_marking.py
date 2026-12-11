@@ -17,7 +17,8 @@ DEFAULT_BPM = 120.0
 TEXT_TAGS = ("words", "credit-words", "movement-title", "work-title", "creator")
 # Duration in quarter notes of the figure that carries the metronome mark
 BEAT_UNIT_QUARTERS = {"whole": 4.0, "half": 2.0, "quarter": 1.0, "eighth": 0.5, "16th": 0.25}
-# Range of beats per minute of each word; the two equal ends are those the article gives as open ("and below", "and above")
+# Range of beats per minute of each word; the two equal ends are those the article gives as open ("and below", "and
+# above")
 TEMPO_RANGES: dict[str, tuple[float, float]] = {
     "larghissimo": (24, 24),
     "adagissimo": (24, 40),

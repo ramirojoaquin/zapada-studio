@@ -140,7 +140,8 @@ class PracticeJournal(QObject):
         return total.hits, total.wrong, total.chords_ok, total.chords_total
 
     def _flush(self) -> None:
-        """Moves the current span into the history (joined to the previous one if same day, speed and loop) and saves it."""
+        """Moves the current span into the history (joined to the previous one if same day, speed and loop) and saves
+        it."""
         if self._path is None:
             return
         counts = self._wait_counts()

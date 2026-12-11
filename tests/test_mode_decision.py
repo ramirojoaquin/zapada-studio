@@ -7,11 +7,11 @@ import json
 import pytest
 from PySide6.QtCore import QSettings
 
-from zapada.app.library.import_session import ImportSession, ModeQuestion, NewWorkRequest
-from zapada.app.library.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.import_session import ImportSession, ModeQuestion, NewWorkRequest
+from zapada.app.tasks.jobs import Job, JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.step_labels import stage_row_label
 from zapada.works import pipeline
@@ -65,8 +65,8 @@ def test_a_safe_detection_has_only_its_mode_and_a_doubtful_one_offers_band_and_o
     assert candidate_modes(decide_mode(clap(orchestra=0.45, band=0.55), None)) == (MODE_BAND, MODE_ORCHESTRA)
 
 
-def test_only_the_analysis_serves_both_band_and_orchestra():
-    assert pipeline.shared_steps((MODE_BAND, MODE_ORCHESTRA)) == ["analyze"]
+def test_the_analysis_and_the_separation_serve_both_band_and_orchestra():
+    assert pipeline.shared_steps((MODE_BAND, MODE_ORCHESTRA)) == ["separate-stems", "analyze", "curate-stems"]
     assert "score" not in pipeline.shared_steps((MODE_ORCHESTRA, MODE_PIANO_SOLO))
 
 
@@ -132,7 +132,7 @@ def test_a_safe_detection_counts_down_and_continues_with_the_detected_mode(sessi
     assert stages(session) == ["detect-mode", "analyze"]
     clock.now += 6
     qtbot.waitUntil(lambda: session.mode_question == ModeQuestion.NONE, timeout=1000)
-    assert stages(session)[-1] == "separate-stems"
+    assert stages(session)[-2:] == ["separate-stems", "curate-stems"]
     assert read_mode(pipeline.read_work_document(WorkPaths(session.root))).chosen_by == CHOSEN_BY_DETECTION
 
 
@@ -145,7 +145,7 @@ def test_asking_to_change_the_mode_stops_the_countdown(session, clock, qtbot):
     assert session.mode_question == ModeQuestion.CHOOSING
     assert stages(session) == ["detect-mode", "analyze"]
     session.choose_mode(MODE_PIANO_SOLO)
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
 
 
 def test_the_countdown_cannot_be_stopped_when_it_is_not_running(session):
@@ -157,7 +157,7 @@ def test_accepting_the_detected_mode_keeps_it_as_a_detection(session):
     finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
     session.accept_detected_mode()
     assert session.mode_question == ModeQuestion.NONE
-    assert stages(session)[-1] == "separate-stems"
+    assert stages(session)[-2:] == ["separate-stems", "curate-stems"]
     assert read_mode(pipeline.read_work_document(WorkPaths(session.root))).chosen_by == CHOSEN_BY_DETECTION
 
 
@@ -178,14 +178,15 @@ def test_changing_the_detected_mode_records_the_users_choice(session):
     finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
     session.choose_mode(MODE_ORCHESTRA)
     assert session.mode_question == ModeQuestion.NONE
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
     stored = read_mode(pipeline.read_work_document(WorkPaths(session.root)))
     assert (stored.value, stored.chosen_by) == (MODE_ORCHESTRA, CHOSEN_BY_USER)
 
 
 @pytest.mark.parametrize(("mode", "is_doubtful", "scores", "expected"), [
     (MODE_BAND, False, {"clap": {"piano": 0.05, "orchestra": 0.1, "many": 0.85}}, "85 % band against 10 % orchestra"),
-    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}}, "90 % orchestra against 10 % band"),
+    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}},
+     "90 % orchestra against 10 % band"),
     (MODE_PIANO_SOLO, False, {"clap": {"piano": 0.8, "orchestra": 0.1, "many": 0.1}, "stem_shares": {"piano": 0.92}},
      "80 % confidence). After separating a short excerpt, the piano carries 92 % of the sound."),
     (MODE_BAND, True, {"clap": {"piano": 0.0, "orchestra": 0.45, "many": 0.55}}, "55 % like a band and 45 % like an "
@@ -210,9 +211,9 @@ def test_a_doubtful_detection_asks_and_does_not_continue_on_its_own(session, clo
     assert session.mode_question == ModeQuestion.DOUBTFUL
     clock.now += 3600
     assert session.mode_question == ModeQuestion.DOUBTFUL
-    assert stages(session) == ["detect-mode", "analyze"]
+    assert stages(session) == ["detect-mode", "analyze", "separate-stems", "curate-stems"]
     session.choose_mode(MODE_BAND)
-    assert stages(session) == ["detect-mode", "analyze", "separate-stems"]
+    assert stages(session) == ["detect-mode", "analyze", "separate-stems", "curate-stems"]
     stored = read_mode(pipeline.read_work_document(WorkPaths(session.root)))
     assert (stored.value, stored.chosen_by, stored.doubtful) == (MODE_BAND, CHOSEN_BY_USER, False)
 
@@ -221,7 +222,7 @@ def test_a_doubtful_detection_queues_the_shared_steps_that_were_not_queued(sessi
     analyze = next(job for job in session.jobs if job.stage == "analyze")
     session.jobs.remove(analyze)
     finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
-    assert stages(session) == ["detect-mode", "analyze"]
+    assert stages(session) == ["detect-mode", "separate-stems", "analyze", "curate-stems"]
 
 
 def test_choosing_without_a_question_does_nothing(session):
@@ -255,9 +256,38 @@ def test_the_list_announces_the_whole_import_from_the_start(session):
 def test_a_piano_decision_replaces_the_announcement_with_the_real_steps(session):
     finish_detection(session, ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
     session.accept_detected_mode()
-    assert session.expected_stages == []
-    assert stages(session)[-2:] == ["transcribe-audio", "score"]
+    assert session.expected_stages == ["separate-vocals", "separate-drums", "separate-others"]
+    assert stages(session)[-4:] == ["transcribe-audio", "score", "separate-stems", "curate-stems"]
     assert stage_row_label("transcribe-tracks") not in row_labels(session)
+
+
+def finish_curation(session) -> Job:
+    job = next(job for job in session.jobs if job.stage == "curate-stems")
+    job.status = JobStatus.DONE
+    session.continue_after(job)
+    return job
+
+
+def test_the_separation_of_a_doubtful_work_waits_for_the_mode_before_queuing_what_follows(session, monkeypatch):
+    queried = []
+    monkeypatch.setattr(pipeline, "steps_after_separation",
+                        lambda paths, wants_lyrics=True: queried.append(paths) or ["separate-vocals"])
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION, doubtful=True))
+    finish_curation(session)
+    assert queried == [] and "separate-vocals" not in stages(session)
+    assert session.has_follow_up
+    session.choose_mode(MODE_ORCHESTRA)
+    assert len(queried) == 1
+    assert stages(session)[-1] == "separate-vocals"
+
+
+def test_the_curation_of_a_decided_work_queues_what_follows_at_once(session, monkeypatch):
+    monkeypatch.setattr(pipeline, "steps_after_separation", lambda paths, wants_lyrics=True: ["separate-drums"])
+    finish_detection(session, ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
+    session.accept_detected_mode()
+    finish_curation(session)
+    assert stages(session)[-1] == "separate-drums"
+    assert session.expected_stages == []
 
 
 def test_a_band_decision_replaces_the_announcement_with_the_separation_steps(session):

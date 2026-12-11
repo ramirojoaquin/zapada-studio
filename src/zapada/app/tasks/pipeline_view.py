@@ -10,27 +10,23 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.app.library.file_filters import score_file_filters
-from zapada.app.library.import_quality import read_quality
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.tasks.job_widgets import LogView, StepList, make_label, set_property, set_text, small_button
+from zapada.app.tasks.import_quality import read_quality
+from zapada.app.tasks.job_widgets import LogView, StepList, make_label
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
-from zapada.app.tasks.step_labels import (
-    REMAINING_STEPS_LABEL,
-    format_clock,
-    format_device,
-    format_remaining,
-    stage_label,
-)
+from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_device, format_remaining, stage_label
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.controls import ElidedLabel, IconButton, set_property, set_text, small_button
+from zapada.app.ui.display_format import format_clock, format_percent
+from zapada.app.ui.file_filters import score_file_filters
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.works import pipeline
 from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
+from zapada.works.stages import FETCH_STAGE, IMPORT_SCORE_STAGE, LYRICS_STAGE
 from zapada.works.work import WorkPaths
 
 MAX_LISTED_FILES = 4
@@ -68,7 +64,8 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
     """(state, help) of a step this work cannot run, by why."""
     if reason in (pipeline.REASON_MIDI_NO_AUDIO, pipeline.REASON_SCORE_NO_AUDIO):
         return (translate("PipelineView", "This work has no rendered audio"),
-                translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
+                translate("PipelineView",
+                          "Install fluidsynth and a General MIDI soundfont, then import the file again"))
     if reason == pipeline.REASON_SCORE_NOTES:
         return (translate("PipelineView", "The notes come from the score"),
                 translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
@@ -76,21 +73,35 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
     if reason == pipeline.REASON_NO_MODE:
         return (translate("PipelineView", "This work has no separated instruments"),
                 translate("PipelineView", "Use \"Separate instruments\" in the Work panel to separate them"))
-    if reason == pipeline.REASON_MODE_NO_SEPARATION:
-        return (translate("PipelineView", "This kind of work is not separated"),
-                translate("PipelineView", "Piano solo and orchestra works are transcribed from the whole audio"))
+    if reason == pipeline.REASON_MODE_USES_MIX:
+        return (translate("PipelineView", "The notes come from the whole audio"),
+                translate("PipelineView", "Piano solo and orchestra works are separated to listen to each track, but "
+                                          "their notes are transcribed from the whole audio"))
+    if reason == pipeline.REASON_MODE_NO_LYRICS:
+        return (translate("PipelineView", "This kind of work has no lyrics"),
+                translate("PipelineView", "Lyrics are transcribed in band works"))
     if reason == pipeline.REASON_BAND_USES_STEM:
         return (translate("PipelineView", "The notes come from the separated piano"),
                 translate("PipelineView", "In a band work the piano is separated first and transcribed alone"))
-    if reason == pipeline.REASON_PIANO_STEM_SILENT:
-        return (translate("PipelineView", "The separated piano is silent"),
-                translate("PipelineView", "There is no piano to transcribe in this recording"))
+    if reason == pipeline.REASON_PIANO_DISCARDED:
+        return (translate("PipelineView", "The separated piano is in Discarded"),
+                translate("PipelineView", "There is no piano to transcribe in this recording. Recover the track in "
+                                          "the Tracks panel if it has one"))
     if reason == pipeline.REASON_NOT_AUDIO:
         return (translate("PipelineView", "This work has no audio to separate"),
                 translate("PipelineView", "Only works with a recording can be separated"))
-    if reason == pipeline.REASON_OTHER_STEM_SILENT:
-        return (translate("PipelineView", "The other instruments track is silent"),
-                translate("PipelineView", "There are no other instruments to separate in this recording"))
+    if reason == pipeline.REASON_OTHER_DISCARDED:
+        return (translate("PipelineView", "The other instruments track is in Discarded"),
+                translate("PipelineView", "There are no other instruments to separate in this recording. Recover the "
+                                          "track in the Tracks panel if it has some"))
+    if reason == pipeline.REASON_VOCALS_DISCARDED:
+        return (translate("PipelineView", "The vocals track is in Discarded"),
+                translate("PipelineView", "There are no vocals in this recording. Recover the track in the Tracks "
+                                          "panel if it has some"))
+    if reason == pipeline.REASON_DRUMS_NOT_SPLIT:
+        return (translate("PipelineView", "The drums are not split into pieces"),
+                translate("PipelineView", "The drums track is in Discarded, holds orchestral percussion or waits for "
+                                          "your answer in the Tracks panel"))
     if reason == pipeline.REASON_NO_LEAD_VOCALS:
         return (translate("PipelineView", "This work has no lead vocals track"),
                 translate("PipelineView", "Separate the lead and backing vocals first to get the lead vocals"))
@@ -162,7 +173,7 @@ def describe_running(job: Job, now: float) -> str:
     elif fraction is None:
         text = translate("PipelineView", "Running")
     else:
-        text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
+        text = translate("PipelineView", "Running {percent}").format(percent=format_percent(fraction))
     device = format_device(next((step.device for step in job.steps if step.device), ""))
     remaining = format_remaining(job.remaining(now))
     return "  ·  ".join(part for part in (text, device, remaining) if part)
@@ -315,7 +326,7 @@ class StageRow(QFrame):
 
     def _show_quality(self) -> None:
         """In the score import step, the optical reading report (repaired bars, triplets, notes)."""
-        quality = read_quality(self.paths) if self.stage == "import-score" and self.paths is not None else None
+        quality = read_quality(self.paths) if self.stage == IMPORT_SCORE_STAGE and self.paths is not None else None
         self.quality_label.setVisible(quality is not None and quality.has_repairs)
         if quality is not None and quality.has_repairs:
             self.quality_label.setText(quality.detail() + ("\n" + quality.warning() if quality.warning() else ""))
@@ -389,7 +400,7 @@ class StageRow(QFrame):
         self.status.setToolTip("")
         if state.status == StageStatus.DONE:
             text = describe_done(state, last_job, now)
-            if self.stage == "lyrics" and read_alignment(self.paths.lyrics_file) == ALIGNMENT_VERSE:
+            if self.stage == LYRICS_STAGE and read_alignment(self.paths.lyrics_file) == ALIGNMENT_VERSE:
                 note, help_text = lyrics_by_verse_texts()
                 text += f"  ·  {note}"
                 self.status.setToolTip(help_text)
@@ -426,13 +437,14 @@ class StageRow(QFrame):
             set_text(self.action, translate("PipelineView", "Redo"))
         else:
             self.mode = "run"
-            is_asking = self.stage == "import-score"
-            set_text(self.action, translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
+            is_asking = self.stage == IMPORT_SCORE_STAGE
+            set_text(self.action,
+                     translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
         set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
             self.action.setEnabled(False)
             self.action.setToolTip(not_applicable_texts(state.reason)[1])
-        elif blocked_reason and (not has_outputs or self.stage == "fetch"):
+        elif blocked_reason and (not has_outputs or self.stage == FETCH_STAGE):
             self.action.setEnabled(False)
             self.action.setToolTip(blocked_reason)
         elif self.mode == "redo":
@@ -480,6 +492,8 @@ class PipelineView(QWidget):
         self.clock = clock
         self.root: Path | None = None
         self.title = ""
+        # A job event while the view is hidden only marks it stale: the disk is read again when it shows.
+        self.is_stale = False
         self.title_label = ElidedLabel()
         self.title_label.setObjectName("JobTitle")
         self.caption = make_label("Muted")
@@ -559,6 +573,7 @@ class PipelineView(QWidget):
 
     def refresh(self) -> None:
         """Reads the state from the disk again (a few dozen stat calls) and combines it with the queue."""
+        self.is_stale = False
         if self.root is None:
             return
         paths = WorkPaths(self.root)
@@ -577,7 +592,7 @@ class PipelineView(QWidget):
                                               last.finished_wall > state.produced_at))
             missing = pipeline.missing_requirements(stage_id, states, scheduled)
             reason = describe_requirements(missing) if missing else ""
-            if stage_id == "fetch" and not has_source:
+            if stage_id == FETCH_STAGE and not has_source:
                 reason = translate("PipelineView", "The work does not say where its video came from")
             row.show_state(paths, state, job, last if is_failure else None, reason, now, last)
         plan = pipeline.plan_remaining(states, scheduled)
@@ -585,7 +600,7 @@ class PipelineView(QWidget):
         if plan.steps:
             steps = ", ".join(stage_label(step) for step in plan.steps)
             self.remaining_button.setToolTip(translate("PipelineView", "Runs in order: {steps}").format(steps=steps))
-        self.progress_button.setVisible(self.queue.active_job(self.root, "fetch") is not None)
+        self.progress_button.setVisible(self.queue.active_job(self.root, FETCH_STAGE) is not None)
 
     def _show_on_demand(self, paths: WorkPaths, stage_id: str, now: float) -> None:
         """The row of a job asked for from the work: hidden if the queue had none for this work."""
@@ -620,12 +635,26 @@ class PipelineView(QWidget):
             row.set_expanded(True)
         QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(row, 0, theme.SPACE_3))
 
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if self.is_stale:
+            self.refresh()
+
+    def _refresh_when_visible(self) -> None:
+        if self.isVisible():
+            self.refresh()
+        else:
+            self.is_stale = True
+
     def _on_job_event(self, job: Job) -> None:
         if self.root is not None and job.work_root == self.root:
-            self.refresh()
+            self._refresh_when_visible()
 
     def _on_job_changed(self, job: Job) -> None:
         if self.root is None or job.work_root != self.root:
+            return
+        if not self.isVisible():
+            self.is_stale = True
             return
         row = self.rows.get(job.stage)
         if row is None:
@@ -642,7 +671,7 @@ class PipelineView(QWidget):
             row.append_log(job, text)
 
     def _show_import_progress(self) -> None:
-        job = self.queue.active_job(self.root, "fetch") if self.root is not None else None
+        job = self.queue.active_job(self.root, FETCH_STAGE) if self.root is not None else None
         if job is not None:
             self.import_requested.emit(job)
 
@@ -650,7 +679,7 @@ class PipelineView(QWidget):
         if self.root is None:
             return
         score_file = None
-        if stage == "import-score":
+        if stage == IMPORT_SCORE_STAGE:
             score_file = ask_score_file(self)
             if score_file is None:
                 return

@@ -58,7 +58,8 @@ def test_stem_source_rejects_another_sample_rate(tmp_path):
 def test_render_sums_the_tracks_with_their_gains(tmp_path):
     write_tone(tmp_path / "a.wav", 220.0, 2000)
     write_tone(tmp_path / "b.wav", 330.0, 2000)
-    sources = {"a": StemSource("a", tmp_path / "a.wav", SAMPLE_RATE), "b": StemSource("b", tmp_path / "b.wav", SAMPLE_RATE)}
+    sources = {"a": StemSource("a", tmp_path / "a.wav", SAMPLE_RATE),
+               "b": StemSource("b", tmp_path / "b.wav", SAMPLE_RATE)}
     mix = render_block(sources, {"a": 1.0, "b": 0.5}, 0, 1000)
     expected = sources["a"].read(0, 1000) * 1.0 + sources["b"].read(0, 1000) * 0.5
     assert np.allclose(mix, expected, atol=1e-6)
@@ -69,7 +70,8 @@ def test_render_sums_the_tracks_with_their_gains(tmp_path):
 def test_render_at_the_same_frame_keeps_tracks_in_sync_after_a_seek(tmp_path):
     write_tone(tmp_path / "a.wav", 220.0, 5000)
     write_tone(tmp_path / "b.wav", 330.0, 5000)
-    sources = {"a": StemSource("a", tmp_path / "a.wav", SAMPLE_RATE), "b": StemSource("b", tmp_path / "b.wav", SAMPLE_RATE)}
+    sources = {"a": StemSource("a", tmp_path / "a.wav", SAMPLE_RATE),
+               "b": StemSource("b", tmp_path / "b.wav", SAMPLE_RATE)}
     gains = {"a": 1.0, "b": 1.0}
     first = render_block(sources, gains, 3000, 500)
     again = render_block(sources, gains, 3000, 500)

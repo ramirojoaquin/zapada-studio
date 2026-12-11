@@ -7,7 +7,8 @@ import time
 import pytest
 from mix_work import RATE, make_mix_work
 
-from zapada.audio.mix_host import MixHost, serve_mix
+from zapada.audio.host_loop import PARENT_WATCH_SECONDS
+from zapada.audio.mix_host import REPORT_INTERVAL_SECONDS, MixHost, serve_mix
 from zapada.audio.rubberband import open_stretcher_count
 from zapada.separation.stems import read_manifest
 
@@ -55,11 +56,12 @@ def test_loading_an_unreadable_track_fails_with_its_code(tmp_path):
 def test_playing_reports_the_heard_position_and_the_levels(host):
     assert host.handle(("open",))[0] == "opened"
     host.handle(("seek", 1.0, False))
+    started = time.monotonic()
     host.handle(("play", True))
-    time.sleep(0.3)
+    time.sleep(0.3)  # let it sound for a while, so the levels have something to measure
     name, seconds, stamp, levels, master = wait_for_report(host)
     assert name == "position"
-    assert seconds == pytest.approx(1.0 + (stamp - time.monotonic()) + 0.3, abs=0.15)
+    assert seconds == pytest.approx(1.0 + (stamp - started), abs=0.15)
     assert max(levels["vocals"]) > 0.05 and levels["bass"] == (0.0, 0.0)
     assert max(master) > 0.05
     assert host.handle(("close",))[0] == "closed"
@@ -159,3 +161,19 @@ def test_count_in_without_a_grid_starts_playing_at_once(host):
     host.handle(("seek", 0.0, False))
     host.handle(("count_in", 2))
     assert wait_for_report(host)[0] in ("counted_in", "position")
+
+
+def test_the_click_settings_survive_loading_another_work(host, tmp_path):
+    host.handle(("click", True, 0.6))
+    other = make_mix_work(tmp_path / "otra", seconds=2.0)
+    assert host.handle(("load", stem_paths_of(other), RATE, {"vocals": 1.0}, (1.0, 0, False)))[0] == "loaded"
+    assert host.output.click.is_enabled and host.output.click.gain == pytest.approx(0.6)
+
+
+def test_the_service_loop_waits_long_while_no_output_is_open(host):
+    assert host.poll_seconds() == PARENT_WATCH_SECONDS
+    host.handle(("open",))
+    assert host.poll_seconds() == pytest.approx(REPORT_INTERVAL_SECONDS / 2)
+    host.handle(("close",))
+    assert host.poll_seconds() == PARENT_WATCH_SECONDS
+    assert MixHost().poll_seconds() == PARENT_WATCH_SECONDS

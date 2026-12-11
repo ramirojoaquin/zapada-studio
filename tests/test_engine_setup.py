@@ -1,0 +1,210 @@
+"""Installing the AI engine of an installed app: manifests, the plan, the download from a local server, the install
+with uv, the check, the fall back to CPU, the state and how the app and the engines see the packages."""
+from __future__ import annotations
+
+import hashlib
+import http.server
+import json
+import os
+import sys
+import threading
+import zipfile
+from functools import partial
+from pathlib import Path
+
+import pytest
+
+from zapada.errors import CodedError
+from zapada.progress import PREFIX
+from zapada.runtime import engine_environment, engine_setup, gpu_probe
+
+
+def make_wheel(folder: Path, name: str, version: str, code: str) -> Path:
+    """A tiny pure Python wheel with one module named like the package."""
+    module = name.replace("-", "_")
+    dist_info = f"{module}-{version}.dist-info"
+    files = {f"{module}.py": code,
+             f"{dist_info}/METADATA": f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n",
+             f"{dist_info}/WHEEL": "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n"}
+    record = "".join(f"{path},,\n" for path in files) + f"{dist_info}/RECORD,,\n"
+    path = folder / f"{module}-{version}-py3-none-any.whl"
+    with zipfile.ZipFile(path, "w") as archive:
+        for file_name, content in {**files, f"{dist_info}/RECORD": record}.items():
+            archive.writestr(file_name, content)
+    return path
+
+
+@pytest.fixture
+def wheel_server(tmp_path):
+    served = tmp_path / "served"
+    served.mkdir()
+    handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(served))
+    handler.log_message = lambda *arguments: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield served, f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+def write_manifest(folder: Path, variant: str, wheels: list[Path], base_url: str, gfx: dict[str, str] | None = None):
+    entries = []
+    for wheel in wheels:
+        module, version = wheel.name.split("-")[:2]
+        name = module.replace("_", "-")
+        entry = {"name": name, "version": version, "filename": wheel.name, "url": f"{base_url}/{wheel.name}",
+                 "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(), "size": wheel.stat().st_size}
+        if gfx and name in gfx:
+            entry["gfx"] = gfx[name]
+        entries.append(entry)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"linux-{variant}.json").write_text(json.dumps(
+        {"format": 1, "platform": "linux", "variant": variant, "wheels": entries}), encoding="utf-8")
+
+
+@pytest.fixture
+def installed_app(tmp_path, monkeypatch, wheel_server):
+    served, base_url = wheel_server
+    gpu = make_wheel(served, "engine-gpu", "1.0", "DEVICE = 'gpu'\n")
+    cpu = make_wheel(served, "engine-cpu", "1.0", "DEVICE = 'cpu'\n")
+    common = make_wheel(served, "engine-common", "2.0", "VALUE = 42\n")
+    manifests = tmp_path / "manifests"
+    write_manifest(manifests, "cuda", [gpu, common], base_url)
+    write_manifest(manifests, "cpu", [cpu, common], base_url)
+    monkeypatch.setenv(engine_setup.MANIFEST_VARIABLE, str(manifests))
+    monkeypatch.setenv("ZAPADA_ENGINES_DIR", str(tmp_path / "engines"))
+    monkeypatch.setattr(engine_setup, "FIRST_START_MODELS", ())
+    return tmp_path / "engines"
+
+
+def cuda_selection():
+    return gpu_probe.Selection("cuda", "NVIDIA GeForce RTX 3070", "620.73")
+
+
+def progress_events(output: str) -> list[dict]:
+    return [json.loads(line.removeprefix(PREFIX)) for line in output.splitlines() if line.startswith(PREFIX)]
+
+
+def test_a_manifest_filters_the_rocm_families(tmp_path, wheel_server):
+    served, base_url = wheel_server
+    wheels = [make_wheel(served, name, "7.14", "") for name in ("rocm-sdk-core", "rocm-device-a", "rocm-device-b")]
+    write_manifest(tmp_path, "rocm", wheels, base_url, {"rocm-device-a": "gfx1100", "rocm-device-b": "gfx1201"})
+    manifest = engine_setup.manifest_for("rocm", tmp_path, "linux")
+    assert manifest.gfx_families == {"gfx1100", "gfx1201"}
+    assert [wheel.name for wheel in manifest.wheels_for("gfx1100")] == ["rocm-sdk-core", "rocm-device-a"]
+
+
+def test_an_unreadable_manifest_has_its_code(tmp_path):
+    (tmp_path / "linux-cpu.json").write_text("{", encoding="utf-8")
+    with pytest.raises(CodedError) as error:
+        engine_setup.manifest_for("cpu", tmp_path, "linux")
+    assert error.value.info.code == "engine-manifest-unreadable"
+
+
+def test_the_plan_adds_up_download_and_install_and_asks_the_probe_with_the_rocm_families(installed_app):
+    asked = {}
+
+    def probe(system=None, rocm_families=()):
+        asked["families"] = rocm_families
+        return cuda_selection()
+
+    plan = engine_setup.make_plan(platform="linux", probe=probe)
+    assert asked["families"] == set()
+    assert plan.selection.variant == "cuda" and [wheel.name for wheel in plan.wheels] == ["engine-gpu", "engine-common"]
+    assert plan.download_bytes == sum(wheel.size for wheel in plan.wheels)
+    assert plan.installed_bytes == int(plan.download_bytes * engine_setup.INSTALLED_PER_DOWNLOADED)
+    assert plan.has_space and plan.to_payload()["gpu_name"] == "NVIDIA GeForce RTX 3070"
+
+
+def test_only_an_installed_app_without_a_complete_engine_needs_the_setup(installed_app, monkeypatch):
+    assert engine_setup.needs_setup()
+    monkeypatch.delenv(engine_setup.MANIFEST_VARIABLE)
+    assert not engine_setup.needs_setup()
+
+
+def test_the_engine_installs_checks_and_is_importable(installed_app, monkeypatch, capsys):
+    checks = []
+
+    def check(site_packages, variant, environ=None):
+        checks.append(variant)
+        return {"ok": True, "device": "cuda", "detail": ""}
+
+    monkeypatch.setattr(engine_setup, "check_engine", check)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    plan = engine_setup.make_plan(cuda_selection(), platform="linux")
+    state = engine_setup.install_engines(plan)
+    assert state["status"] == "installed" and state["variant"] == "cuda" and state["device"] == "cuda"
+    assert engine_setup.read_state()["manifest_sha256"] == plan.manifest.sha256
+    assert checks == ["cuda"]
+    site_packages = installed_app / "site-packages"
+    assert (site_packages / "engine_gpu.py").is_file() and (site_packages / "engine_common.py").is_file()
+    assert not (installed_app / "wheels").exists() and not (installed_app / "site-packages.partial").exists()
+    assert str(site_packages) in sys.path
+    assert engine_environment.append_engine_path("a").split(os.pathsep) == ["a", str(site_packages)]
+    assert not engine_setup.needs_setup()
+    events = progress_events(capsys.readouterr().out)
+    assert [event["step"] for event in events if event["event"] == "done"] == [
+        "download-engine", "install-engine", "check-engine", "download-models"]
+
+
+def test_a_gpu_that_does_not_answer_falls_back_to_the_cpu_engine(installed_app, monkeypatch, capsys):
+    def check(site_packages, variant, environ=None):
+        if variant == "cuda":
+            return {"ok": False, "device": "", "detail": "CUDA driver too old"}
+        return {"ok": True, "device": "cpu", "detail": ""}
+
+    monkeypatch.setattr(engine_setup, "check_engine", check)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    state = engine_setup.install_engines(engine_setup.make_plan(cuda_selection(), platform="linux"))
+    assert (state["variant"], state["fallback_reason"]) == ("cpu", "check-failed")
+    assert state["fallback_detail"] == "CUDA driver too old" and state["gpu_name"] == "NVIDIA GeForce RTX 3070"
+    site_packages = installed_app / "site-packages"
+    assert (site_packages / "engine_cpu.py").is_file() and not (site_packages / "engine_gpu.py").exists()
+
+
+def test_a_cpu_engine_that_fails_its_check_fails_the_step(installed_app, monkeypatch, capsys):
+    monkeypatch.setattr(engine_setup, "check_engine",
+                        lambda site_packages, variant, environ=None: {"ok": False, "device": "", "detail": "broken"})
+    with pytest.raises(CodedError) as error:
+        engine_setup.install_engines(engine_setup.make_plan(gpu_probe.Selection("cpu"), platform="linux"))
+    assert error.value.info.code == "engine-check-failed"
+    assert engine_setup.read_state()["status"] == "incomplete"
+    failed = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "fail"]
+    assert failed[0]["step"] == "check-engine" and failed[0]["error"]["code"] == "engine-check-failed"
+
+
+def test_without_disk_space_nothing_starts(installed_app, monkeypatch):
+    plan = engine_setup.make_plan(cuda_selection(), platform="linux")
+    tight = engine_setup.Plan(**{**plan.__dict__, "free_bytes": 10})
+    with pytest.raises(CodedError) as error:
+        engine_setup.install_engines(tight)
+    assert error.value.info.code == "engine-no-space"
+    assert not (installed_app / "wheels").exists()
+
+
+def test_check_engines_computes_on_the_cpu_and_reports_missing_modules():
+    pytest.importorskip("torch")
+    assert engine_setup.check_current_process("cpu", ["json"]) == {"ok": True, "device": "cpu", "detail": ""}
+    failed = engine_setup.check_current_process("cpu", ["module_that_does_not_exist"])
+    assert not failed["ok"] and "module_that_does_not_exist" in failed["detail"]
+
+
+def test_check_engines_prints_one_report_line(monkeypatch, capsys):
+    monkeypatch.setattr(engine_setup, "check_current_process",
+                        lambda variant, modules: {"ok": variant == "cpu", "device": "cpu", "detail": ""})
+    assert engine_setup.run_check_engines(["--variant", "cpu"]) == 0
+    assert engine_setup.run_check_engines(["--variant", "cuda"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith(engine_setup.CHECK_PREFIX) and json.loads(lines[0].split(" ", 1)[1])["ok"]
+
+
+def test_the_check_reads_the_report_of_a_new_process(tmp_path, monkeypatch):
+    fake = tmp_path / "python"
+    fake.write_text(f"#!/bin/sh\necho noise\necho '{engine_setup.CHECK_PREFIX}{{\"ok\": true, \"device\": \"cpu\", "
+                    f"\"detail\": \"\"}}'\n", encoding="utf-8")
+    fake.chmod(0o755)
+    monkeypatch.setattr(sys, "executable", str(fake))
+    assert engine_setup.check_engine(tmp_path, "cpu")["ok"]
+    fake.write_text("#!/bin/sh\necho 'Traceback: no torch' >&2\nexit 1\n", encoding="utf-8")
+    assert engine_setup.check_engine(tmp_path, "cpu") == {"ok": False, "device": "", "detail": "Traceback: no torch"}

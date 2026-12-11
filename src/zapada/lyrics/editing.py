@@ -204,7 +204,8 @@ class LyricsEditSession:
             return False
         self._remember()
         first, second = self.verses[index], self.verses[index + 1]
-        merged = {"start": first.get("start"), "end": second.get("end") if second.get("end") is not None else first.get("end"),
+        merged = {"start": first.get("start"),
+                  "end": second.get("end") if second.get("end") is not None else first.get("end"),
                   "words": first["words"] + second["words"]}
         if first.get("needs_realign") or second.get("needs_realign"):
             merged["needs_realign"] = True

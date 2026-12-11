@@ -1,4 +1,5 @@
-"""Fuentes de la letra (COMP-16): lectura de .lrc, texto pegado, archivo provided.json y respuestas grabadas de LRCLIB."""
+"""Fuentes de la letra (COMP-16): lectura de .lrc, texto pegado, archivo provided.json y respuestas grabadas de
+LRCLIB."""
 import io
 import json
 import urllib.error

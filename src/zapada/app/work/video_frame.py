@@ -88,7 +88,8 @@ class VideoFrame(QWidget):
         self.placeholder = QLabel(self)
         self.placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.placeholder.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        theme.bind_style_sheet(self.placeholder, lambda: f"background: {theme.BACKGROUND.name()}; color: {theme.TEXT_FAINT.name()};")
+        theme.bind_style_sheet(self.placeholder,
+                               lambda: f"background: {theme.BACKGROUND.name()}; color: {theme.TEXT_FAINT.name()};")
         bind_text(self.placeholder, lambda: self.tr("Audio only: this work has no video"))
         self.placeholder.hide()
 
@@ -97,7 +98,8 @@ class VideoFrame(QWidget):
         self.place_overlays()
 
     def set_fullscreen_state(self, is_fullscreen: bool) -> None:
-        """The corner button enters or leaves full screen depending on the state; closing the video does not go there."""
+        """The corner button enters or leaves full screen depending on the state; closing the video does not go
+        there."""
         self._is_fullscreen = is_fullscreen
         self.close_button.setVisible(not is_fullscreen)
         self.corner_button.setIcon(icon("ph.corners-in" if is_fullscreen else "ph.corners-out", theme.TEXT))
@@ -183,7 +185,8 @@ class VideoFrame(QWidget):
         self.corner_group.raise_()
 
     def free_floating_rect(self) -> PanelRect:
-        """Free place of the floating keyboard: the saved one or, without one, the default above the keyboard of the video."""
+        """Free place of the floating keyboard: the saved one or, without one, the default above the keyboard of the
+        video."""
         if self.floating_geometry is not None:
             return denormalize_rect(self.floating_geometry, self.width(), self.height())
         keyboard_top = self.keyboard_band[0] if self.keyboard_band is not None else None

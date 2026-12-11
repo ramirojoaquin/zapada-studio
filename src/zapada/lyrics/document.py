@@ -1,4 +1,5 @@
-"""Archivo de letra (Transcripcion/lyrics/lyrics.json): versos, palabras, sílabas y tiempos. Contrato en docs/formats.md.
+"""Archivo de letra (Transcripcion/lyrics/lyrics.json): versos, palabras, sílabas y tiempos. Contrato en
+docs/formats.md.
 
 Recibe las palabras ya alineadas (texto, inicio, fin, confianza y caracteres con su tiempo, que arma el motor de
 WhisperX) y decide el silabeo, el tiempo de cada sílaba y los versos. Solo usa la biblioteca estándar.
@@ -81,7 +82,8 @@ def build_word_syllables(word: dict, language: str) -> list[dict]:
 
 
 def fill_verse_syllables(verse_words: list[dict]) -> None:
-    """Hasta el inicio de la sílaba siguiente (máximo FILL_MAX_SECONDS); la última del verso, hasta el fin de sus letras."""
+    """Hasta el inicio de la sílaba siguiente (máximo FILL_MAX_SECONDS); la última del verso, hasta el fin de sus
+    letras."""
     timed = [syllable for word in verse_words for syllable in word["syllables"] if syllable["start"] is not None]
     for index, syllable in enumerate(timed):
         start = syllable["start"]
@@ -121,7 +123,8 @@ class LyricsHeader:
 
     def to_payload(self, alignment: str, align_model: str | None) -> dict:
         return {
-            "version": LYRICS_FORMAT_VERSION, "source": self.source, "lrclib_id": self.lrclib_id, "is_edited": False, "language": self.language, "language_source": self.language_source,
+            "version": LYRICS_FORMAT_VERSION, "source": self.source, "lrclib_id": self.lrclib_id, "is_edited": False,
+            "language": self.language, "language_source": self.language_source,
             "language_confidence": self.language_confidence, "model": self.model, "compute_type": self.compute_type,
             "duration_seconds": round(self.duration_seconds, 1), "alignment": alignment, "align_model": align_model,
         }
@@ -243,7 +246,8 @@ def read_lyrics_language(path: Path) -> LyricsLanguage | None:
 
 
 def read_fixed_language(work_document: dict) -> str | None:
-    """Idioma fijado en obra.json (clave `lyrics_language`, código como "es"); None si no hay, para que Whisper lo detecte."""
+    """Idioma fijado en obra.json (clave `lyrics_language`, código como "es"); None si no hay, para que Whisper lo
+    detecte."""
     value = work_document.get(LYRICS_LANGUAGE_KEY)
     if value is None:
         return None

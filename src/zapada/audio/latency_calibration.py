@@ -22,7 +22,8 @@ CLICK_SPACING_SECONDS = 0.4
 # Silencio antes del primer clic y después del último: deja lugar para el retardo que se mide.
 LEAD_SECONDS = 0.3
 TAIL_SECONDS = 0.7
-# Retardo máximo que se busca (s; menor que el espacio entre clics, para no tomar el siguiente) y pico mínimo de la correlación, relativo al ruido, para dar un clic por oído.
+# Retardo máximo que se busca (s; menor que el espacio entre clics, para no tomar el siguiente) y pico mínimo de la
+# correlación, relativo al ruido, para dar un clic por oído.
 MAX_DELAY_SECONDS = 0.3
 MIN_PEAK_RATIO = 8.0
 # Con menos clics oídos que estos la medición no es confiable.

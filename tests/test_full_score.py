@@ -10,8 +10,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 music21 = pytest.importorskip("music21")
 
-from omr_tools.full_score import PartInput, build_full_score, drum_events
+from omr_tools.full_score import DraftLabels, PartInput, build_full_score, drum_events
 from omr_tools.grid import QuantizedNote
+from omr_tools.score_cli import parse_arguments
 
 from zapada.instruments.catalog import load_catalog
 from zapada.score.score_parts import build_score_part
@@ -29,8 +30,8 @@ def part_input(identifier: str, track: str, notes: list, lyrics: bool = False) -
     return PartInput(build_score_part(track, f"track-{track}", instrument.name, instrument, has_lyrics=lyrics), notes)
 
 
-def export(inputs: list[PartInput], tmp_path: Path):
-    score, rows = build_full_score(inputs, MEASURES, BEATS, "Prueba", music21.key.Key("C"))
+def export(inputs: list[PartInput], tmp_path: Path, labels: DraftLabels = DraftLabels()):
+    score, rows = build_full_score(inputs, MEASURES, BEATS, "Prueba", music21.key.Key("C"), labels)
     target = tmp_path / "score.musicxml"
     score.write("musicxml", fp=str(target))
     return ElementTree.parse(target).getroot(), rows
@@ -94,3 +95,22 @@ def test_lyrics_go_on_the_notes_with_their_syllabic_state(tmp_path):
 def test_lyrics_stay_out_of_parts_that_are_not_the_voice(tmp_path):
     root, _ = export([part_input("guitar", "guitar", [quantized(55, 0, lyric="no")])], tmp_path)
     assert list(root.iter("lyric")) == []
+
+
+def test_the_draft_writes_its_composer_line_and_hand_staves_in_the_given_language(tmp_path):
+    piano = [part_input("piano", "piano", [quantized(72, 0, hand="R"), quantized(48, 0, hand="L")])]
+    root, _ = export(piano, tmp_path)
+    assert root.findtext("identification/creator") == "Automatic draft"
+    assert [name.text for name in root.iter("part-name")] == ["Piano, right hand", "Piano, left hand"]
+    spanish = DraftLabels("Borrador automático", "{part}, mano derecha", "{part}, mano izquierda")
+    root, _ = export(piano, tmp_path, spanish)
+    assert root.findtext("identification/creator") == "Borrador automático"
+    assert [name.text for name in root.iter("part-name")] == ["Piano, mano derecha", "Piano, mano izquierda"]
+
+
+def test_the_score_command_reads_the_draft_texts_after_the_work_folder():
+    arguments, labels = parse_arguments(["obra", "--composer", "Borrador automático", "--right-hand", "{part}, md",
+                                         "--left-hand", "{part}, mi", "midi"])
+    assert (str(arguments.work_dir), arguments.source) == ("obra", "midi")
+    assert labels == DraftLabels("Borrador automático", "{part}, md", "{part}, mi")
+    assert parse_arguments(["obra"])[1] == DraftLabels()

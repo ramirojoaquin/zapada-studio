@@ -20,8 +20,8 @@ from zapada.works.work import (
     VIDEO_DIR_NAME,
     WORK_FILE_NAME,
     WorkPaths,
-    legacy_mix_proxies,
     mix_proxies,
+    playback_video,
     read_work_document,
     update_work_document,
 )
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 OWNED_FOLDER_NAMES = (VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME)
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
-# Width over height of the thumbnail, the same as the picture box of a library card (278 x 158 px).
+# Width over height of the thumbnail; the library card sizes its picture box with it (app/library/library_view.py).
 THUMBNAIL_ASPECT_RATIO = 278 / 158
 THUMBNAIL_HEIGHT = round(THUMBNAIL_WIDTH / THUMBNAIL_ASPECT_RATIO)
 THUMBNAIL_POSITION = 0.2
@@ -87,7 +87,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         duration=read_duration(document, root),
         created=str(document.get("created") or ""),
         sources=list_available_sources(paths),
-        video=work_video(root, document),
+        video=playback_video(paths, document),
         kind=work_kind(document),
         source_url=str(document.get("source_url") or ""),
         original=root / document["original"] if document.get("original") else None,
@@ -134,31 +134,16 @@ def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
     return tuple(source for source in list_available_sources(paths) if paths.midi_file(source).is_file())
 
 
-def work_video(root: Path, document: dict) -> Path | None:
-    """Video para la miniatura: el proxy si existe, si no el original; una obra de audio o MIDI no tiene."""
-    if work_kind(document) != MediaKind.VIDEO:
-        return None
-    proxy = Path(document.get("proxy", ""))
-    if document.get("proxy") and proxy.is_file():
-        return proxy
-    original = root / document.get("original", "Video/original.mkv")
-    return original if original.is_file() else None
-
-
 def thumbnail_file(paths: WorkPaths) -> Path:
     """Miniatura de la biblioteca, cacheada en Transcripcion/analysis/thumb.jpg."""
     return paths.analysis_dir / THUMBNAIL_FILE_NAME
 
 
-def build_thumbnail_command(ffmpeg: str, video: Path, target: Path, seconds: float) -> list[str]:
-    """ffmpeg que extrae un cuadro (a THUMBNAIL_WIDTH de ancho) a un archivo parcial; quien lo llama lo renombra
-    a target al terminar bien, para que nunca quede una miniatura a medio escribir."""
+def build_thumbnail_command(ffmpeg: str, video: Path, output: Path, seconds: float) -> list[str]:
+    """ffmpeg que extrae un cuadro (a THUMBNAIL_WIDTH de ancho) a `output`, el temporal de una escritura atómica
+    (zapada.files): quien lo llama lo renombra al terminar bien, para que nunca quede una miniatura a medio escribir."""
     return [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, seconds):.2f}", "-i", str(video),
-            "-frames:v", "1", "-vf", f"scale={THUMBNAIL_WIDTH}:-2", "-q:v", "4", str(partial_thumbnail(target))]
-
-
-def partial_thumbnail(target: Path) -> Path:
-    return target.with_name(f"{target.stem}.partial{target.suffix}")
+            "-frames:v", "1", "-vf", f"scale={THUMBNAIL_WIDTH}:-2", "-q:v", "4", str(output)]
 
 
 def thumbnail_seconds(duration: float) -> float:
@@ -281,8 +266,7 @@ def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
     if not WorkPaths(root).work_file.is_file():
         raise LibraryError("work-file-missing", path=str(root))
     work_id = work_id_of(root)
-    proxies = ([proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(root, work_id)
-               + legacy_mix_proxies(work_id))
+    proxies = [proxy for proxy in [proxy_of(root)] if proxy is not None] + mix_proxies(root, work_id)
     for path in owned_paths(root):
         if not move_to_trash(path):
             raise LibraryError("trash-failed", path=str(path))

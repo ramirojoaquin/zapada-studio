@@ -81,7 +81,8 @@ def hand_distance(first: AccordionButton, second: AccordionButton) -> float:
 
 
 def assign_buttons(midis: list[int] | tuple[int, ...], system: str = DEFAULT_SYSTEM,
-                   row_count: int = DEFAULT_ROW_COUNT) -> tuple[tuple[AccordionButton, tuple[AccordionButton, ...]], ...]:
+                   row_count: int = DEFAULT_ROW_COUNT) -> tuple[tuple[AccordionButton, tuple[AccordionButton, ...]],
+                                                                ...]:
     """Para cada nota de una secuencia, (el botón elegido, los otros botones que dan la nota), con el camino de menor
     distancia de mano. Lanza ValueError si una nota no existe en el instrumento."""
     states = []

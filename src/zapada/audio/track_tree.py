@@ -2,8 +2,9 @@
 
 `build_track_tree` es el único lugar que arma las pistas de una obra a partir de `stems.json`: Batería con sus
 piezas, Voces con principal y coros, el resto de las pistas de la mezcla y, dentro de Otros, las unidades curadas de
-`curation.json` (instrumentos aislados de `other`, con sus familias). Lo demás son reglas puras que usan el panel
-Pistas y el de Yo toco.
+`curation.json` (instrumentos aislados de `other`, con sus familias). Las pistas de la mezcla que la curación mandó a
+Descartadas no son filas (siguen sonando en la mezcla) y la percusión orquestal es una pista sola, sin piezas. Lo
+demás son reglas puras que usan el panel Pistas y el de Yo toco.
 """
 from __future__ import annotations
 
@@ -26,8 +27,10 @@ CHILDREN_OF = STEM_CHILDREN
 TRACK_INSTRUMENTS = {
     "vocals": ("soprano", "voice"), "lead_vocals": ("soprano", "voice"), "backing_vocals": ("choir", "voice"),
     "drums": ("drum-kit", "percussion"), "bass": ("bass-4-string", "fretted"), "guitar": ("guitar", "fretted"),
-    "piano": ("piano", "keyboard"), "other": ("staff", "generic"),
+    "piano": ("piano", "keyboard"), "other": ("staff", "generic"), "percussion": ("timpani", "percussion"),
 }
+# The drums track when the curation took it for orchestral percussion: same id in the mixer, other name and icon.
+PERCUSSION = "percussion"
 # Instrumentos del catálogo que son "la pista misma": elegirlos no avisa que suenan dentro de otra.
 NATIVE_INSTRUMENTS = {
     "guitar": frozenset({"guitar", "guitar-7-string", "guitar-12-string"}),
@@ -56,6 +59,7 @@ class TrackNode:
     unit: CuratedUnit | None = None
     line: int = 0
     section_unit: CuratedUnit | None = None
+    is_percussion: bool = False
 
     def __post_init__(self) -> None:
         if self.parent is not None and not self.ancestors:
@@ -93,7 +97,8 @@ class PartChoice:
 
 
 def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
-                     curated: CuratedTracks | None = None, lines: dict[str, str] | None = None) -> tuple[TrackNode, ...]:
+                     curated: CuratedTracks | None = None,
+                     lines: dict[str, str] | None = None) -> tuple[TrackNode, ...]:
     """Pistas de la obra en el orden del panel; vacío si la obra no se separó. Una pista madre lleva como hijas las
     piezas que el manifiesto trae (Batería en sus 6 piezas, Voces en principal y coros) y Otros las unidades curadas
     (una familia curada, como Vientos, con sus instrumentos). Una sección partida en líneas (`lines`, línea a
@@ -117,17 +122,20 @@ def _bare_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str],
     if manifest is None:
         return ()
     present = {stem.name for stem in manifest.stems}
+    is_percussion = curated is not None and curated.is_percussion
     tree = []
     for name in TOP_LEVEL_ORDER:
-        if name not in present:
+        if name not in present or (curated is not None and not curated.is_stem_kept(name)):
             continue
         if name == OTHER and curated is not None:
             children = tuple(_unit_node(unit, (OTHER,), parts_with_notes) for unit in curated.units)
+        elif name == "drums" and is_percussion:
+            children = ()
         else:
             children = tuple(TrackNode(child, child in parts_with_notes, parent=name)
                              for child in CHILDREN_OF.get(name, ()) if child in present)
         has_notes = name in parts_with_notes or any(child.has_notes for child in children)
-        tree.append(TrackNode(name, has_notes, children))
+        tree.append(TrackNode(name, has_notes, children, is_percussion=name == "drums" and is_percussion))
     return tuple(tree)
 
 
@@ -142,9 +150,21 @@ def walk(tree: tuple[TrackNode, ...]) -> Iterator[TrackNode]:
         yield from node.nodes()
 
 
-def has_mixer(tree: tuple[TrackNode, ...]) -> bool:
-    """Hay mezclador y Yo toco solo con más de una pista: en una obra Piano solo no hay nada que apagar."""
-    return len(tree) > 1
+# Yo toco needs something left to play over: at least this many tracks the curation kept (in any mode).
+MIN_PLAY_ALONG_TRACKS = 2
+
+
+def has_mixer(tree: tuple[TrackNode, ...], curated: CuratedTracks | None = None) -> bool:
+    """There is a mixer (the Tracks panel) with more than one track, or in a separated work whose curation left one
+    or none: the panel is where its discarded tracks are recovered and the sensitivity changes. A work without
+    separated tracks has a single track, the whole recording."""
+    return len(tree) > 1 or (curated is not None and curated.stems is not None)
+
+
+def can_play_along(tree: tuple[TrackNode, ...]) -> bool:
+    """Yo toco only with at least MIN_PLAY_ALONG_TRACKS kept tracks: with a single one (a piano solo where everything
+    else went to Discarded) muting your part leaves nothing to play over."""
+    return len(tree) >= MIN_PLAY_ALONG_TRACKS
 
 
 def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
@@ -258,7 +278,8 @@ def active_preset(state: MixState) -> MixPreset | None:
     """El atajo que describe el estado actual, o None si el usuario lo cambió a mano después."""
     soloed = {name for name, settings in state.tracks.items() if settings.is_soloed}
     is_any_muted = any(settings.is_muted for settings in state.tracks.values())
-    is_any_lowered = any(settings.volume_percent != TrackSettings().volume_percent for settings in state.tracks.values())
+    is_any_lowered = any(settings.volume_percent != TrackSettings().volume_percent
+                         for settings in state.tracks.values())
     part = state.your_part.track
     if state.is_your_part_enabled:
         return MixPreset.WITHOUT_MY_PART if part is not None and not soloed else None

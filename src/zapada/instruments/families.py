@@ -26,7 +26,8 @@ def _keyboard(instrument: Instrument, events: Events) -> tuple:
 def _fit_each_note(instrument: Instrument, events: Events) -> tuple:
     if not instrument.is_pitched:
         raise ValueError(f"{instrument.id} no tiene altura: no se puede ajustar a un rango")
-    return tuple(tuple(fit_to_range(midi, instrument.range_low, instrument.range_high) for midi in event) for event in events)
+    return tuple(tuple(fit_to_range(midi, instrument.range_low, instrument.range_high) for midi in event)
+                 for event in events)
 
 
 def _fretted(instrument: Instrument, events: Events) -> tuple:

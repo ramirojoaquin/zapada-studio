@@ -52,7 +52,8 @@ def extract_main_musicxml(compressed_path: Path, target: Path) -> None:
     try:
         with zipfile.ZipFile(compressed_path) as archive:
             container = ET.fromstring(archive.read(CONTAINER_PATH))
-            rootfile = next((element.get("full-path") for element in container.iter() if element.tag.endswith("rootfile")),
+            rootfile = next((element.get("full-path") for element in container.iter()
+                             if element.tag.endswith("rootfile")),
                             None)
             if not rootfile:
                 raise CodedError("score-unreadable", "container.xml has no rootfile", name=compressed_path.name)
@@ -98,7 +99,8 @@ def digital_score_to_musicxml(score_path: Path, target: Path) -> None:
 
 
 def engrave_reporting(reporter: ProgressReporter, musicxml: Path) -> ErrorInfo | None:
-    """Engraves the PDF next to the MusicXML; if MuseScore fails it reports the step and returns the error (the notes are already there)."""
+    """Engraves the PDF next to the MusicXML; if MuseScore fails it reports the step and returns the error (the notes
+    are already there)."""
     reporter.start("engrave")
     try:
         engrave_pdf(musicxml, musicxml.with_suffix(".pdf"))
@@ -187,7 +189,8 @@ def main() -> int:
     print(f"  MusicXML: {summary['musicxml']}", file=sys.stderr)
     print(f"  MIDI:     {summary['midi']}", file=sys.stderr)
     tempo = summary["tempo"]
-    print(f"  Tempo:    {tempo.bpm:g} quarter notes per minute ({tempo.source}{': ' + tempo.word if tempo.word else ''})",
+    print(f"  Tempo:    {tempo.bpm:g} quarter notes per minute "
+          f"({tempo.source}{': ' + tempo.word if tempo.word else ''})",
           file=sys.stderr)
     repair: RepairReport | None = summary["repair"]
     if repair is not None:

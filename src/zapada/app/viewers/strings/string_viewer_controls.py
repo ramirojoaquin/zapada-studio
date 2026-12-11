@@ -183,11 +183,13 @@ class StringViewerOptions(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         for widget in (self.instrument_combo, self.tuning_combo, self.capo_combo, self.suggest_capo_button,
-                       self.position_combo, self.labels_control, self.lane_control, self.pattern_combo, self.compact_button):
+                       self.position_combo, self.labels_control, self.lane_control, self.pattern_combo,
+                       self.compact_button):
             layout.addWidget(widget)
         defaults = StringViewerSettings()
         resets = ((self.instrument_combo, {"instrument": "", "tuning": ""}), (self.tuning_combo, {"tuning": ""}),
-                  (self.capo_combo, {"capo": defaults.capo}), (self.suggest_capo_button, {"capo": defaults.capo}), (self.position_combo, {"position": defaults.position}),
+                  (self.capo_combo, {"capo": defaults.capo}), (self.suggest_capo_button, {"capo": defaults.capo}),
+                  (self.position_combo, {"position": defaults.position}),
                   (self.labels_control, {"labels": defaults.labels}), (self.lane_control, {"lane": ""}),
                   (self.pattern_combo, {"pattern": defaults.pattern}),
                   (self.compact_button, {"is_compact": defaults.is_compact}))

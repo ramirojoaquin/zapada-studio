@@ -19,9 +19,9 @@ from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.work import work_loader
-from zapada.audio.mix_proxy import STAGE_ID as MIX_PROXY_STAGE
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, load_mix_state
 from zapada.works import work
+from zapada.works.stages import MIX_PROXY_STAGE
 from zapada.works.work import WorkPaths
 
 WORK_ID = "banda"

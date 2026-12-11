@@ -5,16 +5,20 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from zapada.audio.live_piano import (
-    BLOCK_FRAMES,
-    SAMPLE_RATE,
-    LivePianoEngine,
-    build_piano_events,
-    render_offline,
-    wrap_into_loop,
-)
+from zapada.audio.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine, build_piano_events, wrap_into_loop
 from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import ALL_SOUND_OFF_CONTROLLER, SUSTAIN_CONTROLLER
+
+
+def render_offline(engine: LivePianoEngine, clock, seconds: float, start_stamp: float = 0.0) -> np.ndarray:
+    """Renders `seconds` of real time through the same path as the audio thread, block by block, with the clock
+    running from `start_stamp`."""
+    frames = round(seconds * engine.sample_rate)
+    output = np.zeros((frames, 2), dtype=np.float32)
+    block = engine.max_block_frames
+    for first in range(0, frames, block):
+        engine.render(output[first:first + block], start_stamp + first / engine.sample_rate)
+    return output
 
 
 class FakeSynth:

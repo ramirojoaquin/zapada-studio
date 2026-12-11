@@ -1,4 +1,4 @@
-"""El punto de entrada único: ayuda, comando desconocido, despacho y códigos de salida."""
+"""The single entry point: help, unknown command, dispatch and exit codes."""
 from __future__ import annotations
 
 import os
@@ -11,40 +11,41 @@ from zapada import cli
 from zapada.runtime import engines
 
 STEP_IDS = (
-    "fetch", "app", "analyze", "set-tempo", "score", "import-score", "mix-proxy", "separate-stems", "separate-vocals",
-    "separate-drums", "separate-others", "lyrics", "transcribe-audio", "transcribe-piano-stem", "transcribe-track",
-    "transcribe-tracks", "export-video", "export-audio", "export-work", "clean-audio", "render-parts", "detect-mode",
-    "install-piano-sound", "install-tessdata", "install-desktop", "update-translations", "chords", "structure",
+    "fetch", "app", "analyze", "set-tempo", "score", "import-score", "mix-proxy", "separate-stems", "curate-stems",
+    "separate-vocals", "separate-drums", "separate-others", "lyrics", "transcribe-audio", "transcribe-piano-stem",
+    "transcribe-track", "transcribe-tracks", "export-video", "export-audio", "export-work", "clean-audio",
+    "render-parts", "detect-mode", "install-piano-sound", "install-tessdata", "install-desktop", "update-translations",
+    "chords", "structure", "install-addon", "install-engines", "check-engines", "self-test",
 )
 
 
-def test_la_tabla_conserva_los_ids_de_paso():
+def test_the_table_keeps_the_step_ids():
     assert set(STEP_IDS) == set(cli.COMMANDS)
 
 
-def test_cada_comando_se_escribe_con_su_nombre_primero():
+def test_each_command_is_written_with_its_name_first():
     for name, command in cli.COMMANDS.items():
         assert command.usage.split()[0] == name
 
 
-def test_sin_argumentos_muestra_la_ayuda_y_sale_con_1(capsys):
+def test_without_arguments_it_shows_the_help_and_exits_with_1(capsys):
     assert cli.main([]) == cli.EXIT_USAGE
     assert "zapada-studio <comando>" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("word", cli.HELP_WORDS)
-def test_la_ayuda_lista_todos_los_comandos_y_sale_con_0(word, capsys):
+def test_the_help_lists_every_command_and_exits_with_0(word, capsys):
     assert cli.main([word]) == 0
     output = capsys.readouterr().out
     assert all(name in output for name in cli.COMMANDS)
 
 
-def test_un_comando_desconocido_sale_con_1_y_lo_dice_en_stderr(capsys):
+def test_an_unknown_command_exits_with_1_and_says_so_on_stderr(capsys):
     assert cli.main(["no-existe"]) == cli.EXIT_USAGE
     assert "Comando desconocido: no-existe" in capsys.readouterr().err
 
 
-def test_despacha_el_comando_con_el_resto_de_los_argumentos(monkeypatch):
+def test_it_dispatches_the_command_with_the_rest_of_the_arguments(monkeypatch):
     received = []
 
     def run(arguments):
@@ -56,7 +57,7 @@ def test_despacha_el_comando_con_el_resto_de_los_argumentos(monkeypatch):
     assert received == [["obra", "--x"]]
 
 
-def test_fija_el_asignador_de_cuda_sin_pisar_el_del_usuario(monkeypatch):
+def test_it_sets_the_cuda_allocator_without_overriding_the_user_one(monkeypatch):
     monkeypatch.setitem(cli.COMMANDS, "analyze", cli.Command("analyze", "x", lambda arguments: 0))
     monkeypatch.delenv(cli.CUDA_ALLOCATOR_VARIABLE, raising=False)
     cli.main(["analyze"])
@@ -66,7 +67,7 @@ def test_fija_el_asignador_de_cuda_sin_pisar_el_del_usuario(monkeypatch):
     assert os.environ[cli.CUDA_ALLOCATOR_VARIABLE] == "otro"
 
 
-def test_un_modulo_devuelve_su_codigo_de_salida_y_restaura_argv(tmp_path, monkeypatch):
+def test_a_module_returns_its_exit_code_and_restores_argv(tmp_path, monkeypatch):
     (tmp_path / "salida_de_prueba.py").write_text("import sys\nsys.exit(int(sys.argv[1]))\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))
     before = list(sys.argv)
@@ -74,19 +75,19 @@ def test_un_modulo_devuelve_su_codigo_de_salida_y_restaura_argv(tmp_path, monkey
     assert sys.argv == before
 
 
-def test_un_modulo_que_termina_sin_salir_devuelve_0(tmp_path, monkeypatch):
+def test_a_module_that_ends_without_exiting_returns_0(tmp_path, monkeypatch):
     (tmp_path / "termina_bien.py").write_text("VALUE = 1\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))
     assert cli.run_module("termina_bien", []) == 0
 
 
-def test_una_salida_con_texto_lo_imprime_y_sale_con_1(capsys):
+def test_an_exit_with_text_prints_it_and_exits_with_1(capsys):
     assert cli.exit_code_of(SystemExit("falló")) == cli.EXIT_USAGE
     assert "falló" in capsys.readouterr().err
     assert cli.exit_code_of(SystemExit(None)) == 0
 
 
-def test_python_m_zapada_es_el_mismo_punto_de_entrada():
+def test_python_m_zapada_is_the_same_entry_point():
     result = subprocess.run([*engines.CLI_PROGRAM, "--help"], capture_output=True, text=True, check=False,
                             env={**os.environ, "PYTHONPATH": str(engines.SOURCE_DIR)})
     assert result.returncode == 0 and "transcribe-audio" in result.stdout

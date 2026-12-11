@@ -1,4 +1,5 @@
-"""Partir una sección transcripta en líneas (zapada.transcription.section_split): archivos, tracks.json y vuelta a 1 línea."""
+"""Partir una sección transcripta en líneas (zapada.transcription.section_split): archivos, tracks.json y vuelta a 1
+línea."""
 from __future__ import annotations
 
 import json

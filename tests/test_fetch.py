@@ -50,7 +50,8 @@ def make_nvm_node(home: Path, version: str) -> Path:
 
 def test_download_command_uses_required_flags(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
-    command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT, Path("/t/video.%(ext)s"))
+    command = media_download.build_download_command("https://example.com/v", fetch.VIDEO_FORMAT,
+                                                    Path("/t/video.%(ext)s"))
     for flag in ("--no-update", "--no-playlist", "-N", "16", "--newline", "--progress"):
         assert flag in command
     assert command[command.index("--progress-template") + 1] == media_download.YT_DLP_PROGRESS_TEMPLATE
@@ -84,7 +85,8 @@ def test_ffmpeg_progress_flags_go_before_the_inputs():
 
 def test_download_command_contains_resolved_js_runtime(monkeypatch):
     monkeypatch.setattr(media_download.shutil, "which", fake_which({"node": "/opt/node/bin/node"}))
-    command = media_download.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT, Path("/t/audio.%(ext)s"))
+    command = media_download.build_download_command("https://example.com/v", fetch.AUDIO_FORMAT,
+                                                    Path("/t/audio.%(ext)s"))
     assert command[command.index("--js-runtimes") + 1] == "node:/opt/node/bin/node"
 
 
@@ -214,7 +216,8 @@ def test_fetch_local_file_end_to_end_and_idempotent(sample_clip, tmp_path, monke
 
 def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):
     info = tmp_path / "info.json"
-    with_info = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s", info)
+    with_info = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s",
+                                                      info)
     assert with_info[with_info.index("--load-info-json") + 1] == str(info)
     assert "https://youtu.be/x" not in with_info and "--js-runtimes" not in with_info
     assert with_info[with_info.index("-f") + 1] == fetch.AUDIO_FORMAT
@@ -255,7 +258,7 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
     reporter = ProgressReporter(io.StringIO())
     order = []
 
-    def fake_download(url, selector, name, directory, reporter, info_file=None):
+    def fake_download(url, selector, name, directory, reporter, info_file=None, group=None):
         if name == "video":
             assert video_released.wait(5), "el audio nunca avisó que estaba listo"
             order.append("video-downloaded")
@@ -280,6 +283,31 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
     monkeypatch.setattr(fetch, "run_ffmpeg_checked", fake_ffmpeg)
     fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, reporter)
     assert order == ["audio-downloaded", "audio-wav", "video-downloaded", "merge"]
+    assert not (paths.video_dir / ".descarga").exists()
+
+
+def test_a_url_import_fails_as_soon_as_one_download_fails(tmp_path, monkeypatch):
+    """The audio download fails at once: the video one is stopped instead of running to its end, and the only
+    failure reported is the audio one (the stopped step leaves no failure of its own)."""
+    import sys
+    import time
+
+    def fake_command(url, selector, output_template, info_file=None):
+        if "audio" in str(output_template):
+            return [sys.executable, "-c", "import sys; print('no audio here'); sys.exit(1)"]
+        return [sys.executable, "-c", "import time; time.sleep(60)"]
+
+    monkeypatch.setattr(media_download, "build_download_command", fake_command)
+    paths = fetch.WorkPaths(tmp_path)
+    paths.video_dir.mkdir(parents=True)
+    stream = io.StringIO()
+    started = time.monotonic()
+    with pytest.raises(FetchError) as caught:
+        fetch.create_original_from_url("https://youtu.be/x", paths, 2.0, False, ProgressReporter(stream))
+    assert time.monotonic() - started < 20
+    assert caught.value.info.code == "command-failed" and caught.value.info.params["operation"] == "download-audio"
+    events = [parse_line(line) for line in stream.getvalue().splitlines()]
+    assert [event["step"] for event in events if event and event["event"] == "fail"] == ["download-audio"]
     assert not (paths.video_dir / ".descarga").exists()
 
 

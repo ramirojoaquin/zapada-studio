@@ -114,7 +114,8 @@ class TakesSession(QObject):
         self._reload()
 
     def _start_video(self) -> None:
-        """With a chosen camera, records its video along with the take. If it does not open, the take goes on with the audio only."""
+        """With a chosen camera, records its video along with the take. If it does not open, the take goes on with the
+        audio only."""
         camera_id = self._camera_id()
         if self.camera is None or not camera_id:
             return

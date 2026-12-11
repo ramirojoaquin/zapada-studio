@@ -26,7 +26,6 @@ from zapada.app.export.video_export import build_arguments
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.ui import theme
 from zapada.app.work import work_export, work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
@@ -199,20 +198,6 @@ def test_ctrl_e_abre_el_dialogo_que_valida_visores_y_destino_y_vuelve_a_lo_de_om
     assert dialog.output_edit.text() == str(Path.home() / "videos" / "Prueba.mp4") and dialog.export_button.isEnabled()
     click(dialog.buttons.button(dialog.buttons.StandardButton.Cancel))
     assert window.queue.last_job(work.root, "export-video") is None
-
-
-@pytest.fixture
-def dark_theme():
-    """El tema de la app (Fusion, paleta oscura y hoja de estilo) mientras dura la prueba, como en main_window.run."""
-    application = QApplication.instance()
-    style_name, palette, font, style_sheet = (application.style().name(), application.palette(), application.font(),
-                                              application.styleSheet())
-    theme.apply_theme(theme.DARK, application)
-    yield
-    application.setStyle(style_name)
-    application.setPalette(palette)
-    application.setFont(font)
-    application.setStyleSheet(style_sheet)
 
 
 def test_captura_del_dialogo_en_tema_oscuro_y_en_castellano(qtbot, dark_theme, window, tmp_path):

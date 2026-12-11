@@ -231,7 +231,8 @@ class FallingRollScene(VisualScene, NoteEditingScene):
                                 color = color.lighter(128)
                             elif is_black:
                                 color = color.darker(112)
-                            color.setAlpha(255 if is_active else round(255 * (0.5 + 0.5 * (bucket + 1) / ALPHA_BUCKETS)))
+                            color.setAlpha(255 if is_active
+                                           else round(255 * (0.5 + 0.5 * (bucket + 1) / ALPHA_BUCKETS)))
                             table[source, hand, is_black, bucket, is_active] = premultiplied(color)
         self._colors = NoteColors(table, glows)
         return self._colors
@@ -305,7 +306,8 @@ class FallingRollScene(VisualScene, NoteEditingScene):
             pitches = range(LOWEST_PITCH, HIGHEST_PITCH + 1)
             centers = key_centers([geometry.edge_position(pitch, "left") for pitch in pitches],
                                   [geometry.edge_position(pitch, "right") for pitch in pitches])
-            self._bin_columns = bin_columns(self.spectrogram.info, centers, float(self.width()), self.transpose_semitones)
+            self._bin_columns = bin_columns(self.spectrogram.info, centers, float(self.width()),
+                                            self.transpose_semitones)
             self._bin_columns_key = key
         return self._bin_columns
 

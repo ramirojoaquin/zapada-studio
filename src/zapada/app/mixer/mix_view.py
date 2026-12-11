@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.mixer.click_strip import ClickStrip
-from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover
+from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover, play_along_unavailable_text
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.shortcuts import TRACKS, translated
 from zapada.app.ui import theme
@@ -32,6 +32,7 @@ from zapada.audio.track_tree import (
     TrackNode,
     active_preset,
     build_track_tree,
+    can_play_along,
     find_node,
     has_mixer,
     track_ids,
@@ -67,7 +68,7 @@ class MixPlayer(Protocol):
     def reload_mix_if_stems_changed(self) -> None: ...
     def close_mix(self) -> None: ...
     def track_names(self) -> tuple[str, ...]: ...
-    def set_track_gain(self, track_id: str, gain: float) -> None: ...
+    def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None: ...
     def set_track_muted(self, track_id: str, is_muted: bool) -> None: ...
     def set_track_solo(self, track_id: str, is_solo: bool) -> None: ...
     def apply_preset(self, preset: MixPreset) -> None: ...
@@ -80,6 +81,8 @@ class MixPlayer(Protocol):
     def section_lines(self) -> dict[str, str]: ...
     def record_curation(self, key: str, action: str, choice: str | None = None,
                         instrument: str | None = None) -> None: ...
+    def set_sensitivity(self, sensitivity: str) -> None: ...
+    def is_recurating(self) -> bool: ...
     def is_original_active(self) -> bool: ...
     def is_part_midi_wanted(self) -> bool: ...
     def is_optimized(self) -> bool: ...
@@ -146,8 +149,9 @@ class WorkChips(QWidget):
     def _retranslate(self) -> None:
         count = max(1, len(self._tracks))
         self.tracks_chip.setText(self.tr("1 track") if count == 1 else self.tr("{count} tracks").format(count=count))
-        self.tracks_chip.setToolTip(", ".join(track_label(track) for track in self._tracks) if self._tracks
-                                    else self.tr("Recording without separating: Separate instruments in the Work panel"))
+        self.tracks_chip.setToolTip(
+            ", ".join(track_label(track) for track in self._tracks) if self._tracks
+            else self.tr("Recording without separating: Separate instruments in the Work panel"))
         names = ", ".join(track_label(part).lower() for part in self._parts_with_notes)
         self.notes_chip.setText(self.tr("Notes: {parts}").format(parts=names))
         self.notes_chip.setToolTip(self.tr("Tracks with transcribed notes"))
@@ -191,6 +195,7 @@ class MixSection(QObject):
         self._parts_with_notes: frozenset[str] = frozenset()
         self._has_score = False
         self._is_available = False
+        self._is_play_along_possible = True
         self.panel = TracksPanel()
         self.click_strip = ClickStrip()
         self._extra_click_strips: list[ClickStrip] = []
@@ -218,8 +223,9 @@ class MixSection(QObject):
         panel.optimize_requested.connect(self.optimize)
         panel.mute_requested.connect(player.set_track_muted)
         panel.solo_requested.connect(player.set_track_solo)
-        panel.volume_requested.connect(lambda track, percent: player.set_track_gain(track, percent / 100))
+        panel.volume_requested.connect(player.set_track_volume_percent)
         panel.curation_requested.connect(self.decide_curation)
+        panel.sensitivity_requested.connect(player.set_sensitivity)
         self.click_strip.enabled_requested.connect(player.set_click_enabled)
         self.click_strip.mute_requested.connect(player.set_click_muted)
         self.click_strip.volume_requested.connect(player.set_click_volume)
@@ -284,12 +290,18 @@ class MixSection(QObject):
         notes = tuple(part for part in TOP_LEVEL_ORDER
                       if part in parts_with_notes or not parts_with_notes.isdisjoint(CHILDREN_OF.get(part, ())))
         self.chips.set_work(notes, has_score)
-        self._set_available(has_mixer(self.tree))
+        self._set_available(has_mixer(self.tree, self.player.curated_tracks()))
         self.paths = paths
         if not self.is_available():
             return
+        self._is_play_along_possible = can_play_along(self.tree)
+        self.control.set_possible(self._is_play_along_possible)
+        self.panel.set_play_along_possible(self._is_play_along_possible)
+        if not self._is_play_along_possible and self.player.mix_state().is_your_part_enabled:
+            self.player.set_play_along(False)
         state = self.player.mix_state()
         self.panel.set_tree(self.tree, tuple(state.expanded), self.player.curated_tracks())
+        self.panel.curation_section.set_sensitivity_busy(self.player.is_recurating())
         self.panel.set_optimize_state(OPTIMIZE_READY if self.player.is_optimized() else OPTIMIZE_IDLE)
         self.popover.set_contents(self.tree, load_catalog())
         if state.your_part.track is not None and state.your_part.track not in track_ids(self.tree):
@@ -333,7 +345,9 @@ class MixSection(QObject):
         self._show_part_midi()
         self._show_click()
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
-        self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument),
+        self.control.apply(state,
+                           functools.partial(your_part_name, self.tree, state.your_part.track,
+                                             state.your_part.instrument),
                            node_icon(node) if node is not None and node.unit is not None else None)
         self.popover.apply(state)
         self.state_changed.emit()
@@ -377,8 +391,17 @@ class MixSection(QObject):
         self.explain_unavailable()
         return True
 
-    def request_preset(self, preset: MixPreset) -> None:
+    def _is_play_along_blocked(self) -> bool:
+        """The Yo toco actions in a work with a mixer but a single kept track say why they do nothing."""
         if self._is_blocked():
+            return True
+        if self._is_play_along_possible:
+            return False
+        self.message_posted.emit(play_along_unavailable_text())
+        return True
+
+    def request_preset(self, preset: MixPreset) -> None:
+        if self._is_blocked() or (preset != MixPreset.ALL and self._is_play_along_blocked()):
             return
         state = self.player.mix_state()
         if preset != MixPreset.ALL and state.your_part.track is None:
@@ -389,30 +412,32 @@ class MixSection(QObject):
         self.player.apply_preset(preset)
 
     def set_enabled(self, is_enabled: bool) -> None:
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         state = self.player.mix_state()
         if is_enabled and state.your_part.track is None:
-            self.control.apply(state, functools.partial(your_part_name, self.tree, state.your_part.track, state.your_part.instrument))
+            self.control.apply(state,
+                               functools.partial(your_part_name, self.tree, state.your_part.track,
+                                                 state.your_part.instrument))
             self.show_panel()
             return
         self.player.set_play_along(is_enabled)
 
     def toggle_enabled(self) -> None:
         """Y shortcut: turns Yo toco on or off; without a chosen part it opens the panel to choose it."""
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         self.set_enabled(not self.player.mix_state().is_your_part_enabled)
 
     def choose_part(self, choice: PartChoice) -> None:
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         if choice.track is None:
             self.player.set_play_along(False)
         self.player.set_my_part(choice.track, choice.instrument)
 
     def show_panel(self) -> None:
-        if self._is_blocked():
+        if self._is_play_along_blocked():
             return
         anchor = self.control.part_button
         if not anchor.isVisible():
