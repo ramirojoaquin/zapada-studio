@@ -10,7 +10,7 @@ def rail_button(window, key: str):
     return window.work_view.sidebar._buttons[key]
 
 
-def test_pistas_abre_por_omision_en_una_obra_nueva(qtbot, window, tmp_path):
+def test_tracks_opens_by_default_in_a_new_work(qtbot, window, tmp_path):
     make_band_work(tmp_path / "obra")
     open_work(qtbot, window, tmp_path / "obra")
     sidebar = window.work_view.sidebar
@@ -20,7 +20,7 @@ def test_pistas_abre_por_omision_en_una_obra_nueva(qtbot, window, tmp_path):
     assert window.work_view.mix.panel.isVisible()
 
 
-def test_lo_que_la_persona_elige_o_cierra_a_mano_se_respeta_al_reabrir(qtbot, window, tmp_path):
+def test_what_the_person_chooses_or_closes_by_hand_is_respected_on_reopening(qtbot, window, tmp_path):
     make_band_work(tmp_path / "obra")
     open_work(qtbot, window, tmp_path / "obra")
     sidebar = window.work_view.sidebar

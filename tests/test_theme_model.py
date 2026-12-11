@@ -27,7 +27,7 @@ def dark_theme(qapp):
     theme.apply_palette(color_palettes.STANDARD)
 
 
-def test_cada_token_tiene_valor_oscuro_y_claro_y_su_alias_es_el_mismo_objeto():
+def test_each_token_has_a_dark_and_light_value_and_its_alias_is_the_same_object():
     for name, values in theme.THEME_TOKENS.items():
         assert len(values) == len(theme.THEMES), name
         if not name.startswith("SECTION_"):
@@ -35,7 +35,7 @@ def test_cada_token_tiene_valor_oscuro_y_claro_y_su_alias_es_el_mismo_objeto():
     assert all(color in theme._tokens.values() for color in theme.SECTION_COLORS)
 
 
-def test_el_tema_oscuro_conserva_los_valores_de_siempre():
+def test_the_dark_theme_keeps_the_usual_values():
     assert theme.BACKGROUND.name() == "#14100d"
     assert theme.ACCENT.name() == "#fa9b1d"
     assert theme.ACCENT_TEXT.name() == theme.ACCENT.name()
@@ -43,7 +43,7 @@ def test_el_tema_oscuro_conserva_los_valores_de_siempre():
     assert theme.NOTE_GLOW.name() == "#ffffff"
 
 
-def test_cambiar_de_tema_cambia_cada_color_en_el_mismo_objeto_y_avisa(qapp, qtbot):
+def test_changing_the_theme_changes_each_color_in_the_same_object_and_notifies(qapp, qtbot):
     background, right_hand = theme.BACKGROUND, theme.RIGHT_HAND
     with qtbot.waitSignal(theme.palette_notifier.changed):
         theme.apply_theme(theme.LIGHT, qapp)
@@ -56,7 +56,7 @@ def test_cambiar_de_tema_cambia_cada_color_en_el_mismo_objeto_y_avisa(qapp, qtbo
     assert background.name() == "#14100d" and right_hand.name() == "#fa9b1d"
 
 
-def test_la_paleta_de_daltonismo_tiene_su_variante_clara(qapp):
+def test_the_color_blindness_palette_has_its_light_variant(qapp):
     theme.apply_palette(color_palettes.COLORBLIND)
     assert theme.RIGHT_HAND.name() == "#e69f00"
     theme.apply_theme(theme.LIGHT, qapp)
@@ -64,14 +64,14 @@ def test_la_paleta_de_daltonismo_tiene_su_variante_clara(qapp):
     assert theme.active_palette() == color_palettes.COLORBLIND
 
 
-def test_la_revision_sube_con_cada_cambio_de_tema_o_de_paleta(qapp):
+def test_the_revision_goes_up_with_each_theme_or_palette_change(qapp):
     before = theme.revision()
     theme.apply_theme(theme.LIGHT, qapp)
     theme.apply_palette(color_palettes.COLORBLIND)
     assert theme.revision() >= before + 2
 
 
-def test_las_hojas_atadas_se_rehacen_con_el_tema(qapp, qtbot):
+def test_the_bound_sheets_are_rebuilt_with_the_theme(qapp, qtbot):
     label = QLabel()
     qtbot.addWidget(label)
     theme.style_label(label, theme.ui_font(), theme.TEXT_MUTED)
@@ -83,7 +83,7 @@ def test_las_hojas_atadas_se_rehacen_con_el_tema(qapp, qtbot):
     assert label.styleSheet() == f"color: {theme.DANGER.name()};"
 
 
-def test_segun_el_sistema_sigue_el_esquema_y_sus_cambios(qapp, monkeypatch):
+def test_follow_system_follows_the_scheme_and_its_changes(qapp, monkeypatch):
     scheme = {"value": theme.DARK}
     monkeypatch.setattr(theme, "system_theme", lambda: scheme["value"])
     theme.apply_theme(theme.SYSTEM, qapp)
@@ -97,13 +97,13 @@ def test_segun_el_sistema_sigue_el_esquema_y_sus_cambios(qapp, monkeypatch):
     assert theme.active_theme() == theme.DARK, "con un tema fijo el sistema no lo cambia"
 
 
-def test_el_sistema_sin_esquema_es_oscuro(qapp):
+def test_the_system_without_a_scheme_is_dark(qapp):
     if QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Unknown:
         assert theme.system_theme() == theme.DARK
     assert theme.resolve_theme(theme.LIGHT) == theme.LIGHT
 
 
-def test_un_tema_desconocido_es_un_error(qapp):
+def test_an_unknown_theme_is_an_error(qapp):
     with pytest.raises(ValueError):
         theme.apply_theme("sepia", qapp)
 
@@ -123,7 +123,7 @@ def _semantic_light() -> dict[str, str]:
             if isinstance(entry, dict) and "$value" in entry}
 
 
-def test_el_tema_claro_sale_de_los_tokens_de_la_marca(qapp):
+def test_the_light_theme_comes_from_the_brand_tokens(qapp):
     semantic = _semantic_light()
     theme.apply_theme(theme.LIGHT, qapp)
     pairs = {"background": theme.BACKGROUND, "surface": theme.SURFACE, "surface-raised": theme.SURFACE_RAISED,
@@ -135,7 +135,7 @@ def test_el_tema_claro_sale_de_los_tokens_de_la_marca(qapp):
 
 
 @pytest.mark.parametrize("name", [theme.DARK, theme.LIGHT])
-def test_contraste_de_textos_y_graficos(qapp, name):
+def test_text_and_graphics_contrast(qapp, name):
     """Texto de cuerpo 4,5:1 sobre el fondo y las superficies; texto secundario sobre lo elevado, glifos y gráficos
     3:1 (WCAG 1.4.3 y 1.4.11)."""
     theme.apply_theme(name, qapp)
@@ -162,7 +162,7 @@ def test_contraste_de_textos_y_graficos(qapp, name):
     assert not failures, failures
 
 
-def test_el_acento_como_texto_contrasta_en_claro(qapp):
+def test_the_accent_as_text_contrasts_in_light(qapp):
     theme.apply_theme(theme.LIGHT, qapp)
     assert contrast_ratio(theme.ACCENT.name(), theme.BACKGROUND.name()) < GRAPHIC
     assert contrast_ratio(theme.ACCENT_TEXT.name(), theme.BACKGROUND.name()) >= BODY_TEXT

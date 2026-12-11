@@ -17,7 +17,7 @@ READY_MARKERS = ("Live piano ready", "Live piano not available")
 ERROR_MARKERS = ("Traceback", " ERROR ", " CRITICAL ")
 
 
-def test_la_app_arranca_por_su_punto_de_entrada_sin_errores(tmp_path: Path):
+def test_the_app_starts_through_its_entry_point_without_errors(tmp_path: Path):
     environment = {
         **os.environ,
         "QT_QPA_PLATFORM": "offscreen",

@@ -43,36 +43,36 @@ def _natural(options):
     return [option for option in options if not option.is_bend and not option.is_advanced]
 
 
-def test_simbolo_soplar_positivo_aspirar_negativo():
+def test_symbol_blow_positive_draw_negative():
     assert harmonica_symbol(4, blow=True) == "4"
     assert harmonica_symbol(4, blow=False) == "-4"
 
 
 @pytest.mark.parametrize("hole", range(1, 11))
-def test_richter_en_do_cada_agujero_soplado_y_aspirado(hole):
+def test_richter_in_c_each_hole_blown_and_drawn(hole):
     blow = parse_note(RICHTER_BLOW[hole - 1])
     draw = parse_note(RICHTER_DRAW[hole - 1])
     assert any(option.hole == hole and option.blow for option in _natural(harmonica_options(blow)))
     assert any(option.hole == hole and not option.blow for option in _natural(harmonica_options(draw)))
 
 
-def test_richter_sol4_sale_aspirando_el_2_y_soplando_el_3():
+def test_richter_g4_comes_from_drawing_the_2_and_blowing_the_3():
     assert [option.symbol for option in harmonica_options(parse_note("G4"))] == ["-2", "3"]
 
 
 @pytest.mark.parametrize(("hole", "note", "semitones"), DRAW_BENDS)
-def test_bendas_aspiradas(hole, note, semitones):
+def test_draw_bends(hole, note, semitones):
     bends = [option for option in harmonica_options(parse_note(note)) if option.is_bend]
     assert [(option.hole, option.blow, option.bend_semitones) for option in bends] == [(hole, False, semitones)]
 
 
 @pytest.mark.parametrize(("hole", "note", "semitones"), BLOW_BENDS)
-def test_bendas_sopladas(hole, note, semitones):
+def test_blow_bends(hole, note, semitones):
     bends = [option for option in harmonica_options(parse_note(note)) if option.is_bend]
     assert [(option.hole, option.blow, option.bend_semitones) for option in bends] == [(hole, True, semitones)]
 
 
-def test_la_tabla_tiene_exactamente_las_bendas_overblows_y_overdraws_de_la_richter():
+def test_the_table_has_exactly_the_bends_overblows_and_overdraws_of_the_richter():
     layout = load_harmonica_layout(RICHTER_LAYOUT)
     expected = {(hole, "draw", parse_note(note)) for hole, note, _ in DRAW_BENDS}
     expected |= {(hole, "blow", parse_note(note)) for hole, note, _ in BLOW_BENDS}
@@ -82,7 +82,7 @@ def test_la_tabla_tiene_exactamente_las_bendas_overblows_y_overdraws_de_la_richt
 
 
 @pytest.mark.parametrize(("hole", "note"), OVERBLOWS)
-def test_overblows_apagados_por_defecto_y_avanzados(hole, note):
+def test_overblows_off_by_default_and_advanced(hole, note):
     midi = parse_note(note)
     assert not any(option.is_advanced for option in harmonica_options(midi))
     advanced = [option for option in harmonica_options(midi, include_advanced=True) if option.is_advanced]
@@ -90,24 +90,24 @@ def test_overblows_apagados_por_defecto_y_avanzados(hole, note):
 
 
 @pytest.mark.parametrize(("hole", "note"), OVERDRAWS)
-def test_overdraws_apagados_por_defecto_y_avanzados(hole, note):
+def test_overdraws_off_by_default_and_advanced(hole, note):
     midi = parse_note(note)
     assert not any(option.is_advanced for option in harmonica_options(midi))
     advanced = [option for option in harmonica_options(midi, include_advanced=True) if option.is_advanced]
     assert [(option.hole, option.blow, option.overdraw) for option in advanced] == [(hole, False, True)]
 
 
-def test_las_bendas_se_pueden_apagar():
+def test_the_bends_can_be_turned_off():
     assert harmonica_options(parse_note("Db4"), include_bends=False) == ()
 
 
-def test_con_bendas_y_avanzados_la_diatonica_cubre_todo_su_registro_cromatico():
+def test_with_bends_and_advanced_the_diatonic_covers_its_whole_chromatic_range():
     first, last = parse_note("C4"), parse_note("C7")
     missing = [midi for midi in range(first, last + 1) if not harmonica_options(midi, include_advanced=True)]
     assert missing == []
 
 
-def test_offset_de_cada_tonalidad_por_el_camino_corto():
+def test_offset_of_each_key_by_the_short_path():
     offsets = {key_name: key_offset(key_name) for key_name in KEY_NAMES}
     assert offsets == {
         "C": 0, "G": -5, "D": 2, "A": -3, "E": 4, "B": -1, "F#": 6, "Db": 1, "Ab": -4, "Eb": 3, "Bb": -2, "F": 5,
@@ -115,7 +115,7 @@ def test_offset_de_cada_tonalidad_por_el_camino_corto():
 
 
 @pytest.mark.parametrize("key_name", KEY_NAMES)
-def test_transposicion_corre_todo_el_mapa_de_la_richter(key_name):
+def test_transposition_shifts_the_whole_richter_map(key_name):
     offset = key_offset(key_name)
     for hole in range(1, 11):
         blow = parse_note(RICHTER_BLOW[hole - 1]) + offset
@@ -130,20 +130,20 @@ def test_transposicion_corre_todo_el_mapa_de_la_richter(key_name):
         assert [option.hole for option in options if option.is_advanced] == [hole]
 
 
-def test_armonicas_en_sol_la_bemol_y_fa_sostenido_arrancan_donde_corresponde():
+def test_harmonicas_in_g_flat_and_f_sharp_start_where_they_should():
     assert [option.symbol for option in harmonica_options(parse_note("G3"), "G")] == ["1"]
     assert [option.symbol for option in harmonica_options(parse_note("Ab3"), "Ab")] == ["1"]
     assert [option.symbol for option in harmonica_options(parse_note("F#4"), "F#")] == ["1"]
 
 
-def test_tonalidad_sugerida_cubre_la_melodia_sin_bendas():
+def test_suggested_key_covers_the_melody_without_bends():
     assert suggest_harmonica_key([parse_note(note) for note in ("C4", "E4", "G4", "C5")]) == ("C", 1.0)
     key_name, fraction = suggest_harmonica_key([parse_note(note) for note in ("A3", "C#4", "E4", "A4")])
     assert key_name == "A" and fraction == 1.0
 
 
 @pytest.mark.parametrize("hole", range(1, 17))
-def test_cromatica_16_cada_agujero_soplado_aspirado_y_con_corredera(hole):
+def test_chromatic_16_each_hole_blown_drawn_and_with_slide(hole):
     cases = (
         (SOLO_16_BLOW, True, False), (SOLO_16_DRAW, False, False),
         (SOLO_16_SLIDE_BLOW, True, True), (SOLO_16_SLIDE_DRAW, False, True),
@@ -154,12 +154,12 @@ def test_cromatica_16_cada_agujero_soplado_aspirado_y_con_corredera(hole):
                    for option in options), notes[hole - 1]
 
 
-def test_cromatica_16_cubre_cada_semitono_de_do3_a_do_sostenido7_y_nada_mas():
+def test_chromatic_16_covers_every_semitone_from_c3_to_c_sharp_7_and_nothing_else():
     covered = [midi for midi in range(0, 128) if harmonica_options(midi, "C", SOLO_16)]
     assert covered == list(range(parse_note("C3"), parse_note("C#7") + 1))
 
 
-def test_cromatica_16_cada_grupo_de_cuatro_agujeros_es_una_octava():
+def test_chromatic_16_each_group_of_four_holes_is_an_octave():
     layout = load_harmonica_layout(SOLO_16)
     assert layout.kind == "chromatic" and len(layout.holes) == 16
     for hole, blow, draw in layout.holes[4:]:
@@ -167,13 +167,13 @@ def test_cromatica_16_cada_grupo_de_cuatro_agujeros_es_una_octava():
         assert (blow - blow_below, draw - draw_below) == (12, 12)
 
 
-def test_cromatica_no_tiene_bendas_ni_overblows():
+def test_chromatic_has_no_bends_or_overblows():
     options = harmonica_options(parse_note("C#4"), "C", SOLO_16, include_advanced=True)
     assert options and all(not option.is_bend and not option.is_advanced for option in options)
     assert load_harmonica_layout(SOLO_16).bends == ()
 
 
-def test_cromatica_12_es_la_16_sin_la_octava_grave():
+def test_chromatic_12_is_the_16_without_the_low_octave():
     layout_12 = load_harmonica_layout(SOLO_12)
     layout_16 = load_harmonica_layout(SOLO_16)
     assert [(blow, draw) for _, blow, draw in layout_12.holes] == [(blow, draw)
@@ -181,7 +181,7 @@ def test_cromatica_12_es_la_16_sin_la_octava_grave():
 
 
 @pytest.mark.parametrize("instrument", CATALOG.by_family("harmonica"), ids=lambda instrument: instrument.id)
-def test_cada_ficha_de_armonica_usa_una_disposicion_de_su_tipo_y_largo(instrument):
+def test_each_harmonica_profile_uses_a_layout_of_its_type_and_length(instrument):
     layout = load_harmonica_layout(instrument.layout)
     assert layout.kind == instrument.harmonica_kind
     assert len(layout.holes) == instrument.holes

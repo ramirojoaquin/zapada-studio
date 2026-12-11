@@ -14,18 +14,18 @@ from zapada.works.multitrack import DRAWING_GUITAR, DRAWING_MELODIC, instrument_
 CATALOG = load_catalog()
 
 
-def test_catalogo_tiene_las_75_fichas_con_sus_3_genericos():
+def test_catalog_has_the_75_profiles_with_their_3_generic_ones():
     assert len(CATALOG.instruments) == 75
     assert [instrument.id for instrument in CATALOG.by_family("generic")] == ["staff", "tablature", "roll"]
 
 
-def test_cada_familia_tiene_fichas():
+def test_each_family_has_profiles():
     for family in FAMILIES:
         assert CATALOG.by_family(family), family
 
 
 @pytest.mark.parametrize("instrument", CATALOG.instruments, ids=lambda instrument: instrument.id)
-def test_cada_ficha_tiene_rango_transposicion_fuente_y_licencia(instrument):
+def test_each_profile_has_range_transposition_source_and_license(instrument):
     assert instrument.transposition in TRANSPOSITION_VALUES
     if instrument.is_pitched:
         assert 0 <= instrument.range_low <= instrument.range_high <= 127
@@ -38,20 +38,20 @@ def test_cada_ficha_tiene_rango_transposicion_fuente_y_licencia(instrument):
     assert instrument.icon == f"assets/instruments/{instrument.id}.svg"
 
 
-def test_las_fichas_con_digitacion_quedan_para_revision_de_un_musico():
+def test_the_profiles_with_fingering_are_left_for_a_musician_to_review():
     for instrument in CATALOG.instruments:
         if instrument.family in ("brass", "harmonica", "bowed", "fretted"):
             assert instrument.musician_review, instrument.id
 
 
-def test_los_datos_de_cuerdas_tienen_afinacion_y_cubren_la_ficha():
+def test_the_string_data_has_tuning_and_covers_the_profile():
     guitar = CATALOG.get("guitar")
     assert guitar.strings == (40, 45, 50, 55, 59, 64)
     assert [tuning.name for tuning in guitar.tunings] == ["Estándar", "Drop D"]
     assert CATALOG.get("fretless-bass").frets == 0
 
 
-def test_el_bandoneon_tiene_rango_de_su_disposicion():
+def test_the_bandoneon_has_the_range_of_its_layout():
     bandoneon = CATALOG.get("bandoneon")
     assert bandoneon.layout == "bandoneon_142"
     assert (bandoneon.range_low, bandoneon.range_high) == (36, 95)
@@ -70,7 +70,7 @@ def _replace_in_family(data: Path, family: str, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
-def test_rechaza_una_ficha_sin_fuente(tmp_path):
+def test_rejects_a_profile_without_a_source(tmp_path):
     data = _copy_data(tmp_path)
     text = (data / "keyboard.toml").read_text(encoding="utf-8")
     cut = text.index("[[instrument.source]]", text.index('id = "piano"'))
@@ -80,28 +80,28 @@ def test_rechaza_una_ficha_sin_fuente(tmp_path):
         load_catalog.__wrapped__(data)
 
 
-def test_rechaza_una_transposicion_que_no_existe(tmp_path):
+def test_rejects_a_transposition_that_does_not_exist(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "woodwind", "transposition = -2", "transposition = -5")
     with pytest.raises(InstrumentDataError, match="transposición no reconocida"):
         load_catalog.__wrapped__(data)
 
 
-def test_rechaza_una_nota_mal_escrita(tmp_path):
+def test_rejects_a_misspelled_note(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "keyboard", 'range_low = "A0"', 'range_low = "H0"')
     with pytest.raises(InstrumentDataError, match="nota no válida"):
         load_catalog.__wrapped__(data)
 
 
-def test_rechaza_una_familia_que_no_coincide_con_el_archivo(tmp_path):
+def test_rejects_a_family_that_does_not_match_the_file(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "keyboard", 'family = "keyboard"', 'family = "voice"')
     with pytest.raises(InstrumentDataError, match="no coincide con el archivo"):
         load_catalog.__wrapped__(data)
 
 
-def test_rechaza_ids_repetidos(tmp_path):
+def test_rejects_repeated_ids(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "keyboard", 'id = "organ"', 'id = "piano"')
     _replace_in_family(data, "keyboard", 'icon = "assets/instruments/organ.svg"',
@@ -110,21 +110,21 @@ def test_rechaza_ids_repetidos(tmp_path):
         load_catalog.__wrapped__(data)
 
 
-def test_rechaza_un_campo_sin_fuente_que_lo_cubra(tmp_path):
+def test_rejects_a_field_without_a_source_covering_it(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "fretted", "frets = 19", "frets = 19\nharmonic_base = \"E2\"")
     with pytest.raises(InstrumentDataError, match="ningún fuente cubre"):
         load_catalog.__wrapped__(data)
 
 
-def test_el_gatillo_del_corno_doble_solo_va_en_un_metal_con_pistones(tmp_path):
+def test_the_double_horn_trigger_only_goes_on_a_brass_with_valves(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "brass", "slide_positions = 7", 'slide_positions = 7\ntrigger_base = "Bb3"')
     with pytest.raises(InstrumentDataError, match="trigger_base"):
         load_catalog.__wrapped__(data)
 
 
-def test_el_corno_doble_tiene_su_gatillo_en_la_ficha():
+def test_the_double_horn_has_its_trigger_in_the_profile():
     horn = CATALOG.get("french-horn")
     assert horn.trigger_base is not None and horn.harmonic_base is not None
 
@@ -135,7 +135,7 @@ def test_el_corno_doble_tiene_su_gatillo_en_la_ficha():
     ("fretless-bass", "D1", "E1", DRAWING_MELODIC), ("bass-5-string", "A0", "B0", DRAWING_MELODIC),
     ("bass-6-string", "A0", "B0", DRAWING_MELODIC),
 ])
-def test_las_cuerdas_graves_admiten_un_tono_abajo_sin_cambiar_la_afinacion_estandar(
+def test_the_low_strings_allow_a_tone_down_without_changing_the_standard_tuning(
         instrument_id, lowest, standard_lowest, drawing):
     """Una guitarra en Drop D o un bajo con el Re grave tocan un tono abajo de su cuerda más grave estándar: el rango
     lo admite (la transcripción no descarta esas notas), la primera afinación (la que muestran los visores) sigue

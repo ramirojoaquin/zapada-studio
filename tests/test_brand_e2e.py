@@ -18,12 +18,12 @@ def visible_texts(widget) -> list[str]:
     return [label.text() for label in widget.findChildren(QLabel) if label.isVisibleTo(widget)]
 
 
-def test_la_aplicacion_tiene_el_icono_de_la_marca(qtbot):
+def test_the_application_has_the_brand_icon(qtbot):
     main_window.identify_application(QApplication.instance())
     assert not QApplication.windowIcon().isNull()
 
 
-def test_el_encabezado_muestra_el_logo_en_la_biblioteca_y_el_titulo_en_una_obra(qtbot, tmp_path, window):
+def test_the_header_shows_the_logo_in_the_library_and_the_title_in_a_work(qtbot, tmp_path, window):
     install_language("en")
     header = window.header
     assert header.logo_label.isVisible()
@@ -42,7 +42,7 @@ def test_el_encabezado_muestra_el_logo_en_la_biblioteca_y_el_titulo_en_una_obra(
     assert "Zapada Studio" not in visible_texts(header)
 
 
-def test_el_acerca_de_muestra_el_logo_tras_un_clic_en_el_boton_de_informacion(qtbot, window):
+def test_the_about_dialog_shows_the_logo_after_a_click_on_the_info_button(qtbot, window):
     install_language("en")
     seen: list[tuple[bool, str, bool]] = []
 

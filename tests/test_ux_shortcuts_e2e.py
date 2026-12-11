@@ -29,7 +29,7 @@ def work_view(qtbot, window, tmp_path):
     return view
 
 
-def test_ctrl_r_empieza_y_termina_una_toma(qtbot, window, work_view, backend):
+def test_ctrl_r_starts_and_ends_a_take(qtbot, window, work_view, backend):
     QTest.keyClick(window, Qt.Key.Key_R, CTRL)
     qtbot.waitUntil(lambda: work_view.takes.is_recording(), timeout=5000)
     play_into_microphone(qtbot, backend)
@@ -38,7 +38,7 @@ def test_ctrl_r_empieza_y_termina_una_toma(qtbot, window, work_view, backend):
     assert not work_view.takes.is_recording() and backend.running_streams == 0
 
 
-def test_ctrl_shift_k_recorre_la_cuenta_previa(window, work_view):
+def test_ctrl_shift_k_cycles_the_count_in(window, work_view):
     controller = work_view.controller
     first = controller.click_settings().count_in_bars
     QTest.keyClick(window, Qt.Key.Key_K, CTRL_SHIFT)
@@ -48,7 +48,7 @@ def test_ctrl_shift_k_recorre_la_cuenta_previa(window, work_view):
     assert controller.click_settings().count_in_bars not in (second,)
 
 
-def test_ctrl_shift_m_abre_la_anotacion_en_la_posicion_actual(qtbot, window, work_view):
+def test_ctrl_shift_m_opens_the_annotation_at_the_current_position(qtbot, window, work_view):
     work_view.controller.seek(2.0)
     opened: list[AnnotationDialog] = []
 

@@ -21,7 +21,7 @@ SCALE = [{"pitch": pitch, "start": 0.5 * step, "end": 0.5 * step + 0.4, "velocit
          for step, pitch in enumerate([60, 62, 64, 65, 67])]
 
 
-def test_los_dedos_se_calculan_una_vez_y_se_recalculan_si_cambia_la_mano() -> None:
+def test_the_fingers_are_computed_once_and_recomputed_if_the_hand_changes() -> None:
     index = HandNoteIndex(SCALE)
     first = index.fingers()
     assert first.tolist() == [1, 2, 3, 4, 5]
@@ -32,12 +32,12 @@ def test_los_dedos_se_calculan_una_vez_y_se_recalculan_si_cambia_la_mano() -> No
     assert second.tolist() != first.tolist() and all(1 <= finger <= 5 for finger in second.tolist())
 
 
-def test_las_notas_sin_mano_no_llevan_dedo() -> None:
+def test_notes_without_a_hand_carry_no_finger() -> None:
     index = HandNoteIndex([{"pitch": 60, "start": 0.0, "end": 1.0, "velocity": 90, "hand": None}])
     assert index.fingers().tolist() == [0]
 
 
-def test_view_json_guarda_y_lee_los_dedos(tmp_path) -> None:
+def test_view_json_saves_and_reads_the_fingers(tmp_path) -> None:
     path = tmp_path / "view.json"
     assert DEFAULT_FINGERING_VISIBLE is False
     assert read_view_file(path).is_fingering_visible is False
@@ -46,14 +46,14 @@ def test_view_json_guarda_y_lee_los_dedos(tmp_path) -> None:
     assert read_view_file(path).is_fingering_visible is True
 
 
-def test_view_json_rechaza_un_valor_de_dedos_invalido(tmp_path) -> None:
+def test_view_json_rejects_an_invalid_fingers_value(tmp_path) -> None:
     path = tmp_path / "view.json"
     path.write_text(json.dumps({"version": 1, "roll": {"fingering_visible": "si"}}))
     with pytest.raises(ViewStateError):
         read_view_file(path)
 
 
-def test_la_barra_arranca_con_los_dedos_apagados(qtbot) -> None:
+def test_the_bar_starts_with_the_fingers_off(qtbot) -> None:
     toolbar = RollToolbar()
     qtbot.addWidget(toolbar)
     assert toolbar.fingering_check.isChecked() is DEFAULT_FINGERING_VISIBLE

@@ -21,59 +21,59 @@ from zapada.works.practice_log import (
 HOY = date(2026, 12, 8)
 
 
-def tramo(dias_atras, segundos=60.0, loop=None, **extra):
-    return PracticeEntry(HOY - timedelta(days=dias_atras), segundos, 100, loop, **extra)
+def stretch(days_ago, seconds=60.0, loop=None, **extra):
+    return PracticeEntry(HOY - timedelta(days=days_ago), seconds, 100, loop, **extra)
 
 
-def test_tiempo_total_y_de_la_semana():
-    entradas = [tramo(0, 100), tramo(6, 50), tramo(7, 1000)]
-    assert total_seconds(entradas) == 1150
-    assert week_seconds(entradas, HOY) == 150
+def test_total_and_weekly_time():
+    entries = [stretch(0, 100), stretch(6, 50), stretch(7, 1000)]
+    assert total_seconds(entries) == 1150
+    assert week_seconds(entries, HOY) == 150
 
 
-def test_racha_cuenta_dias_seguidos_y_se_corta_con_un_hueco():
-    assert day_streak([tramo(0), tramo(1), tramo(2), tramo(4)], HOY) == 3
+def test_streak_counts_consecutive_days_and_breaks_with_a_gap():
+    assert day_streak([stretch(0), stretch(1), stretch(2), stretch(4)], HOY) == 3
     assert day_streak([], HOY) == 0
 
 
-def test_la_racha_sigue_viva_si_hoy_todavia_no_se_practico():
-    assert day_streak([tramo(1), tramo(2)], HOY) == 2
-    assert day_streak([tramo(2), tramo(3)], HOY) == 0
+def test_the_streak_stays_alive_if_nothing_was_practiced_yet_today():
+    assert day_streak([stretch(1), stretch(2)], HOY) == 2
+    assert day_streak([stretch(2), stretch(3)], HOY) == 0
 
 
-def test_resumen_por_loop_junta_tramos_y_calcula_la_precision():
-    entradas = [tramo(0, 30, (1.0, 2.0), chords_ok=3, chords_total=4),
-                tramo(1, 30, (1.0004, 2.0), chords_ok=1, chords_total=4),
-                tramo(1, 10)]
-    resumen = summarize_loops(entradas)
-    assert [fila.loop for fila in resumen] == [(1.0, 2.0), None]
-    assert resumen[0].seconds == 60 and resumen[0].chord_accuracy == 50.0
-    assert resumen[1].chord_accuracy is None
+def test_summary_per_loop_joins_stretches_and_computes_the_accuracy():
+    entries = [stretch(0, 30, (1.0, 2.0), chords_ok=3, chords_total=4),
+                stretch(1, 30, (1.0004, 2.0), chords_ok=1, chords_total=4),
+                stretch(1, 10)]
+    summary = summarize_loops(entries)
+    assert [row.loop for row in summary] == [(1.0, 2.0), None]
+    assert summary[0].seconds == 60 and summary[0].chord_accuracy == 50.0
+    assert summary[1].chord_accuracy is None
 
 
-def test_archivo_inexistente_es_historial_vacio(tmp_path):
-    datos = read_practice_file(tmp_path / "practice.json")
-    assert datos.entries == [] and datos.settings.click == ClickSettings()
+def test_missing_file_is_an_empty_history(tmp_path):
+    contents = read_practice_file(tmp_path / "practice.json")
+    assert contents.entries == [] and contents.settings.click == ClickSettings()
 
 
-def test_ida_y_vuelta_del_archivo(tmp_path):
-    ruta = tmp_path / "Transcripcion" / "practice.json"
+def test_file_roundtrip(tmp_path):
+    path = tmp_path / "Transcripcion" / "practice.json"
     original = PracticeData(PracticeSettings(ClickSettings(True, 55, True, 2, 90.0), 45),
-                            [tramo(0, 12.34, (1.5, 3.25), hits=5, wrong=1, chords_ok=4, chords_total=5)])
-    write_practice_file(ruta, original)
-    leido = read_practice_file(ruta)
-    assert leido.settings == original.settings
-    assert leido.entries == [PracticeEntry(HOY, 12.3, 100, (1.5, 3.25), 5, 1, 4, 5)]
-    assert not ruta.with_name("practice.json.tmp").exists()
+                            [stretch(0, 12.34, (1.5, 3.25), hits=5, wrong=1, chords_ok=4, chords_total=5)])
+    write_practice_file(path, original)
+    reread = read_practice_file(path)
+    assert reread.settings == original.settings
+    assert reread.entries == [PracticeEntry(HOY, 12.3, 100, (1.5, 3.25), 5, 1, 4, 5)]
+    assert not path.with_name("practice.json.tmp").exists()
 
 
-def test_archivo_roto_o_de_otra_version_da_error_con_codigo(tmp_path):
-    ruta = tmp_path / "practice.json"
-    ruta.write_text("{no es json")
+def test_broken_or_other_version_file_gives_a_coded_error(tmp_path):
+    path = tmp_path / "practice.json"
+    path.write_text("{no es json")
     with pytest.raises(PracticeLogError) as error:
-        read_practice_file(ruta)
+        read_practice_file(path)
     assert error.value.info.code == "practice-unreadable"
-    ruta.write_text(json.dumps({"version": 9}))
-    with pytest.raises(PracticeLogError) as otra:
-        read_practice_file(ruta)
-    assert otra.value.info.code == "practice-version-unsupported"
+    path.write_text(json.dumps({"version": 9}))
+    with pytest.raises(PracticeLogError) as other:
+        read_practice_file(path)
+    assert other.value.info.code == "practice-version-unsupported"

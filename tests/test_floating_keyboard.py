@@ -20,7 +20,7 @@ from zapada.audio.playback_clock import PlaybackClock
 
 
 @pytest.fixture(autouse=True)
-def ajustes_aislados(tmp_path):
+def isolated_settings(tmp_path):
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "config"))
 
 
@@ -202,11 +202,11 @@ def test_the_keyboard_control_in_the_bar_has_a_label_and_does_not_compact(qtbot)
         assert not transport_bar.keyboard_button.isHidden()
 
 
-def _escenario_pantalla_completa(qtbot, ancho=1920, panel_height=1080):
+def _stage_full_screen(qtbot, width=1920, panel_height=1080):
     from zapada.app.work.stage import Stage
     stage_widget = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(stage_widget)
-    stage_widget.resize(ancho, panel_height)
+    stage_widget.resize(width, panel_height)
     stage_widget.show()
     qtbot.waitExposed(stage_widget)
     stage_widget.set_fullscreen(True, "floating")
@@ -214,7 +214,7 @@ def _escenario_pantalla_completa(qtbot, ancho=1920, panel_height=1080):
 
 
 def test_the_keys_of_the_panel_reach_from_edge_to_edge_and_to_the_bottom(qtbot):
-    stage_widget = _escenario_pantalla_completa(qtbot)
+    stage_widget = _stage_full_screen(qtbot)
     panel = stage_widget.floating_keyboard
     panel.set_panel_rect(PanelRect(0.0, 100.0, float(stage_widget.video_frame.width()), 140.0))
     keyboard_widget = panel.keyboard.geometry()

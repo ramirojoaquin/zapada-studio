@@ -231,7 +231,7 @@ def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch)
     assert seen == [[str(engines.ENGINES["separation"].directory / "separate.py"), "vocals", str(stems)]]
 
 
-def test_letra_e_importar_partitura_validan_sus_argumentos(capsys, tmp_path):
+def test_lyrics_and_import_score_validate_their_arguments(capsys, tmp_path):
     assert engines.run_lyrics([]) == engines.EXIT_FAILURE
     assert engines.run_lyrics([str(tmp_path)]) == engines.EXIT_FAILURE
     assert "corré primero zapada-studio separate-vocals" in capsys.readouterr().err

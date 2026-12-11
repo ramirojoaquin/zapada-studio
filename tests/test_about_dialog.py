@@ -48,7 +48,7 @@ def run_and_capture_about(trigger) -> AboutDialog:
     return found[0]
 
 
-def test_el_dialogo_muestra_autor_version_y_componentes(qtbot):
+def test_the_dialog_shows_author_version_and_components(qtbot):
     dialog = AboutDialog()
     qtbot.addWidget(dialog)
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
@@ -62,7 +62,7 @@ def test_el_dialogo_muestra_autor_version_y_componentes(qtbot):
     assert texts.replace(project.CONTACT_EMAIL, "").count("@") == 0
 
 
-def test_el_dialogo_cambia_de_idioma_en_vivo(qtbot):
+def test_the_dialog_changes_language_live(qtbot):
     dialog = AboutDialog()
     qtbot.addWidget(dialog)
     assert install_language("es")
@@ -75,13 +75,13 @@ def test_el_dialogo_cambia_de_idioma_en_vivo(qtbot):
     assert dialog.windowTitle() == "About Zapada Studio"
 
 
-def test_se_abre_desde_el_encabezado(qtbot, tmp_path):
+def test_opens_from_the_header(qtbot, tmp_path):
     window = make_window(qtbot, tmp_path)
     dialog = run_and_capture_about(window.header.about_button.click)
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
 
 
-def test_se_abre_desde_la_paleta_de_comandos(qtbot, tmp_path):
+def test_opens_from_the_command_palette(qtbot, tmp_path):
     window = make_window(qtbot, tmp_path)
     palette = CommandPalette(window.actions_by_id, window)
     qtbot.addWidget(palette)
@@ -92,7 +92,7 @@ def test_se_abre_desde_la_paleta_de_comandos(qtbot, tmp_path):
     assert dialog.version_label.text().endswith(read_version())
 
 
-def test_se_abre_desde_la_ayuda(qtbot, tmp_path):
+def test_opens_from_the_help(qtbot, tmp_path):
     window = make_window(qtbot, tmp_path)
     help_dialog = HelpDialog(window)
     qtbot.addWidget(help_dialog)
@@ -101,7 +101,7 @@ def test_se_abre_desde_la_ayuda(qtbot, tmp_path):
     assert dialog.author_label.text() == "Created by Ramiro Gómez Massetti"
 
 
-def test_muestra_licencia_garantia_y_donaciones(qtbot):
+def test_shows_license_warranty_and_donations(qtbot):
     dialog = AboutDialog()
     qtbot.addWidget(dialog)
     assert "GNU General Public License" in dialog.license_label.text()
@@ -113,7 +113,7 @@ def test_muestra_licencia_garantia_y_donaciones(qtbot):
     assert "GitHub Sponsors" in dialog.donate_label.text()
 
 
-def test_los_creditos_sin_confirmar_y_sin_licencia_se_marcan_y_se_traducen(qtbot):
+def test_the_unconfirmed_and_unlicensed_credits_are_marked_and_translated(qtbot):
     dialog = AboutDialog()
     qtbot.addWidget(dialog)
     rows = {row.credit.name: row for row in dialog.credit_rows}
@@ -126,7 +126,7 @@ def test_los_creditos_sin_confirmar_y_sin_licencia_se_marcan_y_se_traducen(qtbot
     assert dialog.section_labels[0].text() == "Aplicación"
 
 
-def test_clic_real_en_el_encabezado_abre_acerca_de_con_donaciones_y_creditos(qtbot, tmp_path):
+def test_real_click_on_the_header_opens_about_with_donations_and_credits(qtbot, tmp_path):
     window = make_window(qtbot, tmp_path)
     window.show()
     qtbot.waitExposed(window)
@@ -139,7 +139,7 @@ def test_clic_real_en_el_encabezado_abre_acerca_de_con_donaciones_y_creditos(qtb
     assert dialog.credits_scroll.widget().isVisibleTo(dialog)
 
 
-def test_la_version_se_lee_del_paquete_con_el_nombre_de_distribucion_nuevo(monkeypatch):
+def test_the_version_is_read_from_the_package_with_the_new_distribution_name(monkeypatch):
     requested = []
 
     def fake_version(name):
@@ -151,7 +151,7 @@ def test_la_version_se_lee_del_paquete_con_el_nombre_de_distribucion_nuevo(monke
     assert requested == ["zapada-studio"]
 
 
-def test_la_version_cae_a_pyproject_si_el_paquete_no_esta_instalado(monkeypatch):
+def test_the_version_falls_back_to_pyproject_if_the_package_is_not_installed(monkeypatch):
     from importlib import metadata
 
     def missing_version(name):

@@ -31,7 +31,7 @@ def delete_now(widget: QObject) -> None:
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
-def test_el_registro_no_deja_objetos_hijos(qtbot):
+def test_the_registration_leaves_no_child_objects(qtbot):
     # Un QObject hijo por texto (con su función que menciona al dueño) terminaba en un segfault al borrar la pieza:
     # el último decref del envoltorio del dueño caía adentro del propio borrado de Qt.
     label = QLabel()
@@ -40,7 +40,7 @@ def test_el_registro_no_deja_objetos_hijos(qtbot):
     assert label.findChildren(QObject) == []
 
 
-def test_el_texto_se_rehace_al_cambiar_el_idioma(qtbot):
+def test_the_text_is_rebuilt_when_the_language_changes(qtbot):
     label = QLabel()
     qtbot.addWidget(label)
     bind_text(label, lambda: translate("Viewers", "Part"))
@@ -53,7 +53,7 @@ def test_el_texto_se_rehace_al_cambiar_el_idioma(qtbot):
         install_language("en")
 
 
-def test_las_funciones_se_sueltan_al_borrar_el_dueno(qtbot):
+def test_the_functions_are_released_when_the_owner_is_deleted(qtbot):
     row = TextRow()
     owner_keys = {getCppPointer(child)[0] for child in row.findChildren(QLabel) + row.findChildren(QPushButton)}
     assert owner_keys <= set(live_text._applies_by_owner)
@@ -62,7 +62,7 @@ def test_las_funciones_se_sueltan_al_borrar_el_dueno(qtbot):
     assert not owner_keys & set(live_text._applies_by_owner)
 
 
-def test_un_dueno_borrado_no_se_rehace_ni_rompe_al_cambiar_el_idioma(qtbot):
+def test_a_deleted_owner_is_not_rebuilt_nor_breaks_when_the_language_changes(qtbot):
     calls = []
     owner = QLabel()
     on_language_change(owner, lambda: calls.append("rehecho"))
@@ -75,7 +75,7 @@ def test_un_dueno_borrado_no_se_rehace_ni_rompe_al_cambiar_el_idioma(qtbot):
     assert calls == []
 
 
-def test_borrar_filas_con_textos_vivos_no_deja_registros(qtbot):
+def test_deleting_rows_with_live_texts_leaves_no_registrations(qtbot):
     # Rehacer filas en cada actualización (menú Parte) no puede dejar registros ni envoltorios a medio liberar.
     delete_now(QLabel())
     before = len(live_text._applies_by_owner)
@@ -87,7 +87,7 @@ def test_borrar_filas_con_textos_vivos_no_deja_registros(qtbot):
     assert len(live_text._applies_by_owner) == before
 
 
-def test_el_fallo_de_un_texto_no_corta_a_los_demas(qtbot, caplog):
+def test_the_failure_of_one_text_does_not_cut_the_others(qtbot, caplog):
     label = QLabel()
     qtbot.addWidget(label)
 
@@ -104,7 +104,7 @@ def test_el_fallo_de_un_texto_no_corta_a_los_demas(qtbot, caplog):
     assert "No se pudo rehacer un texto" in caplog.text
 
 
-def test_un_dueno_cuyo_envoltorio_se_libera_no_se_confunde_con_el_siguiente(qtbot):
+def test_an_owner_whose_wrapper_is_freed_is_not_confused_with_the_next(qtbot):
     # Ninguna función menciona al dueño: su envoltorio de Python se libera aunque el objeto C++ siga vivo bajo su
     # padre, y el envoltorio siguiente puede heredar el mismo id(). La clave es la dirección C++.
     parent = QWidget()

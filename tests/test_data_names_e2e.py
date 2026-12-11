@@ -56,7 +56,7 @@ def discarded_names(window) -> dict[str, str]:
     return {key: row.name_label.text() for key, row in panel(window).curation_section.discarded_rows.items()}
 
 
-def test_las_pistas_curadas_y_las_descartadas_cambian_de_idioma_en_vivo(qtbot, window):
+def test_the_curated_and_discarded_tracks_change_language_live(qtbot, window):
     open_tracks_panel(window)
     section = panel(window).curation_section
     click(section.discarded_toggle)
@@ -87,7 +87,7 @@ def test_las_pistas_curadas_y_las_descartadas_cambian_de_idioma_en_vivo(qtbot, w
     assert rows(window)["other/wind"].name_label.text() == "Winds"
 
 
-def test_el_menu_parte_rotula_las_pistas_en_el_idioma_vigente(qtbot, window):
+def test_the_part_menu_labels_the_tracks_in_the_current_language(qtbot, window):
     open_lane_part(qtbot, window, "piano")
     menu = open_part_menu(qtbot, window, "piano")
     english = {key: row.name_label.text() for key, row in menu.rows.items()}

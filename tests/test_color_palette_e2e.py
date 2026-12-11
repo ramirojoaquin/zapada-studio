@@ -68,7 +68,7 @@ def choose_palette(qtbot, dialog: SettingsDialog, name: str) -> None:
     qtbot.waitUntil(lambda: combo.currentData() == name)
 
 
-def test_el_combo_de_ajustes_cambia_los_colores_en_vivo_y_cancelar_los_devuelve(qtbot, window, band_work):
+def test_the_settings_combo_changes_the_colors_live_and_cancel_restores_them(qtbot, window, band_work):
     assert bass_bar_color(window) == STANDARD_BASS
     dialog = open_settings(qtbot, window)
     assert dialog.palette_combo.currentData() == color_palettes.STANDARD
@@ -83,7 +83,7 @@ def test_el_combo_de_ajustes_cambia_los_colores_en_vivo_y_cancelar_los_devuelve(
     assert window.settings.color_palette == color_palettes.STANDARD
 
 
-def test_guardar_recuerda_la_paleta_y_el_clic_derecho_vuelve_a_estandar(qtbot, window, band_work, tmp_path):
+def test_save_remembers_the_palette_and_right_click_goes_back_to_standard(qtbot, window, band_work, tmp_path):
     dialog = open_settings(qtbot, window)
     choose_palette(qtbot, dialog, color_palettes.COLORBLIND)
     right_click(dialog.palette_combo)
@@ -101,7 +101,7 @@ def test_guardar_recuerda_la_paleta_y_el_clic_derecho_vuelve_a_estandar(qtbot, w
     assert bass_bar_color(window) == COLORBLIND_BASS
 
 
-def test_los_visores_y_el_mezclador_toman_la_paleta_al_instante(qtbot, window, band_work):
+def test_the_viewers_and_the_mixer_take_the_palette_instantly(qtbot, window, band_work):
     work_view = window.work_view
     standard_hand = work_view.stage.keyboard.palette().right_hand.name()
     assert standard_hand == theme.RIGHT_HAND.name() == "#fa9b1d"
@@ -113,7 +113,7 @@ def test_los_visores_y_el_mezclador_toman_la_paleta_al_instante(qtbot, window, b
     assert COLORBLIND_BASS in strip.color_bar.styleSheet()
 
 
-def test_la_accion_de_la_paleta_de_comandos_alterna_y_su_marca_la_sigue(qtbot, window, band_work):
+def test_the_command_palette_action_toggles_and_its_check_mark_follows(qtbot, window, band_work):
     assert "toggle_colorblind_palette" in SHORTCUTS_BY_ID
     action = window.actions_by_id["toggle_colorblind_palette"]
     assert action.isCheckable() and not action.isChecked()

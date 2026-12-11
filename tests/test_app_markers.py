@@ -64,8 +64,8 @@ def test_an_unknown_version_is_reported(qtbot, tmp_path):
 
 def test_navigation_between_markers(qtbot, tmp_path):
     document = MarkersDocument(tmp_path / "markers.json")
-    for segundos in (5.0, 10.0, 20.0):
-        document.add_marker(segundos)
+    for seconds in (5.0, 10.0, 20.0):
+        document.add_marker(seconds)
     assert document.previous_marker_time(10.0) == 5.0
     assert document.next_marker_time(10.0) == 20.0
     assert document.next_marker_time(20.0) is None

@@ -468,7 +468,7 @@ def test_each_split_stage_adds_its_own_stems_to_the_same_manifest(tmp_path, fake
      {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_PERCUSSION}, stems.STEMS_FROM_DRUMS),
     ("separate-drums", {"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"},
      {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_DOUBTFUL_DRUMS}, stems.STEMS_FROM_DRUMS),
-], ids=["sin-voz", "sin-bateria", "percusion", "bateria-dudosa"])
+], ids=["no-voice", "no-drums", "percussion", "doubtful-drums"])
 def test_a_split_stage_with_a_silent_source_skips_its_model_and_is_done(tmp_path, fake_environment, stage, levels,
                                                                          skipped, missing_stems):
     paths = separated_work(tmp_path, fake_environment, **levels)
@@ -490,7 +490,7 @@ def add_decision(paths: WorkPaths, decision: dict) -> None:
 @pytest.mark.parametrize("levels, decision", [
     ({"FAKE_SEPARATOR_DRUMS_DBFS": "-80"}, {"action": "recover", "key": "mix/drums"}),
     ({"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"}, {"action": "answer", "key": "mix/drums", "choice": "Batería"}),
-], ids=["recuperada", "respondida"])
+], ids=["recovered", "answered"])
 def test_a_skipped_drum_split_is_missing_again_when_the_user_keeps_a_drum_kit(tmp_path, fake_environment, levels,
                                                                               decision):
     paths = separated_work(tmp_path, fake_environment, **levels)

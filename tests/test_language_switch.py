@@ -25,7 +25,7 @@ def isolated_state(tmp_path):
     work_loader.shutdown_process_pool()
 
 
-def test_cambiar_idioma_retraduce_todo_y_conserva_la_obra(qtbot, tmp_path):
+def test_changing_language_retranslates_everything_and_keeps_the_work(qtbot, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     window = MainWindow(settings)
     qtbot.addWidget(window)
@@ -51,7 +51,7 @@ def test_cambiar_idioma_retraduce_todo_y_conserva_la_obra(qtbot, tmp_path):
     window.work_view.shutdown()
 
 
-def test_el_idioma_guardado_sobrevive_a_otro_proceso(tmp_path):
+def test_the_saved_language_survives_another_process(tmp_path):
     path = str(tmp_path / "ajustes.ini")
     AppSettings(QSettings(path, QSettings.Format.IniFormat)).language = "es"
     script = ("import sys; from PySide6.QtCore import QSettings; from zapada.app.settings import AppSettings;"
@@ -63,7 +63,7 @@ def test_el_idioma_guardado_sobrevive_a_otro_proceso(tmp_path):
     assert other_process.stdout.strip() == "es"
 
 
-def test_el_punto_de_entrada_no_abre_otra_ventana_en_un_proceso_del_pool():
+def test_the_entry_point_does_not_open_another_window_in_a_pool_process():
     entry = Path(__file__).resolve().parents[1] / "src" / "zapada" / "app" / "__main__.py"
     with mock.patch("zapada.app.main_window.run") as run:
         runpy.run_path(str(entry), run_name="__mp_main__")

@@ -17,7 +17,7 @@ from zapada.runtime import observed_costs
 from zapada.runtime.model_downloads import ModelFile, download_model_file
 
 
-def test_libsfizz_se_busca_con_el_nombre_de_cada_plataforma(tmp_path):
+def test_libsfizz_is_searched_with_the_name_of_each_platform(tmp_path):
     programs, libraries = tmp_path / "bin", tmp_path / "lib"
     linux = sfizz_library.libsfizz_candidates("linux", programs, libraries)
     assert linux == (libraries / "libsfizz.so.1", libraries / "libsfizz.so")
@@ -28,7 +28,7 @@ def test_libsfizz_se_busca_con_el_nombre_de_cada_plataforma(tmp_path):
     assert [path.name for path in windows[:2]] == ["sfizz.dll", "libsfizz.dll"]
 
 
-def test_libsfizz_prefiere_la_variable_y_si_apunta_a_nada_no_busca_otra(tmp_path, monkeypatch):
+def test_libsfizz_prefers_the_variable_and_if_it_points_to_nothing_it_does_not_look_for_another(tmp_path, monkeypatch):
     library = tmp_path / "mi-sfizz.so"
     library.write_bytes(b"")
     assert sfizz_library.find_libsfizz({sfizz_library.LIBSFIZZ_ENV: str(library)}) == library
@@ -36,7 +36,7 @@ def test_libsfizz_prefiere_la_variable_y_si_apunta_a_nada_no_busca_otra(tmp_path
     assert sfizz_library.find_libsfizz({sfizz_library.LIBSFIZZ_ENV: str(tmp_path / "falta.so")}) is None
 
 
-def test_libsfizz_cae_en_la_busqueda_del_sistema(tmp_path, monkeypatch):
+def test_libsfizz_falls_back_to_the_system_search(tmp_path, monkeypatch):
     monkeypatch.setattr(sfizz_library, "libsfizz_candidates", lambda *arguments: (tmp_path / "no.so",))
     monkeypatch.setattr(sfizz_library.ctypes.util, "find_library",
                         lambda name: "libsfizz.so.1" if name == "sfizz" else None)
@@ -48,7 +48,7 @@ def test_libsfizz_cae_en_la_busqueda_del_sistema(tmp_path, monkeypatch):
 @pytest.mark.parametrize(("platform", "first_name"),
                          [("linux", "librubberband.so.3"), ("darwin", "librubberband.3.dylib"),
                                                       ("win32", "rubberband.dll")])
-def test_rubberband_prueba_la_variable_el_sistema_y_los_nombres_de_la_plataforma(platform, first_name, monkeypatch):
+def test_rubberband_tries_the_variable_the_system_and_the_platform_names(platform, first_name, monkeypatch):
     monkeypatch.setattr(rubberband.ctypes.util, "find_library", lambda name: "del-sistema")
     candidates = rubberband.library_candidates({rubberband.LIBRARY_ENV: "/mi/lib"}, platform)
     assert candidates[:3] == ["/mi/lib", "del-sistema", first_name]
@@ -56,7 +56,7 @@ def test_rubberband_prueba_la_variable_el_sistema_y_los_nombres_de_la_plataforma
     assert rubberband.library_candidates({}, platform)[0] == first_name
 
 
-def test_proxies_van_a_la_cache_del_sistema_y_se_cambian_por_variable(tmp_path):
+def test_proxies_go_to_the_system_cache_and_are_changed_by_variable(tmp_path):
     code = "from zapada.runtime import locations; print(locations.proxies_dir())"
     environment = {key: value for key, value in os.environ.items() if key != "ZAPADA_PROXY_ROOT"}
     environment["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
@@ -69,7 +69,7 @@ def test_proxies_van_a_la_cache_del_sistema_y_se_cambian_por_variable(tmp_path):
     assert Path(default) == tmp_path / "cache" / "proxies"
 
 
-def test_el_tope_de_tiempo_real_solo_se_aplica_donde_existe_resource(monkeypatch):
+def test_the_realtime_cap_is_only_applied_where_resource_exists(monkeypatch):
     real_import = builtins.__import__
 
     def without_resource(name, *arguments, **keywords):
@@ -82,7 +82,7 @@ def test_el_tope_de_tiempo_real_solo_se_aplica_donde_existe_resource(monkeypatch
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_RTTIME es de Linux")
-def test_el_tope_de_tiempo_real_se_fija_en_linux():
+def test_the_realtime_cap_is_set_on_linux():
     """En un proceso aparte: bajar el límite duro no se puede deshacer."""
     code = ("import resource; from zapada.audio import audio_output; "
             "print(audio_output.limit_realtime_cpu(500000), resource.getrlimit(resource.RLIMIT_RTTIME))")
@@ -91,12 +91,12 @@ def test_el_tope_de_tiempo_real_se_fija_en_linux():
     assert result.stdout.strip() == "True (500000, 500000)"
 
 
-def test_sin_sched_fifo_el_hilo_sigue_con_prioridad_normal(monkeypatch):
+def test_without_sched_fifo_the_thread_keeps_normal_priority(monkeypatch):
     monkeypatch.delattr(audio_output.os, "sched_setscheduler", raising=False)
     assert audio_output.make_thread_realtime(1) == audio_output.NORMAL_SCHEDULING
 
 
-def test_los_candados_de_archivo_se_excluyen_entre_hilos_y_procesos(tmp_path):
+def test_the_file_locks_exclude_each_other_between_threads_and_processes(tmp_path):
     path = tmp_path / "gpu.lock"
     held = FileLock(path)
     held.acquire()
@@ -109,7 +109,7 @@ def test_los_candados_de_archivo_se_excluyen_entre_hilos_y_procesos(tmp_path):
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="flock(1) es de POSIX")
-def test_el_candado_de_la_gpu_convive_con_el_flock_externo(tmp_path):
+def test_the_gpu_lock_coexists_with_the_external_flock(tmp_path):
     """La cola y las corridas manuales (`flock archivo orden`) tienen que excluirse entre sí."""
     path = tmp_path / "gpu.lock"
     holder = subprocess.Popen(["flock", str(path), "sleep", "2"])
@@ -128,7 +128,7 @@ def test_el_candado_de_la_gpu_convive_con_el_flock_externo(tmp_path):
     lock.release()
 
 
-def test_varias_sesiones_registran_costos_a_la_vez_sin_perder_ninguno(tmp_path):
+def test_several_sessions_record_costs_at_once_without_losing_any(tmp_path):
     path = tmp_path / "costs.json"
     threads = [threading.Thread(target=observed_costs.record_observed_peak,
                                 args=(f"paso-{number}", number, number, 1.0, path))
@@ -140,7 +140,7 @@ def test_varias_sesiones_registran_costos_a_la_vez_sin_perder_ninguno(tmp_path):
     assert sorted(observed_costs.read_observed_peaks(path)) == sorted(f"paso-{number}" for number in range(12))
 
 
-def test_una_descarga_escribe_por_trozos_sin_pwrite(tmp_path, monkeypatch):
+def test_a_download_writes_in_chunks_without_pwrite(tmp_path, monkeypatch):
     """os.pwrite no existe en Windows: la descarga paralela tiene que andar sin él."""
     import hashlib
     import http.server

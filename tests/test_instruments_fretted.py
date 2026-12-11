@@ -20,53 +20,53 @@ def _fingered_positions(groups, tuning=STANDARD, max_fret=19, capo=0):
             for event in assign_frets(groups, tuning, max_fret, capo)]
 
 
-def test_acorde_de_do_abierto_sale_en_la_forma_de_libro():
+def test_open_c_chord_comes_out_in_the_book_shape():
     # C3 E3 G3 C4 E4 = x32010: la, re, sol, si, mi (cuerdas 1 a 5 contando desde E2 = 0)
     voicing = _fingered_positions([[parse_note(n) for n in ("C3", "E3", "G3", "C4", "E4")]])[0]
     assert sorted(voicing) == sorted([(1, 3), (2, 2), (3, 0), (4, 1), (5, 0)])
 
 
-def test_las_cuerdas_sueltas_salen_al_aire_aunque_haya_otra_cuerda_con_traste():
+def test_the_loose_strings_come_out_open_even_if_another_string_has_a_fret():
     # Cada cuerda de la afinación suena sola: al aire en lugar de pisada en la cuerda de abajo (re3 = la en el 5).
     placed = [event[0] for event in _fingered_positions([[midi] for midi in STANDARD])]
     assert placed == [(string, 0) for string in range(6)]
 
 
-def test_el_acorde_de_mi_menor_abierto_usa_las_6_cuerdas_al_aire_salvo_las_pisadas():
+def test_the_open_e_minor_chord_uses_the_6_open_strings_except_the_fretted_ones():
     # E2 B2 E3 G3 B3 E4 = 022000: solo la y re se pisan (traste 2); mi, sol, si y mi agudo, al aire.
     voicing = _fingered_positions([[parse_note(n) for n in ("E2", "B2", "E3", "G3", "B3", "E4")]])[0]
     assert sorted(voicing) == sorted([(0, 0), (1, 2), (2, 2), (3, 0), (4, 0), (5, 0)])
 
 
-def test_en_un_pasaje_la_nota_al_aire_gana_a_la_pisada_en_el_traste_alto():
+def test_in_a_passage_the_open_string_note_wins_over_the_fretted_one_on_the_high_fret():
     # Sol3 entre notas de la 1.ª posición: al aire (cuerda 3), no en el traste 5 de re ni en el 10 de la.
     passage = [parse_note(n) for n in ("E3", "G3", "A3", "G3")]
     placed = [event[0] for event in _fingered_positions([[midi] for midi in passage])]
     assert placed[1] == (3, 0) and placed[3] == (3, 0)
 
 
-def test_escala_de_do_mayor_queda_en_la_primera_posicion():
+def test_c_major_scale_stays_in_first_position():
     scale = [parse_note(n) for n in ("C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5")]
     frets = [position for event in _fingered_positions([[midi] for midi in scale]) for _, position in event]
     assert max(frets) <= 8
     assert min(frets) >= 0
 
 
-def test_pasaje_en_posicion_v_queda_en_los_trastes_5_a_9_de_la_cuerda_mi_aguda():
+def test_passage_in_position_v_stays_on_frets_5_to_9_of_the_high_e_string():
     passage = [parse_note(n) for n in ("A4", "B4", "C#5")]
     placed = [event[0] for event in _fingered_positions([[midi] for midi in passage])]
     assert all(string == 5 for string, _ in placed)
     assert all(5 <= fret <= 9 for _, fret in placed)
 
 
-def test_la_sugerencia_no_repite_cuerda_dentro_de_un_acorde():
+def test_the_suggestion_does_not_repeat_a_string_within_a_chord():
     chord = [parse_note(n) for n in ("E3", "G3", "B3")]
     result = assign_frets([chord], STANDARD, 19)[0]
     strings = [note.position.string for note in result]
     assert len(set(strings)) == len(strings)
 
 
-def test_cada_nota_trae_alternativas_distintas_de_la_sugerida():
+def test_each_note_brings_alternatives_different_from_the_suggested_one():
     result = assign_frets([[parse_note("G3")], [parse_note("B3")]], STANDARD, 19)
     for event in result:
         note = event[0]
@@ -74,22 +74,22 @@ def test_cada_nota_trae_alternativas_distintas_de_la_sugerida():
         assert len(note.alternatives) >= 1
 
 
-def test_cejilla_hace_de_cuerda_al_aire():
+def test_capo_acts_as_the_open_string():
     # Con cejilla en el traste 2, la nota de cejilla en la cuerda de mi grave es el traste 2 al aire.
     positions = candidate_positions(parse_note("F#2"), STANDARD, 19, capo=2)
     assert any(position.open and position.fret == 2 for position in positions)
 
 
-def test_nota_fuera_del_mastil_lanza_error():
+def test_note_off_the_fretboard_raises_an_error():
     with pytest.raises(ValueError, match="fuera del mástil"):
         assign_frets([[parse_note("C1")]], STANDARD, 19)
 
 
-def test_sin_eventos_no_hay_asignacion():
+def test_without_events_there_is_no_assignment():
     assert assign_frets([], STANDARD, 19) == ()
 
 
-def test_la_zona_elegida_lleva_la_digitacion_a_esa_parte_del_mastil():
+def test_the_chosen_zone_takes_the_fingering_to_that_part_of_the_fretboard():
     """Posición del visor de guitarra: la misma melodía en la 5.ª posición en vez de en la 1.ª."""
     melody = [[parse_note(name)] for name in ("A3", "B3", "C4", "D4")]
     low = _fingered_positions(melody)
@@ -101,7 +101,7 @@ def test_la_zona_elegida_lleva_la_digitacion_a_esa_parte_del_mastil():
     assert sum(1 for event in high for _, fret in event if fret) >= 3
 
 
-def test_un_dedo_por_traste_desde_la_posicion_de_la_mano():
+def test_one_finger_per_fret_from_the_hand_position():
     events = [[StringPosition(0, 8, False)], [StringPosition(1, 7, False)], [StringPosition(1, 5, False)],
               [StringPosition(2, 0, True)], [StringPosition(1, 10, False)]]
     positions = hand_positions(events)
@@ -116,7 +116,7 @@ def test_un_dedo_por_traste_desde_la_posicion_de_la_mano():
     ([(2, 0), (3, 2), (4, 3), (5, 2)], [0, 1, 3, 2]),  # re mayor
     ([(0, 1), (1, 3), (2, 3), (3, 2), (4, 1), (5, 1)], [1, 3, 4, 2, 1, 1]),  # fa con cejilla
 ])
-def test_los_dedos_de_los_acordes_de_libro(shape, fingers):
+def test_the_fingers_of_the_book_chords(shape, fingers):
     places = [StringPosition(string, fret, fret == 0) for string, fret in shape]
     position = hand_positions([places])[0]
     assert event_fingers(places, position) == fingers

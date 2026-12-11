@@ -5,7 +5,7 @@ from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.work.wait_mode import AccompanimentScheduler, HandChoice, PressKind, WaitTracker, build_chords
 
 
-def arreglos(note_rows):
+def arrays(note_rows):
     """(start, pitch, hand) -> arrays sorted by start like the ones of the note index."""
     note_rows = sorted(note_rows)
     return (np.array([n[0] for n in note_rows]), np.array([n[0] + 0.5 for n in note_rows]),
@@ -13,29 +13,29 @@ def arreglos(note_rows):
             np.array([n[2] for n in note_rows], dtype=np.int8))
 
 
-NOTAS = [(1.0, 60, HAND_RIGHT), (1.02, 64, HAND_RIGHT), (1.0, 48, HAND_LEFT), (2.0, 62, HAND_RIGHT),
+NOTES = [(1.0, 60, HAND_RIGHT), (1.02, 64, HAND_RIGHT), (1.0, 48, HAND_LEFT), (2.0, 62, HAND_RIGHT),
          (2.5, 50, HAND_LEFT), (3.0, 65, HAND_RIGHT)]
 
 
-def acordes(mano):
-    inicios, _fines, alturas, _vel, hands = arreglos(NOTAS)
-    return build_chords(inicios, alturas, hands, mano)
+def chords(hand):
+    starts, _ends, pitches, _vel, hands = arrays(NOTES)
+    return build_chords(starts, pitches, hands, hand)
 
 
 def test_groups_close_notes_into_a_chord():
-    right = acordes(HandChoice.RIGHT)
+    right = chords(HandChoice.RIGHT)
     assert [(c.time, c.pitches) for c in right] == [(1.0, (60, 64)), (2.0, (62,)), (3.0, (65,))]
     assert right[0].hand == HAND_RIGHT
 
 
 def test_filters_by_hand():
-    assert [c.pitches for c in acordes(HandChoice.LEFT)] == [(48,), (50,)]
-    assert next(c.pitches for c in acordes(HandChoice.BOTH)) == (48, 60, 64)
+    assert [c.pitches for c in chords(HandChoice.LEFT)] == [(48,), (50,)]
+    assert next(c.pitches for c in chords(HandChoice.BOTH)) == (48, 60, 64)
 
 
-def tracker(mano=HandChoice.RIGHT):
+def tracker(hand=HandChoice.RIGHT):
     wait_tracker = WaitTracker()
-    wait_tracker.set_chords(acordes(mano))
+    wait_tracker.set_chords(chords(hand))
     return wait_tracker
 
 
@@ -113,13 +113,13 @@ def test_restart_statistics():
     assert wait_tracker.stats.is_empty() and wait_tracker.last_pass is None
 
 
-def planificador(mano=HandChoice.RIGHT):
-    inicios, fines, alturas, vel, hands = arreglos(NOTAS)
-    return AccompanimentScheduler(inicios, fines, alturas, vel, hands, mano)
+def scheduler(hand=HandChoice.RIGHT):
+    starts, ends, pitches, vel, hands = arrays(NOTES)
+    return AccompanimentScheduler(starts, ends, pitches, vel, hands, hand)
 
 
 def test_the_accompaniment_sends_only_the_other_hand_transposed():
-    plan = planificador()
+    plan = scheduler()
     assert plan.advance(0.0, True, 3) == []
     plan.advance(0.8, True, 3)
     events = plan.advance(1.2, True, 3)
@@ -131,7 +131,7 @@ def test_the_accompaniment_sends_only_the_other_hand_transposed():
 
 
 def test_the_accompaniment_pause_turns_off_and_does_not_repeat_notes():
-    plan = planificador()
+    plan = scheduler()
     plan.advance(0.5, True, 0)
     plan.advance(1.2, True, 0)
     assert [(e.is_on, e.pitch) for e in plan.advance(1.2, False, 0)] == [(False, 48)]
@@ -139,8 +139,8 @@ def test_the_accompaniment_pause_turns_off_and_does_not_repeat_notes():
 
 
 def test_the_accompaniment_waits_at_the_chord_until_it_resumes():
-    inicios, fines, alturas, vel, hands = arreglos([(1.0, 60, HAND_RIGHT), (2.0, 48, HAND_LEFT)])
-    plan = AccompanimentScheduler(inicios, fines, alturas, vel, hands, HandChoice.RIGHT)
+    starts, ends, pitches, vel, hands = arrays([(1.0, 60, HAND_RIGHT), (2.0, 48, HAND_LEFT)])
+    plan = AccompanimentScheduler(starts, ends, pitches, vel, hands, HandChoice.RIGHT)
     plan.advance(1.5, True, 0)
     assert plan.advance(2.05, True, 0, cap=2.0) == []
     plan.advance(2.0, False, 0)
@@ -148,4 +148,4 @@ def test_the_accompaniment_waits_at_the_chord_until_it_resumes():
 
 
 def test_the_accompaniment_is_empty_with_both_hands():
-    assert not planificador(HandChoice.BOTH).has_notes()
+    assert not scheduler(HandChoice.BOTH).has_notes()

@@ -98,7 +98,7 @@ def open_tuner(qtbot, window, backend):
     return dialog
 
 
-def test_el_afinador_muestra_la_nota_y_los_cents_del_microfono_elegido(qtbot, window, backend):
+def test_the_tuner_shows_the_note_and_cents_of_the_chosen_microphone(qtbot, window, backend):
     window.audio_input.select_device("Otro micrófono falso")
     dialog = open_tuner(qtbot, window, backend)
     assert backend.active_stream.device_name == "Otro micrófono falso"
@@ -123,7 +123,7 @@ def test_the_tuner_follows_the_interface_language(qtbot, window, backend):
     assert dialog.hint_label.text() == "Tocá una nota cerca del micrófono"
 
 
-def test_el_la_de_referencia_del_afinador_se_mueve_con_clics_y_se_reinicia_con_clic_derecho(qtbot, window, backend):
+def test_the_tuner_reference_a_moves_with_clicks_and_resets_with_right_click(qtbot, window, backend):
     dialog = open_tuner(qtbot, window, backend)
     for _ in range(8):
         click(dialog.reference_stepper.minus_button)
@@ -138,7 +138,7 @@ def test_el_la_de_referencia_del_afinador_se_mueve_con_clics_y_se_reinicia_con_c
     assert window.settings.tuner_reference_hz == 440
 
 
-def test_el_afinador_con_un_instrumento_apunta_a_la_cuerda_mas_cercana(qtbot, window, backend):
+def test_the_tuner_with_an_instrument_points_to_the_nearest_string(qtbot, window, backend):
     dialog = open_tuner(qtbot, window, backend)
     dialog.instrument_combo.setCurrentIndex(dialog.instrument_combo.findData("guitar"))
     assert dialog.target_strings[:3] == (40, 45, 50)
@@ -149,7 +149,7 @@ def test_el_afinador_con_un_instrumento_apunta_a_la_cuerda_mas_cercana(qtbot, wi
     assert dialog.meter.cents == pytest.approx(-20.0, abs=2.0)
 
 
-def test_los_cents_y_el_la_del_transporte_se_mueven_con_clics_y_se_reinician_con_clic_derecho(
+def test_the_transport_cents_and_a_move_with_clicks_and_reset_with_right_click(
         qtbot, window, tmp_path):
     root = make_work(tmp_path / "obra")
     window.open_work(root)
@@ -177,7 +177,7 @@ def test_los_cents_y_el_la_del_transporte_se_mueven_con_clics_y_se_reinician_con
     assert (controller.fine_cents, controller.reference_hz) == (0, 440)
 
 
-def test_la_afinacion_fina_mueve_el_audio_pero_no_los_semitonos_de_los_visores(qtbot, window, tmp_path):
+def test_fine_tuning_moves_the_audio_but_not_the_semitones_of_the_viewers(qtbot, window, tmp_path):
     root = make_work(tmp_path / "obra")
     window.open_work(root)
     qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
@@ -191,7 +191,7 @@ def test_la_afinacion_fina_mueve_el_audio_pero_no_los_semitonos_de_los_visores(q
     assert controller.pitch_shift_semitones == 0
 
 
-def test_la_afinacion_de_cada_obra_se_recuerda_al_reabrirla(qtbot, window, tmp_path):
+def test_the_tuning_of_each_work_is_remembered_when_reopening_it(qtbot, window, tmp_path):
     root = make_work(tmp_path / "obra")
     window.open_work(root)
     qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
@@ -203,7 +203,7 @@ def test_la_afinacion_de_cada_obra_se_recuerda_al_reabrirla(qtbot, window, tmp_p
     assert window.work_view.transport.tuning_control.chip.text().startswith("-20¢")
 
 
-def test_settings_elige_el_dispositivo_y_calibra_la_latencia_con_un_clic(qtbot, window, backend):
+def test_settings_chooses_the_device_and_calibrates_the_latency_with_a_click(qtbot, window, backend):
     dialog = SettingsDialog(window.settings, window, window.audio_input)
     qtbot.addWidget(dialog)
     dialog.show()
@@ -223,7 +223,7 @@ def test_settings_elige_el_dispositivo_y_calibra_la_latencia_con_un_clic(qtbot, 
     assert dialog.latency_label.text() == "Not calibrated"
 
 
-def test_calibrar_sin_oir_los_clics_avisa_en_vez_de_guardar_cero(qtbot, window, backend, monkeypatch):
+def test_calibrating_without_hearing_the_clicks_warns_instead_of_saving_zero(qtbot, window, backend, monkeypatch):
     monkeypatch.setattr(backend, "record_loopback",
                         lambda device_name, signal, sample_rate: np.zeros(len(signal), dtype=np.float32))
     dialog = SettingsDialog(window.settings, window, window.audio_input)
@@ -235,7 +235,7 @@ def test_calibrar_sin_oir_los_clics_avisa_en_vez_de_guardar_cero(qtbot, window, 
     assert "did not pick up" in dialog.status_label.text()
 
 
-def test_el_afinador_esta_en_la_paleta(qtbot, window, backend):
+def test_the_tuner_is_in_the_palette(qtbot, window, backend):
     shown = run_from_palette(window, "tuner", "Tuner")
     assert "Tuner" in shown
     qtbot.waitUntil(lambda: backend.running_streams == 1)
@@ -245,7 +245,7 @@ def test_el_afinador_esta_en_la_paleta(qtbot, window, backend):
 
 @pytest.mark.parametrize("width", [1280, 1500])
 @pytest.mark.parametrize("is_sidebar_open", [True, False])
-def test_las_cuatro_herramientas_de_tocar_siguen_a_la_vista_con_todo_activo(qtbot, window, tmp_path, width,
+def test_the_four_play_tools_stay_in_view_with_everything_active(qtbot, window, tmp_path, width,
                                                                             is_sidebar_open):
     root = make_work(tmp_path / "obra")
     window.open_work(root)

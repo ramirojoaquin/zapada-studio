@@ -54,20 +54,20 @@ def test_winds_and_bellows_have_their_fingering_viewer():
 def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
     """La aceptación de VIS-04: el saxo en la tablatura de guitarra; el visor de batería, gris con su motivo; la
     batería, en su visor y en el rollo, y los visores con altura grises para ella."""
-    saxo = viewer_choices("alto-sax")
-    assert saxo[0].viewer == "woodwind" and saxo[0].is_native
-    assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
+    sax = viewer_choices("alto-sax")
+    assert sax[0].viewer == "woodwind" and sax[0].is_native
+    assert [choice.viewer for choice in sax[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
                                                       "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon",
                                                       "button-accordion",
                                                       "drum-kit", "voice", "karaoke"]
-    assert {choice.viewer for choice in saxo if not choice.is_available} == {"drum-kit"}
-    assert {choice.viewer: choice for choice in saxo}["drum-kit"].reason == REASON_NEEDS_HITS
-    bateria = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
-    assert bateria["drum-kit"].is_native and bateria["drum-kit"].is_available
-    assert bateria["roll"].is_available and bateria["karaoke"].is_available
+    assert {choice.viewer for choice in sax if not choice.is_available} == {"drum-kit"}
+    assert {choice.viewer: choice for choice in sax}["drum-kit"].reason == REASON_NEEDS_HITS
+    drums = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
+    assert drums["drum-kit"].is_native and drums["drum-kit"].is_available
+    assert drums["roll"].is_available and drums["karaoke"].is_available
     for viewer in ("piano", "staff", "tablature", "guitar", "bass-4-string", "ukulele", "violin", "woodwind", "valves",
                    "slide", "harmonica", "bandoneon", "voice"):
-        assert bateria[viewer].reason == REASON_NEEDS_PITCHES and not bateria[viewer].is_available
+        assert drums[viewer].reason == REASON_NEEDS_PITCHES and not drums[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
 
 

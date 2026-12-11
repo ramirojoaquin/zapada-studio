@@ -80,7 +80,7 @@ def test_with_both_layers_off_only_the_grid_is_left(qtbot):
         assert not render_scene(roll).isNull()
 
 
-def clic_derecho(widget) -> None:
+def right_click(widget) -> None:
     QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
@@ -89,7 +89,7 @@ def test_the_notes_switch_starts_on_and_right_click_resets_it(qtbot):
     qtbot.addWidget(bar)
     assert bar.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
     bar.notes_check.setChecked(False)
-    clic_derecho(bar.notes_check)
+    right_click(bar.notes_check)
     assert bar.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
     assert "Right click: reset" in bar.notes_check.toolTip()
 

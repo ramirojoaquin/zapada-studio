@@ -78,7 +78,7 @@ def test_the_history_adds_only_the_playing_time_and_saves_it(tmp_path):
 def test_the_streak_and_the_week_come_from_the_saved_history(tmp_path):
     controller = FakeController()
     journal = PracticeJournal(controller, FakeWaitSession(), today=lambda: HOY, clock=FakeClock())
-    journal.data.entries = [PracticeEntry(HOY - timedelta(days=dias), 60.0, 100, None) for dias in (0, 1, 2, 9)]
+    journal.data.entries = [PracticeEntry(HOY - timedelta(days=days), 60.0, 100, None) for days in (0, 1, 2, 9)]
     assert journal.day_streak() == 3 and journal.week_seconds() == 180.0 and journal.total_seconds() == 240.0
     journal.clear_history()
     assert journal.total_seconds() == 0.0

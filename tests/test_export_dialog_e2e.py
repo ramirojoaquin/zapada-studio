@@ -120,7 +120,7 @@ def probe(path: Path) -> dict:
     return json.loads(output)
 
 
-def test_exportar_un_video_desde_el_panel_obra_hasta_hecho_en_el_panel_de_trabajos(qtbot, window, tmp_path):
+def test_exporting_a_video_from_the_work_panel_until_done_in_the_jobs_panel(qtbot, window, tmp_path):
     work = make_video_work(tmp_path / "obra", 3.0, with_video=True, stage=STAGE)
     open_work(qtbot, window, work.root)
     # Abrir una obra con otra anticipación de la cascada no pisa los visores guardados en view.json.
@@ -172,7 +172,7 @@ def test_exportar_un_video_desde_el_panel_obra_hasta_hecho_en_el_panel_de_trabaj
     assert float(probe(output)["format"]["duration"]) == pytest.approx(3.0, abs=0.05)
 
 
-def test_ctrl_e_abre_el_dialogo_que_valida_visores_y_destino_y_vuelve_a_lo_de_omision(qtbot, window, tmp_path):
+def test_ctrl_e_opens_the_dialog_that_validates_viewers_and_destination_and_resets_to_default(qtbot, window, tmp_path):
     work = make_video_work(tmp_path / "obra", 3.0, stage=STAGE)
     open_work(qtbot, window, work.root)
     view = window.work_view
@@ -200,7 +200,7 @@ def test_ctrl_e_abre_el_dialogo_que_valida_visores_y_destino_y_vuelve_a_lo_de_om
     assert window.queue.last_job(work.root, "export-video") is None
 
 
-def test_captura_del_dialogo_en_tema_oscuro_y_en_castellano(qtbot, dark_theme, window, tmp_path):
+def test_dialog_capture_in_dark_theme_and_in_spanish(qtbot, dark_theme, window, tmp_path):
     """Con ZAPADA_PNG_DIR guarda la captura del diálogo con el tema de la app (oscuro), en castellano."""
     work = make_video_work(tmp_path / "obra", 3.0, with_video=True, stage=STAGE)
     open_work(qtbot, window, work.root)

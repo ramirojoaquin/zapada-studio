@@ -119,7 +119,7 @@ def follow_the_detected_mode(window, session) -> None:
     assert session.mode_question == ModeQuestion.NONE
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 def test_dialog_defaults_to_detect(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
@@ -127,7 +127,7 @@ def test_dialog_defaults_to_detect(qtbot, is_url):
     assert dialog.request().mode == MODE_DETECT
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 def test_dialog_defaults_to_a_quick_work(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
@@ -135,7 +135,7 @@ def test_dialog_defaults_to_a_quick_work(qtbot, is_url):
     assert dialog.request().is_quick
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 def test_right_click_on_the_work_kind_goes_back_to_quick(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
@@ -148,7 +148,7 @@ def test_right_click_on_the_work_kind_goes_back_to_quick(qtbot, is_url):
     assert dialog.quick_radio.toolTip().endswith("Right click: reset to " + dialog.quick_radio.text())
 
 
-@pytest.mark.parametrize("is_url", [True, False], ids=["url", "archivo-local"])
+@pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
 @pytest.mark.parametrize("mode", [MODE_DETECT, MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA])
 def test_each_mode_chosen_with_clicks_reaches_the_import(window, monkeypatch, is_url, mode):
     session = import_with_mode(window, monkeypatch, is_url, mode)

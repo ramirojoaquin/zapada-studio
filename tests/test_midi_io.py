@@ -56,7 +56,7 @@ class FakeBackend:
         return FakeOutput(self, name)
 
 
-def test_analiza_mensajes_de_nota():
+def test_parses_note_messages():
     assert parse_message([0x90, 60, 100]) == NoteEvent(True, 60, 100)
     assert parse_message([0x90, 60, 0]) == NoteEvent(False, 60, 0)
     assert parse_message([0x80, 60, 40]) == NoteEvent(False, 60, 40)
@@ -67,36 +67,36 @@ def test_analiza_mensajes_de_nota():
     assert note_message(NoteEvent(True, 61, 70)) == [0x90, 61, 70]
 
 
-def test_elige_solo_el_unico_teclado_y_oculta_el_monitor():
+def test_it_picks_the_only_keyboard_by_itself_and_hides_the_monitor():
     backend = FakeBackend(["Midi Through:Midi Through Port-0 14:0", "aw-watcher-midi:input 128:0",
                            "Mi Teclado:Mi Teclado MIDI 1 24:0"])
-    recibidas = []
-    midi = MidiIO(backend, recibidas.append)
+    received = []
+    midi = MidiIO(backend, received.append)
     assert midi.list_inputs() == ["Midi Through:Midi Through Port-0 14:0", "Mi Teclado:Mi Teclado MIDI 1 24:0"]
     midi.choose(AUTO_PORT, "")
     assert midi.input_name == "Mi Teclado:Mi Teclado MIDI 1 24:0"
     backend.callbacks[midi.input_name]([0x90, 62, 90])
-    assert recibidas == [NoteEvent(True, 62, 90)]
+    assert received == [NoteEvent(True, 62, 90)]
 
 
-def test_cada_nota_lleva_el_instante_en_que_llego_el_mensaje():
+def test_each_note_carries_the_instant_the_message_arrived():
     backend = FakeBackend(["Mi Teclado:Mi Teclado MIDI 1 24:0"])
-    recibidas = []
-    midi = MidiIO(backend, recibidas.append)
+    received = []
+    midi = MidiIO(backend, received.append)
     midi.choose(AUTO_PORT, "")
     before = time.monotonic()
     backend.callbacks[midi.input_name]([0x90, 62, 90])
     after = time.monotonic()
-    assert before <= recibidas[0].received_at <= after
+    assert before <= received[0].received_at <= after
 
 
-def test_con_dos_teclados_no_elige_solo():
+def test_with_two_keyboards_it_does_not_choose_by_itself():
     midi = MidiIO(FakeBackend(["A:A 20:0", "B:B 21:0"]), lambda _e: None)
     midi.choose(AUTO_PORT, "")
     assert midi.input_name == "" and not midi.input_error
 
 
-def test_desenchufar_da_error_con_codigo_y_al_volver_reconecta():
+def test_unplugging_gives_a_coded_error_and_reconnects_on_return():
     backend = FakeBackend(["Mi Teclado:Mi Teclado MIDI 1 24:0"])
     midi = MidiIO(backend, lambda _e: None)
     midi.choose("Mi Teclado:Mi Teclado MIDI 1", "")
@@ -109,7 +109,7 @@ def test_desenchufar_da_error_con_codigo_y_al_volver_reconecta():
     assert midi.input_name.endswith("26:0") and not midi.input_error
 
 
-def test_falla_al_abrir_queda_como_error_con_codigo():
+def test_failing_to_open_ends_as_a_coded_error():
     backend = FakeBackend(["Mi Teclado:Mi Teclado MIDI 1 24:0"])
     backend.fails = True
     midi = MidiIO(backend, lambda _e: None)
@@ -117,7 +117,7 @@ def test_falla_al_abrir_queda_como_error_con_codigo():
     assert midi.input_error.code == "midi-input-open-failed" and midi.input_name == ""
 
 
-def test_la_salida_nunca_se_elige_sola_y_solo_manda_a_la_elegida():
+def test_the_output_is_never_chosen_on_its_own_and_only_sends_to_the_chosen_one():
     backend = FakeBackend(outputs=["Piano:Piano 24:0", "Otro:Otro 30:0"])
     midi = MidiIO(backend, lambda _e: None)
     midi.choose(AUTO_PORT, "")
@@ -128,12 +128,12 @@ def test_la_salida_nunca_se_elige_sola_y_solo_manda_a_la_elegida():
     assert backend.sent == [("Otro:Otro 30:0", [0x90, 60, 80])]
 
 
-def test_el_medio_pedal_viaja_entero_y_sostiene_desde_64():
+def test_the_half_pedal_travels_whole_and_sustains_from_64():
     assert PedalEvent(127).is_down and PedalEvent(64).is_down
     assert not PedalEvent(63).is_down and not PedalEvent(0).is_down
 
 
-def test_el_pedal_sostiene_las_notas_hasta_soltarlo():
+def test_the_pedal_sustains_the_notes_until_released():
     tracker = SustainTracker()
     assert tracker.process(PedalEvent(127)) == []
     assert tracker.process(NoteEvent(True, 60, 90)) == [NoteEvent(True, 60, 90)]
@@ -146,7 +146,7 @@ def test_el_pedal_sostiene_las_notas_hasta_soltarlo():
     assert tracker.process(NoteEvent(False, 62, 0)) == [NoteEvent(False, 62, 0)]
 
 
-def test_volver_a_tocar_una_nota_sostenida_la_saca_de_las_sostenidas():
+def test_playing_a_sustained_note_again_removes_it_from_the_sustained_ones():
     tracker = SustainTracker()
     tracker.process(PedalEvent(127))
     tracker.process(NoteEvent(True, 60, 90))
@@ -155,22 +155,22 @@ def test_volver_a_tocar_una_nota_sostenida_la_saca_de_las_sostenidas():
     assert tracker.process(PedalEvent(0)) == []
 
 
-def test_el_teclado_falso_manda_pedal_y_las_notas_se_sostienen_hasta_soltarlo():
+def test_the_fake_keyboard_sends_pedal_and_the_notes_sustain_until_released():
     backend = FakeBackend(["Mi Teclado:Mi Teclado MIDI 1 24:0"])
-    notas, pedales = [], []
-    midi = MidiIO(backend, notas.append, pedales.append)
+    notes, pedals = [], []
+    midi = MidiIO(backend, notes.append, pedals.append)
     midi.choose(AUTO_PORT, "")
-    entrada = backend.callbacks[midi.input_name]
-    entrada([0xB0, 64, 127])
-    entrada([0x90, 60, 90])
-    entrada([0x80, 60, 0])
-    assert notas == [NoteEvent(True, 60, 90)]
-    entrada([0xB0, 64, 0])
-    assert notas == [NoteEvent(True, 60, 90), NoteEvent(False, 60, 0)]
-    assert pedales == [PedalEvent(127), PedalEvent(0)]
+    entry = backend.callbacks[midi.input_name]
+    entry([0xB0, 64, 127])
+    entry([0x90, 60, 90])
+    entry([0x80, 60, 0])
+    assert notes == [NoteEvent(True, 60, 90)]
+    entry([0xB0, 64, 0])
+    assert notes == [NoteEvent(True, 60, 90), NoteEvent(False, 60, 0)]
+    assert pedals == [PedalEvent(127), PedalEvent(0)]
 
 
-def test_la_salida_manda_por_el_canal_pedido_y_apaga_cada_canal_usado():
+def test_the_output_sends_on_the_requested_channel_and_turns_off_each_used_channel():
     backend = FakeBackend([], ["Salida:Salida 30:0"])
     midi = MidiIO(backend, lambda _e: None)
     midi.choose("", "Salida:Salida")
@@ -181,7 +181,7 @@ def test_la_salida_manda_por_el_canal_pedido_y_apaga_cada_canal_usado():
     assert ("Salida:Salida 30:0", [0xB0, 123, 0]) in backend.sent
 
 
-def test_sin_salida_elegida_no_se_manda_nada_ni_se_abre_ninguna():
+def test_without_a_chosen_output_nothing_is_sent_and_none_is_opened():
     backend = FakeBackend([], ["Salida:Salida 30:0"])
     midi = MidiIO(backend, lambda _e: None)
     midi.choose("", "")

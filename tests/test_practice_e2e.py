@@ -32,7 +32,7 @@ def open_practice(qtbot, window, tmp_path):
     return view
 
 
-def test_la_tira_clic_se_prende_con_un_clic_y_pide_el_clic_al_mezclador(qtbot, window, tmp_path):
+def test_the_click_strip_turns_on_with_a_click_and_asks_the_mixer_for_the_click(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "obra"))
     strip = window.work_view.mix.click_strip
     player = window.work_view.mix.player
@@ -43,7 +43,7 @@ def test_la_tira_clic_se_prende_con_un_clic_y_pide_el_clic_al_mezclador(qtbot, w
     assert not player.click_settings().is_enabled
 
 
-def test_el_volumen_de_la_tira_pide_el_volumen_y_el_clic_derecho_vuelve_a_80(qtbot, window, tmp_path):
+def test_the_strip_volume_asks_for_the_volume_and_right_click_goes_back_to_80(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "obra"))
     strip = window.work_view.mix.click_strip
     player = window.work_view.mix.player
@@ -54,7 +54,7 @@ def test_el_volumen_de_la_tira_pide_el_volumen_y_el_clic_derecho_vuelve_a_80(qtb
     assert player.click_settings().volume_percent == 80
 
 
-def test_la_tira_silencia_el_clic_con_la_m(qtbot, window, tmp_path):
+def test_the_strip_mutes_the_click_with_m(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "obra"))
     strip = window.work_view.mix.click_strip
     click(strip.mute_button)
@@ -63,7 +63,7 @@ def test_la_tira_silencia_el_clic_con_la_m(qtbot, window, tmp_path):
     assert not strip.mute_button.isChecked()
 
 
-def test_la_tira_queda_apagada_si_no_hay_pulso(qtbot, window, tmp_path):
+def test_the_strip_stays_off_if_there_is_no_beat(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "obra"))
     view = window.work_view
     view.mix.player.is_click_possible = False
@@ -72,7 +72,7 @@ def test_la_tira_queda_apagada_si_no_hay_pulso(qtbot, window, tmp_path):
     assert "tempo" in view.mix.click_strip.toolTip()
 
 
-def test_el_panel_practica_prende_el_clic_y_se_guarda_en_practice_json(qtbot, window, tmp_path):
+def test_the_practice_panel_turns_on_the_click_and_is_saved_in_practice_json(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     panel = view.click_panel
     click(panel.click_check.switch)
@@ -82,7 +82,7 @@ def test_el_panel_practica_prende_el_clic_y_se_guarda_en_practice_json(qtbot, wi
     assert saved["settings"]["click"]["is_enabled"] is True
 
 
-def test_la_cuenta_previa_se_elige_y_el_clic_derecho_la_apaga(qtbot, window, tmp_path):
+def test_the_count_in_is_chosen_and_right_click_turns_it_off(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     control = view.click_panel.count_in_control
     click(control.button("2"))
@@ -91,7 +91,7 @@ def test_la_cuenta_previa_se_elige_y_el_clic_derecho_la_apaga(qtbot, window, tmp
     assert control.current() == "0" and view.controller.click_settings().count_in_bars == 0
 
 
-def test_el_tempo_fijo_se_pide_y_el_clic_derecho_vuelve_a_auto(qtbot, window, tmp_path):
+def test_the_fixed_tempo_is_asked_for_and_right_click_goes_back_to_auto(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     spin = view.click_panel.bpm_spin
     spin.setValue(90)
@@ -100,7 +100,7 @@ def test_el_tempo_fijo_se_pide_y_el_clic_derecho_vuelve_a_auto(qtbot, window, tm
     assert spin.value() == 0 and view.controller.click_settings().bpm is None
 
 
-def test_la_tolerancia_de_un_loop_se_guarda_en_el_loop_y_el_clic_derecho_vuelve_a_30(qtbot, window, tmp_path):
+def test_the_tolerance_of_a_loop_is_saved_in_the_loop_and_right_click_goes_back_to_30(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     view.markers.add_loop(1.0, 3.0, "Pasaje")
     set_loop(view, 1.0, 3.0)
@@ -116,7 +116,7 @@ def test_la_tolerancia_de_un_loop_se_guarda_en_el_loop_y_el_clic_derecho_vuelve_
     assert "tolerance_ms" not in markers["loops"][0]
 
 
-def test_la_tolerancia_sin_loop_se_guarda_en_la_obra(qtbot, window, tmp_path):
+def test_the_tolerance_without_loop_is_saved_in_the_work(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     view.wait_panel.tolerance_spin.setValue(60)
     assert view.practice_journal.settings().tolerance_ms == 60
@@ -124,7 +124,7 @@ def test_la_tolerancia_sin_loop_se_guarda_en_la_obra(qtbot, window, tmp_path):
     assert view.wait_panel.tolerance_spin.value() == 30 and view.practice_journal.settings().tolerance_ms is None
 
 
-def test_el_puntaje_por_acorde_y_la_racha_se_ven_en_el_panel(qtbot, window, tmp_path):
+def test_the_score_per_chord_and_the_streak_show_in_the_panel(qtbot, window, tmp_path):
     view = open_practice(qtbot, window, tmp_path)
     session = view.wait_session
     session.set_enabled(True)
@@ -139,7 +139,7 @@ def test_el_puntaje_por_acorde_y_la_racha_se_ven_en_el_panel(qtbot, window, tmp_
     session.set_enabled(False)
 
 
-def test_el_historial_muestra_el_tiempo_la_racha_y_el_borrado_pide_confirmacion(qtbot, window, tmp_path, monkeypatch):
+def test_the_history_shows_the_time_the_streak_and_deleting_asks_for_confirmation(qtbot, window, tmp_path, monkeypatch):
     from zapada.works.practice_log import PracticeEntry
 
     view = open_practice(qtbot, window, tmp_path)

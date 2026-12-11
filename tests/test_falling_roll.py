@@ -137,7 +137,7 @@ def test_a_second_source_is_drawn_in_its_color_and_half_a_column():
     assert left.red() > left.blue() and right.blue() > right.green()
 
 
-def test_compases_desde_tempo_json(tmp_path):
+def test_measures_from_tempo_json(tmp_path):
     path = tmp_path / "audio.tempo.json"
     path.write_text(json.dumps({"measures": [{"number": 2, "time": 4.0, "start_beat": 4, "beats": 4},
                                              {"number": 1, "time": 2.0, "start_beat": 0, "beats": 4}]}),

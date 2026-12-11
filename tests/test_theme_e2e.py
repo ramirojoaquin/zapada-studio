@@ -85,7 +85,7 @@ def snapshot(window) -> dict:
             "falling": work_view.stage.falling.palette().background.name()}
 
 
-def test_ajustes_claro_y_guardar_cambia_todo_en_vivo_y_oscuro_lo_devuelve(qtbot, window, band_work, tmp_path):
+def test_settings_light_and_save_changes_everything_live_and_dark_restores_it(qtbot, window, band_work, tmp_path):
     dark = snapshot(window)
     assert dark["window"] == "#14100d" and dark["logo"] == brand.WORDMARK_PATH
     dialog = open_settings(qtbot, window)
@@ -114,7 +114,7 @@ def test_ajustes_claro_y_guardar_cambia_todo_en_vivo_y_oscuro_lo_devuelve(qtbot,
         assert abs(back[name] - dark[name]) < 4, name
 
 
-def test_cancelar_devuelve_el_tema_de_antes(qtbot, window, band_work):
+def test_cancel_restores_the_previous_theme(qtbot, window, band_work):
     dialog = open_settings(qtbot, window)
     choose_theme(qtbot, dialog, theme.LIGHT)
     assert theme.is_light()
@@ -123,7 +123,7 @@ def test_cancelar_devuelve_el_tema_de_antes(qtbot, window, band_work):
     assert window.settings.theme == theme.SYSTEM
 
 
-def test_los_visores_propios_se_repintan_sin_reiniciar(qapp):
+def test_the_own_viewers_repaint_without_restarting(qapp):
     """Un visor ya dibujado (con su batería en caché) toma los colores nuevos en el cuadro siguiente."""
     scene = OffscreenDrums()
     scene.set_note_color(theme.ACCENT)
@@ -135,7 +135,7 @@ def test_los_visores_propios_se_repintan_sin_reiniciar(qapp):
     assert render_frame(QuadFrame(scene), 640, 240, 1.0) == dark
 
 
-def test_la_accion_de_la_paleta_de_comandos_pasa_por_los_tres_temas(qtbot, window, band_work):
+def test_the_command_palette_action_cycles_through_the_three_themes(qtbot, window, band_work):
     assert "cycle_theme" in SHORTCUTS_BY_ID and not SHORTCUTS_BY_ID["cycle_theme"].keys
     action = window.actions_by_id["cycle_theme"]
     seen = []
