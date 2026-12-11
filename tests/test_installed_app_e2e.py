@@ -3,13 +3,14 @@ Audiveris is missing, the first start window, the AppImage menu entry and the up
 browser are replaced)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QPushButton
 
 from zapada.app import main_window
 from zapada.app.dialogs import engine_setup_dialog
 from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog
+from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.ui.workers import wait_for_background_work
@@ -108,3 +109,50 @@ def test_a_new_release_is_offered_and_download_opens_its_page(qtbot, tmp_path, m
     assert OpenedUrls.urls == [page]
     window.update_timer.stop()
     wait_for_background_work()
+
+
+def start_bundled_window(qtbot, tmp_path, monkeypatch, asked: list) -> main_window.MainWindow:
+    monkeypatch.setenv("ZAPADA_BUNDLE_DIR", str(tmp_path / "bundle"))
+    monkeypatch.setattr(main_window.engine_setup, "needs_setup", lambda: False)
+    monkeypatch.setattr(main_window.installers, "ensure_appimage_desktop_entry", lambda: False)
+    monkeypatch.setattr(main_window.updates, "check_for_update", lambda: asked.append(True))
+    window = make_window(qtbot, tmp_path, monkeypatch)
+    window.start_installed_app_tasks()
+    return window
+
+
+def test_turning_the_update_check_off_in_settings_stops_asking_for_releases(qtbot, tmp_path, monkeypatch):
+    monkeypatch.delenv(updates.NO_UPDATE_CHECK_ENV, raising=False)
+    asked = []
+    window = start_bundled_window(qtbot, tmp_path, monkeypatch, asked)
+    dialog = SettingsDialog(window.settings, window)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    assert dialog.update_check.isEnabled() and dialog.update_check.isChecked()
+
+    QTest.mouseClick(dialog.update_check, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                     QPoint(8, dialog.update_check.height() // 2))
+    dialog.save()
+    window.check_for_updates()
+    wait_for_background_work()
+
+    assert not window.settings.is_update_check_enabled and asked == []
+    window.settings.is_update_check_enabled = True
+    window.check_for_updates()
+    qtbot.waitUntil(lambda: asked == [True], timeout=5000)
+    window.update_timer.stop()
+    wait_for_background_work()
+
+
+def test_the_no_update_check_variable_turns_the_check_off_and_disables_the_setting(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setenv(updates.NO_UPDATE_CHECK_ENV, "1")
+    asked = []
+    window = start_bundled_window(qtbot, tmp_path, monkeypatch, asked)
+    dialog = SettingsDialog(window.settings, window)
+    qtbot.addWidget(dialog)
+
+    window.check_for_updates()
+    wait_for_background_work()
+
+    assert asked == [] and not dialog.update_check.isEnabled() and not dialog.update_check.isChecked()
+    window.update_timer.stop()
