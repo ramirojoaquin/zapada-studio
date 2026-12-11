@@ -147,7 +147,7 @@ def test_every_recording_imported_with_clicks_is_separated(window, monkeypatch, 
     session = import_work(window, monkeypatch, is_url)
     assert session.pending_stages == pipeline.import_steps(session.request.kind)
     finish_fetch(window, session)
-    assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze"]
+    assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze", "beats"]
     assert "mode" not in pipeline.read_work_document(WorkPaths(session.root))
 
 
@@ -168,8 +168,8 @@ def test_a_solo_piano_queues_only_its_notes_and_the_score(qtbot, window, monkeyp
     finish_fetch(window, session)
     silent = tuple(name for name in STEMS_FROM_MIX if name != "piano")
     separate(window, session, {name: 0.0 if name == "piano" else -60.0 for name in STEMS_FROM_MIX}, discarded=silent)
-    assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze", "transcribe-tracks",
-                                              "score"]
+    assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze", "beats",
+                                              "transcribe-tracks", "score"]
     assert session.expected_stages == [] and session.pending_stages == []
     paths = WorkPaths(session.root)
     # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.

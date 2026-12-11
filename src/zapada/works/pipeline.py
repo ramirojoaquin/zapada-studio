@@ -179,14 +179,15 @@ def prerequisite_stages(stage: str) -> set[str]:
 
 def import_steps(kind: MediaKind) -> list[str]:
     """Steps queued when importing a work, besides fetch: a MIDI or score work already brings its notes, so nothing is
-    transcribed, and a score work already brings its score, so it is only analyzed. A recording is separated first:
-    what follows the curation of the separation is queued by the import according to its result
-    (`steps_after_separation`, ImportSession), not by this list."""
+    transcribed, and a score work already brings its score, so it is only analyzed. A recording is separated first
+    and its beat is detected right after `analyze`, so the metronome follows the song from the start and the score
+    reuses the same beats; what follows the curation of the separation is queued by the import according to its
+    result (`steps_after_separation`, ImportSession), not by this list."""
     if kind == MediaKind.SCORE:
         return [ANALYZE_STAGE]
     if kind == MediaKind.MIDI:
         return [ANALYZE_STAGE, SCORE_STAGE]
-    return [*MIX_SEPARATION_STEPS, ANALYZE_STAGE]
+    return [*MIX_SEPARATION_STEPS, ANALYZE_STAGE, BEATS_STAGE]
 
 
 # What the "Separate instruments" action runs on a work imported before every work was separated, in the order of an

@@ -193,9 +193,9 @@ def test_fetch_local_midi_imports_the_notes_and_renders_audio_when_possible(tmp_
     assert document["duration"] == pytest.approx(1.5, abs=0.1)
 
 
-def test_the_import_of_a_video_or_audio_work_separates_and_analyzes():
+def test_the_import_of_a_video_or_audio_work_separates_analyzes_and_detects_the_beat():
     for kind in (MediaKind.VIDEO, MediaKind.AUDIO):
-        assert pipeline.import_steps(kind) == ["separate-stems", "curate-stems", "analyze"]
+        assert pipeline.import_steps(kind) == ["separate-stems", "curate-stems", "analyze", "beats"]
     assert pipeline.import_steps(MediaKind.MIDI) == ["analyze", "score"]
 
 
