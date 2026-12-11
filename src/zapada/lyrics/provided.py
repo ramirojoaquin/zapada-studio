@@ -1,4 +1,4 @@
-"""Lyrics chosen by the user (COMP-16) turned into a document: the part without WhisperX of aligning a given text with
+"""Lyrics chosen by the user turned into a document: the part without WhisperX of aligning a given text with
 the vocal.
 
 The engine (`engines/lyrics/transcribe_lyrics.py`) builds the windows with `alignment_segments`, aligns them with

@@ -1,4 +1,4 @@
-"""Color-blind palette end to end (COMP-28): the main window with a band work open and the Settings dialog
+"""Color-blind palette end to end: the main window with a band work open and the Settings dialog
 with real clicks and keys. Choosing the palette changes live, without restarting, the color of the multitrack
 lanes, of the Tracks panel rows and of the viewers; Cancel reverts it, Save remembers it, right click
 goes back to Standard and the command palette action toggles it."""

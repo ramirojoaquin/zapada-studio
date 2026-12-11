@@ -1,4 +1,4 @@
-"""Part menu (VIS-05) without an interface: which parts a work lists, with which instrument and whether they can be
+"""Part menu without an interface: which parts a work lists, with which instrument and whether they can be
 transcribed."""
 import json
 from pathlib import Path

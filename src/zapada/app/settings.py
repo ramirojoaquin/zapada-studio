@@ -258,7 +258,7 @@ class AppSettings:
 
     @property
     def take_camera_id(self) -> str:
-        """The camera used to record takes (COMP-04); empty means no camera."""
+        """The camera used to record takes; empty means no camera."""
         return str(self.store.value("camera/take_device", ""))
 
     @take_camera_id.setter
@@ -343,7 +343,7 @@ class AppSettings:
 
     @property
     def karaoke_style(self) -> KaraokeStyle:
-        """The karaoke look (LYR-07); an out-of-range value is clamped to the range and an invalid one goes back to
+        """The karaoke look; an out-of-range value is clamped to the range and an invalid one goes back to
         the factory value."""
         style = KaraokeStyle()
         for name in style_field_names():

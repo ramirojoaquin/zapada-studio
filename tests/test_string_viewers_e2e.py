@@ -1,4 +1,4 @@
-"""String viewers with real clicks on the whole window (F9a: VIS-10, VIS-13, VIS-19, VIS-21, VIS-24): choosing
+"""String viewers with real clicks on the whole window: choosing
 the part in the Part menu, the viewer in the Viewer menu (the native one first), seeing the notes placed on the strings
 and
 changing their options from the bar (with a right click to go back to the default); the options come back on reopening
@@ -178,7 +178,7 @@ def test_the_ukulele_strums_the_chords_and_reads_on_another_instrument(qtbot, wi
     assert widget.scene.strums.is_down.all()
     click(options.lane_control.button("tablature"))
     assert widget.lane == "tablature" and not options.pattern_combo.isEnabled()
-    # VIS-24: the mandolin and the charango use this viewer with their profile.
+    # the mandolin and the charango use this viewer with their profile.
     choose_in_combo(options.instrument_combo, "charango")
     assert widget.scene.tuning == load_catalog().get("charango").strings
     assert all(widget.scene.tuning[string] + fret == pitch for string, fret, pitch in

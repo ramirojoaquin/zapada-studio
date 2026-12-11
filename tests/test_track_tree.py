@@ -107,7 +107,7 @@ def test_an_instrument_of_a_track_the_song_has_uses_that_track_without_notice():
 
 
 def test_a_curated_unit_with_the_instrument_id_wins():
-    """F7 adds the curated units to the tree: an isolated sax turns off alone, without touching Others."""
+    """The curated units are added to the tree: an isolated sax turns off alone, without touching Others."""
     curated = (*build_track_tree(manifest("other", "piano")), TrackNode("alto-sax"))
     assert choose_instrument(ALTO_SAX, curated) == PartChoice("alto-sax", "alto-sax")
 

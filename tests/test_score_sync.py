@@ -1,4 +1,4 @@
-"""Score sync (COMP-15): interpolation between anchors, building from beats with rubato, taps, dragging,
+"""Score sync: interpolation between anchors, building from beats with rubato, taps, dragging,
 history and file."""
 import math
 

@@ -1,4 +1,4 @@
-"""Part menu (VIS-05), without interface: which parts a work has, with which instrument, whether they already have
+"""Part menu, without interface: which parts a work has, with which instrument, whether they already have
 notes and whether they can be transcribed.
 
 A part is a separated track that can be shown with notes. Rules:
@@ -16,7 +16,7 @@ A part is a separated track that can be shown with notes. Rules:
 - The instrument is the one the person chose (`instrument_choice` `user` in tracks.json); if it was the automatic
   suggestion (`suggested`), or the track was not transcribed, it is the current suggestion (by the track name or the
   curation). See resolve_instrument for entries without `instrument_choice`.
-- The curated units of Other (curation.json, MEGA-09: a saxophone, an organ, a family such as Winds) are parts after
+- The curated units of Other (curation.json: a saxophone, an organ, a family such as Winds) are parts after
   Other, with their key as track ("other/saxophone"), their name and the instrument the curation suggested (the
   generic one without it). They are transcribed from their file; if it is missing, `track-missing`.
 - The lines of a section (Choir 1, Trumpet 2: zapada.transcription.section_split) go after their section, with their

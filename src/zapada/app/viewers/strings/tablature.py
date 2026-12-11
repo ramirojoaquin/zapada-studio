@@ -1,7 +1,7 @@
-"""Generic Tablature viewer (VIS-25): any part with pitches read on a fretted string instrument.
+"""Generic Tablature viewer: any part with pitches read on a fretted string instrument.
 
 The notes arrive already placed on the neck (`zapada.instruments.tablature`). The drawing is a GPU scene like the
-roll (PERF-06): lanes per string, the playhead fixed at the same fraction of the width as the roll, each note with
+roll: lanes per string, the playhead fixed at the same fraction of the width as the roll, each note with
 its fret and a duration line; it is drawn in its QRhi widget and offscreen with the viewer engine.
 """
 from __future__ import annotations

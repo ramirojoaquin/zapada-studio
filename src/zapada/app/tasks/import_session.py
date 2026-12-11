@@ -3,7 +3,7 @@
 It is a TaskSession (task_session.py) with the fetch and the steps that are queued when it reports the audio is ready
 or ends. While the steps are not queued they show as pending in the dialog.
 
-When the mode detection (IMP-04) ends the import waits: if the detection is confident it goes on by itself after
+When the mode detection ends the import waits: if the detection is confident it goes on by itself after
 AUTO_CONTINUE_SECONDS with the detected mode, unless the user asks to go on now or to change the mode (the countdown
 stops and waits for the choice); if it is doubtful it asks and, meanwhile, queues what serves the possible modes
 (pipeline.shared_steps). From the start the list shows the steps that come next (`expected_stages`).
@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 # Steps whose result decides what is queued next (the detection chooses the mode, the curation of the separation says
 # which tracks stayed).
 FOLLOW_UP_STAGES = (DETECT_MODE_STAGE, CURATE_STEMS_STAGE)
-# With a confident detection the import goes on by itself after this time, if nobody asked for something else (IMP-04).
+# With a confident detection the import goes on by itself after this time, if nobody asked for something else.
 AUTO_CONTINUE_SECONDS = 10.0
 # How often the clock is checked during the countdown: finer than a second so the number does not jump by two.
 COUNTDOWN_TICK_MILLISECONDS = 200

@@ -1,5 +1,5 @@
 """Sensitivity and engine per track: the presence threshold score, the cut by sensitivity (the default
-one is exactly that of TRN-07), the candidates per engine, the rewriting of the active notes and the old
+one is exactly that of the presence threshold), the candidates per engine, the rewriting of the active notes and the old
 works without candidates."""
 import io
 import json
@@ -58,7 +58,7 @@ from zapada.transcription.track_transcription import transcribe_track
 from zapada.works.pipeline import Resource
 from zapada.works.work import WorkPaths
 
-# --- The TRN-07 cut, as it was before sensitivity and the per-track engine (the reference)
+# --- The presence threshold cut, as it was before sensitivity and the per-track engine (the reference)
 # --------------------------------------------
 
 def legacy_is_bleed(note_: dict, spectrum: NoteSpectrum, source, below_db: float) -> bool:

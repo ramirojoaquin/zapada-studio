@@ -1,4 +1,4 @@
-"""Takes (COMP-04) without an interface: latency alignment with a synthetic signal, storage and recorder."""
+"""Takes without an interface: latency alignment with a synthetic signal, storage and recorder."""
 from __future__ import annotations
 
 from datetime import datetime

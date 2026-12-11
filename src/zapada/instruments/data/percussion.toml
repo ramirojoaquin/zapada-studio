@@ -11,9 +11,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -27,9 +27,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -43,9 +43,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -59,9 +59,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -75,9 +75,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -91,9 +91,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -107,9 +107,9 @@ pitched = false
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -124,9 +124,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -141,9 +141,9 @@ transposition = 12
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -158,9 +158,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -175,9 +175,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -192,7 +192,7 @@ transposition = 24
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]

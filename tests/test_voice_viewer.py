@@ -1,4 +1,4 @@
-"""Voice viewer (VIS-17) and staff (VIS-18): bars over the pitch grid, the original curve, the current syllable
+"""Voice viewer and staff: bars over the pitch grid, the original curve, the current syllable
 marked on its bar, the whole part shifted by an octave to fit the voice, the written pitch of a transposing
 instrument and the fixed staff off screen."""
 import json

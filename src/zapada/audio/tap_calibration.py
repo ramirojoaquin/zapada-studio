@@ -1,4 +1,4 @@
-"""Manual input latency calibration, with taps (COMP-06). Without Qt.
+"""Manual input latency calibration, with taps. Without Qt.
 
 The app gives a regular click and the person taps along with it (a key, a MIDI note or a hit on the microphone). Each
 tap is paired with the nearest click and its offset is that input's latency plus how much the person ran ahead or

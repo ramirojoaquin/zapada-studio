@@ -1,4 +1,4 @@
-"""Annotations of a work (COMP-30): reading, writing and editing without an interface."""
+"""Annotations of a work: reading, writing and editing without an interface."""
 import json
 
 import pytest

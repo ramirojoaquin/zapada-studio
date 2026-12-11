@@ -1,4 +1,4 @@
-"""Canvas of the multitrack view on the GPU (VIS-30 to VIS-33): the ruler with the bars, the A-B loop and the chord row,
+"""Canvas of the multitrack view on the GPU: the ruler with the bars, the A-B loop and the chord row,
 and below one lane per instrument with its faint waveform and its notes drawn by family.
 
 - **Voice**: small roll, the pitch curve in dots and the lyrics in syllables at the bottom (lead vocals only).
@@ -14,7 +14,7 @@ and below one lane per instrument with its faint waveform and its notes drawn by
 With a part open the canvas becomes a **strip**: a thin ruler and a 15 px row per lane, with the open one
 highlighted; a click on a row switches part.
 
-A single batch per frame (PERF-06). The texts are gathered apart and passed to the atlas before drawing them: if the
+A single batch per frame. The texts are gathered apart and passed to the atlas before drawing them: if the
 atlas grows mid-frame, the texts already placed would keep stale coordinates.
 """
 from __future__ import annotations

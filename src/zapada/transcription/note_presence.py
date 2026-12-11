@@ -1,4 +1,4 @@
-"""Note presence threshold per track (TRN-07): a note only exists where its track really sounds.
+"""Note presence threshold per track: a note only exists where its track really sounds.
 
 The note engines find notes where the separated track does not sound: Basic Pitch normalizes each 2 s window, so in an
 almost silent track it reads the noise and the separation artifacts as notes, and the karaoke model leaves in the
@@ -277,7 +277,7 @@ def band_power_of(note: dict, track: TrackAudio) -> float:
 
 def level_from_margin(margin: float, step: float) -> int:
     """The highest level that passes a test "value >= cut + level * step", given margin = value - cut. A value that is
-    not a number (NaN) fails no comparison, as in TRN-07's cut: it passes at every level."""
+    not a number (NaN) fails no comparison, as in the presence threshold's cut: it passes at every level."""
     if np.isnan(margin):
         return MAX_LEVEL
     return int(np.clip(np.floor(margin / step), DISCARDED_LEVEL, MAX_LEVEL))

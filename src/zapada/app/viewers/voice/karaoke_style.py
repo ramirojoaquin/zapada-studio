@@ -1,4 +1,4 @@
-"""How the karaoke looks (LYR-07): lines before and after the current one, sizes and colors, with their factory
+"""How the karaoke looks: lines before and after the current one, sizes and colors, with their factory
 values and their limits. Saved in the app settings (`AppSettings.karaoke_style`, keys `karaoke/...`)."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Latency calibration with taps (COMP-06) without an interface: synthetic taps of known offset."""
+"""Latency calibration with taps without an interface: synthetic taps of known offset."""
 from __future__ import annotations
 
 import numpy as np

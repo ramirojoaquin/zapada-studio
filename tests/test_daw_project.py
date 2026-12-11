@@ -1,4 +1,4 @@
-"""DAWproject of a work (COMP-20): validates against Bitwig's published Project.xsd (MIT) and carries tracks, notes,
+"""DAWproject of a work: validates against Bitwig's published Project.xsd (MIT) and carries tracks, notes,
 tempo and markers."""
 import zipfile
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Priority of the open work in the job queue (COMP-22): its jobs go first among the waiting ones."""
+"""Priority of the open work in the job queue: its jobs go first among the waiting ones."""
 from pathlib import Path
 
 import pytest

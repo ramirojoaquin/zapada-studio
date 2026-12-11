@@ -488,7 +488,7 @@ def _read_interval(sounding: list[int], key: Key | None) -> ChordReading:
                         spelled, name, ("",) * len(spelled))
 
 
-# --- Chords as a symbol: Roman numerals, simplified and suggested capo (COMP-12) ---------------------------------
+# --- Chords as a symbol: Roman numerals, simplified and suggested capo ---------------------------------
 
 @dataclass(frozen=True)
 class ChordParts:

@@ -1,4 +1,4 @@
-"""Chord sheet with the lyrics (COMP-14), without interface: places each chord of `analysis/chords.json` on the
+"""Chord sheet with the lyrics, without interface: places each chord of `analysis/chords.json` on the
 syllable of the lyrics where it changes, builds the sections with the structure of `analysis/structure.json` and
 writes the sheet as plain text and as ChordPro.
 

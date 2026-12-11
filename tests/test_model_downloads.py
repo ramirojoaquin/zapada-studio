@@ -1,4 +1,4 @@
-"""Weights of the separation models (OSS-06): the manifest is the single source and the download from the origin is
+"""Weights of the separation models: the manifest is the single source and the download from the origin is
 tested
 against a local HTTP server (no internet): it downloads, verifies by sha256, rejects a bad hash, retries, resumes and
 tries the next URL."""

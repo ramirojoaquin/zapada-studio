@@ -1,4 +1,4 @@
-"""Per-track equalizer in the mixer state (COMP-18): saving, undo, inheritance between parents and children and of
+"""Per-track equalizer in the mixer state: saving, undo, inheritance between parents and children and of
 curated units, and when the original audio applies."""
 from __future__ import annotations
 

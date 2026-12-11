@@ -1,4 +1,4 @@
-"""Manual input latency calibration (COMP-06): the app plays a regular click and the user taps along with it, with a
+"""Manual input latency calibration: the app plays a regular click and the user taps along with it, with a
 key, a note on the MIDI keyboard or a hit on the microphone. The median offset becomes the input latency."""
 from __future__ import annotations
 

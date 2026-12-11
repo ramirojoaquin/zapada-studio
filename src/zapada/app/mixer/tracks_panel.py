@@ -319,7 +319,7 @@ class TracksPanel(QWidget):
     solo_requested = Signal(str, bool)
     volume_requested = Signal(str, int)
     notes_requested = Signal(str)
-    # The notes button of a track without notes (TRN-06): transcribe it, retry or, if it already runs, say where to
+    # The notes button of a track without notes: transcribe it, retry or, if it already runs, say where to
     # follow it.
     transcribe_requested = Signal(str)
     expanded_changed = Signal(tuple)
@@ -607,7 +607,7 @@ class TracksPanel(QWidget):
         return ""
 
     def _unit_detail(self, node: TrackNode) -> Text:
-        """MEGA-11: what was found carries the notice until the user confirms it; a doubtful one points to its question.
+        """what was found carries the notice until the user confirms it; a doubtful one points to its question.
         """
         unit = node.unit
         if unit.is_doubtful:

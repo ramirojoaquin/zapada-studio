@@ -1,4 +1,4 @@
-"""Notes button of a row of the Tracks panel (TRN-06): it shows the notes of the track or, if it has none yet,
+"""Notes button of a row of the Tracks panel: it shows the notes of the track or, if it has none yet,
 transcribes them.
 
 Its states come from the part (`parts.Part`) and from the job queue (`StageSlots.transcriptions`):

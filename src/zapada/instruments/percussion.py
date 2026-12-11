@@ -1,4 +1,4 @@
-"""Drums and percussion (VIS-16): each hit to its lane and its notation line. Pure logic.
+"""Drums and percussion: each hit to its lane and its notation line. Pure logic.
 
 The lanes are the 6 DrumSep stems (kick, snare, toms, hihat, ride, crash). The notes are General MIDI (channel 10).
 A translation layer converts the notes of an e-drum that does not follow GM into GM notes before looking up the

@@ -72,7 +72,7 @@ class WorkActionsMixin(WorkViewHost):
         self.multitrack.transcribe_requested.connect(self.stage_slots.transcribe)
 
     def open_clean_audio_dialog(self) -> None:
-        """Clean audio (COMP-21): the dialog with A/B and discard; "Clean" queues the clean-audio job and, when it
+        """Clean audio: the dialog with A/B and discard; "Clean" queues the clean-audio job and, when it
         ends, the dialog is refreshed (`_on_job_finished`). The cleaned audio is kept apart: the original stays."""
         if self.paths is None:
             return
@@ -102,7 +102,7 @@ class WorkActionsMixin(WorkViewHost):
         self.task_requested.emit(self.runner.separate_task(self.paths.root, self.work_title()))
 
     def change_mode(self) -> None:
-        """"Change the mode..." of the Work panel (IMP-08): the dialog says what the new mode recomputes and keeps;
+        """"Change the mode..." of the Work panel: the dialog says what the new mode recomputes and keeps;
         confirming records the mode and queues only the steps that depend on it. The parts, the lyrics language and
         the action itself follow the new mode at once."""
         if self.paths is None:
@@ -176,7 +176,7 @@ class WorkActionsMixin(WorkViewHost):
 
     def _refresh_transcriptions(self, job: Job | None = None) -> None:
         """The notes button of each row of the Tracks panel follows the queue: progress, error or notes ready
-        (TRN-06)."""
+       ."""
         if self.paths is None or (job is not None and job.work_root != self.paths.root):
             return
         if self.stage_slots.refresh_parts_with_new_notes():

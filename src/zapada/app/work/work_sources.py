@@ -489,7 +489,7 @@ class WorkSourcesMixin(WorkViewHost):
 
     def _apply_layers(self) -> None:
         """The notes of each viewer: the piano with the sources of the work (Source and Compare) or with the part
-        chosen in its Part menu; the staff, the roll and the tablature with the part of their slot (TRK-13: all of
+        chosen in its Part menu; the staff, the roll and the tablature with the part of their slot (all of
         them transpose)."""
         layers: list[RollLayer] = []
         indexes: list[HandNoteIndex] = []
@@ -602,11 +602,11 @@ class WorkSourcesMixin(WorkViewHost):
 
     def _apply_staff_transpose(self) -> None:
         """The staff shifts like the audio and, with written pitch, by what the instrument of its part asks
-        (VIS-18)."""
+       ."""
         self.score_view.set_transpose(self.controller.transpose_semitones + self.song_viewers.staff_offset())
 
     def _apply_family_viewers(self) -> None:
-        """The string viewers (VIS-10, VIS-13, VIS-19, VIS-21, VIS-24), the fingering viewers (keys, valves, slide,
+        """The string viewers, the fingering viewers (keys, valves, slide,
         harmonica and bandoneon), drums, voice and karaoke of the stage with the notes of their part, the chosen
         instrument and options and the transposition of the app; each one is built again only if something changed.
         The bass reads the chord of the main source of the work; the piano part or the mix is read from the chosen
@@ -650,7 +650,7 @@ class WorkSourcesMixin(WorkViewHost):
         self._save_view_settings()
 
     def _update_notices(self) -> None:
-        """The notice of each viewer in its bar: the octave shift of the tablature (VIS-06) or a part without
+        """The notice of each viewer in its bar: the octave shift of the tablature or a part without
         notes."""
         for viewer in self.stage.shown_viewers():
             part = self.stage_slots.part_of(viewer)
@@ -711,7 +711,7 @@ class WorkSourcesMixin(WorkViewHost):
         self.state_changed.emit()
 
     def _apply_fingering_visible(self, is_visible: bool) -> None:
-        """The suggested finger on the falling notes, on the roll and on every keyboard (COMP-10)."""
+        """The suggested finger on the falling notes, on the roll and on every keyboard."""
         self.roll.set_fingering_visible(is_visible)
         self.falling.set_fingering_visible(is_visible)
         for widget in self.stage.note_keyboards():

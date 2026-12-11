@@ -25,7 +25,7 @@ from zapada.transcription.track_notes import (
 )
 from zapada.works.work import WorkPaths, relative_work_path, resolve_work_path
 
-# Threshold strictness levels: from much more permissive to much stricter; 0 is the measured cut (TRN-07). A note that
+# Threshold strictness levels: from much more permissive to much stricter; 0 is the measured cut. A note that
 # does not pass even at the most permissive has DISCARDED_LEVEL. Sensitivity is the level with the sign changed.
 MIN_LEVEL = -10
 MAX_LEVEL = 10
@@ -49,7 +49,8 @@ class PresenceScores:
     noise: int
 
     def failed_check(self, strictness: int) -> str | None:
-        """The first test the note does not pass at that level (in TRN-07's order), or None if it passes all 3."""
+        """The first test the note does not pass at that level (in the presence threshold's order),
+        or None if it passes all 3."""
         for check, level in (("silent", self.silent), ("bleed", self.bleed), ("noise", self.noise)):
             if level < strictness:
                 return check
@@ -149,7 +150,8 @@ def choose_notes(candidates: NoteCandidates, sensitivity: int) -> NoteChoice:
 
 
 def write_candidates(path: Path, candidates: NoteCandidates) -> None:
-    """The notes go in the engine's order and unrounded: so sensitivity 0 gives exactly TRN-07's notes."""
+    """The notes go in the engine's order and unrounded: so sensitivity 0 gives exactly
+    the presence threshold's notes."""
     payload = {"version": CANDIDATES_VERSION, "source": candidates.source, "engine": candidates.engine,
                "engine_version": candidates.engine_version, "instrument": candidates.instrument,
                "mode": candidates.mode, "dropped_out_of_range": candidates.dropped_out_of_range,

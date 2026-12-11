@@ -1,4 +1,4 @@
-"""The Notes option of each viewer with pitches, with real clicks on the whole window (VIS-28): its own representation,
+"""The Notes option of each viewer with pitches, with real clicks on the whole window: its own representation,
 the Scroll piano roll or the Falling one. Choosing it, seeking with a click on the roll, the zoom with the wheel, the
 right click that
 goes back to its own representation, saving per work and coming back on reopening, and the drums falling toward their

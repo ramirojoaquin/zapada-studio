@@ -1,4 +1,4 @@
-"""Scenes of the string viewers (F9a) off screen: a frame given a time, always the same, with the note
+"""Scenes of the string viewers off screen: a frame given a time, always the same, with the note
 marked on its string and fret (guitar and bass), on its string and finger (violin) and the strum hit that sounds
 (ukulele)."""
 import dataclasses
@@ -54,7 +54,7 @@ def test_the_frame_depends_only_on_time():
 
 
 def test_the_guitar_marks_the_string_and_fret_of_what_sounds():
-    # D3 on the A string, fret 5 (VIS-10).
+    # D3 on the A string, fret 5.
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [parse_note("D3")], [0.5], duration=1.0)
     image = render(viewer, 1.0)
     notes = viewer.scene.notes
@@ -72,7 +72,7 @@ def test_the_guitar_marks_the_string_and_fret_of_what_sounds():
 
 
 def test_the_bass_says_string_fret_and_finger_and_the_function_in_the_chord():
-    # C2 on the E string, fret 8, finger 4 (hand at the 5th): as in the bass viewer mockup (VIS-13).
+    # C2 on the E string, fret 8, finger 4 (hand at the 5th): as in the bass viewer mockup.
     viewer = fretted_viewer(BASS_KIND, "bass-4-string", [parse_note("C2"), parse_note("D2")], [0.5, 1.5])
     notes = viewer.scene.notes
     # The harmony of the work is A minor (A3, C4, E4); with the C in the bass it reads C6 (the same as Am/C).

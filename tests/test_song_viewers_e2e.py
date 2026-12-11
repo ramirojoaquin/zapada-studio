@@ -1,7 +1,5 @@
-"""Drums, voice, karaoke and staff pitch with real clicks on the whole window (VIS-16, VIS-17,
-VIS-18, LYR-06, LYR-07): choosing the part and the viewer in their menus, seeing it with the notes, changing its options
-and
-finding them again on reopening the work or the app.
+"""Drums, voice, karaoke and staff pitch with real clicks on the whole window: choosing the part and the viewer in their
+menus, seeing it with the notes, changing its options and finding them again on reopening the work or the app.
 
 Without a GPU (offscreen) the QRhi widgets do not paint: what a viewer shows is checked by drawing its scene with the
 same

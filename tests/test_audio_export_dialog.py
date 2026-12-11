@@ -1,4 +1,4 @@
-"""Export audio dialog: the default name and the request it builds (COMP-19)."""
+"""Export audio dialog: the default name and the request it builds."""
 from __future__ import annotations
 
 import pytest

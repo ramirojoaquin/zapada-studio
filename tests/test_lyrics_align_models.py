@@ -1,4 +1,4 @@
-"""Table of lyrics alignment models (OSS-07): only free licenses, pinned revision and verified download."""
+"""Table of lyrics alignment models: only free licenses, pinned revision and verified download."""
 import hashlib
 import io
 import re

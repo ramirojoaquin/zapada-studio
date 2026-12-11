@@ -1,5 +1,5 @@
 """Viewer engine: each viewer is a scene drawn on screen (its widget, QRhi or QPainter) and also offscreen, frame by
-frame, with QPainter on a QImage and given a time, without a window (the F10 video export uses it that way, VID-03).
+frame, with QPainter on a QImage and given a time, without a window (the video export uses it that way).
 
 The GPU scenes (keyboard, falling notes, roll, tablature) build a `QuadBatch` per frame; offscreen `paint_quads` draws
 that same batch with QPainter following the math of shaders/quad.frag, so what is exported comes from the same code as
@@ -187,7 +187,7 @@ class OffscreenImages:
 
 
 class RollLaneScene:
-    """What the scenes that can show their notes in the roll of `roll_lane.RollLane` share (VIS-28): "" is the
+    """What the scenes that can show their notes in the roll of `roll_lane.RollLane` share: "" is the
     viewer's own lane (grid, tablature, notes or 88 key piano roll with its layers) and Scroll or Falling, the roll
     of the other viewers. The scene creates `roll_lane` and `notes_mode` and uses update() of the surface drawing it."""
 

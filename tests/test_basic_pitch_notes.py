@@ -1,4 +1,4 @@
-"""The Basic Pitch notes (TRN-02): the 2 passes over the model output and the union of their events by pitch.
+"""The Basic Pitch notes: the 2 passes over the model output and the union of their events by pitch.
 See docs/app.md, "Coverage of the Basic Pitch notes"."""
 from zapada.transcription.basic_pitch_notes import (
     ATTACK_FRAME_THRESHOLD,

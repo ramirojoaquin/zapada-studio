@@ -1,4 +1,4 @@
-"""Reading of the annotations and measures of scripts/bench-transcription.py (TRN-02, TRN-03)."""
+"""Reading of the annotations and measures of scripts/bench-transcription.py."""
 import importlib.util
 import sys
 from pathlib import Path

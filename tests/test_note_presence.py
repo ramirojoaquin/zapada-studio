@@ -1,4 +1,4 @@
-"""Presence threshold (TRN-07): the active spans with the local threshold, the bleed in the harmonic bands, the
+"""Presence threshold: the active spans with the local threshold, the bleed in the harmonic bands, the
 noise tests of each note and the transcribe-track stage with synthetic audio."""
 import io
 import json

@@ -1,4 +1,4 @@
-"""Language of the lyrics in the Work panel (decision 5, LYR-08): Whisper detects it; here it is fixed when it was wrong
+"""Language of the lyrics in the Work panel: Whisper detects it; here it is fixed when it was wrong
 and the `lyrics` stage becomes outdated, to be redone from the jobs panel.
 
 The selector offers "Detect automatically", then the languages with a word alignment model

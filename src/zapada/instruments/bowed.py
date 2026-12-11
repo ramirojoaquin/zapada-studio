@@ -1,4 +1,4 @@
-"""Bowed strings (VIS-19): hand position and finger for each note. Pure logic.
+"""Bowed strings: hand position and finger for each note. Pure logic.
 
 Semitone model: in 1st position the 1st, 2nd, 3rd and 4th fingers fall 2, 4, 5 and 7 semitones from the open string
 (the G scale on the G string, the guide tapes), and each finger also a half step lower or higher (`FINGER_REACH`),

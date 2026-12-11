@@ -1,4 +1,4 @@
-"""Multitrack end to end with real clicks on the whole window (MTK-01 to MTK-09): the synthetic band work opens in the
+"""Multitrack end to end with real clicks on the whole window: the synthetic band work opens in the
 multitrack with the real player (mpv with ao=null), each header control changes the same mix as the Tracks panel
 (Ctrl+Z included), the ruler moves the playhead and makes the loop, zoom, height and follow playhead; opening a part
 (Open, double click, strip), the breadcrumb, the Viewer menu, Split, Escape and the open part saved in view.json; the

@@ -1,4 +1,4 @@
-"""Fretted strings (VIS-11): string and fret per note with Viterbi and playability costs. Pure logic.
+"""Fretted strings: string and fret per note with Viterbi and playability costs. Pure logic.
 
 An event (chord or single note) is a group of notes that sound together. Each state is an assignment of string and
 fret to those notes, without repeated strings. Between events the cost measures how much the hand moves. The

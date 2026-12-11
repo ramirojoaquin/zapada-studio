@@ -1,7 +1,7 @@
 """The staff is a stage viewer, next to the video and the piano viewer (keyboard and notes): it is shown or hidden
 separately, combines with any other, persists per work and only works while it is seen. The clicks are real QTest
 events;
-the keyboard, the notes and the staff left the header (VIS-08) and are requested with their action (shortcut or
+the keyboard, the notes and the staff left the header and are requested with their action (shortcut or
 palette)."""
 from __future__ import annotations
 

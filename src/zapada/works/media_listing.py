@@ -1,5 +1,5 @@
-"""yt-dlp searches and lists for the new work box (COMP-22 and COMP-23): what can be chosen before downloading anything.
-Only the search text or the list URL travels to whoever serves it (YouTube or another site); never audio (OTR-11). The
+"""yt-dlp searches and lists for the new work box: what can be chosen before downloading anything.
+Only the search text or the list URL travels to whoever serves it (YouTube or another site); never audio. The
 functions that read yt-dlp's output are pure so they can be tested with recorded outputs, without network."""
 from __future__ import annotations
 

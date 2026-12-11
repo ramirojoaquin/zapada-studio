@@ -1,6 +1,6 @@
-"""What the curation adds to the Tracks panel, below the rows: the questions (the doubtful units of Other, MEGA-10, and
+"""What the curation adds to the Tracks panel, below the rows: the questions (the doubtful units of Other, and
 whether the drums are a drum kit or percussion) and, folded at the end, the discarded ones (SW tracks and heads of
-Other) with their reason and the button to recover them (MEGA-13, MEGA-14), next to the sensitivity of the curation.
+Other) with their reason and the button to recover them, next to the sensitivity of the curation.
 
 The questions, candidates, names and reasons are curation data (curation.json, in Spanish, like the names of the
 instrument catalog); the interface's own texts go through tr().

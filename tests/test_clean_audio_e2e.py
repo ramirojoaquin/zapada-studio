@@ -1,4 +1,4 @@
-"""Clean audio with real clicks on the whole window (COMP-21): the Work panel button, Ctrl+Shift+L and the palette
+"""Clean audio with real clicks on the whole window: the Work panel button, Ctrl+Shift+L and the palette
 open the dialog; what to clean is chosen, the clean-audio job really runs, A (original) is compared with B (clean) and
 the cleaning is discarded. The original is not touched. Right click goes back to the default."""
 from __future__ import annotations

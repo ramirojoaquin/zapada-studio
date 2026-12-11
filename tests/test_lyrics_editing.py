@@ -1,4 +1,4 @@
-"""Lyrics chosen and corrected by hand (COMP-16 and COMP-17): alignment windows, documents and editing with undo."""
+"""Lyrics chosen and corrected by hand: alignment windows, documents and editing with undo."""
 import copy
 
 import pytest

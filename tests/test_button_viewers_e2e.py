@@ -1,4 +1,4 @@
-"""Button viewers with real clicks on the whole window (VIS-23, VIS-27): the bandoneon tablature, the approach
+"""Button viewers with real clicks on the whole window: the bandoneon tablature, the approach
 rings, the button accordion with its system (C or B) and its rows (3 or 5), the click on the lane that
 seeks, the wheel that zooms and the right click that returns each option to its value.
 

@@ -341,7 +341,7 @@ class KeyboardScene(VisualScene):
         self._pedal_label = TextAtlas(pedal_badge_font(), texture_prefix + ".pedal")
 
     def set_fingering_visible(self, is_visible: bool) -> None:
-        """Shows the suggested finger over the sounding keys (COMP-10)."""
+        """Shows the suggested finger over the sounding keys."""
         self.is_fingering_visible = is_visible
         self.update()
 

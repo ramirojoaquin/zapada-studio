@@ -1,6 +1,6 @@
 """Test works for the video export: synthetic tracks (voice, bass and piano), audio.wav, piano and bass notes,
 and a short background video if requested; with `with_song`, also the drums with their hits, the voice with its
-curve and the lyrics (the F9c viewers). Used by the tests and by the measurement in docs/app.md."""
+curve and the lyrics (the song viewers). Used by the tests and by the measurement in docs/app.md."""
 from __future__ import annotations
 
 import json

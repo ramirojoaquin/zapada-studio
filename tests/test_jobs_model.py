@@ -404,7 +404,7 @@ def test_the_device_event_stays_in_the_step_and_is_shown(qapp):
     assert "on CPU (slower)" in group_detail(job_groups(job)[0], 3.0)
 
 
-# --- Transcription of one track on demand (TRN-06)
+# --- Transcription of one track on demand
 # ---------------------------------------------------------------------
 
 def test_transcribing_a_track_is_queued_with_its_arguments_and_found_by_track(queue_without_processes, tmp_path):

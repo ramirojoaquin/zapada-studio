@@ -1,4 +1,4 @@
-"""Equalizer of a mixer track (COMP-18): high-pass, low and high shelves and a mid band with frequency, all 2nd-order
+"""Equalizer of a mixer track: high-pass, low and high shelves and a mid band with frequency, all 2nd-order
 IIR filters (biquads from Robert Bristow-Johnson's formulas) without delay. Without Qt.
 
 The mix's 3 render paths use it with the same code (`track_mix.render_block`): the live mix, the Optimizar proxy and

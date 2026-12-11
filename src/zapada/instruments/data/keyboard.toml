@@ -12,9 +12,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -29,9 +29,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -44,9 +44,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -61,9 +61,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -78,9 +78,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -95,9 +95,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -110,9 +110,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -127,9 +127,9 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
@@ -145,13 +145,13 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument.source]]
-name = "Omar Caccia, layout del bandoneón de 142 voces (PDF)"
+name = "Omar Caccia, 142-voice bandoneon layout (PDF)"
 license = "CC BY 4.0"
 url = "https://omarcaccia.com/wp-content/uploads/2024/08/142-bisonoric-bandoneon-keyboard-layout.pdf"
 covers = ["range", "layout"]
@@ -168,7 +168,7 @@ transposition = 0
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]

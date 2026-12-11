@@ -14,9 +14,9 @@ harmonic_base = "Bb3"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
@@ -33,9 +33,9 @@ harmonic_base = "C4"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
@@ -52,9 +52,9 @@ harmonic_base = "Bb3"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
@@ -72,9 +72,9 @@ trigger_base = "Bb3"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base", "trigger_base"]
 
 [[instrument]]
@@ -91,9 +91,9 @@ harmonic_base = "Bb2"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "slide_positions", "harmonic_base"]
 
 [[instrument]]
@@ -110,9 +110,9 @@ harmonic_base = "Bb1"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "slide_positions", "harmonic_base"]
 
 [[instrument]]
@@ -129,9 +129,9 @@ harmonic_base = "Bb2"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]
 
 [[instrument]]
@@ -148,7 +148,7 @@ harmonic_base = "C2"
 musician_review = true
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "valves", "harmonic_base"]

@@ -1,4 +1,4 @@
-"""Source of the lyrics in the Work panel with real clicks (COMP-16): search LRCLIB (a fake server through
+"""Source of the lyrics in the Work panel with real clicks: search LRCLIB (a fake server through
 `ZAPADA_LRCLIB_URL`), paste a text, open an `.lrc`, go back to Whisper and never overwrite corrected lyrics without
 asking.
 

@@ -504,7 +504,7 @@ class JobQueue(QObject):
         self._usage_timer = QTimer(self)
         self._usage_timer.setInterval(USAGE_SAMPLE_MILLISECONDS)
         self._usage_timer.timeout.connect(self._sample_usage)
-        # The open work goes first among what waits in the queue (COMP-22); what already runs is not interrupted.
+        # The open work goes first among what waits in the queue; what already runs is not interrupted.
         self.priority_root: Path | None = None
 
     @property
@@ -567,7 +567,7 @@ class JobQueue(QObject):
     def enqueue_track_transcription(self, work_root: Path, track: str, instrument_id: str, part_name: str,
                                     work_title: str = "", engine: str | None = None,
                                     instrument_choice: str = CHOICE_USER) -> Job:
-        """Queues the transcription of one track (TRN-06, Part menu) with the chosen instrument and, when asked, an
+        """Queues the transcription of one track (Part menu) with the chosen instrument and, when asked, an
         engine other than the recommended one (the viewer's Engine); before starting it copies to backups/ the notes it
         will replace. `part_name` is the name of the part the user sees."""
         label = translate("Jobs", "Transcribe the part: {part}").format(part=part_name)

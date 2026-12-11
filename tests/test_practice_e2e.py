@@ -1,6 +1,6 @@
-"""Click, count-in, per-loop tolerance and score with real clicks on the whole window (COMP-01, COMP-06 and
-COMP-07). The mix player is a double (tests/mix_player_double.py) and the MIDI keyboard is not opened: nothing touches
-a sound device."""
+"""Click, count-in, per-loop tolerance and score with real clicks on the whole window.
+The mix player is a double (tests/mix_player_double.py) and
+the MIDI keyboard is not opened: nothing touches a sound device."""
 from __future__ import annotations
 
 import json

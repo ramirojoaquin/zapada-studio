@@ -1,4 +1,4 @@
-"""Calibrate the input latency by hand with real clicks on the whole window (COMP-06): a fake regular click,
+"""Calibrate the input latency by hand with real clicks on the whole window: a fake regular click,
 taps with the button, the space bar and the fake microphone, the value that remains in Settings, the right click that
 resets it and the command palette. No test opens a real speaker or microphone."""
 from __future__ import annotations

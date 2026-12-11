@@ -1,4 +1,4 @@
-"""Where the lyrics come from in the Work panel (COMP-16 and COMP-17): Whisper by default; on request, LRCLIB, a pasted
+"""Where the lyrics come from in the Work panel: Whisper by default; on request, LRCLIB, a pasted
 text or an `.lrc` file, and the editor to correct them. Below it says which lyrics are in use and, if they were
 corrected by hand, that Redo the lyrics would overwrite them."""
 from __future__ import annotations

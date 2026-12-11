@@ -1,4 +1,4 @@
-"""Cost of the chord sheet (COMP-14) with a synthetic work the size of a long song.
+"""Cost of the chord sheet with a synthetic work the size of a long song.
 
 Measures, without an on-screen window (offscreen), how long it takes to build the sheet, split the rows, paint a frame,
 follow playback, write the text, the ChordPro and the PDF, and how much RAM it adds. Usage:

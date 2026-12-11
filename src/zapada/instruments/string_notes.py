@@ -1,18 +1,18 @@
-"""A part's notes placed on a string instrument, for the F9a viewers (VIS-10, VIS-13, VIS-19, VIS-21, VIS-24). No
-interface: numpy and the F3 fingering algorithms.
+"""A part's notes placed on a string instrument, for the string viewers. No
+interface: numpy and the fingering algorithms of the instrument catalog.
 
-- Fretted strings: string and fret of the tablature (`tablature.build_tab_notes`, VIS-11 Viterbi) with the chosen
+- Fretted strings: string and fret of the tablature (`tablature.build_tab_notes`, Viterbi) with the chosen
   tuning, capo and neck zone, and the finger of each note according to the hand position
   (`instruments.fretted.hand_positions`, one finger per fret).
 - Bowed strings: position and finger from `instruments.bowed.assign_bowed` over the top line (the highest note of
   each attack; an attack that enters below a higher note that keeps sounding is not played, and a new note cuts
-  the one that was sounding). A section (TRN-06) brings chords: of the other notes of the attack, the highest one
+  the one that was sounding). A section brings chords: of the other notes of the attack, the highest one
   that falls on the next lower neighboring string with the hand in the same position is played as a double stop;
   it starts with the top one and lasts no longer than it. The rest is not played and counts as dropped.
 
-Both shift by octaves what does not fit the instrument (VIS-06) and keep how many octaves to report it. The time
+Both shift by octaves what does not fit the instrument and keep how many octaves to report it. The time
 queries (what sounds, the current attack, the following ones) are binary searches over the arrays, so they cost the
-same at any point of the work. The ukulele strum (VIS-21) comes from the chord attacks.
+same at any point of the work. The ukulele strum comes from the chord attacks.
 """
 from __future__ import annotations
 
@@ -243,7 +243,7 @@ def find_double_stop(below: np.ndarray, pitches: np.ndarray, open_strings: tuple
 @dataclass(frozen=True)
 class HarmonyNotes:
     """The work's notes that give the harmony (the main source: the piano or the mix), sorted by start and already
-    transposed, to read the chord that accompanies the bass (VIS-13)."""
+    transposed, to read the chord that accompanies the bass."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -342,7 +342,7 @@ def strum_unit(times: np.ndarray) -> float:
 
 
 def build_strums(notes: StringNotes, pattern_mode: str) -> StrumStrokes:
-    """The suggested strum (VIS-21): one hit per attack of 2 notes or more. `suggested` goes down on the even grid
+    """The suggested strum: one hit per attack of 2 notes or more. `suggested` goes down on the even grid
     eighth notes and up on the odd ones (the hand always goes back and forth); `down` is all down; `alternate`, down
     and up in turn."""
     chord_events = [event for event in range(notes.event_count) if len(notes.event_notes(event)) >= 2]

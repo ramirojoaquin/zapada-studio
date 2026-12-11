@@ -1,8 +1,8 @@
 """Track mixer and Play along in the work view: it joins the Tracks panel, the Play along switch and panel and the
 header chips with the mix player.
 
-The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of work.json
-(decision 15): the interface asks it for each change through its API and redraws on each `mix_state_changed`.
+The player (`PlayerController`) owns the mixer state and saves it in the `mix` block of work.json:
+the interface asks it for each change through its API and redraws on each `mix_state_changed`.
 """
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ class MixPlayer(Protocol):
 
 
 class WorkChips(QWidget):
-    """Header chips (IMP-09): how many tracks the work has, which parts have notes and whether there is a score."""
+    """Header chips: how many tracks the work has, which parts have notes and whether there is a score."""
 
     tracks_clicked = Signal()
     notes_clicked = Signal()
@@ -184,7 +184,7 @@ class MixSection(QObject):
     availability_changed = Signal(bool)
     state_changed = Signal()
     curation_changed = Signal()
-    # A new user change in the mixer: one more step to undo (TRK-04).
+    # A new user change in the mixer: one more step to undo.
     edited = Signal()
 
     def __init__(self, player: MixPlayer, parent: QObject | None = None) -> None:
@@ -352,7 +352,7 @@ class MixSection(QObject):
         self.popover.apply(state)
         self.state_changed.emit()
 
-    # Other curation (MEGA-10, MEGA-11, MEGA-14)
+    # Other curation
 
     def decide_curation(self, key: str, action: str, choice: str | None = None) -> None:
         """A decision of the Tracks panel about what was found in Other. An answer carries the catalog instrument with
@@ -445,7 +445,7 @@ class MixSection(QObject):
             anchor = self.panel.presets
         self.popover.popup_below(anchor)
 
-    # Undo and redo (TRK-04): M, S, volumes, shortcuts and Play along, only within the session.
+    # Undo and redo: M, S, volumes, shortcuts and Play along, only within the session.
 
     def can_undo(self) -> bool:
         return self.is_available() and self.player.can_undo_mix()
@@ -472,7 +472,7 @@ class MixSection(QObject):
         self.panel.set_part_midi_active(self.player.is_part_midi_wanted())
 
     def optimize(self) -> None:
-        """Renders the current mix (TRK-07): the job shows in the jobs panel and when it ends the optimized file sounds.
+        """Renders the current mix: the job shows in the jobs panel and when it ends the optimized file sounds.
         """
         if self._is_blocked():
             return

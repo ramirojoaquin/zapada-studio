@@ -1,4 +1,4 @@
-"""Evaluation with the microphone (COMP-05), without Qt: the pitch that is sung or played, in the work's time and with
+"""Evaluation with the microphone, without Qt: the pitch that is sung or played, in the work's time and with
 the latency compensated, the deviation in cents against the part's note and the match that advances wait mode.
 
 The analyzer receives the microphone's blocks (`AudioInput`) and every `HOP_SECONDS` measures the pitch of the last

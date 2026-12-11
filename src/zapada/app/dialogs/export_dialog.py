@@ -1,4 +1,4 @@
-"""Export video dialog (VID-01): orientation, frames per second, up to 2 viewers with their part, the original video
+"""Export video dialog: orientation, frames per second, up to 2 viewers with their part, the original video
 on top (off by default), the range (the whole work or the A-B loop) and the destination. The audio is the current
 mix (I play, volumes and mutes) with the view's speed and transposition; the dialog says so and does not change
 it.
@@ -94,7 +94,7 @@ class ExportContext:
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     output_folder: Path = field(default=VIDEOS_DIR)
     equalizers: dict[str, EqChain] = field(default_factory=dict)
-    # Some recorded take has camera video (COMP-04): it can be added in an inset.
+    # Some recorded take has camera video: it can be added in an inset.
     has_take_video: bool = False
 
     def part(self, track: str) -> Part | None:

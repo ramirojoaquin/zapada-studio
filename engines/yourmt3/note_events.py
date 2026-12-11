@@ -1,7 +1,7 @@
-"""Raw YourMT3 events for the transcribe-track stage (TRN-06), with no torch dependencies.
+"""Raw YourMT3 events for the transcribe-track stage, with no torch dependencies.
 
 The model writes notes with a GM program (instrument) and velocity, but the velocity it decodes is always 1: it does
-not measure intensity. The events therefore carry a constant amplitude (AMPLITUDE) and the sensitivity (TRN-07) comes,
+not measure intensity. The events therefore carry a constant amplitude (AMPLITUDE) and the sensitivity comes,
 as with Transkun, from the presence of each note in the audio, not from a probability of the engine. The track is
 already a separated instrument, so every pitched note is used, whatever program the model assigns to it; the drums it
 sometimes decodes on a noisy track are discarded.

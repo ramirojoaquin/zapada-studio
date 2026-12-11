@@ -1,5 +1,5 @@
-"""Exports of the open work: the video and the audio of what the stage shows (VID-01, COMP-19), the MIDI of every
-part, MusicXML, DAWproject and the `.zapada` package (COMP-20, COMP-30). Each one asks where to save and runs as a
+"""Exports of the open work: the video and the audio of what the stage shows, the MIDI of every
+part, MusicXML, DAWproject and the `.zapada` package. Each one asks where to save and runs as a
 job of the queue."""
 from __future__ import annotations
 
@@ -48,8 +48,8 @@ class WorkExportMixin(WorkViewHost):
         panel.export_package_requested.connect(lambda: self.export_package())
 
     def open_export_dialog(self) -> None:
-        """Export video (VID-01): the dialog with what the stage shows today; once accepted, the export-video job in
-        the Jobs panel (VID-04)."""
+        """Export video: the dialog with what the stage shows today; once accepted, the export-video job in
+        the Jobs panel."""
         if self.paths is None:
             return
         self.export_dialog = ExportDialog(self._export_context(), self)
@@ -85,7 +85,7 @@ class WorkExportMixin(WorkViewHost):
             "WorkView", "Exporting the video to {path}: follow it in the Jobs panel").format(path=request.output))
 
     def open_audio_export_dialog(self) -> None:
-        """Export audio (COMP-19): the dialog with today's mix and the tracks; once accepted, the export-audio job in
+        """Export audio: the dialog with today's mix and the tracks; once accepted, the export-audio job in
         the Jobs panel."""
         if self.paths is None:
             return

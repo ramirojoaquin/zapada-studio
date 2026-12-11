@@ -1,4 +1,4 @@
-"""Mega model with 53 heads: the official BS-Roformer with the heads of each pass on the GPU (MEGA-01, PERF-04).
+"""Mega model with 53 heads: the official BS-Roformer with the heads of each pass on the GPU.
 
 It uses the checkpoint already verified by mega_others.verify_checkpoint, in fp16 with the shared trunk on the GPU and
 only the masks of each pass, and separates the signal in overlapping blocks (generic inference of

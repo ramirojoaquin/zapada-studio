@@ -1,4 +1,4 @@
-"""Drum hits (TRN-04) on synthetic audio: times, intensity, echo between pieces, toms and empty tracks."""
+"""Drum hits on synthetic audio: times, intensity, echo between pieces, toms and empty tracks."""
 import numpy as np
 import pytest
 

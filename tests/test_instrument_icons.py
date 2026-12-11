@@ -12,7 +12,7 @@ from PySide6.QtSvg import QSvgRenderer
 from zapada.app.ui import theme
 from zapada.app.ui.instrument_icons import FAMILY_ICON_DIR, INSTRUMENT_ICON_DIR, instrument_icon, instrument_icon_path
 
-# Catalog ids (docs/spec, VIS-02): 75 instruments, 3 of them generic viewers.
+# Catalog ids: 75 instruments, 3 of them generic viewers.
 INSTRUMENT_IDS = (
     "piano", "organ", "synthesizer", "harpsichord", "melodica", "piano-accordion", "stradella-accordion",
     "button-accordion", "bandoneon", "harp",

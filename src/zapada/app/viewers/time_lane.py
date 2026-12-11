@@ -1,4 +1,4 @@
-"""Time lane of an instrument viewer (VIS-23, VIS-27): the coming notes in rows, each a bar as long as its duration with
+"""Time lane of an instrument viewer: the coming notes in rows, each a bar as long as its duration with
 its label, and the playhead. It is independent of the instrument panel so another lane (the roll in its 2 versions) can
 replace it without touching the rest of the viewer. `ChipLane` is the other lane with the same interface: the chips of
 the wind viewers, with one row per line of a section.

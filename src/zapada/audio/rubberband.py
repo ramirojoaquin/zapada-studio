@@ -32,7 +32,7 @@ R3_REALTIME_OPTIONS = (OPTION_PROCESS_REALTIME | OPTION_ENGINE_FINER | OPTION_PI
                        | OPTION_WINDOW_STANDARD | OPTION_CHANNELS_TOGETHER)
 
 _library = None
-# Stretchers open in this process: the mix has to use only one (TRK-06) and the tests verify it.
+# Stretchers open in this process: the mix has to use only one and the tests verify it.
 _open_count = 0
 
 

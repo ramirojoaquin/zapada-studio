@@ -1,4 +1,4 @@
-"""Change the mode of a work already imported (IMP-08): the person picks piano solo, band or orchestra and, before
+"""Change the mode of a work already imported: the person picks piano solo, band or orchestra and, before
 confirming, reads what is recomputed, what is kept and which of their corrections would no longer match. The plan
 comes from `pipeline.plan_mode_change`; the work view records the mode and queues its steps."""
 from __future__ import annotations

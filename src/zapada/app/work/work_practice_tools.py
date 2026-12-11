@@ -62,7 +62,7 @@ class WorkPracticeToolsMixin(WorkViewHost):
         # and the history.
         self.practice_panel.set_sections((self.click_panel, self.practice_panel.progressive, self.wait_panel,
                                           self.wait_panel.lights_panel, self.click_panel.history_panel))
-        # Recording a take (COMP-04): without an audio input there are no takes nor strip.
+        # Recording a take: without an audio input there are no takes nor strip.
         self.takes_strip = TakesStrip()
         self.takes = None if audio_input is None else TakesSession(
             self.controller, audio_input, lambda: self.settings.input_latency_ms, camera_backend,

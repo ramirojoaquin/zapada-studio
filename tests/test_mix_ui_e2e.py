@@ -1,6 +1,6 @@
 """Tracks panel, Play along and work chips with real clicks and keys on the whole window.
 
-The mix player is a double (tests/mix_player_double.py) with the F5a API: no test opens a sound device, and mpv runs
+The mix player is a double (tests/mix_player_double.py) with the player API: no test opens a sound device, and mpv runs
 with ao=null because of the offscreen platform.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ pytestmark = pytest.mark.usefixtures("process_pool", "english")
 FIXTURES = Path(__file__).parent / "fixtures"
 LEFT = Qt.MouseButton.LeftButton
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"}]
-# Instrument catalog entries (F3) with their real ids and names; F3 is not in this branch yet.
+# Instrument catalog entries with their real ids and names.
 CATALOG = (
     CatalogInstrument("piano", "Piano", "keyboard"),
     CatalogInstrument("guitar-12-string", "Guitarra de 12 cuerdas", "fretted"),
@@ -85,7 +85,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_score: bool = True, mix: MixState | None = None) -> Path:
-    """Copy of the F5 test work without the flac files: work.json, stems.json, notes of the separated piano and score.
+    """Copy of the band test work without the flac files: work.json, stems.json, notes of the separated piano and score.
     """
     transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
@@ -178,7 +178,7 @@ def press_key(widget: QWidget, key: Qt.Key) -> None:
     QTest.keyClick(widget, key)
 
 
-# Header chips and Piano solo work (IMP-09, IMP-10)
+# Header chips and Piano solo work
 
 
 def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tmp_path):
@@ -192,7 +192,7 @@ def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tm
     control = mix(window).control
     assert control.isVisible() and not control.switch.isChecked()
     assert control.part_button.text() == "Choose my part"
-    # TRK-08: just opened everything sounds, with Play along off.
+    # just opened everything sounds, with Play along off.
     assert player(window).state.is_your_part_enabled is False
     assert player(window).calls == [("open_mix", "banda")]
 
@@ -252,7 +252,7 @@ def test_a_band_work_after_a_piano_solo_brings_the_mixer_back(qtbot, window, tmp
     assert len(panel(window).rows) == 14
 
 
-# Tracks panel: rows, children, shortcuts and optimize (TRK-01 to TRK-04, TRK-07, TRK-14)
+# Tracks panel: rows, children, shortcuts and optimize
 
 
 def test_t_opens_and_closes_the_tracks_panel(qtbot, window, tmp_path):
@@ -499,7 +499,7 @@ def test_optimize_with_nothing_to_render_says_why_and_stays_idle(qtbot, window, 
     assert panel(window).optimize_button.text() == "Optimize" and panel(window).optimize_button.isEnabled()
 
 
-# Play along: switch, panel, mode, guide and keys (TRK-08 to TRK-10, TRK-15)
+# Play along: switch, panel, mode, guide and keys
 
 
 def test_switch_without_a_part_opens_the_panel_and_turns_on_after_choosing(qtbot, window, tmp_path):
@@ -698,7 +698,7 @@ def test_the_play_along_button_names_the_part_in_the_current_language(qtbot, win
     assert control.part_button.text() == "Alto saxophone: muted"
 
 
-# Mixer undo and redo (TRK-04)
+# Mixer undo and redo
 
 
 def press_shortcut(window, key: Qt.Key, modifiers: Qt.KeyboardModifier) -> str | None:

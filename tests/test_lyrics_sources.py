@@ -1,4 +1,4 @@
-"""Lyrics sources (COMP-16): reading of .lrc, pasted text, provided.json file and recorded LRCLIB
+"""Lyrics sources: reading of .lrc, pasted text, provided.json file and recorded LRCLIB
 responses."""
 import io
 import json

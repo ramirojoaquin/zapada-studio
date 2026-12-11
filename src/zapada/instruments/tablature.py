@@ -1,7 +1,7 @@
 """Tablature without interface: string and fret of each note of a part on a fretted string instrument.
 
-Each note goes to a string and a fret chosen with the F3 fingering algorithm (`instruments.fretted`, Viterbi with
-playability costs). Before that, the range rule (VIS-06) shifts by octaves the note that does not fit the
+Each note goes to a string and a fret chosen with the fingering algorithm (`instruments.fretted`, Viterbi with
+playability costs). Before that, the range rule shifts by octaves the note that does not fit the
 instrument; how many were shifted is shown by the viewer's bar. A chord with more notes than strings keeps the
 highest ones.
 
@@ -27,7 +27,7 @@ CROWDED_CHORD_NOTES = 3
 @dataclass(frozen=True)
 class TabNotes:
     """The notes already placed on the neck, sorted by start. `strings` is the string index in the sheet's tuning (0 the
-    lowest); `octaves`, how many octaves each note was shifted to fit (VIS-06). `dropped` counts the notes that fit in
+    lowest); `octaves`, how many octaves each note was shifted to fit. `dropped` counts the notes that fit in
     no octave or that are left over in a chord."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))

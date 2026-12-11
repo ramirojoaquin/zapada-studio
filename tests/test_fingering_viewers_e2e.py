@@ -1,4 +1,4 @@
-"""Fingering viewers with real clicks on the whole window (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23): the
+"""Fingering viewers with real clicks on the whole window: the
 Part menu opens the sax in Keys with its notes, the Viewer menu reads it in Valves, Slide, Harmonica and Bandoneon, and
 the options (the profile, Written or Real pitch) are saved per work and go back to their value with a right click.
 

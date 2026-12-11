@@ -1,4 +1,4 @@
-"""Mode decision dialog (IMP-04).
+"""Mode decision dialog.
 
 It opens over the import window when the detection is doubtful or the user asked to change the mode during the
 countdown of a confident detection; it explains what it detected and why, and what each mode does. Two paths:
@@ -34,7 +34,7 @@ PAGE_CHOOSING = 1
 
 
 def mode_name(mode: str) -> str:
-    """The name of a mode as the import dialog and the question show it (Orchestra with its badge, IMP-11)."""
+    """The name of a mode as the import dialog and the question show it (Orchestra with its badge)."""
     return {
         MODE_PIANO_SOLO: translate("ModeDecision", "Piano solo"),
         MODE_BAND: translate("ModeDecision", "Band"),

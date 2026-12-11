@@ -1,4 +1,4 @@
-"""Scenes of the fingering viewers (F9b): an off-screen frame with a given time and known notes,
+"""Scenes of the fingering viewers: an off-screen frame with a given time and known notes,
 deterministic, and what is marked in each diagram (keys, valves, slide position, hole, button and bellows)."""
 from types import SimpleNamespace
 

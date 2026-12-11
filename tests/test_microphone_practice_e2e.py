@@ -1,4 +1,4 @@
-"""Microphone in the practice (COMP-05) end to end with real clicks (QtTest) and the fake input of
+"""Microphone in the practice end to end with real clicks (QtTest) and the fake input of
 `fake_audio_input.py`: My voice turns on and sings in and out of tune, and the wait mode with the microphone advances
 with the expected note and keeps waiting with a wrong one. No real microphone or player."""
 from __future__ import annotations

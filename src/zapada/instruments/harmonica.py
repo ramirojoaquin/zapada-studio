@@ -1,6 +1,6 @@
-"""Harmonica (VIS-22): hole, blow or draw and key. Pure logic over the layouts in data/layouts.
+"""Harmonica: hole, blow or draw and key. Pure logic over the layouts in data/layouts.
 
-Zapada Studio convention (decision 8): blow = positive number ("4"), draw = negative number ("-4"). Each
+Zapada Studio convention: blow = positive number ("4"), draw = negative number ("-4"). Each
 harmonica sheet names its layout in C (`layout`): the diatonic uses the 10-hole Richter and the chromatics the solo
 tuning of 12 or 16. The harmonica's key is the note of its hole 1 when blowing: the C one is shifted by semitones,
 along the shortest path (the G one sounds G3, the E flat one sounds E flat 4).

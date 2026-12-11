@@ -23,7 +23,7 @@ OTHER = OTHERS_STEM
 # stems of the mix.
 TOP_LEVEL_ORDER = (VOCALS, "drums", *(stem for stem in STEMS_FROM_MIX if stem not in (VOCALS, "drums")))
 CHILDREN_OF = STEM_CHILDREN
-# Instrument catalog sheet (F3) that draws each track's icon, with its family.
+# Instrument catalog sheet that draws each track's icon, with its family.
 TRACK_INSTRUMENTS = {
     "vocals": ("soprano", "voice"), "lead_vocals": ("soprano", "voice"), "backing_vocals": ("choir", "voice"),
     "drums": ("drum-kit", "percussion"), "bass": ("bass-4-string", "fretted"), "guitar": ("guitar", "fretted"),

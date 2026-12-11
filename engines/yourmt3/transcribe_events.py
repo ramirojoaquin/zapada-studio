@@ -1,4 +1,4 @@
-"""Notes of a bowed-string track with YourMT3, for the transcribe-track stage (TRN-06).
+"""Notes of a bowed-string track with YourMT3, for the transcribe-track stage.
 
 It runs inside the isolated environment of engines/yourmt3: it downloads the weights on first use
 (zapada.runtime.model_downloads, with its sha256 pinned in separation_models.json), loads the model once, on the GPU

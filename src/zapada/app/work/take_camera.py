@@ -1,4 +1,4 @@
-"""The camera of the takes (COMP-04): the list of cameras and recording their video to a file while a take records.
+"""The camera of the takes: the list of cameras and recording their video to a file while a take records.
 `CameraBackend` is what the takes session uses; `FfmpegCameraBackend` does it with an ffmpeg process and the tests put a
 fake camera (tests/fake_camera.py): none opens a real camera. QtMultimedia is avoided on purpose: it brings its own
 FFmpeg and, loaded next to the one of mpv in the same process, the symbols of the 2 versions clash and the app

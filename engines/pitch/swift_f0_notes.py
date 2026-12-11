@@ -1,4 +1,4 @@
-"""Notes of a monophonic track with SwiftF0 (MIT) and its note segmentation (TRN-02), on ONNX Runtime on the CPU.
+"""Notes of a monophonic track with SwiftF0 (MIT) and its note segmentation, on ONNX Runtime on the CPU.
 
 Used by transcribe_pitch.py (`--engine swift-f0`) with the single environment (extra `pitch`). The model (`model.onnx`,
 shipped in the swift-f0 wheel) is verified by sha256 and loaded once. The pitch is searched only inside the range of

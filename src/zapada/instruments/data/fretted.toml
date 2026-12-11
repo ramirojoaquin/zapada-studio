@@ -21,13 +21,13 @@ name = "Drop D"
 strings = ["D2", "A2", "D3", "G3", "B3", "E4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -49,13 +49,13 @@ name = "Estándar"
 strings = ["B1", "E2", "A2", "D3", "G3", "B3", "E4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -77,13 +77,13 @@ name = "Estándar"
 strings = ["E2", "A2", "D3", "G3", "B3", "E4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -109,13 +109,13 @@ name = "Drop D"
 strings = ["D1", "A1", "D2", "G2"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -137,13 +137,13 @@ name = "Estándar"
 strings = ["B0", "E1", "A1", "D2", "G2"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -165,13 +165,13 @@ name = "Estándar"
 strings = ["B0", "E1", "A1", "D2", "G2", "C3"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -193,13 +193,13 @@ name = "Estándar"
 strings = ["E1", "A1", "D2", "G2"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -227,13 +227,13 @@ name = "Lineal"
 strings = ["G3", "C4", "E4", "A4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -255,13 +255,13 @@ name = "Estándar"
 strings = ["D3", "G3", "B3", "E4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -283,13 +283,13 @@ name = "Estándar"
 strings = ["G3", "D4", "A4", "E5"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -311,13 +311,13 @@ name = "Estándar"
 strings = ["G4", "D3", "G3", "B3", "D4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -339,13 +339,13 @@ name = "Estándar"
 strings = ["G4", "C5", "E5", "A4", "E5"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -367,13 +367,13 @@ name = "Estándar"
 strings = ["A3", "D4", "F#4", "B3"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -395,13 +395,13 @@ name = "Estándar"
 strings = ["G2", "D3", "A3", "D4"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]
@@ -423,13 +423,13 @@ name = "Estándar"
 strings = ["D4", "G4", "B4", "D5"]
 
 [[instrument.source]]
-name = "Catálogo de visores de Zapada Studio (elaboración propia, rangos aproximados)"
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
 license = "GPL-3.0-or-later"
-url = "docs/spec/requirements.md"
+url = "docs/instruments.md"
 covers = ["range", "transposition", "description", "strings", "frets"]
 
 [[instrument.source]]
-name = "Convención de afinación de la práctica musical (hecho común, tabla propia)"
+name = "Tuning convention of musical practice (common fact, own table)"
 license = "Hecho común, sin copia de tabla"
 url = "docs/instruments.md"
 covers = ["strings", "tuning"]

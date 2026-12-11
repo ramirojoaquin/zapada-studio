@@ -1,4 +1,4 @@
-"""The `export-work` job (COMP-20 and COMP-30): MIDI of every part, DAWproject or `.zapada` package of a work, as a
+"""The `export-work` job: MIDI of every part, DAWproject or `.zapada` package of a work, as a
 subprocess of the job queue (the audio of a package weighs hundreds of MB).
 
     python -m zapada export-work <work-folder> --format midi|daw|package --output <file> [--no-audio]

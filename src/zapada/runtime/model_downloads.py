@@ -1,4 +1,4 @@
-"""Weights of the separation models: manifest, download from the origin on first use and verification (OSS-06).
+"""Weights of the separation models: manifest, download from the origin on first use and verification.
 
 The single source is `separation_models.json` (models, files, origin URL, sha256, size, license). The weights do not
 travel with the repository: the first separation downloads them to the models folder (the `models` folder of the

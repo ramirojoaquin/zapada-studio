@@ -1,4 +1,4 @@
-"""Optimizar proxy (TRK-07): the mix of the current configuration (track gains, speed, transposition and mode)
+"""Optimizar proxy: the mix of the current configuration (track gains, speed, transposition and mode)
 rendered to a file, so playing it costs what reading a file costs. Without Qt.
 
 The file lives in the proxies folder (`zapada.works.work.mix_proxy_path`), with the work's id and a configuration key

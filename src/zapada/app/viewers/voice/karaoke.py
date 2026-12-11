@@ -1,4 +1,4 @@
-"""Karaoke viewer (LYR-06, LYR-07): the lyrics of the work in several lines, with the current one in the center.
+"""Karaoke viewer: the lyrics of the work in several lines, with the current one in the center.
 
 - The current line is the last one already started (`lyrics.timeline.current_line_index`); before it go `lines_before`
   lines already sung, fainter, and after it `lines_after` coming ones.
@@ -10,7 +10,7 @@
 - A line that does not fit in width shrinks until it fits.
 
 The text is rasterized once per syllable and color in an atlas at the largest size (`TextAtlas`) and drawn scaled;
-the fill of the syllable being sung is the same image in the fill color, clipped. It is a GPU scene (PERF-06).
+the fill of the syllable being sung is the same image in the fill color, clipped. It is a GPU scene.
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 """The notes of a part have one color in every viewer, on screen and in the exported video: a curated unit takes its
-family's, a line of a split section its section's (VIS-01)."""
+family's, a line of a split section its section's."""
 from __future__ import annotations
 
 from types import SimpleNamespace

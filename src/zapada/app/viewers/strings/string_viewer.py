@@ -1,9 +1,9 @@
-"""F9a string viewers: guitar (VIS-10), bass (VIS-13), ukulele and small plucked strings (VIS-21, VIS-24) and bowed
-strings (VIS-19). A single scene with 4 variants, because they share the fingerboard:
+"""String viewers: guitar, bass, ukulele and small plucked strings and bowed
+strings. A single scene with 4 variants, because they share the fingerboard:
 
 - On top, the legend: what sounds, what comes next and what is written inside each dot.
 - The fingerboard (15 frets; on the bowed ones, fretless and with the guide tapes of the 1st position): what sounds now
-  with its finger, its note or its degree in the chord, the other possible positions fainter (VIS-11) and what comes
+  with its finger, its note or its degree in the chord, the other possible positions fainter and what comes
   next dotted.
 - On the right, the panel: the current chord with its shape and the next one (guitar and ukulele), the big note with its
   string, fret and finger and its function in the chord (bass), or the note with its string, finger and position
@@ -12,7 +12,7 @@ strings (VIS-19). A single scene with 4 variants, because they share the fingerb
   chosen, the ukulele), the suggested strum (ukulele) or the notes with string and finger (bowed). What was already
   played stays dimmed.
 
-In compact mode (VIS-07) only the fingerboard remains. It is a GPU scene like the tablature (PERF-06): it builds a
+In compact mode only the fingerboard remains. It is a GPU scene like the tablature: it builds a
 `QuadBatch` per frame, is drawn in its QRhi widget and offscreen with the viewer engine.
 """
 from __future__ import annotations
@@ -622,7 +622,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringL
             self._centered(self._title, batch, label, x, y + 4, bead, ratio)
 
     def _paint_alternatives(self, batch: QuadBatch, board: Board, sounding: np.ndarray) -> None:
-        """The other strings and frets that give the same note, faint (VIS-11), while 1 or 2 notes sound."""
+        """The other strings and frets that give the same note, faint, while 1 or 2 notes sound."""
         if self.is_bowed or not 0 < len(sounding) <= MAX_ALTERNATIVE_NOTES:
             return
         notes = self.scene.notes
@@ -703,7 +703,7 @@ class StringViewerWidget(StringViewerScene, ScrollingCanvas):
 
 
 class OffscreenStringViewer(StringViewerScene, OffscreenSurface):
-    """A string viewer offscreen (viewer engine, F10)."""
+    """A string viewer offscreen (viewer engine)."""
 
     def __init__(self, kind: str) -> None:
         self._init_offscreen()

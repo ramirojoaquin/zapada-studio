@@ -1,4 +1,4 @@
-"""Fretted strings (VIS-11): known passages and properties of the lowest-cost path."""
+"""Fretted strings: known passages and properties of the lowest-cost path."""
 import pytest
 
 from zapada.instruments.catalog import load_catalog

@@ -1,4 +1,4 @@
-"""Piano fingering (COMP-10): scales and arpeggios of known fingering, chords and hands."""
+"""Piano fingering: scales and arpeggios of known fingering, chords and hands."""
 from __future__ import annotations
 
 from itertools import pairwise

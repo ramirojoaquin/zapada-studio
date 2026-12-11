@@ -620,7 +620,7 @@ class MainWindow(QMainWindow):
             self._ask_new_work(is_url=False, source=path)
 
     def start_import_package(self) -> None:
-        """Import a `.zapada` package (COMP-30): creates the work in the library and, if it came without audio,
+        """Import a `.zapada` package: creates the work in the library and, if it came without audio,
         downloads the audio from the saved link with the usual fetch step."""
         path, _filter = QFileDialog.getOpenFileName(self, self.tr("Import work package"), str(Path.home()),
                                                     self.tr("Zapada work package (*.zapada)"))

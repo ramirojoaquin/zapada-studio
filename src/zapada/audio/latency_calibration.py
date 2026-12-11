@@ -1,4 +1,4 @@
-"""Input latency calibration (COMP-06): how long a sound that goes out through the speakers takes to come back through
+"""Input latency calibration: how long a sound that goes out through the speakers takes to come back through
 the microphone. A train of clicks (short sweeps) is played, recorded at the same time and each click is searched for
 in the recording by cross-correlation with sample interpolation; the result is the median of the measured delays.
 """

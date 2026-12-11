@@ -218,7 +218,7 @@ def test_default_options_are_not_stored(tmp_path):
 
 
 def test_string_options_stored_apart_are_still_read(tmp_path):
-    """F9a saved the string options in `stage.string_viewers`, with all the options: they are read as
+    """Older work folders saved the string options in `stage.string_viewers`, with all the options: they are read as
     `viewer_options`, which wins if both have the same viewer, and are saved again only there."""
     path = tmp_path / "view.json"
     legacy = {"guitar": {"instrument": "", "tuning": "", "capo": 3, "position": 0, "labels": "notes", "lane": "",
@@ -244,7 +244,8 @@ def test_without_string_options_they_are_the_defaults(tmp_path):
 
 
 def test_drum_voice_and_staff_options_round_trip(tmp_path):
-    """F9c: one object per viewer in `viewer_options`, like those of strings and fingering, without the defaults."""
+    """Song viewers: one object per viewer in `viewer_options`, like those of strings and fingering, without the
+    defaults."""
     path = tmp_path / "view.json"
     stage = {"viewer_options": {"drum-kit": {"layout": "staff", "hidden_lanes": ["ride"]},
                                 "voice": {"lyrics": True, "original_curve": False},
@@ -260,8 +261,8 @@ def test_drum_voice_and_staff_options_round_trip(tmp_path):
 
 
 def test_f9c_options_stored_in_options_are_still_read(tmp_path):
-    """F9c saved in `stage.options` all the drums, voice and staff options: they are read as `viewer_options`,
-    which wins if both have the same viewer, and are saved again only there."""
+    """Older work folders saved in `stage.options` all the drums, voice and staff options: they are read as
+    `viewer_options`, which wins if both have the same viewer, and are saved again only there."""
     path = tmp_path / "view.json"
     stage = {"options": {"drum-kit": {"layout": "lanes", "hidden_lanes": ["crash", "ride"]},
                          "voice": {"lyrics": False, "original_curve": True}, "staff": {"pitch": "concert"}},

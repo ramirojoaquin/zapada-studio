@@ -1,4 +1,4 @@
-"""Roman degrees, simplified chords and suggested capo (COMP-12), over chord symbols."""
+"""Roman degrees, simplified chords and suggested capo, over chord symbols."""
 from __future__ import annotations
 
 import pytest

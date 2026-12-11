@@ -1,4 +1,4 @@
-"""Continuous pitch curve of a voice (TRN-05) from Basic Pitch's contour (docs/formats.md, `pitch_curve`).
+"""Continuous pitch curve of a voice from Basic Pitch's contour (docs/formats.md, `pitch_curve`).
 
 The contour is a frames x 264 bands matrix, 3 per semitone, with the probability that each pitch sounds in each frame.
 Band 1 (not 0) is the piano's lowest A (MIDI 21): measured with pure tones from 110 to 880 Hz, which without that shift

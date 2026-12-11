@@ -1,4 +1,4 @@
-"""Mode strip in the progress dialog of an import (IMP-04).
+"""Mode strip in the progress dialog of an import.
 
 With a confident detection it counts down (10 s) and goes on by itself with the detected mode; the strip offers
 "Continue now" and "Change the mode" (which stops the countdown and opens the choice). With a doubtful detection, or

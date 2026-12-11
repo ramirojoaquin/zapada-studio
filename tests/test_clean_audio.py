@@ -1,4 +1,4 @@
-"""Audio cleaning without AI with synthetic signals: 50 and 60 Hz hum, clicks, noise and the useful signal (COMP-21)."""
+"""Audio cleaning without AI with synthetic signals: 50 and 60 Hz hum, clicks, noise and the useful signal."""
 from __future__ import annotations
 
 import numpy as np

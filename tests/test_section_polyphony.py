@@ -1,4 +1,4 @@
-"""Polyphony of a track (TRN-06): voices per frame of the Basic Pitch output and the section rule, plus when a
+"""Polyphony of a track: voices per frame of the Basic Pitch output and the section rule, plus when a
 track is measured and which mode the measurement gives it."""
 import numpy as np
 import pytest

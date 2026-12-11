@@ -7,9 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.0.0]
+## [0.1.0]
 
-First public release.
+First public release, a beta: expect rough edges and report them.
 
 ### Added
 
@@ -46,5 +46,5 @@ First public release.
   a colorblind palette, a command palette and keyboard shortcuts for every action.
 - Report a problem from inside the app, with optional anonymous diagnostics.
 
-[Unreleased]: https://github.com/ramirojoaquin/zapada-studio/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v1.0.0
+[Unreleased]: https://github.com/ramirojoaquin/zapada-studio/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.1.0

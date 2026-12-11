@@ -46,7 +46,7 @@ INPUT_SOURCES = (INPUT_MIDI, INPUT_VOICE, INPUT_PIANO)
 class WaitSession(QObject):
     """Practice with a keyboard: plays up to the next chord of the practiced hand, waits for it to be played and goes
     on. The recording stays silent; the other hand sounds through the MIDI output if one is chosen. The lit keys
-    (COMP-09) are a separate option, with or without the wait mode: they light the notes of the practiced hand on the
+    are a separate option, with or without the wait mode: they light the notes of the practiced hand on the
     guide channel, on the same output and only if the user chose it."""
 
     state_changed = Signal()

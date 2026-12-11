@@ -1,4 +1,4 @@
-"""Drum hits (TRN-04): an onset detector with its intensity over each DrumSep track. Without models.
+"""Drum hits: an onset detector with its intensity over each DrumSep track. Without models.
 
 Each DrumSep track (kick, snare, toms, hi_hat, ride, crash) is a single piece, so it is enough to find where each hit
 starts and how strong it is:

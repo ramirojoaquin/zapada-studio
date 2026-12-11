@@ -1,4 +1,4 @@
-"""Playing tools in the transport (COMP-01, 02, 04): the metronome, the count-in, recording yourself and the tuner, 1
+"""Playing tools in the transport (02, 04): the metronome, the count-in, recording yourself and the tuner, 1
 click away from the work screen. Each one shows its state; when it cannot be used, it says why and offers the fix
 (separate the instruments, set a tempo, go back to 100 %). It only shows and asks: whoever uses it (WorkView) talks
 to the player."""

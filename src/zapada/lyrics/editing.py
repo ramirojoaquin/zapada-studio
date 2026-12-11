@@ -1,4 +1,4 @@
-"""Correct the lyrics by hand (COMP-17): change a verse's text, move its time or a word's, merge and split verses,
+"""Correct the lyrics by hand: change a verse's text, move its time or a word's, merge and split verses,
 with undo. It works on the `lyrics.json` document (docs/formats.md, "Lyrics") without Qt or WhisperX.
 
 A verse's new text keeps the timing of its words if it has the same ones; otherwise it spreads them over the

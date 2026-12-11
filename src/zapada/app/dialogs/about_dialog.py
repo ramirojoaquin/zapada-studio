@@ -1,5 +1,5 @@
 """The "About Zapada Studio" dialog: authorship, version, license, warranty, donations and the third-party credits
-(OSS-08 to OSS-10)."""
+(license and credits)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

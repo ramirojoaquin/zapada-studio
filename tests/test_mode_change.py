@@ -1,4 +1,4 @@
-"""Changing the mode of a work already imported (IMP-08): which steps depend on the mode, what is queued, what is kept
+"""Changing the mode of a work already imported: which steps depend on the mode, what is queued, what is kept
 and which corrections of the user a redone step leaves out of step."""
 from __future__ import annotations
 

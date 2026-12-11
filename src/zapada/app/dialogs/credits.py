@@ -1,4 +1,4 @@
-"""About credits (OSS-10): each component, engine, model, dataset and data source with its license and link.
+"""About credits: each component, engine, model, dataset and data source with its license and link.
 
 Each license was verified on 2026-12-03 against the primary source (PyPI metadata, the repository license in the
 GitHub API, the Hugging Face model card, the dataset's official page or the text of the file itself); the detail

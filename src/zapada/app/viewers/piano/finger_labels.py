@@ -1,4 +1,4 @@
-"""Digits of the suggested fingering (COMP-10) over the notes and the keys: the finger of each note, from 1 (thumb)
+"""Digits of the suggested fingering over the notes and the keys: the finger of each note, from 1 (thumb)
 to 5."""
 from __future__ import annotations
 
