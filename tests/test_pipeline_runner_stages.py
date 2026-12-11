@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from mix_work import make_mix_work
 
-from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE, PipelineRunner
+from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.structure.document import REPLACE_EDITED_ARGUMENT
+from zapada.works.stages import CHORDS_STAGE, STRUCTURE_STAGE
 
 
 def test_the_structure_job_replaces_corrected_sections_and_the_chords_job_does_not(tmp_path):

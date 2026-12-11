@@ -36,13 +36,12 @@ from zapada.transcription.track_notes import (
     CHOICE_SUGGESTED,
     CHOICE_USER,
     DRUM_TRACK,
-    STAGE_ID,
     read_tracks_manifest,
     track_notes_file,
     track_source,
 )
 from zapada.works.modes import MODE_ORCHESTRA, MODE_PIANO_SOLO, mode_value
-from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
+from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACK_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
 from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths, read_work_document
 
 MIX_PART = "mix"
@@ -164,7 +163,7 @@ def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dic
     instrument, choice = resolve_instrument(transcribed.get(track, {}), suggested)
     return Part(track=track, suggested_instrument=suggested, instrument=instrument, notes_source=track_source(track),
                 has_notes=track_notes_file(paths, track).is_file(), reason=reason,
-                stage=STAGE_ID, instrument_choice=choice)
+                stage=TRACK_TRANSCRIPTION_STAGE, instrument_choice=choice)
 
 
 def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
@@ -173,7 +172,7 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
     reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
     return Part(track=unit.key, suggested_instrument=suggested, instrument=instrument,
                 notes_source=track_source(unit.key), has_notes=track_notes_file(paths, unit.key).is_file(),
-                reason=reason, stage=STAGE_ID, name=unit.name, family=unit.family,
+                reason=reason, stage=TRACK_TRANSCRIPTION_STAGE, name=unit.name, family=unit.family,
                 unit=unit, instrument_choice=choice)
 
 
@@ -202,7 +201,7 @@ def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]
                    and entry["origin"].get("section") == section.track)
     return [Part(track=track, suggested_instrument=section.instrument, instrument=section.instrument,
                  notes_source=track_source(track), has_notes=track_notes_file(paths, track).is_file(),
-                 reason=REASON_LINE, stage=STAGE_ID, family=section.family,
+                 reason=REASON_LINE, stage=TRACK_TRANSCRIPTION_STAGE, family=section.family,
                  instrument_choice=section.instrument_choice, section=section.track, line=line,
                  section_unit=section.unit)
             for line, track in lines]

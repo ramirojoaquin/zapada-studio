@@ -57,7 +57,6 @@ from zapada.works.work import WorkPaths, playback_video, require_work_document
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = EXPORT_VIDEO_STAGE
 PREPARE_STEP = "prepare-export"
 AUDIO_STEP = "render-audio"
 FRAMES_STEP = "render-frames"
@@ -241,7 +240,8 @@ def parse_viewer(text: str) -> tuple[str, str]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Exporta un video con los visores y la mezcla actual")
+    parser = argparse.ArgumentParser(prog=EXPORT_VIDEO_STAGE,
+                                     description="Exporta un video con los visores y la mezcla actual")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--orientation", choices=tuple(ORIENTATIONS), default=DEFAULT_ORIENTATION)
@@ -289,7 +289,7 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
 
 def build_arguments(request: ExportRequest) -> list[str]:
     """CLI arguments to queue the export (the inverse of `request_from_arguments`)."""
-    arguments = [STAGE_ID, str(request.work_root), "--output", str(request.output),
+    arguments = [EXPORT_VIDEO_STAGE, str(request.work_root), "--output", str(request.output),
                  "--orientation", request.orientation, "--fps", str(request.fps)]
     if request.viewers is not None:
         if not request.viewers:

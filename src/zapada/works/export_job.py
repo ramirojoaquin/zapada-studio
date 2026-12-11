@@ -15,11 +15,9 @@ from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.works.daw_project import export_dawproject
 from zapada.works.midi_export import export_work_midi
 from zapada.works.package import export_package
-from zapada.works.stages import EXPORT_WORK_STAGE
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = EXPORT_WORK_STAGE
 FORMAT_MIDI = "midi"
 FORMAT_DAW = "daw"
 FORMAT_PACKAGE = "package"

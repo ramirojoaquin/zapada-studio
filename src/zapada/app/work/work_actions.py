@@ -20,6 +20,7 @@ from zapada.works.clean_audio import CleanOptions
 from zapada.works.clean_audio import build_arguments as clean_audio_arguments
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import CLEAN_AUDIO_STAGE
+from zapada.works.stages import IMPORT_SCORE_STAGE
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -180,7 +181,7 @@ class WorkActionsMixin(WorkViewHost):
             return
         score_file = ask_score_file(self)
         if score_file is not None:
-            self.task_requested.emit(self.runner.stage_task(self.paths.root, "import-score", self.work_title(),
+            self.task_requested.emit(self.runner.stage_task(self.paths.root, IMPORT_SCORE_STAGE, self.work_title(),
                                                             score_file=score_file))
 
     def change_tempo(self) -> None:

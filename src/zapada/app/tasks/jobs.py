@@ -36,7 +36,6 @@ from zapada.transcription.track_notes import (
     track_argument,
     transcription_resource,
 )
-from zapada.transcription.track_notes import STAGE_ID as TRACK_TRANSCRIPTION_STAGE
 from zapada.transcription.track_notes import build_arguments as track_arguments
 from zapada.works.pipeline import (
     AUDIO_MILESTONE,
@@ -46,6 +45,7 @@ from zapada.works.pipeline import (
     find_stage,
     prerequisite_stages,
 )
+from zapada.works.stages import FETCH_STAGE, TRACK_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -378,7 +378,7 @@ def jobs_conflict(earlier: Job, later: Job) -> bool:
         return True
     later_stage = find_stage(later.stage)
     if later_stage is not None and earlier.stage in prerequisite_stages(later.stage):
-        is_audio_only = later_stage.needs_only_audio and earlier.stage == "fetch"
+        is_audio_only = later_stage.needs_only_audio and earlier.stage == FETCH_STAGE
         return not (is_audio_only and AUDIO_MILESTONE in earlier.milestones)
     return later.stage in prerequisite_stages(earlier.stage)
 

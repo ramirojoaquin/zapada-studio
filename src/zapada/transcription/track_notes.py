@@ -20,7 +20,6 @@ from zapada.transcription.section_polyphony import is_section
 from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE, Resource
 from zapada.works.work import WorkPaths
 
-STAGE_ID = TRACK_TRANSCRIPTION_STAGE
 SOURCE_PREFIX = "track-"
 MANIFEST_VERSION = 1
 CANDIDATES_SUFFIX = ".candidates.json"
@@ -252,7 +251,7 @@ def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str
                     instrument_choice: str = CHOICE_USER) -> list[str]:
     """Argumentos del CLI para encolar la etapa (los usa la cola de trabajos de la app); sin motor, el recomendado.
     `instrument_choice` dice si la ficha la eligió la persona o es la sugerida (queda en tracks.json)."""
-    return ([STAGE_ID, str(work_root), "--track", track, "--instrument", instrument_id,
+    return ([TRACK_TRANSCRIPTION_STAGE, str(work_root), "--track", track, "--instrument", instrument_id,
              "--instrument-choice", instrument_choice]
             + (["--engine", engine] if engine is not None else []))
 
@@ -272,7 +271,7 @@ def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = No
     files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), *candidates,
                                paths.tracks_manifest_file) if path.is_file()]
     stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")
-    target = paths.backups_dir / f"{stamp}-{STAGE_ID}-{track.replace(UNIT_SEPARATOR, '-')}"
+    target = paths.backups_dir / f"{stamp}-{TRACK_TRANSCRIPTION_STAGE}-{track.replace(UNIT_SEPARATOR, '-')}"
     for path in files:
         destination = target / path.relative_to(paths.root)
         destination.parent.mkdir(parents=True, exist_ok=True)

@@ -31,7 +31,6 @@ from zapada.works.work import WorkPaths, require_work_document
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = EXPORT_AUDIO_STAGE
 WRITE_STEP = "write-audio"
 DEFAULT_FORMAT = "wav"
 UNSAFE_NAME = re.compile(r"[/\\\x00-\x1f]+")
@@ -181,7 +180,8 @@ def export_audio(request: AudioExportRequest, reporter: ProgressReporter) -> lis
 # Argumentos ---------------------------------------------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Exporta la mezcla y/o pistas separadas a audio")
+    parser = argparse.ArgumentParser(prog=EXPORT_AUDIO_STAGE,
+                                     description="Exporta la mezcla y/o pistas separadas a audio")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--name", required=True)
@@ -207,8 +207,8 @@ def request_from_arguments(arguments: list[str] | None = None) -> AudioExportReq
 
 def build_arguments(request: AudioExportRequest) -> list[str]:
     """Argumentos del CLI para encolar la exportación (la inversa de `request_from_arguments`)."""
-    arguments = [STAGE_ID, str(request.work_root), "--output-dir", str(request.output_dir), "--name", request.name,
-                 "--format", request.audio_format]
+    arguments = [EXPORT_AUDIO_STAGE, str(request.work_root), "--output-dir", str(request.output_dir),
+                 "--name", request.name, "--format", request.audio_format]
     if request.is_mix:
         arguments.append("--mix")
     for track in request.tracks:

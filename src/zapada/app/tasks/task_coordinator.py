@@ -13,7 +13,7 @@ from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.import_batch import ImportBatch
 from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
-from zapada.app.tasks.pipeline_runner import LYRICS_STAGE, STRUCTURE_STAGE, PipelineRunner
+from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.ui.toasts import ToastHost
@@ -21,6 +21,7 @@ from zapada.errors import CodedError
 from zapada.lyrics.document import is_lyrics_edited
 from zapada.structure.document import is_structure_edited
 from zapada.works import library, pipeline
+from zapada.works.stages import FETCH_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
 
 if TYPE_CHECKING:
@@ -78,7 +79,7 @@ class TaskCoordinator(QObject):
             arguments.append("--no-lyrics")
         title = request.name or request.source
         label = self.tr("Import: {name}").format(name=title)
-        job = self.queue.enqueue(label, arguments, target, "fetch", work_title=title)
+        job = self.queue.enqueue(label, arguments, target, FETCH_STAGE, work_title=title)
         return self.begin_import_session(request, title, target, job, is_dialog_shown)
 
     def begin_import_session(self, request: NewWorkRequest, title: str, target: Path, job: Job,

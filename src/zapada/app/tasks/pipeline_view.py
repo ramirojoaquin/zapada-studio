@@ -26,6 +26,7 @@ from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.works import pipeline
 from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
+from zapada.works.stages import FETCH_STAGE, IMPORT_SCORE_STAGE, LYRICS_STAGE
 from zapada.works.work import WorkPaths
 
 MAX_LISTED_FILES = 4
@@ -325,7 +326,7 @@ class StageRow(QFrame):
 
     def _show_quality(self) -> None:
         """In the score import step, the optical reading report (repaired bars, triplets, notes)."""
-        quality = read_quality(self.paths) if self.stage == "import-score" and self.paths is not None else None
+        quality = read_quality(self.paths) if self.stage == IMPORT_SCORE_STAGE and self.paths is not None else None
         self.quality_label.setVisible(quality is not None and quality.has_repairs)
         if quality is not None and quality.has_repairs:
             self.quality_label.setText(quality.detail() + ("\n" + quality.warning() if quality.warning() else ""))
@@ -399,7 +400,7 @@ class StageRow(QFrame):
         self.status.setToolTip("")
         if state.status == StageStatus.DONE:
             text = describe_done(state, last_job, now)
-            if self.stage == "lyrics" and read_alignment(self.paths.lyrics_file) == ALIGNMENT_VERSE:
+            if self.stage == LYRICS_STAGE and read_alignment(self.paths.lyrics_file) == ALIGNMENT_VERSE:
                 note, help_text = lyrics_by_verse_texts()
                 text += f"  ·  {note}"
                 self.status.setToolTip(help_text)
@@ -436,14 +437,14 @@ class StageRow(QFrame):
             set_text(self.action, translate("PipelineView", "Redo"))
         else:
             self.mode = "run"
-            is_asking = self.stage == "import-score"
+            is_asking = self.stage == IMPORT_SCORE_STAGE
             set_text(self.action,
                      translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
         set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
             self.action.setEnabled(False)
             self.action.setToolTip(not_applicable_texts(state.reason)[1])
-        elif blocked_reason and (not has_outputs or self.stage == "fetch"):
+        elif blocked_reason and (not has_outputs or self.stage == FETCH_STAGE):
             self.action.setEnabled(False)
             self.action.setToolTip(blocked_reason)
         elif self.mode == "redo":
@@ -591,7 +592,7 @@ class PipelineView(QWidget):
                                               last.finished_wall > state.produced_at))
             missing = pipeline.missing_requirements(stage_id, states, scheduled)
             reason = describe_requirements(missing) if missing else ""
-            if stage_id == "fetch" and not has_source:
+            if stage_id == FETCH_STAGE and not has_source:
                 reason = translate("PipelineView", "The work does not say where its video came from")
             row.show_state(paths, state, job, last if is_failure else None, reason, now, last)
         plan = pipeline.plan_remaining(states, scheduled)
@@ -599,7 +600,7 @@ class PipelineView(QWidget):
         if plan.steps:
             steps = ", ".join(stage_label(step) for step in plan.steps)
             self.remaining_button.setToolTip(translate("PipelineView", "Runs in order: {steps}").format(steps=steps))
-        self.progress_button.setVisible(self.queue.active_job(self.root, "fetch") is not None)
+        self.progress_button.setVisible(self.queue.active_job(self.root, FETCH_STAGE) is not None)
 
     def _show_on_demand(self, paths: WorkPaths, stage_id: str, now: float) -> None:
         """The row of a job asked for from the work: hidden if the queue had none for this work."""
@@ -670,7 +671,7 @@ class PipelineView(QWidget):
             row.append_log(job, text)
 
     def _show_import_progress(self) -> None:
-        job = self.queue.active_job(self.root, "fetch") if self.root is not None else None
+        job = self.queue.active_job(self.root, FETCH_STAGE) if self.root is not None else None
         if job is not None:
             self.import_requested.emit(job)
 
@@ -678,7 +679,7 @@ class PipelineView(QWidget):
         if self.root is None:
             return
         score_file = None
-        if stage == "import-score":
+        if stage == IMPORT_SCORE_STAGE:
             score_file = ask_score_file(self)
             if score_file is None:
                 return

@@ -26,7 +26,6 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = CLEAN_AUDIO_STAGE
 CLEAN_STEP = CLEAN_AUDIO_STAGE
 REPORT_VERSION = 1
 MAINS_CHOICES = (50.0, 60.0)
@@ -88,7 +87,8 @@ def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: Progress
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Limpia el audio original sin IA en un archivo aparte")
+    parser = argparse.ArgumentParser(prog=CLEAN_AUDIO_STAGE,
+                                     description="Limpia el audio original sin IA en un archivo aparte")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--no-hum", action="store_true", help="no quita el zumbido de red")
     parser.add_argument("--no-noise", action="store_true", help="no baja el ruido de fondo")
@@ -110,7 +110,7 @@ def options_from_arguments(arguments: list[str] | None = None) -> tuple[Path, Cl
 
 def build_arguments(options: CleanOptions, work_root: Path) -> list[str]:
     """Argumentos del CLI para encolar la limpieza (la inversa de `options_from_arguments`)."""
-    arguments = [STAGE_ID, str(work_root), "--amount", repr(float(options.noise_reduction))]
+    arguments = [CLEAN_AUDIO_STAGE, str(work_root), "--amount", repr(float(options.noise_reduction))]
     if not options.is_hum_removed:
         arguments.append("--no-hum")
     if not options.is_noise_reduced:

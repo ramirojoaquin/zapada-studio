@@ -36,7 +36,6 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = MIX_PROXY_STAGE
 RENDER_STEP = "render-mix"
 RENDER_BLOCK_FRAMES = 16384
 PROXY_SUBTYPE = "PCM_24"
@@ -65,7 +64,7 @@ def build_arguments(work_root: Path, output: Path, speed: float, pitch_semitones
                     gains: dict[str, float], pans: dict[str, float] | None = None,
                     eqs: dict[str, EqChain] | None = None) -> list[str]:
     """Argumentos del CLI para encolar el render."""
-    return [STAGE_ID, str(work_root), "--output", str(output),
+    return [MIX_PROXY_STAGE, str(work_root), "--output", str(output),
             *mix_arguments(speed, repr(float(pitch_semitones)), is_coupled, gains, pans, eqs)]
 
 
@@ -187,7 +186,8 @@ def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: 
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Renderiza la mezcla actual de las pistas a un proxy")
+    parser = argparse.ArgumentParser(prog=MIX_PROXY_STAGE,
+                                     description="Renderiza la mezcla actual de las pistas a un proxy")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     add_mix_options(parser, is_export=False)

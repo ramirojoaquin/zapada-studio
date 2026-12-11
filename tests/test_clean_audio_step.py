@@ -9,6 +9,7 @@ from zapada.audio.clean_audio import CleanOptions
 from zapada.cli import COMMANDS
 from zapada.progress import parse_line
 from zapada.works import clean_audio as step
+from zapada.works.stages import CLEAN_AUDIO_STAGE
 from zapada.works.work import WorkPaths
 
 RATE = 22050
@@ -69,7 +70,7 @@ def test_a_work_without_audio_fails_with_its_code(tmp_path, capsys):
 def test_the_arguments_round_trip(tmp_path):
     options = CleanOptions(is_hum_removed=False, are_clicks_removed=False, mains_hz=60.0, noise_reduction=0.5)
     arguments = step.build_arguments(options, tmp_path)
-    assert arguments[0] == step.STAGE_ID
+    assert arguments[0] == CLEAN_AUDIO_STAGE
     root, parsed = step.options_from_arguments(arguments[1:])
     assert root == tmp_path and parsed == options
 

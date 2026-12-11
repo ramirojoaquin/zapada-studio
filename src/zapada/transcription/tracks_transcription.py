@@ -43,7 +43,6 @@ from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
 
 logger = logging.getLogger(__name__)
 
-STAGE_ID = TRACKS_TRANSCRIPTION_STAGE
 GROUP_PREFIX = "track:"
 STEP_SEPARATOR = ":"
 # Los pasos del piano son los de engines/transkun/transcribe_audio.py, más write-midi que informa el CLI
@@ -247,7 +246,8 @@ def parts_from_environment() -> int:
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Transcribe las notas de todas las pistas separadas")
+    parser = argparse.ArgumentParser(prog=TRACKS_TRANSCRIPTION_STAGE,
+                                     description="Transcribe las notas de todas las pistas separadas")
     parser.add_argument("work", type=Path, help="carpeta de la obra")
     parser.add_argument("--redo", action="store_true", help="vuelve a transcribir las partes que ya tienen notas")
     options = parser.parse_args(arguments)

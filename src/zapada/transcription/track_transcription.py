@@ -76,7 +76,6 @@ from zapada.transcription.track_notes import (
     ORIGIN_CURATED_UNIT,
     ORIGIN_DRUM_PIECES,
     ORIGIN_STEM,
-    STAGE_ID,
     SWIFT_F0,
     TRANSKUN,
     YOURMT3,
@@ -97,6 +96,7 @@ from zapada.transcription.track_notes import (
     write_track_midi,
     write_track_notes,
 )
+from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths, load_work
 
 # Versión de la regla de golpes de zapada.transcription.drum_hits: cambia si cambia lo que detecta.
@@ -323,7 +323,7 @@ def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
     else:
         steps = (("check-track", 1), ("load-model", 1), ("read-audio", 1), ("transcribe", 10), ("find-notes", 3),
                  ("check-presence", 1), ("write-notes", 1), (section_split.STEP_ID, 3))
-    return [PlannedStep(step, weight, STAGE_ID) for step, weight in steps]
+    return [PlannedStep(step, weight, TRACK_TRANSCRIPTION_STAGE) for step, weight in steps]
 
 
 def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
@@ -440,7 +440,8 @@ def has_curated_children(paths: WorkPaths, track: str) -> bool:
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog=STAGE_ID, description="Transcribe una pista separada según su instrumento")
+    parser = argparse.ArgumentParser(prog=TRACK_TRANSCRIPTION_STAGE,
+                                     description="Transcribe una pista separada según su instrumento")
     parser.add_argument("work", type=Path, help="carpeta de la obra")
     parser.add_argument("--track", required=True,
                         help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada "

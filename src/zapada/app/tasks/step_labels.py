@@ -12,6 +12,7 @@ from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
+from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
@@ -176,7 +177,7 @@ def stage_label(stage: str) -> str:
 def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
     """The short name of a running job ("Transcribing Winds"); a step without its own gerund uses `fallback`, the label
     it was queued with."""
-    if stage == "transcribe-track":
+    if stage == TRACK_TRANSCRIPTION_STAGE:
         track = track_argument(arguments)
         if track:
             return QCoreApplication.translate("ActiveJobs", "Transcribing {part}").format(part=part_label(track, {}))
@@ -239,9 +240,9 @@ def task_heading(stage: str, is_redo: bool) -> str:
     """Title of the progress dialog of a single step: what the user just asked for."""
     if is_redo:
         return translate("TaskProgress", "Redoing: {step}").format(step=stage_label(stage))
-    if stage == "score":
+    if stage == SCORE_STAGE:
         return translate("TaskProgress", "Generating score")
-    if stage == "import-score":
+    if stage == IMPORT_SCORE_STAGE:
         return translate("TaskProgress", "Importing score")
     return translate("TaskProgress", "Running: {step}").format(step=stage_label(stage))
 

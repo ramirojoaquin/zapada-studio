@@ -65,6 +65,7 @@ from zapada.runtime import addons, bundle, engine_setup, installers, locations, 
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, work_kind
 from zapada.works.package import ImportedPackage, import_package
+from zapada.works.stages import FETCH_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -331,7 +332,7 @@ class MainWindow(QMainWindow):
             if job.work_root is None or (job.work_root in activity and job.status != JobStatus.RUNNING):
                 continue
             activity[job.work_root] = self._job_fraction(job) if job.status == JobStatus.RUNNING else 0.0
-            if job.stage == "fetch" and job.work_root not in known:
+            if job.stage == FETCH_STAGE and job.work_root not in known:
                 importing[job.work_root] = job.work_title or job.label
         return activity, importing
 
@@ -592,7 +593,7 @@ class MainWindow(QMainWindow):
             return
         if self.work_view.paths is not None and self.work_view.paths.root == root.resolve():
             self.show_library()
-        fetch = self.runner.request(root, "fetch", document)
+        fetch = self.runner.request(root, FETCH_STAGE, document)
         job = self.queue.enqueue(self.tr("Recreate: {name}").format(name=title), fetch.arguments, root, "fetch",
                                  fetch.before_start, title)
         request = NewWorkRequest(source, title, library.is_quick_work(root), kind=work_kind(document),
@@ -651,7 +652,7 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(self.tr("Work \"{title}\" imported from the package.").format(
             title=outcome.manifest.title or outcome.root.name), "info")
         if outcome.needs_audio_download:
-            self.tasks.start_task(self.runner.stage_task(outcome.root, "fetch",
+            self.tasks.start_task(self.runner.stage_task(outcome.root, FETCH_STAGE,
                                                          outcome.manifest.title or outcome.root.name))
 
     def _fail_package_import(self, message: str) -> None:

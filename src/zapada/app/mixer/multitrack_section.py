@@ -20,7 +20,6 @@ from zapada.app.mixer.multitrack_view import MultitrackView
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
-from zapada.app.tasks.pipeline_runner import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
@@ -55,6 +54,7 @@ from zapada.works.multitrack import (
     read_chord_spans,
     read_work_chords,
 )
+from zapada.works.stages import CHORDS_STAGE, STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)

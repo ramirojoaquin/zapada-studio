@@ -14,7 +14,6 @@ from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.dialogs.lyrics_source_dialogs import LrclibSearchDialog, PasteLyricsDialog
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobStatus
-from zapada.app.tasks.pipeline_runner import LYRICS_STAGE
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.voice.lyrics_editor import LyricsEditorDialog
 from zapada.app.work.lyrics_language import language_name, ordered_languages
@@ -29,6 +28,7 @@ from zapada.lyrics.sources import (
     write_provided,
 )
 from zapada.works import pipeline
+from zapada.works.stages import LYRICS_STAGE
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost

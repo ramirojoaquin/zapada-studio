@@ -29,14 +29,14 @@ from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_DETECT, ModeChoice, candidate_modes, read_mode
+from zapada.works.stages import CURATE_STEMS_STAGE, DETECT_MODE_STAGE, FETCH_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-FETCH_STAGE = "fetch"
 # Steps whose result decides what is queued next (the detection chooses the mode, the curation of the separation says
 # which tracks stayed).
-FOLLOW_UP_STAGES = ("detect-mode", "curate-stems")
+FOLLOW_UP_STAGES = (DETECT_MODE_STAGE, CURATE_STEMS_STAGE)
 # With a confident detection the import goes on by itself after this time, if nobody asked for something else (IMP-04).
 AUTO_CONTINUE_SECONDS = 10.0
 # How often the clock is checked during the countdown: finer than a second so the number does not jump by two.
@@ -135,7 +135,7 @@ class ImportSession(TaskSession):
         if job.status != JobStatus.DONE:
             return
         paths = WorkPaths(self.root)
-        if job.stage == "detect-mode":
+        if job.stage == DETECT_MODE_STAGE:
             self._wait_for_mode(paths)
             return
         if self.is_awaiting_mode:

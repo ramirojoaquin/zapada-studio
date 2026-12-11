@@ -27,13 +27,11 @@ from zapada.works import pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.pipeline import RemainingPlan, StageState, StageStatus
+from zapada.works.stages import IMPORT_SCORE_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-LYRICS_STAGE = "lyrics"
-CHORDS_STAGE = "chords"
-STRUCTURE_STAGE = "structure"
 
 
 def make_backup_hook(paths: WorkPaths, stage: str):
@@ -72,10 +70,10 @@ class PipelineRunner(QObject):
                 extra_arguments: tuple[str, ...] = ()) -> JobRequest:
         paths = WorkPaths(root)
         document = pipeline.read_work_document(paths) if document is None else document
-        if stage == "import-score":
+        if stage == IMPORT_SCORE_STAGE:
             if score_file is None:
                 raise CodedError("score-file-required")
-            arguments = ["import-score", str(score_file), str(paths.transcription_dir)]
+            arguments = [IMPORT_SCORE_STAGE, str(score_file), str(paths.transcription_dir)]
         else:
             is_redo = self._is_redo(paths, stage, work_kind(document))
             arguments = pipeline.stage_arguments(stage, paths, document, is_redo) + list(extra_arguments)
@@ -104,11 +102,11 @@ class PipelineRunner(QObject):
     def tempo_task(self, root: Path, title: str, bpm: float, on_finish=None) -> TaskRequest:
         """Changing the tempo of a score work: rewrites the MIDI and the notes and renders the audio again. For the
         queue the job counts as a score import (it uses the same files)."""
-        label = stage_label("import-score")
+        label = stage_label(IMPORT_SCORE_STAGE)
         return TaskRequest(
             root, title, lambda: translate("TaskProgress", "Changing the tempo to {bpm} beats per minute").format(
                 bpm=f"{bpm:g}"),
-            lambda: [self.queue.enqueue(label, ["set-tempo", str(root), f"{bpm:g}"], root, "import-score", None,
+            lambda: [self.queue.enqueue(label, ["set-tempo", str(root), f"{bpm:g}"], root, IMPORT_SCORE_STAGE, None,
                                         title)],
             final_label=lambda: translate("TaskProgress", "Reload the work"), on_finish=on_finish,
             finishes_itself=True)

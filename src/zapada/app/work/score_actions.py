@@ -26,6 +26,7 @@ from zapada.app.viewers.score.score_view import ScoreSources
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import StageStatus
+from zapada.works.stages import SCORE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -109,7 +110,7 @@ class ScoreActions(QObject):
     def _with_score(self, root: Path, title: str, action, final_label) -> None:
         paths = WorkPaths(root)
         document = pipeline.read_work_document(paths)
-        state = pipeline.derive_stage_state(paths, "score", work_kind(document))
+        state = pipeline.derive_stage_state(paths, SCORE_STAGE, work_kind(document))
         if state.status == StageStatus.DONE or self.is_score_work(paths):
             action(paths)
             return
@@ -117,16 +118,16 @@ class ScoreActions(QObject):
             self.message_posted.emit(translate("ScoreActions", "This work cannot make a score."), "info")
             return
         self.task_requested.emit(TaskRequest(
-            root, title, lambda: task_heading("score", False), lambda: self._enqueue_score(root, title),
+            root, title, lambda: task_heading(SCORE_STAGE, False), lambda: self._enqueue_score(root, title),
             final_label, lambda: action(WorkPaths(root)), finishes_itself=True))
 
     def _enqueue_score(self, root: Path, title: str) -> list[Job]:
         """Queues the score and, if there are no notes to build it from yet, first what produces them."""
         states = self.runner.states(root)
-        missing = pipeline.missing_requirements("score", states, self.runner.queue.active_stages(root))
+        missing = pipeline.missing_requirements(SCORE_STAGE, states, self.runner.queue.active_stages(root))
         if not missing:
-            return [self.runner.run_stage(root, "score")]
-        group = self.runner.run_full_pipeline(root, [*missing, "score"], title, GENERATE_SCORE_LABEL)
+            return [self.runner.run_stage(root, SCORE_STAGE)]
+        group = self.runner.run_full_pipeline(root, [*missing, SCORE_STAGE], title, GENERATE_SCORE_LABEL)
         return group.jobs
 
     def _open_pdf(self, paths: WorkPaths) -> None:
