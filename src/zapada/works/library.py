@@ -135,19 +135,19 @@ def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
 
 
 def thumbnail_file(paths: WorkPaths) -> Path:
-    """Miniatura de la biblioteca, cacheada en Transcripcion/analysis/thumb.jpg."""
+    """Library thumbnail, cached in Transcripcion/analysis/thumb.jpg."""
     return paths.analysis_dir / THUMBNAIL_FILE_NAME
 
 
 def build_thumbnail_command(ffmpeg: str, video: Path, output: Path, seconds: float) -> list[str]:
-    """ffmpeg que extrae un cuadro (a THUMBNAIL_WIDTH de ancho) a `output`, el temporal de una escritura atómica
-    (zapada.files): quien lo llama lo renombra al terminar bien, para que nunca quede una miniatura a medio escribir."""
+    """ffmpeg that extracts a frame (THUMBNAIL_WIDTH wide) to `output`, the temporary of an atomic write
+    (zapada.files): the caller renames it when it succeeds, so a half-written thumbnail never remains."""
     return [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, seconds):.2f}", "-i", str(video),
             "-frames:v", "1", "-vf", f"scale={THUMBNAIL_WIDTH}:-2", "-q:v", "4", str(output)]
 
 
 def thumbnail_seconds(duration: float) -> float:
-    """Cuadro representativo: el 20% de la obra, donde ya suele haber manos sobre el teclado."""
+    """Representative frame: 20% of the work, where there are usually hands on the keyboard already."""
     return duration * THUMBNAIL_POSITION if duration > 0 else 1.0
 
 
@@ -163,8 +163,8 @@ def find_works_in(base: Path, is_quick: bool) -> list[WorkEntry]:
 
 
 def find_works(projects_root: Path | None = None, quick_root: Path | None = None) -> list[WorkEntry]:
-    """Proyectos primero y obras rápidas después, cada grupo de la más nueva a la más vieja. Sin carpetas dadas, las de
-    la configuración (zapada.runtime.locations)."""
+    """Projects first and quick works after, each group from newest to oldest. Without given folders, those of the
+    configuration (zapada.runtime.locations)."""
     projects_root = projects_root or locations.projects_dir()
     quick_root = quick_root or locations.quick_dir()
     projects = find_works_in(projects_root, is_quick=False)
@@ -175,12 +175,12 @@ def find_works(projects_root: Path | None = None, quick_root: Path | None = None
 
 
 def is_quick_work(root: Path) -> bool:
-    """La obra está en la carpeta de obras rápidas."""
+    """The work is in the quick works folder."""
     return root.parent == locations.quick_dir()
 
 
 def sanitize_work_name(name: str) -> str:
-    """Nombre válido de carpeta: sin separadores ni caracteres de control, sin punto inicial."""
+    """Valid folder name: no separators or control characters, no leading dot."""
     cleaned = INVALID_NAME_CHARACTERS.sub(" ", name)
     cleaned = re.sub(r"\s+", " ", cleaned).strip().lstrip(".").strip()
     if not cleaned:
@@ -189,7 +189,7 @@ def sanitize_work_name(name: str) -> str:
 
 
 def project_dir_for(name: str, projects_root: Path | None = None) -> Path:
-    """Carpeta de un proyecto nuevo; rechaza si ya hay una obra con ese nombre."""
+    """Folder of a new project; rejects it if a work with that name already exists."""
     target = (projects_root or locations.projects_dir()) / sanitize_work_name(name)
     if (target / TRANSCRIPTION_DIR_NAME / WORK_FILE_NAME).exists():
         raise LibraryError("project-exists", path=str(target))
@@ -197,7 +197,7 @@ def project_dir_for(name: str, projects_root: Path | None = None) -> Path:
 
 
 def quick_dir_for(quick_root: Path | None = None) -> Path:
-    """Carpeta única para una obra rápida (fecha y hora más un sufijo corto)."""
+    """Unique folder for a quick work (date and time plus a short suffix)."""
     identifier = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
     return (quick_root or locations.quick_dir()) / identifier
 
@@ -205,7 +205,7 @@ def quick_dir_for(quick_root: Path | None = None) -> Path:
 def convert_quick_to_project(
     quick_root_dir: Path, name: str, projects_root: Path | None = None, quick_root: Path | None = None
 ) -> Path:
-    """Mueve una obra rápida entera a la carpeta de proyectos, con su nombre; se niega a pisar una carpeta existente."""
+    """Moves a whole quick work to the projects folder, with its name; it refuses to overwrite an existing folder."""
     projects_root = projects_root or locations.projects_dir()
     quick_root = quick_root or locations.quick_dir()
     source = quick_root_dir.resolve()
@@ -258,10 +258,10 @@ def owned_paths(root: Path) -> list[Path]:
 
 
 def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
-    """Manda a la papelera lo que posee la obra (nunca borra de forma permanente).
+    """Sends to the trash what the work owns (never deletes permanently).
 
-    Lo primero que falla corta todo con LibraryError y deja el resto en su lugar. Los proxies (el del video y los de
-    Optimizar) van al final: si ya no quedó la obra y un proxy no se puede mover, solo se registra."""
+    The first thing that fails stops everything with LibraryError and leaves the rest in place. The proxies (the video's
+    and the Optimizar ones) go last: if the work is gone and a proxy cannot be moved, it is only logged."""
     root = Path(root)
     if not WorkPaths(root).work_file.is_file():
         raise LibraryError("work-file-missing", path=str(root))

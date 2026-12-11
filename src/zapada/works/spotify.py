@@ -1,8 +1,8 @@
-"""Canciones de Spotify sin credenciales: Spotify no se puede descargar (DRM), así que se leen el título, el
-artista y la duración de la página pública de incrustación y la canción se busca en YouTube Music y YouTube.
+"""Spotify songs without credentials: Spotify cannot be downloaded (DRM), so the title, artist and duration are read
+from the public embed page and the song is searched on YouTube Music and YouTube.
 
-La página `open.spotify.com/embed/track/<id>` trae el estado de la página como JSON (`__NEXT_DATA__`) con título,
-artistas y duración. Si cambia o no responde, el oEmbed público devuelve al menos el título.
+The page `open.spotify.com/embed/track/<id>` carries the page state as JSON (`__NEXT_DATA__`) with title, artists and
+duration. If it changes or does not respond, the public oEmbed returns at least the title.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Zapada/1.0", "
 NEXT_DATA_PATTERN = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.DOTALL)
 DURATION_TOLERANCE_SECONDS = 3.0
 LOOSE_DURATION_TOLERANCE_SECONDS = 10.0
-# Palabras de un título de YouTube que indican otra versión (en vivo, remix...) de la pista que se busca.
+# Words in a YouTube title that indicate another version (live, remix...) of the track being searched.
 VARIANT_WORDS = ("live", "remix", "cover", "karaoke", "instrumental", "reaction", "tutorial", "8d", "slowed")
 
 
@@ -36,7 +36,7 @@ class SpotifyTrack:
 
     @property
     def display_name(self) -> str:
-        """El título de la obra: "Artista - Canción" (solo la canción si Spotify no dio el artista)."""
+        """The work's title: "Artist - Song" (only the song if Spotify gave no artist)."""
         return f"{', '.join(self.artists)} - {self.title}" if self.artists else self.title
 
     @property
@@ -46,7 +46,7 @@ class SpotifyTrack:
 
 @dataclass(frozen=True)
 class SearchCandidate:
-    """Un resultado de búsqueda con lo que hace falta para compararlo con la pista de Spotify."""
+    """A search result with what is needed to compare it with the Spotify track."""
 
     url: str
     title: str
@@ -54,7 +54,7 @@ class SearchCandidate:
 
 
 def parse_embed_page(html: str, track_id: str) -> SpotifyTrack:
-    """Lee la canción de la página de incrustación; MediaError si la página no trae los datos esperados."""
+    """Reads the song from the embed page; MediaError if the page does not carry the expected data."""
     match = NEXT_DATA_PATTERN.search(html)
     if match is None:
         raise MediaError("spotify-page-empty")
@@ -72,7 +72,7 @@ def parse_embed_page(html: str, track_id: str) -> SpotifyTrack:
 
 
 def parse_oembed(payload: str, track_id: str) -> SpotifyTrack:
-    """El oEmbed solo trae el título (sin artista ni duración)."""
+    """The oEmbed only carries the title (no artist or duration)."""
     try:
         title = str(json.loads(payload)["title"]).strip()
     except (json.JSONDecodeError, KeyError, TypeError) as error:
@@ -92,7 +92,7 @@ def download_text(url: str) -> str:
 
 
 def fetch_track(track_id: str, download: Callable[[str], str] = download_text) -> SpotifyTrack:
-    """Título, artistas y duración de una canción pública: primero la página de incrustación y, si falla, el oEmbed."""
+    """Title, artists and duration of a public song: first the embed page and, if it fails, the oEmbed."""
     try:
         return parse_embed_page(download(EMBED_URL.format(track_id=track_id)), track_id)
     except MediaError as embed_error:
@@ -107,16 +107,16 @@ def split_words(text: str) -> set[str]:
 
 
 def is_variant(candidate_title: str, track: SpotifyTrack) -> bool:
-    """Una versión en vivo, remix o similar que el título de la canción de Spotify no pide."""
+    """A live version, remix or similar that the Spotify song's title does not ask for."""
     wanted = split_words(track.title)
     present = split_words(candidate_title)
     return any(word in present and word not in wanted for word in VARIANT_WORDS)
 
 
 def pick_best_candidate(track: SpotifyTrack, candidates: list[SearchCandidate]) -> SearchCandidate | None:
-    """La mejor coincidencia, respetando el orden en que el buscador las trajo (la primera es la más relevante):
-    la que dura lo mismo que la canción de Spotify (3 s de margen) y no es una versión; si ninguna, la más cercana
-    dentro de 10 s. Sin duración de Spotify, la primera que no sea una versión. None si nada sirve."""
+    """The best match, respecting the order in which the search engine brought them (the first is the most relevant):
+    the one that lasts the same as the Spotify song (3 s margin) and is not a version; if none, the closest within 10 s.
+    Without a Spotify duration, the first that is not a version. None if nothing works."""
     usable = [candidate for candidate in candidates if not is_variant(candidate.title, track)] or candidates
     if track.duration is None:
         return usable[0] if usable else None

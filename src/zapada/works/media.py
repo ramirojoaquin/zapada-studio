@@ -1,7 +1,6 @@
-"""Qué es una fuente de obra: clasifica el texto de una URL y decide si un archivo local es video, audio, MIDI
-o partitura.
+"""What a work source is: classifies the text of a URL and decides whether a local file is video, audio, MIDI or score.
 
-Sin Qt: lo usan el CLI de fetch y la interfaz (diálogo de obra nueva, arrastrar y soltar).
+Without Qt: the fetch CLI and the interface (new work dialog, drag and drop) use it.
 """
 from __future__ import annotations
 
@@ -17,9 +16,9 @@ VIDEO_SUFFIXES = (".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".mpg", ".mpe
 AUDIO_SUFFIXES = (".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".aiff", ".aif",
                   ".alac", ".ape", ".wv", ".mka", ".ac3", ".amr")
 MIDI_SUFFIXES = (".mid", ".midi")
-# Partituras escaneadas o impresas: se reconocen con Audiveris (reconocimiento óptico).
+# Scanned or printed scores: they are recognized with Audiveris (optical recognition).
 SCORE_OPTICAL_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff")
-# Notación digital: ya trae las notas, se convierte sin reconocimiento (MuseScore o music21).
+# Digital notation: it already carries the notes, converted without recognition (MuseScore or music21).
 SCORE_NOTATION_SUFFIXES = (".musicxml", ".xml", ".mxl", ".mscz", ".mscx", ".mei", ".abc", ".krn")
 SCORE_SUFFIXES = SCORE_OPTICAL_SUFFIXES + SCORE_NOTATION_SUFFIXES
 MEDIA_SUFFIXES = VIDEO_SUFFIXES + AUDIO_SUFFIXES + MIDI_SUFFIXES + SCORE_SUFFIXES
@@ -34,7 +33,7 @@ WEB_URL_PATTERN = re.compile(r"^https?://[^\s/]+", re.IGNORECASE)
 
 
 class MediaKind(Enum):
-    """Qué contiene una obra: un video (con o sin notas que caen), solo audio, un MIDI o una partitura."""
+    """What a work contains: a video (with or without notes that fall), audio only, a MIDI or a score."""
 
     VIDEO = "video"
     AUDIO = "audio"
@@ -50,11 +49,11 @@ class UrlKind(Enum):
 
 
 class MediaError(CodedError):
-    """Falla explícita al reconocer una fuente, con su código (la app arma el mensaje)."""
+    """Explicit failure when recognizing a source, with its code (the app builds the message)."""
 
 
 def work_kind(document: dict) -> MediaKind:
-    """Qué es la obra (obra.json "kind"); las obras viejas no lo traen y son videos."""
+    """What the work is (obra.json "kind"); old works do not carry it and are videos."""
     try:
         return MediaKind(document.get("kind", MediaKind.VIDEO.value))
     except ValueError:
@@ -62,7 +61,7 @@ def work_kind(document: dict) -> MediaKind:
 
 
 def parse_spotify_reference(text: str) -> tuple[str, str] | None:
-    """(tipo, id) de un enlace o URI de Spotify (`track`, `album`, `playlist`...); None si el texto no lo es."""
+    """(kind, id) of a Spotify link or URI (`track`, `album`, `playlist`...); None if the text is not one."""
     stripped = text.strip()
     match = SPOTIFY_WEB_PATTERN.match(stripped) or SPOTIFY_URI_PATTERN.match(stripped)
     if match is None:
@@ -71,9 +70,8 @@ def parse_spotify_reference(text: str) -> tuple[str, str] | None:
 
 
 def classify_url(text: str) -> UrlKind:
-    """Qué hacer con el texto de una URL: cualquier sitio que yt-dlp soporte, una canción de Spotify (se busca en
-    YouTube porque Spotify no se puede descargar), un álbum, lista o artista de Spotify (no se soportan) o algo que
-    no es una URL."""
+    """What to do with a URL's text: any site yt-dlp supports, a Spotify song (searched on YouTube because Spotify
+    cannot be downloaded), a Spotify album, playlist or artist (not supported) or something that is not a URL."""
     stripped = text.strip()
     reference = parse_spotify_reference(stripped)
     if reference is not None:
@@ -91,7 +89,7 @@ def is_url(text: str) -> bool:
 
 
 def is_optical_score(path: str | Path) -> bool:
-    """True si la partitura es una imagen o un PDF (reconocimiento óptico); False si es notación digital."""
+    """True if the score is an image or a PDF (optical recognition); False if it is digital notation."""
     return Path(path).suffix.lower() in SCORE_OPTICAL_SUFFIXES
 
 
@@ -100,7 +98,7 @@ def has_media_suffix(path: str | Path) -> bool:
 
 
 def kind_from_streams(probe: dict) -> MediaKind:
-    """Video si tiene una pista de video de verdad (la portada de un mp3 o m4a no cuenta); si no, audio."""
+    """Video if it has a real video track (the cover art of an mp3 or m4a does not count); otherwise, audio."""
     streams = probe.get("streams", [])
     for stream in streams:
         is_cover = stream.get("disposition", {}).get("attached_pic") == 1
@@ -112,9 +110,9 @@ def kind_from_streams(probe: dict) -> MediaKind:
 
 
 def guess_media_kind(source: str, is_url: bool) -> MediaKind:
-    """Qué tipo de obra saldrá de lo que se escribió, sin tocar el disco ni la red (para el diálogo de obra nueva):
-    una canción de Spotify es audio, un archivo local se reconoce por su extensión y el resto se supone video.
-    El tipo definitivo lo decide el fetch."""
+    """What kind of work will come out of what was typed, without touching disk or network (for the new work dialog): a
+    Spotify song is audio, a local file is recognized by its extension and the rest is assumed to be video. The final
+    kind is decided by fetch."""
     if is_url:
         return MediaKind.AUDIO if classify_url(source) == UrlKind.SPOTIFY_TRACK else MediaKind.VIDEO
     suffix = Path(source.strip()).suffix.lower()
@@ -126,7 +124,7 @@ def guess_media_kind(source: str, is_url: bool) -> MediaKind:
 
 
 def detect_media_kind(path: Path) -> MediaKind:
-    """MIDI y partitura por la extensión; el resto por ffprobe (con pista de video es video, sin ella es audio)."""
+    """MIDI and score by extension; the rest by ffprobe (with a video track it is video, without one it is audio)."""
     if path.suffix.lower() in MIDI_SUFFIXES:
         return MediaKind.MIDI
     if path.suffix.lower() in SCORE_SUFFIXES:

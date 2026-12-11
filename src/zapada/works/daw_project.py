@@ -1,10 +1,10 @@
-"""Exportar una obra como DAWproject (COMP-20), el formato abierto de Bitwig (MIT): un zip con `project.xml`,
-`metadata.xml` y el audio.
+"""Export a work as DAWproject (COMP-20), Bitwig's open format (MIT): a zip with `project.xml`, `metadata.xml` and the
+audio.
 
-Lleva las pistas separadas como pistas de audio (si la obra las tiene y se piden), las notas de cada parte como pista de
-notas, el tempo y los marcadores. El tiempo del arreglo va en pulsos (negras) con el tempo constante de
-`midi_export.estimate_tempo`; el audio, en segundos de su archivo. `project.xml` valida contra el `Project.xsd`
-publicado (tests/fixtures/dawproject).
+It carries the separated tracks as audio tracks (if the work has them and they are requested), each part's notes as a
+notes track, the tempo and the markers. The arrangement time is in beats (quarter notes) with the constant tempo of
+`midi_export.estimate_tempo`; the audio, in seconds of its file. `project.xml` validates against the published
+`Project.xsd` (tests/fixtures/dawproject).
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def format_beats(value: float) -> str:
 
 
 def _add_track(structure: ElementTree.Element, index: int, name: str, content_type: str) -> str:
-    """Una pista con su canal, que sale por el canal maestro; devuelve el id de la pista."""
+    """A track with its channel, which goes out through the master channel; returns the track id."""
     track_id = f"track-{index}"
     track = ElementTree.SubElement(structure, "Track", id=track_id, name=name, contentType=content_type,
                                    loaded="true")
@@ -75,7 +75,7 @@ def _notes_clip(lanes: ElementTree.Element, track_id: str, index: int, entry: Pa
 
 
 def separated_stem_files(paths: WorkPaths) -> list[tuple[str, Path]]:
-    """(nombre, archivo) de las pistas separadas de la obra que existen en disco; vacío sin separación."""
+    """(name, file) of the work's separated tracks that exist on disk; empty without separation."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return []
@@ -144,7 +144,7 @@ def read_title_and_artist(paths: WorkPaths) -> tuple[str, str]:
 
 
 def export_dawproject(work_root: Path, destination: Path, include_stems: bool = True) -> int:
-    """Escribe el DAWproject (atómico) y devuelve cuántas pistas lleva (de audio y de notas)."""
+    """Writes the DAWproject (atomic) and returns how many tracks it carries (audio and notes)."""
     paths = WorkPaths(Path(work_root))
     heading, artist = read_title_and_artist(paths)
     parts = collect_part_notes(paths.root)
