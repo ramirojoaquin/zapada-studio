@@ -7,7 +7,9 @@ Lane rules (docs/app.md, "Multitrack view"):
 - With curation of Others, Others is not a lane (its sound is in its units) and neither is a family with child units
   (Winds with Trumpet and Sax): the lanes are the leaves.
 - A work with more than 1 lane opens in multitrack; with 1 (or none), or with a solo instrument (parts.solo_part:
-  the other lanes only carry what leaked from it), it opens directly in its instrument's viewer.
+  the other lanes only carry what leaked from it), it opens directly in its instrument's viewer. The tracks the
+  person recorded (zapada.audio.takes) are lanes after the work's: a solo instrument with recorded tracks opens in
+  multitrack too, so the takes are seen next to the solo part.
 """
 from __future__ import annotations
 
@@ -18,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.audio.takes import TakesDocument, read_takes_document, take_path
+from zapada.audio.takes import TakesDocument, is_recorded_track, read_takes_document, take_path
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.score.harmony import Key, estimate_key, read_chord
 from zapada.separation import stems
@@ -151,8 +153,11 @@ def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[La
 
 
 def is_multitrack(lanes: Sequence[Lane]) -> bool:
-    """The work opens in multitrack if it has more than 1 instrument and none of them plays alone."""
-    return len(lanes) > 1 and not any(lane.is_solo for lane in lanes)
+    """The work opens in multitrack if it has more than 1 instrument and none of them plays alone, or if the person
+    recorded tracks: their lanes are shown next to the solo part."""
+    if len(lanes) < 2:
+        return False
+    return any(is_recorded_track(lane.track) for lane in lanes) or not any(lane.is_solo for lane in lanes)
 
 
 def chord_moments(measure_times: Sequence[float], duration: float) -> list[float]:

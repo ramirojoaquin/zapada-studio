@@ -282,6 +282,11 @@ the solo part is the person's part (`user_track`) and the Work panel says "Solo 
 steps, with the tooltip "A single instrument plays in this recording: its notes are transcribed from the original audio
 with the engine that suits it". The Part menu and the mixer still list every part, the leaks included.
 
+The tracks the person records (see "Recording yourself playing") are parts and lanes after those of the song, but they
+never count for the rule: `solo_part` reads only the separated parts and `transcribe-tracks` leaves them out (they are
+transcribed on request). A solo instrument with recorded tracks opens in the multitrack (`multitrack.is_multitrack`),
+with the solo part, which stays the person's part, and the lanes of the takes next to it.
+
 With several parts each one is read from its own track with its family's engine and `transcribe-audio` stays "n/a"
 (`notes-from-tracks`), as it does in a recording that is not separated yet.
 
