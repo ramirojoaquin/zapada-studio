@@ -34,12 +34,12 @@ from zapada.app.ui.data_names import candidate_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label, track_label
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks
-from zapada.separation.stems import OTHERS_STEM
+from zapada.separation.stems import DRUMS_STEM, OTHERS_STEM, VOCALS_STEM
 
 DEFAULT_VOLUME_PERCENT = TrackSettings().volume_percent
 ROW_ICON_SIZE = 18
@@ -132,9 +132,7 @@ class TrackVolume(QWidget):
         self.volume_changed.emit(value)
 
     def _refresh_tooltip(self) -> None:
-        tooltip = self.tr("Volume: {percent} %").format(percent=self.slider.value())
-        hint_lines = self.slider.toolTip().split("\n")[1:]
-        self.slider.setToolTip("\n".join([tooltip, *hint_lines]))
+        set_tooltip_keeping_reset_hint(self.slider, self.tr("Volume: {percent} %").format(percent=self.slider.value()))
 
 
 def make_toggle_letter(letter: Text, object_name: str, tooltip: Text) -> QToolButton:
@@ -587,14 +585,13 @@ class TracksPanel(QWidget):
             return lambda: translate("TracksPanel", "Muted: you play it")
         if node.unit is not None:
             return self._unit_detail(node)
-        if node.id == "drums" and node.children:
-            return lambda: translate("TracksPanel", "{count} pieces").format(count=len(node.children))
-        if node.id == "vocals" and node.children:
+        if node.id == DRUMS_STEM and node.children:
+            return lambda: translate("TracksPanel", "%n pieces", None, len(node.children))
+        if node.id == VOCALS_STEM and node.children:
             return lambda: translate("TracksPanel", "Lead and backing")
         if node.id == OTHERS_STEM and node.children:
             count = sum(1 for unit in node.nodes() if unit is not node and not unit.children)
-            return lambda: translate("TracksPanel", "1 instrument") if count == 1 \
-                else translate("TracksPanel", "{count} instruments").format(count=count)
+            return lambda: translate("TracksPanel", "%n instruments", None, count)
         fold = self.curation.fold_of(node.id) if self.curation is not None else None
         if fold is not None and any(head.is_folded for head in fold.heads):
             return lambda: translate("TracksPanel", "{gain} dB from Other").format(gain=f"{fold.delta_db:+.1f}")
@@ -613,7 +610,7 @@ class TracksPanel(QWidget):
         if not unit.is_confirmed:
             return lambda: translate("TracksPanel", "Not confirmed")
         if node.children:
-            return lambda: translate("TracksPanel", "{count} instruments").format(count=len(node.children))
+            return lambda: translate("TracksPanel", "%n instruments", None, len(node.children))
         if unit.is_recovered:
             return lambda: translate("TracksPanel", "Recovered by you")
         if unit.also_in:
