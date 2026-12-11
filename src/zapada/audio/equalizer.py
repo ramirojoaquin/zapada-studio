@@ -109,7 +109,7 @@ def non_flat(*settings: EqSettings) -> EqChain:
 
 
 def _shelf(sample_rate: int, frequency: float, gain_db: float, is_high: bool) -> np.ndarray:
-    """Estante de pendiente 1 (RBJ): graves (`is_high` False) o agudos."""
+    """Slope-1 shelf (RBJ): low (`is_high` False) or high."""
     amplitude = 10.0 ** (gain_db / 40.0)
     omega = 2.0 * math.pi * frequency / sample_rate
     cosine, sine = math.cos(omega), math.sin(omega)
@@ -168,7 +168,7 @@ def design_sections(settings: EqSettings, sample_rate: int) -> dict[str, np.ndar
     return sections
 
 
-# Estado y proceso --------------------------------------------------------------------------------------------------
+# State and processing -------------------------------------------------------------------------------------------------
 
 StageKey = tuple[int, str]
 

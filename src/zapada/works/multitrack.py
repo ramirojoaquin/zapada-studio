@@ -275,7 +275,7 @@ class TimeView:
         return self.start + x / max(1.0, width) * self.shown_seconds()
 
     def zoom_at(self, factor: float, x: float, width: float) -> None:
-        """Acerca (factor > 1) o aleja dejando quieto el tiempo bajo `x`."""
+        """Zooms in (factor > 1) or out keeping the time under `x` fixed."""
         anchor = self.time_at(x, width)
         self.set_seconds(self.shown_seconds() / factor)
         self.start = self.clamp_start(anchor - x / max(1.0, width) * self.shown_seconds())

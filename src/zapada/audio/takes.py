@@ -146,7 +146,7 @@ def resample_mono(samples: np.ndarray, sample_rate: int, target_rate: int) -> np
 
 
 def read_takes(paths: WorkPaths) -> list[Take]:
-    """Lee takes.json; si no existe, no hay tomas."""
+    """Reads takes.json; if it does not exist, there are no takes."""
     path = paths.takes_file
     if not path.is_file():
         return []

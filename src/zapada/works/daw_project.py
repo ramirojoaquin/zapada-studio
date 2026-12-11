@@ -85,7 +85,7 @@ def separated_stem_files(paths: WorkPaths) -> list[tuple[str, Path]]:
 
 def build_project_xml(work_root: Path, title: str, parts: list[PartNotes], stem_files: list[tuple[str, str, Path]],
                       bpm: float) -> ElementTree.Element:
-    """Arma `project.xml`. `stem_files` son (nombre, ruta dentro del zip, archivo en disco)."""
+    """Builds `project.xml`. `stem_files` are (name, path inside the zip, file on disk)."""
     project = ElementTree.Element("Project", version=DAWPROJECT_VERSION)
     ElementTree.SubElement(project, "Application", name=APPLICATION_NAME, version=read_version())
     transport = ElementTree.SubElement(project, "Transport")

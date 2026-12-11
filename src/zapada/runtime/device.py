@@ -56,7 +56,7 @@ BUILD_TAGS = (("cu", CUDA), ("rocm", ROCM), ("xpu", XPU))
 
 
 def read_preference(environ: Mapping[str, str] | None = None) -> str:
-    """Uno de DEVICE_CHOICES; cualquier otro valor (o ninguno) vale `auto`."""
+    """One of DEVICE_CHOICES; any other value (or none) counts as `auto`."""
     value = (os.environ if environ is None else environ).get(DEVICE_ENV, AUTO)
     return value if value in DEVICE_CHOICES else AUTO
 

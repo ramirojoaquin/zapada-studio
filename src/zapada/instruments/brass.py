@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass
 from itertools import combinations
 
-VALVE_LOWERING_SEMITONES = (2, 1, 3, 5)  # pistones 1, 2, 3 y 4
+VALVE_LOWERING_SEMITONES = (2, 1, 3, 5)  # valves 1, 2, 3 and 4
 SLIDE_POSITIONS = 7
 MIN_PARTIAL = 1  # the first harmonic is the pedal note
 MAX_PARTIAL = 16

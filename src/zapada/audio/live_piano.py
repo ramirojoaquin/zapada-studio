@@ -167,7 +167,7 @@ class LivePianoEngine:
             elif name is Command.GAIN:
                 self._target_gain = value
 
-    # Hilo de audio.
+    # Audio thread.
 
     def render(self, output: np.ndarray, heard_at: float) -> None:
         """Fills `output` (frames x 2, float32) with what is heard starting at the monotonic instant `heard_at`."""

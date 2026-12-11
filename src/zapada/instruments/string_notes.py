@@ -165,7 +165,7 @@ def build_bowed_notes(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray,
     fitted = np.array([fit.midi for fit in fits], dtype=np.int32)
     octaves = np.array([fit.octaves for fit in fits], dtype=np.int16)
     kept = np.flatnonzero([fit.adjustment != RangeAdjustment.NO_FIT for fit in fits])
-    # group_events ordena cada ataque de grave a agudo.
+    # group_events sorts each attack from low to high.
     attacks = [kept[event] for event in group_events(starts[kept], fitted[kept])]
     # The notes of an attack start together, at the first one: this way each attack is more than ONSET_TOLERANCE_SECONDS
     # from the next and _finish groups them again the same.

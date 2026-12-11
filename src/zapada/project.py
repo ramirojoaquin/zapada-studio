@@ -1,5 +1,5 @@
-"""Datos públicos del proyecto en un solo lugar: el repositorio, el correo de contacto, el receptor de reportes, la
-versión instalada y la descripción. Sin Qt."""
+"""The project's public data in a single place: the repository, the contact email, the report receiver, the installed
+version and the description. Without Qt."""
 from __future__ import annotations
 
 import os
@@ -19,19 +19,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def reports_url() -> str:
-    """Base del receptor de reportes: la variable ZAPADA_REPORTS_URL (pruebas y forks) o la del proyecto, sin barra
-    final."""
+    """Base of the report receiver: the ZAPADA_REPORTS_URL variable (tests and forks) or the project's, without a
+    trailing slash."""
     return (os.environ.get(REPORTS_URL_VARIABLE) or DEFAULT_REPORTS_URL).rstrip("/")
 
 
 def read_pyproject_field(field: str) -> str:
-    """Un campo de [project] en pyproject.toml, para cuando la app corre desde el código fuente sin instalar."""
+    """A field of [project] in pyproject.toml, for when the app runs from source without being installed."""
     with (PROJECT_ROOT / "pyproject.toml").open("rb") as pyproject:
         return tomllib.load(pyproject)["project"][field]
 
 
 def read_version() -> str:
-    """Versión del paquete instalado; si la app corre desde el código fuente, la de pyproject.toml."""
+    """Installed package's version; if the app runs from source, pyproject.toml's."""
     try:
         return metadata.version("zapada-studio")
     except metadata.PackageNotFoundError:
@@ -39,7 +39,7 @@ def read_version() -> str:
 
 
 def read_description() -> str:
-    """Descripción corta del proyecto (la de pyproject.toml): la usa el acceso del escritorio."""
+    """Short description of the project (pyproject.toml's): the desktop launcher uses it."""
     try:
         return metadata.metadata("zapada-studio")["Summary"]
     except metadata.PackageNotFoundError:
