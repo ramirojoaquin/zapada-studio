@@ -6,14 +6,14 @@ import logging
 from collections.abc import Callable
 from datetime import datetime
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from zapada.app.player.controller import PlayerController
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.work.take_camera import CameraBackend
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
-from zapada.audio.takes import CapturedVideo, Take, TakeRecorder, delete_take, rename_take, save_take
+from zapada.audio.takes import CapturedVideo, Take, TakeRecorder, delete_take_files, remove_take, rename_take, save_take
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
@@ -21,6 +21,10 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 PENDING_VIDEO_NAME = ".recording-video.mp4"
+# The mixer process reads a take until it swaps in the sources without it, and Windows does not delete an open file:
+# a deleted take's files are retried this often, this many times, before the error is shown.
+DELETE_RETRY_MILLISECONDS = 250
+DELETE_ATTEMPTS = 20
 
 
 def is_at_take_speed(controller: PlayerController) -> bool:
@@ -152,8 +156,30 @@ class TakesSession(QObject):
         self._edit(lambda paths: rename_take(paths, take_id, name))
 
     def delete(self, take_id: str) -> None:
-        if self._paths is not None:
-            self._edit(lambda paths: delete_take(paths, take_id))
+        """Removes the take from the list and the mixer first, and then deletes its files."""
+        paths = self._paths
+        if paths is None:
+            return
+        try:
+            doomed, _remaining = remove_take(paths, take_id)
+        except CodedError as error:
+            logger.error("Could not delete the take %s in %s: %s", take_id, paths.root, error.info)
+            self._report(error.info)
+            self._reload()
+            return
+        self._reload()
+        self._delete_files(paths, doomed, DELETE_ATTEMPTS)
+
+    def _delete_files(self, paths: WorkPaths, take: Take, attempts_left: int) -> None:
+        try:
+            delete_take_files(paths, take)
+        except CodedError as error:
+            if attempts_left > 1:
+                QTimer.singleShot(DELETE_RETRY_MILLISECONDS, self,
+                                  lambda: self._delete_files(paths, take, attempts_left - 1))
+                return
+            logger.error("Could not delete the files of the take %s in %s: %s", take.id, paths.root, error.info)
+            self._report(error.info)
 
     def _edit(self, change: Callable[[WorkPaths], object]) -> None:
         try:

@@ -196,7 +196,8 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     click(doomed.delete_button)
     qtbot.waitUntil(lambda: len(strip.rows) == 1, timeout=5000)
     assert [take.id for take in read_takes(view.paths)] == [takes[0].id]
-    assert not (view.paths.takes_dir / takes[1].file).exists()
+    # The file goes once the mixer has let go of it (at once on POSIX, after the swap of sources on Windows).
+    qtbot.waitUntil(lambda: not (view.paths.takes_dir / takes[1].file).exists(), timeout=5000)
 
     # The MP4 exported from the dialog carries the take left, at the second it was played.
     controller.pause()

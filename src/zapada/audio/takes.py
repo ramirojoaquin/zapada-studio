@@ -225,19 +225,30 @@ def rename_take(paths: WorkPaths, take_id: str, name: str) -> list[Take]:
 
 def delete_take(paths: WorkPaths, take_id: str) -> list[Take]:
     """Removes the take from takes.json and deletes its file."""
+    doomed, remaining = remove_take(paths, take_id)
+    delete_take_files(paths, doomed)
+    return remaining
+
+
+def remove_take(paths: WorkPaths, take_id: str) -> tuple[Take, list[Take]]:
+    """Removes the take from takes.json and leaves its files: the removed take and the ones that remain."""
     takes = read_takes(paths)
     doomed = next((take for take in takes if take.id == take_id), None)
     if doomed is None:
         raise TakesError("take-not-found", take_id)
     remaining = [take for take in takes if take.id != take_id]
     write_takes(paths, remaining)
+    return doomed, remaining
+
+
+def delete_take_files(paths: WorkPaths, take: Take) -> None:
+    """Deletes the audio and the video of a take already removed from takes.json."""
     try:
-        take_path(paths, doomed).unlink(missing_ok=True)
-        if doomed.has_video:
-            take_video_path(paths, doomed).unlink(missing_ok=True)
+        take_path(paths, take).unlink(missing_ok=True)
+        if take.has_video:
+            take_video_path(paths, take).unlink(missing_ok=True)
     except OSError as error:
-        raise TakesError("takes-unsaveable", str(error), path=str(take_path(paths, doomed))) from error
-    return remaining
+        raise TakesError("takes-unsaveable", str(error), path=str(take_path(paths, take))) from error
 
 
 class TakeRecorder:
