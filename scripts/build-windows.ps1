@@ -12,7 +12,8 @@ $Repository = Split-Path -Parent $PSScriptRoot
 $Sources = Join-Path $Work "sources"
 $Native = Join-Path $Work "native-windows"
 $Bundle = Join-Path $Work "bundle"
-$Version = (python -c "import tomllib; print(tomllib.load(open(r'$Repository\pyproject.toml', 'rb'))['project']['version'])")
+$Version = (python "$Repository\scripts\check-release-version.py")
+if ($LASTEXITCODE) { throw "the tag, pyproject.toml and CHANGELOG.md do not agree on the version" }
 
 python "$Repository\scripts\fetch-sources.py" $Sources --platform win32
 if ($LASTEXITCODE) { throw "fetch-sources failed" }

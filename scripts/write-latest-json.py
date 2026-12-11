@@ -43,8 +43,13 @@ def main() -> int:
     parser.add_argument("--version", required=True)
     parser.add_argument("--asset", action="append", default=[], metavar="KEY=FILE")
     arguments = parser.parse_args()
+    tag = arguments.version if arguments.version.startswith("v") else f"v{arguments.version}"
+    mismatches = project.find_release_mismatches(tag)
+    if mismatches:
+        print("latest.json was not written: " + "; ".join(mismatches), file=sys.stderr)
+        return 1
     assets = {key: Path(file) for key, file in (asset.split("=", 1) for asset in arguments.asset)}
-    text = describe(arguments.version.removeprefix("v"), assets)
+    text = describe(tag.removeprefix("v"), assets)
     json.loads(text)
     arguments.output.write_text(text, encoding="utf-8")
     return 0

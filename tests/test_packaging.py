@@ -67,3 +67,46 @@ def test_an_installed_app_rejects_a_library_from_outside_it(tmp_path, monkeypatc
     assert self_test.inside_bundle(tmp_path / "lib" / "libmpv.so.2") == str(tmp_path / "lib" / "libmpv.so.2")
     with pytest.raises(RuntimeError, match="outside the installation"):
         self_test.inside_bundle("/usr/lib/libmpv.so.2")
+
+
+def make_release_checkout(root: Path, version: str, changelog_version: str) -> Path:
+    (root / "pyproject.toml").write_text(f'[project]\nname = "zapada-studio"\nversion = "{version}"\n')
+    (root / "CHANGELOG.md").write_text(f"# Changelog\n\n## [Unreleased]\n\n## [{changelog_version}]\n\nFirst.\n")
+    return root
+
+
+def test_this_checkout_releases_its_own_version():
+    from zapada import project
+    version = project.read_pyproject_field("version")
+    assert project.find_release_mismatches(f"v{version}") == []
+
+
+@pytest.mark.parametrize(("version", "changelog_version", "tag", "expected"), [
+    ("1.0.0", "1.0.0", "v1.0.0", 0),
+    ("0.1.0", "1.0.0", "v1.0.0", 2),
+    ("1.0.0", "0.9.0", "v1.0.0", 1),
+    ("1.0.0", "1.0.0", "v1.0.1", 1),
+])
+def test_a_release_needs_the_tag_pyproject_and_changelog_to_agree(tmp_path, version, changelog_version, tag,
+                                                                    expected):
+    from zapada import project
+    root = make_release_checkout(tmp_path, version, changelog_version)
+    assert len(project.find_release_mismatches(tag, root)) == expected
+
+
+def test_the_installer_builds_stop_on_a_tag_that_is_not_the_version(monkeypatch, capsys):
+    check = load_script("check-release-version.py")
+    monkeypatch.setenv("GITHUB_REF_TYPE", "tag")
+    monkeypatch.setenv("GITHUB_REF_NAME", "v0.0.1")
+    assert check.main() == 1
+    assert "v0.0.1" in capsys.readouterr().err
+    monkeypatch.setenv("GITHUB_REF_TYPE", "branch")
+    assert check.main() == 0
+    assert capsys.readouterr().out.strip() == "1.0.0"
+
+
+def test_latest_json_is_not_written_for_a_tag_that_is_not_the_version(monkeypatch, tmp_path):
+    write_latest = load_script("write-latest-json.py")
+    output = tmp_path / "latest.json"
+    monkeypatch.setattr(sys, "argv", ["write-latest-json.py", str(output), "--version", "v0.0.1"])
+    assert write_latest.main() == 1 and not output.exists()
