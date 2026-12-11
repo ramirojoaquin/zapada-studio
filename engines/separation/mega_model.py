@@ -32,8 +32,21 @@ HALF_PRECISION_DEVICES = (zapada_device.CUDA, zapada_device.XPU)
 MASK_PREFIX = "mask_estimators."
 
 
+class ModelConfigLoader(yaml.SafeLoader):
+    """SafeLoader that also reads `!!python/tuple`, which the official Music-Source-Separation-Training YAMLs use
+    (freqs_per_bands, multi_stft_resolutions_window_sizes). It builds a plain tuple from the sequence and accepts no
+    other Python tag, so a config file still cannot instantiate arbitrary objects."""
+
+
+def construct_tuple(loader: ModelConfigLoader, node: yaml.SequenceNode) -> tuple:
+    return tuple(loader.construct_sequence(node, deep=True))
+
+
+ModelConfigLoader.add_constructor("tag:yaml.org,2002:python/tuple", construct_tuple)
+
+
 def read_config(config_path: Path) -> dict:
-    return yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    return yaml.load(config_path.read_text(encoding="utf-8"), Loader=ModelConfigLoader)
 
 
 def read_head_names(config_path: Path) -> list[str]:
