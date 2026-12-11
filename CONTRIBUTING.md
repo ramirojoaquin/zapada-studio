@@ -55,7 +55,7 @@ The commands are for Ubuntu; on another distribution the packages have similar n
    | `pitch` | Notes of a separated track (SwiftF0 and Basic Pitch) |
    | `yourmt3` | Notes of violin and viola (YourMT3; the weights are downloaded on first use) |
    | `omr` | Draft score and beats (music21, Beat This). To read scanned scores you also need Audiveris 5.11 in `engines/omr/vendor/audiveris` and `zapada-studio install-tessdata` (see [docs/omr.md](docs/omr.md)); MuseScore 4 for the PDF |
-   | `separation` | Instrument separation and mode detection (audio-separator and CLAP) |
+   | `separation` | Instrument separation (audio-separator) |
    | `lyrics` | Lyrics of the lead vocals (WhisperX) |
    | `engines` | All of the above |
 

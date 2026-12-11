@@ -88,8 +88,8 @@ class Stage:
 
 
 # The whole separation of a work: the 6 tracks and their curation, the vocals, the drums and "other" with its
-# curation. No step that reads notes of a separated track starts before all of them finish (docs/app.md, "Order in
-# band"): a track can change until the end (the curation folds heads of "other" into the SW tracks) and notes read
+# curation. No step that reads notes of a separated track starts before all of them finish (docs/app.md,
+# "Order"): a track can change until the end (the curation folds heads of "other" into the SW tracks) and notes read
 # earlier would be stale.
 SEPARATION_STAGES = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, SEPARATE_DRUMS_STAGE,
                      SEPARATE_OTHERS_STAGE)

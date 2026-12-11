@@ -113,7 +113,6 @@ The installers (AppImage, MSI and dmg) redistribute GPL binaries (FFmpeg, libmpv
 | MVSep Mega 53 stems | MIT (license of the repository; release v1.0.21 declares no other) | GitHub API of ZFTurbo/Music-Source-Separation-Training |
 | EfficientAT `mn10_as_mAP_471.pt` (release v0.0.1, AudioSet) | MIT (license of the repository; the release declares no other) | GitHub API of fschmid56/EfficientAT; `vendor_efficientat/LICENSE` |
 | YourMT3 YPTF.MoE+Multi (noPS) | Apache-2.0 (model card and Space; the GitHub repository declares GPL-3.0) | see "Engines" |
-| CLAP `laion/larger_clap_general` | Apache-2.0 | model card |
 | Whisper large-v3 | MIT ("Whisper's code and model weights are released under the MIT License") | README of openai/whisper |
 | `Systran/faster-whisper-large-v3` (the conversion WhisperX loads) | MIT | model card |
 | pyannote segmentation (WhisperX voice activity detection) | MIT | model card of `pyannote/segmentation` |
@@ -186,7 +185,7 @@ The list is `ALIGN_MODELS` in `src/zapada/lyrics/align_models.py`: it is the sam
 | LibriSpeech | CC-BY-4.0 | https://www.openslr.org/12/ | wav2vec 2.0 (en) |
 | Common Voice | CC0-1.0 (unconfirmed: the datasets page does not show it without JavaScript) | https://commonvoice.mozilla.org/datasets | wav2vec2 xlsr |
 
-The training data of BS-Roformer-SW, the karaoke model, DrumSep, the Mega 53, Whisper and CLAP are not published by
+The training data of BS-Roformer-SW, the karaoke model, DrumSep, the Mega 53 and Whisper are not published by
 their authors.
 
 ### Evaluation datasets (not distributed)

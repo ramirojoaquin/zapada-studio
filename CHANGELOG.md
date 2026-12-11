@@ -7,6 +7,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The import no longer asks what is in the recording and the mode detection is gone: every recording is separated and
+  the curation decides how its notes are read. When a single instrument stays (or one carries almost the whole mix and
+  the rest only leaks), it is a solo instrument: its notes are transcribed from the original audio with the engine of
+  that instrument and the work opens on its viewer, with "Solo instrument: <instrument>" in the Work panel. With
+  several instruments each one is transcribed from its own track.
+- Works imported with a mode keep it in `work.json` but it is no longer read; a work that was never separated keeps the
+  notes of its mix until "Separate instruments".
+
+### Removed
+
+- The `detect-mode` step, the CLAP model and "Change the mode..." of the Work panel.
+
 ## [0.1.0]
 
 First public release, a beta: expect rough edges and report them.
