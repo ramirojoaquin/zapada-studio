@@ -176,11 +176,14 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
                 unit=unit, instrument_choice=choice)
 
 
-def available_parts(work_root: Path) -> list[Part]:
-    """The parts of the work for the Part menu. Raises CodedError if tracks.json or curation.json are broken."""
+def available_parts(work_root: Path, mode: str | None = None) -> list[Part]:
+    """The parts of the work for the Part menu; `mode` replaces the one in obra.json (to know the parts the work would
+    have in another mode). Raises CodedError if tracks.json or curation.json are broken."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-    if manifest is None or mode_value(read_work_document(paths)) in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
+    if mode is None:
+        mode = mode_value(read_work_document(paths))
+    if manifest is None or mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
         return [mix_part(paths)]
     transcribed = read_tracks_manifest(paths)["tracks"]
     curation = read_stem_curation(paths.curation_file)
