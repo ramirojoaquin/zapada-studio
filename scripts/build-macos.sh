@@ -39,15 +39,17 @@ BREW=$(brew --prefix)
 cp "$BREW/lib/libmpv.2.dylib" "$BREW/lib/librubberband.3.dylib" "$BREW/lib/libfluidsynth.3.dylib" "$NATIVE/lib/"
 cp "$BREW/bin/ffmpeg" "$BREW/bin/ffprobe" "$BREW/bin/fluidsynth" "$NATIVE/bin/"
 chmod u+w "$NATIVE"/lib/* "$NATIVE"/bin/*
-# dylibbundler copies every Homebrew dependency next to them and rewrites the paths relative to each file. It
-# rewrites each LC_RPATH of a file to the same -p path, so a library with several (libmpv) ends with duplicates, which
-# dyld on macOS 15 refuses to load; remove_duplicate_rpaths cleans them before signing.
-for library in "$NATIVE"/lib/*.dylib; do
-    dylibbundler -of -b -x "$library" -d "$NATIVE/lib" -p @loader_path/ >/dev/null
+# dylibbundler copies every Homebrew dependency into lib and rewrites the paths to them, in a single pass over the
+# libraries and the programs: a library both need (FFmpeg's) is copied and rewritten once. @loader_path/../lib/ is
+# right from either folder (lib/../lib and bin/../lib), unlike @executable_path, which points next to the program
+# that loads the library (the embedded Python for libmpv). dylibbundler also rewrites every LC_RPATH of a file to that
+# same path, so a library with several (libmpv) ends with duplicates, which dyld on macOS 15 refuses to load;
+# remove_duplicate_rpaths cleans them before signing.
+files_to_fix=()
+for file in "$NATIVE"/lib/*.dylib "$NATIVE"/bin/*; do
+    files_to_fix+=(-x "$file")
 done
-for program in "$NATIVE"/bin/*; do
-    dylibbundler -of -b -x "$program" -d "$NATIVE/lib" -p @executable_path/../lib/ >/dev/null
-done
+dylibbundler -of -b "${files_to_fix[@]}" -d "$NATIVE/lib" -p @loader_path/../lib/ >/dev/null
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$RESOURCES"
