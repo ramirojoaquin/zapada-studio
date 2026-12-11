@@ -227,7 +227,7 @@ def test_unchecked_lyrics_is_not_queued_after_the_separation_and_is_requestable_
     assert "lyrics" not in session.pending_stages
     assert "--no-lyrics" in session.fetch_job.arguments
     finish_fetch(window, session, {"is_lyrics_wanted": False})
-    assert queued_stages(session) == ["separate-stems", "curate-stems", "analyze"]
+    assert queued_stages(session) == ["separate-stems", "curate-stems", "analyze", "beats"]
     finish_separation(window, session)
     stages = queued_stages(session)
     assert "lyrics" not in stages and "separate-vocals" in stages

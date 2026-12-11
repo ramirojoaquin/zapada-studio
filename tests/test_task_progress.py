@@ -18,12 +18,12 @@ from zapada.errors import ErrorInfo
 from zapada.works.work import WorkPaths
 
 PLAN = ["metadata", "download-video", "merge"]
-# Every recording is separated: the separation of the mix, its curation and the analysis are queued, and what the
-# curation decides is announced as pending until it ends.
-IMPORT_ROWS = ["Separate instruments", "Sort the separated tracks", "Analyze spectrogram",
+# Every recording is separated: the separation of the mix, its curation, the analysis and the beat are queued, and
+# what the curation decides is announced as pending until it ends.
+IMPORT_ROWS = ["Separate instruments", "Sort the separated tracks", "Analyze spectrogram", "Detect the beat",
                "Separate the lead and backing vocals", "Transcribe the lyrics", "Separate the drum kit",
                "Separate the other instruments", "Transcribe the notes", "Generate score"]
-IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze"]
+IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze", "beats"]
 
 
 def event_line(**fields):
@@ -89,7 +89,7 @@ def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job
     job_queue._consume(session.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
     assert row_texts(import_dialog)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]
     assert row_texts(import_dialog)[3:] == IMPORT_ROWS
-    assert badges(import_dialog) == ["Pending"] * 12
+    assert badges(import_dialog) == ["Pending"] * (len(PLAN) + len(IMPORT_ROWS))
 
 
 def test_states_of_each_step_in_order(import_dialog, job_queue):
@@ -162,7 +162,7 @@ def test_retrying_a_pipeline_step_requeues_only_it_and_what_depended_on_it(impor
     session = import_dialog.session
     finish_job(job_queue, session.fetch_job)
     session.start_pipeline(work_paths.root)
-    separation, _curation, analysis = session.jobs[1:]
+    separation, _curation, analysis, _beats = session.jobs[1:]
     finish_job(job_queue, separation, JobStatus.FAILED)
     import_dialog.retry_failed()
     assert [job.stage for job in session.jobs[1:]] == IMPORT_JOBS
@@ -211,7 +211,7 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
     import_dialog.close()
     import_dialog.show()
     assert badges(import_dialog)[0] == "OK"
-    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 12 steps")
+    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 13 steps")
 
 
 @pytest.fixture
