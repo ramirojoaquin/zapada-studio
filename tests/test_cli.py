@@ -42,7 +42,7 @@ def test_the_help_lists_every_command_and_exits_with_0(word, capsys):
 
 def test_an_unknown_command_exits_with_1_and_says_so_on_stderr(capsys):
     assert cli.main(["no-existe"]) == cli.EXIT_USAGE
-    assert "Comando desconocido: no-existe" in capsys.readouterr().err
+    assert "Unknown command: no-existe" in capsys.readouterr().err
 
 
 def test_it_dispatches_the_command_with_the_rest_of_the_arguments(monkeypatch):

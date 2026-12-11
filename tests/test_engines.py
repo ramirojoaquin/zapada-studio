@@ -139,14 +139,14 @@ def test_the_engine_exit_code_is_propagated():
 def test_a_missing_engine_exits_with_127(capsys, tmp_path):
     invocation = engines.Invocation([str(tmp_path / "no-existe")], dict(os.environ))
     assert engines.run_invocation(invocation) == engines.EXIT_NOT_FOUND
-    assert "No se encontró" in capsys.readouterr().err
+    assert "Not found" in capsys.readouterr().err
 
 
 def test_an_engine_that_cannot_run_exits_with_126(capsys, tmp_path):
     archive = tmp_path / "datos"
     archive.write_text("no es un programa", encoding="utf-8")
     assert engines.run_invocation(engines.Invocation([str(archive)], dict(os.environ))) == engines.EXIT_NOT_EXECUTABLE
-    assert "No se pudo ejecutar" in capsys.readouterr().err
+    assert "Could not run" in capsys.readouterr().err
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="signals between processes are POSIX")

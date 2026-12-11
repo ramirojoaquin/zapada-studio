@@ -252,7 +252,7 @@ def test_a_band_work_after_a_piano_solo_brings_the_mixer_back(qtbot, window, tmp
     assert len(panel(window).rows) == 14
 
 
-# Panel Pistas: filas, hijas, atajos y optimizar (TRK-01 a TRK-04, TRK-07, TRK-14)
+# Tracks panel: rows, children, shortcuts and optimize (TRK-01 to TRK-04, TRK-07, TRK-14)
 
 
 def test_t_opens_and_closes_the_tracks_panel(qtbot, window, tmp_path):

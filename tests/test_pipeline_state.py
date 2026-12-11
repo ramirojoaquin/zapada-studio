@@ -169,7 +169,7 @@ def test_asking_detection_for_fixed_lyrics_outdates_them(tmp_path):
     assert pipeline.derive_stage_state(paths, "lyrics").outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
 
 
-def test_an_invalid_language_in_obra_json_does_not_break_the_state(tmp_path, caplog):
+def test_an_invalid_language_in_work_json_does_not_break_the_state(tmp_path, caplog):
     paths = work_with_lyrics(tmp_path, "es", "detected")
     document = json.loads(paths.work_file.read_text())
     write_file(paths.work_file, json.dumps({**document, "lyrics_language": 3}), 1000)

@@ -25,7 +25,7 @@ def make_work(root, document) -> WorkPaths:
     return paths
 
 
-def test_a_work_without_obra_json_reads_as_empty_but_is_required_elsewhere(tmp_path):
+def test_a_work_without_work_json_reads_as_empty_but_is_required_elsewhere(tmp_path):
     paths = WorkPaths(tmp_path)
     assert read_work_document(paths) == {}
     with pytest.raises(CodedError) as caught:
@@ -34,7 +34,7 @@ def test_a_work_without_obra_json_reads_as_empty_but_is_required_elsewhere(tmp_p
 
 
 @pytest.mark.parametrize("content", ["{broken", "[]", "3", "\"text\""])
-def test_an_obra_json_that_is_not_an_object_is_a_coded_error(tmp_path, content):
+def test_an_work_json_that_is_not_an_object_is_a_coded_error(tmp_path, content):
     paths = make_work(tmp_path, content)
     with pytest.raises(CodedError) as caught:
         load_work(tmp_path)

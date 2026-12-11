@@ -74,14 +74,14 @@ def test_the_realtime_cap_is_only_applied_where_resource_exists(monkeypatch):
 
     def without_resource(name, *arguments, **keywords):
         if name == "resource":
-            raise ImportError("sin resource (Windows)")
+            raise ImportError("no resource module (Windows)")
         return real_import(name, *arguments, **keywords)
 
     monkeypatch.setattr(builtins, "__import__", without_resource)
     assert audio_output.limit_realtime_cpu() is False
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_RTTIME es de Linux")
+@pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_RTTIME is Linux only")
 def test_the_realtime_cap_is_set_on_linux():
     """In a separate process: lowering the hard limit cannot be undone."""
     code = ("import resource; from zapada.audio import audio_output; "
@@ -108,7 +108,7 @@ def test_the_file_locks_exclude_each_other_between_threads_and_processes(tmp_pat
     other.release()
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="flock(1) es de POSIX")
+@pytest.mark.skipif(sys.platform == "win32", reason="flock(1) is POSIX only")
 def test_the_gpu_lock_coexists_with_the_external_flock(tmp_path):
     """The queue and the manual runs (`flock file command`) have to exclude each other."""
     path = tmp_path / "gpu.lock"

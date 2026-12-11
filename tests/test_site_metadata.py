@@ -89,7 +89,7 @@ def test_the_site_cover_becomes_the_thumbnail_when_there_is_no_video(tmp_path, m
 
 def test_a_failed_cover_download_does_not_fail_the_import(tmp_path, monkeypatch):
     def fail(url):
-        raise media_listing.FetchError("thumbnail-download-failed", "sin red", url=url)
+        raise media_listing.FetchError("thumbnail-download-failed", "no network", url=url)
 
     monkeypatch.setattr(fetch, "download_thumbnail_bytes", fail)
     info_file = tmp_path / ".info.json"

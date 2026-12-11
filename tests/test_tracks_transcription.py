@@ -160,7 +160,7 @@ def test_a_failing_part_does_not_stop_the_others_and_fails_the_stage(tmp_path, f
 
     def fail_the_bass(work_root, track, instrument, reporter, instrument_choice):
         if track == "bass":
-            raise CodedError("pitch-engine-failed", "motor caído")
+            raise CodedError("pitch-engine-failed", "engine down")
         return working(work_root, track, instrument, reporter)
 
     monkeypatch.setattr(tracks_transcription, "transcribe_track", fail_the_bass)

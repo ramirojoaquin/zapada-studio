@@ -34,7 +34,7 @@ from zapada.works.work import WorkPaths
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 LEFT = Qt.MouseButton.LeftButton
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 @pytest.fixture

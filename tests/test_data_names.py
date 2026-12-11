@@ -27,8 +27,8 @@ def test_each_catalog_profile_has_an_english_name_and_its_translation_is_the_sto
     assert instruments
     ids = {item.id for item in instruments}
     missing = sorted(ids - set(data_names.INSTRUMENT_NAMES))
-    assert not missing, f"fichas sin nombre en inglés en data_names.INSTRUMENT_NAMES: {missing}"
-    assert not set(data_names.INSTRUMENT_NAMES) - ids, "ids que ya no están en el catálogo"
+    assert not missing, f"entries without an English name in data_names.INSTRUMENT_NAMES: {missing}"
+    assert not set(data_names.INSTRUMENT_NAMES) - ids, "ids that are no longer in the catalog"
     for item in instruments:
         assert data_names.instrument_name(item.id, item.name) == data_names.INSTRUMENT_NAMES[item.id]
     install_language("es")

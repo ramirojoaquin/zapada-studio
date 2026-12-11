@@ -18,7 +18,7 @@ def rule_body(style_sheet: str, selector: str) -> str:
     for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", without_comments):
         if selector in (part.strip() for part in selectors.split(",")):
             return body
-    raise AssertionError(f"La hoja de estilos no define {selector}")
+    raise AssertionError(f"The style sheet does not define {selector}")
 
 
 @pytest.mark.parametrize("widget", ["QCheckBox", "QRadioButton"])

@@ -29,9 +29,9 @@ MUSESCORE = locations.bin_dir() / "MuseScore4.AppImage"
 FIXTURE_PITCHES = [41, 48, 52, 55, 55, 72, 74, 76, 77, 79, 81, 84, 86]
 RIGHT_HAND_PITCHES = [72, 74, 76, 77, 79, 81, 84, 86]
 
-needs_engine = pytest.mark.skipif(not HAS_OMR_ENGINE, reason="falta el extra omr (uv sync --extra engines)")
+needs_engine = pytest.mark.skipif(not HAS_OMR_ENGINE, reason="needs the omr extra (uv sync --extra engines)")
 needs_audiveris = pytest.mark.skipif(not (HAS_OMR_ENGINE and AUDIVERIS.exists() and MUSESCORE.is_file()),
-                                     reason="hacen falta Audiveris y MuseScore")
+                                     reason="needs Audiveris and MuseScore")
 
 
 @pytest.mark.parametrize("suffix", SCORE_OPTICAL_SUFFIXES + SCORE_NOTATION_SUFFIXES)

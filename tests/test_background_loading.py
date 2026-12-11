@@ -146,7 +146,7 @@ def test_an_unreadable_library_is_reported(qtbot, monkeypatch):
     from zapada.app.library.library_view import LibraryView
 
     def broken() -> list:
-        raise PermissionError("sin permiso para leer ~/projects")
+        raise PermissionError("no permission to read ~/projects")
 
     monkeypatch.setattr(library, "find_works", broken)
     view = LibraryView()

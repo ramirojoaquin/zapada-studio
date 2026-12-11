@@ -19,7 +19,7 @@ from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("english")
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
          for index in range(6)]
 MISSING_TOOLTIP = ("Runs in order: Analyze spectrogram, Generate score, Read the chords from the audio, "

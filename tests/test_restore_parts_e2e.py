@@ -55,7 +55,7 @@ def saved_panels(root):
     return read_view_file(root / "Transcription" / VIEW_FILE_NAME).panels
 
 
-def open_visor_menu(qtbot, window):
+def open_viewer_menu(qtbot, window):
     click(window.header.part_buttons[HEADER["viewer"]])
     menu = window.work_view.stage_slots.viewer_menu
     qtbot.waitUntil(menu.isVisible)
@@ -84,7 +84,7 @@ def test_a_part_of_the_piano_viewer_comes_back_with_its_strip_and_the_viewer_men
 
     click(CLOSE_BUTTONS[part](stage))
     assert button.isVisible()
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     action = menu.part_action_for(part)
     assert action is not None and action.isCheckable() and not action.isChecked()
     assert action.text().endswith("\t" + SHORTCUTS[part])
@@ -94,7 +94,7 @@ def test_a_part_of_the_piano_viewer_comes_back_with_its_strip_and_the_viewer_men
     assert stage.visible_parts[part] and not button.isVisible()
     qtbot.waitUntil(lambda: saved_panels(root)[part] is True, timeout=3000)
 
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     assert menu.part_action_for(part).isChecked()
     menu.hide()
 
@@ -125,7 +125,7 @@ def test_hiding_the_last_part_removes_the_piano_and_the_menu_brings_it_back_with
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
     click(stage.keyboard_strip.close_button)
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     click_menu_action(qtbot, menu, menu.part_action_for("roll"))
     assert not stage.visible_parts["roll"] and stage.shown_viewers() == ()
     assert stage.viewer_restore_button.isVisible()
@@ -152,7 +152,7 @@ def test_the_closed_video_comes_back_with_its_strip_and_the_viewer_menu(qtbot, w
     click(button)
     assert stage.visible_parts["video"] and not button.isVisible()
     click_close_video(qtbot, stage)
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     assert not menu.part_action_for("video").isChecked()
     click_menu_action(qtbot, menu, menu.part_action_for("video"))
     assert stage.visible_parts["video"] and not button.isVisible()
@@ -171,10 +171,10 @@ def test_the_strips_are_not_offered_in_full_screen(qtbot, window, tmp_path):
 
 def test_the_piano_parts_are_not_offered_in_the_menu_of_another_viewer(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     click_menu_action(qtbot, menu, menu.action_for("roll"))
     assert view.stage.shown_viewers() == ("roll",)
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     assert menu.part_action_for("video") is not None
     assert menu.part_action_for("keyboard") is None and menu.part_action_for("roll") is None
     menu.hide()
@@ -196,7 +196,7 @@ def test_an_organ_track_in_the_piano_viewer_also_comes_back(qtbot, window, tmp_p
         click(stage.restore_buttons[part])
         assert stage.visible_parts[part] and not stage.restore_buttons[part].isVisible()
     click(stage.roll_toolbar.close_button)
-    menu = open_visor_menu(qtbot, window)
+    menu = open_viewer_menu(qtbot, window)
     click_menu_action(qtbot, menu, menu.part_action_for("roll"))
     assert stage.visible_parts["roll"]
 
@@ -208,10 +208,10 @@ def test_each_viewer_closed_with_its_x_comes_back_with_the_strip_and_the_viewer_
     stage = view.stage
     assert stage.shown_viewers() == ("piano",)
     if viewer != "piano":
-        menu = open_visor_menu(qtbot, window)
+        menu = open_viewer_menu(qtbot, window)
         action = menu.action_for(viewer)
         if not action.isEnabled():
-            pytest.skip(f"{viewer} no sirve para esta parte")
+            pytest.skip(f"{viewer} does not fit this part")
         click_menu_action(qtbot, menu, action)
     assert stage.shown_viewers()[0] == viewer
     click(bar(window, viewer).close_button)

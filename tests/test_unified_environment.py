@@ -32,7 +32,7 @@ def test_the_cli_and_the_engine_table_do_not_import_torch():
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="falta el extra omr (uv sync --extra engines)")
+@pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="needs the omr extra (uv sync --extra engines)")
 def test_the_score_stage_finds_librosa_and_music21_in_the_same_environment():
     """The separate-environment bug: omr_tools.score_cli imports zapada.transcription.line_audio, which imports
     librosa."""
@@ -46,5 +46,5 @@ def test_the_score_stage_finds_librosa_and_music21_in_the_same_environment():
 def test_each_engine_runs_with_the_app_python(name):
     engine = engines.ENGINES[name]
     if not engine.is_available():
-        pytest.skip("falta el extra del motor (uv sync --extra engines)")
+        pytest.skip("needs the engine extra (uv sync --extra engines)")
     assert engine.interpreter({}) == Path(sys.executable)

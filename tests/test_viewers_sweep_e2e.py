@@ -127,7 +127,7 @@ def test_the_guitar_says_it_could_not_load_if_the_reading_fails(qtbot, window, t
     canvas = guitar_viewer_over_part(qtbot, window, "guitar")
     qtbot.waitUntil(lambda: canvas.status == "failed", timeout=15000)
     assert [text for text, _style in canvas._status_lines()] == ["Could not load the notes."]
-    painted_without_error(canvas, caplog, allowed="Falló en segundo plano")
+    painted_without_error(canvas, caplog, allowed="Failed in the background")
 
 
 def test_the_guitar_says_the_part_has_no_notes_only_when_it_really_has_none(qtbot, window, tmp_path, caplog):

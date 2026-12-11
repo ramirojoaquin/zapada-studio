@@ -14,7 +14,7 @@ from zapada.works.media import MediaKind
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_DETECT, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.work import WorkPaths
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 def make_paths(root: Path, document: dict | None = None) -> WorkPaths:

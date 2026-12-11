@@ -224,5 +224,5 @@ def test_gpu_frame_at_60_fps_at_1080p_width_with_5000_notes():
         timings.append((time.perf_counter() - started) * 1000)
     median = statistics.median(timings[10:])
     p95 = sorted(timings[10:])[int(len(timings[10:]) * 0.95)]
-    print(f"\nfalling roll 1920x700, 6 s, 5000 notas, armado del cuadro: mediana {median:.2f} ms, p95 {p95:.2f} ms")
+    print(f"\nfalling roll 1920x700, 6 s, 5000 notes, frame build: median {median:.2f} ms, p95 {p95:.2f} ms")
     assert median < FRAME_BUDGET_MS / 2

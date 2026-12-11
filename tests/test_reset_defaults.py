@@ -113,14 +113,14 @@ def test_practice_restores_the_three_fields(qtbot):
 
     panel = PracticePanel(Signals())
     qtbot.addWidget(panel)
-    for field, valor in ((panel.start_spin, DEFAULT_START_PERCENT), (panel.step_spin, DEFAULT_STEP_PERCENT),
+    for field, value in ((panel.start_spin, DEFAULT_START_PERCENT), (panel.step_spin, DEFAULT_STEP_PERCENT),
                          (panel.repetitions_spin, DEFAULT_REPETITIONS)):
         field.setValue(field.maximum())
         for child in (field, field.lineEdit()):
             field.setValue(field.maximum())
             with qtbot.waitSignal(field.valueChanged):
                 right_click(child)
-            assert field.value() == valor
+            assert field.value() == value
         assert_track(field)
 
 

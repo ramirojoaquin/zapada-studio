@@ -166,7 +166,7 @@ def test_the_viewers_stack_under_the_band_and_the_frame_depends_only_on_time(wor
     assert first != stage.render(45)
     pixels = image_bytes(first).reshape(360, 640, 4)
     background = np.array([theme.BACKGROUND.blue(), theme.BACKGROUND.green(), theme.BACKGROUND.red(), 255])
-    assert (pixels[:144] == background).all(), "la franja del video la pone ffmpeg"
+    assert (pixels[:144] == background).all(), "ffmpeg draws the video band"
     assert not (pixels[144:] == background).all()
     # The 2 viewers with the 3:2 proportion: the piano keyboard is in the first and the tablature in the second.
     piano_bottom = 144 + round(216 * 3 / 5)
@@ -174,8 +174,8 @@ def test_the_viewers_stack_under_the_band_and_the_frame_depends_only_on_time(wor
     def row_lightness(y: int) -> float:
         return float(np.median([first.pixelColor(x, y).lightness() for x in range(0, 640, 3)]))
 
-    assert row_lightness(piano_bottom - 6) > 150, "teclas blancas al pie del piano"
-    assert row_lightness(piano_bottom + 20) < 80, "fondo oscuro de la tablatura"
+    assert row_lightness(piano_bottom - 6) > 150, "white keys at the bottom of the piano"
+    assert row_lightness(piano_bottom + 20) < 80, "dark background of the tablature"
 
 
 def test_the_transposition_shifts_the_lit_keys(work, tmp_path):
@@ -304,7 +304,7 @@ def test_the_job_leaves_a_valid_mp4_of_a_5_second_work(tmp_path):
     assert video["color_space"] == "bt709" and int(video["nb_frames"]) == 120
     assert audio["codec_name"] == "aac"
     assert float(probe(output)["format"]["duration"]) == pytest.approx(5.0 / 1.25, abs=0.05)
-    assert sorted(path.name for path in output.parent.iterdir()) == ["corta.mp4"], "sin intermedios"
+    assert sorted(path.name for path in output.parent.iterdir()) == ["corta.mp4"], "no intermediate files"
 
 
 def test_cancelling_the_job_leaves_nothing_half_written(tmp_path):

@@ -189,7 +189,7 @@ def test_pan_is_one_undo_step_and_restores_the_strip(qtbot, window, band_work):
     qtbot.waitUntil(lambda: tile.pan.value() == 0, timeout=3000)
 
 
-def test_yo_toco_and_abrir_on_the_strip_act_like_the_lane_buttons(qtbot, window, band_work):
+def test_play_along_and_open_on_the_strip_act_like_the_lane_buttons(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     view = window.work_view
     open_mixer(qtbot, window)
@@ -250,7 +250,7 @@ def test_the_meters_move_while_playing_and_stop_when_paused(qtbot, window, band_
     qtbot.waitUntil(lambda: max(tile.meter.shown()) < 0.05, timeout=5000)
 
 
-def test_abrir_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, window, band_work):
+def test_open_on_a_strip_with_the_mixer_maximized_shows_the_part_viewer(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     view = window.work_view
     open_mixer(qtbot, window)

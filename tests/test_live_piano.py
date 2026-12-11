@@ -213,7 +213,7 @@ def real_synth():
     from zapada.audio.soundfont import find_piano_sfz
 
     if find_libsfizz() is None or find_piano_sfz() is None:
-        pytest.skip("hacen falta libsfizz y el piano abierto (zapada-studio install-piano-sound)")
+        pytest.skip("needs libsfizz and the open piano (zapada-studio install-piano-sound)")
     return load_sfizz_synth()
 
 

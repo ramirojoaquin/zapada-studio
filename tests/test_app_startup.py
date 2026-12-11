@@ -45,8 +45,8 @@ def test_the_app_starts_through_its_entry_point_without_errors(tmp_path: Path):
             process.terminate()
             process.wait(timeout=30)
     output = log_path.read_text(encoding="utf-8", errors="replace")
-    assert is_running, f"la app terminó sola al arrancar:\n{output}"
-    assert any(marker in output for marker in READY_MARKERS), f"la app no llegó a mostrar la ventana:\n{output}"
+    assert is_running, f"the app ended on its own while starting:\n{output}"
+    assert any(marker in output for marker in READY_MARKERS), f"the app never showed the window:\n{output}"
     # Without the piano installed, its notice comes out as an error and that is expected: it does not count.
     errors = [line for line in output.splitlines()
               if any(marker in line for marker in ERROR_MARKERS) and not any(ready in line for ready in READY_MARKERS)]

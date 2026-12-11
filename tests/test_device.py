@@ -41,7 +41,7 @@ def test_without_physical_core_data_the_available_cpus_are_counted(monkeypatch):
 def test_without_cpu_affinity_all_the_logical_ones_are_used(monkeypatch):
     class WithoutAffinity:
         def cpu_affinity(self):
-            raise AttributeError("macOS no informa la afinidad")
+            raise AttributeError("macOS does not report the affinity")
 
     monkeypatch.setattr(device.psutil, "Process", WithoutAffinity)
     monkeypatch.setattr(os, "cpu_count", lambda: 4)

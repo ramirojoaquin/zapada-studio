@@ -91,9 +91,9 @@ def test_the_hit_that_crosses_the_block_edge_continues_in_the_next():
     track = click_enabled(ClickGrid(np.array([0.0]), np.array([False])))
     first = np.zeros((2, 100), dtype=np.float32)
     track.render(first, 0.0, 1.0)
-    segundo = np.zeros((2, 100), dtype=np.float32)
-    track.render(segundo, 100 / RATE, 1.0)
-    assert segundo[0].any()
+    second = np.zeros((2, 100), dtype=np.float32)
+    track.render(second, 100 / RATE, 1.0)
+    assert second[0].any()
 
 
 def test_the_loop_returns_from_b_to_a_inside_the_block():

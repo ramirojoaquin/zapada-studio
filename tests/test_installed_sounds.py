@@ -37,7 +37,7 @@ SEARCH_SEMITONES = 7
 PIANO = INSTRUMENT_SOUNDS["piano"]
 
 pytestmark = pytest.mark.skipif(find_sfizz_render() is None or not instrument_sounds.sounds_dir().is_dir(),
-                                reason="sin sfizz_render ni biblioteca de sonidos")
+                                reason="no sfizz_render or sound library")
 
 
 def sampled_sounds() -> dict[InstrumentSound, list[str]]:
@@ -66,7 +66,7 @@ def pitches_to_check(low: int, high: int) -> list[int]:
 
 def render_notes(sound: InstrumentSound, pitches: list[int], tmp_path: Path) -> tuple[numpy.ndarray, str]:
     resolved = instrument_sounds.resolve_sound_for(sound)
-    assert resolved.sfz is not None, f"{sound.sampled} no está instalado"
+    assert resolved.sfz is not None, f"{sound.sampled} is not installed"
     notes = [{"pitch": pitch, "start": 0.3 + index * NOTE_SPACING, "end": 0.3 + index * NOTE_SPACING + NOTE_SECONDS,
               "velocity": 90} for index, pitch in enumerate(pitches)]
     midi_path, wav_path = tmp_path / "notes.mid", tmp_path / "notes.wav"
@@ -128,8 +128,8 @@ def test_pitched_sound_plays_every_note_in_tune(sound: InstrumentSound, tmp_path
         cents = cents_off(samples, index, expected)
         if abs(cents) > MAXIMUM_CENTS:
             out_of_tune.append((pitch, round(cents)))
-    assert not mute, f"notas mudas: {mute}"
-    assert not out_of_tune, f"notas desafinadas (nota, centésimas): {out_of_tune}"
+    assert not mute, f"silent notes: {mute}"
+    assert not out_of_tune, f"out of tune notes (note, cents): {out_of_tune}"
 
 
 @pytest.mark.parametrize("sound", list(PITCHED), ids=lambda sound: "+".join(PITCHED[sound]))
@@ -154,7 +154,7 @@ def test_every_drum_note_the_app_uses_sounds(tmp_path: Path) -> None:
     sound = INSTRUMENT_SOUNDS["drum-kit"]
     resolved = instrument_sounds.resolve_sound_for(sound)
     if resolved.sfz is None:
-        pytest.skip("Naked Drums no está instalado")
+        pytest.skip("Naked Drums is not installed")
     pieces = percussion.load_pieces()
     pitches = [piece.gm_note for piece in pieces]
     notes = [{"pitch": pitch, "start": 0.3 + index * NOTE_SPACING, "end": 0.4 + index * NOTE_SPACING, "velocity": 100}

@@ -93,7 +93,7 @@ def test_each_color_blindness_data_color_contrasts_with_the_background(backgroun
     colors = {"derecha": palette.right_hand, "izquierda": palette.left_hand, "comparar": palette.compare,
               "acierto": palette.success, "error": palette.danger, **palette.tracks, **palette.families}
     for name, color in colors.items():
-        assert contrast(color, background) >= MINIMUM_CONTRAST, f"{name} {color} contrasta poco con {background}"
+        assert contrast(color, background) >= MINIMUM_CONTRAST, f"{name} {color} has low contrast on {background}"
 
 
 @pytest.mark.parametrize("palette_name", color_palettes.PALETTE_NAMES)
@@ -106,9 +106,9 @@ def test_in_light_each_data_color_contrasts_with_the_paper(palette_name, backgro
     texts = {"acierto": palette.success, "error": palette.danger, "derecha sonando": palette.right_hand_sounding,
              "izquierda sonando": palette.left_hand_sounding}
     for name, color in graphics.items():
-        assert contrast(color, background) >= MINIMUM_CONTRAST, f"{name} {color} contrasta poco con {background}"
+        assert contrast(color, background) >= MINIMUM_CONTRAST, f"{name} {color} has low contrast on {background}"
     for name, color in texts.items():
-        assert contrast(color, background) >= 4.5, f"{name} {color} no se lee sobre {background}"
+        assert contrast(color, background) >= 4.5, f"{name} {color} is not readable on {background}"
 
 
 @pytest.mark.parametrize("palette_name", color_palettes.PALETTE_NAMES)

@@ -228,7 +228,7 @@ def pixel_at(path: Path, seconds: float, x: int, y: int) -> tuple[int, int, int]
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
                           "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
                          capture_output=True, check=True).stdout
-    assert len(raw) == 3, f"sin cuadro en {seconds}"
+    assert len(raw) == 3, f"no frame at {seconds}"
     return raw[0], raw[1], raw[2]
 
 

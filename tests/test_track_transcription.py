@@ -400,7 +400,7 @@ def test_a_missing_engine_environment_is_reported(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(not engines.ENGINES["pitch"].is_available(),
-                    reason="engines/pitch no está instalado")
+                    reason="engines/pitch is not installed")
 @pytest.mark.parametrize("engine", ["basic-pitch", "swift-f0"])
 def test_the_real_engine_finds_a_held_tone(tmp_path, engine):
     seconds = 2.0
@@ -546,7 +546,7 @@ def test_the_section_check_reaches_the_pitch_engine_command(tmp_path):
 
 
 @pytest.mark.skipif(not engines.ENGINES["pitch"].is_available(),
-                    reason="engines/pitch no está instalado")
+                    reason="engines/pitch is not installed")
 @pytest.mark.parametrize("frequencies, engine, is_section", [
     ((220.0,), "swift-f0", False),
     ((220.0, 277.18), "basic-pitch", True),
@@ -607,7 +607,7 @@ def plucked_string(frequency: float, seconds: float) -> np.ndarray:
 
 @pytest.mark.gpu
 @pytest.mark.skipif(not engines.ENGINES["transkun"].is_available(),
-                    reason="engines/transkun no está instalado")
+                    reason="engines/transkun is not installed")
 def test_the_real_transkun_engine_finds_a_plucked_string(tmp_path, monkeypatch):
     monkeypatch.setenv("ZAPADA_DEVICE", "cpu")
     audio = tmp_path / "cuerda.flac"

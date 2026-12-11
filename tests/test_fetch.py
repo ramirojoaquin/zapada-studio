@@ -260,7 +260,7 @@ def test_url_import_extracts_the_audio_and_announces_it_before_the_video_finishe
 
     def fake_download(url, selector, name, directory, reporter, info_file=None, group=None):
         if name == "video":
-            assert video_released.wait(5), "el audio nunca avisó que estaba listo"
+            assert video_released.wait(5), "the audio never announced it was ready"
             order.append("video-downloaded")
         else:
             order.append("audio-downloaded")
@@ -334,7 +334,7 @@ def test_redoing_fetch_keeps_what_the_user_chose(tmp_path):
     assert document["duration"] == 61.5 and document["id"] == "new" and document["uploader"] == "Site"
 
 
-def test_redoing_fetch_replaces_an_unreadable_obra_json(tmp_path):
+def test_redoing_fetch_replaces_an_unreadable_work_json(tmp_path):
     paths = fetch.WorkPaths(tmp_path)
     paths.transcription_dir.mkdir(parents=True)
     paths.work_file.write_text("[]", encoding="utf-8")

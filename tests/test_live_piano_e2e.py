@@ -22,7 +22,7 @@ from zapada.errors import CodedError
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 class SilentSynth:

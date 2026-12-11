@@ -305,7 +305,7 @@ def save_mixes(root: str, count: int) -> None:
         save_mix_state(paths, MixState(tracks={"bass": TrackSettings(volume_percent=index)}))
 
 
-def test_saving_the_mix_while_another_process_updates_obra_json_loses_nothing(tmp_path):
+def test_saving_the_mix_while_another_process_updates_work_json_loses_nothing(tmp_path):
     import multiprocessing
 
     from zapada.works.work import read_work_document, update_work_document

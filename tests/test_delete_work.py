@@ -193,15 +193,15 @@ def test_the_confirmation_names_the_work_and_uses_the_danger_button(qtbot, monke
     captured = {}
 
     def run_action(box):
-        captured["texto"] = box.text() + box.informativeText()
-        captured["peligro"] = [button for button in box.buttons() if button.property("variant") == "danger-solid"]
-        captured["cancelar"] = box.defaultButton().text()
+        captured["text"] = box.text() + box.informativeText()
+        captured["danger"] = [button for button in box.buttons() if button.property("variant") == "danger-solid"]
+        captured["cancel"] = box.defaultButton().text()
 
     monkeypatch.setattr(QMessageBox, "exec", run_action)
     assert work_dialogs.confirm_work_deletion("Nocturno 9") is False
-    assert "Nocturno 9" in captured["texto"] and "trash" in captured["texto"]
-    assert len(captured["peligro"]) == 1
-    assert captured["cancelar"].replace("&", "") == "Cancel"
+    assert "Nocturno 9" in captured["text"] and "trash" in captured["text"]
+    assert len(captured["danger"]) == 1
+    assert captured["cancel"].replace("&", "") == "Cancel"
 
 
 def test_the_toast_of_a_library_error_follows_the_language(qtbot, window, tmp_path, monkeypatch):

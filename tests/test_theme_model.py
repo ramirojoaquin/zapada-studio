@@ -94,7 +94,7 @@ def test_follow_system_follows_the_scheme_and_its_changes(qapp, monkeypatch):
     theme.apply_theme(theme.DARK, qapp)
     scheme["value"] = theme.LIGHT
     QGuiApplication.styleHints().colorSchemeChanged.emit(Qt.ColorScheme.Light)
-    assert theme.active_theme() == theme.DARK, "con un tema fijo el sistema no lo cambia"
+    assert theme.active_theme() == theme.DARK, "with a fixed theme the system does not change it"
 
 
 def test_the_system_without_a_scheme_is_dark(qapp):

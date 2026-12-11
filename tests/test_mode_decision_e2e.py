@@ -169,7 +169,7 @@ def test_change_the_mode_during_the_countdown_stops_it_and_asks(qtbot, window, d
     clock.now += 3600
     qtbot.wait(500)
     assert session.mode_question == ModeQuestion.CHOOSING
-    assert "separate-stems" not in stages(session), "la cuenta no sigue cuando pidió cambiar"
+    assert "separate-stems" not in stages(session), "the countdown stops when a change was asked for"
     click(decision.mode_buttons[MODE_ORCHESTRA])
     assert not decision.isVisible() and not panel.isVisible()
     # Piano solo and orchestra transcribe the mix and are separated too (every mode separates).
@@ -203,7 +203,7 @@ def test_in_the_background_a_safe_detection_continues_by_itself(qtbot, window, d
     progress.close()
     finish_detection(window, session, SAFE_BAND)
     qtbot.wait(300)
-    assert not progress.isVisible(), "una detección segura no trae la ventana al frente"
+    assert not progress.isVisible(), "a confident detection does not bring the window to the front"
     assert session.mode_question == ModeQuestion.COUNTDOWN
     clock.now += 11
     qtbot.waitUntil(lambda: "separate-stems" in stages(session), timeout=2000)
@@ -243,7 +243,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert panel.message.text() == ("It is not clear whether it is a band or an orchestra. "
                                     "It is waiting for your decision.")
     analyze = next(job for job in session.jobs if job.stage == "analyze")
-    assert analyze.is_active, "el análisis, común a banda y orquesta, ya está en la cola"
+    assert analyze.is_active, "the analysis, common to band and orchestra, is already queued"
     # Band and orchestra both separate: the separation runs meanwhile, the transcription waits for the mode.
     assert "separate-stems" in stages(session) and "transcribe-audio" not in stages(session)
     qtbot.wait(400)
@@ -268,7 +268,7 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert preview.is_playing
     click(decision.change_button)
     click(decision.mode_buttons[MODE_BAND])
-    assert not preview.is_playing, "elegir el modo frena la escucha"
+    assert not preview.is_playing, "choosing the mode stops the preview"
     assert not panel.isVisible()
     assert stages(session)[-2:] == ["separate-stems", "curate-stems"] and "transcribe-audio" not in stages(session)
     stored = stored_mode(session)

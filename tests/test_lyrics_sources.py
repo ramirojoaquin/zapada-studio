@@ -111,7 +111,7 @@ def test_client_waits_after_429_and_reports_unreachable():
     assert second.value.info.code == "lyrics-lrclib-busy" and len(calls) == 1
 
     def broken(request, timeout):
-        raise urllib.error.URLError("sin red")
+        raise urllib.error.URLError("no network")
 
     with pytest.raises(CodedError) as unreachable:
         LrclibClient("http://lrclib.test", broken).search("x")

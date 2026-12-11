@@ -46,7 +46,7 @@ BASS_NOTES = [{"pitch": pitch, "start": 0.5 + index, "end": 1.3 + index, "veloci
 # Position of each button in the header (VIS-08): video, Viewer, Split and sidebar.
 HEADER = {"video": 0, "viewer": 1, "split": 2, "sidebar": 3}
 FAKE_ENGINE = '''#!{python}
-"""motor simulado: anuncia el paso, avanza a la mitad y espera el archivo `release` para escribir las notas."""
+"""Fake engine: announces the step, goes halfway and waits for the `release` file to write the notes."""
 import shutil
 import sys
 import time

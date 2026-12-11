@@ -41,9 +41,9 @@ def test_step_context_emits_fail_and_reraises():
     stream = io.StringIO()
     reporter = ProgressReporter(stream)
     with pytest.raises(RuntimeError), reporter.step("proxy"):
-        raise RuntimeError("ffmpeg murió")
+        raise RuntimeError("ffmpeg died")
     assert read_events(stream)[-1] == {"event": "fail", "step": "proxy",
-                                         "error": {"code": "", "params": {}, "detail": "ffmpeg murió"}}
+                                         "error": {"code": "", "params": {}, "detail": "ffmpeg died"}}
 
 
 def test_update_throttles_and_measures_rate_from_the_first_point():

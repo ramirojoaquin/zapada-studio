@@ -93,7 +93,7 @@ def test_the_failure_of_one_text_does_not_cut_the_others(qtbot, caplog):
     qtbot.addWidget(label)
 
     def broken() -> None:
-        raise ValueError("falla a propósito")
+        raise ValueError("fails on purpose")
 
     on_language_change(label, broken)
     bind_text(label, lambda: translate("Viewers", "Part"))
@@ -102,7 +102,7 @@ def test_the_failure_of_one_text_does_not_cut_the_others(qtbot, caplog):
         assert label.text() == "Parte"
     finally:
         install_language("en")
-    assert "No se pudo rehacer un texto" in caplog.text
+    assert "Could not rebuild a text" in caplog.text
 
 
 def test_an_owner_whose_wrapper_is_freed_is_not_confused_with_the_next(qtbot):

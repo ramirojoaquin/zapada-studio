@@ -103,7 +103,7 @@ def test_fluidsynth_command():
 def test_each_shortcut_is_in_the_guide():
     text = DOCS.read_text(encoding="utf-8")
     missing = [spec.label for spec in SHORTCUTS if spec.label not in text]
-    assert not missing, f"faltan en docs/app.md: {missing}"
+    assert not missing, f"missing in docs/app.md: {missing}"
 
 
 def test_shortcuts_have_no_duplicates():

@@ -226,7 +226,7 @@ def test_a_failed_detection_queues_nothing_more(window, monkeypatch):
     assert not session.has_follow_up
 
 
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 
 
 def make_audio_work(root: Path) -> Path:

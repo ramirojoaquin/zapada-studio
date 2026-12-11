@@ -264,7 +264,7 @@ def test_the_palette_actions_exist_and_the_search_one_opens_the_dialog_on_the_se
     assert seen["focus"]
 
 
-@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 def test_the_cover_and_artist_from_an_audio_source_without_video_show_on_the_library_card(
         qtbot, window, monkeypatch, tmp_path):
     root = tmp_path / "quick" / "soundcloud"

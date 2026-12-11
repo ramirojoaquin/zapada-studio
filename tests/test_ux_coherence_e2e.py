@@ -48,7 +48,7 @@ def test_practice_shortcuts_have_consistent_names():
     seen: list[str] = []
     for spec in SHORTCUTS:
         if not seen or seen[-1] != spec.menu:
-            assert spec.menu not in seen, f"El grupo {spec.menu} aparece partido"
+            assert spec.menu not in seen, f"The group {spec.menu} shows up split"
             seen.append(spec.menu)
     assert "Practice" in seen
 

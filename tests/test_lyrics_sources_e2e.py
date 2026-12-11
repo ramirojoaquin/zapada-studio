@@ -169,7 +169,7 @@ def test_searching_lrclib_chooses_a_result_and_queues_the_alignment(qtbot, opene
     choose_source(qtbot, section, "search")
     dialog = view.search_dialog
     assert dialog.isVisible() and dialog.title_edit.text() == "Prueba"
-    assert lrclib_server == [], "nada sale a la red hasta que se aprieta Buscar"
+    assert lrclib_server == [], "nothing goes to the network until Search is pressed"
     dialog.title_edit.setText("Canción")
     dialog.artist_edit.setText("Ana")
     click(dialog.search_button)
@@ -312,7 +312,7 @@ def test_redoing_the_lyrics_in_the_jobs_panel_asks_and_cancelling_keeps_them(qtb
     click(row.action)
     assert row.confirm_box.isVisible() and enqueued.questions == 0
     click(row.confirm_button)
-    assert enqueued.questions == 1, "Redo debe pedir confirmación de la letra corregida"
+    assert enqueued.questions == 1, "Redo must ask to confirm the corrected lyrics"
     assert enqueued.calls == [] and paths.lyrics_file.read_bytes() == before
     enqueued.answer = True
     click(row.action)
@@ -372,7 +372,7 @@ def with_open_palette(window, act) -> None:
     assert QTest.qWaitForWindowActive(window)
     QTimer.singleShot(0, run_when_open)
     QTest.keyClick(window, Qt.Key.Key_K, Qt.KeyboardModifier.ControlModifier)
-    assert opened_flag, "Ctrl+K no abrió la paleta"
+    assert opened_flag, "Ctrl+K did not open the palette"
     if errors:
         raise errors[0]
 
@@ -392,7 +392,7 @@ def test_the_palette_offers_the_lyrics_actions(qtbot, window, opened, lrclib_ser
     with_open_palette(window, choose)
     assert {"Search lyrics on LRCLIB...", "Paste lyrics...", "Open .lrc file...", "Back to Whisper lyrics",
             "Edit lyrics..."} <= set(shown)
-    assert "Undo lyrics correction" not in shown, "sin el editor abierto no hay nada que deshacer"
+    assert "Undo lyrics correction" not in shown, "without the editor open there is nothing to undo"
     qtbot.waitUntil(lambda: view.search_dialog is not None and view.search_dialog.isVisible())
     view.search_dialog.reject()
     qtbot.waitUntil(lambda: view.search_dialog is None)
