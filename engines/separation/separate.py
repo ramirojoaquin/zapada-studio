@@ -410,7 +410,8 @@ def run_curate(audio: Path, stems_dir: Path) -> int:
     if drums is not None:
         download_models(reporter, [drums_kind.EFFICIENTAT_MODEL_ID])
         with reporter.step("classify-drums"):
-            scores = drums_kind.score_drums(stems_dir / drums["file"], MODEL_DIR / drums_kind.EFFICIENTAT_CHECKPOINT_NAME)
+            scores = drums_kind.score_drums(stems_dir / drums["file"],
+                                            MODEL_DIR / drums_kind.EFFICIENTAT_CHECKPOINT_NAME)
         classification = {"level_db": drums["level_db"], "model": drums_kind.EFFICIENTAT_CHECKPOINT_NAME, **scores}
     else:
         reporter.skip("download-model")
@@ -616,7 +617,8 @@ def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
         for name, path in produced.items():
             stem, _ = soundfile.read(str(path), dtype="float32", always_2d=True)
             energy[name] = float(np.sum(np.square(stem, dtype=np.float64)))
-        write_text_atomically(output, json.dumps({"energy": energy, "seconds": round(time.perf_counter() - started, 1)}))
+        seconds = round(time.perf_counter() - started, 1)
+        write_text_atomically(output, json.dumps({"energy": energy, "seconds": seconds}))
     return 0
 
 
@@ -644,7 +646,8 @@ def main() -> int:
         commands.add_parser(source).add_argument("stems_dir", type=Path)
     others = commands.add_parser("others")
     others.add_argument("stems_dir", type=Path)
-    # Development only: extra sources (STEM=FILE) to reproduce the curated.json of a sample work; the app does not pass them.
+    # Development only: extra sources (STEM=FILE) to reproduce the curated.json of a sample work; the app does not pass
+    # them.
     others.add_argument("--extra-source", action="append", default=[], help=argparse.SUPPRESS)
     excerpt = commands.add_parser("excerpt")
     excerpt.add_argument("audio", type=Path)

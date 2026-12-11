@@ -38,7 +38,8 @@ def run_ffmpeg_tool(command: list[str]) -> bytes:
 
 
 def probe_duration(path: Path) -> float:
-    output = run_ffmpeg_tool(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)])
+    output = run_ffmpeg_tool(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                              str(path)])
     return float(output.decode().strip())
 
 
@@ -60,7 +61,8 @@ def normalized(features) -> torch.Tensor:
 
 
 def group_probability(probabilities: np.ndarray, labels: list[tuple[str, str]], group: str) -> float:
-    return float(sum(probability for probability, (name, _) in zip(probabilities, labels, strict=True) if name == group))
+    return float(sum(probability for probability, (name, _) in zip(probabilities, labels, strict=True)
+                     if name == group))
 
 
 def main() -> int:
@@ -73,11 +75,13 @@ def main() -> int:
     model = ClapModel.from_pretrained(MODEL_NAME, revision=MODEL_REVISION).eval()
     labels = [(group, label) for group in CLAP_GROUPS for label in CLAP_LABELS[group]]
     with torch.no_grad():
-        text_inputs = processor(text=[f"the sound of {label}" for _, label in labels], return_tensors="pt", padding=True)
+        text_inputs = processor(text=[f"the sound of {label}" for _, label in labels], return_tensors="pt",
+                                padding=True)
         text_embeddings = normalized(model.get_text_features(**text_inputs))
         per_window = []
         for start in window_starts(probe_duration(args.audio)):
-            audio_inputs = processor(audio=[read_window(args.audio, start)], sampling_rate=SAMPLE_RATE, return_tensors="pt")
+            audio_inputs = processor(audio=[read_window(args.audio, start)], sampling_rate=SAMPLE_RATE,
+                                     return_tensors="pt")
             embedding = normalized(model.get_audio_features(**audio_inputs))
             probabilities = (model.logit_scale_a.exp() * embedding @ text_embeddings.T).softmax(dim=-1)[0].numpy()
             per_window.append({group: group_probability(probabilities, labels, group) for group in CLAP_GROUPS})

@@ -62,8 +62,8 @@ HEAD_INSTRUMENTS = {
 
 @dataclass(frozen=True)
 class CuratedUnit:
-    """Una pista nueva de Otros: su clave (la cabeza, "other/saxophone"), nombre visible, ficha del catálogo sugerida y
-    las que puede ser, archivo (relativo a la carpeta de pistas), madre (Otros o su familia) y estado de las preguntas."""
+    """A new track of Other: its key (the head, "other/saxophone"), visible name, suggested catalog entry and the ones
+    it may be, file (relative to the tracks folder), parent (Other or its family) and the state of its questions."""
 
     key: str
     name: str
@@ -104,8 +104,9 @@ class CuratedFold:
 
 @dataclass(frozen=True)
 class DiscardedHead:
-    """Una cabeza que no es pista: el tipo y el motivo en texto de la curación (o el tipo `removed`, sin motivo, si la
-    sacó el usuario: su sonido queda dentro de Otros) y si se puede recuperar (solo las que guardaron audio, MEGA-03)."""
+    """A head that is not a track: the curation's kind and reason text (or the `removed` kind, without a reason, when
+    the user took it out: its sound stays inside Other) and whether it can be recovered (only the ones that kept
+    audio, MEGA-03)."""
 
     key: str
     name: str
@@ -158,7 +159,7 @@ class CuratedTracks:
             folds={head.key: fold.target for fold in self.folds for head in fold.heads if head.is_folded})
 
     def source_files(self) -> dict[str, str]:
-        """Archivo de cada fuente curada del mezclador (unidades y cabezas plegadas), relativo a la carpeta de pistas."""
+        """The file of each curated source of the mixer (units and folded heads), relative to the tracks folder."""
         files = {unit.key: unit.file for unit in self.all_units()}
         files.update({head.key: head.file for fold in self.folds for head in fold.heads if head.is_folded})
         return files
@@ -194,11 +195,11 @@ def _is_under(head: str, ancestor: str) -> bool:
 
 
 def _lead_instruments(head: str, levels: dict[str, float]) -> tuple[str, ...]:
-    """Las fichas de una cabeza de familia de vientos que quedó como pista sola (sin hijas que pasaran la curación):
-    las de su cabeza específica más fuerte. Los Vientos de una obra de funk son un saxo solo (la cabeza saxophone a
-    -15 dB, descartada por poco) y sin ficha iban al rollo polifónico, que sumaba armónicos y notas fantasma. Una
-    sección con hijas (los Vientos de una obra de banda: trompeta y saxo) es una familia con hijas y sigue en el rollo. Sin
-    cabezas específicas medidas, ninguna: ver docs/app.md, "Vientos y violín de una obra de funk"."""
+    """The catalog entries of a wind family head that stayed as a track on its own (no children passed the curation):
+    those of its loudest specific head. The Winds of a funk work are a lone sax (the saxophone head at -15 dB, just
+    discarded) and without an entry they went to the polyphonic roll, which added harmonics and ghost notes. A
+    section with children (the Winds of a band work: trumpet and sax) is a family with children and stays in the
+    roll. Without measured specific heads, none: see docs/app.md, "Vientos y violín de una obra de funk"."""
     entry = TAXONOMY.get(head)
     if entry is None or not entry.is_family or (head != WIND_GROUP and not _is_under(head, WIND_GROUP)):
         return ()
@@ -271,7 +272,8 @@ def _recovered_track(discarded: dict) -> dict:
     ambiguity = AMBIGUOUS.get(head)
     return {"key": discarded["key"], "head": head, "name": ambiguity["name"] if ambiguity else _head_name(head),
             "family": entry.family if entry is not None else "generic", "level_db": discarded["level_db"],
-            "doubtful": ambiguity is not None, "question": DoubtQuestion(QUESTION_AMBIGUOUS, head).to_dict() if ambiguity else None,
+            "doubtful": ambiguity is not None,
+            "question": DoubtQuestion(QUESTION_AMBIGUOUS, head).to_dict() if ambiguity else None,
             "candidates": ambiguity["candidates"] if ambiguity else []}
 
 
@@ -308,7 +310,8 @@ def build_curated_tracks(payload: dict) -> CuratedTracks:
         return CuratedTracks(discarded=tuple(_stem_discards(stems)), stems=stems, drums_question=_drums_question(stems),
                              sensitivity=sensitivity)
     files = {str(head["key"]): str(head["file"]) for head in payload["heads"]}
-    head_levels = {str(head["head"]): float(head["level_db"]) for head in payload["heads"] if str(head["head"]) in TAXONOMY}
+    head_levels = {str(head["head"]): float(head["level_db"]) for head in payload["heads"]
+                   if str(head["head"]) in TAXONOMY}
     decisions = _read_decisions(payload["user_decisions"])
     units: list[CuratedUnit] = []
     removed: list[dict] = []

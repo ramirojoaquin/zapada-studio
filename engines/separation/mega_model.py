@@ -50,8 +50,8 @@ def head_weights(state: dict[str, torch.Tensor], index: int) -> dict[str, torch.
 class MegaModel:
     """BS-Roformer trunk with the masks of the heads of the current pass; the pass changes with prune. On a GPU it runs
     in fp16 (NVIDIA, AMD and Intel); on Apple (mps) and without a GPU (or with ZAPADA_DEVICE=cpu) in fp32, on the CPU
-    with the threads of zapada.runtime.device. `pass_size` is the number of mask slots (heads per pass); blocks go in one
-    at a time (several at once do not speed it up: measured in docs/app.md)."""
+    with the threads of zapada.runtime.device. `pass_size` is the number of mask slots (heads per pass); blocks go in
+    one at a time (several at once do not speed it up: measured in docs/app.md)."""
 
     def __init__(self, checkpoint: Path, config_path: Path, pass_size: int = PASS_SIZE) -> None:
         config = read_config(config_path)
@@ -94,7 +94,8 @@ class MegaModel:
         zapada_device.empty_cache(torch, self.device)
 
     def separate(self, mix: np.ndarray) -> dict[str, np.ndarray]:
-        """Separates `mix` (channels, samples) into the active heads, with overlapping blocks and fades (generic inference)."""
+        """Separates `mix` (channels, samples) into the active heads, with overlapping blocks and fades (generic
+        inference)."""
         chunk_size = int(self.inference["chunk_size"])
         overlaps = int(self.inference["num_overlap"])
         fade_size = chunk_size // FADE_RATIO
@@ -119,7 +120,8 @@ class MegaModel:
                     current[:fade_size] = 1
                 elif position + step >= padded.shape[-1]:
                     current[-fade_size:] = 1
-                result[..., position:position + chunk_length] += output[..., :chunk_length] * current[..., :chunk_length]
+                faded = output[..., :chunk_length] * current[..., :chunk_length]
+                result[..., position:position + chunk_length] += faded
                 counter[position:position + chunk_length] += current[:chunk_length]
         result /= counter.clamp_min_(1e-8)
         result.nan_to_num_(nan=0.0)

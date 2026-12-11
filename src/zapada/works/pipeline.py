@@ -440,7 +440,8 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
                 and not stage_files(paths, stage)[0] else "")
     if stage in SPLIT_STAGES:
         source = SPLIT_STAGES[stage]
-        if not stem_curation.is_stem_kept(manifest, curation, source) or stem_curation.split_skip_reason(curation, source):
+        if (not stem_curation.is_stem_kept(manifest, curation, source)
+                or stem_curation.split_skip_reason(curation, source)):
             return REASON_VOCALS_DISCARDED if stage == SEPARATE_VOCALS_STAGE else REASON_DRUMS_NOT_SPLIT
     if stage == PIANO_STEM_TRANSCRIPTION_STAGE and not stem_curation.is_stem_kept(manifest, curation, stems.PIANO_STEM):
         return REASON_PIANO_DISCARDED

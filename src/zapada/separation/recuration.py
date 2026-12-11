@@ -102,7 +102,8 @@ def with_activity(head: curation.Head, th: Thresholds) -> curation.Head:
     return replace(head, active_seconds=seconds, active_pct=percent)
 
 
-def stem_heads(mix: dict, features: dict[str, tuple[np.ndarray, np.ndarray]], th: Thresholds) -> dict[str, curation.Head]:
+def stem_heads(mix: dict, features: dict[str, tuple[np.ndarray, np.ndarray]],
+               th: Thresholds) -> dict[str, curation.Head]:
     """The SW tracks as heads of the "mix" pass: level relative to the mix and their envelopes."""
     heads = {}
     for stem in mix["stems"]:

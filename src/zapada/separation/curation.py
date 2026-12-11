@@ -203,7 +203,8 @@ def empty_reason(head: Head, thresholds: Thresholds) -> str | None:
     if head.level_db < thresholds.empty_level_db:
         return f"nivel {head.level_db:.1f} dB bajo la entrada (mínimo {thresholds.empty_level_db:.0f} dB)"
     if head.active_pct is not None and head.active_pct < thresholds.empty_active_pct:
-        return f"activa solo {head.active_seconds:.0f} s ({head.active_pct:.1f}% del tema, mínimo {thresholds.empty_active_pct:.0f}%)"
+        return (f"activa solo {head.active_seconds:.0f} s ({head.active_pct:.1f}% del tema, "
+                f"mínimo {thresholds.empty_active_pct:.0f}%)")
     return None
 
 
@@ -336,7 +337,8 @@ def parse_question(raw: dict | str | None) -> DoubtQuestion | None:
             if base == ambiguity["question"]:
                 return DoubtQuestion(QUESTION_AMBIGUOUS, head, tuple(mixed))
         generic = _LEGACY_INDISTINGUISHABLE.match(base)
-        head = next((key for key, entry in TAXONOMY.items() if generic and entry.name.lower() == generic.group(1)), None)
+        head = next((key for key, entry in TAXONOMY.items() if generic and entry.name.lower() == generic.group(1)),
+                    None)
         if head is not None:
             return DoubtQuestion(QUESTION_INDISTINGUISHABLE, head, tuple(mixed))
     return DoubtQuestion(QUESTION_TEXT, text=sentence)
@@ -347,8 +349,8 @@ def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head]) -> d
     a DoubtQuestion; the candidates and the stored name stay in Spanish."""
     name_head = heads[name_key].head
     others = [heads[key].head for key in members if key != name_key]
-    mixed = [head for head in others if not is_related(head, name_head) and TAXONOMY[head].group != TAXONOMY[name_head].group
-             and not TAXONOMY[head].is_family]
+    mixed = [head for head in others if not is_related(head, name_head)
+             and TAXONOMY[head].group != TAXONOMY[name_head].group and not TAXONOMY[head].is_family]
     ambiguity = AMBIGUOUS.get(name_head)
     if ambiguity is None and not mixed:
         return None
@@ -404,7 +406,8 @@ def find_shadow(key: str, heads: dict[str, Head], thresholds: Thresholds,
             continue
         value = containment(weak.band, other.band)
         if value >= thresholds.shadow_containment and (best is None or value > best["containment"]):
-            best = {"of": other_key, "containment": value, "gap_db": gap, "similarity": band_similarity(weak.band, other.band)}
+            best = {"of": other_key, "containment": value, "gap_db": gap,
+                    "similarity": band_similarity(weak.band, other.band)}
     return best
 
 
@@ -456,7 +459,8 @@ class Cluster:
     aliases: list[dict] = field(default_factory=list)
 
 
-def propose_subdivision(family: Head, family_band: np.ndarray, candidates: list[tuple[str, np.ndarray]], thresholds: Thresholds) -> dict:
+def propose_subdivision(family: Head, family_band: np.ndarray, candidates: list[tuple[str, np.ndarray]],
+                        thresholds: Thresholds) -> dict:
     """Decides whether a family is shown as one track or subdivided.
 
     `candidates` are (key, band) of the child groups, distinct from each other. Those that carry at least

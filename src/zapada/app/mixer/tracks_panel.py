@@ -205,7 +205,8 @@ class TrackRow(QFrame):
         # something folded from Other.
         self.options_button: IconButton | None = None
         if has_options:
-            self.options_button = IconButton("ph.dots-three-vertical", lambda: translate("TracksPanel", "What was found in Other"),
+            self.options_button = IconButton("ph.dots-three-vertical",
+                                             lambda: translate("TracksPanel", "What was found in Other"),
                                              size=CARET_SIZE)
             self.options_button.setObjectName("TrackOptions")
             self.options_button.clicked.connect(lambda: self.options_requested.emit(self.node.id))
@@ -342,7 +343,8 @@ class TracksPanel(QWidget):
         self.presets = SegmentedControl()
         self.presets.setProperty("size", "large")
         self.presets.add_option(MixPreset.ALL, lambda: translate("TracksPanel", "All"),
-                                lambda: translate("TracksPanel", "Everything sounds: the original recording, with Play along off"))
+                                lambda: translate("TracksPanel",
+                                                  "Everything sounds: the original recording, with Play along off"))
         self._is_play_along_possible = True
         self.presets.add_option(MixPreset.WITHOUT_MY_PART, lambda: translate("TracksPanel", "Without my part"),
                                 lambda: self._part_preset_tooltip(MixPreset.WITHOUT_MY_PART))
@@ -369,7 +371,8 @@ class TracksPanel(QWidget):
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(self.rows_widget)
-        self.optimize_button = make_button(lambda: translate("TracksPanel", "Optimize"), self._optimize_tooltip, "ph.lightning")
+        self.optimize_button = make_button(lambda: translate("TracksPanel", "Optimize"), self._optimize_tooltip,
+                                           "ph.lightning")
         self.optimize_notice = make_caption("", "MixNotice")
         self.optimize_notice.hide()
         self.optimize_status = make_caption("", "MixStatus")
@@ -552,7 +555,8 @@ class TracksPanel(QWidget):
                 unit.key, "answer", candidate, "",
                 self.tr("{name}: it is {candidate}").format(name=unit_name(unit), candidate=candidate_name(candidate)))
                 for candidate in unit.candidates)
-        commands.extend(CurationCommand(head.key, "recover", None, "", self.tr("Recover {name}").format(name=discarded_label(head)))
+        commands.extend(CurationCommand(head.key, "recover", None, "",
+                                        self.tr("Recover {name}").format(name=discarded_label(head)))
                         for head in self.curation.discarded if head.is_recoverable)
         return commands
 
@@ -581,7 +585,8 @@ class TracksPanel(QWidget):
     def _detail_for(self, node: TrackNode, state: MixState, is_mine: bool) -> Text:
         if is_mine and state.is_your_part_enabled:
             if state.your_part.mode == PartMode.GUIDE:
-                return lambda: translate("TracksPanel", "Low guide, {percent} %").format(percent=state.your_part.guide_percent)
+                return lambda: translate("TracksPanel", "Low guide, {percent} %").format(
+                    percent=state.your_part.guide_percent)
             return lambda: translate("TracksPanel", "Muted: you play it")
         if node.unit is not None:
             return self._unit_detail(node)
@@ -630,7 +635,8 @@ class TracksPanel(QWidget):
         else:
             self.source_label.setText(translate("TracksPanel", "Playing the mix of the tracks"))
         texts = {
-            "idle": (self.tr("Optimize"), self.tr("Mixing live. If playback stutters, Optimize plays a rendered file.")),
+            "idle": (self.tr("Optimize"),
+                     self.tr("Mixing live. If playback stutters, Optimize plays a rendered file.")),
             "running": (self.tr("Optimizing..."), self.tr("Rendering the mix to a file.")),
             "ready": (self.tr("Optimized"), self.tr("Playing the rendered file: the processor rests.")),
             "invalidated": (self.tr("Optimize again"), self.tr("Mixing live.")),

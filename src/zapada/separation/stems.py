@@ -48,7 +48,8 @@ SILENCE_DBFS = -120.0
 
 @dataclass
 class StemEntry:
-    """Una pista del manifiesto: su archivo (relativo a la carpeta de pistas), el modelo que la separó y su nivel RMS."""
+    """A track of the manifest: its file (relative to the tracks folder), the model that separated it and its RMS
+    level."""
 
     name: str
     file: str
@@ -112,7 +113,8 @@ def read_manifest(path: Path) -> StemsManifest:
             int(payload["sample_rate"]),
             [StemEntry(str(stem["name"]), str(stem["file"]), str(stem["model"]), float(stem["rms_dbfs"]))
              for stem in payload["stems"]],
-            dict(payload.get("models", {})), {key: float(value) for key, value in payload.get("timings_seconds", {}).items()},
+            dict(payload.get("models", {})),
+            {key: float(value) for key, value in payload.get("timings_seconds", {}).items()},
             dict(payload.get("versions", {})), float(payload.get("peak_vram_mb", 0.0)),
             bool(payload.get("refined", False)), dict(payload.get("skipped_models", {})),
             [str(source) for source in payload.get("split", [])])
