@@ -4728,14 +4728,19 @@
         <translation>התוכנה עדיין לא כתבה דבר</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="573"/>
+        <location filename="../tasks/jobs.py" line="579"/>
         <source>Transcribe the part: {part}</source>
         <translation>תמלול החלק: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="583"/>
+        <location filename="../tasks/jobs.py" line="589"/>
         <source>Spectrogram of {part}</source>
         <translation>ספקטרוגרמה של {part}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/jobs.py" line="596"/>
+        <source>Transcribe the lyrics: {part}</source>
+        <translation>תמלול המילים: {part}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="227"/>
@@ -6771,77 +6776,77 @@
         <translation>שטוח</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="257"/>
+        <location filename="../mixer/mixer_dock.py" line="258"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="258"/>
+        <location filename="../mixer/mixer_dock.py" line="259"/>
         <source>Equalizer of this track</source>
         <translation>אקולייזר של הרצועה הזו</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="259"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <source>Low</source>
         <translation>נמוכים</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="259"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <source>Mid</source>
         <translation>אמצעיים</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="260"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <source>Mid Hz</source>
         <translation>תדר אמצעי</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="260"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <source>High</source>
         <translation>גבוהים</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="261"/>
+        <location filename="../mixer/mixer_dock.py" line="262"/>
         <source>High-pass</source>
         <translation>מסנן גבוהים</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="367"/>
+        <location filename="../mixer/mixer_dock.py" line="368"/>
         <source>Master</source>
         <translation>ראשי</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="371"/>
+        <location filename="../mixer/mixer_dock.py" line="372"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="409"/>
+        <location filename="../mixer/mixer_dock.py" line="410"/>
         <source>Close the mixer</source>
         <translation>סגירת המערבל</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="427"/>
+        <location filename="../mixer/mixer_dock.py" line="428"/>
         <source>Metronome</source>
         <translation>מטרונום</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="460"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>restored</source>
         <translation>שוחזר</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="464"/>
+        <location filename="../mixer/mixer_dock.py" line="465"/>
         <source>Mixer</source>
         <translation>מערבל</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="470"/>
+        <location filename="../mixer/mixer_dock.py" line="471"/>
         <source>Restore the mixer</source>
         <translation>שחזור המערבל</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="470"/>
+        <location filename="../mixer/mixer_dock.py" line="471"/>
         <source>Maximize the mixer</source>
         <translation>הגדלת המערבל</translation>
     </message>
@@ -7091,26 +7096,26 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="152"/>
+        <location filename="../mixer/mixer_dock.py" line="153"/>
         <location filename="../mixer/multitrack_view.py" line="122"/>
         <source>Open</source>
         <translation>פתיחה</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="252"/>
-        <location filename="../mixer/multitrack_view.py" line="210"/>
+        <location filename="../mixer/mixer_dock.py" line="253"/>
+        <location filename="../mixer/multitrack_view.py" line="215"/>
         <source>I play</source>
         <translation>אני מנגן</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="253"/>
-        <location filename="../mixer/multitrack_view.py" line="211"/>
+        <location filename="../mixer/mixer_dock.py" line="254"/>
+        <location filename="../mixer/multitrack_view.py" line="216"/>
         <source>I play this part</source>
         <translation>אני מנגן את החלק הזה</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="255"/>
-        <location filename="../mixer/multitrack_view.py" line="215"/>
+        <location filename="../mixer/mixer_dock.py" line="256"/>
+        <location filename="../mixer/multitrack_view.py" line="220"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>פתיחה במציג שלו (לחיצה כפולה על הנתיב)</translation>
     </message>
@@ -7170,190 +7175,190 @@
         <translation>מדריך, {percent}%</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="184"/>
         <source>Chords queued</source>
         <translation>אקורדים בתור</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="184"/>
         <source>Sections queued</source>
         <translation>מקטעים בתור</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="165"/>
+        <location filename="../mixer/multitrack_section.py" line="185"/>
         <source>Reading chords... {percent}</source>
         <translation>קורא אקורדים... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="165"/>
+        <location filename="../mixer/multitrack_section.py" line="185"/>
         <source>Finding sections... {percent}</source>
         <translation>מוצא מקטעים... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="212"/>
+        <location filename="../mixer/multitrack_view.py" line="217"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>אני מנגן את החלק הזה (הצלילים שלו עדיין לא כאן)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="353"/>
+        <location filename="../mixer/multitrack_view.py" line="358"/>
         <source>Bars</source>
         <translation>תיבות</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="354"/>
+        <location filename="../mixer/multitrack_view.py" line="359"/>
         <source>A-B loop: drag</source>
         <translation>לולאת A-B: גרירה</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="355"/>
-        <location filename="../mixer/multitrack_view.py" line="512"/>
+        <location filename="../mixer/multitrack_view.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="519"/>
         <source>Chords</source>
         <translation>אקורדים</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="357"/>
-        <location filename="../mixer/multitrack_view.py" line="576"/>
+        <location filename="../mixer/multitrack_view.py" line="362"/>
+        <location filename="../mixer/multitrack_view.py" line="583"/>
         <source>Sections</source>
         <translation>מקטעים</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="358"/>
+        <location filename="../mixer/multitrack_view.py" line="363"/>
         <source>Click: loop</source>
         <translation>לחיצה: לולאה</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="414"/>
+        <location filename="../mixer/multitrack_view.py" line="419"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>לחיצה כפולה על נתיב או על &quot;פתיחה&quot; כדי לראות אותו במציג שלו</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="419"/>
+        <location filename="../mixer/multitrack_view.py" line="424"/>
         <source>Lane height</source>
         <translation>גובה הנתיבים</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="425"/>
+        <location filename="../mixer/multitrack_view.py" line="430"/>
         <source>Height of the lanes</source>
         <translation>גובה הנתיבים</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="428"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>התרחקות (Ctrl+גלגלת)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="440"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>התקרבות (Ctrl+גלגלת)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="434"/>
+        <location filename="../mixer/multitrack_view.py" line="441"/>
         <source>Follow playhead</source>
         <translation>מעקב אחר ראש ההשמעה</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="442"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>הנתיבים עוקבים אחר ראש ההשמעה בזמן הנגינה</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="438"/>
+        <location filename="../mixer/multitrack_view.py" line="445"/>
         <source>Mixer</source>
         <translation>מערבל</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="467"/>
-        <location filename="../mixer/multitrack_view.py" line="469"/>
+        <location filename="../mixer/multitrack_view.py" line="474"/>
+        <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>the whole work</source>
         <translation>כל היצירה</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="471"/>
+        <location filename="../mixer/multitrack_view.py" line="478"/>
         <source>closed</source>
         <translation>סגור</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="473"/>
+        <location filename="../mixer/multitrack_view.py" line="480"/>
         <source>on</source>
         <translation>פעיל</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="513"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>אפשרויות אקורדים: מקור, שמות או דרגות, פישוט</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="519"/>
+        <location filename="../mixer/multitrack_view.py" line="526"/>
         <source>Source</source>
         <translation>מקור</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="520"/>
+        <location filename="../mixer/multitrack_view.py" line="527"/>
         <source>Audio</source>
         <translation>אודיו</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="521"/>
+        <location filename="../mixer/multitrack_view.py" line="528"/>
         <source>Notes</source>
         <translation>צלילים</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="523"/>
+        <location filename="../mixer/multitrack_view.py" line="530"/>
         <source>Written as</source>
         <translation>כתוב כ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="524"/>
+        <location filename="../mixer/multitrack_view.py" line="531"/>
         <source>Names</source>
         <translation>שמות</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="525"/>
+        <location filename="../mixer/multitrack_view.py" line="532"/>
         <source>Degrees</source>
         <translation>דרגות</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="526"/>
+        <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Both</source>
         <translation>שניהם</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="531"/>
+        <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Simplify</source>
         <translation>פישוט</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="533"/>
+        <location filename="../mixer/multitrack_view.py" line="540"/>
         <source>Read again</source>
         <translation>קריאה מחדש</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="536"/>
+        <location filename="../mixer/multitrack_view.py" line="543"/>
         <source>Chord sheet</source>
         <translation>דף אקורדים</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="543"/>
+        <location filename="../mixer/multitrack_view.py" line="550"/>
         <source>audio, names, not simplified</source>
         <translation>אודיו, שמות, ללא פישוט</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="576"/>
+        <location filename="../mixer/multitrack_view.py" line="583"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>לחיצה: לולאה · לחיצה כפולה: שינוי שם · גררו קצה כדי להזיז אותו</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="581"/>
+        <location filename="../mixer/multitrack_view.py" line="588"/>
         <source>Find again</source>
         <translation>חיפוש מחדש</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="594"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>All parts</source>
         <translation>כל החלקים</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="595"/>
+        <location filename="../mixer/multitrack_view.py" line="602"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>רצועה %n</numerusform>
@@ -7361,7 +7366,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="860"/>
+        <location filename="../mixer/multitrack_view.py" line="869"/>
         <source>{seconds} s</source>
         <translation>{seconds} שנ&apos;</translation>
     </message>
@@ -8702,17 +8707,17 @@
         <translation>ההקלטה דורשת את היצירה ב-100% וללא הזזת גובה. לחצו כדי לחזור לכך ולהקליט.</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="67"/>
+        <location filename="../ui/record_chip.py" line="77"/>
         <source>Record</source>
         <translation>הקלטה</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="78"/>
+        <location filename="../ui/record_chip.py" line="88"/>
         <source>Stop recording and save the take</source>
         <translation>עצירת ההקלטה ושמירת הטייק</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="82"/>
+        <location filename="../ui/record_chip.py" line="92"/>
         <source>Record yourself with the microphone while the work plays</source>
         <translation>הקליטו את עצמכם עם המיקרופון בזמן שהיצירה מתנגנת</translation>
     </message>
@@ -8720,46 +8725,51 @@
 <context>
     <name>Recording</name>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="36"/>
+        <location filename="../mixer/recorded_menu.py" line="37"/>
         <source>Transcribe notes</source>
         <translation>תמלול תווים</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="43"/>
-        <location filename="../work/recorded_tracks.py" line="166"/>
+        <location filename="../mixer/recorded_menu.py" line="41"/>
+        <source>Transcribe lyrics</source>
+        <translation>תמלול המילים</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="48"/>
+        <location filename="../work/recorded_tracks.py" line="179"/>
         <source>Show in folder</source>
         <translation>הצגה בתיקייה</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="50"/>
+        <location filename="../mixer/recorded_menu.py" line="55"/>
         <source>Rename...</source>
         <translation>שינוי שם...</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="52"/>
+        <location filename="../mixer/recorded_menu.py" line="57"/>
         <source>Remove track...</source>
         <translation>הסרת רצועה...</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="59"/>
-        <location filename="../mixer/recording_controls.py" line="197"/>
+        <location filename="../mixer/recorded_menu.py" line="64"/>
+        <location filename="../mixer/recording_controls.py" line="225"/>
         <source>Instrument</source>
         <translation>כלי</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="61"/>
-        <location filename="../mixer/recording_controls.py" line="185"/>
+        <location filename="../mixer/recorded_menu.py" line="66"/>
+        <location filename="../mixer/recording_controls.py" line="213"/>
         <source>Not set</source>
         <translation>לא נקבע</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="82"/>
+        <location filename="../mixer/recorded_menu.py" line="87"/>
         <source>Versions</source>
         <translation>גרסאות</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="89"/>
-        <location filename="../work/recorded_tracks.py" line="201"/>
+        <location filename="../mixer/recorded_menu.py" line="94"/>
+        <location filename="../work/recorded_tracks.py" line="224"/>
         <source>Delete version</source>
         <translation>מחיקת גרסה</translation>
     </message>
@@ -8787,105 +8797,106 @@
         <translation>עדיין לא הוקלט דבר</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="120"/>
+        <location filename="../mixer/recording_bar.py" line="121"/>
         <source>Camera</source>
         <translation>מצלמה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="123"/>
+        <location filename="../mixer/recording_bar.py" line="124"/>
         <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
         <translation>הקלטת וידאו של המצלמה הזו יחד עם כל טייק; אפשר להוסיף אותו לווידאו המיוצא</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="159"/>
+        <location filename="../mixer/recording_bar.py" line="160"/>
         <source>no camera</source>
         <translation>ללא מצלמה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="166"/>
-        <location filename="../mixer/recording_bar.py" line="221"/>
+        <location filename="../mixer/recording_bar.py" line="167"/>
+        <location filename="../mixer/recording_bar.py" line="227"/>
         <source>No camera</source>
         <translation>ללא מצלמה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="219"/>
+        <location filename="../mixer/recording_bar.py" line="225"/>
         <source>Recorded tracks</source>
         <translation>רצועות מוקלטות</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="50"/>
+        <location filename="../mixer/recording_controls.py" line="58"/>
         <source>R</source>
         <comment>record arm</comment>
         <translation>ה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="51"/>
+        <location filename="../mixer/recording_controls.py" line="59"/>
         <source>Arm this track: Record goes into it</source>
         <translation>הכנת הרצועה הזו: ההקלטה תיכנס אליה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="125"/>
+        <location filename="../mixer/recording_bar.py" line="114"/>
+        <location filename="../mixer/recording_controls.py" line="153"/>
         <source>Stop</source>
         <translation>עצירה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="158"/>
+        <location filename="../mixer/recording_controls.py" line="186"/>
         <source>Recording into {name}</source>
         <translation>מקליט אל {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="192"/>
+        <location filename="../mixer/recording_controls.py" line="220"/>
         <source>Add track</source>
         <translation>הוספת רצועה</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="194"/>
+        <location filename="../mixer/recording_controls.py" line="222"/>
         <source>Cancel</source>
         <translation>ביטול</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="196"/>
-        <location filename="../work/recorded_tracks.py" line="214"/>
+        <location filename="../mixer/recording_controls.py" line="224"/>
+        <location filename="../work/recorded_tracks.py" line="237"/>
         <source>Name</source>
         <translation>שם</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="198"/>
+        <location filename="../mixer/recording_controls.py" line="226"/>
         <source>The instrument decides how the track is transcribed into notes.</source>
         <translation>הכלי קובע איך הרצועה מתומללת לתווים.</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="206"/>
+        <location filename="../mixer/recording_controls.py" line="234"/>
         <source>Recordable track</source>
         <translation>רצועה להקלטה</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="167"/>
+        <location filename="../work/recorded_tracks.py" line="180"/>
         <source>Transcribe</source>
         <translation>תמלול</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="169"/>
+        <location filename="../work/recorded_tracks.py" line="182"/>
         <source>Saved in {track}</source>
         <translation>נשמר ב-{track}</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="199"/>
+        <location filename="../work/recorded_tracks.py" line="222"/>
         <source>Delete {version} of {track}? Its audio is removed from the work.</source>
         <translation>למחוק את {version} של {track}? האודיו שלה יוסר מהיצירה.</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="213"/>
+        <location filename="../work/recorded_tracks.py" line="236"/>
         <source>Rename track</source>
         <translation>שינוי שם הרצועה</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="222"/>
+        <location filename="../work/recorded_tracks.py" line="245"/>
         <source>Remove {track} and all its versions? The recordings are deleted from the work.</source>
         <translation>להסיר את {track} ואת כל גרסאותיה? ההקלטות יימחקו מהיצירה.</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="223"/>
+        <location filename="../work/recorded_tracks.py" line="246"/>
         <source>Remove track</source>
         <translation>הסרת רצועה</translation>
     </message>
@@ -10657,19 +10668,29 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="130"/>
+        <location filename="../work/stage_slots.py" line="131"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>לא ניתן לקרוא את החלקים של היצירה הזו: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="363"/>
+        <location filename="../work/stage_slots.py" line="364"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} כבר מתומלל: עקבו אחריו בלוח המשימות</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="371"/>
+        <location filename="../work/stage_slots.py" line="372"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>מתמלל את {part}: עקבו אחריו בלוח המשימות</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="381"/>
+        <source>The lyrics of {part} are already being transcribed: follow it in the Jobs panel</source>
+        <translation>המילים של {part} כבר מתומללות: עקבו אחריהן בלוח המשימות</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="385"/>
+        <source>Transcribing the lyrics of {part}: follow it in the Jobs panel</source>
+        <translation>מתמלל את המילים של {part}: עקבו אחריו בלוח המשימות</translation>
     </message>
 </context>
 <context>
@@ -11840,7 +11861,7 @@ Click to try again.</source>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="34"/>
-        <location filename="../mixer/mixer_dock.py" line="124"/>
+        <location filename="../mixer/mixer_dock.py" line="126"/>
         <location filename="../mixer/multitrack_view.py" line="123"/>
         <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>M</source>
@@ -11852,23 +11873,23 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="196"/>
         <location filename="../mixer/mixer_dock.py" line="198"/>
         <location filename="../mixer/mixer_dock.py" line="200"/>
-        <location filename="../mixer/multitrack_view.py" line="178"/>
-        <location filename="../mixer/multitrack_view.py" line="180"/>
         <location filename="../mixer/multitrack_view.py" line="182"/>
+        <location filename="../mixer/multitrack_view.py" line="184"/>
+        <location filename="../mixer/multitrack_view.py" line="186"/>
         <location filename="../mixer/tracks_panel.py" line="250"/>
         <location filename="../mixer/tracks_panel.py" line="252"/>
         <source>off</source>
         <translation>כבוי</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="125"/>
+        <location filename="../mixer/mixer_dock.py" line="127"/>
         <location filename="../mixer/multitrack_view.py" line="124"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Mute this track</source>
         <translation>השתקת הרצועה הזו</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="126"/>
+        <location filename="../mixer/mixer_dock.py" line="128"/>
         <location filename="../mixer/multitrack_view.py" line="125"/>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>S</source>
@@ -11876,7 +11897,7 @@ Click to try again.</source>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="127"/>
+        <location filename="../mixer/mixer_dock.py" line="129"/>
         <location filename="../mixer/multitrack_view.py" line="126"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Solo: hear only the soloed tracks</source>

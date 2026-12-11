@@ -4714,14 +4714,19 @@
         <translation>A program még nem írt semmit</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="573"/>
+        <location filename="../tasks/jobs.py" line="579"/>
         <source>Transcribe the part: {part}</source>
         <translation>A szólam átírása: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="583"/>
+        <location filename="../tasks/jobs.py" line="589"/>
         <source>Spectrogram of {part}</source>
         <translation>{part} spektrogramja</translation>
+    </message>
+    <message>
+        <location filename="../tasks/jobs.py" line="596"/>
+        <source>Transcribe the lyrics: {part}</source>
+        <translation>A szöveg átírása: {part}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="227"/>
@@ -6753,77 +6758,77 @@
         <translation>lapos</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="257"/>
+        <location filename="../mixer/mixer_dock.py" line="258"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="258"/>
+        <location filename="../mixer/mixer_dock.py" line="259"/>
         <source>Equalizer of this track</source>
         <translation>Ennek a sávnak a hangszínszabályzója</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="259"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <source>Low</source>
         <translation>Mély</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="259"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <source>Mid</source>
         <translation>Közép</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="260"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <source>Mid Hz</source>
         <translation>Közép Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="260"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <source>High</source>
         <translation>Magas</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="261"/>
+        <location filename="../mixer/mixer_dock.py" line="262"/>
         <source>High-pass</source>
         <translation>Felüláteresztő</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="367"/>
+        <location filename="../mixer/mixer_dock.py" line="368"/>
         <source>Master</source>
         <translation>Fő</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="371"/>
+        <location filename="../mixer/mixer_dock.py" line="372"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="409"/>
+        <location filename="../mixer/mixer_dock.py" line="410"/>
         <source>Close the mixer</source>
         <translation>A keverő bezárása</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="427"/>
+        <location filename="../mixer/mixer_dock.py" line="428"/>
         <source>Metronome</source>
         <translation>Metronóm</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="460"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>restored</source>
         <translation>visszaállítva</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="464"/>
+        <location filename="../mixer/mixer_dock.py" line="465"/>
         <source>Mixer</source>
         <translation>Keverő</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="470"/>
+        <location filename="../mixer/mixer_dock.py" line="471"/>
         <source>Restore the mixer</source>
         <translation>A keverő visszaállítása</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="470"/>
+        <location filename="../mixer/mixer_dock.py" line="471"/>
         <source>Maximize the mixer</source>
         <translation>A keverő maximalizálása</translation>
     </message>
@@ -7072,26 +7077,26 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="152"/>
+        <location filename="../mixer/mixer_dock.py" line="153"/>
         <location filename="../mixer/multitrack_view.py" line="122"/>
         <source>Open</source>
         <translation>Megnyitás</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="252"/>
-        <location filename="../mixer/multitrack_view.py" line="210"/>
+        <location filename="../mixer/mixer_dock.py" line="253"/>
+        <location filename="../mixer/multitrack_view.py" line="215"/>
         <source>I play</source>
         <translation>Én játszom</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="253"/>
-        <location filename="../mixer/multitrack_view.py" line="211"/>
+        <location filename="../mixer/mixer_dock.py" line="254"/>
+        <location filename="../mixer/multitrack_view.py" line="216"/>
         <source>I play this part</source>
         <translation>Ezt a szólamot én játszom</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="255"/>
-        <location filename="../mixer/multitrack_view.py" line="215"/>
+        <location filename="../mixer/mixer_dock.py" line="256"/>
+        <location filename="../mixer/multitrack_view.py" line="220"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>Megnyitás a saját megjelenítőjében (dupla kattintás a sávra)</translation>
     </message>
@@ -7151,197 +7156,197 @@
         <translation>Vezetősáv, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="184"/>
         <source>Chords queued</source>
         <translation>Akkordok sorban</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="184"/>
         <source>Sections queued</source>
         <translation>Szakaszok sorban</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="165"/>
+        <location filename="../mixer/multitrack_section.py" line="185"/>
         <source>Reading chords... {percent}</source>
         <translation>Akkordok beolvasása... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="165"/>
+        <location filename="../mixer/multitrack_section.py" line="185"/>
         <source>Finding sections... {percent}</source>
         <translation>Szakaszok keresése... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="212"/>
+        <location filename="../mixer/multitrack_view.py" line="217"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>Ezt a szólamot én játszom (a hangjai még nincsenek itt)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="353"/>
+        <location filename="../mixer/multitrack_view.py" line="358"/>
         <source>Bars</source>
         <translation>Ütemek</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="354"/>
+        <location filename="../mixer/multitrack_view.py" line="359"/>
         <source>A-B loop: drag</source>
         <translation>A-B ismétlés: húzás</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="355"/>
-        <location filename="../mixer/multitrack_view.py" line="512"/>
+        <location filename="../mixer/multitrack_view.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="519"/>
         <source>Chords</source>
         <translation>Akkordok</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="357"/>
-        <location filename="../mixer/multitrack_view.py" line="576"/>
+        <location filename="../mixer/multitrack_view.py" line="362"/>
+        <location filename="../mixer/multitrack_view.py" line="583"/>
         <source>Sections</source>
         <translation>Szakaszok</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="358"/>
+        <location filename="../mixer/multitrack_view.py" line="363"/>
         <source>Click: loop</source>
         <translation>Kattintás: ismétlés</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="414"/>
+        <location filename="../mixer/multitrack_view.py" line="419"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>Dupla kattintás egy sávra vagy a „Megnyitás”, hogy a saját megjelenítőjében lásd</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="419"/>
+        <location filename="../mixer/multitrack_view.py" line="424"/>
         <source>Lane height</source>
         <translation>Sávmagasság</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="425"/>
+        <location filename="../mixer/multitrack_view.py" line="430"/>
         <source>Height of the lanes</source>
         <translation>A sávok magassága</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="428"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>Kicsinyítés (Ctrl+görgő)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="440"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>Nagyítás (Ctrl+görgő)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="434"/>
+        <location filename="../mixer/multitrack_view.py" line="441"/>
         <source>Follow playhead</source>
         <translation>Lejátszófej követése</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="442"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>A sávok követik a lejátszófejet lejátszás közben</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="438"/>
+        <location filename="../mixer/multitrack_view.py" line="445"/>
         <source>Mixer</source>
         <translation>Keverő</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="467"/>
-        <location filename="../mixer/multitrack_view.py" line="469"/>
+        <location filename="../mixer/multitrack_view.py" line="474"/>
+        <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>the whole work</source>
         <translation>a teljes mű</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="471"/>
+        <location filename="../mixer/multitrack_view.py" line="478"/>
         <source>closed</source>
         <translation>zárva</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="473"/>
+        <location filename="../mixer/multitrack_view.py" line="480"/>
         <source>on</source>
         <translation>be</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="513"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>Akkordbeállítások: forrás, nevek vagy fokok, egyszerűsítés</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="519"/>
+        <location filename="../mixer/multitrack_view.py" line="526"/>
         <source>Source</source>
         <translation>Forrás</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="520"/>
+        <location filename="../mixer/multitrack_view.py" line="527"/>
         <source>Audio</source>
         <translation>Hang</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="521"/>
+        <location filename="../mixer/multitrack_view.py" line="528"/>
         <source>Notes</source>
         <translation>Hangok</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="523"/>
+        <location filename="../mixer/multitrack_view.py" line="530"/>
         <source>Written as</source>
         <translation>Leírás módja</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="524"/>
+        <location filename="../mixer/multitrack_view.py" line="531"/>
         <source>Names</source>
         <translation>Nevek</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="525"/>
+        <location filename="../mixer/multitrack_view.py" line="532"/>
         <source>Degrees</source>
         <translation>Fokok</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="526"/>
+        <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Both</source>
         <translation>Mindkettő</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="531"/>
+        <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Simplify</source>
         <translation>Egyszerűsítés</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="533"/>
+        <location filename="../mixer/multitrack_view.py" line="540"/>
         <source>Read again</source>
         <translation>Újraolvasás</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="536"/>
+        <location filename="../mixer/multitrack_view.py" line="543"/>
         <source>Chord sheet</source>
         <translation>Akkordlap</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="543"/>
+        <location filename="../mixer/multitrack_view.py" line="550"/>
         <source>audio, names, not simplified</source>
         <translation>hang, nevek, egyszerűsítés nélkül</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="576"/>
+        <location filename="../mixer/multitrack_view.py" line="583"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>Kattintás: ismétlés · dupla kattintás: átnevezés · húzd a szélét az áthelyezéshez</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="581"/>
+        <location filename="../mixer/multitrack_view.py" line="588"/>
         <source>Find again</source>
         <translation>Újrakeresés</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="594"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>All parts</source>
         <translation>Minden szólam</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="595"/>
+        <location filename="../mixer/multitrack_view.py" line="602"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n sáv</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="860"/>
+        <location filename="../mixer/multitrack_view.py" line="869"/>
         <source>{seconds} s</source>
         <translation>{seconds} mp</translation>
     </message>
@@ -8681,17 +8686,17 @@
         <translation>A felvételhez a műnek 100 %-on és transzponálás nélkül kell szólnia. Kattints, hogy visszaállj, és felvételt készíts.</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="67"/>
+        <location filename="../ui/record_chip.py" line="77"/>
         <source>Record</source>
         <translation>Felvétel</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="78"/>
+        <location filename="../ui/record_chip.py" line="88"/>
         <source>Stop recording and save the take</source>
         <translation>A felvétel leállítása és mentése</translation>
     </message>
     <message>
-        <location filename="../ui/record_chip.py" line="82"/>
+        <location filename="../ui/record_chip.py" line="92"/>
         <source>Record yourself with the microphone while the work plays</source>
         <translation>Vedd fel magad a mikrofonnal, miközben a mű szól</translation>
     </message>
@@ -8699,46 +8704,51 @@
 <context>
     <name>Recording</name>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="36"/>
+        <location filename="../mixer/recorded_menu.py" line="37"/>
         <source>Transcribe notes</source>
         <translation>Hangjegyek átírása</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="43"/>
-        <location filename="../work/recorded_tracks.py" line="166"/>
+        <location filename="../mixer/recorded_menu.py" line="41"/>
+        <source>Transcribe lyrics</source>
+        <translation>A szöveg átírása</translation>
+    </message>
+    <message>
+        <location filename="../mixer/recorded_menu.py" line="48"/>
+        <location filename="../work/recorded_tracks.py" line="179"/>
         <source>Show in folder</source>
         <translation>Megjelenítés a mappában</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="50"/>
+        <location filename="../mixer/recorded_menu.py" line="55"/>
         <source>Rename...</source>
         <translation>Átnevezés...</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="52"/>
+        <location filename="../mixer/recorded_menu.py" line="57"/>
         <source>Remove track...</source>
         <translation>Sáv eltávolítása...</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="59"/>
-        <location filename="../mixer/recording_controls.py" line="197"/>
+        <location filename="../mixer/recorded_menu.py" line="64"/>
+        <location filename="../mixer/recording_controls.py" line="225"/>
         <source>Instrument</source>
         <translation>Hangszer</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="61"/>
-        <location filename="../mixer/recording_controls.py" line="185"/>
+        <location filename="../mixer/recorded_menu.py" line="66"/>
+        <location filename="../mixer/recording_controls.py" line="213"/>
         <source>Not set</source>
         <translation>Nincs beállítva</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="82"/>
+        <location filename="../mixer/recorded_menu.py" line="87"/>
         <source>Versions</source>
         <translation>Verziók</translation>
     </message>
     <message>
-        <location filename="../mixer/recorded_menu.py" line="89"/>
-        <location filename="../work/recorded_tracks.py" line="201"/>
+        <location filename="../mixer/recorded_menu.py" line="94"/>
+        <location filename="../work/recorded_tracks.py" line="224"/>
         <source>Delete version</source>
         <translation>Verzió törlése</translation>
     </message>
@@ -8765,105 +8775,106 @@
         <translation>Még nincs semmi felvéve</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="120"/>
+        <location filename="../mixer/recording_bar.py" line="121"/>
         <source>Camera</source>
         <translation>Kamera</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="123"/>
+        <location filename="../mixer/recording_bar.py" line="124"/>
         <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
         <translation>Ennek a kamerának a videóját is felveszi minden felvétellel; hozzáadható az exportált videóhoz</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="159"/>
+        <location filename="../mixer/recording_bar.py" line="160"/>
         <source>no camera</source>
         <translation>nincs kamera</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="166"/>
-        <location filename="../mixer/recording_bar.py" line="221"/>
+        <location filename="../mixer/recording_bar.py" line="167"/>
+        <location filename="../mixer/recording_bar.py" line="227"/>
         <source>No camera</source>
         <translation>Nincs kamera</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_bar.py" line="219"/>
+        <location filename="../mixer/recording_bar.py" line="225"/>
         <source>Recorded tracks</source>
         <translation>Felvett sávok</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="50"/>
+        <location filename="../mixer/recording_controls.py" line="58"/>
         <source>R</source>
         <comment>record arm</comment>
         <translation>F</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="51"/>
+        <location filename="../mixer/recording_controls.py" line="59"/>
         <source>Arm this track: Record goes into it</source>
         <translation>Készenlétbe állítja ezt a sávot: a Felvétel erre kerül</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="125"/>
+        <location filename="../mixer/recording_bar.py" line="114"/>
+        <location filename="../mixer/recording_controls.py" line="153"/>
         <source>Stop</source>
         <translation>Leállítás</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="158"/>
+        <location filename="../mixer/recording_controls.py" line="186"/>
         <source>Recording into {name}</source>
         <translation>Felvétel ide: {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="192"/>
+        <location filename="../mixer/recording_controls.py" line="220"/>
         <source>Add track</source>
         <translation>Sáv hozzáadása</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="194"/>
+        <location filename="../mixer/recording_controls.py" line="222"/>
         <source>Cancel</source>
         <translation>Mégse</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="196"/>
-        <location filename="../work/recorded_tracks.py" line="214"/>
+        <location filename="../mixer/recording_controls.py" line="224"/>
+        <location filename="../work/recorded_tracks.py" line="237"/>
         <source>Name</source>
         <translation>Név</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="198"/>
+        <location filename="../mixer/recording_controls.py" line="226"/>
         <source>The instrument decides how the track is transcribed into notes.</source>
         <translation>A hangszer dönti el, hogyan íródik át a sáv hangjegyekké.</translation>
     </message>
     <message>
-        <location filename="../mixer/recording_controls.py" line="206"/>
+        <location filename="../mixer/recording_controls.py" line="234"/>
         <source>Recordable track</source>
         <translation>Felvehető sáv</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="167"/>
+        <location filename="../work/recorded_tracks.py" line="180"/>
         <source>Transcribe</source>
         <translation>Átírás</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="169"/>
+        <location filename="../work/recorded_tracks.py" line="182"/>
         <source>Saved in {track}</source>
         <translation>Mentve ide: {track}</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="199"/>
+        <location filename="../work/recorded_tracks.py" line="222"/>
         <source>Delete {version} of {track}? Its audio is removed from the work.</source>
         <translation>Törlöd a(z) {version} verziót ebből: {track}? A hangja eltávolításra kerül a műből.</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="213"/>
+        <location filename="../work/recorded_tracks.py" line="236"/>
         <source>Rename track</source>
         <translation>Sáv átnevezése</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="222"/>
+        <location filename="../work/recorded_tracks.py" line="245"/>
         <source>Remove {track} and all its versions? The recordings are deleted from the work.</source>
         <translation>Eltávolítod a(z) {track} sávot és minden verzióját? A felvételek törlődnek a műből.</translation>
     </message>
     <message>
-        <location filename="../work/recorded_tracks.py" line="223"/>
+        <location filename="../work/recorded_tracks.py" line="246"/>
         <source>Remove track</source>
         <translation>Sáv eltávolítása</translation>
     </message>
@@ -10632,19 +10643,29 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="130"/>
+        <location filename="../work/stage_slots.py" line="131"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>Nem sikerült beolvasni a mű szólamait: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="363"/>
+        <location filename="../work/stage_slots.py" line="364"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>A(z) {part} átírása már folyamatban van: kövesd a Feladatok panelen</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="371"/>
+        <location filename="../work/stage_slots.py" line="372"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>A(z) {part} átírása: kövesd a Feladatok panelen</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="381"/>
+        <source>The lyrics of {part} are already being transcribed: follow it in the Jobs panel</source>
+        <translation>A(z) {part} szövegének átírása már folyamatban van: kövesd a Feladatok panelen</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="385"/>
+        <source>Transcribing the lyrics of {part}: follow it in the Jobs panel</source>
+        <translation>A(z) {part} szövegének átírása: kövesd a Feladatok panelen</translation>
     </message>
 </context>
 <context>
@@ -11813,7 +11834,7 @@ Kattints az újrapróbáláshoz.</translation>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="34"/>
-        <location filename="../mixer/mixer_dock.py" line="124"/>
+        <location filename="../mixer/mixer_dock.py" line="126"/>
         <location filename="../mixer/multitrack_view.py" line="123"/>
         <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>M</source>
@@ -11825,23 +11846,23 @@ Kattints az újrapróbáláshoz.</translation>
         <location filename="../mixer/mixer_dock.py" line="196"/>
         <location filename="../mixer/mixer_dock.py" line="198"/>
         <location filename="../mixer/mixer_dock.py" line="200"/>
-        <location filename="../mixer/multitrack_view.py" line="178"/>
-        <location filename="../mixer/multitrack_view.py" line="180"/>
         <location filename="../mixer/multitrack_view.py" line="182"/>
+        <location filename="../mixer/multitrack_view.py" line="184"/>
+        <location filename="../mixer/multitrack_view.py" line="186"/>
         <location filename="../mixer/tracks_panel.py" line="250"/>
         <location filename="../mixer/tracks_panel.py" line="252"/>
         <source>off</source>
         <translation>ki</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="125"/>
+        <location filename="../mixer/mixer_dock.py" line="127"/>
         <location filename="../mixer/multitrack_view.py" line="124"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Mute this track</source>
         <translation>A sáv némítása</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="126"/>
+        <location filename="../mixer/mixer_dock.py" line="128"/>
         <location filename="../mixer/multitrack_view.py" line="125"/>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>S</source>
@@ -11849,7 +11870,7 @@ Kattints az újrapróbáláshoz.</translation>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="127"/>
+        <location filename="../mixer/mixer_dock.py" line="129"/>
         <location filename="../mixer/multitrack_view.py" line="126"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Solo: hear only the soloed tracks</source>
