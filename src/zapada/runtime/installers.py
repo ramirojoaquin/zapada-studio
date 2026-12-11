@@ -22,6 +22,7 @@ from zapada.errors import CodedError, run_cli
 from zapada.project import read_description
 from zapada.runtime import addons, engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file
+from zapada.runtime.translation_catalog import count_unfinished
 from zapada.runtime.translation_languages import TRANSLATION_TARGETS
 
 DOWNLOAD_CONNECTIONS = 16
@@ -287,20 +288,33 @@ def translation_sources(application_directory: Path) -> list[Path]:
     return [*sources, extra]
 
 
+def linguist_tool(name: str) -> str:
+    """A Qt Linguist tool (pyside6-lupdate, pyside6-lrelease) from the running environment, else from the PATH."""
+    return shutil.which(name, path=str(Path(sys.executable).parent)) or name
+
+
 def update_translations(translations_directory: Path | None = None,
                         targets: Mapping[str, str] = TRANSLATION_TARGETS) -> int:
-    """Extracts the interface texts (English) to one zapada_<code>.ts per language and compiles each to .qm. After
-    editing texts, the new translations have to be completed in each .ts."""
+    """Extracts the interface texts (English) to one zapada_<code>.ts per language and compiles the finished ones.
+
+    A language is offered in the app only with no unfinished text (the app discovers languages from the .qm files),
+    so a catalog with texts left to translate gets no .qm and loses the one it had; the rest of the interface would
+    otherwise show up in English. `scripts/translations.py` exports the unfinished texts and imports their
+    translations."""
     application_directory = engines.SOURCE_DIR / "zapada" / "app"
     directory = translations_directory or application_directory / "i18n"
-    scripts = Path(sys.executable).parent
-    lupdate, lrelease = (shutil.which(name, path=str(scripts)) or name
-                         for name in ("pyside6-lupdate", "pyside6-lrelease"))
+    lupdate, lrelease = linguist_tool("pyside6-lupdate"), linguist_tool("pyside6-lrelease")
     sources = translation_sources(application_directory)
     for code, target_language in targets.items():
         translations = directory / f"zapada_{code}.ts"
+        compiled = translations.with_suffix(".qm")
         run_tool([lupdate, "-no-obsolete", "-target-language", target_language, *sources, "-ts", translations])
-        run_tool([lrelease, translations, "-qm", translations.with_suffix(".qm")])
+        unfinished = count_unfinished(translations)
+        if unfinished:
+            compiled.unlink(missing_ok=True)
+            say(f"{code}: {unfinished} texts left to translate, not offered in the app until they are done")
+        else:
+            run_tool([lrelease, translations, "-qm", compiled])
     return 0
 
 

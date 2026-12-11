@@ -144,13 +144,6 @@ has to pass before opening the pull request.
   (`test_the_hidden_steps_view_reads_the_disk_only_when_it_shows_again`).
 - Explicit errors: no empty `except`; each error is handled, logged with context or propagated.
 
-## Translations
-
-The interface is written in English. To add or improve a language, open an issue with the translation template first:
-the language list lives in `src/zapada/runtime/translation_languages.py`, and `zapada-studio update-translations`
-generates or updates its `src/zapada/app/i18n/zapada_<code>.ts`, which you can edit with Qt Linguist. A language is
-complete when it has 0 unfinished strings.
-
 ## Commits
 
 [Conventional Commits](https://www.conventionalcommits.org/) with the message in English, one change per commit:
@@ -159,6 +152,37 @@ complete when it has 0 unfinished strings.
 fix(mixer): the pan goes back to the center with a double click
 feat(viewers): harmonica viewer with the fingering of each note
 ```
+
+## Translations
+
+The interface is written in English and translated through Qt catalogs, one per language:
+`src/zapada/app/i18n/zapada_<code>.ts` (for example `zapada_pt_BR.ts`). The list of languages lives in
+`src/zapada/runtime/translation_languages.py`. A language shows up in the app only when its catalog has no unfinished
+text: `zapada-studio update-translations` extracts the texts from the code into every catalog and compiles a `.qm` only
+for the finished ones, so a half-translated language never mixes English into the interface.
+
+The initial translations were made by AI models. They can sound unnatural or get a musical term wrong, and corrections
+from people who speak the language are very welcome. There are two ways to send them:
+
+- Weblate: it reads and writes these same `.ts` files. When the project is connected to a Weblate instance, its link is
+  in the README and you can correct the texts there without touching Git.
+- A pull request that edits the `.ts` file of your language, with Qt Linguist (`uv run pyside6-linguist`) or a text
+  editor. Keep every placeholder (`%1`, `%n`, `{name}`), the `&` keyboard accelerator and the HTML tags of the English
+  text, and fill in every plural form your language has.
+
+To translate many texts at once, `scripts/translations.py` exports the unfinished texts of a language to a TSV file
+and imports them back, rejecting and listing the rows that break a placeholder, an accelerator, a tag or a plural form:
+
+```bash
+uv run python scripts/translations.py status
+uv run python scripts/translations.py export fr fr.tsv     # fill in the "translation" column
+uv run python scripts/translations.py import fr fr.tsv
+```
+
+Then run `zapada-studio update-translations` and the translation tests
+(`QT_QPA_PLATFORM=offscreen uv run pytest -q tests/test_translations.py`). When a language is translated in full,
+remove it from `PENDING_TRANSLATION` in that test file. To add a language, open an issue with the translation template first, then add its code to
+`translation_languages.py` and to `PENDING_TRANSLATION`, then run `zapada-studio update-translations`.
 
 ## License
 

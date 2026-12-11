@@ -1,5 +1,6 @@
 """Interface language: English in the code, every other language from its compiled i18n/zapada_<code>.qm
-(zapada-studio update-translations). The languages on offer are the .qm files that exist, discovered when asked."""
+(zapada-studio update-translations, which compiles only the finished catalogs). The languages on offer are the .qm
+files that exist, discovered when asked."""
 from __future__ import annotations
 
 import logging
@@ -14,8 +15,10 @@ logger = logging.getLogger(__name__)
 TRANSLATIONS_DIR = Path(__file__).resolve().parent / "i18n"
 DEFAULT_LANGUAGE = "en"
 SYSTEM_LANGUAGE = "system"
-# Qt names a bare code after its default region ("American English", "español de España"); these two read better plain.
-PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español"}
+# Qt names a bare code after its default region ("American English", "español de España") and both Portuguese with
+# names that do not say which is which ("português", "português europeu"); "Indonesia" is the country, not the language.
+PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español", "pt_BR": "Português (Brasil)", "pt_PT": "Português (Portugal)",
+                      "id": "Bahasa Indonesia"}
 
 _installed: list[QTranslator] = []
 
