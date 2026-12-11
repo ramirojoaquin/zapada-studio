@@ -27,6 +27,8 @@ PARTIAL_COUNT = 4
 PEAK_SEARCH_CENTS = 70.0
 # Zero padding of the window before the FFT (a power of 2 above 8 times the length).
 ZERO_PADDING_FACTOR = 8
+# How far from its bin the interpolated peak may land: a parabola through a real maximum never goes past half a bin.
+MAX_PEAK_OFFSET_BINS = 0.5
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 
@@ -102,10 +104,15 @@ def padded_length(length: int) -> int:
 
 def _interpolated_peak(spectrum: np.ndarray, peak: int) -> float:
     """Fractional position of the peak: a parabola through the logarithms of the magnitude of 3 bins (the zero-padded
-    Hann window looks like a Gaussian in the logarithm)."""
+    Hann window looks like a Gaussian in the logarithm). The vertex of a real maximum lies within half a bin; at the
+    edge of the search range the bin may sit on a slope, where the parabola opens upwards or is almost flat and its
+    vertex lands anywhere, even at a negative frequency: there the bin itself is the answer."""
     left, center, right = (math.log(max(float(spectrum[peak + step]), 1e-30)) for step in (-1, 0, 1))
     curvature = left - 2.0 * center + right
-    return peak if curvature == 0.0 else peak + 0.5 * (left - right) / curvature
+    if curvature >= 0.0:
+        return peak
+    offset = 0.5 * (left - right) / curvature
+    return peak + min(MAX_PEAK_OFFSET_BINS, max(-MAX_PEAK_OFFSET_BINS, offset))
 
 
 class PitchDetector:

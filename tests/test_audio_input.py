@@ -152,3 +152,13 @@ def test_a_port_audio_error_while_stopping_a_stream_is_logged_not_raised(monkeyp
     monkeypatch.setattr(audio_input_module, "sounddevice_error", lambda: PortAudioFailure)
     audio_input_module._SoundDeviceStream(BrokenStream(), 48_000).stop()
     assert "device unplugged" in caplog.text
+
+
+@pytest.mark.parametrize(("tone_hz", "coarse_hz"), [(83.4346, 99.1962), (100.0, 119.0)])
+def test_a_coarse_pitch_beside_the_tone_refines_near_itself_and_never_runs_away(tone_hz, coarse_hz):
+    """The partials searched around the coarse pitch hold no peak, only the slope of the real tone: the bin on the
+    slope is not a maximum, and interpolating it as one threw the frequency semitones away, even below zero."""
+    times = np.arange(2048) / SAMPLE_RATE
+    window = (np.sin(2 * np.pi * tone_hz * times) + 0.3 * np.sin(2 * np.pi * 2.01 * tone_hz * times)).astype(np.float32)
+    refined = tuning.refine_frequency(window, SAMPLE_RATE, coarse_hz)
+    assert refined > 0 and abs(1200 * math.log2(refined / coarse_hz)) < 200
