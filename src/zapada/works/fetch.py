@@ -455,13 +455,20 @@ def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReport
     try:
         with reporter.step("download-audio"):
             downloaded = download_stream(url, AUDIO_FORMAT, "audio", download_dir, reporter, info_file)
-        for previous in paths.video_dir.glob("original.*"):
-            previous.unlink()
         original = paths.video_dir / f"original{downloaded.suffix}"
         os.replace(downloaded, original)
+        remove_other_originals(paths, original)
     finally:
         shutil.rmtree(download_dir, ignore_errors=True)
     return original
+
+
+def remove_other_originals(paths: WorkPaths, original: Path) -> None:
+    """Deletes the originals of another extension that `original` replaces. It runs only once the new one is in place,
+    so a copy or a download that fails (a full disk, a drive unplugged) leaves the work with its previous original."""
+    for previous in paths.video_dir.glob("original.*"):
+        if previous != original and previous.is_file():
+            previous.unlink()
 
 
 def finish_audio_work(paths: WorkPaths, original: Path, identity: dict, force: bool,
@@ -487,14 +494,13 @@ def fetch_audio_file_work(local_file: Path, paths: WorkPaths, title: str | None,
     original = paths.video_dir / (AUDIO_TRACK_ORIGINAL if is_video_file else f"original{local_file.suffix.lower()}")
     kept = paths.find_original()
     if force or kept is None:
-        for previous in paths.video_dir.glob("original.*"):
-            previous.unlink()
         with reporter.step("copy-source"), atomic_destination(original) as destination:
             if is_video_file:
                 run_ffmpeg_checked(build_audio_track_command(local_file, destination), "copy-source", duration,
                                    reporter)
             else:
                 shutil.copyfile(local_file, destination)
+        remove_other_originals(paths, original)
     else:
         original = kept
         reporter.skip("copy-source")
@@ -577,10 +583,9 @@ def fetch_score_work(local_file: Path, paths: WorkPaths, title: str | None, forc
             identity = identity_from_file(local_file, title)
     original = paths.video_dir / f"original{local_file.suffix.lower()}"
     if should_run(original, force):
-        for previous in paths.video_dir.glob("original.*"):
-            previous.unlink()
         with reporter.step("copy-source"), atomic_destination(original) as destination:
             shutil.copyfile(local_file, destination)
+        remove_other_originals(paths, original)
     else:
         reporter.skip("copy-source")
     notes_file = paths.notes_file(source)

@@ -252,6 +252,34 @@ def test_a_site_id_with_separators_makes_a_valid_proxy_name(tmp_path):
     assert name.startswith("https-example.com-a-b-") and "/" not in name
 
 
+@pytest.mark.parametrize("is_score", [False, True])
+def test_redoing_an_import_keeps_the_original_until_the_new_copy_is_in_place(tmp_path, monkeypatch, is_score):
+    paths = fetch.WorkPaths(tmp_path / "work")
+    paths.video_dir.mkdir(parents=True)
+    previous = paths.video_dir / "original.flac"
+    previous.write_bytes(b"the original")
+    source = tmp_path / ("score.musicxml" if is_score else "song.wav")
+    if is_score:
+        source.write_text("<score-partwise/>")
+    else:
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", str(source)],
+                       check=True)
+
+    def fail_copy(*args):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(fetch.shutil, "copyfile", fail_copy)
+    reporter = ProgressReporter(io.StringIO())
+    with pytest.raises(OSError):
+        if is_score:
+            fetch.fetch_score_work(source, paths, None, True, None, reporter)
+        else:
+            fetch.fetch_audio_file_work(source, paths, None, True, None, reporter)
+
+    assert previous.read_bytes() == b"the original"
+    assert [path.name for path in paths.video_dir.iterdir()] == ["original.flac"]
+
+
 def test_download_command_reuses_the_info_json_instead_of_extracting_again(tmp_path):
     info = tmp_path / "info.json"
     with_info = media_download.build_download_command("https://youtu.be/x", fetch.AUDIO_FORMAT, tmp_path / "a.%(ext)s",
