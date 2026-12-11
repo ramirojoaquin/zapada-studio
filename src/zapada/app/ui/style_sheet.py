@@ -451,7 +451,7 @@ QToolButton#DiscardedToggle {{
 }}
 QToolButton#DiscardedToggle:hover {{ color: {text}; }}
 QLabel#MixStatus {{ color: {muted}; font-size: {caption}px; }}
-QLabel#MixNotice, QLabel#PartNotice {{
+QLabel#MixNotice, QLabel#PartNotice, QLabel#SpectrogramNotice {{
     color: {text}; background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
     padding: 6px 8px; font-size: {small}px;
 }}

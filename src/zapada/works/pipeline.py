@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -17,10 +17,10 @@ from urllib.parse import unquote, urlparse
 
 from zapada.errors import CodedError
 from zapada.files import write_json_atomically
-from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
+from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, is_lyrics_edited, read_fixed_language, read_lyrics_language
 from zapada.separation import stem_curation, stems
 from zapada.works.media import MediaKind
-from zapada.works.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, ModeChoice, mode_value
+from zapada.works.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, MODES, ModeChoice, mode_value
 from zapada.works.stages import (
     ANALYZE_STAGE,
     CHORDS_STAGE,
@@ -41,6 +41,7 @@ from zapada.works.stages import (
     SEPARATE_STEMS_STAGE,
     SEPARATE_VOCALS_STAGE,
     STRUCTURE_STAGE,
+    TRACK_ANALYSIS_STAGE,
     TRACK_TRANSCRIPTION_STAGE,
     TRACKS_TRANSCRIPTION_STAGE,
     TRANSCRIBE_AUDIO_STAGE,
@@ -129,11 +130,12 @@ STAGES: tuple[Stage, ...] = (
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # On-demand steps are requested from the open work, stay out of "run what is missing" and get a row at the end of the
 # jobs panel once the queue had one of the work. The queue needs to know what they wait for: transcribing one track
-# (docs/formats.md, "Notas por pista") reads the separated tracks; the mix proxy and the exports wait for nothing (they
-# use what the work already has).
+# (docs/formats.md, "Notas por pista") and the spectrogram of one track read the separated tracks; the mix proxy and
+# the exports wait for nothing (they use what the work already has).
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(MIX_PROXY_STAGE, is_in_remaining=False),
     Stage(TRACK_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False, weight=2),
+    Stage(TRACK_ANALYSIS_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False),
     Stage(EXPORT_VIDEO_STAGE, is_in_remaining=False),
     Stage(EXPORT_AUDIO_STAGE, is_in_remaining=False),
     Stage(CLEAN_AUDIO_STAGE, is_in_remaining=False),
@@ -145,6 +147,18 @@ ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
 def find_stage(stage: str) -> Stage | None:
     """The definition of a pipeline or on-demand step; None if it is neither."""
     return STAGES_BY_ID.get(stage) or ON_DEMAND_STAGES_BY_ID.get(stage)
+
+
+def dependent_stages(stage: str) -> set[str]:
+    """Steps of the pipeline that need `stage` (directly or indirectly, through `requires` or `requires_any`): if
+    `stage` does not finish, the score has nowhere to take the notes from and must not run."""
+    found: set[str] = set()
+    frontier = {stage}
+    while frontier:
+        frontier = {other.id for other in STAGES
+                    if {*other.requires, *other.requires_any} & frontier and other.id not in found}
+        found |= frontier
+    return found
 
 
 def prerequisite_stages(stage: str) -> set[str]:
@@ -332,8 +346,10 @@ def score_track_inputs(paths: WorkPaths) -> list[Path]:
     return [*sorted(midi.glob("track-*.notes.json")), *sorted(midi.glob("track-*.hands.json"))]
 
 
-def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
-    """(outputs, inputs) of a step; the first output is the one that says whether the step is done."""
+def stage_files(paths: WorkPaths, stage: str, mode: str | None = None) -> tuple[list[Path], list[Path]]:
+    """(outputs, inputs) of a step; the first output is the one that says whether the step is done. `mode` is the
+    work's mode as the caller read it (None: the one in obra.json): which parts transcribe-tracks writes depends on
+    it."""
     if stage == FETCH_STAGE:
         return [paths.work_file, paths.find_original() or paths.video_dir / "original.mkv", paths.audio_file], []
     if stage == TRANSCRIBE_AUDIO_STAGE:
@@ -357,7 +373,7 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         # Imported here: the parts of a work come from the curation of the separation, whose modules load SciPy, and
         # reading the state of the steps (the app's jobs panel, every CLI step) must stay light.
         from zapada.transcription.tracks_transcription import expected_notes_files
-        return expected_notes_files(paths), [paths.stems_manifest_file, paths.curation_file]
+        return expected_notes_files(paths, mode), [paths.stems_manifest_file, paths.curation_file]
     if stage == LYRICS_STAGE:
         return [paths.lyrics_file], [paths.stem_file(stems.LEAD_VOCALS_STEM)]
     if stage == SEPARATE_OTHERS_STAGE:
@@ -437,7 +453,7 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
         return lyrics_block_reason(manifest, curation)
     if curation is None:
         return (REASON_NO_AUDIBLE_TRACKS if stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file()
-                and not stage_files(paths, stage)[0] else "")
+                and not stage_files(paths, stage, snapshot.mode)[0] else "")
     if stage in SPLIT_STAGES:
         source = SPLIT_STAGES[stage]
         if (not stem_curation.is_stem_kept(manifest, curation, source)
@@ -447,7 +463,8 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
         return REASON_PIANO_DISCARDED
     if stage == SEPARATE_OTHERS_STAGE and not stem_curation.is_stem_kept(manifest, curation, stems.OTHERS_STEM):
         return REASON_OTHER_DISCARDED
-    if stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file() and not stage_files(paths, stage)[0]:
+    if (stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file()
+            and not stage_files(paths, stage, snapshot.mode)[0]):
         return REASON_NO_AUDIBLE_TRACKS
     return ""
 
@@ -488,7 +505,7 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
                        snapshot: WorkSnapshot | None = None) -> StageState:
     """The state of one step read from the disk; `snapshot` is what `derive_stage_states` already read for all."""
     snapshot = snapshot or read_work_snapshot(paths)
-    outputs, inputs = stage_files(paths, stage)
+    outputs, inputs = stage_files(paths, stage, snapshot.mode)
     existing = tuple(path for path in outputs if path.is_file())
     source = score_source(paths) if stage == SCORE_STAGE else ""
     required_outputs = outputs[:expected_output_count(stage, outputs)]
@@ -603,6 +620,71 @@ def plan_remaining(states: dict[str, StageState], scheduled: set[str]) -> Remain
         plan.steps.append(stage.id)
         planned.add(stage.id)
     return plan
+
+
+NOTES_SUFFIX = ".notes.json"
+
+
+def mode_dependent_stages(old_mode: str, new_mode: str) -> set[str]:
+    """Steps whose applicability changes between the 2 modes (the rule of `_mode_reason`) and every step that needs
+    one of them: what changing the mode of a work can recompute. The separation is among them only when one of the
+    modes is none (a work from before the modes separates nothing until it has one)."""
+    changed = {stage.id for stage in STAGES if _mode_reason(stage.id, old_mode) != _mode_reason(stage.id, new_mode)}
+    return changed.union(*(dependent_stages(stage) for stage in changed))
+
+
+@dataclass(frozen=True)
+class ModeChangePlan:
+    """What changing the mode of a work does: `steps` are queued in pipeline order; `kept` are the done steps that
+    depend on the mode and stay as they are (the notes of the separated tracks when going to piano solo: they are not
+    used, but they are not deleted either); `dropped` are those that stop applying; `replaced_edits` are the user's
+    corrections a redone step replaces or no longer matches (they are copied to backups/ before)."""
+
+    mode: str
+    steps: tuple[str, ...] = ()
+    kept: tuple[str, ...] = ()
+    dropped: tuple[str, ...] = ()
+    replaced_edits: tuple[Path, ...] = ()
+
+
+def plan_mode_change(paths: WorkPaths, new_mode: str, kind: MediaKind = MediaKind.VIDEO) -> ModeChangePlan:
+    """What switching the work to `new_mode` recomputes. Only the steps that depend on the mode count
+    (`mode_dependent_stages`), read with the new mode: a missing one runs, and a done one runs again only if a step
+    it needs runs in this plan (the score of the new notes). The separation and its curation do not depend on the mode,
+    so they are never redone; nothing outdated for other reasons is redone either."""
+    snapshot = read_work_snapshot(paths)
+    if new_mode not in MODES or new_mode == snapshot.mode or kind in (MediaKind.MIDI, MediaKind.SCORE):
+        return ModeChangePlan(new_mode)
+    affected = mode_dependent_stages(snapshot.mode, new_mode)
+    new_snapshot = replace(snapshot, mode=new_mode)
+    steps: list[str] = []
+    kept: list[str] = []
+    dropped: list[str] = []
+    for stage in STAGES:
+        if stage.id not in affected or not stage.is_in_remaining:
+            continue
+        state = derive_stage_state(paths, stage.id, kind, new_snapshot)
+        if state.status == StageStatus.NOT_APPLICABLE or state.is_declined:
+            if derive_stage_state(paths, stage.id, kind, snapshot).status != StageStatus.NOT_APPLICABLE:
+                dropped.append(stage.id)
+            continue
+        if state.status == StageStatus.MISSING or prerequisite_stages(stage.id) & set(steps):
+            steps.append(stage.id)
+        else:
+            kept.append(stage.id)
+    redone = [stage for stage in steps if derive_stage_state(paths, stage, kind, snapshot).status
+              in (StageStatus.DONE, StageStatus.OUTDATED)]
+    edits = [path for stage in redone for path in replaced_edits(paths, stage)]
+    return ModeChangePlan(new_mode, tuple(steps), tuple(kept), tuple(dropped), tuple(edits))
+
+
+def replaced_edits(paths: WorkPaths, stage: str) -> list[Path]:
+    """The user's corrections that redoing `stage` replaces or leaves out of step: lyrics corrected by hand, and the
+    hand corrections (`<source>.hands.json`) of the notes it writes again."""
+    outputs = redo_impact(paths, stage).backed_up
+    edits = [path for path in outputs if path == paths.lyrics_file and is_lyrics_edited(path)]
+    sources = [path.name.removesuffix(NOTES_SUFFIX) for path in outputs if path.name.endswith(NOTES_SUFFIX)]
+    return edits + [hands for source in sources if (hands := paths.hands_file(source)).is_file()]
 
 
 @dataclass(frozen=True)

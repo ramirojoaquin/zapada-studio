@@ -13,6 +13,7 @@ from PySide6.QtCore import QObject
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
 from zapada.app.tasks.step_labels import (
+    CHANGE_MODE_LABEL,
     IMPORT_WORK_LABEL,
     REMAINING_STEPS_LABEL,
     SEPARATE_STEMS_LABEL,
@@ -141,6 +142,21 @@ class PipelineRunner(QObject):
         is_lyrics_wanted = pipeline.is_lyrics_wanted(pipeline.read_work_document(WorkPaths(root)))
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
                            stages=tuple(pipeline.separation_steps(is_lyrics_wanted)))
+
+    def mode_change_task(self, root: Path, title: str, mode: str) -> TaskRequest:
+        """"Change the mode" of an imported work: obra.json records the new mode as the user's and the steps that
+        depend on the mode are queued (pipeline.plan_mode_change, read again when queuing, with the mode already
+        recorded). The separation is not redone."""
+        def enqueue() -> list[Job]:
+            paths = WorkPaths(root)
+            kind = self.work_kind(root)
+            steps = pipeline.plan_mode_change(paths, mode, kind).steps
+            pipeline.record_mode(paths, ModeChoice(mode, CHOSEN_BY_USER))
+            return self.run_full_pipeline(root, list(steps), title, CHANGE_MODE_LABEL).jobs if steps else []
+
+        steps = pipeline.plan_mode_change(WorkPaths(root), mode, self.work_kind(root)).steps
+        return TaskRequest(root, title, lambda: translate("TaskProgress", "Changing the mode"), enqueue,
+                           stages=tuple(steps))
 
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)

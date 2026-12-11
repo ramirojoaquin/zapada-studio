@@ -93,6 +93,41 @@ class SelectionBar(QFrame):
         if count > 0:
             self._place()
 
+class SpectrogramNotice(QLabel):
+    """What the spectrogram of the piano notes shows when it is not the mix: the track being computed, or why it could
+    not be. It floats at the bottom left of the roll, over the notes, and places itself again when the roll changes
+    size."""
+
+    MARGIN = 8
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setObjectName("SpectrogramNotice")
+        self.setWordWrap(True)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        parent.installEventFilter(self)
+        self.hide()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
+            self._place()
+        return super().eventFilter(watched, event)
+
+    def show_text(self, text: str) -> None:
+        """Shows `text`, or hides the notice if it is empty."""
+        self.setText(text)
+        self.setVisible(bool(text))
+        if text:
+            self._place()
+            self.raise_()
+
+    def _place(self) -> None:
+        parent = self.parentWidget()
+        width = min(self.sizeHint().width(), max(0, parent.width() - 2 * self.MARGIN))
+        height = self.heightForWidth(width) if self.hasHeightForWidth() else self.sizeHint().height()
+        self.setGeometry(self.MARGIN, parent.height() - height - self.MARGIN, width, height)
+
+
 # Levels of the piano notes bar: 0 whole; 1 without the labels (Notes, Lookahead); 2 Compare, Notes and Spectrogram
 # with their icon only; 3 also Score and Scroll or Falling.
 ROLL_TOOLBAR_LEVELS = 4
@@ -131,6 +166,13 @@ class RollToolbar(CompactBar):
         self.spectrogram_slider.setFixedWidth(80)
         bind_tooltip(self.spectrogram_slider, lambda: self.tr("Spectrogram opacity"))
         self.spectrogram_slider.hide()
+        # Which audio the spectrogram shows: the mix (first item) or one separated track, computed when chosen.
+        self.spectrogram_track_combo = FittedComboBox()
+        bind_tooltip(self.spectrogram_track_combo, lambda: self.tr(
+            "Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose "
+            "it)"))
+        self.spectrogram_track_combo.hide()
+        self.has_spectrogram_tracks = False
         self.view_mode = SegmentedControl()
         self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tip("toggle_roll_view"), "painted.roll")
         self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tip("toggle_roll_view"),
@@ -174,7 +216,8 @@ class RollToolbar(CompactBar):
             lambda: self.menu.exec(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height()))))
         self.close_button = PanelCloseButton(lambda: self.tr("Hide the notes"), "toggle_roll")
         self.close_button.clicked.connect(self.close_requested)
-        for widget in (self.source_combo, self.compare_combo, self.spectrogram_slider, self.lookahead_slider):
+        for widget in (self.source_combo, self.compare_combo, self.spectrogram_track_combo, self.spectrogram_slider,
+                       self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.source_caption = QLabel()
         bind_text(self.source_caption, lambda: self.tr("Notes"))
@@ -183,7 +226,8 @@ class RollToolbar(CompactBar):
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         for widget in (self.source_caption, self.source_combo, self.compare_check, self.compare_combo,
-                       self.notes_check, self.fingering_check, self.spectrogram_check, self.spectrogram_slider):
+                       self.notes_check, self.fingering_check, self.spectrogram_check, self.spectrogram_track_combo,
+                       self.spectrogram_slider):
             layout.addWidget(widget)
         layout.addStretch(1)
         layout.addWidget(self.score_button)
@@ -194,7 +238,7 @@ class RollToolbar(CompactBar):
         layout.addSpacing(theme.SPACE_1)
         layout.addWidget(self.menu_button)
         layout.addWidget(self.close_button)
-        self.spectrogram_check.toggled.connect(self.spectrogram_slider.setVisible)
+        self.spectrogram_check.toggled.connect(lambda _checked: self._show_spectrogram_controls())
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
             self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
@@ -248,7 +292,18 @@ class RollToolbar(CompactBar):
             widget.setVisible(is_falling)
         for widget in (self.zoom_in_button, self.zoom_out_button):
             widget.setVisible(mode == "scroll")
-        self.spectrogram_slider.setVisible(self.spectrogram_check.isChecked())
+        self._show_spectrogram_controls()
+
+    def set_has_spectrogram_tracks(self, has_tracks: bool) -> None:
+        """The work has separated tracks: the spectrogram can show one of them, so its selector appears beside it."""
+        self.has_spectrogram_tracks = has_tracks
+        self._show_spectrogram_controls()
+
+    def _show_spectrogram_controls(self) -> None:
+        """The opacity, and the track selector if there are tracks, only while the spectrogram is shown."""
+        is_shown = self.spectrogram_check.isChecked()
+        self.spectrogram_slider.setVisible(is_shown)
+        self.spectrogram_track_combo.setVisible(is_shown and self.has_spectrogram_tracks)
 
     def set_default_lookahead(self, seconds: float) -> None:
         """Value the slider goes back to on right click: the one of the settings."""

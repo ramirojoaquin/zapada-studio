@@ -113,10 +113,10 @@ def part_engine(part: Part) -> str | None:
         return None
 
 
-def select_jobs(work_root: Path) -> list[TrackJob]:
-    """Las partes que transcribe la etapa, en el orden del menú Parte. Sin separación no hay ninguna (la mezcla es de
-    transcribe-audio)."""
-    parts = available_parts(work_root)
+def select_jobs(work_root: Path, mode: str | None = None) -> list[TrackJob]:
+    """The parts the step transcribes, in the order of the Part menu (with `mode`, those of that mode instead of the
+    one in obra.json). Without separation there are none (the mix belongs to transcribe-audio)."""
+    parts = available_parts(work_root, mode)
     if parts and parts[0].track == MIX_PART:
         return []
     has_curated_units = any(is_curated_unit(part.track) for part in parts)
@@ -130,11 +130,11 @@ def select_jobs(work_root: Path) -> list[TrackJob]:
     return jobs
 
 
-def select_jobs_or_none(paths: WorkPaths) -> list[TrackJob]:
-    """Como select_jobs, pero con tracks.json o curation.json rotos no hay partes (el estado del paso no puede
-    romper la ventana; el trabajo, al correr, sí falla con el error)."""
+def select_jobs_or_none(paths: WorkPaths, mode: str | None = None) -> list[TrackJob]:
+    """Like select_jobs, but with a broken tracks.json or curation.json there are no parts (the state of the step
+    must not break the window; the job, when it runs, does fail with the error)."""
     try:
-        return select_jobs(paths.root)
+        return select_jobs(paths.root, mode)
     except CodedError as error:
         logger.warning("No se pueden listar las partes de %s: %s", paths.root, error)
         return []
@@ -148,9 +148,9 @@ def job_midi_file(paths: WorkPaths, job: TrackJob) -> Path:
     return paths.midi_file(PIANO_STEM_SOURCE) if job.is_piano else track_midi_file(paths, job.key)
 
 
-def expected_notes_files(paths: WorkPaths) -> list[Path]:
-    """Las notas que deja la etapa, una por parte: el paso está hecho cuando están todas."""
-    return [job_notes_file(paths, job) for job in select_jobs_or_none(paths)]
+def expected_notes_files(paths: WorkPaths, mode: str | None = None) -> list[Path]:
+    """The notes the step leaves, one per part: the step is done when all of them exist."""
+    return [job_notes_file(paths, job) for job in select_jobs_or_none(paths, mode)]
 
 
 def expected_midi_files(paths: WorkPaths) -> list[Path]:

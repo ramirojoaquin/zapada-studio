@@ -89,7 +89,8 @@ class NewWorkDialog(QDialog):
         self.mode_radios[MODE_ORCHESTRA].setToolTip(self.tr(
             "Experimental: the whole audio is transcribed as it is, with no separation"))
         self.mode_hint = QLabel(self.tr(
-            "You can change the mode later: \"Separate instruments\" in the Work panel turns a work into a band."))
+            "You can change the mode later with \"Change the mode...\" in the Work panel, without separating the "
+            "instruments again."))
         self.mode_hint.setWordWrap(True)
         self.mode_hint.setObjectName("Caption")
         form = QFormLayout()

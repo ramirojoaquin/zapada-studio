@@ -22,6 +22,7 @@ STAGE_LABELS = {
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
+    "analyze-track": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of a track"),
     "chords": QT_TRANSLATE_NOOP("Pipeline", "Read the chords from the audio"),
     "structure": QT_TRANSLATE_NOOP("Pipeline", "Find the song sections"),
     "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
@@ -50,6 +51,7 @@ ACTIVE_STAGE_LABELS = {
     "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
     "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram"),
+    "analyze-track": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of a track"),
     "chords": QT_TRANSLATE_NOOP("ActiveJobs", "Reading the chords"),
     "structure": QT_TRANSLATE_NOOP("ActiveJobs", "Finding the song sections"),
     "score": QT_TRANSLATE_NOOP("ActiveJobs", "Generating the score"),
@@ -152,8 +154,8 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
 }
 STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "chords", "structure", "detect-mode", "separate-stems", "curate-stems",
-    "transcribe-piano-stem",
+    "transcribe-audio", "analyze", "analyze-track", "chords", "structure", "detect-mode", "separate-stems",
+    "curate-stems", "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })
 # Note engines named by the subject event (docs/formats.md): proper names, except the drum hits.
@@ -165,6 +167,7 @@ DRUM_HITS_ENGINE = "drum-hits"
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
 IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
 SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
+CHANGE_MODE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Change the mode")
 GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 
 BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))

@@ -52,7 +52,9 @@ def peaks_file(paths: WorkPaths, track: str) -> Path:
     return paths.analysis_dir / PEAKS_FOLDER / f"{track.replace(UNIT_SEPARATOR, '-')}.npz"
 
 
-def _source_stamp(paths: WorkPaths, audio_file: Path) -> dict:
+def source_stamp(paths: WorkPaths, audio_file: Path) -> dict:
+    """The audio file a cache was computed from (relative to Transcripcion/), its size and its modification time: the
+    cache is valid while the three match."""
     status = audio_file.stat()
     return {"source": audio_file.relative_to(paths.transcription_dir).as_posix(), "source_size": status.st_size,
             "source_mtime_ns": status.st_mtime_ns}
@@ -105,7 +107,7 @@ def read_valid_peaks(path: Path, stamp: dict) -> TrackPeaks | None:
 
 def load_track_peaks(paths: WorkPaths, track: str, audio_file: Path) -> TrackPeaks:
     """Los picos de la pista: de la caché si valen; si no, los calcula y los guarda. Corre en segundo plano."""
-    stamp = _source_stamp(paths, audio_file)
+    stamp = source_stamp(paths, audio_file)
     path = peaks_file(paths, track)
     cached = read_valid_peaks(path, stamp)
     if cached is not None:
