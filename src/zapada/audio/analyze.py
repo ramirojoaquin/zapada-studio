@@ -36,7 +36,14 @@ HOP_LENGTH = ANALYSIS_SAMPLE_RATE // PIXELS_PER_SECOND
 BLOCK_SECONDS = 30
 BLOCK_PADDING_SECONDS = 4
 GROUP = "analyze"
-PLAN = (PlannedStep("read-audio", 2, GROUP), PlannedStep("cqt", 10, GROUP), PlannedStep("write-tiles", 2, GROUP))
+
+
+def build_plan(group: str) -> tuple[PlannedStep, ...]:
+    """The steps of an analysis, in the group of the step that runs it (`analyze` or `analyze-track`)."""
+    return PlannedStep("read-audio", 2, group), PlannedStep("cqt", 10, group), PlannedStep("write-tiles", 2, group)
+
+
+PLAN = build_plan(GROUP)
 
 
 def load_mono_samples(audio_path: Path) -> np.ndarray:
@@ -95,7 +102,10 @@ def compute_cqt_image(samples: np.ndarray, duration: float, on_block=None) -> np
     return np.flipud(image[:, :column_count])
 
 
-def write_tiles(image: np.ndarray, output_dir: Path, duration: float, on_tile=None) -> list[str]:
+def write_tiles(image: np.ndarray, output_dir: Path, duration: float, on_tile=None,
+                source: dict | None = None) -> list[str]:
+    """Writes the tiles and, last and atomically, the cqt.json index (with `source`, the audio file a track's
+    spectrogram came from). Tiles of an earlier and longer analysis that the new index no longer names are deleted."""
     output_dir.mkdir(parents=True, exist_ok=True)
     tile_width = TILE_SECONDS * PIXELS_PER_SECOND
     first_columns = range(0, image.shape[1], tile_width)
@@ -118,23 +128,19 @@ def write_tiles(image: np.ndarray, output_dir: Path, duration: float, on_tile=No
         "maxPitch": MAX_PITCH,
         "binsPerSemitone": BINS_PER_SEMITONE,
         "tiles": names,
+        **(source or {}),
     }
     write_text_atomically(output_dir / "cqt.json", json.dumps(index_payload, indent=2))
+    for stale in set(output_dir.glob("cqt-*.png")) - {output_dir / name for name in names}:
+        stale.unlink()
     return names
 
 
-def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Espectrograma CQT en teselas para el visor")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
-    options = parser.parse_args(arguments)
-
-    # Only audio.wav is needed: it runs while fetch is still on the video, before obra.json exists.
-    paths = WorkPaths(options.work_dir.expanduser().resolve())
-    reporter = ProgressReporter()
-    reporter.plan(PLAN)
+def analyze_audio(audio_path: Path, output_dir: Path, reporter: ProgressReporter, source: dict | None = None) -> None:
+    """The steps read-audio, cqt and write-tiles of PLAN over one audio file (the mix or a track)."""
     started = time.perf_counter()
     with reporter.step("read-audio"):
-        samples = load_mono_samples(paths.audio_file)
+        samples = load_mono_samples(audio_path)
     load_seconds = time.perf_counter() - started
     duration = len(samples) / ANALYSIS_SAMPLE_RATE
 
@@ -147,14 +153,26 @@ def main(arguments: list[str]) -> int:
 
     started = time.perf_counter()
     with reporter.step("write-tiles"):
-        names = write_tiles(image, paths.analysis_dir, duration,
-                            lambda done, total: reporter.update("write-tiles", done, total, "tiles"))
+        names = write_tiles(image, output_dir, duration,
+                            lambda done, total: reporter.update("write-tiles", done, total, "tiles"), source)
     write_seconds = time.perf_counter() - started
     print(
         f"CQT: {image.shape[1]} columnas x {image.shape[0]} filas en {len(names)} teselas; "
         f"lectura {load_seconds:.1f} s, CQT {cqt_seconds:.1f} s, escritura {write_seconds:.1f} s",
         file=sys.stderr,
     )
+
+
+def main(arguments: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Espectrograma CQT en teselas para el visor")
+    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
+    options = parser.parse_args(arguments)
+
+    # Only audio.wav is needed: it runs while fetch is still on the video, before obra.json exists.
+    paths = WorkPaths(options.work_dir.expanduser().resolve())
+    reporter = ProgressReporter()
+    reporter.plan(PLAN)
+    analyze_audio(paths.audio_file, paths.analysis_dir, reporter)
     return 0
 
 

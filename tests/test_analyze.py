@@ -55,3 +55,18 @@ def test_blocked_cqt_matches_a_single_pass_and_reports_each_block():
     difference_db = np.abs(20 * np.log10(blocked[in_range] / single[in_range]))
     assert difference_db.max() < 0.05
     assert reported == [(1, 3), (2, 3), (3, 3)]
+
+
+def test_a_shorter_analysis_deletes_the_tiles_it_no_longer_names(tmp_path):
+    analyze.write_tiles(np.zeros((264, 2400 * 2 + 10), dtype=np.uint8), tmp_path, 125.0)
+    assert (tmp_path / "cqt-002.png").is_file()
+    names = analyze.write_tiles(np.zeros((264, 100), dtype=np.uint8), tmp_path, 2.5)
+    assert names == ["cqt-000.png"]
+    assert sorted(path.name for path in tmp_path.glob("cqt-*.png")) == ["cqt-000.png"]
+
+
+def test_the_source_of_a_track_goes_into_the_index(tmp_path):
+    source = {"source": "stems/bass.flac", "source_size": 10, "source_mtime_ns": 5}
+    analyze.write_tiles(np.zeros((264, 100), dtype=np.uint8), tmp_path, 2.5, source=source)
+    manifest = json.loads((tmp_path / "cqt.json").read_text(encoding="utf-8"))
+    assert {key: manifest[key] for key in source} == source
