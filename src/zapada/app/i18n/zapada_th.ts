@@ -68,70 +68,66 @@
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="49"/>
-        <source>Detecting the kind of work</source>
-        <translation>กำลังตรวจหาประเภทของงาน</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Separating instruments</source>
         <translation>กำลังแยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Sorting the separated tracks</source>
         <translation>กำลังจัดเรียงแทร็กที่แยกแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Transcribing audio</source>
         <translation>กำลังถอดเสียงเป็นโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Transcribing the piano</source>
         <translation>กำลังถอดเสียงเปียโน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="53"/>
         <source>Analyzing the spectrogram</source>
         <translation>กำลังวิเคราะห์สเปกโทรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="54"/>
         <source>Computing the spectrogram of a track</source>
         <translation>กำลังคำนวณสเปกโทรแกรมของแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Reading the chords</source>
         <translation>กำลังอ่านคอร์ด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Finding the song sections</source>
         <translation>กำลังหาท่อนของเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Detecting the beat</source>
         <translation>กำลังตรวจจับบีต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Generating the score</source>
         <translation>กำลังสร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Importing the score</source>
         <translation>กำลังนำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Separating the vocals</source>
         <translation>กำลังแยกเสียงร้อง</translation>
     </message>
     <message>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribing the lyrics</source>
         <translation>กำลังถอดเนื้อเพลง</translation>
@@ -187,7 +183,7 @@
         <translation>กำลังติดตั้งโปรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Transcribing {part}</source>
         <translation>กำลังถอดเสียง {part}</translation>
     </message>
@@ -1246,102 +1242,97 @@
         <translation>แยกชุดกลองออกจากเพอร์คัชชันออร์เคสตราบน CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="184"/>
-        <source>Mode detection</source>
-        <translation>การตรวจหาโหมด</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="186"/>
+        <location filename="../dialogs/credits.py" line="183"/>
         <source>Lyrics</source>
         <translation>เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="187"/>
         <source>Voice activity in WhisperX</source>
         <translation>การตรวจจับเสียงพูดใน WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="193"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Notes of bowed strings</source>
         <translation>โน้ตของเครื่องสาย</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="228"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>ซาวด์ฟอนต์ General MIDI สำหรับเครื่องดนตรีที่ไม่มีตัวอย่างเสียง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>ซาวด์ฟอนต์ General MIDI ที่รวมมากับตัวติดตั้ง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="236"/>
+        <location filename="../dialogs/credits.py" line="233"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>ซาวด์ฟอนต์ของระบบ ใช้เมื่อไม่ได้ติดตั้ง GeneralUser GS</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="235"/>
         <source>Orchestral instruments</source>
         <translation>เครื่องดนตรีออร์เคสตรา</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="240"/>
+        <location filename="../dialogs/credits.py" line="237"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>พิณฮาร์ป ฮาร์ปซิคอร์ด ขลุ่ยรีคอร์เดอร์ ไซโลโฟน และไวบราโฟน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="239"/>
         <source>Drums and percussion</source>
         <translation>กลองและเพอร์คัชชัน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="241"/>
         <source>Saxophones</source>
         <translation>แซกโซโฟน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="247"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Electric basses</source>
         <translation>เบสไฟฟ้า</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="249"/>
+        <location filename="../dialogs/credits.py" line="246"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>กีตาร์ แมนโดลิน และบูซูกิ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="251"/>
+        <location filename="../dialogs/credits.py" line="248"/>
         <source>Synthesizer</source>
         <translation>ซินธิไซเซอร์</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="253"/>
+        <location filename="../dialogs/credits.py" line="250"/>
         <source>Double bass</source>
         <translation>ดับเบิลเบส</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="259"/>
+        <location filename="../dialogs/credits.py" line="256"/>
         <source>Drawn for Zapada Studio</source>
         <translation>วาดขึ้นสำหรับ Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="265"/>
+        <location filename="../dialogs/credits.py" line="262"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>ใช้อ้างอิงเพื่อตรวจสอบการจัดวางของบันโดเนียน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="264"/>
         <source>Drum note numbers</source>
         <translation>หมายเลขโน้ตของกลอง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>เขียนขึ้นสำหรับ Zapada Studio รอให้นักดนตรีตรวจทาน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="273"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>โค้ดฝั่งเซิร์ฟเวอร์ ค้นหาเนื้อเพลงเฉพาะเมื่อคุณกดค้นหาเนื้อเพลงบน LRCLIB เนื้อเพลงไม่ได้ระบุใบอนุญาตและยังเป็นของผู้ประพันธ์</translation>
     </message>
@@ -2484,22 +2475,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="214"/>
+        <location filename="../library/work_dialogs.py" line="186"/>
         <source>Edit work</source>
         <translation>แก้ไขงาน</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="217"/>
+        <location filename="../library/work_dialogs.py" line="189"/>
         <source>Unknown</source>
         <translation>ไม่ทราบ</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="220"/>
+        <location filename="../library/work_dialogs.py" line="192"/>
         <source>Title</source>
         <translation>ชื่อเรื่อง</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="221"/>
+        <location filename="../library/work_dialogs.py" line="193"/>
         <source>Artist</source>
         <translation>ศิลปิน</translation>
     </message>
@@ -3026,281 +3017,276 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="153"/>
-        <source>Could not detect the kind of music of the work</source>
-        <translation>ตรวจหาประเภทดนตรีของงานไม่ได้</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the separated instrument tracks: {path}</source>
         <translation>อ่านแทร็กเครื่องดนตรีที่แยกแล้วไม่ได้: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="155"/>
+        <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
         <translation>อ่านแทร็กเครื่องดนตรี {path} ไม่ได้: จะเล่นเสียงต้นฉบับแทน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="157"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
         <translation>แทร็กเครื่องดนตรี {path} มีอัตราสุ่มตัวอย่างต่างจากแทร็กอื่น: จะเล่นเสียงต้นฉบับแทน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="160"/>
+        <location filename="../tasks/error_messages.py" line="159"/>
         <source>The time stretcher (Rubber Band) is not available: playing the original audio instead</source>
         <translation>ตัวยืดเวลา (Rubber Band) ใช้ไม่ได้: จะเล่นเสียงต้นฉบับแทน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="162"/>
+        <location filename="../tasks/error_messages.py" line="161"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
         <translation>เปิดเอาต์พุตเสียงสำหรับมิกซ์แทร็กไม่ได้: จะเล่นเสียงต้นฉบับแทน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="164"/>
+        <location filename="../tasks/error_messages.py" line="163"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>มิกเซอร์แทร็กหยุดทำงานโดยไม่คาดคิด: จะเล่นเสียงต้นฉบับแทน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="166"/>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>มิกซ์แทร็กที่บันทึกไว้ของงานนี้ไม่ถูกต้อง: เริ่มจากมิกซ์เริ่มต้น</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="168"/>
+        <location filename="../tasks/error_messages.py" line="167"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>บันทึกมิกซ์ที่ปรับให้เหมาะสมใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="170"/>
+        <location filename="../tasks/error_messages.py" line="169"/>
         <source>This work has no audio to put in the video</source>
         <translation>งานนี้ไม่มีเสียงสำหรับใส่ในวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="171"/>
+        <location filename="../tasks/error_messages.py" line="170"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>งานนี้ไม่มีวิดีโอต้นฉบับให้แสดงเหนือตัวแสดงผล</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="171"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>ช่วงตั้งแต่ {start} วินาทีถึง {end} วินาทีอยู่นอกงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="173"/>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>เลือกตัวแสดงผลอย่างน้อยหนึ่งตัวหรือวิดีโอต้นฉบับสำหรับวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="175"/>
+        <location filename="../tasks/error_messages.py" line="174"/>
         <source>There is no viewer called {viewer}</source>
         <translation>ไม่มีตัวแสดงผลชื่อ {viewer}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>ตัวแสดงผล {viewer} แสดงส่วน {part} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="177"/>
+        <location filename="../tasks/error_messages.py" line="176"/>
         <source>This work has no part {part}</source>
         <translation>งานนี้ไม่มีส่วน {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>ตัวเข้ารหัสวิดีโอ ({encoder}) ล้มเหลว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="178"/>
         <source>Drawing the video frames failed</source>
         <translation>วาดเฟรมวิดีโอไม่สำเร็จ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>Could not save the video in {path}</source>
         <translation>บันทึกวิดีโอใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="180"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>เลือกมิกซ์หรืออย่างน้อยหนึ่งแทร็กที่จะส่งออก</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="182"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>This work has no track {track}</source>
         <translation>งานนี้ไม่มีแทร็ก {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>The audio format {format} is not supported</source>
         <translation>ไม่รองรับรูปแบบเสียง {format}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>Could not save the audio in {path}</source>
         <translation>บันทึกเสียงใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
         <source>This work has no original audio to clean</source>
         <translation>งานนี้ไม่มีเสียงต้นฉบับให้ทำความสะอาด</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="185"/>
         <source>Could not save the cleaned audio in {path}</source>
         <translation>บันทึกเสียงที่ทำความสะอาดแล้วใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="187"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
         <translation>อ่านเครื่องดนตรีที่พบใน อื่น ๆ ({path}) ไม่ได้: จะแสดงเฉพาะแทร็กที่แยกแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="188"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>จังหวะต้องอยู่ระหว่าง {minimum} ถึง {maximum} บีตต่อนาที</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>โน้ตเพลงยังไม่มีไฟล์ MusicXML: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>Could not read the score {name}</source>
         <translation>อ่านโน้ตเพลง {name} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>The score {name} has no piano notes</source>
         <translation>โน้ตเพลง {name} ไม่มีโน้ตเปียโน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>The score format {suffix} is not supported</source>
         <translation>ไม่รองรับรูปแบบโน้ตเพลง {suffix}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>การนำเข้าโน้ตเพลงล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Could not draw the score {name}</source>
         <translation>วาดโน้ตเพลง {name} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>สร้างภาพขนาดย่อของโน้ตเพลง {name} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>เข้ารหัสไทล์ภาพ {tile} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>This work has no audio for the track {track}</source>
         <translation>งานนี้ไม่มีเสียงสำหรับแทร็ก {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
         <translation>ไฟล์โน้ต {path} เป็นเวอร์ชันที่ไม่รองรับ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
         <translation>ไฟล์ MIDI {path} มี {found} ติกต่อบีต แต่คาดไว้ {expected}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>ไฟล์มือ {path} เป็นเวอร์ชันที่ไม่รองรับ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not read the hands file {path}</source>
         <translation>อ่านไฟล์มือ {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>ดาวน์บีตใน {path} ไม่ใช่รายการ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>The tempo map times do not increase</source>
         <translation>เวลาของแผนที่จังหวะไม่เพิ่มขึ้น</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>ดาวน์บีตน้อยเกินไปที่จะสร้างแผนที่จังหวะ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The beats file is missing</source>
         <translation>ไม่พบไฟล์บีต</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>There are too few beats to build the grid</source>
         <translation>บีตน้อยเกินไปที่จะสร้างตาราง</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>The downbeats are missing</source>
         <translation>ไม่พบดาวน์บีต</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>There are no notes to measure the tempo</source>
         <translation>ไม่มีโน้ตสำหรับวัดจังหวะ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>The beat detection model is missing: {path}</source>
         <translation>ไม่พบโมเดลตรวจจับบีต: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the beats file {path}</source>
         <translation>อ่านไฟล์บีต {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>ผลงานนี้ไม่มีเสียงให้หาบีต: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>No beat was found in the audio of this work</source>
         <translation>ไม่พบบีตในเสียงของผลงานนี้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>Could not read the notes {path}</source>
         <translation>อ่านโน้ต {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>No notes file was found in {directory}</source>
         <translation>ไม่พบไฟล์โน้ตใน {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The notes of {source} are empty</source>
         <translation>โน้ตของ {source} ว่างเปล่า</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>โน้ตอยู่นอกช่วงของแผนที่จังหวะ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>ยังไม่ได้ติดตั้ง MuseScore ({path})</translation>
     </message>
@@ -3310,472 +3296,472 @@
         <translation>LRCLIB ขอให้รอ: ลองอีกครั้งใน {seconds} วินาที</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore ไม่เสร็จภายใน {seconds} วินาที</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore ล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>ยังไม่ได้ติดตั้ง Audiveris ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris ล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>ติดตั้ง {addon} บน {platform} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not unpack the downloaded program</source>
         <translation>แตกไฟล์โปรแกรมที่ดาวน์โหลดไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>อ่านรายการเอนจิน AI {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>ติดตั้งเอนจิน AI ({tool}) ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>ติดตั้งเอนจิน AI แล้วแต่ใช้งานบนคอมพิวเตอร์เครื่องนี้ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>พื้นที่ดิสก์ใน {path} ไม่พอสำหรับเอนจิน AI: ต้องการ {needed_mb} MB ว่าง {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>ไฟล์มุมมองเป็นเวอร์ชันที่ไม่รองรับ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>ไฟล์มุมมองมีค่าที่ไม่ถูกต้องใน {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>The view file is not valid</source>
         <translation>ไฟล์มุมมองไม่ถูกต้อง</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>Could not read {path}</source>
         <translation>อ่าน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path} ไม่มีออบเจ็กต์ JSON</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Could not save {path}</source>
         <translation>บันทึก {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>ไฟล์มาร์กเกอร์เป็นเวอร์ชันที่ไม่รองรับ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not read the markers in {path}</source>
         <translation>อ่านมาร์กเกอร์ใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Could not save the markers in {path}</source>
         <translation>บันทึกมาร์กเกอร์ใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>ประวัติการฝึกซ้อมเป็นเวอร์ชันที่ไม่รองรับ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not read the practice history in {path}</source>
         <translation>อ่านประวัติการฝึกซ้อมใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not save the practice history in {path}</source>
         <translation>บันทึกประวัติการฝึกซ้อมใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not read the score sync in {path}</source>
         <translation>อ่านการซิงค์โน้ตเพลงใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>Could not save the score sync in {path}</source>
         <translation>บันทึกการซิงค์โน้ตเพลงใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>ไฟล์บันทึกย่อเป็นเวอร์ชันที่ไม่รองรับ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not read the annotations in {path}</source>
         <translation>อ่านบันทึกย่อใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not save the annotations in {path}</source>
         <translation>บันทึกบันทึกย่อใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>งานนี้ยังไม่มีโน้ตให้ส่งออก: ถอดเสียงส่วนใดส่วนหนึ่งก่อน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not read the notes in {path}</source>
         <translation>อ่านโน้ตใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>Could not write the file {path}</source>
         <translation>เขียนไฟล์ {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} ไม่ใช่แพ็กเกจ Zapada ที่ถูกต้อง</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>แพ็กเกจเป็นเวอร์ชันที่ไม่รองรับ ({version}): อัปเดต Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>แพ็กเกจมีรายการที่ไม่ปลอดภัย ({entry}) จึงไม่ได้เปิด</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>Could not create the work in {path}</source>
         <translation>สร้างงานใน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>พื้นที่ดิสก์ใน {path} ไม่พอสำหรับนำเข้าแพ็กเกจ: ต้องใช้ {needed_mb} MB ว่างอยู่ {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>แพ็กเกจมีไฟล์มากเกินไป ({count}) จึงไม่ได้เปิด</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not read the work file {path}</source>
         <translation>อ่านไฟล์งาน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>ผลงาน {path} มีทั้งโฟลเดอร์ Transcripcion และ Transcription: เก็บไว้เพียงโฟลเดอร์เดียว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not read the tempo map {path}</source>
         <translation>อ่านแผนที่จังหวะ {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun เขียนไฟล์ MIDI ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Not run: a step it needs failed</source>
         <translation>ไม่ได้ทำงาน: ขั้นตอนที่ต้องใช้ล้มเหลว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>Could not start {script}</source>
         <translation>เริ่ม {script} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>MIDI is not available on this computer</source>
         <translation>คอมพิวเตอร์เครื่องนี้ใช้ MIDI ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>คีย์บอร์ด MIDI &quot;{port}&quot; ถูกตัดการเชื่อมต่อ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>คีย์บอร์ด MIDI &quot;{port}&quot; ไม่ได้เชื่อมต่อ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>เปิดคีย์บอร์ด MIDI &quot;{port}&quot; ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>เอาต์พุต MIDI &quot;{port}&quot; ถูกตัดการเชื่อมต่อ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>เอาต์พุต MIDI &quot;{port}&quot; ไม่ได้เชื่อมต่อ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>เปิดเอาต์พุต MIDI &quot;{port}&quot; ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Audio input is not available on this computer</source>
         <translation>คอมพิวเตอร์เครื่องนี้ใช้อินพุตเสียงไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Could not open the microphone</source>
         <translation>เปิดไมโครโฟนไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>ไมโครโฟนไม่ได้รับเสียงคลิกสำหรับการปรับเทียบ: เพิ่มระดับเสียงหรือขยับเข้าใกล้ขึ้น</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>การแตะสม่ำเสมอน้อยเกินไป: แตะตามทุกเสียงคลิกแล้วลองอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>การแตะมาก่อนเสียงคลิกหรือช้ากว่ามากเกินไป: แตะให้ตรงกับเสียงคลิก</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>อ่านเทคที่บันทึกของงานนี้ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>เทคที่บันทึกถูกบันทึกโดยแอปเวอร์ชันที่ใหม่กว่า</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Could not save the take</source>
         <translation>บันทึกเทคไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>ไม่ได้บันทึกอะไรเลย: เล่นประกอบขณะที่กำลังบันทึก</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>That take no longer exists</source>
         <translation>เทคนั้นไม่มีอยู่แล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>That recorded track no longer exists</source>
         <translation>แทร็กที่บันทึกไว้นั้นไม่มีอยู่แล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>The track &quot;{track}&quot; has no take yet: record into it first</source>
         <translation>แทร็ก &quot;{track}&quot; ยังไม่มีเทค: บันทึกลงในแทร็กนี้ก่อน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>การบันทึกต้องใช้แทร็กที่แยกแล้วของงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>บันทึกที่ความเร็ว 100 % และไม่เปลี่ยนคีย์ เพื่อให้เทคตรงจังหวะกับงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>เปิดกล้องไม่ได้: เทคจะบันทึกเป็นเสียงอย่างเดียว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>การบันทึกจากกล้องล้มเหลว: เทคถูกบันทึกเป็นเสียงอย่างเดียว</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>None of the takes has a camera video to show</source>
         <translation>ไม่มีเทคใดที่มีวิดีโอจากกล้องให้แสดง</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>Could not back up the previous results</source>
         <translation>สำรองผลลัพธ์ก่อนหน้าไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The work has no audio to transcribe</source>
         <translation>งานนี้ไม่มีเสียงให้ถอด</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>งานนี้ไม่มีแทร็กที่แยกแล้วชื่อ &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>แทร็ก &quot;{track}&quot; เงียบ: ไม่มีอะไรให้ถอด</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="311"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; เป็นบรรทัดของท่อนหนึ่ง: จะถูกถอดเมื่อถอดท่อนนั้น</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>ไม่มีเครื่องดนตรี &quot;{instrument}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="314"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>ถอดเครื่องดนตรี &quot;{instrument}&quot; จากแทร็ก &quot;{track}&quot; ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>ชุดกลองยังไม่ได้แยกเป็นชิ้น: แยกเสียงร้องและกลองก่อน</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>การถอดโน้ตล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>โมเดลถอดโน้ต {path} เสียหายหรือไม่ใช่ไฟล์ที่คาดไว้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>อ่านรายการส่วนที่ถอดแล้ว {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>เอนจิน {engine} ถอด {instrument} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>อ่านผลการถอดที่บันทึกไว้ของส่วน {path} ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>The step ended with an unexpected error</source>
         <translation>ขั้นตอนสิ้นสุดด้วยข้อผิดพลาดที่ไม่คาดคิด</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>อ่านข้อมูลวิดีโอไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>ดึงภาพขนาดย่อไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>การค้นหา YouTube ล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>อ่านรายการไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>ตรวจสอบไฟล์ไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>สร้างวิดีโอสำหรับตัดต่อไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>แยกเสียงออกมาไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>รวมวิดีโอและเสียงไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>แพ็กวิดีโอใหม่ไม่ได้ (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>ดาวน์โหลดวิดีโอล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="340"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>ดาวน์โหลดเสียงล้มเหลว (รหัสออก {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The audio has decoding errors</source>
         <translation>เสียงมีข้อผิดพลาดในการถอดรหัส</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="345"/>
+        <location filename="../tasks/error_messages.py" line="344"/>
         <source>The video has decoding errors</source>
         <translation>วิดีโอมีข้อผิดพลาดในการถอดรหัส</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="348"/>
+        <location filename="../tasks/error_messages.py" line="347"/>
         <source>The step failed</source>
         <translation>ขั้นตอนล้มเหลว</translation>
     </message>
@@ -4729,97 +4715,97 @@
         <translation>ถอดเนื้อเพลง: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (รอบที่ {pass_number} จาก {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="237"/>
+        <location filename="../tasks/step_labels.py" line="236"/>
         <source>drum hits</source>
         <translation>จังหวะตีกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="293"/>
         <source>Frame {done} of {total}</source>
         <translation>เฟรม {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="294"/>
+        <location filename="../tasks/step_labels.py" line="293"/>
         <source>Frame {done}</source>
         <translation>เฟรม {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="295"/>
+        <location filename="../tasks/step_labels.py" line="294"/>
         <source>Segment {done} of {total}</source>
         <translation>ช่วง {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="296"/>
+        <location filename="../tasks/step_labels.py" line="295"/>
         <source>Segment {done}</source>
         <translation>ช่วง {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="297"/>
+        <location filename="../tasks/step_labels.py" line="296"/>
         <source>Block {done} of {total}</source>
         <translation>บล็อก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="297"/>
+        <location filename="../tasks/step_labels.py" line="296"/>
         <source>Block {done}</source>
         <translation>บล็อก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="298"/>
+        <location filename="../tasks/step_labels.py" line="297"/>
         <source>Tile {done} of {total}</source>
         <translation>ไทล์ {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="298"/>
+        <location filename="../tasks/step_labels.py" line="297"/>
         <source>Tile {done}</source>
         <translation>ไทล์ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="299"/>
+        <location filename="../tasks/step_labels.py" line="298"/>
         <source>Sheet {done} of {total}</source>
         <translation>แผ่น {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="299"/>
+        <location filename="../tasks/step_labels.py" line="298"/>
         <source>Sheet {done}</source>
         <translation>แผ่น {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="300"/>
+        <location filename="../tasks/step_labels.py" line="299"/>
         <source>Track {done} of {total}</source>
         <translation>แทร็ก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="300"/>
+        <location filename="../tasks/step_labels.py" line="299"/>
         <source>Track {done}</source>
         <translation>แทร็ก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="305"/>
+        <location filename="../tasks/step_labels.py" line="304"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="312"/>
+        <location filename="../tasks/step_labels.py" line="311"/>
         <source>on GPU</source>
         <translation>บน GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="314"/>
+        <location filename="../tasks/step_labels.py" line="313"/>
         <source>on CPU (slower)</source>
         <translation>บน CPU (ช้ากว่า)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="322"/>
+        <location filename="../tasks/step_labels.py" line="321"/>
         <source>almost done</source>
         <translation>เกือบเสร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="323"/>
+        <location filename="../tasks/step_labels.py" line="322"/>
         <source>{time} left</source>
         <translation>เหลืออีก {time}</translation>
     </message>
@@ -5834,42 +5820,42 @@
         <translation>&quot;{title}&quot; ยังนำเข้าไม่เสร็จ</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="33"/>
+        <location filename="../library/work_dialogs.py" line="31"/>
         <source>Delete work</source>
         <translation>ลบงาน</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="34"/>
+        <location filename="../library/work_dialogs.py" line="32"/>
         <source>Move &quot;{title}&quot; to the trash?</source>
         <translation>ย้าย &quot;{title}&quot; ไปถังขยะหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="36"/>
+        <location filename="../library/work_dialogs.py" line="34"/>
         <source>Its media, notes, markers and analysis go to the system trash, so you can recover them from there.</source>
         <translation>สื่อ โน้ต มาร์กเกอร์ และผลวิเคราะห์ของงานจะไปอยู่ในถังขยะของระบบ คุณจึงกู้คืนได้จากที่นั่น</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="39"/>
+        <location filename="../library/work_dialogs.py" line="37"/>
         <source>Move to trash</source>
         <translation>ย้ายไปถังขยะ</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="248"/>
+        <location filename="../library/work_dialogs.py" line="220"/>
         <source>Recreate work</source>
         <translation>สร้างงานใหม่</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="249"/>
+        <location filename="../library/work_dialogs.py" line="221"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>สร้าง &quot;{title}&quot; ใหม่จากแหล่งที่มาหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="251"/>
+        <location filename="../library/work_dialogs.py" line="223"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>จะนำเข้าแหล่งที่มาอีกครั้งและทำทุกขั้นตอนใหม่ สำเนาผลลัพธ์ก่อนหน้าจะถูกเก็บไว้ที่ Transcription/backups ก่อน</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="254"/>
+        <location filename="../library/work_dialogs.py" line="226"/>
         <source>Recreate</source>
         <translation>สร้างใหม่</translation>
     </message>
@@ -6097,7 +6083,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
-        <location filename="../work/work_lyrics.py" line="270"/>
+        <location filename="../work/work_lyrics.py" line="269"/>
         <source>Edit lyrics...</source>
         <translation>แก้ไขเนื้อเพลง...</translation>
     </message>
@@ -6138,7 +6124,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
-        <location filename="../work/work_lyrics.py" line="264"/>
+        <location filename="../work/work_lyrics.py" line="263"/>
         <source>Search lyrics on LRCLIB...</source>
         <translation>ค้นหาเนื้อเพลงบน LRCLIB...</translation>
     </message>
@@ -6149,7 +6135,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
-        <location filename="../work/work_lyrics.py" line="265"/>
+        <location filename="../work/work_lyrics.py" line="264"/>
         <source>Paste lyrics...</source>
         <translation>วางเนื้อเพลง...</translation>
     </message>
@@ -6160,7 +6146,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
-        <location filename="../work/work_lyrics.py" line="266"/>
+        <location filename="../work/work_lyrics.py" line="265"/>
         <source>Open .lrc file...</source>
         <translation>เปิดไฟล์ .lrc...</translation>
     </message>
@@ -6171,7 +6157,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
-        <location filename="../work/work_lyrics.py" line="267"/>
+        <location filename="../work/work_lyrics.py" line="266"/>
         <source>Back to Whisper lyrics</source>
         <translation>กลับไปใช้เนื้อเพลงจาก Whisper</translation>
     </message>
@@ -6201,17 +6187,17 @@
         <translation>เนื้อเพลงเป็นของที่ Whisper ถอดอยู่แล้ว</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="262"/>
+        <location filename="../work/work_lyrics.py" line="261"/>
         <source>Lyrics</source>
         <translation>เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="272"/>
+        <location filename="../work/work_lyrics.py" line="271"/>
         <source>Undo lyrics correction</source>
         <translation>เลิกทำการแก้ไขเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="274"/>
+        <location filename="../work/work_lyrics.py" line="273"/>
         <source>Realign the selected verse</source>
         <translation>จัดแนวบรรทัดที่เลือกใหม่</translation>
     </message>
@@ -6834,247 +6820,6 @@
     </message>
 </context>
 <context>
-    <name>ModeChange</name>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="39"/>
-        <source>the lyrics you corrected</source>
-        <translation>เนื้อเพลงที่คุณแก้ไข</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="40"/>
-        <source>your hand corrections of {source}</source>
-        <translation>การแก้ไขด้วยมือของคุณใน {source}</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="51"/>
-        <source>&lt;b&gt;Recomputed:&lt;/b&gt; {steps}.</source>
-        <translation>&lt;b&gt;คำนวณใหม่:&lt;/b&gt; {steps}</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="53"/>
-        <source>&lt;b&gt;Recomputed:&lt;/b&gt; nothing, this work already has what the mode needs.</source>
-        <translation>&lt;b&gt;คำนวณใหม่:&lt;/b&gt; ไม่มี งานนี้มีสิ่งที่โหมดต้องการอยู่แล้ว</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="54"/>
-        <source>the separated tracks and how they were sorted (they are not separated again), the markers, loops and annotations</source>
-        <translation>แทร็กที่แยกแล้วและวิธีที่จัดเรียง (จะไม่แยกใหม่) มาร์กเกอร์ ช่วงวนซ้ำ และบันทึกย่อ</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="57"/>
-        <source>, and the results of {steps}</source>
-        <translation>, และผลลัพธ์ของ {steps}</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="58"/>
-        <source>&lt;b&gt;Kept:&lt;/b&gt; {kept}.</source>
-        <translation>&lt;b&gt;เก็บไว้:&lt;/b&gt; {kept}</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="60"/>
-        <source>&lt;b&gt;Not done in this mode:&lt;/b&gt; {steps}.</source>
-        <translation>&lt;b&gt;ไม่ทำในโหมดนี้:&lt;/b&gt; {steps}</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../dialogs/mode_change_dialog.py" line="64"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation>
-            <numerusform>&lt;b&gt;สูญเสีย:&lt;/b&gt; {edits} ไม่ตรงกับผลลัพธ์ใหม่อีกต่อไป (สำเนาเก็บไว้ในที่สำรอง)</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="67"/>
-        <source>&lt;b&gt;Lost:&lt;/b&gt; nothing, your corrections of notes, hands, lyrics, markers and annotations stay.</source>
-        <translation>&lt;b&gt;สูญเสีย:&lt;/b&gt; ไม่มี การแก้ไขโน้ต มือ เนื้อเพลง มาร์กเกอร์ และบันทึกย่อของคุณยังอยู่</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="83"/>
-        <location filename="../dialogs/mode_change_dialog.py" line="86"/>
-        <location filename="../dialogs/mode_change_dialog.py" line="105"/>
-        <source>Change the mode</source>
-        <translation>เปลี่ยนโหมด</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="90"/>
-        <source>Every mode separates the instruments the same way. The mode decides how the notes are transcribed (from the mix or from each track), the lyrics and the score.</source>
-        <translation>ทุกโหมดแยกเครื่องดนตรีด้วยวิธีเดียวกัน โหมดกำหนดวิธีถอดโน้ต (จากมิกซ์หรือจากแต่ละแทร็ก) เนื้อเพลง และโน้ตเพลง</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="124"/>
-        <source>{mode} (current)</source>
-        <translation>{mode} (ปัจจุบัน)</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/mode_change_dialog.py" line="137"/>
-        <source>Choose another mode to see what changes.</source>
-        <translation>เลือกโหมดอื่นเพื่อดูว่าอะไรเปลี่ยนไป</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecision</name>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="39"/>
-        <source>Piano solo</source>
-        <translation>เปียโนเดี่ยว</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="40"/>
-        <source>Band</source>
-        <translation>วงดนตรี</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="41"/>
-        <source>Orchestra (experimental)</source>
-        <translation>ออร์เคสตรา (ทดลอง)</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="48"/>
-        <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
-        <translation>ถอดเสียงการบันทึกตามที่เป็นโดยไม่แยก ตัวเลือกที่ดีที่สุดสำหรับเปียโนเดี่ยวอย่างเดียว</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="51"/>
-        <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
-        <translation>แยกเครื่องดนตรี (เสียงร้อง กลอง เบส กีตาร์ เปียโน และอื่น ๆ) แล้วถอดเสียงเปียโนที่แยกแล้ว ใช้เวลานานกว่า</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="54"/>
-        <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
-        <translation>ถอดเสียงทั้งมิกซ์โดยไม่แยก ทดลอง: เป็นทางแก้ชั่วคราวจนกว่าออร์เคสตราจะมีการจัดการของตัวเอง</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="72"/>
-        <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
-        <translation>ฟังดูเหมือนวงดนตรี {band} % และเหมือนออร์เคสตรา {orchestra} %: ใกล้กันเกินกว่าจะแน่ใจ วงดนตรีเป็นเพียงการเดาเบื้องต้น</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="76"/>
-        <source>It sounds like one piano alone ({piano} % confidence).</source>
-        <translation>ฟังดูเหมือนเปียโนเดี่ยวอย่างเดียว (ความมั่นใจ {piano} %)</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="79"/>
-        <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
-        <translation>หลังจากแยกตัวอย่างสั้น ๆ เปียโนมีสัดส่วน {share} % ของเสียง</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="83"/>
-        <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
-        <translation>ฟังดูเหมือนออร์เคสตรา (เครื่องสาย เครื่องเป่า เครื่องทองเหลือง) มากกว่าวงดนตรี: ออร์เคสตรา {orchestra} % เทียบกับวงดนตรี {band} %</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="86"/>
-        <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
-        <translation>ฟังดูเหมือนวงดนตรี (เสียงร้อง กลอง เบส กีตาร์) มากกว่าออร์เคสตรา: วงดนตรี {band} % เทียบกับออร์เคสตรา {orchestra} %</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecisionDialog</name>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="120"/>
-        <source>Change the mode</source>
-        <translation>เปลี่ยนโหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="133"/>
-        <source>Back</source>
-        <translation>กลับ</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="196"/>
-        <source>Stop</source>
-        <translation>หยุด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="197"/>
-        <source>Listen {seconds} s</source>
-        <translation>ฟัง {seconds} วินาที</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="201"/>
-        <source>Continue with {mode}</source>
-        <translation>ทำต่อด้วย {mode}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="212"/>
-        <source>I am not sure about the mode</source>
-        <translation>ฉันไม่แน่ใจเรื่องโหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="213"/>
-        <source>It looks like {mode}, but it could be an orchestra.</source>
-        <translation>ดูเหมือนเป็น {mode} แต่อาจเป็นออร์เคสตราก็ได้</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="215"/>
-        <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation>ระหว่างนี้ ขั้นตอนที่ใช้ได้กับทั้งสองโหมดกำลังทำงานอยู่แล้ว</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="217"/>
-        <source>Mode detected</source>
-        <translation>ตรวจพบโหมดแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="218"/>
-        <source>I detected: {mode}.</source>
-        <translation>ตรวจพบ: {mode}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="219"/>
-        <source>The import is waiting for your decision.</source>
-        <translation>การนำเข้ากำลังรอการตัดสินใจของคุณ</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="225"/>
-        <source>If you continue: {effect}</source>
-        <translation>ถ้าทำต่อ: {effect}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="227"/>
-        <source>Choose what is in the recording</source>
-        <translation>เลือกสิ่งที่อยู่ในการบันทึก</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_dialog.py" line="271"/>
-        <source>The recording could not be played: {detail}</source>
-        <translation>เล่นการบันทึกไม่ได้: {detail}</translation>
-    </message>
-</context>
-<context>
-    <name>ModeDecisionPanel</name>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="31"/>
-        <source>Decide the mode</source>
-        <translation>เลือกโหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="33"/>
-        <source>Continue now</source>
-        <translation>ทำต่อทันที</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="35"/>
-        <source>Change the mode</source>
-        <translation>เปลี่ยนโหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="59"/>
-        <source>Detected: {mode}. It continues by itself in {seconds} s.</source>
-        <translation>ตรวจพบ: {mode} จะทำต่อเองใน {seconds} วินาที</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="62"/>
-        <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
-        <translation>ไม่ชัดเจนว่าเป็นวงดนตรีหรือออร์เคสตรา กำลังรอการตัดสินใจของคุณ</translation>
-    </message>
-    <message>
-        <location filename="../tasks/mode_decision_panel.py" line="64"/>
-        <source>Detected: {mode}. It is waiting for your decision.</source>
-        <translation>ตรวจพบ: {mode} กำลังรอการตัดสินใจของคุณ</translation>
-    </message>
-</context>
-<context>
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="153"/>
@@ -7354,123 +7099,93 @@
 <context>
     <name>NewWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="56"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>New work</source>
         <translation>งานใหม่</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="56"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>Open local file</source>
         <translation>เปิดไฟล์ในเครื่อง</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="61"/>
+        <location filename="../library/work_dialogs.py" line="60"/>
         <source>Empty: the title of the source is used</source>
         <translation>ว่าง: จะใช้ชื่อเรื่องของแหล่งที่มา</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="63"/>
+        <location filename="../library/work_dialogs.py" line="62"/>
         <source>Quick, without a project ({folder})</source>
         <translation>ด่วน ไม่สร้างโปรเจกต์ ({folder})</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="65"/>
+        <location filename="../library/work_dialogs.py" line="64"/>
         <source>Create a project in {folder}</source>
         <translation>สร้างโปรเจกต์ใน {folder}</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="70"/>
+        <location filename="../library/work_dialogs.py" line="69"/>
         <source>Video and audio</source>
         <translation>วิดีโอและเสียง</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="71"/>
+        <location filename="../library/work_dialogs.py" line="70"/>
         <source>Audio only</source>
         <translation>เสียงอย่างเดียว</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="73"/>
+        <location filename="../library/work_dialogs.py" line="72"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
         <translation>ไม่ดาวน์โหลดวิดีโอและไม่สร้างตัวอย่างของวิดีโอ: งานจะมีเสียงอย่างเดียว</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="78"/>
+        <location filename="../library/work_dialogs.py" line="77"/>
         <source>Transcribe the lyrics</source>
         <translation>ถอดเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="81"/>
-        <location filename="../library/work_dialogs.py" line="160"/>
+        <location filename="../library/work_dialogs.py" line="80"/>
+        <location filename="../library/work_dialogs.py" line="135"/>
         <source>checked</source>
         <translation>ตรวจแล้ว</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="83"/>
-        <source>Detect it for me</source>
-        <translation>ตรวจหาให้ฉัน</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="88"/>
-        <source>The instruments are separated first and only the piano is transcribed</source>
-        <translation>แยกเครื่องดนตรีก่อนและถอดเฉพาะเปียโน</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="90"/>
-        <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
-        <translation>ทดลอง: ถอดเสียงทั้งหมดตามที่เป็นโดยไม่แยก</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="92"/>
-        <source>You can change the mode later with &quot;Change the mode...&quot; in the Work panel, without separating the instruments again.</source>
-        <translation>คุณเปลี่ยนโหมดภายหลังได้ด้วย &quot;เปลี่ยนโหมด...&quot; ในแผงงาน โดยไม่ต้องแยกเครื่องดนตรีใหม่</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="84"/>
         <source>File</source>
         <translation>ไฟล์</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="100"/>
+        <location filename="../library/work_dialogs.py" line="85"/>
         <source>Name</source>
         <translation>ชื่อ</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="115"/>
+        <location filename="../library/work_dialogs.py" line="100"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>ไฟล์ MusicXML และ MuseScore แม่นยำ ส่วน PDF และรูปภาพอ่านด้วยแสงจึงอาจมีข้อผิดพลาด</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="120"/>
+        <location filename="../library/work_dialogs.py" line="105"/>
         <source>Where to save it</source>
         <translation>ที่บันทึก</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="121"/>
+        <location filename="../library/work_dialogs.py" line="106"/>
         <source>What to process</source>
         <translation>สิ่งที่จะประมวลผล</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="123"/>
-        <source>What is in the recording</source>
-        <translation>สิ่งที่อยู่ในการบันทึก</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="146"/>
+        <location filename="../library/work_dialogs.py" line="127"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>แหล่งนี้ไม่มีวิดีโอ จึงไม่มีอะไรให้เลือก</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="156"/>
+        <location filename="../library/work_dialogs.py" line="133"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>ไฟล์ MIDI หรือโน้ตเพลงไม่มีการบันทึกให้นำเนื้อเพลงมา</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="158"/>
-        <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
-        <translation>โหมดนี้ไม่แยกเสียงร้อง จึงไม่มีเนื้อเพลงให้ถอด เลือก &quot;วงดนตรี&quot; หรือ &quot;ตรวจหาให้ฉัน&quot; เพื่อให้มี</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="169"/>
+        <location filename="../library/work_dialogs.py" line="144"/>
         <source>Paste a URL, or search and tick the results you want.</source>
         <translation>วาง URL หรือค้นหาแล้วติ๊กผลลัพธ์ที่ต้องการ</translation>
     </message>
@@ -7646,70 +7361,66 @@
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="19"/>
-        <source>Detect the kind of work</source>
-        <translation>ตรวจหาประเภทของงาน</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Separate instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Sort the separated tracks</source>
         <translation>จัดเรียงแทร็กที่แยกแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="21"/>
         <source>Transcribe audio</source>
         <translation>ถอดเสียงเป็นโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="22"/>
         <source>Transcribe the separated piano</source>
         <translation>ถอดเสียงเปียโนที่แยกแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="23"/>
         <source>Analyze spectrogram</source>
         <translation>วิเคราะห์สเปกโทรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Spectrogram of a track</source>
         <translation>สเปกโทรแกรมของแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Read the chords from the audio</source>
         <translation>อ่านคอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Find the song sections</source>
         <translation>หาท่อนของเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Detect the beat</source>
         <translation>ตรวจจับบีต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Generate score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Import score</source>
         <translation>นำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Separate the lead and backing vocals</source>
         <translation>แยกเสียงร้องนำและเสียงร้องประสาน</translation>
     </message>
     <message>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <location filename="../tasks/step_labels.py" line="32"/>
         <source>Transcribe the lyrics</source>
         <translation>ถอดเนื้อเพลง</translation>
@@ -7773,7 +7484,7 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="44"/>
+        <location filename="../tasks/pipeline_runner.py" line="42"/>
         <source>Previous results copied to {path}</source>
         <translation>คัดลอกผลลัพธ์ก่อนหน้าไปที่ {path} แล้ว</translation>
     </message>
@@ -7794,11 +7505,6 @@
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="174"/>
-        <source>Change the mode</source>
-        <translation>เปลี่ยนโหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Generate score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
@@ -7852,288 +7558,278 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="77"/>
+        <source>The notes come from the separated tracks</source>
+        <translation>โน้ตมาจากแทร็กที่แยกแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
+        <source>Each instrument is transcribed from its own track with the engine that suits it</source>
+        <translation>เครื่องดนตรีแต่ละชิ้นถอดโน้ตจากแทร็กของตัวเองด้วยเอนจินที่เหมาะกับมัน</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the whole audio</source>
         <translation>โน้ตมาจากเสียงทั้งหมด</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="78"/>
-        <source>Piano solo and orchestra works are separated to listen to each track, but their notes are transcribed from the whole audio</source>
-        <translation>งานเปียโนเดี่ยวและออร์เคสตราถูกแยกเพื่อฟังแต่ละแทร็ก แต่โน้ตถอดจากเสียงทั้งหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
-        <source>This kind of work has no lyrics</source>
-        <translation>งานประเภทนี้ไม่มีเนื้อเพลง</translation>
-    </message>
-    <message>
         <location filename="../tasks/pipeline_view.py" line="82"/>
-        <source>Lyrics are transcribed in band works</source>
-        <translation>เนื้อเพลงถอดในงานวงดนตรี</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
-        <source>The notes come from the separated piano</source>
-        <translation>โน้ตมาจากเปียโนที่แยกแล้ว</translation>
+        <source>The piano plays alone in this recording, so it is transcribed from the original audio, which gives the same notes or better</source>
+        <translation>ในการบันทึกนี้เปียโนเล่นเดี่ยว จึงถอดโน้ตจากเสียงต้นฉบับ ซึ่งให้โน้ตเหมือนเดิมหรือดีกว่า</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="85"/>
-        <source>In a band work the piano is separated first and transcribed alone</source>
-        <translation>ในงานวงดนตรี เปียโนจะถูกแยกก่อนแล้วถอดโดยลำพัง</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The separated piano is in Discarded</source>
         <translation>เปียโนที่แยกแล้วอยู่ใน ที่ทิ้งไป</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>ไม่มีเปียโนให้ถอดในการบันทึกนี้ กู้คืนแทร็กในแผงแทร็กหากมี</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>งานนี้ไม่มีเสียงให้แยก</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>แยกได้เฉพาะงานที่มีการบันทึก</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="94"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>แทร็กเครื่องดนตรีอื่น ๆ อยู่ใน ที่ทิ้งไป</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>ไม่มีเครื่องดนตรีอื่นให้แยกในการบันทึกนี้ กู้คืนแทร็กในแผงแทร็กหากมี</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="98"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>แทร็กเสียงร้องอยู่ใน ที่ทิ้งไป</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>ไม่มีเสียงร้องในการบันทึกนี้ กู้คืนแทร็กในแผงแทร็กหากมี</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="102"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>กลองไม่ได้แยกเป็นชิ้น</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>แทร็กกลองอยู่ใน ที่ทิ้งไป เป็นเพอร์คัชชันออร์เคสตรา หรือรอคำตอบของคุณในแผงแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>งานนี้ไม่มีแทร็กเสียงร้องนำ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>แยกเสียงร้องนำและเสียงร้องประสานก่อนจึงจะได้เสียงร้องนำ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>ไม่มีแทร็กที่แยกแล้วที่มีเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>ไม่มีโน้ตให้อ่านในแทร็กที่แยกแล้วของการบันทึกนี้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>เสียงร้องนำเงียบ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="113"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>ไม่มีเนื้อเพลงให้ถอดในการบันทึกนี้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>โน้ตมาจากไฟล์ MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="115"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>งาน MIDI มีโน้ตอยู่แล้ว: ไม่มีอะไรให้ถอด</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="120"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>ตามบรรทัด</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="121"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>ไม่มีโมเดลกำหนดเวลาคำที่ใบอนุญาตเสรีสำหรับภาษานี้: เนื้อเพลงจะตามเวลาของบรรทัดจาก Whisper โดยไม่มีเวลาของแต่ละคำ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="127"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>ต้องทำ {steps} ก่อน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>แทนที่ {files} สำเนาจะถูกเก็บไว้ที่ Transcription/backups ก่อน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="137"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} จะถูกสร้างใหม่จากแหล่งที่มาโดยไม่มีสำเนา</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="139"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>ไม่มีอะไรให้แทนที่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>เสร็จเมื่อ {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="162"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>ใน {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="164"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>จากโน้ต {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="172"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>กำลังยกเลิก...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="174"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>กำลังทำงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="176"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>กำลังทำงาน {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="184"/>
+        <location filename="../tasks/pipeline_view.py" line="182"/>
         <source>Failed: {error}</source>
         <translation>ล้มเหลว: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="185"/>
+        <location filename="../tasks/pipeline_view.py" line="183"/>
         <source>Failed</source>
         <translation>ล้มเหลว</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="212"/>
-        <location filename="../tasks/pipeline_view.py" line="352"/>
-        <location filename="../tasks/pipeline_view.py" line="442"/>
+        <location filename="../tasks/pipeline_view.py" line="210"/>
+        <location filename="../tasks/pipeline_view.py" line="350"/>
+        <location filename="../tasks/pipeline_view.py" line="440"/>
         <source>Run</source>
         <translation>เรียกใช้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="215"/>
+        <location filename="../tasks/pipeline_view.py" line="213"/>
         <source>Show what the last run did</source>
         <translation>แสดงสิ่งที่การทำงานครั้งล่าสุดทำ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
+        <location filename="../tasks/pipeline_view.py" line="238"/>
         <source>This step has not run since the app opened.</source>
         <translation>ขั้นตอนนี้ยังไม่ได้ทำงานตั้งแต่เปิดแอป</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="256"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Keep</source>
         <translation>เก็บไว้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="257"/>
-        <location filename="../tasks/pipeline_view.py" line="348"/>
-        <location filename="../tasks/pipeline_view.py" line="437"/>
+        <location filename="../tasks/pipeline_view.py" line="255"/>
+        <location filename="../tasks/pipeline_view.py" line="346"/>
+        <location filename="../tasks/pipeline_view.py" line="435"/>
         <source>Redo</source>
         <translation>ทำใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="348"/>
-        <location filename="../tasks/pipeline_view.py" line="442"/>
+        <location filename="../tasks/pipeline_view.py" line="346"/>
+        <location filename="../tasks/pipeline_view.py" line="440"/>
         <source>Run...</source>
         <translation>เรียกใช้...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="349"/>
-        <location filename="../tasks/pipeline_view.py" line="434"/>
+        <location filename="../tasks/pipeline_view.py" line="347"/>
+        <location filename="../tasks/pipeline_view.py" line="432"/>
         <source>Retry</source>
         <translation>ลองใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="349"/>
-        <location filename="../tasks/pipeline_view.py" line="427"/>
+        <location filename="../tasks/pipeline_view.py" line="347"/>
+        <location filename="../tasks/pipeline_view.py" line="425"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="384"/>
+        <location filename="../tasks/pipeline_view.py" line="382"/>
         <source>Queued</source>
         <translation>อยู่ในคิว</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="408"/>
+        <location filename="../tasks/pipeline_view.py" line="406"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>ล้าสมัย: ภาษาของเนื้อเพลงเปลี่ยน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="411"/>
+        <location filename="../tasks/pipeline_view.py" line="409"/>
         <source>Outdated: {file} changed after it</source>
         <translation>ล้าสมัย: {file} เปลี่ยนหลังจากนั้น</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="415"/>
+        <location filename="../tasks/pipeline_view.py" line="413"/>
         <source>Not run</source>
         <translation>ไม่ได้ทำงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="451"/>
+        <location filename="../tasks/pipeline_view.py" line="449"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>ทำอีกครั้ง คุณจะได้ยืนยันก่อนว่าอะไรจะถูกแทนที่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="500"/>
+        <location filename="../tasks/pipeline_view.py" line="498"/>
         <source>Steps of this work</source>
         <translation>ขั้นตอนของงานนี้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="504"/>
+        <location filename="../tasks/pipeline_view.py" line="502"/>
         <source>Show progress</source>
         <translation>แสดงความคืบหน้า</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="543"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>เปิดงาน หรือเลือก &quot;แสดงขั้นตอน&quot; ที่งานในคลังงาน เพื่อดูขั้นตอนที่นี่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="596"/>
+        <location filename="../tasks/pipeline_view.py" line="594"/>
         <source>The work does not say where its video came from</source>
         <translation>งานไม่ได้ระบุว่าวิดีโอมาจากไหน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="602"/>
+        <location filename="../tasks/pipeline_view.py" line="600"/>
         <source>Runs in order: {steps}</source>
         <translation>ทำงานตามลำดับ: {steps}</translation>
     </message>
@@ -9098,17 +8794,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="50"/>
         <source>Automatic draft</source>
         <translation>ฉบับร่างอัตโนมัติ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="51"/>
         <source>{part}, right hand</source>
         <translation>{part} มือขวา</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="54"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>{part}, left hand</source>
         <translation>{part} มือซ้าย</translation>
     </message>
@@ -10643,27 +10339,27 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="131"/>
+        <location filename="../work/stage_slots.py" line="141"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>อ่านส่วนต่าง ๆ ของงานนี้ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="364"/>
+        <location filename="../work/stage_slots.py" line="375"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} กำลังถูกถอดเสียงอยู่แล้ว: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="372"/>
+        <location filename="../work/stage_slots.py" line="383"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>กำลังถอดเสียง {part}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="381"/>
+        <location filename="../work/stage_slots.py" line="392"/>
         <source>The lyrics of {part} are already being transcribed: follow it in the Jobs panel</source>
         <translation>เนื้อเพลงของ {part} กำลังถูกถอดอยู่แล้ว: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="385"/>
+        <location filename="../work/stage_slots.py" line="396"/>
         <source>Transcribing the lyrics of {part}: follow it in the Jobs panel</source>
         <translation>กำลังถอดเนื้อเพลงของ {part}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
@@ -11507,82 +11203,77 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="76"/>
+        <location filename="../tasks/import_session.py" line="49"/>
         <source>Importing work</source>
         <translation>กำลังนำเข้างาน</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="84"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Open work</source>
         <translation>เปิดงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="116"/>
+        <location filename="../tasks/pipeline_runner.py" line="114"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>กำลังเปลี่ยนจังหวะเป็น {bpm} บีตต่อนาที</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="120"/>
+        <location filename="../tasks/pipeline_runner.py" line="118"/>
         <source>Reload the work</source>
         <translation>โหลดงานใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="143"/>
+        <location filename="../tasks/pipeline_runner.py" line="140"/>
         <source>Separating instruments</source>
         <translation>กำลังแยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="158"/>
-        <source>Changing the mode</source>
-        <translation>กำลังเปลี่ยนโหมด</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="249"/>
+        <location filename="../tasks/step_labels.py" line="248"/>
         <source>Redoing: {step}</source>
         <translation>กำลังทำใหม่: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="251"/>
+        <location filename="../tasks/step_labels.py" line="250"/>
         <source>Generating score</source>
         <translation>กำลังสร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>Importing score</source>
         <translation>กำลังนำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>Running: {step}</source>
         <translation>กำลังทำงาน: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="48"/>
+        <location filename="../tasks/task_progress.py" line="46"/>
         <source>Running</source>
         <translation>กำลังทำงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="50"/>
+        <location filename="../tasks/task_progress.py" line="48"/>
         <source>Pending</source>
         <translation>รอดำเนินการ</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="51"/>
+        <location filename="../tasks/task_progress.py" line="49"/>
         <source>OK</source>
         <translation>เรียบร้อย</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="52"/>
+        <location filename="../tasks/task_progress.py" line="50"/>
         <source>Skipped</source>
         <translation>ข้าม</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="53"/>
+        <location filename="../tasks/task_progress.py" line="51"/>
         <source>Failed</source>
         <translation>ล้มเหลว</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="54"/>
+        <location filename="../tasks/task_progress.py" line="52"/>
         <source>Not run</source>
         <translation>ไม่ได้ทำงาน</translation>
     </message>
@@ -11590,49 +11281,49 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="157"/>
+        <location filename="../tasks/task_progress.py" line="155"/>
         <source>Run in background</source>
         <translation>ทำงานเบื้องหลัง</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="159"/>
+        <location filename="../tasks/task_progress.py" line="157"/>
         <source>Close</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="161"/>
+        <location filename="../tasks/task_progress.py" line="159"/>
         <source>Retry</source>
         <translation>ลองใหม่</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="254"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} จาก %n ขั้นตอน</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="300"/>
+        <location filename="../tasks/task_progress.py" line="276"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>มีบางอย่างล้มเหลว ลองขั้นตอนใหม่หรือปิดหน้าต่างนี้</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="302"/>
+        <location filename="../tasks/task_progress.py" line="278"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>มีบางอย่างล้มเหลว ลองขั้นตอนใหม่หรือเปิดงานตามที่เป็นอยู่</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="304"/>
+        <location filename="../tasks/task_progress.py" line="280"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>กำลังทำงาน คุณใช้แอปต่อได้: งานทำงานเบื้องหลัง</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="306"/>
+        <location filename="../tasks/task_progress.py" line="282"/>
         <source>The task was cancelled.</source>
         <translation>ยกเลิกงานแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="308"/>
+        <location filename="../tasks/task_progress.py" line="284"/>
         <source>Ready.</source>
         <translation>พร้อมแล้ว</translation>
     </message>
@@ -11640,7 +11331,7 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="74"/>
+        <location filename="../tasks/task_progress.py" line="72"/>
         <source>Retry</source>
         <translation>ลองใหม่</translation>
     </message>
@@ -12737,29 +12428,29 @@ Click to try again.</source>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="414"/>
+        <location filename="../work/panels.py" line="413"/>
         <source>STEPS</source>
         <translation>ขั้นตอน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="417"/>
+        <location filename="../work/panels.py" line="416"/>
         <source>SINGLE STEPS</source>
         <translation>ขั้นตอนเดี่ยว</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="424"/>
+        <location filename="../work/panels.py" line="423"/>
         <source>Separate instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="425"/>
-        <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
-        <translation>แยกเสียงร้อง กลอง เบส กีตาร์ และเปียโนออกเป็นแทร็กของตัวเอง และถอดเสียงเปียโนเดี่ยว ๆ เพื่อไม่ให้โน้ตเพลงปนกับเครื่องดนตรีอื่น</translation>
+        <location filename="../work/panels.py" line="424"/>
+        <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
+        <translation>แยกเสียงร้อง กลอง เบส กีตาร์ เปียโน และเครื่องดนตรีอื่นออกเป็นแทร็กของตัวเอง และถอดโน้ตแต่ละชิ้นด้วยเอนจินที่เหมาะกับมัน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
-        <source>Change the mode...</source>
-        <translation>เปลี่ยนโหมด...</translation>
+        <location filename="../work/panels.py" line="432"/>
+        <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
+        <translation>ในการบันทึกนี้มีเครื่องดนตรีเล่นเพียงชิ้นเดียว: โน้ตของมันถอดจากเสียงต้นฉบับด้วยเอนจินที่เหมาะกับมัน</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="444"/>
@@ -12922,54 +12613,39 @@ Click to try again.</source>
         <translation>ลบเสียงฮัมไฟ เสียงรบกวนพื้นหลัง และเสียงคลิกออกจากเสียงต้นฉบับ โดยไม่ใช้ AI ในไฟล์แยกที่คุณเปรียบเทียบกับต้นฉบับได้</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="556"/>
+        <location filename="../work/panels.py" line="555"/>
         <source>Runs in order: {steps}</source>
         <translation>ทำงานตามลำดับ: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="559"/>
+        <location filename="../work/panels.py" line="558"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>ไม่มีอะไรต้องทำเพิ่ม: ขั้นตอนที่ขาดอยู่ในแผงงานแล้ว</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="562"/>
+        <location filename="../work/panels.py" line="561"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>ตอนนี้ไม่มีอะไรทำงานได้: {steps} รอขั้นตอนที่ทำงานไม่ได้ (ดูแผงงาน)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="566"/>
+        <location filename="../work/panels.py" line="565"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>ไม่มีอะไรขาด: ทุกขั้นตอนของงานนี้เสร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="576"/>
+        <location filename="../work/panels.py" line="575"/>
         <source>Read the chords again</source>
         <translation>อ่านคอร์ดอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="576"/>
+        <location filename="../work/panels.py" line="575"/>
         <source>Read the chords from the audio</source>
         <translation>อ่านคอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="603"/>
-        <source>Wait until the jobs of this work in the Jobs panel end</source>
-        <translation>รอจนกว่างานของงานนี้ในแผงงานจะจบ</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="604"/>
-        <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
-        <translation>เปียโนเดี่ยว วง หรือออร์เคสตรา: เปลี่ยนวิธีทำโน้ต เนื้อเพลง และโน้ตเพลง โดยไม่ต้องแยกเครื่องดนตรีใหม่</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="609"/>
-        <source>Mode: {mode}</source>
-        <translation>โหมด: {mode}</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="609"/>
-        <source>Mode: not chosen yet</source>
-        <translation>โหมด: ยังไม่ได้เลือก</translation>
+        <location filename="../work/panels.py" line="597"/>
+        <source>Solo instrument: {instrument}</source>
+        <translation>เครื่องดนตรีเดี่ยว: {instrument}</translation>
     </message>
 </context>
 <context>
@@ -13022,37 +12698,37 @@ Click to try again.</source>
         <translation>โหลดโน้ตไม่ได้</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="229"/>
+        <location filename="../work/work_actions.py" line="204"/>
         <source>Tempo</source>
         <translation>จังหวะ</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="232"/>
+        <location filename="../work/work_actions.py" line="207"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>เปลี่ยนจังหวะไม่ได้ขณะที่งานนี้มีงานที่กำลังทำอยู่: รอให้เสร็จก่อน</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="238"/>
+        <location filename="../work/work_actions.py" line="213"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>บีตต่อนาที (โน้ตตัวดำ):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="249"/>
+        <location filename="../work/work_actions.py" line="224"/>
         <source>Convert to project</source>
         <translation>แปลงเป็นโปรเจกต์</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="251"/>
+        <location filename="../work/work_actions.py" line="226"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>แปลงงานเป็นโปรเจกต์ไม่ได้ขณะที่มีงานที่กำลังทำอยู่: รอให้เสร็จก่อน</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="255"/>
+        <location filename="../work/work_actions.py" line="230"/>
         <source>Project name:</source>
         <translation>ชื่อโปรเจกต์:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="263"/>
+        <location filename="../work/work_actions.py" line="238"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13061,7 +12737,7 @@ Details: {detail}</source>
 รายละเอียด: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="267"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Work converted to a project: {path}</source>
         <translation>แปลงงานเป็นโปรเจกต์แล้ว: {path}</translation>
     </message>
@@ -13256,32 +12932,32 @@ Details: {detail}</source>
         <translation>ไม่มีแหล่งโน้ตให้ฟัง: ถอดเสียงก่อน</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="80"/>
+        <location filename="../work/work_lyrics.py" line="79"/>
         <source>Could not save the lyrics language: {error}</source>
         <translation>บันทึกภาษาของเนื้อเพลงไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="132"/>
+        <location filename="../work/work_lyrics.py" line="131"/>
         <source>Open lyrics file</source>
         <translation>เปิดไฟล์เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="133"/>
+        <location filename="../work/work_lyrics.py" line="132"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
         <translation>เนื้อเพลง (*.lrc *.txt);;ทุกไฟล์ (*)</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="195"/>
+        <location filename="../work/work_lyrics.py" line="194"/>
         <source>Language of the lyrics</source>
         <translation>ภาษาของเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="196"/>
+        <location filename="../work/work_lyrics.py" line="195"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
         <translation>เลือกภาษาของเนื้อเพลง: คำจะถูกจับเวลาด้วยโมเดลของภาษานั้น</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="206"/>
+        <location filename="../work/work_lyrics.py" line="205"/>
         <source>Lyrics: {error}</source>
         <translation>เนื้อเพลง: {error}</translation>
     </message>
@@ -13332,82 +13008,82 @@ Details: {detail}</source>
         <translation>โน้ต: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="243"/>
+        <location filename="../work/work_view.py" line="244"/>
         <source>Tracks</source>
         <translation>แทร็ก</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="244"/>
+        <location filename="../work/work_view.py" line="245"/>
         <source>Markers</source>
         <translation>มาร์กเกอร์</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="245"/>
+        <location filename="../work/work_view.py" line="246"/>
         <source>Annotations</source>
         <translation>บันทึกย่อ</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="246"/>
+        <location filename="../work/work_view.py" line="247"/>
         <source>Loops</source>
         <translation>ช่วงวนซ้ำ</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="247"/>
+        <location filename="../work/work_view.py" line="248"/>
         <source>Practice</source>
         <translation>ฝึกซ้อม</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="248"/>
+        <location filename="../work/work_view.py" line="249"/>
         <source>Audio</source>
         <translation>เสียง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="249"/>
+        <location filename="../work/work_view.py" line="250"/>
         <source>Work</source>
         <translation>งาน</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="546"/>
+        <location filename="../work/work_view.py" line="547"/>
         <source>Notes of {track} on the stage</source>
         <translation>โน้ตของ {track} บนเวที</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="788"/>
+        <location filename="../work/work_view.py" line="792"/>
         <source>Could not read the saved view: {error}</source>
         <translation>อ่านมุมมองที่บันทึกไว้ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="863"/>
+        <location filename="../work/work_view.py" line="867"/>
         <source>Could not save the view: {error}</source>
         <translation>บันทึกมุมมองไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="917"/>
+        <location filename="../work/work_view.py" line="921"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
         <translation>ไม่พบเสียงของงานนี้ ลองรัน zapada-studio fetch อีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="926"/>
+        <location filename="../work/work_view.py" line="930"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
         <translation>ไม่พบวิดีโอของงานนี้ (พร็อกซี {proxy}) ลองรัน zapada-studio fetch อีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="930"/>
+        <location filename="../work/work_view.py" line="934"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>ไม่มีพร็อกซีสำหรับตัดต่อ: กำลังเล่นต้นฉบับ (การข้ามทีละเฟรมจะไม่ทันที)</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="936"/>
+        <location filename="../work/work_view.py" line="940"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
         <translation>งานนี้ไม่มีเสียงที่เรนเดอร์: แสดงโน้ตแต่ไม่มีเสียง ติดตั้ง fluidsynth และซาวด์ฟอนต์ General MIDI แล้วนำเข้าไฟล์อีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1111"/>
+        <location filename="../work/work_view.py" line="1115"/>
         <source>Keyboard: full width</source>
         <translation>คีย์บอร์ด: เต็มความกว้าง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1112"/>
+        <location filename="../work/work_view.py" line="1116"/>
         <source>Keyboard: manual alignment</source>
         <translation>คีย์บอร์ด: จัดแนวเอง</translation>
     </message>

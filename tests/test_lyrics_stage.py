@@ -9,16 +9,14 @@ from zapada.progress import parse_line
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, MODE_PIANO_SOLO, ModeChoice
 from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths
 
 
-def make_band_work(tmp_path, lead_vocals_dbfs=-20.0, with_lead_vocals=True, mode=MODE_BAND):
+def make_band_work(tmp_path, lead_vocals_dbfs=-20.0, with_lead_vocals=True, document=None):
     paths = WorkPaths(tmp_path / "work")
     paths.work_file.parent.mkdir(parents=True)
-    mode_payload = ModeChoice(mode, CHOSEN_BY_USER).to_payload()
-    paths.work_file.write_text(json.dumps({"mode": mode_payload}), encoding="utf-8")
+    paths.work_file.write_text(json.dumps(document or {}), encoding="utf-8")
     paths.audio_file.parent.mkdir(parents=True, exist_ok=True)
     paths.audio_file.write_bytes(b"audio")
     stems = [StemEntry("piano", "piano.flac", "BS-Roformer-SW.ckpt", -28.0)]
@@ -66,12 +64,11 @@ def test_lyrics_is_not_applicable_when_there_is_no_lead_vocals_track(tmp_path):
     assert state.reason == pipeline.REASON_NO_LEAD_VOCALS
 
 
-def test_lyrics_is_not_applicable_in_piano_solo(tmp_path):
-    paths = WorkPaths(tmp_path / "work")
-    paths.work_file.parent.mkdir(parents=True)
-    paths.work_file.write_text(json.dumps({"mode": ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_USER).to_payload()}),
-                               encoding="utf-8")
-    assert pipeline.derive_stage_state(paths, "lyrics").reason == pipeline.REASON_MODE_NO_LYRICS
+def test_the_mode_of_an_older_work_does_not_decide_its_lyrics(tmp_path):
+    # Works imported when the user chose a mode keep it in work.json: it is ignored, the separation decides.
+    legacy = {"mode": {"value": "piano_solo", "chosen_by": "user"}}
+    paths = make_band_work(tmp_path, document=legacy)
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.MISSING
 
 
 def test_lyrics_waits_for_the_vocals_split_in_the_plan(tmp_path):

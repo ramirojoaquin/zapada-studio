@@ -106,7 +106,6 @@ Each work with a project lives in `<projects>/<Name of the work>/` (example: `<p
     stems/curation.json         Curation of the 6 tracks and of "other" (below); stems/heads, folded and lines keep their tracks
     lyrics/lyrics.json          Timed lyrics (below); lyrics/provided.json, lyrics pasted or brought from another source
     annotations.json            Annotations of the work (below)
-    mode.pending.json           A change of the work's mode half done, if there is one
     analysis/beats.json         Beats and downbeats of the song (Beat This), for the metronome and the score
     analysis/cqt.json           Index of the CQT spectrogram for the app
     analysis/cqt-NNN.png        Spectrogram tiles
@@ -131,7 +130,7 @@ Works written by earlier versions used Spanish names: `Transcripcion/` instead o
 
 Everything written to the work folder (and the exports to the folder the person chooses) goes through `zapada.files`: the content goes to a hidden temporary file in the same folder, `.<name>.<8 random hex>.part<extension>`, with `fsync`, and is renamed over the destination only once it finishes well; an error or an interruption (SIGTERM) deletes the temporary file and leaves the previous file as it was. The random name keeps 2 processes from sharing a temporary file. A temporary file left by an abrupt interruption is never read and the `.zapada` package does not carry it.
 
-`work.json` has a single owner, `zapada.works.work`: `read_work_document` reads it and validates that it is a JSON object (if not, `work-file-unreadable`; without the file, an empty document) and `update_work_document` reads it, applies the change and writes it with the lock `Transcription/.work.json.lock` held (`filelock`), so that the app (mixer, edit work, lyrics language) and the steps (`fetch`, `detect-mode`) do not overwrite each other's changes. `midi/tracks.json` is updated the same way with `.tracks.json.lock`. The locks are empty files that stay in the folder; the package does not carry them.
+`work.json` has a single owner, `zapada.works.work`: `read_work_document` reads it and validates that it is a JSON object (if not, `work-file-unreadable`; without the file, an empty document) and `update_work_document` reads it, applies the change and writes it with the lock `Transcription/.work.json.lock` held (`filelock`), so that the app (mixer, edit work, lyrics language) and the steps (`fetch`) do not overwrite each other's changes. `midi/tracks.json` is updated the same way with `.tracks.json.lock`. The locks are empty files that stay in the folder; the package does not carry them.
 
 Editing proxy (can be regenerated, no backup): `<proxies>/<id>-<path>-720-intra.mp4` (location `proxies`), with the same `<id>-<path>` prefix as the Optimize proxy (`work.mix_proxy_owner`: two works with the same `id` never share it; a `work.json` without `proxy`, such as one imported from a package, gets a new one the next time `fetch` runs), all-intra H.264 (`-g 1`), 720p, `+faststart`, original audio copied (Opus in MP4). The app plays it (libmpv).
 
@@ -163,7 +162,7 @@ Every path in `work.json` and `midi/tracks.json` that points inside the work is 
 
 `is_video_wanted` and `is_lyrics_wanted` (optional, booleans, `true` if missing) record what was asked to be processed on import ("New work" dialog), so that running the missing steps, "Recreate" and "Separate instruments" respect the choice without asking again. `fetch` writes them (`zapada-studio fetch <source> <work> [--audio-only] [--no-lyrics]`) and `pipeline.stage_arguments` forwards them when `fetch` is redone.
 - `is_video_wanted: false` (flag `--audio-only`): a source with video is imported as an audio-only work. The video is not downloaded, neither the proxy nor the video thumbnail is generated, `kind` is `audio` and `proxy` stays empty. A URL downloads only the audio (`Video/original.<audio ext>`); a local video file copies its audio track without re-encoding to `Video/original.mka`. To get the video later the work has to be recreated with the video (the Work panel does not ask for it on its own yet).
-- `is_lyrics_wanted: false` (flag `--no-lyrics`): the `lyrics` step is not queued on import, nor when running the missing steps (`StageState.is_declined`), nor in "Separate instruments". It stays available in the Work panel like any missing step: asking for it does not change the record. It does not apply to piano solo, orchestra, MIDI or score (there are no separated vocals).
+- `is_lyrics_wanted: false` (flag `--no-lyrics`): the `lyrics` step is not queued on import, nor when running the missing steps (`StageState.is_declined`), nor in "Separate instruments". It stays available in the Work panel like any missing step: asking for it does not change the record. It does not apply to a MIDI or a score (there is no recording) nor to a work whose curation discarded the vocals.
 
 `artist` (text, empty if the site does not give it): the artist of the yt-dlp entry (`artist`, otherwise `artists` joined with a comma; never the channel or the `uploader`, which go separately). With `track` in the entry, `title` is the `track` (so a SoundCloud or Bandcamp song is named after its song and not after the page). The name the person types on import wins over the site's title. The "Edit work" dialog changes title and artist (`library.rename_work`); an earlier work without `artist` reads as empty.
 
@@ -171,29 +170,41 @@ Every path in `work.json` and `midi/tracks.json` that points inside the work is 
 
 Redoing `fetch` (`--force`) only updates what the import produces (`version`, `id`, `source_url`, `uploader`, `duration`, `fps`, `width`, `height`, `kind`, `original`, `proxy`, `audio`) and keeps the rest (`title`, `artist`, `created`, `mode`, `mix`, `lyrics_language`, `is_*_wanted`). An `work.json` that cannot be read is replaced whole (redoing `fetch` is how it is repaired; the step has already saved the copy in `backups/`).
 
-### Mode of the work (`mode`)
+### Mode of the work (`mode`, no longer written)
 
-What is in the recording, and from that how it is transcribed. It is chosen on import (or decided by the detection) and written by `pipeline.record_mode`. Every work with a mode is separated (the band chain, see "Separated tracks"); the mode only decides the transcription, the lyrics and the score. A work without `mode` (those from before separation) is transcribed as always and is not separated until a mode is chosen for it.
+Works imported when the import asked what was in the recording keep a `mode` object in `work.json`, for example
+`"mode": {"value": "band", "chosen_by": "detection", "doubtful": false, "scores": {...}}`, with `value` `piano_solo`,
+`band` or `orchestra`. Nothing writes it any more and nothing reads it: it stays in the file (redoing `fetch` keeps it
+like any key it does not produce) and opening the work loses nothing. Every recording is separated and the curation of
+the separation decides how its notes are read (see "Solo instrument" below). A leftover `Transcription/mode.pending.json`
+(the detection used to leave it when it finished before the fetch) is ignored too.
 
-```json
-"mode": {
-  "value": "band",
-  "chosen_by": "detection",
-  "doubtful": false,
-  "scores": { "clap": { "piano": 0.12, "orchestra": 0.06, "many": 0.93 } }
-}
-```
+What each kind of older work becomes:
 
-- `value`: `piano_solo` (Transkun on the original audio, as always), `band` (Transkun transcribes only the separated piano and each separated track has its notes) or `orchestra` (EXPERIMENTAL: Transkun transcribes the mix; a mode of its own is pending). All 3 are separated the same way; in piano solo and orchestra `transcribe-tracks` and `transcribe-piano-stem` stay "n/a" with `mode-uses-mix` and `lyrics` with `mode-no-lyrics`.
-- `chosen_by`: `user` (the person chose it in the import dialog, with "Separate instruments" or with "Change the mode..." of the Work panel) or `detection`.
-- Changing the mode of an already imported work (`pipeline.plan_mode_change`) rewrites only `mode` (with `chosen_by: user`) and queues the stages whose "does not apply" reason changes with the mode (`pipeline.mode_dependent_stages`: `transcribe-audio`, `transcribe-tracks`, `transcribe-piano-stem`, `lyrics` and `score`) that are missing or depend on one that is redone. Separation and curation are not touched. What the new mode stops using (for example `midi/track-*.notes.json` when going from band to piano solo) stays on disk, without being shown; a redone stage first copies its outputs to `backups/` as always.
-- `doubtful` and `scores`: only when the detection decided it. `scores.clap` are the CLAP scores over 6 windows of 10 s (`piano`, `orchestra`, `many`); `scores.stem_shares` is the energy share per track of the short separated fragment (only if CLAP saw a piano).
-- Auxiliary file `Transcription/mode.pending.json`: if the detection finishes before the fetch writes `work.json` (the import starts with the audio ready), it saves the same `mode` object there; the fetch folds it into `work.json` when writing it and deletes it, and `pipeline.record_mode` folds it if `work.json` appears in the meantime.
-- Detection rule (`modes.decide_mode`): it is `piano_solo` only if CLAP gives `piano` 0.6 or more AND in the separated fragment the piano carries at least 0.5 of the energy and vocals, bass, drums and guitar together less than 0.15; otherwise the higher score between `band` and `orchestra` wins, and if the difference is under 0.2 it stays `band` with `doubtful: true` as a provisional value: the import asks and saves the answer with `chosen_by: user` (without `doubtful` or `scores`).
+- Separated (any mode): it lists its tracks like any separated work. A piano solo whose curation kept only the piano is a
+  solo piano: its notes stay the `audio` source of `transcribe-audio`, as before. An orchestra lists its tracks and
+  units of "other": `transcribe-tracks` becomes missing and its `audio.notes.json` stays as a notes source of the
+  piano viewer.
+- Not separated, with `midi/audio.notes.json`: it keeps its notes of the mix and the separation stages (and those that
+  read tracks) stay "n/a" with `not-separated` until "Separate instruments" queues them.
+
+### Solo instrument
+
+A separated work is of a solo instrument when a single part has sound, or when one part carries almost the whole mix
+and the others only leak (rule and measurements in docs/app.md, "Instrument separation and solo instrument";
+`zapada.works.parts.solo_part`, read from `stems.json`, `curation.json` and `midi/tracks.json`, nothing is stored for
+it). That part is transcribed from `audio.wav` instead of its separated track:
+
+- a piano, with Transkun through `transcribe-audio`: its notes are the `audio` source (`midi/audio.notes.json`,
+  `midi/audio.mid`) and `transcribe-piano-stem` stays "n/a" with `solo-uses-mix`;
+- any other instrument, with its family's engine through `transcribe-tracks` or `transcribe-track`: its notes keep the
+  usual `track-<track>` files and its entry in `tracks.json` records the origin `mix` (see "Notes per track").
+
+`transcribe-tracks` transcribes only that part, and is done when its notes exist. A drum kit keeps its DrumSep pieces.
 
 ### Separated tracks (`Transcription/stems/`)
 
-Five stages write to this folder, in this order (`pipeline.SEPARATION_STAGES`), in any mode; `stems.json` is the only list of the BS-Roformer-SW, vocals and drums tracks, and `curation.json` says which ones stay and what was found in "other":
+Five stages write to this folder, in this order (`pipeline.SEPARATION_STAGES`), in every recording; `stems.json` is the only list of the BS-Roformer-SW, vocals and drums tracks, and `curation.json` says which ones stay and what was found in "other":
 
 - `separate-stems` writes one FLAC track per instrument (BS-Roformer-SW on the whole audio) and `stems.json`, which is written at the end and atomically: its presence is what marks the stage as done.
 - `curate-stems` (needs `separate-stems`; CPU, a few seconds) measures the 6 tracks against the mix (`audio.wav`), saves their envelopes in `features.npz`, decides which ones go to Discarded (empty or leakage, see "Curation") and, if the drums stayed, whether they are a drum kit or orchestral percussion (EfficientAT, see below). It writes the SW part of `curation.json` (atomically, under its lock). Done when `features.npz` and `curation.json` are not older than the 6 SW tracks.
@@ -202,7 +213,7 @@ Five stages write to this folder, in this order (`pipeline.SEPARATION_STAGES`), 
 - The done mark of each one is its parent track in the `"split"` list of `stems.json` (`"vocals"` or `"drums"`). If the curation discarded the parent, or the drums are percussion or doubtful without an answer, the model does not run, it stays in `skipped_models` with the reason and the parent still goes into `split`. The stage becomes pending again if that reason stops holding (the user recovered the track or answered that it is a drum kit). A work separated with the old `refine-stems` stage, which did both together (`"refined": true`, or its `stems.json` already brings `lead_vocals` or `kick`), counts as done in both and is not run again. Redoing `separate-stems` rewrites `stems.json` without `split` and both become pending again.
 - `separate-others` (needs `curate-stems`; the queue leaves it for the end, after `lyrics`) separates "other" with the 53-head Mega and writes `heads/`, `heads/features.npz`, `folded/` and the Mega part of `curation.json` (see "Curation"). If the curation discarded `other` it stays "n/a" with the reason `other-discarded`. Done when `curation.json` has the Mega part (`heads`).
 
-"n/a" reasons of the separation (`pipeline.not_applicable_reason`): `vocals-discarded` (`separate-vocals` without vocals to separate), `drums-not-split` (`separate-drums` with the drums discarded, percussion or doubtful), `other-discarded`, `piano-discarded` (`transcribe-piano-stem` with the piano discarded), `mode-uses-mix` and `mode-no-lyrics` (above) and `no-mode` (a work without a mode).
+"n/a" reasons of the separation (`pipeline.not_applicable_reason`): `vocals-discarded` (`separate-vocals` without vocals to separate), `drums-not-split` (`separate-drums` with the drums discarded, percussion or doubtful), `other-discarded`, `piano-discarded` (`transcribe-piano-stem` with the piano discarded), `not-separated` (a work with the notes of the mix that is not separated, above), `notes-from-tracks` (`transcribe-audio` in a recording whose notes come from its separated tracks: every one except a solo piano) and `solo-uses-mix` (`transcribe-piano-stem` of a solo piano).
 
 Drums or percussion (`stem_curation.classify_drums`): EfficientAT `mn10_as` (AudioSet, MIT, on the CPU with 4 threads) listens to the `drums` track in 10 s windows at 32 kHz and averages the probability of 7 classes (`Drum kit`, `Snare drum`, `Bass drum`, `Hi-hat`, `Cymbal`, `Timpani`, `Silence`). If `Silence` exceeds 0.4 or the track is more than 60 dB below the mix, it is empty and goes to Discarded. Otherwise, it is drums if the strongest drum class is at least `Timpani`, and percussion if not. It is doubtful if the strongest one does not reach 0.02 or does not double the other: the Tracks panel asks whether it is a drum kit or percussion (an `answer` decision on `mix/drums`). Percussion is a single track, it is called Percussion, uses the `timpani` data entry and does not go through DrumSep. The drum tracks are only classified if they are at -60 dB or more relative to the mix.
 
@@ -479,7 +490,7 @@ zapada-studio clean-audio <work-folder> [--no-hum] [--no-noise] [--no-clicks] [-
 
 ## Lyrics (`Transcription/lyrics/lyrics.json`)
 
-The `lyrics` stage writes it (as soon as `separate-vocals` leaves the lead vocals, only in band mode; it runs before `separate-drums`) from the `lead_vocals` track. It is the only file the karaoke viewer reads. Its presence marks the stage as done; it is written to a temporary file and renamed. The example lyrics are in Spanish, the language the syllable rules below are written for.
+The `lyrics` stage writes it (as soon as `separate-vocals` leaves the lead vocals; it runs before `separate-drums`) from the `lead_vocals` track. It is the only file the karaoke viewer reads. Its presence marks the stage as done; it is written to a temporary file and renamed. The example lyrics are in Spanish, the language the syllable rules below are written for.
 
 The import queues `lyrics` together with `separate-vocals`, before knowing whether the lead vocals have sound. When it runs, the engine asks the planner's own rule (`pipeline.not_applicable_reason`): if the lead vocals came out silent or missing, or the vocals went to Discarded, it emits `skip` for every step of its plan, writes nothing and exits with 0. The app derives the "n/a" and its reason from the disk (`lead-vocals-silent`, `no-lead-vocals` or `vocals-discarded`), as for a stage it never queued. The `lyrics` command only requires `stems.json`; the `lyrics-lead-vocals-silent` error remains for `--provided` and `--realign-verse`.
 
@@ -812,7 +823,7 @@ Manifest of the transcribed tracks: where each notes file came from. It is rewri
 - `engine`: `basic-pitch` (with the package's `engine_version`) or `drum-hits` (our own detector; `engine_version` is the version of its rule: `1` gave the whole hi-hat as 42 and the toms by the dominant frequency; `2` separates the open hi-hat and the toms by their fundamental).
 - `instrument_choice`: who chose `instrument`: `user` (the person, on purpose: it is kept when transcribing again) or `suggested` (the automatic suggestion of that time: the Part menu replaces it with the current suggestion, for example the curation's). `transcribe-track` receives it with `--instrument-choice user|suggested` (by default `user`, because whoever types `--instrument` by hand chooses it). Earlier entries do not have it: see docs/app.md, "Part menu".
 - `stems`: the tracks that were read (the 6 DrumSep ones for the drums, the unit's key in a curated unit).
-- `origin`: where the audio came from. `kind` is `stem` (a track of `stems.json`), `drum-pieces` (the 6 pieces of the drums), `curated-unit` (a curated unit of Other) or `recorded-take` (the take that sounds of a recorded track, which adds `take`, its id), and `files` its files, relative to the work folder. A curated unit adds `unit` (its key) and `name` (its name, the curation's or the user's answer, stored in Spanish): `{"kind": "curated-unit", "files": ["Transcription/stems/heads/other/saxophone.flac"], "unit": "other/saxophone", "name": "Saxo"}`. Entries written before the per-note candidates do not have it; nobody requires it on reading.
+- `origin`: where the audio came from. `kind` is `stem` (a track of `stems.json`), `drum-pieces` (the 6 pieces of the drums), `curated-unit` (a curated unit of Other), `recorded-take` (the take that sounds of a recorded track, which adds `take`, its id) or `mix` (the original audio, read in place of the track of a solo instrument, see "Solo instrument"), and `files` its files, relative to the work folder. A `mix` origin adds `track`, the origin of the separated track it stands for: `{"kind": "mix", "files": ["Transcription/audio.wav"], "track": {"kind": "curated-unit", "files": [...], "unit": "other/violin", "name": "Violín"}}`. A curated unit adds `unit` (its key) and `name` (its name, the curation's or the user's answer, stored in Spanish): `{"kind": "curated-unit", "files": ["Transcription/stems/heads/other/saxophone.flac"], "unit": "other/saxophone", "name": "Saxo"}`. Entries written before the per-note candidates do not have it; nobody requires it on reading.
 - `dropped_silent`, `dropped_bleed` and `dropped_noise`: notes discarded by the presence threshold, for falling where the track does not sound, for being an echo of another track and for being noise or separation artifacts (above). Only on pitched tracks transcribed with the presence threshold; nobody requires them on reading.
 - `seconds`: how long the job took. `created`: local date, ISO 8601 without a zone.
 - On pitched tracks: `recommended_engine` (the entry's engine, `track_notes.transcription_engine`), `sensitivity` (the chosen sensitivity, from -10 to 10; 0 is the presence threshold cut) and `candidates`, an object with one record per transcribed engine: `{"basic-pitch": {"file": "Transcription/midi/track-guitar.basic-pitch.candidates.json", "engine_version": "0.4.0", "seconds": 21.4, "created": "2026-12-05T10:15:00"}}`. `engine` is the active engine (the one that gave the notes in `file`) and `notes` and `dropped_*` are those of the chosen sensitivity. If the track is transcribed again with another entry, `candidates` starts again and `sensitivity` goes back to 0. Earlier entries do not have them: the track keeps working the same and the viewer asks to transcribe it again to adjust the threshold.
@@ -1289,7 +1300,6 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `midi-output-lost` | `port` | The MIDI output "{port}" was disconnected |
 | `midi-output-missing` | `port` | The MIDI output "{port}" is not connected |
 | `midi-output-open-failed` | `port` | Could not open the MIDI output "{port}" |
-| `detection-failed` | - | Could not detect the kind of music of the work |
 | `stems-unreadable` | `path` | Could not read the separated instrument tracks: {path} |
 | `mix-stem-unreadable` | `path` | Could not read the instrument track {path}: playing the original audio instead |
 | `mix-stem-rate` | `path` | The instrument track {path} has a different sample rate from the others: playing the original audio instead |

@@ -1,13 +1,15 @@
 """Part menu without an interface: which parts a work lists, with which instrument and whether they can be
 transcribed."""
 import json
+from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from curated_work import write_curation, write_stem_curation
 
-from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.transcription.track_notes import record_track
-from zapada.works.parts import MIX_PART, available_parts
+from zapada.works.parts import MIX_PART, Part, available_parts, find_solo_part, mix_stem_of, solo_part, sounding_parts
 from zapada.works.work import WorkPaths
 
 BAND = {"vocals": -20.0, "lead_vocals": -22.0, "backing_vocals": -26.0, "drums": -20.0, "kick": -21.0,
@@ -94,12 +96,77 @@ def test_percussion_is_one_part_with_the_timpani_and_needs_no_drum_pieces(tmp_pa
     assert (drums.suggested_instrument, drums.reason) == ("drum-kit", "drums-not-separated")
 
 
-def test_piano_solo_and_orchestra_works_have_only_the_mix_part_even_when_separated(tmp_path):
+def test_the_mode_an_older_work_kept_in_work_json_is_not_read(tmp_path):
     paths = make_work(tmp_path, BAND)
     for mode in ("piano_solo", "orchestra"):
         paths.work_file.write_text(json.dumps({"version": 1, "title": "Obra", "mode": {"value": mode}}),
                                    encoding="utf-8")
-        assert [part.track for part in available_parts(tmp_path)] == [MIX_PART]
+        assert [part.track for part in available_parts(tmp_path)] == ["lead_vocals", "backing_vocals", "drums", "bass",
+                                                                      "guitar", "piano", "other"]
+
+
+def make_curated_work(root: Path, levels: dict[str, float], children: dict[str, float] | None = None) -> WorkPaths:
+    """A work with the 6 SW tracks at `levels` relative to the mix (the ones not named, silent) and their curation,
+    which sends to Discarded every track more than 15 dB below the mix; `children` adds child tracks (dBFS)."""
+    levels = {name: levels.get(name, -60.0) for name in STEMS_FROM_MIX}
+    paths = make_work(root, {**{name: -20.0 + level for name, level in levels.items()}, **(children or {})})
+    write_stem_curation(paths, levels, discarded=tuple(name for name, level in levels.items() if level < -15.0))
+    return paths
+
+
+def test_a_single_track_with_sound_is_the_solo_part_and_a_solo_piano_reads_the_mix(tmp_path):
+    paths = make_curated_work(tmp_path, {"piano": 0.0})
+    [part] = available_parts(tmp_path)
+    assert (part.track, part.is_solo, part.stage, part.notes_source) == ("piano", True, "transcribe-audio", "audio")
+    assert not part.has_notes
+    paths.midi_dir.mkdir(parents=True)
+    paths.notes_file("audio").write_text("{}", encoding="utf-8")
+    assert available_parts(tmp_path)[0].has_notes and find_solo_part(tmp_path).track == "piano"
+
+
+def test_a_solo_voice_keeps_its_track_and_engine_and_a_silent_backing_track_does_not_count(tmp_path):
+    make_curated_work(tmp_path, {"vocals": 0.0}, children={"lead_vocals": -20.0, "backing_vocals": -70.0})
+    found = by_track(available_parts(tmp_path))
+    assert list(found) == ["lead_vocals", "backing_vocals"]
+    lead = found["lead_vocals"]
+    assert (lead.is_solo, lead.stage, lead.notes_source) == (True, "transcribe-track", "track-lead_vocals")
+    assert not found["backing_vocals"].is_solo
+
+
+def test_a_dominant_track_with_only_faint_leaks_is_still_a_solo(tmp_path):
+    # A solo guitar whose low strings leave a phantom bass track (measured: guitar -0.3 dB, bass -16.8 dB).
+    make_curated_work(tmp_path, {"guitar": -0.3, "bass": -14.0})
+    found = by_track(available_parts(tmp_path))
+    assert list(found) == ["bass", "guitar"]
+    assert found["guitar"].is_solo and not found["bass"].is_solo
+    assert find_solo_part(tmp_path).track == "guitar"
+
+
+@pytest.mark.parametrize("levels", [
+    {"guitar": -0.3, "lead_vocals": -8.0},
+    {"guitar": -3.0, "bass": -14.0},
+    {"vocals": -2.0, "drums": -2.0, "bass": 2.0, "guitar": -11.0},
+], ids=["second-part-too-loud", "dominant-too-quiet", "band"])
+def test_several_parts_without_a_clear_solo_have_none(tmp_path, levels):
+    sw_levels = {("vocals" if name == "lead_vocals" else name): level for name, level in levels.items()}
+    make_curated_work(tmp_path, sw_levels)
+    assert not any(part.is_solo for part in available_parts(tmp_path))
+    assert find_solo_part(tmp_path) is None
+
+
+def test_two_voices_of_the_same_track_are_not_a_solo(tmp_path):
+    make_curated_work(tmp_path, {"vocals": 0.0}, children={"lead_vocals": -20.0, "backing_vocals": -24.0})
+    assert find_solo_part(tmp_path) is None
+
+
+def test_the_solo_rule_reads_the_sounding_parts_as_transcribe_tracks_does():
+    piano = Part(track="piano", suggested_instrument="piano", instrument="piano", notes_source="piano-stem",
+                 has_notes=False, reason="", stage="transcribe-piano-stem")
+    silent = replace(piano, track="bass", reason="track-silent")
+    assert sounding_parts([piano, silent]) == [piano]
+    assert solo_part([piano, silent], None) is piano
+    assert solo_part([], None) is None
+    assert mix_stem_of("other/violin") == "other" and mix_stem_of("kick") == "drums" and mix_stem_of("bass") == "bass"
 
 
 def test_a_transcribed_track_shows_its_notes_and_the_instrument_it_used(tmp_path):

@@ -9,20 +9,17 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QInputDialog, QMessageBox
 
 from zapada.app.dialogs.clean_audio_dialog import CleanAudioDialog, clean_job_label
-from zapada.app.dialogs.mode_change_dialog import ModeChangeDialog
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobStatus
-from zapada.app.tasks.mode_decision_dialog import mode_name
 from zapada.app.tasks.pipeline_view import ask_score_file
-from zapada.app.ui.dialog_runner import run_dialog
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.viewer_menus import instrument_name
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.works import library, pipeline
 from zapada.works.clean_audio import CleanOptions
 from zapada.works.clean_audio import build_arguments as clean_audio_arguments
 from zapada.works.media import MediaKind
-from zapada.works.modes import mode_value
 from zapada.works.pipeline import CLEAN_AUDIO_STAGE
 from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE
 
@@ -53,7 +50,6 @@ class WorkActionsMixin(WorkViewHost):
         panel.import_score_requested.connect(self.import_score)
         panel.tempo_requested.connect(self.change_tempo)
         panel.separate_requested.connect(self.separate_instruments)
-        panel.mode_change_requested.connect(self.change_mode)
         panel.convert_requested.connect(self.convert_to_project)
         panel.clean_audio_requested.connect(self.open_clean_audio_dialog)
         self.score_actions.task_requested.connect(self.task_requested)
@@ -105,31 +101,11 @@ class WorkActionsMixin(WorkViewHost):
             return
         self.task_requested.emit(self.runner.separate_task(self.paths.root, self.work_title()))
 
-    def change_mode(self) -> None:
-        """"Change the mode..." of the Work panel: the dialog says what the new mode recomputes and keeps;
-        confirming records the mode and queues only the steps that depend on it. The parts, the lyrics language and
-        the action itself follow the new mode at once."""
-        if self.paths is None:
-            return
-        current = mode_value(pipeline.read_stored_mode_document(self.paths))
-        dialog = ModeChangeDialog(self.paths, current, self.work_kind or MediaKind.VIDEO, self)
-        if not run_dialog(dialog):
-            return
-        self.task_requested.emit(self.runner.mode_change_task(self.paths.root, self.work_title(),
-                                                               dialog.chosen_mode()))
-        self.stage_slots.refresh_parts()
-        self.stage_slots.refresh_bars()
-        self._refresh_separate_action()
-
-    def _refresh_mode_action(self) -> None:
-        """The mode of a recorded work and "Change the mode...", which waits while the work has jobs in the queue
-        (the plan is read from the files the running steps are writing)."""
-        if self.work_kind not in (MediaKind.VIDEO, MediaKind.AUDIO):
-            self.actions_panel.set_mode(None)
-            return
-        mode = mode_value(pipeline.read_stored_mode_document(self.paths))
-        self.actions_panel.set_mode((lambda: mode_name(mode)) if mode else "",
-                                    self.queue.has_active_jobs(self.paths.root))
+    def _refresh_solo_instrument(self) -> None:
+        """The Work panel says which instrument a solo recording was detected as (its part reads the original mix)."""
+        solo = next((part for part in self.stage_slots.parts if part.is_solo), None)
+        self.actions_panel.set_solo_instrument(
+            (lambda: instrument_name(solo.instrument)) if solo is not None else None)
 
     def _schedule_missing_steps(self, job: Job) -> None:
         """A job of the open work was queued: refresh once the burst of jobs added with it is over."""
@@ -146,7 +122,6 @@ class WorkActionsMixin(WorkViewHost):
         plan = pipeline.plan_remaining(states, self.queue.active_stages(self.paths.root))
         self.actions_panel.set_missing_steps(plan,
                                              not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
-        self._refresh_mode_action()
 
     def _refresh_separate_action(self) -> None:
         """"Separate instruments" is offered in works with a recording that have no separated tracks yet."""

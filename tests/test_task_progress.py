@@ -15,13 +15,15 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.errors import ErrorInfo
-from zapada.works.modes import MODE_PIANO_SOLO
 from zapada.works.work import WorkPaths
 
 PLAN = ["metadata", "download-video", "merge"]
-SEPARATION_ROWS = ["Separate instruments", "Sort the separated tracks", "Separate the lead and backing vocals",
-                   "Separate the drum kit", "Separate the other instruments"]
-SEPARATION_JOBS = ["separate-stems", "curate-stems"]
+# Every recording is separated: the separation of the mix, its curation and the analysis are queued, and what the
+# curation decides is announced as pending until it ends.
+IMPORT_ROWS = ["Separate instruments", "Sort the separated tracks", "Analyze spectrogram",
+               "Separate the lead and backing vocals", "Transcribe the lyrics", "Separate the drum kit",
+               "Separate the other instruments", "Transcribe the notes", "Generate score"]
+IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze"]
 
 
 def event_line(**fields):
@@ -64,7 +66,7 @@ def import_dialog(qtbot, job_queue, app_settings, work_paths):
     runner = PipelineRunner(job_queue, app_settings)
     job = job_queue.enqueue("Import: Nocturno", ["fetch", "https://example.com/v", str(work_paths.root)],
                            work_paths.root, "fetch", work_title="Nocturno")
-    request = NewWorkRequest("https://example.com/v", "Nocturno", False, mode=MODE_PIANO_SOLO)
+    request = NewWorkRequest("https://example.com/v", "Nocturno", False)
     session = ImportSession(job_queue, runner, request, "Nocturno", work_paths.root, job)
     dialog = TaskProgressDialog(session)
     qtbot.addWidget(dialog)
@@ -86,10 +88,8 @@ def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job
     start_job(job_queue, session.fetch_job)
     job_queue._consume(session.fetch_job, plan("metadata", "otro-paso-nuevo", "merge"), is_final=False)
     assert row_texts(import_dialog)[:3] == ["Read the video information", "otro-paso-nuevo", "Merge video and audio"]
-    # Piano solo transcribes the mix and is separated too (every mode separates): its separation follows.
-    assert row_texts(import_dialog)[3:] == ["Transcribe audio", "Analyze spectrogram", "Generate score",
-                                            *SEPARATION_ROWS]
-    assert badges(import_dialog) == ["Pending"] * 11
+    assert row_texts(import_dialog)[3:] == IMPORT_ROWS
+    assert badges(import_dialog) == ["Pending"] * 12
 
 
 def test_states_of_each_step_in_order(import_dialog, job_queue):
@@ -162,11 +162,11 @@ def test_retrying_a_pipeline_step_requeues_only_it_and_what_depended_on_it(impor
     session = import_dialog.session
     finish_job(job_queue, session.fetch_job)
     session.start_pipeline(work_paths.root)
-    audio, analysis, _score, *_separation = session.jobs[1:]
-    finish_job(job_queue, audio, JobStatus.FAILED)
+    separation, _curation, analysis = session.jobs[1:]
+    finish_job(job_queue, separation, JobStatus.FAILED)
     import_dialog.retry_failed()
-    assert [job.stage for job in session.jobs[1:]] == ["transcribe-audio", "score", "analyze", *SEPARATION_JOBS]
-    assert audio not in session.jobs and session.jobs[3] is analysis
+    assert [job.stage for job in session.jobs[1:]] == IMPORT_JOBS
+    assert separation not in session.jobs and session.jobs[3] is analysis
     assert session.jobs[1].status == JobStatus.QUEUED
     assert session.failed_row() is None
 
@@ -200,7 +200,7 @@ def test_run_in_background_closes_the_dialog_and_the_jobs_go_on(import_dialog, j
     assert session.is_active
     job_queue._consume(session.fetch_job, plan(*PLAN), is_final=False)
     import_dialog.show()
-    assert len(import_dialog.step_rows) == len(PLAN) + 3 + len(SEPARATION_ROWS)
+    assert len(import_dialog.step_rows) == len(PLAN) + len(IMPORT_ROWS)
 
 
 def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, job_queue):
@@ -211,7 +211,7 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
     import_dialog.close()
     import_dialog.show()
     assert badges(import_dialog)[0] == "OK"
-    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 11 steps")
+    assert import_dialog.summary.text().startswith("Nocturno  ·  1 of 12 steps")
 
 
 @pytest.fixture
@@ -226,7 +226,7 @@ def window(qtbot, tmp_path, monkeypatch, work_paths):
 
 
 def import_and_finish_the_fetch(window):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     assert session.pending_stages
     assert window.tasks.dialogs[session].isVisible()
     finish_job(window.queue, session.fetch_job)
@@ -235,21 +235,21 @@ def import_and_finish_the_fetch(window):
 
 def test_the_pipeline_is_queued_only_when_the_fetch_ends(window):
     session = import_and_finish_the_fetch(window)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", "score", *SEPARATION_JOBS]
+    assert [job.stage for job in session.jobs] == ["fetch", *IMPORT_JOBS]
     group = window.queue.group_of(session.jobs[1])
     assert group is not None and group.label == "Import work"
     assert session.pending_stages == []
 
 
 def test_if_the_fetch_fails_the_pipeline_is_not_queued(window):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     finish_job(window.queue, session.fetch_job, JobStatus.FAILED)
     assert [job.stage for job in session.jobs] == ["fetch"]
     assert session.is_blocked and not session.is_active
 
 
 def test_reopening_the_dialog_from_the_library_card(window, work_paths):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     dialog = window.tasks.dialogs[session]
     dialog.close()
     assert not dialog.isVisible()
@@ -258,7 +258,7 @@ def test_reopening_the_dialog_from_the_library_card(window, work_paths):
 
 
 def test_the_jobs_panel_button_reopens_the_dialog(window):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     dialog = window.tasks.dialogs[session]
     dialog.close()
     window.jobs_panel.set_work(session.root, "Nocturno")
@@ -273,30 +273,30 @@ def announce_audio(window, job):
 
 
 def test_with_the_audio_ready_only_the_steps_that_need_it_start(window):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     start_job(window.queue, session.fetch_job)
     announce_audio(window, session.fetch_job)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", *SEPARATION_JOBS]
-    assert session.pending_stages == ["score"]
+    assert [job.stage for job in session.jobs] == ["fetch", *IMPORT_JOBS]
+    assert session.pending_stages == []
     finish_job(window.queue, session.fetch_job)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", *SEPARATION_JOBS, "score"]
+    assert [job.stage for job in session.jobs] == ["fetch", *IMPORT_JOBS]
 
 
 def test_another_milestone_or_a_repeated_notice_does_not_queue_more(window):
-    request = NewWorkRequest("https://example.com/v", "Nocturno", True, False, mode=MODE_PIANO_SOLO)
+    request = NewWorkRequest("https://example.com/v", "Nocturno", True)
     session = window.tasks.start_import(request)
     window.queue.job_milestone.emit(session.fetch_job, "otro")
     assert len(session.jobs) == 1
     announce_audio(window, session.fetch_job)
     announce_audio(window, session.fetch_job)
-    assert [job.stage for job in session.jobs] == ["fetch", "transcribe-audio", "analyze", *SEPARATION_JOBS]
+    assert [job.stage for job in session.jobs] == ["fetch", *IMPORT_JOBS]
 
 
 def test_the_unnamed_project_is_created_when_no_import_job_is_left(window, monkeypatch, work_paths):
     target = work_paths.root.parent / "proyecto"
     moved = []
     monkeypatch.setattr(TaskCoordinator, "_promote_to_project", lambda self, source: moved.append(source) or target)
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "", False, False, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "", False))
     assert session.is_promotion_pending
     start_job(window.queue, session.fetch_job)
     announce_audio(window, session.fetch_job)
@@ -316,7 +316,7 @@ def test_the_unnamed_project_is_created_when_no_import_job_is_left(window, monke
 
 
 def test_with_a_name_there_is_no_pending_promotion(window):
-    request = NewWorkRequest("https://example.com/v", "Nocturno", False, False, mode=MODE_PIANO_SOLO)
+    request = NewWorkRequest("https://example.com/v", "Nocturno", False)
     session = window.tasks.start_import(request)
     assert not session.is_promotion_pending
     finish_job(window.queue, session.fetch_job)
@@ -324,7 +324,7 @@ def test_with_a_name_there_is_no_pending_promotion(window):
 
 
 def test_forget_root_drops_the_sessions_and_dialogs_of_that_work(window, work_paths):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     assert session in window.tasks.sessions
     window.tasks.forget_root(work_paths.root)
     assert window.tasks.sessions == []
@@ -332,7 +332,7 @@ def test_forget_root_drops_the_sessions_and_dialogs_of_that_work(window, work_pa
 
 
 def test_a_failed_import_stays_so_its_error_can_be_reopened(window):
-    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True, mode=MODE_PIANO_SOLO))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturno", True))
     finish_job(window.queue, session.fetch_job, JobStatus.FAILED)
     window.tasks.dialogs[session].close()
     assert session in window.tasks.dialogs

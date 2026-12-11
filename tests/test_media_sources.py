@@ -193,10 +193,10 @@ def test_fetch_local_midi_imports_the_notes_and_renders_audio_when_possible(tmp_
     assert document["duration"] == pytest.approx(1.5, abs=0.1)
 
 
-def test_the_pipeline_of_a_video_or_audio_work_is_transcribe_audio_and_analyze():
+def test_the_import_of_a_video_or_audio_work_separates_and_analyzes():
     for kind in (MediaKind.VIDEO, MediaKind.AUDIO):
-        assert pipeline.pipeline_steps(kind) == ["transcribe-audio", "analyze", "score"]
-    assert pipeline.pipeline_steps(MediaKind.MIDI) == ["analyze", "score"]
+        assert pipeline.import_steps(kind) == ["separate-stems", "curate-stems", "analyze"]
+    assert pipeline.import_steps(MediaKind.MIDI) == ["analyze", "score"]
 
 
 def test_derive_stage_states_marks_the_stages_a_midi_work_cannot_run(tmp_path):
@@ -204,14 +204,15 @@ def test_derive_stage_states_marks_the_stages_a_midi_work_cannot_run(tmp_path):
     by_id = pipeline.derive_stage_states(paths, kind=MediaKind.MIDI)
     assert by_id["transcribe-audio"].reason == pipeline.REASON_MIDI_NOTES
     assert by_id["analyze"].reason == pipeline.REASON_MIDI_NO_AUDIO
-    assert pipeline.derive_stage_states(paths, kind=MediaKind.AUDIO)["transcribe-audio"].reason == ""
+    # An audio work reads its notes from its separated tracks, not from the mix.
+    assert pipeline.derive_stage_states(paths, kind=MediaKind.AUDIO)["separate-stems"].reason == ""
+    assert (pipeline.derive_stage_states(paths, kind=MediaKind.AUDIO)["transcribe-audio"].reason
+            == pipeline.REASON_NOTES_FROM_TRACKS)
 
 
-def test_the_plan_of_a_video_work_is_fetch_detect_separate_transcribe_analyze_and_score():
+def test_the_plan_of_a_video_work_is_fetch_separate_analyze_transcribe_and_score():
     assert [stage.id for stage in pipeline.STAGES] == [
-        "fetch", "detect-mode", "separate-stems", "transcribe-audio", "analyze", "beats", "curate-stems",
-        "separate-vocals",
+        "fetch", "separate-stems", "transcribe-audio", "analyze", "beats", "curate-stems", "separate-vocals",
         "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "transcribe-piano-stem", "score",
         "import-score", "chords", "structure"]
-    assert ["fetch", *pipeline.pipeline_steps(MediaKind.VIDEO)] == ["fetch", "transcribe-audio", "analyze", "score"]
     assert pipeline.STAGES_BY_ID["score"].requires_any == ("transcribe-audio", "transcribe-tracks")

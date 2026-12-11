@@ -6,7 +6,6 @@ from __future__ import annotations
 from enum import Enum
 
 FETCH_STAGE = "fetch"
-DETECT_MODE_STAGE = "detect-mode"
 SEPARATE_STEMS_STAGE = "separate-stems"
 CURATE_STEMS_STAGE = "curate-stems"
 TRANSCRIBE_AUDIO_STAGE = "transcribe-audio"

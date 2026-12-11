@@ -44,23 +44,23 @@ def test_states_done_missing_outdated_and_not_applicable(tmp_path):
 
 def test_an_empty_work_only_has_fetch_to_do(tmp_path):
     states = pipeline.derive_stage_states(WorkPaths(tmp_path))
-    without_mode = {"separate-stems", "curate-stems", "separate-vocals", "separate-drums", "transcribe-tracks",
-                "transcribe-piano-stem",
-               "lyrics", "separate-others"}
-    assert all(state.status == StageStatus.MISSING for stage, state in states.items() if stage not in without_mode)
-    assert all(states[stage].status == StageStatus.NOT_APPLICABLE for stage in without_mode)
+    # Its notes will come from the separated tracks: the mix is only transcribed for a solo piano.
+    assert states["transcribe-audio"].status == StageStatus.NOT_APPLICABLE
+    assert states["transcribe-audio"].reason == pipeline.REASON_NOTES_FROM_TRACKS
+    assert all(state.status == StageStatus.MISSING for stage, state in states.items() if stage != "transcribe-audio")
     plan = pipeline.plan_remaining(states, set())
     assert plan.steps == []
-    assert plan.blocked["transcribe-audio"] == ["fetch"]
+    assert plan.blocked["separate-stems"] == ["fetch"]
 
 
 def test_the_remaining_steps_respect_their_dependencies(tmp_path):
     paths = imported_work(tmp_path)
     states = pipeline.derive_stage_states(paths)
     plan = pipeline.plan_remaining(states, set())
-    assert plan.steps == ["transcribe-audio", "analyze", "beats", "score", "chords", "structure"]
-    en_cola = pipeline.plan_remaining(states, {"transcribe-audio"})
-    assert en_cola.steps == ["analyze", "beats", "score", "chords", "structure"]
+    assert plan.steps == ["separate-stems", "analyze", "beats", "curate-stems", "separate-vocals", "lyrics",
+                          "separate-drums", "separate-others", "transcribe-tracks", "score", "chords", "structure"]
+    queued = pipeline.plan_remaining(states, {"separate-stems"})
+    assert queued.steps[:3] == ["analyze", "beats", "curate-stems"]
 
 
 def test_chords_and_sections_join_the_remaining_steps_once(tmp_path):
@@ -74,8 +74,8 @@ def test_chords_and_sections_join_the_remaining_steps_once(tmp_path):
 def test_what_a_step_needs_is_listed_as_missing(tmp_path):
     paths = imported_work(tmp_path)
     states = pipeline.derive_stage_states(paths)
-    assert pipeline.missing_requirements("score", states, set()) == ["transcribe-audio"]
-    assert pipeline.missing_requirements("score", states, {"transcribe-audio"}) == []
+    assert pipeline.missing_requirements("score", states, set()) == ["transcribe-tracks"]
+    assert pipeline.missing_requirements("score", states, {"transcribe-tracks"}) == []
 
 
 def test_redo_says_what_is_backed_up_and_what_is_not(tmp_path):
@@ -125,11 +125,11 @@ def test_during_the_video_phase_the_audio_enables_the_steps_that_only_use_it(tmp
     states = pipeline.derive_stage_states(paths)
     assert states["fetch"].status != StageStatus.DONE
     assert pipeline.fetch_audio_is_ready(states)
-    assert pipeline.missing_requirements("transcribe-audio", states, set()) == []
+    assert pipeline.missing_requirements("separate-stems", states, set()) == []
     assert pipeline.missing_requirements("analyze", states, set()) == []
     assert pipeline.missing_requirements("import-score", states, set()) == ["fetch"]
     plan = pipeline.plan_remaining(states, set())
-    assert plan.steps[:2] == ["transcribe-audio", "analyze"]
+    assert plan.steps[:2] == ["separate-stems", "analyze"]
 
 
 def test_without_audio_there_is_no_milestone_and_everything_waits_for_fetch(tmp_path):

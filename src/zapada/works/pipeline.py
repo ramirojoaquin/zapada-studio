@@ -6,10 +6,9 @@ never from what the app remembers; "running" and "failed" are added by the app f
 """
 from __future__ import annotations
 
-import json
 import logging
 import shutil
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -17,18 +16,15 @@ from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 from zapada.errors import CodedError
-from zapada.files import write_json_atomically
-from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, is_lyrics_edited, read_fixed_language, read_lyrics_language
+from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
 from zapada.separation import stem_curation, stems
 from zapada.works.media import MediaKind
-from zapada.works.modes import MODE_BAND, MODE_ORCHESTRA, MODE_PIANO_SOLO, MODES, ModeChoice, mode_value
 from zapada.works.stages import (
     ANALYZE_STAGE,
     BEATS_STAGE,
     CHORDS_STAGE,
     CLEAN_AUDIO_STAGE,
     CURATE_STEMS_STAGE,
-    DETECT_MODE_STAGE,
     EXPORT_AUDIO_STAGE,
     EXPORT_VIDEO_STAGE,
     EXPORT_WORK_STAGE,
@@ -51,11 +47,11 @@ from zapada.works.stages import (
 )
 from zapada.works.work import (
     AUDIO_FILE_NAME,
+    MIX_NOTES_SOURCE,
     NOTE_SOURCE_ORDER,
     PIANO_STEM_SOURCE,
     SCORE_NOTE_SOURCES,
     WorkPaths,
-    fold_pending_mode,
     read_work_document,
     update_work_document,
 )
@@ -92,19 +88,21 @@ class Stage:
     needs_only_audio: bool = False
 
 
-# The whole separation of a work, in any mode: the 6 tracks and their curation, the vocals, the drums and "other" with
-# its curation. No step that reads notes of a separated track starts before all of them finish (docs/app.md, "Order in
-# band"): a track can change until the end (the curation folds heads of "other" into the SW tracks) and notes read
+# The whole separation of a work: the 6 tracks and their curation, the vocals, the drums and "other" with its
+# curation. No step that reads notes of a separated track starts before all of them finish (docs/app.md,
+# "Order"): a track can change until the end (the curation folds heads of "other" into the SW tracks) and notes read
 # earlier would be stale.
 SEPARATION_STAGES = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, SEPARATE_DRUMS_STAGE,
                      SEPARATE_OTHERS_STAGE)
 
 STAGES: tuple[Stage, ...] = (
     Stage(FETCH_STAGE, is_in_remaining=False, weight=4),
-    Stage(DETECT_MODE_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=1, resource=Resource.GPU,
+    Stage(SEPARATE_STEMS_STAGE, requires=(FETCH_STAGE,), weight=8, resource=Resource.GPU, needs_only_audio=True),
+    # Transkun over the whole mix: transcribe-tracks writes it for a solo piano (parts.solo_part) and the works imported
+    # before every work was separated already have it. It is not part of "run what is missing": the notes of a
+    # separated work come from transcribe-tracks.
+    Stage(TRANSCRIBE_AUDIO_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=4, resource=Resource.GPU,
           needs_only_audio=True),
-    Stage(SEPARATE_STEMS_STAGE, requires=(DETECT_MODE_STAGE,), weight=8, resource=Resource.GPU, needs_only_audio=True),
-    Stage(TRANSCRIBE_AUDIO_STAGE, requires=(FETCH_STAGE,), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage(ANALYZE_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
     # The beats of the audio (Beat This), the one beat source of the metronome and the score: early among the remaining
     # steps, so the metronome follows the song soon and the score reuses them (until then the metronome offers
@@ -179,47 +177,29 @@ def prerequisite_stages(stage: str) -> set[str]:
     return found
 
 
-def pipeline_steps(kind: MediaKind = MediaKind.VIDEO) -> list[str]:
-    """Steps of the whole pipeline in order: the audio first to have a piano roll as soon as possible, and the score
-    last so it exists when the import finishes. A MIDI or score work already brings its notes, so nothing is
-    transcribed, and a score work already brings its score, so it is only analyzed."""
+def import_steps(kind: MediaKind) -> list[str]:
+    """Steps queued when importing a work, besides fetch: a MIDI or score work already brings its notes, so nothing is
+    transcribed, and a score work already brings its score, so it is only analyzed. A recording is separated first:
+    what follows the curation of the separation is queued by the import according to its result
+    (`steps_after_separation`, ImportSession), not by this list."""
     if kind == MediaKind.SCORE:
         return [ANALYZE_STAGE]
     if kind == MediaKind.MIDI:
         return [ANALYZE_STAGE, SCORE_STAGE]
-    return [TRANSCRIBE_AUDIO_STAGE, ANALYZE_STAGE, SCORE_STAGE]
+    return [*MIX_SEPARATION_STEPS, ANALYZE_STAGE]
 
 
-# What the "Separate instruments" action runs on an existing work, in the order of a band import.
+# What the "Separate instruments" action runs on a work imported before every work was separated, in the order of an
+# import.
 SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, LYRICS_STAGE,
                     SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, SCORE_STAGE)
-# What separates the mix: every mode runs it; what follows depends on the curation (`steps_after_separation`).
+# What separates the mix; what follows depends on the curation (`steps_after_separation`).
 MIX_SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE)
-# Steps that read the notes of the separated tracks: only band transcribes them, piano solo and orchestra transcribe
-# the mix (transcribe-audio).
-STEM_NOTES_STAGES = (TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE)
 
 
-def import_steps(kind: MediaKind, mode: str) -> list[str]:
-    """Steps queued when importing a work with the requested mode ("detect" or one of MODES). Every mode separates;
-    piano solo and orchestra transcribe the mix first (orchestra is provisional: Transkun over the mix), so the notes
-    arrive before the separation, and band transcribes the separated tracks. Detection goes first: what follows the
-    detection and the curation of the separation is queued by the import according to their result (ImportSession),
-    not by this list. MIDI and score works have no audio to separate."""
-    if kind in (MediaKind.MIDI, MediaKind.SCORE):
-        return pipeline_steps(kind)
-    if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
-        return [*pipeline_steps(kind), *MIX_SEPARATION_STEPS]
-    return [DETECT_MODE_STAGE, ANALYZE_STAGE] if mode == "detect" else [*MIX_SEPARATION_STEPS, ANALYZE_STAGE]
-
-
-def separation_steps(wants_lyrics: bool = True, mode: str = MODE_BAND) -> list[str]:
-    """SEPARATION_STEPS without the lyrics if the work declined them at import, and without the lyrics, the notes of
-    the separated tracks and the score in piano solo and orchestra (they transcribe the mix)."""
-    is_band = mode not in (MODE_PIANO_SOLO, MODE_ORCHESTRA)
-    return [stage for stage in SEPARATION_STEPS
-            if ((wants_lyrics and is_band) or stage != LYRICS_STAGE)
-            and (is_band or stage not in (TRACKS_TRANSCRIPTION_STAGE, SCORE_STAGE))]
+def separation_steps(wants_lyrics: bool = True) -> list[str]:
+    """SEPARATION_STEPS without the lyrics if the work declined them at import."""
+    return [stage for stage in SEPARATION_STEPS if wants_lyrics or stage != LYRICS_STAGE]
 
 
 def is_video_wanted(document: dict) -> bool:
@@ -232,62 +212,17 @@ def is_lyrics_wanted(document: dict) -> bool:
     return document.get("is_lyrics_wanted", True) is not False
 
 
-def mode_steps(mode: str) -> tuple[str, ...]:
-    """Everything a recorded work runs in that mode before its curation decides the rest, not counting fetch and
-    detection."""
-    if mode == MODE_BAND:
-        return (ANALYZE_STAGE, *SEPARATION_STEPS)
-    return (*pipeline_steps(MediaKind.VIDEO), *MIX_SEPARATION_STEPS)
-
-
-def shared_steps(modes: tuple[str, ...]) -> list[str]:
-    """What serves every mode of `modes` and can run before choosing one: the steps all of them run whose dependencies
-    are shared too (or are fetch and detection), in the order of STAGES. Between band and orchestra it is `analyze` and
-    the separation of the mix with its curation: the score is shared as well, but it comes from notes each mode gets
-    differently."""
-    common = set.intersection(*(set(mode_steps(mode)) for mode in modes))
-    shared: list[str] = []
-    for stage in STAGES:
-        if stage.id in common and prerequisite_stages(stage.id) <= {FETCH_STAGE, DETECT_MODE_STAGE, *shared}:
-            shared.append(stage.id)
-    return shared
-
-
-def steps_after_detection(mode: str) -> list[str]:
-    """What follows the detection: with a band the separation (its notes come from the separated tracks); with piano
-    solo or orchestra the notes of the mix and its score first, then the separation. Without a mode, the notes only."""
-    if mode == MODE_BAND:
-        return list(MIX_SEPARATION_STEPS)
-    if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
-        return [TRANSCRIBE_AUDIO_STAGE, SCORE_STAGE, *MIX_SEPARATION_STEPS]
-    return [TRANSCRIBE_AUDIO_STAGE, SCORE_STAGE]
-
-
-def announced_steps(mode: str, wants_lyrics: bool = True) -> list[str]:
-    """What an import in that mode still has ahead and the progress dialog already shows as pending: without a mode
-    (detection) the notes and the score, with band the whole separation and what follows it (the exact list is only
-    known after curating the separation: without vocals there are no lyrics), with piano solo or orchestra the notes of
-    the mix and the separation. It is only what is announced: `steps_after_detection` and `steps_after_separation`
-    decide what is queued."""
-    if mode == MODE_BAND:
-        return separation_steps(wants_lyrics)
-    if mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
-        return [*steps_after_detection(mode)[:-len(MIX_SEPARATION_STEPS)], *separation_steps(wants_lyrics, mode)]
-    return [TRACKS_TRANSCRIPTION_STAGE, SCORE_STAGE]
-
-
 def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[str]:
     """What follows curate-stems: splitting the vocals (and right after, their lyrics), the drums and "other" with its
-    curation, each only if its track stayed (a drum kit, for DrumSep); then, in band, transcribing the notes of every
-    track and, last, the score. Piano solo and orchestra already have their notes and score from the mix. With the
-    lyrics declined at import (`wants_lyrics` false) they are not queued."""
+    curation, each only if its track stayed (a drum kit, for DrumSep); then transcribing the notes of every track (or
+    of the solo instrument, from the mix) and, last, the score. With the lyrics declined at import (`wants_lyrics`
+    false) they are not queued."""
     snapshot = read_work_snapshot(paths)
     candidates = [SEPARATE_VOCALS_STAGE, *([LYRICS_STAGE] if wants_lyrics else []), SEPARATE_DRUMS_STAGE,
                   SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE]
     steps = [stage for stage in candidates
              if derive_stage_state(paths, stage, snapshot=snapshot).status != StageStatus.NOT_APPLICABLE]
-    if derive_stage_state(paths, PIANO_STEM_TRANSCRIPTION_STAGE, snapshot=snapshot).status \
-            != StageStatus.NOT_APPLICABLE:
+    if TRACKS_TRANSCRIPTION_STAGE in steps:
         steps.append(SCORE_STAGE)
     return steps
 
@@ -309,23 +244,38 @@ class StageState:
 @dataclass(frozen=True)
 class WorkSnapshot:
     """What the state of every step reads besides file dates, read once so all the steps see the same moment:
-    work.json, the mode (from work.json or the pending file), the separation manifest, the curation of the SW tracks
-    and whether curation.json has the curation of "other" (separate-others ran)."""
+    work.json, the separation manifest, the curation of the SW tracks, whether curation.json has the curation of
+    "other" (separate-others ran) and the track of the solo instrument ("" if the work has several or is not
+    separated; parts.solo_part)."""
 
     document: dict
-    mode: str
     manifest: stems.StemsManifest | None
     stem_curation: stem_curation.StemCuration | None = None
     has_others_curation: bool = False
+    solo_track: str = ""
 
 
 def read_work_snapshot(paths: WorkPaths) -> WorkSnapshot:
     document = read_work_document(paths)
     curation_document = stem_curation.read_curation_document_or_none(paths.curation_file)
-    return WorkSnapshot(document, mode_value(stored_mode_document(paths, document)),
-                        stems.read_manifest_or_none(paths.stems_manifest_file),
-                        stem_curation.read_stem_curation_or_none(paths.curation_file),
-                        curation_document is not None and "heads" in curation_document)
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    return WorkSnapshot(document, manifest, stem_curation.read_stem_curation_or_none(paths.curation_file),
+                        curation_document is not None and "heads" in curation_document,
+                        read_solo_track(paths) if manifest is not None else "")
+
+
+def read_solo_track(paths: WorkPaths) -> str:
+    """The track of the work's solo instrument, "" if there is none. A broken tracks.json or curation.json gives none
+    (the state of the steps must not break the window; the step that reads them fails with its error)."""
+    # Imported here: the parts come from the curation of the separation, whose modules load SciPy, and reading the
+    # state of the steps must stay light for works that are not separated.
+    from zapada.works.parts import find_solo_part
+    try:
+        solo = find_solo_part(paths.root)
+    except CodedError as error:
+        LOGGER.warning("Cannot read the parts of %s: %s", paths.root, error)
+        return ""
+    return solo.track if solo is not None else ""
 
 
 def score_source(paths: WorkPaths) -> str:
@@ -352,10 +302,8 @@ def score_track_inputs(paths: WorkPaths) -> list[Path]:
     return [*sorted(midi.glob("track-*.notes.json")), *sorted(midi.glob("track-*.hands.json"))]
 
 
-def stage_files(paths: WorkPaths, stage: str, mode: str | None = None) -> tuple[list[Path], list[Path]]:
-    """(outputs, inputs) of a step; the first output is the one that says whether the step is done. `mode` is the
-    work's mode as the caller read it (None: the one in work.json): which parts transcribe-tracks writes depends on
-    it."""
+def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
+    """(outputs, inputs) of a step; the first output is the one that says whether the step is done."""
     if stage == FETCH_STAGE:
         return [paths.work_file, paths.find_original() or paths.video_dir / "original.mkv", paths.audio_file], []
     if stage == TRANSCRIBE_AUDIO_STAGE:
@@ -367,8 +315,6 @@ def stage_files(paths: WorkPaths, stage: str, mode: str | None = None) -> tuple[
         outputs = [paths.score_file(source, "musicxml"), paths.score_file(source, "pdf"), paths.tempo_file(source)]
         return outputs, [paths.notes_file(source), paths.hands_file(source), *score_track_inputs(paths),
                          paths.lyrics_file]
-    if stage == DETECT_MODE_STAGE:
-        return [paths.work_file if paths.work_file.is_file() else paths.pending_mode_file], []
     if stage == SEPARATE_STEMS_STAGE or stage in SPLIT_STAGES:
         return [paths.stems_manifest_file], [paths.audio_file]
     if stage == CURATE_STEMS_STAGE:
@@ -379,7 +325,7 @@ def stage_files(paths: WorkPaths, stage: str, mode: str | None = None) -> tuple[
         # Imported here: the parts of a work come from the curation of the separation, whose modules load SciPy, and
         # reading the state of the steps (the app's jobs panel, every CLI step) must stay light.
         from zapada.transcription.tracks_transcription import expected_notes_files
-        return expected_notes_files(paths, mode), [paths.stems_manifest_file, paths.curation_file]
+        return expected_notes_files(paths), [paths.stems_manifest_file, paths.curation_file]
     if stage == LYRICS_STAGE:
         return [paths.lyrics_file], [paths.stem_file(stems.LEAD_VOCALS_STEM)]
     if stage == SEPARATE_OTHERS_STAGE:
@@ -405,14 +351,13 @@ REASON_MIDI_NO_AUDIO = "midi-no-audio"
 REASON_SCORE_NOTES = "score-notes"
 REASON_SCORE_NO_AUDIO = "score-no-audio"
 REASON_NOT_AUDIO = "not-audio"
-REASON_MODE_USES_MIX = "mode-uses-mix"
-REASON_MODE_NO_LYRICS = "mode-no-lyrics"
-REASON_BAND_USES_STEM = "band-uses-stem"
+REASON_NOT_SEPARATED = "not-separated"
+REASON_NOTES_FROM_TRACKS = "notes-from-tracks"
+REASON_SOLO_USES_MIX = "solo-uses-mix"
 REASON_PIANO_DISCARDED = "piano-discarded"
 REASON_OTHER_DISCARDED = "other-discarded"
 REASON_VOCALS_DISCARDED = "vocals-discarded"
 REASON_DRUMS_NOT_SPLIT = "drums-not-split"
-REASON_NO_MODE = "no-mode"
 REASON_NO_LEAD_VOCALS = "no-lead-vocals"
 REASON_LEAD_VOCALS_SILENT = "lead-vocals-silent"
 REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
@@ -422,33 +367,36 @@ REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
 AUDIO_ANALYSIS_STAGES = (ANALYZE_STAGE, CHORDS_STAGE, STRUCTURE_STAGE, BEATS_STAGE)
 # Step that splits each parent track into its children (stems.SPLIT_SOURCES).
 SPLIT_STAGES = {SEPARATE_VOCALS_STAGE: "vocals", SEPARATE_DRUMS_STAGE: "drums"}
-# Steps that only exist in a separated work (band with the separation done or requested).
+# Steps that only exist in a separated work.
 SEPARATED_STAGES = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE, LYRICS_STAGE)
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind, snapshot: WorkSnapshot | None = None) -> str:
-    """Why a step cannot run in this work ("" if it can). A MIDI or a score has no recording to detect or separate;
-    the mode decides whether the work separates; the separation decides which tracks have something to read; and the
-    kind of work decides what is already provided (see each reason)."""
+    """Why a step cannot run in this work ("" if it can). A MIDI or a score has no recording to separate; a work
+    imported before every work was separated keeps its notes of the mix until it is separated; the separation decides
+    which tracks have something to read and whether the work is of a solo instrument; and the kind of work decides
+    what is already provided (see each reason)."""
     snapshot = snapshot or read_work_snapshot(paths)
-    if stage in (DETECT_MODE_STAGE, *SEPARATED_STAGES) and kind in (MediaKind.MIDI, MediaKind.SCORE):
+    if stage in SEPARATED_STAGES and kind in (MediaKind.MIDI, MediaKind.SCORE):
         return REASON_NOT_AUDIO
-    return (_mode_reason(stage, snapshot.mode) or _separation_reason(paths, stage, snapshot)
-            or _kind_reason(paths, stage, kind))
+    return (_kind_reason(paths, stage, kind) or _notes_source_reason(paths, stage, snapshot)
+            or _separation_reason(paths, stage, snapshot))
 
 
-def _mode_reason(stage: str, mode: str) -> str:
-    """Every mode separates, but only band reads the notes and the lyrics of the separated tracks: piano solo and
-    orchestra transcribe the mix, and band does not (the separated piano is). A work without a mode does not separate
-    until the user asks for it: "Separate instruments" sets band."""
-    if stage in STEM_NOTES_STAGES and mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
-        return REASON_MODE_USES_MIX
-    if stage == LYRICS_STAGE and mode in (MODE_PIANO_SOLO, MODE_ORCHESTRA):
-        return REASON_MODE_NO_LYRICS
-    if stage in SEPARATED_STAGES and not mode:
-        return REASON_NO_MODE
-    if stage == TRANSCRIBE_AUDIO_STAGE and mode == MODE_BAND:
-        return REASON_BAND_USES_STEM
+def _notes_source_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> str:
+    """Where the notes of the work come from. A work without separation that already has the notes of the mix (it was
+    imported before every work was separated) does not separate until the user asks for it ("Separate instruments").
+    Any other recording reads its notes from its separated tracks: the mix is only transcribed with Transkun for a
+    solo piano (known once the separation is curated), and then the separated piano is not."""
+    if snapshot.manifest is None:
+        if paths.notes_file(MIX_NOTES_SOURCE).is_file():
+            return REASON_NOT_SEPARATED if stage in SEPARATED_STAGES else ""
+        return REASON_NOTES_FROM_TRACKS if stage == TRANSCRIBE_AUDIO_STAGE else ""
+    is_solo_piano = snapshot.solo_track == stems.PIANO_STEM
+    if stage == TRANSCRIBE_AUDIO_STAGE and not is_solo_piano:
+        return REASON_NOTES_FROM_TRACKS
+    if stage == PIANO_STEM_TRANSCRIPTION_STAGE and is_solo_piano:
+        return REASON_SOLO_USES_MIX
     return ""
 
 
@@ -461,7 +409,7 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
         return lyrics_block_reason(manifest, curation)
     if curation is None:
         return (REASON_NO_AUDIBLE_TRACKS if stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file()
-                and not stage_files(paths, stage, snapshot.mode)[0] else "")
+                and not stage_files(paths, stage)[0] else "")
     if stage in SPLIT_STAGES:
         source = SPLIT_STAGES[stage]
         if (not stem_curation.is_stem_kept(manifest, curation, source)
@@ -472,7 +420,7 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
     if stage == SEPARATE_OTHERS_STAGE and not stem_curation.is_stem_kept(manifest, curation, stems.OTHERS_STEM):
         return REASON_OTHER_DISCARDED
     if (stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file()
-            and not stage_files(paths, stage, snapshot.mode)[0]):
+            and not stage_files(paths, stage)[0]):
         return REASON_NO_AUDIBLE_TRACKS
     return ""
 
@@ -513,12 +461,11 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
                        snapshot: WorkSnapshot | None = None) -> StageState:
     """The state of one step read from the disk; `snapshot` is what `derive_stage_states` already read for all."""
     snapshot = snapshot or read_work_snapshot(paths)
-    outputs, inputs = stage_files(paths, stage, snapshot.mode)
+    outputs, inputs = stage_files(paths, stage)
     existing = tuple(path for path in outputs if path.is_file())
     source = score_source(paths) if stage == SCORE_STAGE else ""
     required_outputs = outputs[:expected_output_count(stage, outputs)]
     has_output = bool(required_outputs) and all(path.is_file() for path in required_outputs)
-    has_output = has_output and (stage != DETECT_MODE_STAGE or bool(snapshot.mode))
     if has_output and stage in SPLIT_STAGES:
         has_output = is_split_done(snapshot, SPLIT_STAGES[stage])
     if has_output and stage == SEPARATE_OTHERS_STAGE:
@@ -630,71 +577,6 @@ def plan_remaining(states: dict[str, StageState], scheduled: set[str]) -> Remain
     return plan
 
 
-NOTES_SUFFIX = ".notes.json"
-
-
-def mode_dependent_stages(old_mode: str, new_mode: str) -> set[str]:
-    """Steps whose applicability changes between the 2 modes (the rule of `_mode_reason`) and every step that needs
-    one of them: what changing the mode of a work can recompute. The separation is among them only when one of the
-    modes is none (a work from before the modes separates nothing until it has one)."""
-    changed = {stage.id for stage in STAGES if _mode_reason(stage.id, old_mode) != _mode_reason(stage.id, new_mode)}
-    return changed.union(*(dependent_stages(stage) for stage in changed))
-
-
-@dataclass(frozen=True)
-class ModeChangePlan:
-    """What changing the mode of a work does: `steps` are queued in pipeline order; `kept` are the done steps that
-    depend on the mode and stay as they are (the notes of the separated tracks when going to piano solo: they are not
-    used, but they are not deleted either); `dropped` are those that stop applying; `replaced_edits` are the user's
-    corrections a redone step replaces or no longer matches (they are copied to backups/ before)."""
-
-    mode: str
-    steps: tuple[str, ...] = ()
-    kept: tuple[str, ...] = ()
-    dropped: tuple[str, ...] = ()
-    replaced_edits: tuple[Path, ...] = ()
-
-
-def plan_mode_change(paths: WorkPaths, new_mode: str, kind: MediaKind = MediaKind.VIDEO) -> ModeChangePlan:
-    """What switching the work to `new_mode` recomputes. Only the steps that depend on the mode count
-    (`mode_dependent_stages`), read with the new mode: a missing one runs, and a done one runs again only if a step
-    it needs runs in this plan (the score of the new notes). The separation and its curation do not depend on the mode,
-    so they are never redone; nothing outdated for other reasons is redone either."""
-    snapshot = read_work_snapshot(paths)
-    if new_mode not in MODES or new_mode == snapshot.mode or kind in (MediaKind.MIDI, MediaKind.SCORE):
-        return ModeChangePlan(new_mode)
-    affected = mode_dependent_stages(snapshot.mode, new_mode)
-    new_snapshot = replace(snapshot, mode=new_mode)
-    steps: list[str] = []
-    kept: list[str] = []
-    dropped: list[str] = []
-    for stage in STAGES:
-        if stage.id not in affected or not stage.is_in_remaining:
-            continue
-        state = derive_stage_state(paths, stage.id, kind, new_snapshot)
-        if state.status == StageStatus.NOT_APPLICABLE or state.is_declined:
-            if derive_stage_state(paths, stage.id, kind, snapshot).status != StageStatus.NOT_APPLICABLE:
-                dropped.append(stage.id)
-            continue
-        if state.status == StageStatus.MISSING or prerequisite_stages(stage.id) & set(steps):
-            steps.append(stage.id)
-        else:
-            kept.append(stage.id)
-    redone = [stage for stage in steps if derive_stage_state(paths, stage, kind, snapshot).status
-              in (StageStatus.DONE, StageStatus.OUTDATED)]
-    edits = [path for stage in redone for path in replaced_edits(paths, stage)]
-    return ModeChangePlan(new_mode, tuple(steps), tuple(kept), tuple(dropped), tuple(edits))
-
-
-def replaced_edits(paths: WorkPaths, stage: str) -> list[Path]:
-    """The user's corrections that redoing `stage` replaces or leaves out of step: lyrics corrected by hand, and the
-    hand corrections (`<source>.hands.json`) of the notes it writes again."""
-    outputs = redo_impact(paths, stage).backed_up
-    edits = [path for path in outputs if path == paths.lyrics_file and is_lyrics_edited(path)]
-    sources = [path.name.removesuffix(NOTES_SUFFIX) for path in outputs if path.name.endswith(NOTES_SUFFIX)]
-    return edits + [hands for source in sources if (hands := paths.hands_file(source)).is_file()]
-
-
 @dataclass(frozen=True)
 class RedoImpact:
     """What redoing a step touches: what is copied to backups/ first and what is replaced without a copy."""
@@ -792,30 +674,6 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool,
     if stage == SCORE_STAGE and score_labels is not None:
         return [stage, str(paths.root), *score_labels.to_arguments()]
     return [stage, str(paths.root)]
-
-
-def stored_mode_document(paths: WorkPaths, document: dict) -> dict:
-    """`document` (work.json) with the work's `mode` for `modes.read_mode`: its own or, while work.json does not
-    exist yet (fetch goes on with the video), the one detection left in its pending file."""
-    if "mode" in document or not paths.pending_mode_file.is_file():
-        return document
-    return {**document, "mode": json.loads(paths.pending_mode_file.read_text(encoding="utf-8"))}
-
-
-def read_stored_mode_document(paths: WorkPaths) -> dict:
-    """work.json with the work's mode, its own or the pending one (`stored_mode_document`)."""
-    return stored_mode_document(paths, read_work_document(paths))
-
-
-def record_mode(paths: WorkPaths, choice: ModeChoice) -> None:
-    """Stores the mode in work.json; while there is no work.json (detection runs while fetch downloads the video) it
-    leaves it in the pending file, which `fold_pending_mode` moves into work.json once fetch writes it."""
-    if paths.work_file.is_file():
-        update_work_document(paths, lambda document: document.update(mode=choice.to_payload()))
-        paths.pending_mode_file.unlink(missing_ok=True)
-        return
-    write_json_atomically(paths.pending_mode_file, choice.to_payload())
-    fold_pending_mode(paths)
 
 
 def record_lyrics_language(paths: WorkPaths, language: str | None) -> None:

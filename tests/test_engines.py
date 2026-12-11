@@ -17,7 +17,7 @@ from zapada.transcription.notes_io import write_notes_file
 
 
 def test_the_table_has_the_seven_engines_and_all_run_with_the_app_python():
-    assert set(engines.ENGINES) == {"transkun", "yourmt3", "pitch", "omr", "separation", "tagging", "lyrics"}
+    assert set(engines.ENGINES) == {"transkun", "yourmt3", "pitch", "omr", "separation", "lyrics"}
     for engine in engines.ENGINES.values():
         assert engine.interpreter({}) == Path(sys.executable)
         assert engine.directory.is_dir()

@@ -12,7 +12,7 @@ from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.soundfont import build_fluidsynth_command
 from zapada.instruments.keyboard_geometry import is_black_key
 from zapada.works.media import MediaKind
-from zapada.works.pipeline import pipeline_steps
+from zapada.works.pipeline import import_steps
 from zapada.works.work import WorkPaths
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "app.md"
@@ -76,10 +76,11 @@ def test_loop_wraparound_detection():
     assert not has_loop_wrapped(19.9, 19.95, limits)
 
 
-def test_full_pipeline_steps():
-    assert pipeline_steps() == ["transcribe-audio", "analyze", "score"]
-    assert pipeline_steps(MediaKind.VIDEO) == ["transcribe-audio", "analyze", "score"]
-    assert pipeline_steps(MediaKind.MIDI) == ["analyze", "score"]
+def test_import_steps_separate_every_recording():
+    assert import_steps(MediaKind.VIDEO) == ["separate-stems", "curate-stems", "analyze"]
+    assert import_steps(MediaKind.AUDIO) == ["separate-stems", "curate-stems", "analyze"]
+    assert import_steps(MediaKind.MIDI) == ["analyze", "score"]
+    assert import_steps(MediaKind.SCORE) == ["analyze"]
 
 
 def test_wav_cache_depends_on_the_midi_date(tmp_path):

@@ -1,6 +1,7 @@
-"""Work modes in the interface: the selector of the two import dialogs, what is queued according to the mode and the
-"Separate instruments" action of the work panel. The pipeline is simulated: the queue starts no processes and each
-job is finished by hand."""
+"""Import in the interface: the two import dialogs, the separation every recording runs, what is queued after the
+curation of the separation (several tracks or a solo instrument) and the "Separate instruments" action of the work
+panel for a work imported before every work was separated. The pipeline is simulated: the queue starts no processes
+and each job is finished by hand."""
 from __future__ import annotations
 
 import json
@@ -13,27 +14,16 @@ from curated_work import write_stem_curation
 from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QGroupBox, QMessageBox
 from work_view_support import wait_for_notes
 
 from zapada.app import main_window
 from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
-from zapada.works.modes import (
-    CHOSEN_BY_DETECTION,
-    CHOSEN_BY_USER,
-    MODE_BAND,
-    MODE_DETECT,
-    MODE_ORCHESTRA,
-    MODE_PIANO_SOLO,
-    ModeChoice,
-    mode_value,
-)
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool")
@@ -60,9 +50,8 @@ def click_radio(radio) -> None:
                      QPoint(10, radio.height() // 2))
 
 
-def drive_dialog(mode: str, source: str = "") -> None:
-    """With the modal dialog open: types the source if missing, chooses the mode with a real click and accepts with
-    another.
+def drive_dialog(source: str = "") -> None:
+    """With the modal dialog open: types the source if missing, chooses a quick work and accepts with real clicks.
     If something fails it closes the dialog, so that exec() returns and the test does not hang."""
     dialog = QApplication.activeModalWidget()
     try:
@@ -70,9 +59,6 @@ def drive_dialog(mode: str, source: str = "") -> None:
         if source:
             dialog.source_edit.setText(source)
         click_radio(dialog.quick_radio)
-        radio = dialog.mode_radios[mode]
-        click_radio(radio)
-        assert radio.isChecked()
         ok_button = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Ok)
         QTest.mouseClick(ok_button, Qt.MouseButton.LeftButton)
     except BaseException:
@@ -81,14 +67,14 @@ def drive_dialog(mode: str, source: str = "") -> None:
         raise
 
 
-def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
-    """Opens the import dialog by URL or from a local file, chooses the mode and returns the session."""
+def import_work(window, monkeypatch, is_url: bool):
+    """Opens the import dialog by URL or from a local file, accepts it and returns the session."""
     if is_url:
-        QTimer.singleShot(50, lambda: drive_dialog(mode, SOURCE_URL))
+        QTimer.singleShot(50, lambda: drive_dialog(SOURCE_URL))
         window.start_new_from_url()
     else:
         monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("/music/song.mp3", ""))
-        QTimer.singleShot(50, lambda: drive_dialog(mode))
+        QTimer.singleShot(50, drive_dialog)
         window.start_open_local()
     return window.tasks.sessions[-1]
 
@@ -106,21 +92,33 @@ def queued_stages(window, session) -> list[str]:
     return [job.stage for job in session.jobs if job.stage != "fetch"]
 
 
-def follow_the_detected_mode(window, session) -> None:
-    """The safe detection counts down: "Continue now" in the dialog strip, with a real click."""
-    assert session.mode_question == ModeQuestion.COUNTDOWN
-    button = window.tasks.dialogs[session].mode_panel.follow_now_button
-    assert button.isVisible()
-    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-    assert session.mode_question == ModeQuestion.NONE
+def finish_stage(window, session, stage: str) -> None:
+    job = next(job for job in session.jobs if job.stage == stage)
+    job.status = JobStatus.DONE
+    window._on_job_finished(job)
+
+
+def separate(window, session, levels: dict[str, float], discarded: tuple[str, ...] = (), **curation) -> None:
+    """Finishes the separation of the mix with the 6 tracks at `levels` (relative to the mix) and its curation."""
+    paths = WorkPaths(session.root)
+    paths.stems_dir.mkdir(parents=True)
+    write_manifest(paths.stems_manifest_file, StemsManifest(44100, [
+        StemEntry(name, f"{name}.flac", "prueba", -20.0 + levels[name]) for name in STEMS_FROM_MIX]))
+    finish_stage(window, session, "separate-stems")
+    # The curation of the 6 tracks decides what the rest of the separation runs: the session waits for it.
+    assert session.has_follow_up and "curate-stems" in queued_stages(window, session)
+    write_stem_curation(paths, levels, discarded=discarded, **curation)
+    finish_stage(window, session, "curate-stems")
+    assert not session.has_follow_up
 
 
 @pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
-def test_dialog_defaults_to_detect(qtbot, is_url):
+def test_the_dialog_asks_nothing_about_the_instruments(qtbot, is_url):
     dialog = NewWorkDialog("", is_url)
     qtbot.addWidget(dialog)
-    assert dialog.mode() == MODE_DETECT
-    assert dialog.request().mode == MODE_DETECT
+    titles = [box.title() for box in dialog.findChildren(QGroupBox)]
+    assert "What is in the recording" not in titles
+    assert not hasattr(dialog.request(), "mode")
 
 
 @pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
@@ -145,85 +143,37 @@ def test_right_click_on_the_work_kind_goes_back_to_quick(qtbot, is_url):
 
 
 @pytest.mark.parametrize("is_url", [True, False], ids=["url", "local-file"])
-@pytest.mark.parametrize("mode", [MODE_DETECT, MODE_PIANO_SOLO, MODE_BAND, MODE_ORCHESTRA])
-def test_each_mode_chosen_with_clicks_reaches_the_import(window, monkeypatch, is_url, mode):
-    session = import_with_mode(window, monkeypatch, is_url, mode)
-    assert session.request.mode == mode
-    kind = session.request.kind
-    assert session.pending_stages == pipeline.import_steps(kind, mode)
+def test_every_recording_imported_with_clicks_is_separated(window, monkeypatch, is_url):
+    session = import_work(window, monkeypatch, is_url)
+    assert session.pending_stages == pipeline.import_steps(session.request.kind)
     finish_fetch(window, session)
-    stages = queued_stages(window, session)
-    document = pipeline.read_work_document(WorkPaths(session.root))
-    if mode == MODE_DETECT:
-        assert stages == ["detect-mode", "analyze"]
-        assert "mode" not in document
-    elif mode == MODE_BAND:
-        assert stages == ["separate-stems", "curate-stems", "analyze"]
-        assert mode_value(document) == MODE_BAND
-    else:
-        # Piano solo and orchestra transcribe the mix and are separated too.
-        assert stages == [*pipeline.pipeline_steps(kind), "separate-stems", "curate-stems"]
-        assert mode_value(document) == mode
-    if mode != MODE_DETECT:
-        assert document["mode"]["chosen_by"] == CHOSEN_BY_USER
+    assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze"]
+    assert "mode" not in pipeline.read_work_document(WorkPaths(session.root))
 
 
-def test_detected_band_queues_the_whole_separation_then_the_notes_of_all_tracks(qtbot, window, monkeypatch):
-    session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
+def test_several_tracks_queue_the_whole_separation_then_the_notes_of_all_tracks(qtbot, window, monkeypatch):
+    session = import_work(window, monkeypatch, True)
     finish_fetch(window, session)
-    detect_job = next(job for job in session.jobs if job.stage == "detect-mode")
-    pipeline.record_mode(WorkPaths(session.root), ModeChoice(MODE_BAND, CHOSEN_BY_DETECTION))
-    detect_job.status = JobStatus.DONE
-    window._on_job_finished(detect_job)
-    assert "separate-stems" not in queued_stages(window, session)
-    follow_the_detected_mode(window, session)
-    assert "separate-stems" in queued_stages(window, session)
-    assert session.has_follow_up
-    separate_job = next(job for job in session.jobs if job.stage == "separate-stems")
-    paths = WorkPaths(session.root)
-    paths.stems_dir.mkdir(parents=True)
-    write_manifest(paths.stems_manifest_file, StemsManifest(44100, [StemEntry(name, f"{name}.flac", "prueba", -20.0)
-                                                                     for name in STEMS_FROM_MIX]))
-    separate_job.status = JobStatus.DONE
-    window._on_job_finished(separate_job)
-    # The curation of the 6 tracks decides what the rest of the separation runs: the session waits for it.
-    assert session.has_follow_up and "curate-stems" in queued_stages(window, session)
-    write_stem_curation(paths, {name: -6.0 for name in STEMS_FROM_MIX}, drums_kind="drum-kit")
-    curate_job = next(job for job in session.jobs if job.stage == "curate-stems")
-    curate_job.status = JobStatus.DONE
-    window._on_job_finished(curate_job)
-    assert not session.has_follow_up
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, drums_kind="drum-kit")
     assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
                                                    "transcribe-tracks", "score"]
     stages = queued_stages(window, session)
     last_separation = max(stages.index(stage) for stage in pipeline.SEPARATION_STAGES)
     assert all(stages.index(stage) > last_separation for stage in ("transcribe-tracks", "score"))
-    assert "transcribe-piano-stem" not in stages
+    assert "transcribe-piano-stem" not in stages and "transcribe-audio" not in stages
 
 
-def test_detected_piano_solo_queues_the_usual_transcription_and_the_separation(qtbot, window, monkeypatch):
-    session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
+def test_a_solo_piano_queues_only_its_notes_and_the_score(qtbot, window, monkeypatch):
+    session = import_work(window, monkeypatch, True)
     finish_fetch(window, session)
-    detect_job = next(job for job in session.jobs if job.stage == "detect-mode")
-    pipeline.record_mode(WorkPaths(session.root), ModeChoice(MODE_PIANO_SOLO, CHOSEN_BY_DETECTION))
-    detect_job.status = JobStatus.DONE
-    window._on_job_finished(detect_job)
-    follow_the_detected_mode(window, session)
-    stages = queued_stages(window, session)
-    assert "transcribe-audio" in stages and "score" in stages
-    assert stages[-2:] == ["separate-stems", "curate-stems"] and "transcribe-tracks" not in stages
-    assert session.has_follow_up
-
-
-def test_a_failed_detection_queues_nothing_more(window, monkeypatch):
-    session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
-    finish_fetch(window, session)
-    detect_job = next(job for job in session.jobs if job.stage == "detect-mode")
-    detect_job.status = JobStatus.FAILED
-    before = queued_stages(window, session)
-    window._on_job_finished(detect_job)
-    assert queued_stages(window, session) == before
-    assert not session.has_follow_up
+    silent = tuple(name for name in STEMS_FROM_MIX if name != "piano")
+    separate(window, session, {name: 0.0 if name == "piano" else -60.0 for name in STEMS_FROM_MIX}, discarded=silent)
+    assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze", "transcribe-tracks",
+                                              "score"]
+    assert session.expected_stages == [] and session.pending_stages == []
+    paths = WorkPaths(session.root)
+    # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.
+    assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("audio")]
 
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
@@ -265,9 +215,7 @@ def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
     assert len(requests) == 1
     jobs = requests[0].enqueue()
     assert [job.stage for job in jobs] == list(pipeline.SEPARATION_STEPS)
-    document = pipeline.read_work_document(WorkPaths(root))
-    assert mode_value(document) == MODE_BAND
-    assert document["mode"]["chosen_by"] == CHOSEN_BY_USER
+    assert "mode" not in pipeline.read_work_document(WorkPaths(root))
     view.shutdown()
 
 

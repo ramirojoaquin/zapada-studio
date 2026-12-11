@@ -29,7 +29,7 @@ from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.separation.stems import PIANO_STEM
 from zapada.works.parts import MIX_PART, Part
-from zapada.works.view_state import STRING_VIEWERS, VIEWERS, StageSlot
+from zapada.works.view_state import DEFAULT_STAGE_SLOTS, STRING_VIEWERS, VIEWERS, StageSlot
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS
@@ -180,10 +180,14 @@ def tablature_instrument(instrument_id: str) -> Instrument:
 
 
 def user_track(parts: list[Part], play_along_track: str | None) -> str:
-    """The user's part: the I play one if the work has it; otherwise the piano one; otherwise the first."""
+    """The user's part: the I play one if the work has it; otherwise the solo instrument's (parts.solo_part), the piano
+    one or the first."""
     tracks = [part.track for part in parts]
     if play_along_track in tracks:
         return play_along_track
+    solo = next((part.track for part in parts if part.is_solo), None)
+    if solo is not None:
+        return solo
     for track in (PIANO_STEM, MIX_PART):
         if track in tracks:
             return track
@@ -194,6 +198,15 @@ def resolve_part(parts: list[Part], slot: StageSlot, play_along_track: str | Non
     """The part a stage slot shows (empty is the user's); None if the work no longer has it."""
     track = slot.part or user_track(parts, play_along_track)
     return next((part for part in parts if part.track == track), None)
+
+
+def default_slots(parts: list[Part]) -> tuple[StageSlot, ...]:
+    """The stage of a work without a saved view: the piano, or the own viewer of a solo instrument with its part
+    (zapada.works.parts.solo_part: a violin opens on the violin, a voice on the voice viewer)."""
+    solo = next((part for part in parts if part.is_solo), None)
+    if solo is None or solo.track == PIANO_STEM:
+        return DEFAULT_STAGE_SLOTS
+    return (StageSlot(native_viewer(solo.instrument), solo.track),)
 
 
 def is_main_part(part: Part | None) -> bool:

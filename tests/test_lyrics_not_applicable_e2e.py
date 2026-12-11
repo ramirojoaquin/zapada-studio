@@ -17,7 +17,6 @@ from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskSession
 from zapada.progress import ProgressReporter
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
-from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.stages import LYRICS_STAGE, SEPARATE_VOCALS_STAGE
 from zapada.works.work import WorkPaths, load_work
 
@@ -29,8 +28,7 @@ SW_STEMS = [StemEntry("vocals", "vocals.flac", "BS-Roformer-SW.ckpt", -36.0),
 def instrumental_work(tmp_path):
     paths = WorkPaths(tmp_path / "work")
     paths.work_file.parent.mkdir(parents=True)
-    paths.work_file.write_text(json.dumps({"title": "Sample song", "mode": ModeChoice(MODE_BAND, CHOSEN_BY_USER)
-                                           .to_payload()}), encoding="utf-8")
+    paths.work_file.write_text(json.dumps({"title": "Sample song"}), encoding="utf-8")
     paths.audio_file.write_bytes(b"audio")
     paths.stems_dir.mkdir()
     write_manifest(paths.stems_manifest_file, StemsManifest(44100, list(SW_STEMS)))

@@ -22,6 +22,7 @@ from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.ui.live_text import on_language_change
 from zapada.app.viewers.viewer_catalog import (
     PIANO_VIEWER,
+    default_slots,
     native_viewer,
     resolve_part,
     split_viewer,
@@ -44,7 +45,7 @@ from zapada.errors import CodedError, ErrorInfo
 from zapada.works.parts import Part, available_parts, mix_part
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.stages import TRACK_LYRICS_STAGE
-from zapada.works.view_state import MAX_STAGE_SLOTS, StageSlot
+from zapada.works.view_state import DEFAULT_STAGE_SLOTS, MAX_STAGE_SLOTS, StageSlot
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -77,6 +78,8 @@ class StageSlots(QObject):
     stage_task_requested = Signal(str)
     message_posted = Signal(str)
     part_toggle_requested = Signal(str)
+    # The parts were read again (`parts`): whether the work is of a solo instrument may have changed.
+    parts_refreshed = Signal()
 
     def __init__(self, stage: Stage, queue: JobQueue, play_along_track: Callable[[], str | None],
                  work_title: Callable[[], str], parent: QObject | None = None) -> None:
@@ -113,24 +116,32 @@ class StageSlots(QObject):
     def slots(self) -> tuple[StageSlot, ...]:
         return self.stage.slots
 
-    def open_work(self, root: Path, slots: tuple[StageSlot, ...]) -> None:
+    def open_work(self, root: Path, slots: tuple[StageSlot, ...] | None) -> None:
+        """Opens the stage of a work with its saved viewers, or (None: no saved view) those of `default_slots`."""
         self.work_root = Path(root)
         self.refresh_parts()
-        self.stage.set_slots(slots)
+        self.stage.set_slots(slots if slots is not None else default_slots(self.parts))
         self.refresh_bars()
+
+    def follow_solo_part(self) -> None:
+        """A work without a saved view whose solo instrument is known now (its transcription ended while it was open)
+        moves from the piano to that instrument's viewer; a stage the user already changed stays."""
+        if self.slots == DEFAULT_STAGE_SLOTS:
+            self.set_slots(default_slots(self.parts))
 
     def refresh_parts(self) -> None:
         """Reads the parts of the work again (when it opens and when a job that changes their notes ends)."""
         if self.work_root is None:
             self.parts = []
-            return
-        try:
-            self.parts = available_parts(self.work_root)
-        except CodedError as error:
-            logger.error("Could not read the parts of %s: %s", self.work_root, error)
-            self.message_posted.emit(self.tr("Could not read the parts of this work: {error}").format(
-                error=exception_text(error)))
-            self.parts = [mix_part(WorkPaths(self.work_root))]
+        else:
+            try:
+                self.parts = available_parts(self.work_root)
+            except CodedError as error:
+                logger.error("Could not read the parts of %s: %s", self.work_root, error)
+                self.message_posted.emit(self.tr("Could not read the parts of this work: {error}").format(
+                    error=exception_text(error)))
+                self.parts = [mix_part(WorkPaths(self.work_root))]
+        self.parts_refreshed.emit()
 
     def refresh_parts_with_new_notes(self) -> bool:
         """Reads the parts again if one without notes already has its file (transcribe-tracks ends part by part, before

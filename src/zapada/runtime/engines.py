@@ -85,7 +85,6 @@ ENGINES: dict[str, Engine] = {
     "pitch": Engine(ENGINES_DIR / "pitch", ("basic_pitch", "swift_f0", "onnxruntime")),
     "omr": Engine(ENGINES_DIR / "omr", ("music21", "beat_this")),
     "separation": Engine(ENGINES_DIR / "separation", ("audio_separator", "torch")),
-    "tagging": Engine(ENGINES_DIR / "separation", ("transformers", "torch")),
     "lyrics": Engine(ENGINES_DIR / "lyrics", ("whisperx",)),
 }
 
@@ -314,16 +313,6 @@ def run_separation(stage: str, arguments: Sequence[str]) -> int:
                                                 ["curate", str(paths.audio_file), str(paths.stems_dir)]))
     return run_invocation(script_invocation("separation", SEPARATION_SCRIPT,
                                             [stage.removeprefix("separate-"), str(paths.stems_dir)]))
-
-
-def clap_invocation(audio: Path, output: Path) -> Invocation:
-    """The CLAP scores (the tagging environment) of an audio, in a JSON."""
-    return script_invocation("tagging", "clap_scores.py", [str(audio), str(output)])
-
-
-def excerpt_invocation(audio: Path, start: str, seconds: str, output: Path) -> Invocation:
-    """The energy of each family in a stretch of the audio, separated in the separation environment, in a JSON."""
-    return script_invocation("separation", SEPARATION_SCRIPT, ["excerpt", str(audio), start, seconds, str(output)])
 
 
 def parse_lyrics_arguments(arguments: Sequence[str]) -> argparse.Namespace | None:

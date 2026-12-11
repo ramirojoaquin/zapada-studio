@@ -70,19 +70,17 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
         return (translate("PipelineView", "The notes come from the score"),
                 translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
                                           "transcribe or draw"))
-    if reason == pipeline.REASON_NO_MODE:
+    if reason == pipeline.REASON_NOT_SEPARATED:
         return (translate("PipelineView", "This work has no separated instruments"),
                 translate("PipelineView", "Use \"Separate instruments\" in the Work panel to separate them"))
-    if reason == pipeline.REASON_MODE_USES_MIX:
+    if reason == pipeline.REASON_NOTES_FROM_TRACKS:
+        return (translate("PipelineView", "The notes come from the separated tracks"),
+                translate("PipelineView", "Each instrument is transcribed from its own track with the engine that "
+                                          "suits it"))
+    if reason == pipeline.REASON_SOLO_USES_MIX:
         return (translate("PipelineView", "The notes come from the whole audio"),
-                translate("PipelineView", "Piano solo and orchestra works are separated to listen to each track, but "
-                                          "their notes are transcribed from the whole audio"))
-    if reason == pipeline.REASON_MODE_NO_LYRICS:
-        return (translate("PipelineView", "This kind of work has no lyrics"),
-                translate("PipelineView", "Lyrics are transcribed in band works"))
-    if reason == pipeline.REASON_BAND_USES_STEM:
-        return (translate("PipelineView", "The notes come from the separated piano"),
-                translate("PipelineView", "In a band work the piano is separated first and transcribed alone"))
+                translate("PipelineView", "The piano plays alone in this recording, so it is transcribed from the "
+                                          "original audio, which gives the same notes or better"))
     if reason == pipeline.REASON_PIANO_DISCARDED:
         return (translate("PipelineView", "The separated piano is in Discarded"),
                 translate("PipelineView", "There is no piano to transcribe in this recording. Recover the track in "

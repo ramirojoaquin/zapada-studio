@@ -1,6 +1,6 @@
 """Separates the instruments of a work with audio-separator (runs with the single environment, `separation` extra).
 
-Six commands:
+Five commands:
   mix <audio> <stems-folder>         BS-Roformer-SW over the mix (vocals, drums, bass, guitar, piano, others).
                                      Writes the 6 FLAC tracks and stems.json (separate-stems stage).
   curate <audio> <stems-folder>      Measures the 6 tracks against the mix, classifies the drums track as a drum kit
@@ -11,9 +11,6 @@ Six commands:
   drums <stems-folder>               DrumSep over the drums (kick, snare, toms, hi-hat, ride, crash); adds its
                                      tracks to stems.json (separate-drums stage). It does not run if the drums went to
                                      Discarded or are orchestral percussion (or still a question).
-  excerpt <audio> <start> <seconds> <output.json>
-                                     Only BS-Roformer-SW over a short stretch and the energy of each track (the
-                                     solo-piano check of the mode detection).
   others <stems-folder>              53-head Mega over "others" (fp16, passes of 8, GPU emptied between passes);
                                      writes the heads above -30 dB, their envelopes and the curation into
                                      curation.json (separate-others stage). --extra-source is for development only.
@@ -27,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import gc
-import json
 import logging
 import os
 import shutil
@@ -84,7 +80,6 @@ from zapada.separation.stems import (
     read_manifest,
     write_manifest,
 )
-from zapada.transcription.notes_io import write_text_atomically
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drums_kind
@@ -109,8 +104,6 @@ MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
 VRAM_SAMPLE_SECONDS = 0.3
-# The step a failure of the excerpt command names: the caller (detect_mode) keeps only its error code.
-EXCERPT_STEP = "excerpt"
 MIX_GROUP = "separate-stems"
 MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
             PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
@@ -593,35 +586,6 @@ def add_stems(manifest: StemsManifest, stems_dir: Path, produced: list[tuple[dic
             manifest.stems.append(StemEntry(name, target.name, model_name, rms_dbfs(target)))
 
 
-def run_excerpt(audio: Path, start: float, seconds: float, output: Path) -> int:
-    """BS-Roformer-SW over a stretch and the energy (sum of squares) of each track, to decide solo piano.
-    If the GPU or memory is missing it reports the error through the protocol under this command's own step: the
-    caller keeps the error code of any failure, whatever step it names."""
-    try:
-        require_gpu_memory(vram_needed_mb("separate-stems"))
-        download_models(None, [MODEL_IDS[MIX_MODEL]])
-    except CodedError as error:
-        ProgressReporter().fail(EXCERPT_STEP, error.info)
-        raise
-    with tempfile.TemporaryDirectory(prefix="zapada-excerpt-") as scratch:
-        scratch_dir = Path(scratch)
-        info = soundfile.info(str(audio))
-        first = int(start * info.samplerate)
-        samples, rate = soundfile.read(str(audio), start=first, frames=int(seconds * info.samplerate),
-                                       dtype="float32", always_2d=True)
-        excerpt = scratch_dir / "excerpt.wav"
-        soundfile.write(str(excerpt), samples, rate)
-        started = time.perf_counter()
-        produced = separate_with(MIX_MODEL, excerpt, scratch_dir / "stems", MIX_STEM_NAMES)
-        energy = {}
-        for name, path in produced.items():
-            stem, _ = soundfile.read(str(path), dtype="float32", always_2d=True)
-            energy[name] = float(np.sum(np.square(stem, dtype=np.float64)))
-        seconds = round(time.perf_counter() - started, 1)
-        write_text_atomically(output, json.dumps({"energy": energy, "seconds": seconds}))
-    return 0
-
-
 def parse_extra_sources(assignments: list[str]) -> dict[str, Path]:
     """`STEM=FILE` of --extra-source; a value without "=" is a usage error."""
     sources = {}
@@ -649,11 +613,6 @@ def main() -> int:
     # Development only: extra sources (STEM=FILE) to reproduce the curated.json of a sample work; the app does not pass
     # them.
     others.add_argument("--extra-source", action="append", default=[], help=argparse.SUPPRESS)
-    excerpt = commands.add_parser("excerpt")
-    excerpt.add_argument("audio", type=Path)
-    excerpt.add_argument("start", type=float)
-    excerpt.add_argument("seconds", type=float)
-    excerpt.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.command == "curate":
         return run_curate(args.audio, args.stems_dir)
@@ -662,9 +621,7 @@ def main() -> int:
         return run_mix(args.audio, args.stems_dir)
     if args.command in SPLIT_MODELS:
         return run_split(args.stems_dir, args.command)
-    if args.command == "others":
-        return run_others(args.stems_dir, parse_extra_sources(args.extra_source))
-    return run_excerpt(args.audio, args.start, args.seconds, args.output)
+    return run_others(args.stems_dir, parse_extra_sources(args.extra_source))
 
 
 if __name__ == "__main__":

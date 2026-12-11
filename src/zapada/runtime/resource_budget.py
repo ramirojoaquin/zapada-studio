@@ -86,9 +86,6 @@ class StepCost:
 # plus margin. VRAM does not depend on the duration (blocks go in one at a time); RAM does, and the 8 min one goes
 # here. lyrics and the transcriptions stay with the 60 s cut until measured whole (the queue learns the real one).
 GPU_STEP_COSTS: dict[str, StepCost] = {
-    # In the worst case (the doubtful stretch is separated with BS-Roformer-SW); with a clear CLAP it does not exceed
-    # a few MB.
-    "detect-mode": StepCost(vram_mb=3100, ram_mb=2400),
     "separate-stems": StepCost(vram_mb=2600, ram_mb=4400),
     "separate-vocals": StepCost(vram_mb=3300, ram_mb=2600),
     "separate-drums": StepCost(vram_mb=1300, ram_mb=3000),
@@ -106,7 +103,7 @@ CPU_STEP_COST = StepCost(ram_mb=1500, cores=CORES_PER_CPU_JOB)
 # An AI step that runs on CPU: its threads (device.cpu_thread_count) and the RAM measured on CPU (docs/app.md).
 # Peak RAM measured for each AI step with ZAPADA_DEVICE=cpu (60 s excerpt)
 CPU_AI_STEP_RAM_MB: dict[str, int] = {
-    "detect-mode": 1400, "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300,
+    "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300,
     "transcribe-tracks": 3000, "separate-others": 3200,
     "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 3000,
 }

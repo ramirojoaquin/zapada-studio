@@ -56,12 +56,11 @@ class WorkLyricsMixin(WorkViewHost):
 
     # What the Work panel shows.
     def _refresh_lyrics_language(self) -> None:
-        """The lyrics language is offered where there can be lyrics: works with a recording that are or can be a band
-        (not solo piano nor orchestra). It shows the language fixed in work.json and the one the lyrics were made
-        with."""
+        """The lyrics language is offered where there can be lyrics: every work with a recording (a MIDI or a score
+        has none). It shows the language fixed in work.json and the one the lyrics were made with."""
         section = self.actions_panel.lyrics_language
         state = pipeline.derive_stage_state(self.paths, LYRICS_STAGE, self.work_kind)
-        is_possible = state.reason not in (pipeline.REASON_NOT_AUDIO, pipeline.REASON_MODE_NO_LYRICS)
+        is_possible = state.reason != pipeline.REASON_NOT_AUDIO
         section.setVisible(is_possible)
         self.actions_panel.lyrics_source.setVisible(is_possible)
         self.refresh_lyrics_source()

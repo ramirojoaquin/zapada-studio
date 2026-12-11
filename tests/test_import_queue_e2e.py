@@ -27,7 +27,6 @@ from zapada.progress import ProgressReporter
 from zapada.works import fetch, library, media_listing
 from zapada.works.media import MediaKind
 from zapada.works.media_listing import Listing
-from zapada.works.modes import MODE_PIANO_SOLO
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
@@ -183,7 +182,6 @@ def test_pick_three_of_five_cancel_one_and_open_another_work_while_it_processes(
         for row in (0, 2, 4):
             check_result(dialog, row)
         assert len(dialog.search_panel.checked_entries()) == 3
-        click_radio(dialog.mode_radios[MODE_PIANO_SOLO])
 
     drive_dialog(window, qtbot, steps)
     batch = window.tasks.import_batch

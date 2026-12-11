@@ -173,8 +173,8 @@ def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: s
 
 
 class MixSection(QObject):
-    """Everything about the mixer in the work view. Without more than one separated track (a Piano solo work or one not
-    separated) there is no Tracks or Play along."""
+    """Everything about the mixer in the work view. Without more than one separated track (a work of a single
+    track or one not separated yet) there is no Tracks or Play along."""
 
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)

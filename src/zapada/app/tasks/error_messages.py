@@ -150,7 +150,6 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "model-no-space": lambda: translate("Errors",
                                         "There is not enough disk space in {path} for the models: {needed_mb} MB "
                                         "needed, {free_mb} MB free"),
-    "detection-failed": lambda: translate("Errors", "Could not detect the kind of music of the work"),
     "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks: {path}"),
     "mix-stem-unreadable": lambda: translate(
         "Errors", "Could not read the instrument track {path}: playing the original audio instead"),

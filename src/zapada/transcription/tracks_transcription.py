@@ -4,7 +4,8 @@
 be transcribed: the piano with Transkun (its usual notes, `piano-stem.notes.json`, the ones the score reads), the drums
 by hits over their 6 pieces and the rest with its family's engine (track_notes.ENGINE_BY_FAMILY), each with the sheet of
 Part.instrument. The curated units of Others replace the `other` track (they already cover it); without curation, the
-whole `other` is transcribed.
+whole `other` is transcribed. A work of a solo instrument (parts.solo_part) transcribes only that part, from the
+original mix: the piano with transcribe-audio (`audio.notes.json`), any other with transcribe-track over audio.wav.
 
 Each part is a plan group (`track:<part>`) with its usual steps prefixed by the part (`bass:transcribe`), and reports
 with a `subject` event which instrument it reads and with which engine. The parts with Transkun (GPU) go one at a time
@@ -24,23 +25,21 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from zapada.audio.takes import is_recorded_track
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines
-from zapada.separation.stems import OTHERS_STEM, PIANO_STEM
+from zapada.separation.stems import PIANO_STEM
 from zapada.transcription.track_notes import (
     DRUM_HITS,
     TRANSKUN,
-    is_curated_unit,
     track_midi_file,
     track_notes_file,
     transcription_engine,
 )
 from zapada.transcription.track_transcription import build_plan, find_instrument, transcribe_track
-from zapada.works.parts import MIX_PART, Part, available_parts
-from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
-from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
+from zapada.works.parts import MIX_PART, Part, available_parts, sounding_parts
+from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
+from zapada.works.work import MIX_NOTES_SOURCE, PIANO_STEM_SOURCE, WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +69,15 @@ class TrackJob:
     @property
     def is_piano(self) -> bool:
         return self.part.track == PIANO_STEM
+
+    @property
+    def piano_stage(self) -> str:
+        """The stage that transcribes the piano: Transkun over the mix for a solo piano, over its track otherwise."""
+        return TRANSCRIBE_AUDIO_STAGE if self.part.is_solo else PIANO_STEM_TRANSCRIPTION_STAGE
+
+    @property
+    def piano_source(self) -> str:
+        return MIX_NOTES_SOURCE if self.part.is_solo else PIANO_STEM_SOURCE
 
     @property
     def is_gpu(self) -> bool:
@@ -114,46 +122,43 @@ def part_engine(part: Part) -> str | None:
         return None
 
 
-def select_jobs(work_root: Path, mode: str | None = None) -> list[TrackJob]:
-    """The parts the step transcribes, in the order of the Part menu (with `mode`, those of that mode instead of the
-    one in work.json). Without separation there are none (the mix belongs to transcribe-audio). The tracks the person
-    recorded are not the work's: they are transcribed on request only."""
-    parts = available_parts(work_root, mode)
+def select_jobs(work_root: Path) -> list[TrackJob]:
+    """The parts the step transcribes, in the order of the Part menu; in a work of a solo instrument, only that one.
+    Without separation there are none (the mix belongs to transcribe-audio). The tracks the person recorded are not
+    the work's: they are transcribed on request only (sounding_parts leaves them out)."""
+    parts = available_parts(work_root)
     if parts and parts[0].track == MIX_PART:
         return []
-    has_curated_units = any(is_curated_unit(part.track) for part in parts)
+    solo = [part for part in parts if part.is_solo]
     jobs = []
-    for part in parts:
-        if (not part.can_transcribe or is_recorded_track(part.track)
-                or (has_curated_units and part.track == OTHERS_STEM)):
-            continue
+    for part in solo or sounding_parts(parts):
         engine = part_engine(part)
         if engine is not None:
             jobs.append(TrackJob(part, engine))
     return jobs
 
 
-def select_jobs_or_none(paths: WorkPaths, mode: str | None = None) -> list[TrackJob]:
+def select_jobs_or_none(paths: WorkPaths) -> list[TrackJob]:
     """Like select_jobs, but with a broken tracks.json or curation.json there are no parts (the state of the step
     must not break the window; the job, when it runs, does fail with the error)."""
     try:
-        return select_jobs(paths.root, mode)
+        return select_jobs(paths.root)
     except CodedError as error:
         logger.warning("Cannot list the parts of %s: %s", paths.root, error)
         return []
 
 
 def job_notes_file(paths: WorkPaths, job: TrackJob) -> Path:
-    return paths.notes_file(PIANO_STEM_SOURCE) if job.is_piano else track_notes_file(paths, job.key)
+    return paths.notes_file(job.piano_source) if job.is_piano else track_notes_file(paths, job.key)
 
 
 def job_midi_file(paths: WorkPaths, job: TrackJob) -> Path:
-    return paths.midi_file(PIANO_STEM_SOURCE) if job.is_piano else track_midi_file(paths, job.key)
+    return paths.midi_file(job.piano_source) if job.is_piano else track_midi_file(paths, job.key)
 
 
-def expected_notes_files(paths: WorkPaths, mode: str | None = None) -> list[Path]:
+def expected_notes_files(paths: WorkPaths) -> list[Path]:
     """The notes the step leaves, one per part: the step is done when all of them exist."""
-    return [job_notes_file(paths, job) for job in select_jobs_or_none(paths, mode)]
+    return [job_notes_file(paths, job) for job in select_jobs_or_none(paths)]
 
 
 def expected_midi_files(paths: WorkPaths) -> list[Path]:
@@ -171,11 +176,12 @@ def build_combined_plan(jobs: list[TrackJob]) -> list[PlannedStep]:
             for job in jobs for step, weight in job_steps(job)]
 
 
-def run_piano(work_root: Path, reporter: ProgressReporter) -> None:
-    """The separated piano's notes with the same runner as transcribe-piano-stem, forwarding its events."""
+def run_piano(work_root: Path, stage: str, reporter: ProgressReporter) -> None:
+    """The piano's notes with the runner of `stage` (transcribe-piano-stem over the separated piano, transcribe-audio
+    over the mix of a solo piano), forwarding its events."""
     current_step, has_failed = PIANO_STEPS[0][0], False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
-    with subprocess.Popen(engines.cli_command(PIANO_STEM_TRANSCRIPTION_STAGE, str(work_root)), stdout=subprocess.PIPE,
+    with subprocess.Popen(engines.cli_command(stage, str(work_root)), stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, env=os.environ.copy()) as engine:
         for line in engine.stdout:
             event = parse_line(line)
@@ -197,7 +203,7 @@ def run_piano(work_root: Path, reporter: ProgressReporter) -> None:
 def transcribe_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> None:
     part_reporter = PartReporter(reporter, job.key)
     if job.is_piano:
-        run_piano(work_root, part_reporter)
+        run_piano(work_root, job.piano_stage, part_reporter)
     else:
         transcribe_track(work_root, job.key, job.part.instrument, part_reporter,
                          instrument_choice=job.part.instrument_choice)

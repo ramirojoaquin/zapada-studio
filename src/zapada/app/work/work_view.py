@@ -186,6 +186,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         # The player of the mix is the one of the work; the interface tests pass a double through mix_player_factory.
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
         self.stage_slots = StageSlots(self.stage, queue, self._play_along_track, self.work_title, self)
+        self.stage_slots.parts_refreshed.connect(self._refresh_solo_instrument)
         self.note_choices = NoteChoiceController(
             self.stage.note_choice_options, self.stage_slots.part_of, self.stage.shown_viewers, queue,
             self.stage_slots.transcribe, self)
@@ -732,6 +733,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         """The notes of the work changed on disk (a job finished, or another sensitivity or engine was chosen for a
         part): parts, bars, sources, Play along and the multitrack are read again."""
         self.stage_slots.refresh_parts()
+        if not (self.paths.transcription_dir / VIEW_FILE_NAME).is_file():
+            self.stage_slots.follow_solo_part()
         self.stage_slots.refresh_bars()
         self.reload_sources(is_forced=True)
         self._refresh_separate_action()
@@ -742,7 +745,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._refresh_part_renders()
 
     def _on_curation_changed(self) -> None:
-        """A unit recovered from or removed into Others: the Part menu and the multitrack lanes are built again."""
+        """A unit recovered from or removed into Others: the Part menu (with the Work panel's solo instrument, which
+        depends on which parts stayed) and the multitrack lanes are built again."""
         self.stage_slots.refresh_parts()
         self.stage_slots.refresh_bars()
         self.multitrack.refresh_work()
@@ -805,7 +809,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._tab_key = None
         self.strings.set_options(view.viewer_options, view.chord_capo)
         self.fingering.set_options(view.viewer_options)
-        self.stage_slots.open_work(self.paths.root, view.stage_slots)
+        self.stage_slots.open_work(self.paths.root, view.stage_slots if path.is_file() else None)
         self.song_viewers.set_options(view.viewer_options)
         self.stage.notes_modes.set_options(view.viewer_options)
         self.notes_check.blockSignals(True)

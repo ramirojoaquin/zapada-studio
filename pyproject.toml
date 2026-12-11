@@ -75,8 +75,6 @@ separation = [
     "rotary-embedding-torch",
     "PoPE-pytorch",
     "pyyaml",
-    # CLAP (instrument tagging)
-    "transformers",
 ]
 lyrics = [
     "whisperx==3.8.6",

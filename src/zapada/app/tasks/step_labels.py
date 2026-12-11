@@ -16,7 +16,6 @@ from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIP
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
-    "detect-mode": QT_TRANSLATE_NOOP("Pipeline", "Detect the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate instruments"),
     "curate-stems": QT_TRANSLATE_NOOP("Pipeline", "Sort the separated tracks"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
@@ -47,7 +46,6 @@ STAGE_LABELS = {
 # Short name of what a running job does, as a gerund, for the indicator of the top bar.
 ACTIVE_STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
-    "detect-mode": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the kind of work"),
     "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Separating instruments"),
     "curate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Sorting the separated tracks"),
     "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
@@ -160,7 +158,7 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
 }
 STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "analyze-track", "chords", "structure", "beats", "detect-mode", "separate-stems",
+    "transcribe-audio", "analyze", "analyze-track", "chords", "structure", "beats", "separate-stems",
     "curate-stems", "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })
@@ -173,7 +171,6 @@ DRUM_HITS_ENGINE = "drum-hits"
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
 IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
 SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
-CHANGE_MODE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Change the mode")
 GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 
 BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
