@@ -526,8 +526,10 @@ class MainWindow(QMainWindow):
         entry = self._entry_for(root)
         title = entry.title if entry else root.name
         if self.queue.has_active_jobs(root):
+            # The message reads whole without its title, which macOS does not show.
             QMessageBox.information(self, self.tr("Delete work"), self.tr(
-                "\"{title}\" has jobs in progress. Wait for them to finish or cancel them first.").format(title=title))
+                "\"{title}\" cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them "
+                "first.").format(title=title))
             return
         if not confirm_work_deletion(title, self):
             return
@@ -579,7 +581,8 @@ class MainWindow(QMainWindow):
         title_box = self.tr("Recreate work")
         if self.queue.has_active_jobs(root):
             QMessageBox.information(self, title_box, self.tr(
-                "\"{title}\" has jobs in progress. Wait for them to finish or cancel them first.").format(title=title))
+                "\"{title}\" cannot be recreated while it has jobs in progress. Wait for them to finish or cancel "
+                "them first.").format(title=title))
             return
         paths = WorkPaths(root)
         document = pipeline.read_work_document(paths)
@@ -678,7 +681,7 @@ class MainWindow(QMainWindow):
         requests = dialog.requests()
         title = self.tr("New work")
         if not requests[0].source:
-            QMessageBox.warning(self, title, self.tr("The URL or the file is missing."))
+            QMessageBox.warning(self, title, self.tr("To create a new work, paste a URL or choose a file."))
             return
         if any(classify_url(request.source) == UrlKind.SPOTIFY_COLLECTION for request in requests):
             QMessageBox.warning(self, title, self.tr(
@@ -800,6 +803,7 @@ def run() -> int:
     install_main_thread_collector(application)
     settings = AppSettings()
     install_language(settings.language)
+    theme.load_bundled_fonts()
     theme.apply_theme(settings.theme, application)
     theme.apply_palette(settings.color_palette)
     start_process_pool()

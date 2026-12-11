@@ -209,7 +209,7 @@ their authors.
 | MTG SoloSax (Music Technology Group, UPF) | CC-BY-4.0 | `LICENSE` of sfzinstruments/MTG.SoloSax |
 | Black and Blue Basses, Shinyguitar, Caveman Cosmonaut (Karoryfer Samples) | CC0-1.0 | `LICENSE` of each sfzinstruments/karoryfer.* repository |
 | Double bass (dsmolken) | CC0-1.0 | `LICENSE` of sfzinstruments/dsmolken.double-bass |
-| Inter (Rasmus Andersson) | OFL-1.1 | GitHub API of rsms/inter (a system font, not in the repository) |
+| Inter 4.1 (Rasmus Andersson), the interface typeface, shipped with the app (Regular, Medium, SemiBold and Bold, and Inter Display Medium, SemiBold and Bold) | OFL-1.1 | `LICENSE.txt` of the `Inter-4.1.zip` release of rsms/inter (sha256 `9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e`, the same as the Homebrew `font-inter` cask), copied as `OFL.txt` next to the fonts in `src/zapada/app/ui/fonts/` |
 | Caveat Brush (Pablo Impallari) | OFL-1.1 | `OFL.txt` of google/fonts (`ofl/caveatbrush`), copied next to the font in `assets/brand/source/fonts/`. Its outlines form the word "Zapada" and the 2 orange notes of the logo |
 | Phosphor Icons (through QtAwesome) | MIT | README of QtAwesome; GitHub API of phosphor-icons/core |
 | Zapada Studio instrument icons | GPL-3.0-or-later | drawn for Zapada Studio (`assets/instruments/README.md`) |
