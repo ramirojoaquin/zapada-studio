@@ -6,57 +6,57 @@
     <message>
         <location filename="../dialogs/about_dialog.py" line="63"/>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>バージョン %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="65"/>
         <source>Created by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>作者: %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="78"/>
         <source>Zapada Studio is free software under the %1, version 3 or (at your option) any later version.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studioは、%1 バージョン3(または任意で、それ以降のバージョン)に基づくフリーソフトウェアです。</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="79"/>
         <source>GNU General Public License</source>
-        <translation type="unfinished"></translation>
+        <translation>GNU 一般公衆利用許諾書</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="84"/>
         <source>It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal project: there is no obligation to provide support, fixes or updates.</source>
-        <translation type="unfinished"></translation>
+        <translation>法律で認められる範囲で、一切の保証はありません(GPL第15条)。個人プロジェクトのため、サポート、修正、アップデートを提供する義務はありません。</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="87"/>
         <source>Contact: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>連絡先: %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="91"/>
         <source>Support Zapada Studio on GitHub Sponsors</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHub SponsorsでZapada Studioを支援する</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="96"/>
         <source>Donations are voluntary and do not buy support. They help keep the project going.</source>
-        <translation type="unfinished"></translation>
+        <translation>寄付は任意で、サポートの対価ではありません。プロジェクトを続けるための助けになります。</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="103"/>
         <source>Built with open source software, models and data</source>
-        <translation type="unfinished"></translation>
+        <translation>オープンソースのソフトウェア、モデル、データで作られています</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="108"/>
         <source>Each license was checked against its official source. &quot;Unconfirmed&quot; marks what could not be checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>各ライセンスは公式の情報源で確認しています。「未確認」は確認できなかったものです。</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="192"/>
         <source>%1 (unconfirmed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1(未確認)</translation>
     </message>
 </context>
 <context>
@@ -64,127 +64,127 @@
     <message>
         <location filename="../tasks/step_labels.py" line="47"/>
         <source>Importing</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込み中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="48"/>
         <source>Detecting the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の種類を判定中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="49"/>
         <source>Separating instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="50"/>
         <source>Sorting the separated tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>分離したトラックを整理中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="51"/>
         <source>Transcribing audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を採譜中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="52"/>
         <source>Transcribing the piano</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノを採譜中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="53"/>
         <source>Analyzing the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムを解析中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="54"/>
         <source>Computing the spectrogram of a track</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックのスペクトログラムを計算中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="55"/>
         <source>Reading the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを読み取り中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="56"/>
         <source>Finding the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のセクションを検出中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="57"/>
         <source>Generating the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を生成中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="58"/>
         <source>Importing the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み込み中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
         <source>Separating the vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカルを分離中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="60"/>
         <source>Transcribing the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を書き起こし中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="61"/>
         <source>Separating the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキットを分離中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
         <source>Optimizing the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスを最適化中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="63"/>
         <source>Separating the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の楽器を分離中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
         <source>Transcribing the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を採譜中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="65"/>
         <source>Exporting the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を書き出し中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="66"/>
         <source>Exporting the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を書き出し中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>
         <source>Cleaning the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="68"/>
         <source>Exporting the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を書き出し中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="69"/>
         <source>Installing the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンをインストール中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="70"/>
         <source>Installing a program</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムをインストール中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="186"/>
         <source>Transcribing {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}を採譜中</translation>
     </message>
 </context>
 <context>
@@ -192,42 +192,42 @@
     <message>
         <location filename="../work/annotations_panel.py" line="42"/>
         <source>Annotation</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="46"/>
         <source>What to remember here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで覚えておくこと</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="51"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品全体</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="56"/>
         <source>Annotation at {position}</source>
-        <translation type="unfinished"></translation>
+        <translation>{position}の注釈</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="59"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>位置</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="60"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>テキスト</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="61"/>
         <source>Author</source>
-        <translation type="unfinished"></translation>
+        <translation>作成者</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="62"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>パート</translation>
     </message>
 </context>
 <context>
@@ -235,47 +235,47 @@
     <message>
         <location filename="../work/annotations_panel.py" line="89"/>
         <source>Add here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここに追加</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="90"/>
         <source>Note at the current position, or over the loop if there is one</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の位置、またはループがあればその区間にメモを追加します</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="92"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>編集</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="93"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="97"/>
         <source>No annotations yet. Add one to leave a note on a moment or a stretch.</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈はまだありません。追加して、ある瞬間や区間にメモを残しましょう。</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="105"/>
         <source>Double click a note to jump to it. They travel in the work package.</source>
-        <translation type="unfinished"></translation>
+        <translation>メモをダブルクリックすると、その位置へ移動します。メモは作品パッケージに含まれます。</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="132"/>
         <source>(no text)</source>
-        <translation type="unfinished"></translation>
+        <translation>(テキストなし)</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete annotation</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈を削除</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete the selected annotation?</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した注釈を削除しますか?</translation>
     </message>
 </context>
 <context>
@@ -284,129 +284,131 @@
         <location filename="../dialogs/audio_export_dialog.py" line="75"/>
         <location filename="../dialogs/audio_export_dialog.py" line="78"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を書き出し</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="80"/>
         <source>The current mix</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のミックス</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="99"/>
         <location filename="../dialogs/audio_export_dialog.py" line="164"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品全体</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="105"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>選択...</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="124"/>
         <location filename="../dialogs/audio_export_dialog.py" line="137"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出し</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="125"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>形式</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="126"/>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation>範囲</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="127"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダー</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="128"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名前</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="157"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>オン</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="160"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="173"/>
         <source>Loop A-B</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Bループ</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="175"/>
         <source>Loop {start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ {start} から {end}</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="180"/>
         <source>Mark an A-B loop first (press L)</source>
-        <translation type="unfinished"></translation>
+        <translation>先にA-Bループを設定してください(Lキー)</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="186"/>
         <source>The mix is the original recording</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスは元の録音です</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="188"/>
         <source>The mix is the current track mix (Play along, volumes, mutes, pan and equalizer)</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスは現在のトラックミックスです(一緒に弾く、音量、ミュート、パン、イコライザー)</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="190"/>
         <source>at {percent}% speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度 {percent}%</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/audio_export_dialog.py" line="192"/>
         <source>transposed {semitones:+d} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>{semitones:+d} 半音移調</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="195"/>
         <source>pitch and tempo coupled</source>
-        <translation type="unfinished"></translation>
+        <translation>ピッチとテンポを連動</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="202"/>
         <source>Save the audio in</source>
-        <translation type="unfinished"></translation>
+        <translation>音声の保存先</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="220"/>
         <source>Choose the mix or at least one track</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスまたは少なくとも1つのトラックを選んでください</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="223"/>
         <source>Choose the folder where to save the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を保存するフォルダーを選んでください</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="225"/>
         <source>Choose a folder inside your home folder (for example music), not the home folder itself</source>
-        <translation type="unfinished"></translation>
+        <translation>ホームフォルダー内のフォルダー(例: ミュージック)を選んでください。ホームフォルダー自体は選べません</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="228"/>
         <source>Write a name for the files</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル名を入力してください</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="245"/>
         <source>Export audio: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を書き出し: {work}</translation>
     </message>
 </context>
 <context>
@@ -414,135 +416,135 @@
     <message>
         <location filename="../work/panels.py" line="360"/>
         <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
-        <translation type="unfinished"></translation>
+        <translation>下のバーでMIDIまたは両方を選ぶと、選んだ音源を聴けます。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="365"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>オリジナル</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="367"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="369"/>
         <source>BALANCE IN BOTH</source>
-        <translation type="unfinished"></translation>
+        <translation>両方のバランス</translation>
     </message>
 </context>
 <context>
     <name>ChordControls</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="162"/>
         <location filename="../viewers/score/chord_controls.py" line="33"/>
         <location filename="../viewers/score/chord_controls.py" line="64"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
+        <location filename="../viewers/score/chord_controls.py" line="34"/>
+        <source>Chord names (Am)</source>
+        <translation>コード名(Am)</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="155"/>
-        <location filename="../viewers/score/chord_controls.py" line="34"/>
-        <source>Chord names (Am)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="35"/>
+        <source>Degrees</source>
+        <translation>度数</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
-        <location filename="../viewers/score/chord_controls.py" line="35"/>
-        <source>Degrees</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <source>Roman numerals in the key (vi)</source>
+        <translation>キーに対するローマ数字(vi)</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
-        <location filename="../viewers/score/chord_controls.py" line="36"/>
-        <source>Roman numerals in the key (vi)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="37"/>
+        <source>Both</source>
+        <translation>両方</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
-        <location filename="../viewers/score/chord_controls.py" line="37"/>
-        <source>Both</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="159"/>
         <location filename="../viewers/score/chord_controls.py" line="38"/>
         <source>Name and degree (Am · vi)</source>
-        <translation type="unfinished"></translation>
+        <translation>名前と度数(Am · vi)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../viewers/score/chord_controls.py" line="39"/>
+        <source>Simplify</source>
+        <translation>簡略化</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="164"/>
-        <location filename="../viewers/score/chord_controls.py" line="39"/>
-        <source>Simplify</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="165"/>
         <location filename="../viewers/score/chord_controls.py" line="40"/>
         <source>Reduce each chord to its triad</source>
-        <translation type="unfinished"></translation>
+        <translation>各コードを3和音にする</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="170"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="169"/>
         <location filename="../viewers/score/chord_controls.py" line="66"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="27"/>
         <location filename="../viewers/score/chord_controls.py" line="62"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="28"/>
         <source>Chords read from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声から読み取ったコード</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="29"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="30"/>
         <source>Chords read from the transcribed notes</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜した音符から読み取ったコード</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="48"/>
         <source>Read chords from audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取る</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="49"/>
         <source>Find the chords in the recording (runs in the background, takes about a second a minute)</source>
-        <translation type="unfinished"></translation>
+        <translation>録音のコードを検出します(バックグラウンドで実行、1分あたり約1秒)</translation>
     </message>
 </context>
 <context>
     <name>ChordFacts</name>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Root</source>
-        <translation type="unfinished"></translation>
+        <translation>根音</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>ベース</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>ポジション</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="226"/>
+        <location filename="../viewers/score/chord_panel.py" line="222"/>
         <source>Sounding</source>
-        <translation type="unfinished"></translation>
+        <translation>発音中</translation>
     </message>
 </context>
 <context>
@@ -550,290 +552,289 @@
     <message>
         <location filename="../viewers/score/chord_panel.py" line="31"/>
         <source>Root position</source>
-        <translation type="unfinished"></translation>
+        <translation>基本形</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="32"/>
         <source>First inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>第1転回形</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="33"/>
         <source>Second inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>第2転回形</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="34"/>
         <source>Third inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>第3転回形</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="35"/>
         <source>Inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>転回形</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="38"/>
         <source>Major</source>
-        <translation type="unfinished"></translation>
+        <translation>メジャー</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="39"/>
         <source>Minor</source>
-        <translation type="unfinished"></translation>
+        <translation>マイナー</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="40"/>
         <source>Dominant</source>
-        <translation type="unfinished"></translation>
+        <translation>ドミナント</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="41"/>
         <source>Diminished</source>
-        <translation type="unfinished"></translation>
+        <translation>ディミニッシュ</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="42"/>
         <source>Half-diminished</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーフディミニッシュ</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="43"/>
         <source>Augmented</source>
-        <translation type="unfinished"></translation>
+        <translation>オーギュメント</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="44"/>
         <source>Suspended</source>
-        <translation type="unfinished"></translation>
+        <translation>サスペンデッド</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="45"/>
         <source>Power chord</source>
-        <translation type="unfinished"></translation>
+        <translation>パワーコード</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="46"/>
         <source>Single note</source>
-        <translation type="unfinished"></translation>
+        <translation>単音</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="47"/>
         <source>Interval</source>
-        <translation type="unfinished"></translation>
+        <translation>音程</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="50"/>
         <source>minor second</source>
-        <translation type="unfinished"></translation>
+        <translation>短2度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="51"/>
         <source>major second</source>
-        <translation type="unfinished"></translation>
+        <translation>長2度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="52"/>
         <source>minor third</source>
-        <translation type="unfinished"></translation>
+        <translation>短3度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="53"/>
         <source>major third</source>
-        <translation type="unfinished"></translation>
+        <translation>長3度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="54"/>
         <source>perfect fourth</source>
-        <translation type="unfinished"></translation>
+        <translation>完全4度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="55"/>
         <source>tritone</source>
-        <translation type="unfinished"></translation>
+        <translation>増4度(トライトーン)</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="56"/>
         <source>perfect fifth</source>
-        <translation type="unfinished"></translation>
+        <translation>完全5度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="57"/>
         <source>minor sixth</source>
-        <translation type="unfinished"></translation>
+        <translation>短6度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="58"/>
         <source>major sixth</source>
-        <translation type="unfinished"></translation>
+        <translation>長6度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="59"/>
         <source>minor seventh</source>
-        <translation type="unfinished"></translation>
+        <translation>短7度</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="60"/>
         <source>major seventh</source>
-        <translation type="unfinished"></translation>
+        <translation>長7度</translation>
     </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="88"/>
-        <source>{count} played</source>
-        <comment>one</comment>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/score/chord_panel.py" line="86"/>
+        <source>%n played</source>
+        <translation>
+            <numerusform>%n音を演奏中</numerusform>
+        </translation>
     </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="90"/>
-        <source>{count} played</source>
-        <comment>many</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="93"/>
-        <source>{count} with pedal</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/score/chord_panel.py" line="89"/>
+        <source>%n with pedal</source>
+        <translation>
+            <numerusform>ペダル使用 %n音</numerusform>
+        </translation>
     </message>
 </context>
 <context>
     <name>ChordPoster</name>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="166"/>
+        <location filename="../viewers/score/chord_panel.py" line="162"/>
         <source>No notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符なし</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="167"/>
+        <location filename="../viewers/score/chord_panel.py" line="163"/>
         <source>Play the work or your MIDI keyboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を再生するか、MIDIキーボードを弾いてください。</translation>
     </message>
 </context>
 <context>
     <name>ChordSheet</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="136"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="135"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取る</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="143"/>
+        <source>Capo one fret lower</source>
+        <translation>カポを1フレット下げる</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="144"/>
-        <source>Capo one fret lower</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="145"/>
         <source>Capo one fret higher</source>
-        <translation type="unfinished"></translation>
+        <translation>カポを1フレット上げる</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
         <source>Capo</source>
-        <translation type="unfinished"></translation>
+        <translation>カポ</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
+        <source>none</source>
+        <translation>なし</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="150"/>
-        <source>none</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="252"/>
+        <source>No capo</source>
+        <translation>カポなし</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="151"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="253"/>
-        <source>No capo</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="171"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
+        <source>Export PDF</source>
+        <translation>PDFを書き出し</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="374"/>
-        <source>Export PDF</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as a PDF</source>
+        <translation>シートをPDFとして書き出します</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="173"/>
-        <source>Write the sheet as a PDF</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
+        <source>Export text</source>
+        <translation>テキストを書き出し</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="378"/>
-        <source>Export text</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as plain text, chords over the lyrics</source>
+        <translation>コードを歌詞の上に置いたプレーンテキストとして書き出します</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="176"/>
-        <source>Write the sheet as plain text, chords over the lyrics</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="179"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
+        <source>Export ChordPro</source>
+        <translation>ChordProを書き出し</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="180"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="382"/>
-        <source>Export ChordPro</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as a ChordPro file</source>
+        <translation>シートをChordProファイルとして書き出します</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="181"/>
-        <source>Write the sheet as a ChordPro file</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <source>Print</source>
+        <translation>印刷</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="184"/>
-        <source>Print</source>
-        <translation type="unfinished"></translation>
+        <source>Print the sheet</source>
+        <translation>シートを印刷します</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="185"/>
-        <source>Print the sheet</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="222"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="282"/>
+        <source>Chord sheet</source>
+        <translation>コードシート</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="223"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
-        <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="224"/>
         <source>There are no chords yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>コードはまだありません。</translation>
     </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="284"/>
+    <message numerus="yes">
+        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
         <source>Transposed {semitones} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>{semitones}半音移調</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="297"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="296"/>
         <source>Capo {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>カポ {fret}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="370"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="369"/>
         <source>Could not print: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>印刷できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="374"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="378"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
         <source>Text (*.txt)</source>
-        <translation type="unfinished"></translation>
+        <translation>テキスト (*.txt)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="382"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
         <source>ChordPro (*.cho)</source>
-        <translation type="unfinished"></translation>
+        <translation>ChordPro (*.cho)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="396"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="395"/>
         <source>Could not write {file}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>{file}を書き込めませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="401"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="400"/>
         <source>Saved {file}</source>
-        <translation type="unfinished"></translation>
+        <translation>{file}を保存しました</translation>
     </message>
 </context>
 <context>
@@ -842,133 +843,133 @@
         <location filename="../dialogs/clean_audio_dialog.py" line="37"/>
         <location filename="../dialogs/clean_audio_dialog.py" line="40"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="44"/>
         <source>Takes out the mains hum (50 or 60 Hz and its harmonics), the background noise and the clicks of the original audio, without AI. The result is saved apart: the original is never changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>元の音声から、電源ハム(50または60 Hzとその倍音)、背景ノイズ、クリックノイズをAIなしで取り除きます。結果は別に保存され、元の音声は変更されません。</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="49"/>
         <source>Mains hum (50 or 60 Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>電源ハム(50または60 Hz)</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="51"/>
         <source>Background noise</source>
-        <translation type="unfinished"></translation>
+        <translation>背景ノイズ</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="53"/>
         <source>Clicks</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックノイズ</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="67"/>
         <location filename="../dialogs/clean_audio_dialog.py" line="110"/>
         <source>A  Original</source>
-        <translation type="unfinished"></translation>
+        <translation>A  オリジナル</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="68"/>
         <source>B  Clean</source>
-        <translation type="unfinished"></translation>
+        <translation>B  クリーン</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="74"/>
         <source>Discard the cleaning</source>
-        <translation type="unfinished"></translation>
+        <translation>クリーニングを破棄</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="77"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="108"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>オン</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="132"/>
         <source>Clean again</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一度クリーニング</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="133"/>
         <source>Clean</source>
-        <translation type="unfinished"></translation>
+        <translation>クリーニング</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="139"/>
         <source>Clean the audio first</source>
-        <translation type="unfinished"></translation>
+        <translation>先に音声をクリーニングしてください</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="146"/>
         <source>Cleaning the audio: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="148"/>
         <source>This work has no original audio to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはクリーニングできる元の音声がありません</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="150"/>
         <source>Choose what to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>クリーニングする対象を選んでください</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="152"/>
         <source>Listen to the original (A) and the cleaned audio (B) and keep the one you like. The original stays untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>オリジナル(A)とクリーニング後の音声(B)を聴き比べて、好きな方を残してください。オリジナルはそのまま残ります。</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="154"/>
         <source>Not cleaned yet</source>
-        <translation type="unfinished"></translation>
+        <translation>まだクリーニングしていません</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="163"/>
         <source>Hum of {hertz} Hz: {before:.0f} dB to {after:.0f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{hertz} Hzのハム: {before:.0f} dB から {after:.0f} dB</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="166"/>
         <source>No mains hum found</source>
-        <translation type="unfinished"></translation>
+        <translation>電源ハムは見つかりませんでした</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="167"/>
         <source>Clicks repaired: {count}</source>
-        <translation type="unfinished"></translation>
+        <translation>修復したクリック: {count}</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="168"/>
         <source>Noise floor: {before:.0f} dB to {after:.0f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>ノイズフロア: {before:.0f} dB から {after:.0f} dB</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="199"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="200"/>
         <source>Listen 10 s</source>
-        <translation type="unfinished"></translation>
+        <translation>10秒聴く</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="203"/>
         <source>Could not play the audio: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を再生できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="220"/>
         <source>Clean the audio: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング: {work}</translation>
     </message>
 </context>
 <context>
@@ -976,84 +977,84 @@
     <message>
         <location filename="../work/click_panel.py" line="40"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノーム</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="41"/>
         <source>Metronome over the music, following the tempo of the work  (Shift+K)</source>
-        <translation type="unfinished"></translation>
+        <translation>作品のテンポに合わせて、音楽に重ねてメトロノームを鳴らします  (Shift+K)</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <location filename="../work/click_panel.py" line="73"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <source>1 bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1小節</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <source>2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>2小節</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="51"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="52"/>
         <source>The metronome plays over the separated tracks: separate the instruments to use it</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームは分離したトラックに重ねて鳴ります。使うには楽器を分離してください</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="57"/>
         <source>Fixed tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>固定テンポ</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="61"/>
         <source>METRONOME AND COUNT-IN</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームとカウントイン</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="64"/>
         <source>Count-in</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントイン</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="69"/>
         <source>Bars of click before playing starts from a pause.</source>
-        <translation type="unfinished"></translation>
+        <translation>一時停止からの再生開始前に鳴らすクリックの小節数です。</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="71"/>
         <source>Use this tempo instead of the one of the work (0: the one of the work).</source>
-        <translation type="unfinished"></translation>
+        <translation>作品のテンポの代わりにこのテンポを使います(0: 作品のテンポ)。</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="75"/>
         <location filename="../work/click_panel.py" line="86"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>自動</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="110"/>
         <source>The metronome needs the separated tracks.</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームには分離したトラックが必要です。</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="112"/>
         <source>The metronome needs a tempo: mark the bars (B) or set a fixed tempo.</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームにはテンポが必要です。小節を設定する(B)か、固定テンポを指定してください。</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="114"/>
         <source>Counting in...</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントイン中...</translation>
     </message>
 </context>
 <context>
@@ -1061,22 +1062,22 @@
     <message>
         <location filename="../mixer/click_strip.py" line="29"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノーム</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <source>Mute the click</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックをミュート</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="78"/>
         <source>Metronome click over the music, following the tempo of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品のテンポに合わせて、音楽に重ねてメトロノームのクリックを鳴らします</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="81"/>
         <source>The click needs the separated tracks and a tempo (mark the bars or detect them)</source>
-        <translation type="unfinished"></translation>
+        <translation>クリックには分離したトラックとテンポが必要です(小節を設定するか検出してください)</translation>
     </message>
 </context>
 <context>
@@ -1084,17 +1085,17 @@
     <message>
         <location filename="../dialogs/command_palette.py" line="179"/>
         <source>Type a command</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンドを入力</translation>
     </message>
     <message>
         <location filename="../dialogs/command_palette.py" line="187"/>
         <source>No matching command</source>
-        <translation type="unfinished"></translation>
+        <translation>一致するコマンドはありません</translation>
     </message>
     <message>
         <location filename="../dialogs/command_palette.py" line="191"/>
         <source>Enter runs  ·  Esc closes  ·  Up and Down move</source>
-        <translation type="unfinished"></translation>
+        <translation>Enterで実行  ·  Escで閉じる  ·  上下で移動</translation>
     </message>
 </context>
 <context>
@@ -1102,232 +1103,232 @@
     <message>
         <location filename="../dialogs/credits.py" line="20"/>
         <source>Application</source>
-        <translation type="unfinished"></translation>
+        <translation>アプリケーション</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="21"/>
         <source>Engines</source>
-        <translation type="unfinished"></translation>
+        <translation>エンジン</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="22"/>
         <source>Models</source>
-        <translation type="unfinished"></translation>
+        <translation>モデル</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="23"/>
         <source>Lyrics alignment models (one per language)</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞アライメントモデル(言語ごと)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="24"/>
         <source>Training data of the models</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルの学習データ</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="25"/>
         <source>Sounds, fonts and icons</source>
-        <translation type="unfinished"></translation>
+        <translation>サウンド、フォント、アイコン</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="26"/>
         <source>Instrument data</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器データ</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="27"/>
         <source>Online services (only when you ask)</source>
-        <translation type="unfinished"></translation>
+        <translation>オンラインサービス(ご依頼時のみ)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="32"/>
         <source>No license declared</source>
-        <translation type="unfinished"></translation>
+        <translation>ライセンス表記なし</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="33"/>
         <source>Restricted access</source>
-        <translation type="unfinished"></translation>
+        <translation>アクセス制限あり</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="34"/>
         <source>Facts only, nothing copied</source>
-        <translation type="unfinished"></translation>
+        <translation>事実のみ、コピーなし</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="104"/>
         <source>The Python the installers bring</source>
-        <translation type="unfinished"></translation>
+        <translation>インストーラーに同梱されるPython</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="106"/>
         <source>Installs the AI engine on the first start</source>
-        <translation type="unfinished"></translation>
+        <translation>初回起動時にAIエンジンをインストールします</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="111"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノとギターの採譜、コードと同梱の2.0重み</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="114"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
-        <translation type="unfinished"></translation>
+        <translation>音声のコード、NumPyに移植したアルゴリズム</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="116"/>
         <source>Notes of violin and viola, code included in the engine</source>
-        <translation type="unfinished"></translation>
+        <translation>バイオリンとビオラの音符、エンジンに同梱のコード</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="125"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
-        <translation type="unfinished"></translation>
+        <translation>分離したトラックの音符、コードと同梱のONNXモデル</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="127"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカル、ベース、金管、チェロ、コントラバスの音符、コードとONNXモデル</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="137"/>
         <source>BS-RoFormer code included in the separation engine</source>
-        <translation type="unfinished"></translation>
+        <translation>分離エンジンに同梱のBS-RoFormerコード</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="139"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
-        <translation type="unfinished"></translation>
+        <translation>分離エンジンに同梱の音声タグ付けコード(ドラムキットまたはパーカッション)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="160"/>
         <source>Beat tracking, code and published weights</source>
-        <translation type="unfinished"></translation>
+        <translation>ビートトラッキング、コードと公開済みの重み</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="165"/>
         <source>6 stem separation; the original repository is no longer online</source>
-        <translation type="unfinished"></translation>
+        <translation>6ステム分離。元のリポジトリは公開終了しています</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="168"/>
         <source>Lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルとバッキングボーカル</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="172"/>
         <source>6 drum pieces; the original repository is no longer online</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラム6種。元のリポジトリは公開終了しています</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="176"/>
         <source>Instruments inside &quot;other&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」に含まれる楽器</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="179"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキットとオーケストラのパーカッションを区別します(CPUで実行)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="182"/>
         <source>Mode detection</source>
-        <translation type="unfinished"></translation>
+        <translation>モード検出</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="184"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="188"/>
         <source>Voice activity in WhisperX</source>
-        <translation type="unfinished"></translation>
+        <translation>WhisperXの音声区間検出</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="191"/>
         <source>Notes of bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>弓弦楽器の音符</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="229"/>
         <source>General MIDI soundfont for the instruments without samples</source>
-        <translation type="unfinished"></translation>
+        <translation>サウンドフォントのない楽器用のGeneral MIDIサウンドフォント</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="232"/>
         <source>General MIDI soundfont included with the installers</source>
-        <translation type="unfinished"></translation>
+        <translation>インストーラーに同梱のGeneral MIDIサウンドフォント</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="234"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>GeneralUser GSが未インストールの場合に使うシステムのサウンドフォント</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="236"/>
         <source>Orchestral instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>オーケストラ楽器</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="238"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
-        <translation type="unfinished"></translation>
+        <translation>ハープ、ハープシコード、リコーダー、シロフォン、ビブラフォン</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="240"/>
         <source>Drums and percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムとパーカッション</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="242"/>
         <source>Saxophones</source>
-        <translation type="unfinished"></translation>
+        <translation>サクソフォン</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="245"/>
         <source>Electric basses</source>
-        <translation type="unfinished"></translation>
+        <translation>エレキベース</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="247"/>
         <source>Guitars, mandolin and bouzouki</source>
-        <translation type="unfinished"></translation>
+        <translation>ギター、マンドリン、ブズーキ</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="249"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>シンセサイザー</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="251"/>
         <source>Double bass</source>
-        <translation type="unfinished"></translation>
+        <translation>コントラバス</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="257"/>
         <source>Drawn for Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio用に描き下ろし</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="263"/>
         <source>Consulted to check the bandoneon layout</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドネオンの配列を確認するために参照</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="265"/>
         <source>Drum note numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムのノート番号</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="268"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio用に書き下ろし。音楽家による確認が必要です</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="271"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>サーバーのコード。歌詞検索は、LRCLIBで「歌詞を検索」を押したときのみ行われます。歌詞にはライセンス表記がなく、権利は作者に帰属します</translation>
     </message>
 </context>
 <context>
@@ -1335,47 +1336,47 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="25"/>
         <source>Almost silent</source>
-        <translation type="unfinished"></translation>
+        <translation>ほぼ無音</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="26"/>
         <source>Leak from another</source>
-        <translation type="unfinished"></translation>
+        <translation>他からの混入</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="27"/>
         <source>Same as another</source>
-        <translation type="unfinished"></translation>
+        <translation>他と同じ</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="28"/>
         <source>Too little</source>
-        <translation type="unfinished"></translation>
+        <translation>小さすぎる</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="29"/>
         <source>You removed it</source>
-        <translation type="unfinished"></translation>
+        <translation>削除済み</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="35"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>標準</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="36"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>高</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="37"/>
         <source>Very high</source>
-        <translation type="unfinished"></translation>
+        <translation>非常に高</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="38"/>
         <source>Highest</source>
-        <translation type="unfinished"></translation>
+        <translation>最高</translation>
     </message>
 </context>
 <context>
@@ -1383,27 +1384,27 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="164"/>
         <source>Sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>感度</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="223"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
-        <translation type="unfinished"></translation>
+        <translation>分離されたトラックや楽器が、どれくらい小さくても残すかを決めます。高くするほど多く残ります(他の楽器からの混入も増えます)。再分離せずに数秒でトラックを振り分け直し、復元または削除した内容は保持されます</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="236"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
-        <translation type="unfinished"></translation>
+        <translation>分離で見つかったもののトラックとして残さなかったもの(ほぼ無音または混入)と、その理由</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="240"/>
         <source>QUESTIONS ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>確認事項 ({count})</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="242"/>
         <source>Discarded ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>破棄 ({count})</translation>
     </message>
 </context>
 <context>
@@ -1412,705 +1413,705 @@
         <location filename="../ui/data_names.py" line="21"/>
         <location filename="../ui/data_names.py" line="102"/>
         <source>Violin</source>
-        <translation type="unfinished"></translation>
+        <translation>バイオリン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="22"/>
         <location filename="../ui/data_names.py" line="103"/>
         <source>Viola</source>
-        <translation type="unfinished"></translation>
+        <translation>ビオラ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="23"/>
         <location filename="../ui/data_names.py" line="104"/>
         <source>Cello</source>
-        <translation type="unfinished"></translation>
+        <translation>チェロ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="24"/>
         <location filename="../ui/data_names.py" line="105"/>
         <source>Double bass</source>
-        <translation type="unfinished"></translation>
+        <translation>コントラバス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="25"/>
         <source>Trumpet in B flat</source>
-        <translation type="unfinished"></translation>
+        <translation>B♭トランペット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="26"/>
         <source>Trumpet in C</source>
-        <translation type="unfinished"></translation>
+        <translation>Cトランペット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="27"/>
         <source>Flugelhorn</source>
-        <translation type="unfinished"></translation>
+        <translation>フリューゲルホルン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="28"/>
         <source>French horn in F</source>
-        <translation type="unfinished"></translation>
+        <translation>Fホルン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="29"/>
         <source>Tenor trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>テナートロンボーン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="30"/>
         <source>Bass trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>バストロンボーン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="31"/>
         <source>Euphonium</source>
-        <translation type="unfinished"></translation>
+        <translation>ユーフォニアム</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="32"/>
         <location filename="../ui/data_names.py" line="135"/>
         <source>Tuba</source>
-        <translation type="unfinished"></translation>
+        <translation>チューバ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="33"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>ギター</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="34"/>
         <source>7-string guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>7弦ギター</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="35"/>
         <source>12-string guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>12弦ギター</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="36"/>
         <source>4-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>4弦ベース</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="37"/>
         <source>5-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>5弦ベース</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="38"/>
         <source>6-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>6弦ベース</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="39"/>
         <source>Fretless bass</source>
-        <translation type="unfinished"></translation>
+        <translation>フレットレスベース</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="40"/>
         <location filename="../ui/data_names.py" line="112"/>
         <source>Ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>ウクレレ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="41"/>
         <source>Baritone ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>バリトンウクレレ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="42"/>
         <location filename="../ui/data_names.py" line="110"/>
         <source>Mandolin</source>
-        <translation type="unfinished"></translation>
+        <translation>マンドリン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="43"/>
         <source>5-string banjo</source>
-        <translation type="unfinished"></translation>
+        <translation>5弦バンジョー</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="44"/>
         <source>Charango</source>
-        <translation type="unfinished"></translation>
+        <translation>チャランゴ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="45"/>
         <source>Venezuelan cuatro</source>
-        <translation type="unfinished"></translation>
+        <translation>ベネズエラ・クアトロ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="46"/>
         <source>Irish bouzouki</source>
-        <translation type="unfinished"></translation>
+        <translation>アイリッシュ・ブズーキ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="47"/>
         <source>Cavaquinho</source>
-        <translation type="unfinished"></translation>
+        <translation>カヴァキーニョ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="48"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線譜</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="49"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ譜</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="50"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>ロール</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="51"/>
         <source>10-hole diatonic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>10穴ダイアトニック・ハーモニカ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="52"/>
         <source>12-hole chromatic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>12穴クロマチック・ハーモニカ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="53"/>
         <source>16-hole chromatic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>16穴クロマチック・ハーモニカ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="54"/>
         <location filename="../ui/data_names.py" line="117"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="55"/>
         <location filename="../ui/data_names.py" line="119"/>
         <source>Organ</source>
-        <translation type="unfinished"></translation>
+        <translation>オルガン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="56"/>
         <location filename="../ui/data_names.py" line="121"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>シンセサイザー</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="57"/>
         <location filename="../ui/data_names.py" line="120"/>
         <source>Harpsichord</source>
-        <translation type="unfinished"></translation>
+        <translation>ハープシコード</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="58"/>
         <source>Melodica</source>
-        <translation type="unfinished"></translation>
+        <translation>メロディカ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="59"/>
         <source>Accordion, piano side</source>
-        <translation type="unfinished"></translation>
+        <translation>アコーディオン(ピアノ側)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="60"/>
         <source>Accordion, Stradella bass</source>
-        <translation type="unfinished"></translation>
+        <translation>アコーディオン(ストラデラ・ベース)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="61"/>
         <source>Button accordion</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン式アコーディオン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="62"/>
         <source>Bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドネオン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="63"/>
         <location filename="../ui/data_names.py" line="114"/>
         <source>Harp</source>
-        <translation type="unfinished"></translation>
+        <translation>ハープ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="64"/>
         <source>Drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="65"/>
         <location filename="../ui/data_names.py" line="142"/>
         <source>Congas</source>
-        <translation type="unfinished"></translation>
+        <translation>コンガ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="66"/>
         <source>Bongos</source>
-        <translation type="unfinished"></translation>
+        <translation>ボンゴ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="67"/>
         <source>Timbales</source>
-        <translation type="unfinished"></translation>
+        <translation>ティンバレス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="68"/>
         <source>Peruvian cajon</source>
-        <translation type="unfinished"></translation>
+        <translation>ペルー式カホン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="69"/>
         <source>Bombo legüero</source>
-        <translation type="unfinished"></translation>
+        <translation>ボンボ・レグエロ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="70"/>
         <source>Guiro, maracas, claves and cowbell</source>
-        <translation type="unfinished"></translation>
+        <translation>ギロ、マラカス、クラベス、カウベル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="71"/>
         <location filename="../ui/data_names.py" line="145"/>
         <source>Orchestral timpani</source>
-        <translation type="unfinished"></translation>
+        <translation>オーケストラ・ティンパニ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="72"/>
         <source>Xylophone</source>
-        <translation type="unfinished"></translation>
+        <translation>シロフォン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="73"/>
         <location filename="../ui/data_names.py" line="148"/>
         <source>Marimba</source>
-        <translation type="unfinished"></translation>
+        <translation>マリンバ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="74"/>
         <source>Vibraphone</source>
-        <translation type="unfinished"></translation>
+        <translation>ビブラフォン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="75"/>
         <location filename="../ui/data_names.py" line="147"/>
         <source>Glockenspiel</source>
-        <translation type="unfinished"></translation>
+        <translation>グロッケンシュピール</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="76"/>
         <source>Soprano</source>
-        <translation type="unfinished"></translation>
+        <translation>ソプラノ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="77"/>
         <source>Mezzo-soprano</source>
-        <translation type="unfinished"></translation>
+        <translation>メゾソプラノ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="78"/>
         <source>Contralto</source>
-        <translation type="unfinished"></translation>
+        <translation>コントラルト</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="79"/>
         <source>Tenor</source>
-        <translation type="unfinished"></translation>
+        <translation>テナー</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="80"/>
         <source>Baritone</source>
-        <translation type="unfinished"></translation>
+        <translation>バリトン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="81"/>
         <source>Bass voice</source>
-        <translation type="unfinished"></translation>
+        <translation>バス(声)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <source>Choir</source>
-        <translation type="unfinished"></translation>
+        <translation>合唱</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
         <location filename="../ui/data_names.py" line="126"/>
         <source>Flute</source>
-        <translation type="unfinished"></translation>
+        <translation>フルート</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
         <source>Piccolo</source>
-        <translation type="unfinished"></translation>
+        <translation>ピッコロ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="85"/>
         <source>Soprano recorder</source>
-        <translation type="unfinished"></translation>
+        <translation>ソプラノ・リコーダー</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="86"/>
         <source>Quena</source>
-        <translation type="unfinished"></translation>
+        <translation>ケーナ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="87"/>
         <source>Clarinet in B flat</source>
-        <translation type="unfinished"></translation>
+        <translation>B♭クラリネット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="88"/>
         <source>Bass clarinet</source>
-        <translation type="unfinished"></translation>
+        <translation>バスクラリネット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="89"/>
         <location filename="../ui/data_names.py" line="128"/>
         <source>Oboe</source>
-        <translation type="unfinished"></translation>
+        <translation>オーボエ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="90"/>
         <source>English horn</source>
-        <translation type="unfinished"></translation>
+        <translation>イングリッシュホルン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="91"/>
         <location filename="../ui/data_names.py" line="129"/>
         <source>Bassoon</source>
-        <translation type="unfinished"></translation>
+        <translation>ファゴット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="92"/>
         <source>Soprano saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>ソプラノサックス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="93"/>
         <source>Alto saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>アルトサックス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="94"/>
         <source>Tenor saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>テナーサックス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="95"/>
         <source>Baritone saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>バリトンサックス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="100"/>
         <source>Strings</source>
-        <translation type="unfinished"></translation>
+        <translation>ストリングス</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="101"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>弓弦楽器</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="106"/>
         <source>Guitars</source>
-        <translation type="unfinished"></translation>
+        <translation>ギター(複数)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="107"/>
         <source>Acoustic guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>アコースティックギター</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="108"/>
         <source>Electric guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>エレキギター</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="109"/>
         <source>Dobro</source>
-        <translation type="unfinished"></translation>
+        <translation>ドブロ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="111"/>
         <source>Banjo</source>
-        <translation type="unfinished"></translation>
+        <translation>バンジョー</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="113"/>
         <source>Sitar</source>
-        <translation type="unfinished"></translation>
+        <translation>シタール</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="115"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>ベース</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="116"/>
         <source>Keyboards</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="118"/>
         <source>Digital piano</source>
-        <translation type="unfinished"></translation>
+        <translation>デジタルピアノ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="122"/>
         <source>Accordion or bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>アコーディオンまたはバンドネオン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="123"/>
         <source>Harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニカ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="124"/>
         <source>Winds</source>
-        <translation type="unfinished"></translation>
+        <translation>管楽器</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="125"/>
         <source>Woodwinds</source>
-        <translation type="unfinished"></translation>
+        <translation>木管楽器</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="127"/>
         <source>Clarinet</source>
-        <translation type="unfinished"></translation>
+        <translation>クラリネット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="130"/>
         <source>Saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>サクソフォン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="131"/>
         <source>Brass</source>
-        <translation type="unfinished"></translation>
+        <translation>金管楽器</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="132"/>
         <source>Trumpet</source>
-        <translation type="unfinished"></translation>
+        <translation>トランペット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="133"/>
         <source>Trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>トロンボーン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="134"/>
         <source>French horn</source>
-        <translation type="unfinished"></translation>
+        <translation>ホルン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="136"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラム</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="137"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>キック</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="138"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>スネア</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="139"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>ハイハット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="140"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>タム</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="141"/>
         <source>Percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>パーカッション</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="143"/>
         <source>Tambourine</source>
-        <translation type="unfinished"></translation>
+        <translation>タンバリン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="144"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>トライアングル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="146"/>
         <source>Bells</source>
-        <translation type="unfinished"></translation>
+        <translation>ベル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="149"/>
         <source>Wind chimes</source>
-        <translation type="unfinished"></translation>
+        <translation>ウィンドチャイム</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="150"/>
         <source>Vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="151"/>
         <source>Lead vocal</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="152"/>
         <source>Backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>バッキングボーカル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="157"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>標準</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="158"/>
         <source>Drop D</source>
-        <translation type="unfinished"></translation>
+        <translation>ドロップD</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="159"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>リニア</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="160"/>
         <source>Fifths</source>
-        <translation type="unfinished"></translation>
+        <translation>5度</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="161"/>
         <source>Re-entrant</source>
-        <translation type="unfinished"></translation>
+        <translation>リエントラント</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="166"/>
         <source>Accordion or bandoneon (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>アコーディオンまたはバンドネオン(不確か)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="167"/>
         <source>Bass or double bass (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>ベースまたはコントラバス(不確か)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
         <source>Harpsichord (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>ハープシコード(不確か)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
         <source>Viola or violin (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>ビオラまたはバイオリン(不確か)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="170"/>
         <source>Oboe or English horn (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>オーボエまたはイングリッシュホルン(不確か)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
         <source>Harmonica or melodica (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニカまたはメロディカ(不確か)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="174"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドネオン、アコーディオン、コンチェルティーナのどれですか? バンドネオンの音色ではどれも似て聞こえます。</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="176"/>
         <source>Is it an electric bass or a double bass?</source>
-        <translation type="unfinished"></translation>
+        <translation>エレキベースとコントラバスのどちらですか?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="177"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
-        <translation type="unfinished"></translation>
+        <translation>ハープシコードですか、それとも撥弦のように聞こえる鍵盤楽器(ピアノ、ギター、ハープ)ですか?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="179"/>
         <source>Is it a viola or a violin playing low?</source>
-        <translation type="unfinished"></translation>
+        <translation>低音域を弾いているのはビオラですか、バイオリンですか?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="180"/>
         <source>Is it an oboe or an English horn?</source>
-        <translation type="unfinished"></translation>
+        <translation>オーボエとイングリッシュホルンのどちらですか?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="181"/>
         <source>Is it a harmonica or a melodica?</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニカとメロディカのどちらですか?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="184"/>
         <source>{name} (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}(不確か)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="186"/>
+        <location filename="../ui/data_names.py" line="187"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルは{name}を他の楽器と区別できません。どれですか?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="188"/>
+        <location filename="../ui/data_names.py" line="189"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
-        <translation type="unfinished"></translation>
+        <translation>同じ音が他の系統のヘッドでも検出されました: {names}。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
+        <location filename="../ui/data_names.py" line="193"/>
         <source>Concertina</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/data_names.py" line="195"/>
-        <source>Drum kit or percussion (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>コンチェルティーナ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="196"/>
-        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
-        <translation type="unfinished"></translation>
+        <source>Drum kit or percussion (doubtful)</source>
+        <translation>ドラムキットまたはパーカッション(不確か)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
-        <source>Separated piano</source>
-        <translation type="unfinished"></translation>
+        <location filename="../ui/data_names.py" line="197"/>
+        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
+        <translation>ドラムのトラックは、ドラムキットですか、オーケストラのパーカッション(ティンパニ、バスドラム、シンバル)ですか? ドラムキットは各パーツに分けられ、パーカッションはそのまま残ります。</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="229"/>
-        <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <source>Separated piano</source>
+        <translation>分離したピアノ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="230"/>
-        <source>Score (notation)</source>
-        <translation type="unfinished"></translation>
+        <source>Audio</source>
+        <translation>音声</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="231"/>
-        <source>Score (OMR)</source>
-        <translation type="unfinished"></translation>
+        <source>Score (notation)</source>
+        <translation>楽譜(記譜)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="232"/>
+        <source>Score (OMR)</source>
+        <translation>楽譜(OMR)</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIファイル</translation>
     </message>
 </context>
 <context>
@@ -2118,32 +2119,32 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="91"/>
         <source>Recover</source>
-        <translation type="unfinished"></translation>
+        <translation>復元</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="112"/>
         <source>You removed it: it sounds inside Other</source>
-        <translation type="unfinished"></translation>
+        <translation>削除済み: 「その他」の中で鳴っています</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="113"/>
         <source>{kind}, {level} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{kind}、{level} dB</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="118"/>
         <source>Bring it back as a track of the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーのトラックとして戻す</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="120"/>
         <source>Bring it back as a track of its own inside Other</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」の中の独立したトラックとして戻す</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="121"/>
         <source>Its audio was not kept (more than 30 dB below Other): it cannot be recovered</source>
-        <translation type="unfinished"></translation>
+        <translation>音声が保存されていません(「その他」より30 dB以上小さい): 復元できません</translation>
     </message>
 </context>
 <context>
@@ -2152,52 +2153,52 @@
         <location filename="../viewers/song_viewer_options.py" line="62"/>
         <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>レーン</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="63"/>
         <source>One lane per piece of the kit</source>
-        <translation type="unfinished"></translation>
+        <translation>キットのパーツごとに1レーン</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="64"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線譜</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="65"/>
         <source>The hits on a drum staff</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラム譜の打音</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Kit</source>
-        <translation type="unfinished"></translation>
+        <translation>キット</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="70"/>
         <source>Show the drum kit lighting up with each hit</source>
-        <translation type="unfinished"></translation>
+        <translation>打つたびにドラムキットが光る様子を表示します</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="73"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>オン</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>Pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>パーツ</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="84"/>
         <source>Choose which pieces to show</source>
-        <translation type="unfinished"></translation>
+        <translation>表示するパーツを選択</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="87"/>
         <source>All pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのパーツ</translation>
     </message>
 </context>
 <context>
@@ -2205,44 +2206,44 @@
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="87"/>
         <source>Crash</source>
-        <translation type="unfinished"></translation>
+        <translation>クラッシュ</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="88"/>
         <source>Ride</source>
-        <translation type="unfinished"></translation>
+        <translation>ライド</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="89"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>ハイハット</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="90"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>タム</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="91"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>スネア</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="92"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>キック</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="99"/>
         <source>&amp;</source>
         <comment>the off-beat eighth when counting 1 &amp; 2 &amp;</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="468"/>
         <location filename="../viewers/drums/drum_viewer.py" line="503"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラム</translation>
     </message>
 </context>
 <context>
@@ -2250,22 +2251,22 @@
     <message>
         <location filename="../library/work_dialogs.py" line="214"/>
         <source>Edit work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を編集</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="217"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>不明</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="220"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>タイトル</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="221"/>
         <source>Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>アーティスト</translation>
     </message>
 </context>
 <context>
@@ -2273,107 +2274,107 @@
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="48"/>
         <source>AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジン</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="54"/>
         <source>Looking at your computer...</source>
-        <translation type="unfinished"></translation>
+        <translation>お使いのコンピューターを確認中...</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="64"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>あとで</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="65"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードを停止: 次回Zapada Studioを起動したときに再開します</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="67"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>隠す</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="68"/>
         <source>Keep downloading in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブパネルでダウンロードを続ける</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="70"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="73"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="98"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studioはプロセッサー用のAIエンジンをダウンロードします。ダウンロード {download}、ディスク使用量 {disk}。</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="101"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>{gpu}が見つかりました。Zapada StudioがAIエンジンをダウンロードします。ダウンロード {download}、ディスク使用量 {disk}。</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="108"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ディスクの空き容量が足りません。必要 {needed}、空き {free}。容量を空けてから、Zapada Studioを再起動してください。</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="116"/>
         <source>Could not prepare the AI engine download: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンのダウンロードを準備できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>its driver is too old; update it to use the card</source>
-        <translation type="unfinished"></translation>
+        <translation>ドライバーが古すぎます。カードを使うには更新してください</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="122"/>
         <source>it is too old for PyTorch</source>
-        <translation type="unfinished"></translation>
+        <translation>PyTorchには古すぎます</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="123"/>
         <source>your user is not in the render group</source>
-        <translation type="unfinished"></translation>
+        <translation>ユーザーがrenderグループに入っていません</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="124"/>
         <source>PyTorch has no engine for this AMD family</source>
-        <translation type="unfinished"></translation>
+        <translation>PyTorchにこのAMDファミリー向けのエンジンがありません</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="125"/>
         <source>it did not answer the test</source>
-        <translation type="unfinished"></translation>
+        <translation>テストに応答しませんでした</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they work the same, only slower.</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィックスカード{gpu}を使用できませんでした({reason})。エンジンはプロセッサーで動作します。動作は同じですが、遅くなります。</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="138"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンをインストール</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="158"/>
         <source>The AI engine is ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンの準備ができました。</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="163"/>
         <source>The AI engine could not be installed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンをインストールできませんでした: {error}</translation>
     </message>
 </context>
 <context>
@@ -2381,1355 +2382,1362 @@
     <message>
         <location filename="../tasks/error_messages.py" line="21"/>
         <source>The work folder name &quot;{name}&quot; is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>作品フォルダー名「{name}」は無効です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="22"/>
         <source>The video frame rate &quot;{value}&quot; is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>動画のフレームレート「{value}」は無効です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="23"/>
         <source>Could not run {tool}</source>
-        <translation type="unfinished"></translation>
+        <translation>{tool}を実行できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="24"/>
         <source>The file has no audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに音声トラックがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="25"/>
         <source>The file has no video track</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに動画トラックがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="26"/>
         <source>YouTube needs a JavaScript runtime (Deno or Node) and none is installed</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTubeにはJavaScriptランタイム(DenoまたはNode)が必要ですが、インストールされていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="28"/>
         <source>The download finished without reporting its file</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードは完了しましたが、ファイルが報告されませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="29"/>
         <source>The downloaded {stream} file is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードした{stream}ファイルが見つかりません: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="30"/>
         <source>The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードした{stream}が不完全です({expected_bytes}バイト中{actual_bytes}バイト)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="32"/>
         <source>&quot;{source}&quot; is not a link or a file that can be imported</source>
-        <translation type="unfinished"></translation>
+        <translation>「{source}」は、読み込めるリンクでもファイルでもありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="33"/>
         <source>Spotify albums and playlists are not supported, use the link of a single track</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyのアルバムとプレイリストには対応していません。1曲のリンクを使ってください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="35"/>
         <source>No YouTube video was found for &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>「{track}」に合うYouTube動画が見つかりませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="36"/>
         <source>&quot;{source}&quot; is not a Spotify track</source>
-        <translation type="unfinished"></translation>
+        <translation>「{source}」はSpotifyの曲ではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="37"/>
         <source>The Spotify track has no audio to download</source>
-        <translation type="unfinished"></translation>
+        <translation>このSpotifyの曲には、ダウンロードできる音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="38"/>
         <source>Could not download the thumbnail {url}</source>
-        <translation type="unfinished"></translation>
+        <translation>サムネイル{url}をダウンロードできませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="39"/>
         <source>The file has no audio or video streams</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルに音声も動画のストリームもありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="40"/>
         <source>Could not read {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="41"/>
         <source>Spotify returned an empty page</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyが空のページを返しました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="42"/>
         <source>Could not read the Spotify page</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyのページを読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="43"/>
         <source>The Spotify page has no title</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyのページにタイトルがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="44"/>
         <source>Could not read the Spotify response</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyの応答を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="45"/>
         <source>Could not reach {host}</source>
-        <translation type="unfinished"></translation>
+        <translation>{host}に接続できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="46"/>
         <source>Could not read the Spotify track information</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyの曲情報を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="47"/>
         <source>{name} is not a valid MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}は有効なMIDIファイルではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="48"/>
         <source>{name} has no piano notes</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}にはピアノの音符がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="49"/>
         <source>FluidSynth is not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSynthがインストールされていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="50"/>
         <source>No General MIDI soundfont is installed</source>
-        <translation type="unfinished"></translation>
+        <translation>General MIDIサウンドフォントがインストールされていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="51"/>
         <source>FluidSynth failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSynthが失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="52"/>
         <source>sfizz failed to render the instrument (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>sfizzが楽器のレンダリングに失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="53"/>
         <source>{path} does not exist: this source has no MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}が存在しません: このソースにはMIDIファイルがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="54"/>
         <source>Could not normalize the rendered audio</source>
-        <translation type="unfinished"></translation>
+        <translation>レンダリングした音声を正規化できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="55"/>
         <source>Could not save the rendered audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>レンダリングした音声を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="56"/>
         <source>Could not load the notes of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の音符を読み込めませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="57"/>
         <source>Could not render the MIDI of the parts (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>パートのMIDIをレンダリングできませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="59"/>
         <source>The live piano is not installed (libsfizz is missing): playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブピアノがインストールされていません(libsfizzがありません): 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="61"/>
         <source>Could not load the live piano library {path}: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブピアノのライブラリ{path}を読み込めませんでした: 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="63"/>
         <source>The open piano is not installed: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>オープンピアノがインストールされていません: 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="65"/>
         <source>The live piano could not load {path}: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブピアノが{path}を読み込めませんでした: 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="67"/>
         <source>The live piano could not start: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブピアノを起動できませんでした: 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="69"/>
         <source>Could not open the audio output for the live piano: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブピアノ用の音声出力を開けませんでした: 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="71"/>
         <source>The live piano stopped unexpectedly: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブピアノが予期せず停止しました: 代わりにレンダリング済みの音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="73"/>
         <source>The title cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>タイトルは空にできません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="74"/>
         <source>Could not save the title in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>タイトルを{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="75"/>
         <source>The name cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>名前は空にできません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="76"/>
         <source>A project already exists at {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}にプロジェクトがすでにあります</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="77"/>
         <source>{path} is not a quick work inside {quick_root}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}は{quick_root}内のクイック作品ではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="78"/>
         <source>The work file is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>作品ファイルが見つかりません: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="79"/>
         <source>{path} already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}はすでに存在します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="80"/>
         <source>Could not move {path} to the trash</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}をごみ箱に移動できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="81"/>
         <source>Importing a score needs the score file</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み込むには楽譜ファイルが必要です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="82"/>
         <source>Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only)</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器の分離には空きメモリを報告するGPUが必要ですが、使用できるものがありません(またはプロセッサーがCPUのみに設定されています)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="85"/>
         <source>The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB: close other programs that use it and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>GPUの空きは{free_mb} MBで、楽器の分離には{needed_mb} MB必要です。GPUを使っている他のプログラムを閉じて、もう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="88"/>
         <source>The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>GPUのメモリが不足しました。GPUを使っているプログラム(ブラウザー、ゲーム、動画編集ソフトなど)を閉じて、「再試行」を押してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="91"/>
         <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の書き起こしには空きメモリを報告するGPUが必要ですが、使用できるものがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="94"/>
         <source>The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB: close other programs that use it and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>GPUの空きは{free_mb} MBで、歌詞の書き起こしには{needed_mb} MB必要です。GPUを使っている他のプログラムを閉じて、もう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="97"/>
         <source>The lyrics language set in the work is not a valid language code</source>
-        <translation type="unfinished"></translation>
+        <translation>作品に設定された歌詞の言語は、有効な言語コードではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="99"/>
         <source>The lead vocals track is missing, so there are no lyrics to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルのトラックがないため、書き起こす歌詞がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="101"/>
         <source>The lead vocals track is silent, so there are no lyrics to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルのトラックが無音のため、書き起こす歌詞がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="104"/>
         <source>Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の単語のタイミングを取るモデルを{url}からダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="107"/>
         <source>The model file {path} is not the official one (its checksum does not match the model at {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルファイル{path}は公式のものではありません(チェックサムが{origin}のモデルと一致しません)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="110"/>
         <source>The lyrics in {path} were corrected by hand and are not replaced unless you ask for it</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の歌詞は手作業で修正されているため、ご指示がない限り置き換えません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="113"/>
         <source>Could not read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="114"/>
         <source>Could not read the chords file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>コードファイル{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="115"/>
         <source>Could not find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のセクションを検出できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="116"/>
         <source>Could not read the song sections file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のセクションファイル{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="117"/>
         <source>The song sections in {path} were corrected by hand and are not replaced unless you ask for it</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の曲のセクションは手作業で修正されているため、ご指示がない限り置き換えません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="120"/>
         <source>Could not read the lyrics file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞ファイル{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="121"/>
         <source>The lyrics text has no lines</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞のテキストに行がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="122"/>
         <source>Could not read the lyrics file {path}: it must be a text or .lrc file</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞ファイル{path}を読み取れませんでした: テキストまたは.lrcファイルである必要があります</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="124"/>
         <source>The chosen lyrics are missing or damaged ({path}): choose them again</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="126"/>
-        <source>LRCLIB asked to wait: try again in {seconds} seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した歌詞が見つからないか、破損しています({path}): もう一度選んでください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="127"/>
         <source>Could not reach LRCLIB at {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>{url}のLRCLIBに接続できませんでした。インターネット接続を確認して、もう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="130"/>
         <source>LRCLIB answered something that is not a list of lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBが歌詞の一覧ではない応答を返しました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="131"/>
         <source>Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model</source>
-        <translation type="unfinished"></translation>
+        <translation>タイミングのない歌詞は、この言語({language})では配置できません。タイミング付きの.lrcファイルを使うか、タイミングモデルのある言語を選んでください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="135"/>
         <source>Pick the language of the lyrics before using your own text</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のテキストを使う前に、歌詞の言語を選んでください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="137"/>
         <source>Could not read the pitch of the voice in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の声のピッチを読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="138"/>
         <source>The separation did not produce all the instrument tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>分離で、すべての楽器トラックが作成されませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="139"/>
         <source>An extra separation source is not written as track=file</source>
-        <translation type="unfinished"></translation>
+        <translation>追加の分離ソースが「track=file」の形式で書かれていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="140"/>
         <source>The model file {path} is missing (official origin: {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルファイル{path}が見つかりません(公式の入手先: {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="141"/>
         <source>The model file {path} is not the official one (its checksum does not match the published one at {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルファイル{path}は公式のものではありません(チェックサムが{origin}で公開されているものと一致しません)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="144"/>
         <source>Could not download the model file {name} from {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルファイル{name}を{url}からダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="147"/>
         <source>Could not save the model file {name} in {path}: check that the disk has free space and can be written</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルファイル{name}を{path}に保存できませんでした。ディスクに空き容量があり、書き込み可能か確認してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="150"/>
         <source>There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}のディスクにモデル用の空き容量が足りません。必要 {needed_mb} MB、空き {free_mb} MB</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="153"/>
         <source>Could not detect the kind of music of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の音楽の種類を判定できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the separated instrument tracks: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>分離した楽器トラックを読み取れませんでした: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="155"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器トラック{path}を読み取れませんでした: 代わりに元の音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="157"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器トラック{path}のサンプルレートが他と異なります: 代わりに元の音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="160"/>
         <source>The time stretcher (Rubber Band) is not available: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>タイムストレッチ(Rubber Band)が利用できません: 代わりに元の音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="162"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックミックス用の音声出力を開けませんでした: 代わりに元の音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="164"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックミキサーが予期せず停止しました: 代わりに元の音声を再生します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="166"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品に保存されたトラックミックスが無効です: 初期のミックスから始めます</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="168"/>
         <source>Could not save the optimized mix in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化したミックスを{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="170"/>
         <source>This work has no audio to put in the video</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には、動画に入れる音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="171"/>
         <source>This work has no original video to show above the viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には、ビューアーの上に表示する元の動画がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="172"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
-        <translation type="unfinished"></translation>
+        <translation>{start}秒から{end}秒の範囲は、作品の中にありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="173"/>
         <source>Choose at least one viewer or the original video for the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画には、ビューアーを1つ以上、または元の動画を選んでください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="175"/>
         <source>There is no viewer called {viewer}</source>
-        <translation type="unfinished"></translation>
+        <translation>{viewer}という名前のビューアーはありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="176"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>{viewer}ビューアーではパート{part}を表示できません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="177"/>
         <source>This work has no part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはパート{part}がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="178"/>
         <source>The video encoder ({encoder}) failed</source>
-        <translation type="unfinished"></translation>
+        <translation>動画エンコーダー({encoder})が失敗しました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="179"/>
         <source>Drawing the video frames failed</source>
-        <translation type="unfinished"></translation>
+        <translation>動画フレームの描画に失敗しました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="180"/>
         <source>Could not save the video in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="181"/>
         <source>Choose the mix or at least one track to export</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出すミックスまたはトラックを1つ以上選んでください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="182"/>
         <source>This work has no track {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはトラック{track}がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="183"/>
         <source>The audio format {format} is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>音声形式{format}には対応していません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="184"/>
         <source>Could not save the audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="185"/>
         <source>This work has no original audio to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には、クリーニングできる元の音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not save the cleaned audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>クリーニングした音声を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="187"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」に含まれる楽器を読み取れませんでした({path}): 分離したトラックのみ表示します</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="189"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポは毎分{minimum}から{maximum}拍の間で指定してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="191"/>
         <source>The score has no MusicXML file yet: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜にはまだMusicXMLファイルがありません: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="192"/>
         <source>Could not read the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜{name}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="193"/>
         <source>The score {name} has no piano notes</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜{name}にはピアノの音符がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
         <source>The score format {suffix} is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜形式{suffix}には対応していません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
         <source>The score import failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜の読み込みに失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not draw the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜{name}を描画できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not make the thumbnail of the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜{name}のサムネイルを作成できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
         <source>Could not encode the image tile {tile}</source>
-        <translation type="unfinished"></translation>
+        <translation>画像タイル{tile}をエンコードできませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="199"/>
         <source>This work has no audio for the track {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはトラック{track}の音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="200"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>音符ファイル{path}は未対応のバージョン({version})です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="202"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIファイル{path}は1拍あたり{found}ティックですが、{expected}が必要です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="204"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>手のファイル{path}は未対応のバージョン({version})です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="206"/>
         <source>Could not read the hands file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>手のファイル{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="207"/>
         <source>The downbeats in {path} are not a list</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}のダウンビートがリストではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="208"/>
         <source>The tempo map times do not increase</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポマップの時刻が増加していません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="209"/>
         <source>There are too few downbeats to build a tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポマップを作るにはダウンビートが少なすぎます</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="210"/>
         <source>The beats file is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>拍のファイルがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="211"/>
         <source>There are too few beats to build the grid</source>
-        <translation type="unfinished"></translation>
+        <translation>グリッドを作るには拍が少なすぎます</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="212"/>
         <source>The downbeats are missing</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンビートがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
         <source>There are no notes to measure the tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポを測る音符がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="214"/>
         <source>The beat detection model is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>ビート検出モデルが見つかりません: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="215"/>
         <source>Could not read the notes {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>音符{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="216"/>
         <source>No notes file was found in {directory}</source>
-        <translation type="unfinished"></translation>
+        <translation>{directory}に音符ファイルが見つかりませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="217"/>
         <source>The notes of {source} are empty</source>
-        <translation type="unfinished"></translation>
+        <translation>{source}の音符が空です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes fall outside the span of the tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>音符がテンポマップの範囲外にあります</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="219"/>
         <source>MuseScore is not installed ({path})</source>
-        <translation type="unfinished"></translation>
+        <translation>MuseScoreがインストールされていません({path})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="126"/>
+        <source>LRCLIB asked to wait: try again in {seconds} s</source>
+        <translation>LRCLIBから待つよう求められました。{seconds}秒後にもう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="220"/>
-        <source>MuseScore did not finish in {seconds} seconds</source>
-        <translation type="unfinished"></translation>
+        <source>MuseScore did not finish in {seconds} s</source>
+        <translation>MuseScoreが{seconds}秒以内に終了しませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>MuseScoreが失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="222"/>
         <source>Audiveris is not installed ({path})</source>
-        <translation type="unfinished"></translation>
+        <translation>Audiverisがインストールされていません({path})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Audiverisが失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="224"/>
         <source>{addon} cannot be installed on {platform}</source>
-        <translation type="unfinished"></translation>
+        <translation>{addon}は{platform}にはインストールできません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not unpack the downloaded program</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードしたプログラムを展開できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not read the AI engine list {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンの一覧{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not install the AI engine ({tool})</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジン({tool})をインストールできませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="228"/>
         <source>The AI engine was installed but does not work on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンはインストールされましたが、このコンピューターでは動作しません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="230"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}のディスクにAIエンジン用の空き容量が足りません。必要 {needed_mb} MB、空き {free_mb} MB</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="233"/>
         <source>The view file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>表示設定ファイルは未対応のバージョン({version})です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an invalid value in {field}: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>表示設定ファイルの{field}に無効な値があります: {value}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>表示設定ファイルが無効です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="236"/>
         <source>Could not read {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="237"/>
         <source>{path} does not contain a JSON object</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}にJSONオブジェクトが含まれていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="238"/>
         <source>Could not save {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}を保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="239"/>
         <source>The markers file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーファイルは未対応のバージョン({version})です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not read the markers in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}のマーカーを読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not save the markers in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーを{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="243"/>
         <source>The practice history has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>練習履歴は未対応のバージョン({version})です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="245"/>
         <source>Could not read the practice history in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の練習履歴を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not save the practice history in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>練習履歴を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not read the score sync in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の楽譜との同期情報を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not save the score sync in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜との同期情報を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="249"/>
         <source>The annotations file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈ファイルは未対応のバージョン({version})です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not read the annotations in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の注釈を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not save the annotations in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈を{path}に保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="253"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には、書き出せる音符がまだありません。先にパートを採譜してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not read the notes in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}の音符を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not write the file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル{path}を書き込めませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="256"/>
         <source>{path} is not a valid Zapada package</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}は有効なZapadaパッケージではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="257"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージは未対応のバージョン({version})です。Zapada Studioを更新してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="259"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージに安全でない項目({entry})があったため、開きませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="260"/>
         <source>Could not create the work in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}に作品を作成できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not read the work file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>作品ファイル{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="262"/>
-        <source>Could not read the tempo map {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
-        <source>Transkun could not write the MIDI file</source>
-        <translation type="unfinished"></translation>
+        <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
+        <translation>作品 {path} に Transcripcion フォルダーと Transcription フォルダーの両方があります。どちらか一方だけを残してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="264"/>
-        <source>Not run: a step it needs failed</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the tempo map {path}</source>
+        <translation>テンポマップ{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="265"/>
-        <source>Could not start {script}</source>
-        <translation type="unfinished"></translation>
+        <source>Transkun could not write the MIDI file</source>
+        <translation>TranskunがMIDIファイルを書き込めませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="266"/>
-        <source>MIDI is not available on this computer</source>
-        <translation type="unfinished"></translation>
+        <source>Not run: a step it needs failed</source>
+        <translation>未実行: 必要な手順が失敗しました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="267"/>
-        <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
-        <translation type="unfinished"></translation>
+        <source>Could not start {script}</source>
+        <translation>{script}を起動できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="268"/>
-        <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
-        <translation type="unfinished"></translation>
+        <source>MIDI is not available on this computer</source>
+        <translation>このコンピューターではMIDIを利用できません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="269"/>
-        <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
+        <translation>MIDIキーボード「{port}」の接続が切れました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="270"/>
-        <source>The MIDI output &quot;{port}&quot; was disconnected</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
+        <translation>MIDIキーボード「{port}」は接続されていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="271"/>
-        <source>The MIDI output &quot;{port}&quot; is not connected</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
+        <translation>MIDIキーボード「{port}」を開けませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="272"/>
-        <source>Could not open the MIDI output &quot;{port}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI output &quot;{port}&quot; was disconnected</source>
+        <translation>MIDI出力「{port}」の接続が切れました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="273"/>
-        <source>Audio input is not available on this computer</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI output &quot;{port}&quot; is not connected</source>
+        <translation>MIDI出力「{port}」は接続されていません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="274"/>
-        <source>Could not open the microphone</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the MIDI output &quot;{port}&quot;</source>
+        <translation>MIDI出力「{port}」を開けませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="275"/>
-        <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
-        <translation type="unfinished"></translation>
+        <source>Audio input is not available on this computer</source>
+        <translation>このコンピューターでは音声入力を利用できません</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="276"/>
+        <source>Could not open the microphone</source>
+        <translation>マイクを開けませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="277"/>
-        <source>Too few regular taps: tap along with every click, and try again</source>
-        <translation type="unfinished"></translation>
+        <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
+        <translation>マイクがキャリブレーションのクリック音を拾いませんでした。音量を上げるか、近づけてください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="279"/>
-        <source>The taps came before the click or too long after it: tap exactly with the click</source>
-        <translation type="unfinished"></translation>
+        <source>Too few regular taps: tap along with every click, and try again</source>
+        <translation>規則的なタップが少なすぎます。すべてのクリックに合わせてタップして、もう一度お試しください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="281"/>
-        <source>Could not read the recorded takes of this work</source>
-        <translation type="unfinished"></translation>
+        <source>The taps came before the click or too long after it: tap exactly with the click</source>
+        <translation>タップがクリックより早いか、遅すぎます。クリックにぴったり合わせてタップしてください</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
-        <source>The recorded takes were saved by a newer version of the app</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="283"/>
+        <source>Could not read the recorded takes of this work</source>
+        <translation>この作品の録音テイクを読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="284"/>
-        <source>Could not save the take</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
-        <source>Nothing was recorded: play along while the recording is on</source>
-        <translation type="unfinished"></translation>
+        <source>The recorded takes were saved by a newer version of the app</source>
+        <translation>録音テイクは、より新しいバージョンのアプリで保存されています</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="286"/>
-        <source>That take no longer exists</source>
-        <translation type="unfinished"></translation>
+        <source>Could not save the take</source>
+        <translation>テイクを保存できませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="287"/>
-        <source>Recording needs the separated tracks of the work</source>
-        <translation type="unfinished"></translation>
+        <source>Nothing was recorded: play along while the recording is on</source>
+        <translation>何も録音されませんでした。録音中に一緒に弾いてください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="288"/>
-        <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
-        <translation type="unfinished"></translation>
+        <source>That take no longer exists</source>
+        <translation>そのテイクはもう存在しません</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="289"/>
+        <source>Recording needs the separated tracks of the work</source>
+        <translation>録音には、作品の分離したトラックが必要です</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="290"/>
-        <source>Could not open the camera: the take is recorded with the audio only</source>
-        <translation type="unfinished"></translation>
+        <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
+        <translation>テイクが作品とずれないよう、速度100%、移調なしで録音してください</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="292"/>
-        <source>The camera recording failed: the take was saved with the audio only</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the camera: the take is recorded with the audio only</source>
+        <translation>カメラを開けませんでした: テイクは音声のみで録音されます</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="294"/>
-        <source>None of the takes has a camera video to show</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
-        <source>Could not back up the previous results</source>
-        <translation type="unfinished"></translation>
+        <source>The camera recording failed: the take was saved with the audio only</source>
+        <translation>カメラの録画に失敗しました: テイクは音声のみで保存されました</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="296"/>
-        <source>The work has no audio to transcribe</source>
-        <translation type="unfinished"></translation>
+        <source>None of the takes has a camera video to show</source>
+        <translation>表示できるカメラ動画のあるテイクがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="297"/>
-        <source>The work has no separated track &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>Could not back up the previous results</source>
+        <translation>以前の結果をバックアップできませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="298"/>
-        <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
-        <translation type="unfinished"></translation>
+        <source>The work has no audio to transcribe</source>
+        <translation>この作品には、採譜する音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="299"/>
-        <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
-        <translation type="unfinished"></translation>
+        <source>The work has no separated track &quot;{track}&quot;</source>
+        <translation>この作品には、分離したトラック「{track}」がありません</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="300"/>
+        <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
+        <translation>トラック「{track}」は無音です。採譜するものがありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="301"/>
-        <source>There is no instrument &quot;{instrument}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
+        <translation>「{track}」はセクションの1行です。セクションを採譜するときに一緒に採譜されます</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
-        <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="303"/>
+        <source>There is no instrument &quot;{instrument}&quot;</source>
+        <translation>楽器「{instrument}」はありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="304"/>
-        <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
-        <translation type="unfinished"></translation>
+        <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
+        <translation>楽器「{instrument}」は、トラック「{track}」からは採譜できません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="306"/>
-        <source>The note transcription failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
+        <translation>ドラムキットはまだパーツごとに分離されていません。先にボーカルとドラムを分離してください</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
-        <source>The note transcription model {path} is damaged or is not the expected one</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="308"/>
+        <source>The note transcription failed (exit code {exit_code})</source>
+        <translation>音符の採譜に失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="309"/>
-        <source>Could not read the list of transcribed parts {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
-        <source>The {engine} engine cannot transcribe {instrument}</source>
-        <translation type="unfinished"></translation>
+        <source>The note transcription model {path} is damaged or is not the expected one</source>
+        <translation>音符の採譜モデル{path}が破損しているか、想定されたものではありません</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="311"/>
+        <source>Could not read the list of transcribed parts {path}</source>
+        <translation>採譜したパートの一覧{path}を読み取れませんでした</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="312"/>
+        <source>The {engine} engine cannot transcribe {instrument}</source>
+        <translation>{engine}エンジンは{instrument}を採譜できません</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
-        <source>Could not read the video information (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
-        <source>Could not get the thumbnail (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの保存済みの採譜結果{path}を読み取れませんでした</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="319"/>
-        <source>The YouTube search failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the video information (exit code {exit_code})</source>
+        <translation>動画情報を読み取れませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="320"/>
-        <source>Could not read the list (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not get the thumbnail (exit code {exit_code})</source>
+        <translation>サムネイルを取得できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="321"/>
-        <source>Could not inspect the file (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>The YouTube search failed (exit code {exit_code})</source>
+        <translation>YouTubeの検索に失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="322"/>
-        <source>Could not build the editing video (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the list (exit code {exit_code})</source>
+        <translation>リストを読み取れませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="323"/>
-        <source>Could not extract the audio (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not inspect the file (exit code {exit_code})</source>
+        <translation>ファイルを検査できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="324"/>
-        <source>Could not merge video and audio (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not build the editing video (exit code {exit_code})</source>
+        <translation>編集用の動画を作成できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="325"/>
-        <source>Could not repackage the video (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not extract the audio (exit code {exit_code})</source>
+        <translation>音声を抽出できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="326"/>
-        <source>The video download failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not merge video and audio (exit code {exit_code})</source>
+        <translation>動画と音声を結合できませんでした(終了コード {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="327"/>
+        <source>Could not repackage the video (exit code {exit_code})</source>
+        <translation>動画を再パッケージできませんでした(終了コード {exit_code})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="328"/>
+        <source>The video download failed (exit code {exit_code})</source>
+        <translation>動画のダウンロードに失敗しました(終了コード {exit_code})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The audio download failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>音声のダウンロードに失敗しました(終了コード {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>The audio has decoding errors</source>
-        <translation type="unfinished"></translation>
+        <translation>音声にデコードエラーがあります</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The video has decoding errors</source>
-        <translation type="unfinished"></translation>
+        <translation>動画にデコードエラーがあります</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The step failed</source>
-        <translation type="unfinished"></translation>
+        <translation>手順が失敗しました</translation>
     </message>
 </context>
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="143"/>
+        <location filename="../dialogs/export_dialog.py" line="144"/>
         <source>The part this viewer shows</source>
-        <translation type="unfinished"></translation>
+        <translation>このビューアーが表示するパート</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="161"/>
+        <location filename="../dialogs/export_dialog.py" line="162"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="180"/>
-        <location filename="../dialogs/export_dialog.py" line="183"/>
+        <location filename="../dialogs/export_dialog.py" line="181"/>
+        <location filename="../dialogs/export_dialog.py" line="184"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="185"/>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <source>Landscape</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を書き出し</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="186"/>
-        <source>1920 x 1080, for screens and video sites</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <source>Landscape</source>
+        <translation>横向き</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="188"/>
-        <source>Portrait</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="187"/>
+        <source>1920 x 1080, for screens and video sites</source>
+        <translation>1920 x 1080、画面や動画サイト向け</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="189"/>
+        <source>Portrait</source>
+        <translation>縦向き</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="190"/>
         <source>1080 x 1920, for phones</source>
-        <translation type="unfinished"></translation>
+        <translation>1080 x 1920、スマートフォン向け</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="192"/>
+        <location filename="../dialogs/export_dialog.py" line="193"/>
         <source>{fps} fps</source>
-        <translation type="unfinished"></translation>
+        <translation>{fps} fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="196"/>
+        <location filename="../dialogs/export_dialog.py" line="197"/>
         <source>Show the original video above the viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーの上に元の動画を表示</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="199"/>
+        <location filename="../dialogs/export_dialog.py" line="200"/>
         <source>This work has no video</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には動画がありません</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="202"/>
+        <location filename="../dialogs/export_dialog.py" line="203"/>
         <source>Show the camera video of the takes</source>
-        <translation type="unfinished"></translation>
+        <translation>テイクのカメラ動画を表示</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="205"/>
+        <location filename="../dialogs/export_dialog.py" line="206"/>
         <source>None of the takes has a camera video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="209"/>
-        <location filename="../dialogs/export_dialog.py" line="309"/>
-        <source>Bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラ動画のあるテイクがありません</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="210"/>
-        <source>Bottom left</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="310"/>
+        <source>Bottom right</source>
+        <translation>右下</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="211"/>
-        <source>Top right</source>
-        <translation type="unfinished"></translation>
+        <source>Bottom left</source>
+        <translation>左下</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="212"/>
-        <source>Top left</source>
-        <translation type="unfinished"></translation>
+        <source>Top right</source>
+        <translation>右上</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="311"/>
-        <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="213"/>
+        <source>Top left</source>
+        <translation>左上</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="224"/>
+        <location filename="../dialogs/export_dialog.py" line="312"/>
+        <source>Whole work</source>
+        <translation>作品全体</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="225"/>
         <source>Mark a loop (L) to export only that part</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ(L)を設定すると、その区間だけを書き出せます</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="233"/>
+        <location filename="../dialogs/export_dialog.py" line="234"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="247"/>
-        <source>Orientation</source>
-        <translation type="unfinished"></translation>
+        <translation>選択...</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="248"/>
-        <source>Frame rate</source>
-        <translation type="unfinished"></translation>
+        <source>Orientation</source>
+        <translation>向き</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="249"/>
-        <source>Top viewer</source>
-        <translation type="unfinished"></translation>
+        <source>Frame rate</source>
+        <translation>フレームレート</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="250"/>
-        <source>Bottom viewer</source>
-        <translation type="unfinished"></translation>
+        <source>Top viewer</source>
+        <translation>上のビューアー</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="251"/>
-        <source>Video</source>
-        <translation type="unfinished"></translation>
+        <source>Bottom viewer</source>
+        <translation>下のビューアー</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="252"/>
-        <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <source>Video</source>
+        <translation>動画</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <source>Range</source>
-        <translation type="unfinished"></translation>
+        <source>Camera</source>
+        <translation>カメラ</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="254"/>
+        <source>Range</source>
+        <translation>範囲</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="255"/>
         <source>Save to</source>
-        <translation type="unfinished"></translation>
+        <translation>保存先</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="263"/>
+        <location filename="../dialogs/export_dialog.py" line="264"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出し</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="302"/>
+        <location filename="../dialogs/export_dialog.py" line="303"/>
         <source>the viewers on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ上のビューアー</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="304"/>
-        <location filename="../dialogs/export_dialog.py" line="306"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
+        <location filename="../dialogs/export_dialog.py" line="307"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="319"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Loop A-B</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Bループ</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="321"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Loop {start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ {start} から {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Audio: the original recording</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
-        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>音声: 元の録音</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="330"/>
+        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
+        <translation>音声: 現在のトラックミックス(一緒に弾く、音量、ミュート)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="331"/>
         <source>at {percent}% speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度 {percent}%</translation>
     </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+    <message numerus="yes">
+        <location filename="../dialogs/export_dialog.py" line="333"/>
         <source>transposed {semitones:+d} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>{semitones:+d} 半音移調</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="335"/>
+        <location filename="../dialogs/export_dialog.py" line="336"/>
         <source>pitch and tempo coupled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="342"/>
-        <source>Save the video</source>
-        <translation type="unfinished"></translation>
+        <translation>ピッチとテンポを連動</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="343"/>
+        <source>Save the video</source>
+        <translation>動画を保存</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="344"/>
         <source>MP4 video (*.mp4)</source>
-        <translation type="unfinished"></translation>
+        <translation>MP4動画 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="364"/>
+        <location filename="../dialogs/export_dialog.py" line="365"/>
         <source>Choose 2 different viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>異なるビューアーを2つ選んでください</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="368"/>
+        <location filename="../dialogs/export_dialog.py" line="369"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>{viewer}ビューアーではパート{part}を表示できません</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="371"/>
+        <location filename="../dialogs/export_dialog.py" line="372"/>
         <source>Choose at least one viewer or the original video</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーを1つ以上、または元の動画を選んでください</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="374"/>
+        <location filename="../dialogs/export_dialog.py" line="375"/>
         <source>Choose where to save the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画の保存先を選んでください</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="376"/>
+        <location filename="../dialogs/export_dialog.py" line="377"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
-        <translation type="unfinished"></translation>
+        <translation>ホームフォルダー内のフォルダー(例: ビデオ)を選んでください。ホームフォルダー自体は選べません</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="403"/>
+        <location filename="../dialogs/export_dialog.py" line="404"/>
         <source>Export video: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を書き出し: {work}</translation>
     </message>
 </context>
 <context>
@@ -3737,44 +3745,44 @@
     <message>
         <location filename="../ui/file_filters.py" line="25"/>
         <source>Video, audio, MIDI and scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>動画、音声、MIDI、楽譜 ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="27"/>
         <source>Video ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>動画 ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="28"/>
         <source>Audio ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>音声 ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="29"/>
         <source>MIDI ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="30"/>
         <location filename="../ui/file_filters.py" line="38"/>
         <source>Scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜 ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="31"/>
         <location filename="../ui/file_filters.py" line="43"/>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのファイル (*)</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="39"/>
         <source>Printed or scanned scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>印刷またはスキャンした楽譜 ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="41"/>
         <source>Digital notation ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>デジタル記譜 ({patterns})</translation>
     </message>
 </context>
 <context>
@@ -3782,291 +3790,293 @@
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="38"/>
         <source>R</source>
-        <translation type="unfinished"></translation>
+        <translation>右</translation>
     </message>
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="38"/>
         <source>L</source>
-        <translation type="unfinished"></translation>
+        <translation>左</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="156"/>
         <source>Written {note}</source>
-        <translation type="unfinished"></translation>
+        <translation>記譜音 {note}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="158"/>
         <source>Concert {note}</source>
-        <translation type="unfinished"></translation>
+        <translation>実音 {note}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="164"/>
         <source>Octave shift {octaves:+d}</source>
-        <translation type="unfinished"></translation>
+        <translation>オクターブシフト {octaves:+d}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="177"/>
         <source>Not in the fingering table: no fingering shown</source>
-        <translation type="unfinished"></translation>
+        <translation>運指表にありません: 運指は表示されません</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="180"/>
         <source>Register {register}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
-        <source>(1 alternate)</source>
-        <translation type="unfinished"></translation>
+        <translation>音域 {register}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="185"/>
-        <source>({count} alternates)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>In doubt: {reason}</source>
-        <translation type="unfinished"></translation>
+        <translation>不確か: {reason}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="196"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="194"/>
         <source>No valve or slide gives this note</source>
-        <translation type="unfinished"></translation>
+        <translation>この音が出るバルブやスライドはありません</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="201"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="199"/>
         <source>Harmonica in {key}</source>
-        <translation type="unfinished"></translation>
+        <translation>{key}のハーモニカ</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="204"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="202"/>
         <source>No hole gives this note in this key</source>
-        <translation type="unfinished"></translation>
+        <translation>このキーでは、この音が出る穴はありません</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
+        <source>(%n alternates)</source>
+        <translation>
+            <numerusform>(代替%nつ)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="207"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="792"/>
+        <source>System {system}, %n rows</source>
+        <translation>
+            <numerusform>システム{system}、%n列</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="209"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="797"/>
-        <source>System {system}, {rows} rows</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="215"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="213"/>
         <source>Opening the bellows</source>
-        <translation type="unfinished"></translation>
+        <translation>ふいごを開く</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="216"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
         <source>Closing the bellows</source>
-        <translation type="unfinished"></translation>
+        <translation>ふいごを閉じる</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="240"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="238"/>
         <source>Next: {instrument}</source>
-        <translation type="unfinished"></translation>
+        <translation>次: {instrument}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="254"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="252"/>
         <source>Row {row}, button {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>{row}列、ボタン{number}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="257"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="255"/>
         <source>(also row {row})</source>
-        <translation type="unfinished"></translation>
+        <translation>({row}列でも可)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="266"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="264"/>
         <source>Position {position}</source>
-        <translation type="unfinished"></translation>
+        <translation>ポジション{position}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="271"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="269"/>
         <source>Trigger, valves {valves}</source>
-        <translation type="unfinished"></translation>
+        <translation>トリガー、バルブ{valves}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
+        <source>Trigger, open</source>
+        <translation>トリガー、開放</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="272"/>
-        <source>Trigger, open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="274"/>
         <source>Valves {valves}</source>
-        <translation type="unfinished"></translation>
+        <translation>バルブ{valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="275"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="273"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>開放</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="278"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="276"/>
         <source>(also {options})</source>
-        <translation type="unfinished"></translation>
+        <translation>(他に{options})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="623"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="618"/>
         <source>Blow</source>
-        <translation type="unfinished"></translation>
+        <translation>吹く</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="624"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="619"/>
         <source>Draw</source>
-        <translation type="unfinished"></translation>
+        <translation>吸う</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
+        <source>bend %n semitones</source>
+        <translation>
+            <numerusform>%n半音ベンド</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="286"/>
-        <source>bend 1 semitone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
-        <source>bend {semitones} semitones</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
         <source>slide in</source>
-        <translation type="unfinished"></translation>
+        <translation>スライドイン</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="632"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="627"/>
         <source>Slide</source>
-        <translation type="unfinished"></translation>
+        <translation>スライド</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="692"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="687"/>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="693"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="688"/>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="745"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Opening</source>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="745"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Closing</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="405"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>パートを読み取る楽器</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="412"/>
         <source>the instrument of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの楽器</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="418"/>
         <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
         <source>Written</source>
-        <translation type="unfinished"></translation>
+        <translation>記譜音</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="419"/>
         <source>Show the note as written for this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>この楽器の記譜どおりに音を表示します</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
         <source>Concert</source>
-        <translation type="unfinished"></translation>
+        <translation>実音</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
         <source>Show the note as it sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>実際に鳴る音で表示します</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="433"/>
         <source>System {system}</source>
-        <translation type="unfinished"></translation>
+        <translation>システム{system}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="435"/>
         <source>Layout of the buttons: system {system}</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン配列: システム{system}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
         <source>the button system</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタンのシステム</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
-        <source>{rows} rows</source>
-        <translation type="unfinished"></translation>
+        <source>%n rows</source>
+        <translation>
+            <numerusform>%n列</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
-        <source>Keyboard with {rows} rows of buttons</source>
-        <translation type="unfinished"></translation>
+        <source>Keyboard with %n rows of buttons</source>
+        <translation>
+            <numerusform>%n列のボタン式キーボード</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="449"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
         <source>the number of rows</source>
-        <translation type="unfinished"></translation>
+        <translation>列の数</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="452"/>
+        <source>Rings</source>
+        <translation>リング</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
-        <source>Rings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
         <source>Rings that shrink onto the button about to be pressed</source>
-        <translation type="unfinished"></translation>
+        <translation>次に押すボタンに向かって縮むリング</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="459"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="458"/>
         <source>rings off</source>
-        <translation type="unfinished"></translation>
+        <translation>リングをオフ</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="463"/>
         <source>Key of the harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニカのキー</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="470"/>
         <source>the suggested key</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨キー</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="495"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="494"/>
         <source>Auto ({key})</source>
-        <translation type="unfinished"></translation>
+        <translation>自動({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="662"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="661"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
-        <translation type="unfinished"></translation>
+        <translation>音域から推奨された{instrument}(計算によるもので、誤りの可能性があります)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="665"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="664"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨された{key}のハーモニカ(計算によるもので、誤りの可能性があります)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="668"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="667"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>オクターブシフト {octaves:+d}: この楽器に合わない音があります</translation>
     </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="671"/>
-        <source>{count} notes without a fingering</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_viewers.py" line="670"/>
+        <source>%n notes without a fingering</source>
+        <translation>
+            <numerusform>運指のない音符が%n個あります</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4074,12 +4084,12 @@
     <message>
         <location filename="../viewers/piano/floating_keyboard.py" line="137"/>
         <source>Reset position and size</source>
-        <translation type="unfinished"></translation>
+        <translation>位置とサイズをリセット</translation>
     </message>
     <message>
         <location filename="../viewers/piano/floating_keyboard.py" line="139"/>
         <source>Hide the floating keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>フローティングキーボードを隠す</translation>
     </message>
 </context>
 <context>
@@ -4087,22 +4097,22 @@
     <message>
         <location filename="../tasks/step_labels.py" line="151"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="152"/>
         <source>Read the file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み取る</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="153"/>
         <source>Read the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み取る</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="154"/>
         <source>Prepare video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を準備</translation>
     </message>
 </context>
 <context>
@@ -4110,47 +4120,47 @@
     <message>
         <location filename="../work/work_harmony.py" line="247"/>
         <source>Harmony</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニー</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="249"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取る</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="250"/>
         <source>Find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のセクションを検出</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="255"/>
         <source>Chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声のコード</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="256"/>
         <source>Chords from the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符のコード</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="258"/>
         <source>Show chords as degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを度数で表示</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="260"/>
         <source>Show chords as names</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを名前で表示</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="262"/>
         <source>Show the chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>コードシートを表示</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="263"/>
         <source>Simplify the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを簡略化</translation>
     </message>
 </context>
 <context>
@@ -4158,7 +4168,7 @@
     <message>
         <location filename="../dialogs/help_dialog.py" line="31"/>
         <source>With the mouse: click an empty spot of the notes or the progress bar to jump there, and drag to scrub; click a note to select it, Shift+click to add or remove one, Ctrl+drag to select a box (Shift+drag adds the box), right click to change the hand, Esc to clear the selection. Click the video to pause or resume and double click it for fullscreen. {keys} opens the command palette with every action, including the ones without a key. Right click on a slider, a stepper, a spin box or the listening and view buttons sets it back to its default value.</source>
-        <translation type="unfinished"></translation>
+        <translation>マウス操作: 音符の何もない場所や進行バーをクリックするとその位置へ移動し、ドラッグでスクラブします。音符をクリックで選択、Shift+クリックで追加または解除、Ctrl+ドラッグで範囲選択(Shift+ドラッグで範囲を追加)、右クリックで手の切り替え、Escで選択解除。動画をクリックすると一時停止と再開、ダブルクリックで全画面表示になります。{keys}を押すと、キーのない操作も含めたすべての操作を一覧できるコマンドパレットが開きます。スライダー、ステッパー、スピンボックス、リスニングや表示のボタンを右クリックすると、初期値に戻ります。</translation>
     </message>
 </context>
 <context>
@@ -4166,7 +4176,7 @@
     <message>
         <location filename="../dialogs/help_dialog.py" line="50"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードショートカット</translation>
     </message>
 </context>
 <context>
@@ -4174,80 +4184,84 @@
     <message>
         <location filename="../work/click_panel.py" line="130"/>
         <source>Delete the practice time and scores of this work.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品の練習時間とスコアを削除します。</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="135"/>
         <source>PRACTICE HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>練習履歴</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="145"/>
         <source>Delete history</source>
-        <translation type="unfinished"></translation>
+        <translation>履歴を削除</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="146"/>
         <source>Delete the practice time and scores of this work? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品の練習時間とスコアを削除しますか? 元に戻せません。</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="153"/>
         <source>{hours} h {minutes} min</source>
-        <translation type="unfinished"></translation>
+        <translation>{hours}時間{minutes}分</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="156"/>
         <source>{minutes} min</source>
-        <translation type="unfinished"></translation>
+        <translation>{minutes}分</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="157"/>
         <source>{seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds}秒</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/click_panel.py" line="161"/>
-        <source>Total: {total}  ·  this week: {week}  ·  streak: {days} days</source>
-        <translation type="unfinished"></translation>
+        <source>Total: {total}  ·  this week: {week}  ·  streak: %n days</source>
+        <translation>
+            <numerusform>合計: {total}  ·  今週: {week}  ·  連続: %n日</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="166"/>
         <source>{start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>{start} から {end}</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="168"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品全体</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="169"/>
         <source>{name}: {time}, up to {speed} %</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {time}、最大速度{speed}%</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="172"/>
         <source>, chords {accuracy} %</source>
-        <translation type="unfinished"></translation>
+        <translation>、コード{accuracy}%</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="174"/>
         <source>Nothing practiced yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ練習していません。</translation>
     </message>
 </context>
 <context>
     <name>ImportQuality</name>
     <message>
         <location filename="../tasks/import_quality.py" line="26"/>
-        <source>Optical reading: {measures} measures repaired, {tuplets} tuplets inferred, {notes} notes cut</source>
-        <translation type="unfinished"></translation>
+        <source>Optical reading: measures repaired {measures}, tuplets inferred {tuplets}, notes cut {notes}</source>
+        <translation>光学読み取り: 小節の修復{measures}件、連符の推定{tuplets}件、音符の削除{notes}件</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../tasks/import_quality.py" line="36"/>
-        <source>The optical reading cut {count} notes; check the score.</source>
-        <translation type="unfinished"></translation>
+        <source>The optical reading cut %n notes; check the score.</source>
+        <translation>
+            <numerusform>光学読み取りで%n個の音符が削除されました。楽譜を確認してください。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4255,17 +4269,17 @@
     <message>
         <location filename="../tasks/import_queue_strip.py" line="35"/>
         <source>Cancel all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてキャンセル</translation>
     </message>
     <message>
         <location filename="../tasks/import_queue_strip.py" line="57"/>
         <source>Waiting: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>待機中: {name}</translation>
     </message>
     <message>
         <location filename="../tasks/import_queue_strip.py" line="91"/>
         <source>Cancel this import</source>
-        <translation type="unfinished"></translation>
+        <translation>この読み込みをキャンセル</translation>
     </message>
 </context>
 <context>
@@ -4273,82 +4287,84 @@
     <message>
         <location filename="../library/import_search.py" line="73"/>
         <source>Search YouTube or paste a URL</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTubeを検索、またはURLを貼り付け</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="75"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="77"/>
         <source>Show list</source>
-        <translation type="unfinished"></translation>
+        <translation>リストを表示</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="80"/>
         <source>You are responsible for having the rights to what you download. Searches send only the text you write; no audio leaves your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードするものの権利は、ご自身の責任でご確認ください。検索で送信されるのは入力したテキストのみで、音声がコンピューターの外に出ることはありません。</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="94"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて選択</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="95"/>
         <source>Select none</source>
-        <translation type="unfinished"></translation>
+        <translation>選択解除</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="143"/>
         <source>Searches YouTube for the text you wrote.</source>
-        <translation type="unfinished"></translation>
+        <translation>入力したテキストでYouTubeを検索します。</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="144"/>
         <source>What you wrote is a URL: it is used as it is, or press &quot;Show list&quot; to choose songs from a playlist.</source>
-        <translation type="unfinished"></translation>
+        <translation>入力したものはURLなので、そのまま使います。プレイリストから曲を選ぶには「リストを表示」を押してください。</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="146"/>
         <source>Lists the songs of the playlist or album in the URL, to choose which to import.</source>
-        <translation type="unfinished"></translation>
+        <translation>URLのプレイリストまたはアルバムの曲を一覧にして、読み込む曲を選べます。</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="148"/>
         <source>Paste the URL of a playlist or album to list its songs.</source>
-        <translation type="unfinished"></translation>
+        <translation>プレイリストまたはアルバムのURLを貼り付けると、曲を一覧にできます。</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="154"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>検索中...</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="160"/>
         <source>Paste the URL of a playlist or album first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にプレイリストまたはアルバムのURLを貼り付けてください。</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="162"/>
         <source>Reading the list...</source>
-        <translation type="unfinished"></translation>
+        <translation>リストを読み取り中...</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="182"/>
         <source>Could not get the results: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>結果を取得できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="197"/>
         <source>No results.</source>
-        <translation type="unfinished"></translation>
+        <translation>結果はありません。</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../library/import_search.py" line="237"/>
-        <source>{count} of {total} selected</source>
-        <translation type="unfinished"></translation>
+        <source>%n of {total} selected</source>
+        <translation>
+            <numerusform>{total}件中%n件を選択</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4356,17 +4372,17 @@
     <message>
         <location filename="../tasks/job_indicator.py" line="77"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../tasks/job_indicator.py" line="102"/>
         <source>{name}{suffix}: click to show the jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}{suffix}: クリックでジョブを表示</translation>
     </message>
     <message>
         <location filename="../tasks/job_indicator.py" line="113"/>
         <source>{name} failed</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}が失敗しました</translation>
     </message>
 </context>
 <context>
@@ -4375,156 +4391,157 @@
         <location filename="../tasks/job_widgets.py" line="67"/>
         <location filename="../tasks/job_widgets.py" line="95"/>
         <source>Already done</source>
-        <translation type="unfinished"></translation>
+        <translation>完了済み</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="69"/>
         <location filename="../tasks/job_widgets.py" line="97"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="244"/>
         <source>Waiting to start</source>
-        <translation type="unfinished"></translation>
+        <translation>開始待ち</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="245"/>
         <source>Waiting for the step plan...</source>
-        <translation type="unfinished"></translation>
+        <translation>手順の計画を待っています...</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="263"/>
         <location filename="../tasks/job_widgets.py" line="311"/>
         <location filename="../tasks/job_widgets.py" line="320"/>
         <source>Download log</source>
-        <translation type="unfinished"></translation>
+        <translation>ログをダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="321"/>
         <source>Could not save the log:
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを保存できませんでした:
+{error}</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="327"/>
         <source>Hide log</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを隠す</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="327"/>
         <source>Show log</source>
-        <translation type="unfinished"></translation>
+        <translation>ログを表示</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="331"/>
         <source>The program has not written anything yet</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムはまだ何も書き込んでいません</translation>
     </message>
     <message>
         <location filename="../tasks/jobs.py" line="546"/>
         <source>Transcribe the part: {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>パートを採譜: {part}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs.py" line="556"/>
         <source>Spectrogram of {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}のスペクトログラム</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="223"/>
         <source>{names} (pass {pass_number} of {passes})</source>
-        <translation type="unfinished"></translation>
+        <translation>{names}({passes}回中{pass_number}回目)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="233"/>
         <source>drum hits</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムの打音</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="290"/>
         <source>Frame {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム {done} / {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="290"/>
         <source>Frame {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>フレーム {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="291"/>
         <source>Segment {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>セグメント {done} / {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="292"/>
         <source>Segment {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>セグメント {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="293"/>
         <source>Block {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロック {done} / {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="293"/>
         <source>Block {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>ブロック {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="294"/>
         <source>Tile {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>タイル {done} / {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="294"/>
         <source>Tile {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>タイル {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="295"/>
         <source>Sheet {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>シート {done} / {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="295"/>
         <source>Sheet {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>シート {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="296"/>
         <source>Track {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>トラック {done} / {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="296"/>
         <source>Track {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>トラック {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="301"/>
         <source>{rate} fps</source>
-        <translation type="unfinished"></translation>
+        <translation>{rate} fps</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="308"/>
         <source>on GPU</source>
-        <translation type="unfinished"></translation>
+        <translation>GPUで実行</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="310"/>
         <source>on CPU (slower)</source>
-        <translation type="unfinished"></translation>
+        <translation>CPUで実行(遅い)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="318"/>
         <source>almost done</source>
-        <translation type="unfinished"></translation>
+        <translation>まもなく完了</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="319"/>
         <source>{time} left</source>
-        <translation type="unfinished"></translation>
+        <translation>残り{time}</translation>
     </message>
 </context>
 <context>
@@ -4532,17 +4549,17 @@
     <message>
         <location filename="../tasks/jobs_panel.py" line="63"/>
         <source>Queued: {work} · {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>待機中: {work} · {step}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs_panel.py" line="65"/>
         <source>Also running: {work} · {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>他に実行中: {work} · {step}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs_panel.py" line="100"/>
         <source>Show the steps of {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>{work}の手順を表示</translation>
     </message>
 </context>
 <context>
@@ -4550,62 +4567,62 @@
     <message>
         <location filename="../viewers/song_viewer_options.py" line="273"/>
         <source>Sung part of the line</source>
-        <translation type="unfinished"></translation>
+        <translation>行の歌唱済み部分</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="274"/>
         <source>Not sung yet</source>
-        <translation type="unfinished"></translation>
+        <translation>未歌唱</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>Lines already sung</source>
-        <translation type="unfinished"></translation>
+        <translation>歌唱済みの行</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Next lines</source>
-        <translation type="unfinished"></translation>
+        <translation>次の行</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="277"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>背景</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="325"/>
         <source>Karaoke settings</source>
-        <translation type="unfinished"></translation>
+        <translation>カラオケ設定</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines before the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の行より前の行数</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Lines after the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の行より後の行数</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Size of the current line</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の行の大きさ</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="333"/>
         <source>Size of the other lines</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の行の大きさ</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>リセット</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Back to the factory values</source>
-        <translation type="unfinished"></translation>
+        <translation>初期値に戻す</translation>
     </message>
 </context>
 <context>
@@ -4613,42 +4630,42 @@
     <message>
         <location filename="../work/wait_panel.py" line="36"/>
         <source>Light the keys</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵盤を光らせる</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="37"/>
         <source>Light on your keyboard the notes of the hand you practice.</source>
-        <translation type="unfinished"></translation>
+        <translation>練習中の手の音符を、お使いのキーボードで光らせます。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="39"/>
         <source>Choose the MIDI output...</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI出力を選択...</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="40"/>
         <source>Opens the Settings to pick the MIDI output of the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>設定を開いて、キーボードのMIDI出力を選びます</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="45"/>
         <source>KEYBOARD WITH LIGHTS</source>
-        <translation type="unfinished"></translation>
+        <translation>ライト付きキーボード</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="51"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="66"/>
         <source>No MIDI output chosen: the keys cannot light.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI出力が選ばれていません: 鍵盤を光らせられません。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="68"/>
         <source>Lighting the keys of the hand to practice (channel {channel}).</source>
-        <translation type="unfinished"></translation>
+        <translation>練習する手の鍵盤を光らせています(チャンネル {channel})。</translation>
     </message>
 </context>
 <context>
@@ -4656,122 +4673,122 @@
     <message>
         <location filename="../viewers/score/key_names.py" line="11"/>
         <source>C major</source>
-        <translation type="unfinished"></translation>
+        <translation>ハ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="11"/>
         <source>G major</source>
-        <translation type="unfinished"></translation>
+        <translation>ト長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="12"/>
         <source>D major</source>
-        <translation type="unfinished"></translation>
+        <translation>ニ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="12"/>
         <source>A major</source>
-        <translation type="unfinished"></translation>
+        <translation>イ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="13"/>
         <source>E major</source>
-        <translation type="unfinished"></translation>
+        <translation>ホ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="13"/>
         <source>B major</source>
-        <translation type="unfinished"></translation>
+        <translation>ロ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="14"/>
         <source>F# major</source>
-        <translation type="unfinished"></translation>
+        <translation>嬰ヘ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="14"/>
         <source>Db major</source>
-        <translation type="unfinished"></translation>
+        <translation>変ニ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="15"/>
         <source>Ab major</source>
-        <translation type="unfinished"></translation>
+        <translation>変イ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="15"/>
         <source>Eb major</source>
-        <translation type="unfinished"></translation>
+        <translation>変ホ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="16"/>
         <source>Bb major</source>
-        <translation type="unfinished"></translation>
+        <translation>変ロ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="16"/>
         <source>F major</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘ長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="17"/>
         <source>A minor</source>
-        <translation type="unfinished"></translation>
+        <translation>イ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="17"/>
         <source>E minor</source>
-        <translation type="unfinished"></translation>
+        <translation>ホ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="18"/>
         <source>B minor</source>
-        <translation type="unfinished"></translation>
+        <translation>ロ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="18"/>
         <source>F# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>嬰ヘ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="19"/>
         <source>C# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>嬰ハ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="19"/>
         <source>G# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>嬰ト短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="20"/>
         <source>Eb minor</source>
-        <translation type="unfinished"></translation>
+        <translation>変ホ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="20"/>
         <source>Bb minor</source>
-        <translation type="unfinished"></translation>
+        <translation>変ロ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="21"/>
         <source>F minor</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="21"/>
         <source>C minor</source>
-        <translation type="unfinished"></translation>
+        <translation>ハ短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="22"/>
         <source>G minor</source>
-        <translation type="unfinished"></translation>
+        <translation>ト短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="22"/>
         <source>D minor</source>
-        <translation type="unfinished"></translation>
+        <translation>ニ短調</translation>
     </message>
 </context>
 <context>
@@ -4779,37 +4796,37 @@
     <message>
         <location filename="../viewers/score/key_picker.py" line="142"/>
         <source>No key</source>
-        <translation type="unfinished"></translation>
+        <translation>キーなし</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="165"/>
         <source>Majors</source>
-        <translation type="unfinished"></translation>
+        <translation>長調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="165"/>
         <source>Minors</source>
-        <translation type="unfinished"></translation>
+        <translation>短調</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="205"/>
         <source>Suggested</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="224"/>
         <source>Suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の推奨</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="227"/>
         <source>Use</source>
-        <translation type="unfinished"></translation>
+        <translation>使用</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="231"/>
         <source>Use the key suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品が推奨するキーを使う</translation>
     </message>
 </context>
 <context>
@@ -4817,22 +4834,22 @@
     <message>
         <location filename="../viewers/score/key_picker.py" line="95"/>
         <source>Key</source>
-        <translation type="unfinished"></translation>
+        <translation>キー</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="96"/>
         <source>No key</source>
-        <translation type="unfinished"></translation>
+        <translation>キーなし</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="97"/>
         <source>Key used to write the notes and name the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の表記とコード名に使うキー</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="99"/>
         <source>This is the key suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>これは作品が推奨するキーです</translation>
     </message>
 </context>
 <context>
@@ -4840,32 +4857,32 @@
     <message>
         <location filename="../work/video_frame.py" line="215"/>
         <source>Full width</source>
-        <translation type="unfinished"></translation>
+        <translation>全幅</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="216"/>
         <source>Manual alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>手動で位置合わせ</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="227"/>
         <source>Align keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードを位置合わせ</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="232"/>
         <source>Reset alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>位置合わせをリセット</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="234"/>
         <source>Keyboard options</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードのオプション</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="239"/>
         <source>Hide the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードを隠す</translation>
     </message>
 </context>
 <context>
@@ -4873,502 +4890,502 @@
     <message>
         <location filename="../work/lyrics_language.py" line="24"/>
         <source>Afrikaans</source>
-        <translation type="unfinished"></translation>
+        <translation>アフリカーンス語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="25"/>
         <source>Amharic</source>
-        <translation type="unfinished"></translation>
+        <translation>アムハラ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="26"/>
         <source>Arabic</source>
-        <translation type="unfinished"></translation>
+        <translation>アラビア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="27"/>
         <source>Assamese</source>
-        <translation type="unfinished"></translation>
+        <translation>アッサム語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="28"/>
         <source>Azerbaijani</source>
-        <translation type="unfinished"></translation>
+        <translation>アゼルバイジャン語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="29"/>
         <source>Bashkir</source>
-        <translation type="unfinished"></translation>
+        <translation>バシキール語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="30"/>
         <source>Belarusian</source>
-        <translation type="unfinished"></translation>
+        <translation>ベラルーシ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="31"/>
         <source>Bulgarian</source>
-        <translation type="unfinished"></translation>
+        <translation>ブルガリア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="32"/>
         <source>Bengali</source>
-        <translation type="unfinished"></translation>
+        <translation>ベンガル語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="33"/>
         <source>Tibetan</source>
-        <translation type="unfinished"></translation>
+        <translation>チベット語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="34"/>
         <source>Breton</source>
-        <translation type="unfinished"></translation>
+        <translation>ブルトン語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="35"/>
         <source>Bosnian</source>
-        <translation type="unfinished"></translation>
+        <translation>ボスニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="36"/>
         <source>Catalan</source>
-        <translation type="unfinished"></translation>
+        <translation>カタルーニャ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="37"/>
         <source>Czech</source>
-        <translation type="unfinished"></translation>
+        <translation>チェコ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="38"/>
         <source>Welsh</source>
-        <translation type="unfinished"></translation>
+        <translation>ウェールズ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="39"/>
         <source>Danish</source>
-        <translation type="unfinished"></translation>
+        <translation>デンマーク語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="40"/>
         <source>German</source>
-        <translation type="unfinished"></translation>
+        <translation>ドイツ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="41"/>
         <source>Greek</source>
-        <translation type="unfinished"></translation>
+        <translation>ギリシャ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="42"/>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation>英語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="43"/>
         <source>Spanish</source>
-        <translation type="unfinished"></translation>
+        <translation>スペイン語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="44"/>
         <source>Estonian</source>
-        <translation type="unfinished"></translation>
+        <translation>エストニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="45"/>
         <source>Basque</source>
-        <translation type="unfinished"></translation>
+        <translation>バスク語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="46"/>
         <source>Persian</source>
-        <translation type="unfinished"></translation>
+        <translation>ペルシア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="47"/>
         <source>Finnish</source>
-        <translation type="unfinished"></translation>
+        <translation>フィンランド語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="48"/>
         <source>Faroese</source>
-        <translation type="unfinished"></translation>
+        <translation>フェロー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="49"/>
         <source>French</source>
-        <translation type="unfinished"></translation>
+        <translation>フランス語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="50"/>
         <source>Galician</source>
-        <translation type="unfinished"></translation>
+        <translation>ガリシア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="51"/>
         <source>Gujarati</source>
-        <translation type="unfinished"></translation>
+        <translation>グジャラート語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="52"/>
         <source>Hausa</source>
-        <translation type="unfinished"></translation>
+        <translation>ハウサ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="53"/>
         <source>Hawaiian</source>
-        <translation type="unfinished"></translation>
+        <translation>ハワイ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="54"/>
         <source>Hebrew</source>
-        <translation type="unfinished"></translation>
+        <translation>ヘブライ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="55"/>
         <source>Hindi</source>
-        <translation type="unfinished"></translation>
+        <translation>ヒンディー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="56"/>
         <source>Croatian</source>
-        <translation type="unfinished"></translation>
+        <translation>クロアチア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="57"/>
         <source>Haitian Creole</source>
-        <translation type="unfinished"></translation>
+        <translation>ハイチ・クレオール語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="58"/>
         <source>Hungarian</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンガリー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="59"/>
         <source>Armenian</source>
-        <translation type="unfinished"></translation>
+        <translation>アルメニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="60"/>
         <source>Indonesian</source>
-        <translation type="unfinished"></translation>
+        <translation>インドネシア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="61"/>
         <source>Icelandic</source>
-        <translation type="unfinished"></translation>
+        <translation>アイスランド語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="62"/>
         <source>Italian</source>
-        <translation type="unfinished"></translation>
+        <translation>イタリア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="63"/>
         <source>Japanese</source>
-        <translation type="unfinished"></translation>
+        <translation>日本語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="64"/>
         <source>Javanese</source>
-        <translation type="unfinished"></translation>
+        <translation>ジャワ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="65"/>
         <source>Georgian</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョージア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="66"/>
         <source>Kazakh</source>
-        <translation type="unfinished"></translation>
+        <translation>カザフ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="67"/>
         <source>Khmer</source>
-        <translation type="unfinished"></translation>
+        <translation>クメール語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="68"/>
         <source>Kannada</source>
-        <translation type="unfinished"></translation>
+        <translation>カンナダ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="69"/>
         <source>Korean</source>
-        <translation type="unfinished"></translation>
+        <translation>韓国語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="70"/>
         <source>Latin</source>
-        <translation type="unfinished"></translation>
+        <translation>ラテン語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="71"/>
         <source>Luxembourgish</source>
-        <translation type="unfinished"></translation>
+        <translation>ルクセンブルク語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="72"/>
         <source>Lingala</source>
-        <translation type="unfinished"></translation>
+        <translation>リンガラ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="73"/>
         <source>Lao</source>
-        <translation type="unfinished"></translation>
+        <translation>ラオ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="74"/>
         <source>Lithuanian</source>
-        <translation type="unfinished"></translation>
+        <translation>リトアニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="75"/>
         <source>Latvian</source>
-        <translation type="unfinished"></translation>
+        <translation>ラトビア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="76"/>
         <source>Malagasy</source>
-        <translation type="unfinished"></translation>
+        <translation>マダガスカル語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="77"/>
         <source>Maori</source>
-        <translation type="unfinished"></translation>
+        <translation>マオリ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="78"/>
         <source>Macedonian</source>
-        <translation type="unfinished"></translation>
+        <translation>マケドニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="79"/>
         <source>Malayalam</source>
-        <translation type="unfinished"></translation>
+        <translation>マラヤーラム語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="80"/>
         <source>Mongolian</source>
-        <translation type="unfinished"></translation>
+        <translation>モンゴル語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="81"/>
         <source>Marathi</source>
-        <translation type="unfinished"></translation>
+        <translation>マラーティー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="82"/>
         <source>Malay</source>
-        <translation type="unfinished"></translation>
+        <translation>マレー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="83"/>
         <source>Maltese</source>
-        <translation type="unfinished"></translation>
+        <translation>マルタ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="84"/>
         <source>Burmese</source>
-        <translation type="unfinished"></translation>
+        <translation>ビルマ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="85"/>
         <source>Nepali</source>
-        <translation type="unfinished"></translation>
+        <translation>ネパール語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="86"/>
         <source>Dutch</source>
-        <translation type="unfinished"></translation>
+        <translation>オランダ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="87"/>
         <source>Norwegian Nynorsk</source>
-        <translation type="unfinished"></translation>
+        <translation>ノルウェー語(ニーノシュク)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="88"/>
         <source>Norwegian</source>
-        <translation type="unfinished"></translation>
+        <translation>ノルウェー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="89"/>
         <source>Occitan</source>
-        <translation type="unfinished"></translation>
+        <translation>オック語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="90"/>
         <source>Punjabi</source>
-        <translation type="unfinished"></translation>
+        <translation>パンジャーブ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="91"/>
         <source>Polish</source>
-        <translation type="unfinished"></translation>
+        <translation>ポーランド語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="92"/>
         <source>Pashto</source>
-        <translation type="unfinished"></translation>
+        <translation>パシュトー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="93"/>
         <source>Portuguese</source>
-        <translation type="unfinished"></translation>
+        <translation>ポルトガル語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="94"/>
         <source>Romanian</source>
-        <translation type="unfinished"></translation>
+        <translation>ルーマニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="95"/>
         <source>Russian</source>
-        <translation type="unfinished"></translation>
+        <translation>ロシア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="96"/>
         <source>Sanskrit</source>
-        <translation type="unfinished"></translation>
+        <translation>サンスクリット語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="97"/>
         <source>Sindhi</source>
-        <translation type="unfinished"></translation>
+        <translation>シンド語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="98"/>
         <source>Sinhala</source>
-        <translation type="unfinished"></translation>
+        <translation>シンハラ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="99"/>
         <source>Slovak</source>
-        <translation type="unfinished"></translation>
+        <translation>スロバキア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="100"/>
         <source>Slovenian</source>
-        <translation type="unfinished"></translation>
+        <translation>スロベニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="101"/>
         <source>Shona</source>
-        <translation type="unfinished"></translation>
+        <translation>ショナ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="102"/>
         <source>Somali</source>
-        <translation type="unfinished"></translation>
+        <translation>ソマリ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="103"/>
         <source>Albanian</source>
-        <translation type="unfinished"></translation>
+        <translation>アルバニア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="104"/>
         <source>Serbian</source>
-        <translation type="unfinished"></translation>
+        <translation>セルビア語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="105"/>
         <source>Sundanese</source>
-        <translation type="unfinished"></translation>
+        <translation>スンダ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="106"/>
         <source>Swedish</source>
-        <translation type="unfinished"></translation>
+        <translation>スウェーデン語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="107"/>
         <source>Swahili</source>
-        <translation type="unfinished"></translation>
+        <translation>スワヒリ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="108"/>
         <source>Tamil</source>
-        <translation type="unfinished"></translation>
+        <translation>タミル語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="109"/>
         <source>Telugu</source>
-        <translation type="unfinished"></translation>
+        <translation>テルグ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="110"/>
         <source>Tajik</source>
-        <translation type="unfinished"></translation>
+        <translation>タジク語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="111"/>
         <source>Thai</source>
-        <translation type="unfinished"></translation>
+        <translation>タイ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="112"/>
         <source>Turkmen</source>
-        <translation type="unfinished"></translation>
+        <translation>トルクメン語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="113"/>
         <source>Tagalog</source>
-        <translation type="unfinished"></translation>
+        <translation>タガログ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="114"/>
         <source>Turkish</source>
-        <translation type="unfinished"></translation>
+        <translation>トルコ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="115"/>
         <source>Tatar</source>
-        <translation type="unfinished"></translation>
+        <translation>タタール語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="116"/>
         <source>Ukrainian</source>
-        <translation type="unfinished"></translation>
+        <translation>ウクライナ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="117"/>
         <source>Urdu</source>
-        <translation type="unfinished"></translation>
+        <translation>ウルドゥー語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="118"/>
         <source>Uzbek</source>
-        <translation type="unfinished"></translation>
+        <translation>ウズベク語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="119"/>
         <source>Vietnamese</source>
-        <translation type="unfinished"></translation>
+        <translation>ベトナム語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="120"/>
         <source>Yiddish</source>
-        <translation type="unfinished"></translation>
+        <translation>イディッシュ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="121"/>
         <source>Yoruba</source>
-        <translation type="unfinished"></translation>
+        <translation>ヨルバ語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="122"/>
         <source>Chinese</source>
-        <translation type="unfinished"></translation>
+        <translation>中国語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="123"/>
         <source>Cantonese</source>
-        <translation type="unfinished"></translation>
+        <translation>広東語</translation>
     </message>
 </context>
 <context>
@@ -5376,7 +5393,7 @@
     <message>
         <location filename="../library/library_folder.py" line="16"/>
         <source>Choose the library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリのフォルダーを選択</translation>
     </message>
 </context>
 <context>
@@ -5384,200 +5401,197 @@
     <message>
         <location filename="../library/library_view.py" line="239"/>
         <source>Importing</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込み中</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="241"/>
         <source>Quick</source>
-        <translation type="unfinished"></translation>
+        <translation>クイック</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="241"/>
         <source>Project</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="245"/>
         <source>working</source>
-        <translation type="unfinished"></translation>
+        <translation>処理中</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="249"/>
         <source>not transcribed yet</source>
-        <translation type="unfinished"></translation>
+        <translation>未採譜</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="335"/>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="341"/>
         <source>Search works</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を検索</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="346"/>
         <location filename="../library/library_view.py" line="386"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>新規作品</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="350"/>
         <location filename="../library/library_view.py" line="390"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルファイルを開く</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="353"/>
         <source>Import package</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージを読み込む</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="354"/>
         <source>Opens a .zapada work package exported from Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studioから書き出した.zapada作品パッケージを開きます</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="437"/>
         <location filename="../library/library_view.py" line="454"/>
         <source>Loading works...</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を読み込み中...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="465"/>
         <source>Could not read the library: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリを読み取れませんでした: {error}</translation>
     </message>
-    <message>
-        <location filename="../library/library_view.py" line="473"/>
-        <source>1 work</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../library/library_view.py" line="472"/>
+        <source>%n works</source>
+        <translation>
+            <numerusform>%n作品</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="475"/>
-        <source>{count} works</source>
-        <translation type="unfinished"></translation>
+        <source>No works yet</source>
+        <translation>作品はまだありません</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="478"/>
-        <source>No works yet</source>
-        <translation type="unfinished"></translation>
+        <location filename="../library/library_view.py" line="476"/>
+        <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
+        <translation>リンクや検索から作成するか、ローカルファイルを開いてください。リンク、動画、音声、MIDI、楽譜をここにドロップすることもできます。</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="479"/>
-        <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="482"/>
         <source>Nothing matches &quot;{query}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>「{query}」に一致するものはありません</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="483"/>
+        <location filename="../library/library_view.py" line="480"/>
         <source>Try another word from the title or a source name.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイトルや情報源名から、別の言葉を試してください。</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="516"/>
+        <location filename="../library/library_view.py" line="513"/>
         <source>This work is still importing.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品はまだ読み込み中です。</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="517"/>
+        <location filename="../library/library_view.py" line="514"/>
         <source>A job is running on this work. Wait for it to finish or cancel it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品でジョブが実行中です。完了を待つか、先にキャンセルしてください。</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="525"/>
+        <source>Open</source>
+        <translation>開く</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="527"/>
+        <source>Show import progress</source>
+        <translation>読み込みの進行状況を表示</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="528"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
+        <source>Show steps</source>
+        <translation>手順を表示</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="530"/>
-        <source>Show import progress</source>
-        <translation type="unfinished"></translation>
+        <source>Edit...</source>
+        <translation>編集...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="531"/>
-        <source>Show steps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="533"/>
-        <source>Edit...</source>
-        <translation type="unfinished"></translation>
+        <source>Recreate...</source>
+        <translation>再作成...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="534"/>
-        <source>Recreate...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="537"/>
         <source>Show in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>フォルダーで表示</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="539"/>
+        <location filename="../library/library_view.py" line="536"/>
         <source>Export score...</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を書き出し...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="548"/>
+        <location filename="../library/library_view.py" line="545"/>
         <source>Copy source link</source>
-        <translation type="unfinished"></translation>
+        <translation>ソースのリンクをコピー</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="550"/>
+        <location filename="../library/library_view.py" line="547"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>削除...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="562"/>
+        <location filename="../library/library_view.py" line="559"/>
         <source>&quot;{title}&quot; is still importing.</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」はまだ読み込み中です。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="33"/>
         <source>Delete work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を削除</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="34"/>
         <source>Move &quot;{title}&quot; to the trash?</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」をごみ箱に移動しますか?</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="36"/>
         <source>Its media, notes, markers and analysis go to the system trash, so you can recover them from there.</source>
-        <translation type="unfinished"></translation>
+        <translation>メディア、音符、マーカー、解析結果はシステムのごみ箱に移動するので、そこから復元できます。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="39"/>
         <source>Move to trash</source>
-        <translation type="unfinished"></translation>
+        <translation>ごみ箱に移動</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="248"/>
         <source>Recreate work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を再作成</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="249"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」をソースから再作成しますか?</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="251"/>
-        <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcripcion/backups first.</source>
-        <translation type="unfinished"></translation>
+        <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
+        <translation>ソースを読み込み直し、すべての手順をもう一度実行します。以前の結果のコピーは、先にTranscription/backupsに保存されます。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="254"/>
         <source>Recreate</source>
-        <translation type="unfinished"></translation>
+        <translation>再作成</translation>
     </message>
 </context>
 <context>
@@ -5585,17 +5599,17 @@
     <message>
         <location filename="../player/listening.py" line="23"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>オリジナル</translation>
     </message>
     <message>
         <location filename="../player/listening.py" line="24"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../player/listening.py" line="25"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>両方</translation>
     </message>
 </context>
 <context>
@@ -5603,52 +5617,52 @@
     <message>
         <location filename="../work/panels.py" line="179"/>
         <source>Save current loop</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のループを保存</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="180"/>
         <source>Save the current A-B loop with a name</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のA-Bループに名前を付けて保存します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="183"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>再生</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="184"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を変更</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="185"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="189"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存したループはありません。AとBを設定して{keys}、ここに保存してください。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="215"/>
         <source>{start} to {end}   {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>{start} から {end}   {label}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="217"/>
         <source>(untitled)</source>
-        <translation type="unfinished"></translation>
+        <translation>(無題)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="238"/>
         <source>Rename loop</source>
-        <translation type="unfinished"></translation>
+        <translation>ループの名前を変更</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="238"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>名前:</translation>
     </message>
 </context>
 <context>
@@ -5657,77 +5671,77 @@
         <location filename="../viewers/voice/lyrics_editor.py" line="211"/>
         <location filename="../viewers/voice/lyrics_editor.py" line="233"/>
         <source>Edit lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を編集</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="227"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="228"/>
         <source>Merge with next</source>
-        <translation type="unfinished"></translation>
+        <translation>次と結合</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="229"/>
         <source>Split at cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>カーソル位置で分割</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="230"/>
         <source>Realign verse</source>
-        <translation type="unfinished"></translation>
+        <translation>詩を再整列</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="231"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="232"/>
         <source>Lyrics of {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>{work}の歌詞</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="235"/>
         <source>Undoes the last correction ({shortcut})</source>
-        <translation type="unfinished"></translation>
+        <translation>直前の修正を元に戻します({shortcut})</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="237"/>
         <source>Joins this verse and the next one into one</source>
-        <translation type="unfinished"></translation>
+        <translation>この詩と次の詩を1つにまとめます</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="238"/>
         <source>Splits the verse before the word where the text cursor is</source>
-        <translation type="unfinished"></translation>
+        <translation>テキストカーソルのある単語の前で詩を分割します</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="240"/>
         <source>Times this verse again against the voice, around where it is now (uses the GPU)</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の位置の前後で、この詩のタイミングを声に合わせ直します(GPUを使用)</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="308"/>
         <source>There are no verses left.</source>
-        <translation type="unfinished"></translation>
+        <translation>詩が残っていません。</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="317"/>
         <source>Drag the verse or its edges, or a word, on the strip. The marked verses (*) changed their text: realign them with the voice.</source>
-        <translation type="unfinished"></translation>
+        <translation>ストリップ上で、詩やその端、または単語をドラッグしてください。印(*)のついた詩はテキストが変更されています。声に合わせて再整列してください。</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="320"/>
         <source>Drag the verse or its edges, or a word, on the strip.</source>
-        <translation type="unfinished"></translation>
+        <translation>ストリップ上で、詩やその端、または単語をドラッグしてください。</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="336"/>
         <source>Could not save the lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を保存できませんでした: {error}</translation>
     </message>
 </context>
 <context>
@@ -5735,43 +5749,43 @@
     <message>
         <location filename="../work/lyrics_language.py" line="158"/>
         <source>LYRICS LANGUAGE</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の言語</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="179"/>
         <location filename="../work/lyrics_language.py" line="196"/>
         <source>Detect automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>自動検出</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="205"/>
         <source>{language} (verses only)</source>
-        <translation type="unfinished"></translation>
+        <translation>{language}(詩単位のみ)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="207"/>
         <source>Whisper detects the language of the lyrics. Set it if it got it wrong and redo Lyrics in the Jobs panel. In the languages marked &quot;verses only&quot; there is no free word alignment model: the karaoke lights whole verses.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisperが歌詞の言語を検出します。誤っていたら言語を指定して、ジョブパネルで歌詞をやり直してください。「詩単位のみ」の言語には、単語単位の自由な整列モデルがないため、カラオケでは詩全体が光ります。</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="226"/>
         <source>Current lyrics: {language}, set by hand</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の歌詞: {language}、手動で設定</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="228"/>
         <source>Current lyrics: {language}, detected ({percent} % sure)</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の歌詞: {language}、自動検出({percent}%の確度)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="231"/>
         <source>Current lyrics: {language}, detected</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の歌詞: {language}、自動検出</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="233"/>
         <source>Redo Lyrics in the Jobs panel to use the language chosen here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ここで選んだ言語を使うには、ジョブパネルで歌詞をやり直してください。</translation>
     </message>
 </context>
 <context>
@@ -5779,147 +5793,147 @@
     <message>
         <location filename="../work/lyrics_source.py" line="20"/>
         <source>Whisper (transcribed from the voice)</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisper(声から書き起こし)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="21"/>
         <source>LRCLIB, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB、声に合わせて整列</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="22"/>
         <source>pasted text, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>貼り付けたテキスト、声に合わせて整列</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="23"/>
         <source>.lrc file, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>.lrcファイル、声に合わせて整列</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="41"/>
         <source>LYRICS SOURCE</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の取得元</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
         <location filename="../work/work_lyrics.py" line="270"/>
         <source>Edit lyrics...</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を編集...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="48"/>
         <source>Other source</source>
-        <translation type="unfinished"></translation>
+        <translation>別の取得元</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="49"/>
         <source>Brings the lyrics from LRCLIB, a pasted text or a .lrc file, or goes back to the ones Whisper transcribes</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB、貼り付けたテキスト、.lrcファイルから歌詞を取り込むか、Whisperで書き起こしたものに戻します</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="62"/>
         <source>Lyrics from {service}</source>
-        <translation type="unfinished"></translation>
+        <translation>{service}の歌詞</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="81"/>
         <source>Whisper lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisperの歌詞</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="97"/>
         <source>No lyrics yet</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞はまだありません</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="99"/>
         <source>Current lyrics: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>現在の歌詞: {source}</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="101"/>
         <source>Corrected by hand: redoing the lyrics would replace the corrections</source>
-        <translation type="unfinished"></translation>
+        <translation>手作業で修正済み: 歌詞をやり直すと修正が置き換えられます</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
         <location filename="../work/work_lyrics.py" line="264"/>
         <source>Search lyrics on LRCLIB...</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBで歌詞を検索...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="107"/>
         <source>Looks the lyrics up on LRCLIB (only the title and the artist you see go out) and times them against the voice on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBで歌詞を探し(送信されるのは表示中のタイトルとアーティストのみ)、このコンピューター上で声に合わせてタイミングを付けます</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
         <location filename="../work/work_lyrics.py" line="265"/>
         <source>Paste lyrics...</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を貼り付け...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="111"/>
         <source>Uses the text you paste as the lyrics and times it against the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>貼り付けたテキストを歌詞として使い、声に合わせてタイミングを付けます</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
         <location filename="../work/work_lyrics.py" line="266"/>
         <source>Open .lrc file...</source>
-        <translation type="unfinished"></translation>
+        <translation>.lrcファイルを開く...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="114"/>
         <source>Uses the lyrics of a .lrc (or text) file and times them against the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>.lrc(またはテキスト)ファイルの歌詞を使い、声に合わせてタイミングを付けます</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
         <location filename="../work/work_lyrics.py" line="267"/>
         <source>Back to Whisper lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisperの歌詞に戻す</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="118"/>
         <source>Corrects the text, drags the times, realigns a verse, merges and splits verses</source>
-        <translation type="unfinished"></translation>
+        <translation>テキストの修正、タイミングのドラッグ、詩の再整列、詩の結合と分割ができます</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="120"/>
         <source>Bring or transcribe the lyrics first</source>
-        <translation type="unfinished"></translation>
+        <translation>先に歌詞を取り込むか書き起こしてください</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="123"/>
         <source>Transcribes the lyrics from the voice again, replacing the current ones</source>
-        <translation type="unfinished"></translation>
+        <translation>声から歌詞をもう一度書き起こし、現在のものを置き換えます</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="126"/>
         <source>There are no lyrics yet: transcribe them from the voice with the Lyrics step</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞はまだありません。「歌詞」の手順で声から書き起こしてください</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="129"/>
         <source>The lyrics already are the ones Whisper transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞はすでにWhisperで書き起こしたものです</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="262"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="272"/>
         <source>Undo lyrics correction</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の修正を元に戻す</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="274"/>
         <source>Realign the selected verse</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した詩を再整列</translation>
     </message>
 </context>
 <context>
@@ -5927,92 +5941,94 @@
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="39"/>
         <source>instrumental</source>
-        <translation type="unfinished"></translation>
+        <translation>インストゥルメンタル</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="41"/>
         <source>with times</source>
-        <translation type="unfinished"></translation>
+        <translation>タイミング付き</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="43"/>
         <source>text only</source>
-        <translation type="unfinished"></translation>
+        <translation>テキストのみ</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="54"/>
         <source>Search lyrics on LRCLIB</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBで歌詞を検索</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="55"/>
         <source>Search the lyrics on LRCLIB</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBで歌詞を検索</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="67"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>検索</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="71"/>
         <source>Check the title and the artist, then press Search. The lyrics that match show up here, the closest in length to this work first.</source>
-        <translation type="unfinished"></translation>
+        <translation>タイトルとアーティストを確認して、「検索」を押してください。一致した歌詞がここに表示されます。この作品と長さが近いものが先頭です。</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="78"/>
         <source>Only the title and the artist above are sent to LRCLIB, and only when you press Search.</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBに送信されるのは上のタイトルとアーティストのみで、「検索」を押したときだけです。</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="83"/>
         <source>Use these lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>この歌詞を使う</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="90"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>タイトル</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="91"/>
         <source>Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>アーティスト</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="114"/>
         <source>Type the title of the song first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に曲のタイトルを入力してください。</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="121"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>検索中...</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="145"/>
         <source>LRCLIB has no lyrics for that title and artist.</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIBには、そのタイトルとアーティストの歌詞がありません。</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/lyrics_source_dialogs.py" line="147"/>
-        <source>{count} results. The ones closest in length to this work come first.</source>
-        <translation type="unfinished"></translation>
+        <source>%n results. The ones closest in length to this work come first.</source>
+        <translation>
+            <numerusform>%n件の結果。この作品と長さが近いものが先頭です。</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="181"/>
         <source>Paste lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を貼り付け</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="185"/>
         <source>One verse per line. Lines with [mm:ss.xx] marks keep those times.</source>
-        <translation type="unfinished"></translation>
+        <translation>1行に1つの詩。[mm:ss.xx]の印がある行は、そのタイミングを保持します。</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="188"/>
         <source>Use this text</source>
-        <translation type="unfinished"></translation>
+        <translation>このテキストを使う</translation>
     </message>
 </context>
 <context>
@@ -6021,217 +6037,218 @@
         <location filename="../main_window.py" line="122"/>
         <location filename="../main_window.py" line="127"/>
         <source>Jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブ</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="125"/>
         <source>Hide jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブを隠す</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="263"/>
         <source>Parallel jobs: manual.</source>
-        <translation type="unfinished"></translation>
+        <translation>並列ジョブ: 手動。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="263"/>
         <source>Parallel jobs: automatic.</source>
-        <translation type="unfinished"></translation>
+        <translation>並列ジョブ: 自動。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="281"/>
         <source>Colors: standard.</source>
-        <translation type="unfinished"></translation>
+        <translation>色: 標準。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="281"/>
         <source>Colors: colorblind palette.</source>
-        <translation type="unfinished"></translation>
+        <translation>色: 色覚多様性に配慮したパレット。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="289"/>
         <source>Theme: follow the system.</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマ: システムに合わせる。</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="289"/>
+        <source>Theme: dark.</source>
+        <translation>テーマ: ダーク。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="290"/>
-        <source>Theme: dark.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマ: ライト。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="431"/>
+        <location filename="../main_window.py" line="430"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリのフォルダーは、環境変数ZAPADA_LIBRARY_DIRで設定されています。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="438"/>
+        <location filename="../main_window.py" line="437"/>
         <source>Library folder: {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリのフォルダー: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="479"/>
+        <location filename="../main_window.py" line="478"/>
         <source>Settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>設定を保存しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="512"/>
         <source>Open work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を開く</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="512"/>
         <source>Could not open the work:
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を開けませんでした:
+{error}</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="528"/>
+        <source>Delete work</source>
+        <translation>作品を削除</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="529"/>
-        <source>Delete work</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="530"/>
         <location filename="../main_window.py" line="581"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」には実行中のジョブがあります。完了を待つか、先にキャンセルしてください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="542"/>
+        <location filename="../main_window.py" line="541"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」をごみ箱に移動できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="547"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」をごみ箱に移動しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="566"/>
         <source>Could not save the changes: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>変更を保存できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="578"/>
         <source>Recreate work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を再作成</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="589"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>「{title}」の元のソースが利用できないため({source})、再作成できません。何も変更していません。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="590"/>
         <source>no source recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>ソースの記録なし</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="597"/>
         <source>Recreate: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>再作成: {name}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="613"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルファイルを開く</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="621"/>
         <location filename="../main_window.py" line="649"/>
         <location filename="../main_window.py" line="660"/>
         <source>Import work package</source>
-        <translation type="unfinished"></translation>
+        <translation>作品パッケージを読み込む</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="622"/>
         <source>Zapada work package (*.zapada)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada作品パッケージ (*.zapada)</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="630"/>
         <source>A package is already being imported. Wait for it to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージを読み込み中です。完了を待ってください。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="633"/>
         <source>Importing the package &quot;{name}&quot;...</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージ「{name}」を読み込み中...</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="652"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージから作品「{title}」を読み込みました。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="678"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>新規作品</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="680"/>
         <source>The URL or the file is missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>URLまたはファイルがありません。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="684"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込めるのはSpotifyの1曲のみで、アルバム、プレイリスト、アーティストは読み込めません。1曲のリンクを貼り付けてください。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="707"/>
         <source>Job failed: {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブが失敗しました: {label}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="708"/>
         <source>Show details</source>
-        <translation type="unfinished"></translation>
+        <translation>詳細を表示</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="710"/>
         <source>Job finished: {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブが完了しました: {label}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="715"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
-        <translation type="unfinished"></translation>
+        <translation>この手順には{name}が必要ですが、インストールされていません。Zapada Studioでインストールできます。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="716"/>
         <location filename="../main_window.py" line="721"/>
         <source>Install {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}をインストール</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="728"/>
         <source>Zapada Studio was added to the applications menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studioをアプリケーションメニューに追加しました。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="755"/>
         <source>Zapada Studio {version} is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio {version}が利用可能です。</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="756"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロード</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="762"/>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>終了</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="762"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中のジョブがあります。終了するとキャンセルされます。終了しますか?</translation>
     </message>
 </context>
 <context>
@@ -6239,73 +6256,72 @@
     <message>
         <location filename="../work/panels.py" line="82"/>
         <source>Add here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここに追加</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="83"/>
         <source>Marker at the current position</source>
-        <translation type="unfinished"></translation>
+        <translation>現在位置にマーカーを追加</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="85"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>名前を変更</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="86"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="89"/>
         <source>No markers yet. Press M while playing to drop one.</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーはまだありません。再生中にMを押すと追加できます。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="98"/>
         <source>Double click a marker to jump to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーをダブルクリックすると、その位置へ移動します。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="100"/>
         <source>BARS</source>
-        <translation type="unfinished"></translation>
+        <translation>小節</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="103"/>
         <location filename="../work/panels.py" line="161"/>
         <source>Clear bars</source>
-        <translation type="unfinished"></translation>
+        <translation>小節をクリア</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="103"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
-        <translation type="unfinished"></translation>
+        <translation>設定したすべての小節を削除します(Bで1つ設定、Shift+Bで取り消し)</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/panels.py" line="119"/>
-        <source>1 bar marked</source>
-        <translation type="unfinished"></translation>
+        <source>%n bars marked</source>
+        <translation>
+            <numerusform>%n小節を設定済み</numerusform>
+        </translation>
     </message>
-    <message>
-        <location filename="../work/panels.py" line="119"/>
-        <source>{count} bars marked</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="162"/>
+        <source>Delete the %n marked bars?</source>
+        <translation>
+            <numerusform>設定した%n小節を削除しますか?</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="153"/>
         <source>Rename marker</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーの名前を変更</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="153"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="162"/>
-        <source>Delete the {count} marked bars?</source>
-        <translation type="unfinished"></translation>
+        <translation>名前:</translation>
     </message>
 </context>
 <context>
@@ -6313,42 +6329,42 @@
     <message>
         <location filename="../mixer/mix_view.py" line="384"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品のトラックは1つだけです。作業パネルで「楽器を分離」を使うと、ミキサーと「一緒に弾く」が使えます。</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="409"/>
         <source>Choose your part first.</source>
-        <translation type="unfinished"></translation>
+        <translation>先に自分のパートを選んでください。</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="460"/>
         <source>Mixer change undone</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーの変更を取り消しました</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="466"/>
         <source>Mixer change redone</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーの変更をやり直しました</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="483"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化は録音したトラックで動作します。使うには「オリジナル」に切り替えてください。</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="486"/>
         <source>Nothing to optimize: the original recording is playing.</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化するものがありません: 元の録音を再生中です。</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="488"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックを読み込み中です。しばらくしてからもう一度「最適化」を試してください。</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="494"/>
         <source>The mix changed: the optimized file no longer matches.</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスが変更されました。最適化済みファイルとは一致しなくなりました。</translation>
     </message>
 </context>
 <context>
@@ -6356,181 +6372,181 @@
     <message>
         <location filename="../mixer/eq_popover.py" line="49"/>
         <source>Equalizer</source>
-        <translation type="unfinished"></translation>
+        <translation>イコライザー</translation>
     </message>
     <message>
         <location filename="../mixer/eq_popover.py" line="50"/>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>フラット</translation>
     </message>
     <message>
         <location filename="../mixer/eq_popover.py" line="51"/>
         <source>Return every band to flat</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての帯域をフラットに戻す</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="71"/>
         <source>C</source>
         <comment>pan center</comment>
-        <translation type="unfinished"></translation>
+        <translation>中央</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="73"/>
         <source>L {value}</source>
         <comment>pan left</comment>
-        <translation type="unfinished"></translation>
+        <translation>左 {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="74"/>
         <source>R {value}</source>
         <comment>pan right</comment>
-        <translation type="unfinished"></translation>
+        <translation>右 {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="92"/>
         <source>no peak</source>
-        <translation type="unfinished"></translation>
+        <translation>ピークなし</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="95"/>
         <source>Level meter, left and right. Click to clear the clip light</source>
-        <translation type="unfinished"></translation>
+        <translation>レベルメーター(左右)。クリックするとクリップ表示が消えます</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="192"/>
         <location filename="../mixer/mixer_controls.py" line="515"/>
         <source>0 dB</source>
-        <translation type="unfinished"></translation>
+        <translation>0 dB</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="211"/>
         <source>Master volume</source>
-        <translation type="unfinished"></translation>
+        <translation>マスター音量</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="211"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>音量</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="214"/>
         <source>{name}: {db} dB ({percent} %)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {db} dB({percent}%)</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="297"/>
         <source>center</source>
-        <translation type="unfinished"></translation>
+        <translation>中央</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="313"/>
         <source>Pan: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>パン: {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="464"/>
         <source>{name}: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="516"/>
         <source>{db:+.1f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{db:+.1f} dB</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="522"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="524"/>
         <source>{khz:.1f} kHz</source>
-        <translation type="unfinished"></translation>
+        <translation>{khz:.1f} kHz</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="525"/>
         <source>{hz:.0f} Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="193"/>
         <source>flat</source>
-        <translation type="unfinished"></translation>
+        <translation>フラット</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="231"/>
         <source>EQ</source>
-        <translation type="unfinished"></translation>
+        <translation>EQ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="232"/>
         <source>Equalizer of this track</source>
-        <translation type="unfinished"></translation>
+        <translation>このトラックのイコライザー</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="233"/>
         <source>Low</source>
-        <translation type="unfinished"></translation>
+        <translation>低域</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="233"/>
         <source>Mid</source>
-        <translation type="unfinished"></translation>
+        <translation>中域</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
         <source>Mid Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>中域 Hz</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>高域</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="235"/>
         <source>High-pass</source>
-        <translation type="unfinished"></translation>
+        <translation>ハイパス</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="341"/>
         <source>Master</source>
-        <translation type="unfinished"></translation>
+        <translation>マスター</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="345"/>
         <source>{db} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{db} dB</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="381"/>
         <source>Close the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーを閉じる</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="399"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノーム</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="432"/>
         <source>restored</source>
-        <translation type="unfinished"></translation>
+        <translation>復元済み</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="436"/>
         <source>Mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサー</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Restore the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーを元の大きさに戻す</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Maximize the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーを最大化</translation>
     </message>
 </context>
 <context>
@@ -6538,74 +6554,76 @@
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="39"/>
         <source>the lyrics you corrected</source>
-        <translation type="unfinished"></translation>
+        <translation>修正した歌詞</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="40"/>
         <source>your hand corrections of {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>{source}の手動修正</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="51"/>
         <source>&lt;b&gt;Recomputed:&lt;/b&gt; {steps}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;再計算:&lt;/b&gt; {steps}。</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="53"/>
         <source>&lt;b&gt;Recomputed:&lt;/b&gt; nothing, this work already has what the mode needs.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;再計算:&lt;/b&gt; なし。この作品には、このモードに必要なものがすでにあります。</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="54"/>
         <source>the separated tracks and how they were sorted (they are not separated again), the markers, loops and annotations</source>
-        <translation type="unfinished"></translation>
+        <translation>分離したトラックとその振り分け(再分離はしません)、マーカー、ループ、注釈</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="57"/>
         <source>, and the results of {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>、および{steps}の結果</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="58"/>
         <source>&lt;b&gt;Kept:&lt;/b&gt; {kept}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;保持:&lt;/b&gt; {kept}。</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="60"/>
         <source>&lt;b&gt;Not done in this mode:&lt;/b&gt; {steps}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;このモードでは実行されません:&lt;/b&gt; {steps}。</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/mode_change_dialog.py" line="64"/>
         <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>&lt;b&gt;失われるもの:&lt;/b&gt; {edits}は新しい結果と一致しなくなります(コピーはbackupsに残ります)。</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="67"/>
         <source>&lt;b&gt;Lost:&lt;/b&gt; nothing, your corrections of notes, hands, lyrics, markers and annotations stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;失われるもの:&lt;/b&gt; なし。音符、手、歌詞、マーカー、注釈の修正は残ります。</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="83"/>
         <location filename="../dialogs/mode_change_dialog.py" line="86"/>
         <location filename="../dialogs/mode_change_dialog.py" line="105"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを変更</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="90"/>
         <source>Every mode separates the instruments the same way. The mode decides how the notes are transcribed (from the mix or from each track), the lyrics and the score.</source>
-        <translation type="unfinished"></translation>
+        <translation>どのモードでも、楽器の分離は同じ方法で行われます。モードによって、音符の採譜(ミックスから、またはトラックごと)、歌詞、楽譜の扱いが変わります。</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="124"/>
         <source>{mode} (current)</source>
-        <translation type="unfinished"></translation>
+        <translation>{mode}(現在)</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="137"/>
         <source>Choose another mode to see what changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>別のモードを選ぶと、変更内容が表示されます。</translation>
     </message>
 </context>
 <context>
@@ -6613,57 +6631,57 @@
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="39"/>
         <source>Piano solo</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノソロ</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="40"/>
         <source>Band</source>
-        <translation type="unfinished"></translation>
+        <translation>バンド</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="41"/>
         <source>Orchestra (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>オーケストラ(試験的)</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="48"/>
         <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>録音を分離せず、そのまま採譜します。ピアノ1台だけの場合に最適です。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="51"/>
         <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器(ボーカル、ドラム、ベース、ギター、ピアノ、その他)を分離し、分離したピアノを採譜します。時間がかかります。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="54"/>
         <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックス全体を分離せずに採譜します。試験的: オーケストラ向けの専用処理ができるまでの暫定措置です。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="72"/>
         <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドの可能性{band}%、オーケストラの可能性{orchestra}%で、判断できないほど近い値です。バンドは仮の推測にすぎません。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="76"/>
         <source>It sounds like one piano alone ({piano} % confidence).</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノ1台のように聞こえます(確度{piano}%)。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="79"/>
         <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
-        <translation type="unfinished"></translation>
+        <translation>短い抜粋を分離したところ、ピアノが音の{share}%を占めています。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="83"/>
         <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
-        <translation type="unfinished"></translation>
+        <translation>バンド(ボーカル、ドラム、ベース、ギター)よりオーケストラ(弦楽器、管楽器、金管楽器)に近い音です: オーケストラ{orchestra}%、バンド{band}%。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="86"/>
         <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
-        <translation type="unfinished"></translation>
+        <translation>オーケストラ(弦楽器、管楽器、金管楽器)よりバンド(ボーカル、ドラム、ベース、ギター)に近い音です: バンド{band}%、オーケストラ{orchestra}%。</translation>
     </message>
 </context>
 <context>
@@ -6671,72 +6689,72 @@
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="120"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを変更</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="133"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>戻る</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="196"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>停止</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="197"/>
         <source>Listen {seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds}秒聴く</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="201"/>
         <source>Continue with {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>{mode}で続行</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="212"/>
         <source>I am not sure about the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードがわかりません</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="213"/>
         <source>It looks like {mode}, but it could be an orchestra.</source>
-        <translation type="unfinished"></translation>
+        <translation>{mode}のようですが、オーケストラかもしれません。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="215"/>
         <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation type="unfinished"></translation>
+        <translation>その間も、どちらにも必要な手順はすでに実行中です。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="217"/>
         <source>Mode detected</source>
-        <translation type="unfinished"></translation>
+        <translation>検出されたモード</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="218"/>
         <source>I detected: {mode}.</source>
-        <translation type="unfinished"></translation>
+        <translation>検出結果: {mode}。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="219"/>
         <source>The import is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込みは、あなたの判断を待っています。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="225"/>
         <source>If you continue: {effect}</source>
-        <translation type="unfinished"></translation>
+        <translation>続行すると: {effect}</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="227"/>
         <source>Choose what is in the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>録音に含まれるものを選んでください</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="271"/>
         <source>The recording could not be played: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>録音を再生できませんでした: {detail}</translation>
     </message>
 </context>
 <context>
@@ -6744,32 +6762,32 @@
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="31"/>
         <source>Decide the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを決める</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="33"/>
         <source>Continue now</source>
-        <translation type="unfinished"></translation>
+        <translation>今すぐ続行</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="35"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを変更</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="59"/>
         <source>Detected: {mode}. It continues by itself in {seconds} s.</source>
-        <translation type="unfinished"></translation>
+        <translation>検出結果: {mode}。{seconds}秒後に自動で続行します。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="62"/>
         <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドかオーケストラか、はっきりしません。あなたの判断を待っています。</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="64"/>
         <source>Detected: {mode}. It is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>検出結果: {mode}。あなたの判断を待っています。</translation>
     </message>
 </context>
 <context>
@@ -6778,273 +6796,275 @@
         <location filename="../mixer/mixer_dock.py" line="147"/>
         <location filename="../mixer/multitrack_view.py" line="117"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>開く</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="226"/>
         <location filename="../mixer/multitrack_view.py" line="189"/>
         <source>I play</source>
-        <translation type="unfinished"></translation>
+        <translation>自分が弾く</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="227"/>
         <location filename="../mixer/multitrack_view.py" line="190"/>
         <source>I play this part</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートは自分が弾く</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="229"/>
         <location filename="../mixer/multitrack_view.py" line="194"/>
         <source>Open in its viewer (double-click the lane)</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーで開く(レーンをダブルクリック)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="453"/>
         <source>Read chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取る</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="462"/>
         <source>Find the sections</source>
-        <translation type="unfinished"></translation>
+        <translation>セクションを検出</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="652"/>
         <source>Add an annotation here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここに注釈を追加</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="109"/>
         <source>Queued for transcription</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜待ち</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="111"/>
         <source>Transcribing... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜中... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="114"/>
         <source>Could not transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜できませんでした</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="115"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はまだありません</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="122"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="124"/>
         <source>Transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="131"/>
         <source>Muted: you play it</source>
-        <translation type="unfinished"></translation>
+        <translation>ミュート中: 自分が弾きます</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="132"/>
         <source>Guide, {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>ガイド、{percent}%</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="163"/>
         <source>Chords queued</source>
-        <translation type="unfinished"></translation>
+        <translation>コード待ち</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="163"/>
         <source>Sections queued</source>
-        <translation type="unfinished"></translation>
+        <translation>セクション待ち</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="164"/>
         <source>Reading chords... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを読み取り中... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="164"/>
         <source>Finding sections... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>セクションを検出中... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="191"/>
         <source>I play this part (its notes are not here yet)</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートは自分が弾く(音符はまだありません)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="317"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>小節</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="318"/>
         <source>A-B loop: drag</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Bループ: ドラッグ</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="319"/>
         <location filename="../mixer/multitrack_view.py" line="469"/>
         <source>Chords</source>
-        <translation type="unfinished"></translation>
+        <translation>コード</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="321"/>
         <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Sections</source>
-        <translation type="unfinished"></translation>
+        <translation>セクション</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="322"/>
         <source>Click: loop</source>
-        <translation type="unfinished"></translation>
+        <translation>クリック: ループ</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="377"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>レーンをダブルクリックするか「開く」を押すと、ビューアーで表示します</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="380"/>
         <source>Lane height</source>
-        <translation type="unfinished"></translation>
+        <translation>レーンの高さ</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="386"/>
         <source>Height of the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>レーンの高さ</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="389"/>
         <source>Zoom out (Ctrl+wheel)</source>
-        <translation type="unfinished"></translation>
+        <translation>縮小(Ctrl+ホイール)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="394"/>
         <source>Zoom in (Ctrl+wheel)</source>
-        <translation type="unfinished"></translation>
+        <translation>拡大(Ctrl+ホイール)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="395"/>
         <source>Follow playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>再生位置を追従</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="396"/>
         <source>The lanes follow the playhead while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>再生中、レーンが再生位置に追従します</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="399"/>
         <source>Mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサー</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="424"/>
         <location filename="../mixer/multitrack_view.py" line="426"/>
         <source>the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品全体</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="428"/>
         <source>closed</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="430"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>オン</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="470"/>
         <source>Chord options: source, names or degrees, simplify</source>
-        <translation type="unfinished"></translation>
+        <translation>コードのオプション: 取得元、名前か度数、簡略化</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>Source</source>
-        <translation type="unfinished"></translation>
+        <translation>取得元</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="477"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="478"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="480"/>
         <source>Written as</source>
-        <translation type="unfinished"></translation>
+        <translation>表記</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="481"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>名前</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="482"/>
         <source>Degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>度数</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="483"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>両方</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="488"/>
         <source>Simplify</source>
-        <translation type="unfinished"></translation>
+        <translation>簡略化</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="490"/>
         <source>Read again</source>
-        <translation type="unfinished"></translation>
+        <translation>再読み取り</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="493"/>
         <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>コードシート</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="500"/>
         <source>audio, names, not simplified</source>
-        <translation type="unfinished"></translation>
+        <translation>音声、名前、簡略化なし</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
-        <translation type="unfinished"></translation>
+        <translation>クリック: ループ · ダブルクリック: 名前を変更 · 端をドラッグして移動</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Find again</source>
-        <translation type="unfinished"></translation>
+        <translation>再検出</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>All parts</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのパート</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/multitrack_view.py" line="552"/>
-        <source>{count} tracks</source>
-        <translation type="unfinished"></translation>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%nトラック</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="795"/>
         <source>{seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds}秒</translation>
     </message>
 </context>
 <context>
@@ -7052,123 +7072,123 @@
     <message>
         <location filename="../library/work_dialogs.py" line="56"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>新規作品</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="56"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルファイルを開く</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="61"/>
         <source>Empty: the title of the source is used</source>
-        <translation type="unfinished"></translation>
+        <translation>空欄の場合: ソースのタイトルを使います</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="63"/>
         <source>Quick, without a project ({folder})</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクトなしのクイック作成({folder})</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="65"/>
         <source>Create a project in {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>{folder}にプロジェクトを作成</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="70"/>
         <source>Video and audio</source>
-        <translation type="unfinished"></translation>
+        <translation>動画と音声</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="71"/>
         <source>Audio only</source>
-        <translation type="unfinished"></translation>
+        <translation>音声のみ</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="73"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
-        <translation type="unfinished"></translation>
+        <translation>動画はダウンロードせず、プレビューも作成しません。作品は音声のみになります。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="78"/>
         <source>Transcribe the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を書き起こす</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="81"/>
         <location filename="../library/work_dialogs.py" line="160"/>
         <source>checked</source>
-        <translation type="unfinished"></translation>
+        <translation>選択済み</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
         <source>Detect it for me</source>
-        <translation type="unfinished"></translation>
+        <translation>自動で判定</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="88"/>
         <source>The instruments are separated first and only the piano is transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>先に楽器を分離し、ピアノのみを採譜します</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="90"/>
         <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
-        <translation type="unfinished"></translation>
+        <translation>試験的: 分離せずに、音声全体をそのまま採譜します</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="92"/>
         <source>You can change the mode later with &quot;Change the mode...&quot; in the Work panel, without separating the instruments again.</source>
-        <translation type="unfinished"></translation>
+        <translation>モードは、あとから作業パネルの「モードを変更...」で、楽器を再分離せずに変更できます。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="99"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイル</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="100"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名前</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="115"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXMLとMuseScoreのファイルは正確です。PDFと画像は光学的に読み取るため、誤りが含まれることがあります。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="120"/>
         <source>Where to save it</source>
-        <translation type="unfinished"></translation>
+        <translation>保存先</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="121"/>
         <source>What to process</source>
-        <translation type="unfinished"></translation>
+        <translation>処理する内容</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="123"/>
         <source>What is in the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>録音に含まれるもの</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="146"/>
         <source>This source has no video, so there is nothing to choose.</source>
-        <translation type="unfinished"></translation>
+        <translation>このソースには動画がないため、選ぶものはありません。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="156"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIファイルや楽譜には、歌詞を取り出す録音がありません。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="158"/>
         <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
-        <translation type="unfinished"></translation>
+        <translation>このモードではボーカルを分離しないため、書き起こす歌詞がありません。歌詞が必要な場合は「バンド」または「自動で判定」を選んでください。</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="169"/>
         <source>Paste a URL, or search and tick the results you want.</source>
-        <translation type="unfinished"></translation>
+        <translation>URLを貼り付けるか、検索して欲しい結果にチェックを入れてください。</translation>
     </message>
 </context>
 <context>
@@ -7176,17 +7196,17 @@
     <message>
         <location filename="../viewers/note_choice_options.py" line="379"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine}で{part}を採譜中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="401"/>
         <source>Could not change the notes of the part: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの音符を変更できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="434"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を調整するには、単独で採譜したパートをビューアーで開いてください</translation>
     </message>
 </context>
 <context>
@@ -7194,52 +7214,52 @@
     <message>
         <location filename="../viewers/note_choice_options.py" line="104"/>
         <source>{engine} (recommended)</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine}(推奨)</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="106"/>
         <source>{engine} (transcribe)</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine}(採譜)</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="130"/>
         <source>Sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>感度</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="141"/>
         <source>Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut</source>
-        <translation type="unfinished"></translation>
+        <translation>右に動かすと音符が増え、左に動かすと不確かな音符(ゴーストノート)が隠れます。0は計測された基準です</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="155"/>
         <source>Engine</source>
-        <translation type="unfinished"></translation>
+        <translation>エンジン</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="159"/>
         <source>The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を採譜したエンジンです。(採譜)と付いたものは、ジョブパネルで採譜されます</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="168"/>
         <source>the recommended engine</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨エンジン</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="171"/>
         <source>Transcribe the part again to adjust it</source>
-        <translation type="unfinished"></translation>
+        <translation>調整するには、パートを再採譜してください</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="172"/>
         <source>Transcribe again</source>
-        <translation type="unfinished"></translation>
+        <translation>再採譜</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="173"/>
         <source>Transcribe this part again to adjust its notes</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートを再採譜して、音符を調整します</translation>
     </message>
 </context>
 <context>
@@ -7247,77 +7267,77 @@
     <message>
         <location filename="../viewers/notes_modes.py" line="20"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>ロール</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="20"/>
         <location filename="../viewers/notes_modes.py" line="21"/>
         <location filename="../viewers/notes_modes.py" line="22"/>
         <source>Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>ストラム</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="24"/>
         <location filename="../viewers/notes_modes.py" line="25"/>
         <location filename="../viewers/notes_modes.py" line="26"/>
         <source>Chips</source>
-        <translation type="unfinished"></translation>
+        <translation>チップ</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="27"/>
         <source>Holes</source>
-        <translation type="unfinished"></translation>
+        <translation>穴</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="28"/>
         <location filename="../viewers/notes_modes.py" line="29"/>
         <source>Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>レーン</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>バー</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="49"/>
         <source>How the notes are drawn: the viewer&apos;s own, or the piano roll</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の描き方: ビューア固有のものか、ピアノロールか</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="51"/>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
+        <translation>スクロール</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="52"/>
         <source>Piano roll scrolling sideways</source>
-        <translation type="unfinished"></translation>
+        <translation>横にスクロールするピアノロール</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="53"/>
         <source>Falling</source>
-        <translation type="unfinished"></translation>
+        <translation>落下</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="54"/>
         <source>Piano roll falling toward the instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器に向かって落ちてくるピアノロール</translation>
     </message>
 </context>
 <context>
@@ -7325,12 +7345,12 @@
     <message>
         <location filename="../viewers/score/notes_view.py" line="141"/>
         <source>The key estimated from the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品全体から推定したキー</translation>
     </message>
     <message>
         <location filename="../viewers/score/notes_view.py" line="147"/>
         <source>Use {key}</source>
-        <translation type="unfinished"></translation>
+        <translation>{key}を使う</translation>
     </message>
 </context>
 <context>
@@ -7338,127 +7358,127 @@
     <message>
         <location filename="../tasks/step_labels.py" line="18"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="19"/>
         <source>Detect the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の種類を判定</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="20"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="21"/>
         <source>Sort the separated tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>分離したトラックを整理</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="22"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を採譜</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="23"/>
         <source>Transcribe the separated piano</source>
-        <translation type="unfinished"></translation>
+        <translation>分離したピアノを採譜</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="24"/>
         <source>Analyze spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムを解析</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="25"/>
         <source>Spectrogram of a track</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックのスペクトログラム</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="26"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取る</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="27"/>
         <source>Find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のセクションを検出</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="28"/>
         <source>Generate score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を生成</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="29"/>
         <source>Import score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="30"/>
         <source>Separate the lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルとバッキングボーカルを分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="31"/>
         <source>Transcribe the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を書き起こす</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
         <source>Separate the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキットを分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="33"/>
         <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスを最適化</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="34"/>
         <source>Separate the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の楽器を分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="35"/>
         <source>Transcribe a part</source>
-        <translation type="unfinished"></translation>
+        <translation>パートを採譜</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="36"/>
         <source>Transcribe the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を採譜</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="37"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を書き出し</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="38"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を書き出し</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="39"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を書き出し</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="41"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンをインストール</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="42"/>
         <source>Install a program</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムをインストール</translation>
     </message>
 </context>
 <context>
@@ -7466,32 +7486,32 @@
     <message>
         <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>以前の結果を{path}にコピーしました</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="167"/>
         <source>Complete missing steps</source>
-        <translation type="unfinished"></translation>
+        <translation>不足している手順を完了</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="168"/>
         <source>Import work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="169"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="170"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを変更</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="171"/>
         <source>Generate score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を生成</translation>
     </message>
 </context>
 <context>
@@ -7499,334 +7519,334 @@
     <message>
         <location filename="../tasks/pipeline_view.py" line="43"/>
         <source>Import score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="51"/>
         <source>today at {time}</source>
-        <translation type="unfinished"></translation>
+        <translation>今日 {time}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="59"/>
         <source>{count} more</source>
-        <translation type="unfinished"></translation>
+        <translation>他{count}件</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="66"/>
         <source>This work has no rendered audio</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはレンダリング済みの音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="67"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
-        <translation type="unfinished"></translation>
+        <translation>fluidsynthとGeneral MIDIサウンドフォントをインストールしてから、ファイルをもう一度読み込んでください</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>The notes come from the score</source>
-        <translation type="unfinished"></translation>
+        <translation>音符は楽譜から取得されます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="71"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜の作品にはすでに音符と楽譜があるため、採譜や描画は不要です</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="74"/>
         <source>This work has no separated instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には分離した楽器がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="75"/>
         <source>Use &quot;Separate instruments&quot; in the Work panel to separate them</source>
-        <translation type="unfinished"></translation>
+        <translation>作業パネルの「楽器を分離」で分離できます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>The notes come from the whole audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音符は音声全体から取得されます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Piano solo and orchestra works are separated to listen to each track, but their notes are transcribed from the whole audio</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノソロとオーケストラの作品は、各トラックを聴くために分離されますが、音符は音声全体から採譜されます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>This kind of work has no lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>この種類の作品には歌詞がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>Lyrics are transcribed in band works</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞はバンドの作品で書き起こされます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="84"/>
         <source>The notes come from the separated piano</source>
-        <translation type="unfinished"></translation>
+        <translation>音符は分離したピアノから取得されます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>In a band work the piano is separated first and transcribed alone</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドの作品では、まずピアノを分離して、単独で採譜します</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The separated piano is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>分離したピアノは「破棄」にあります</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="88"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
-        <translation type="unfinished"></translation>
+        <translation>この録音には採譜するピアノがありません。ある場合は、トラックパネルでトラックを復元してください</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="91"/>
         <source>This work has no audio to separate</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には分離する音声がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>Only works with a recording can be separated</source>
-        <translation type="unfinished"></translation>
+        <translation>分離できるのは、録音のある作品だけです</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="94"/>
         <source>The other instruments track is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>その他の楽器のトラックは「破棄」にあります</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="95"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
-        <translation type="unfinished"></translation>
+        <translation>この録音には分離するその他の楽器がありません。ある場合は、トラックパネルでトラックを復元してください</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="98"/>
         <source>The vocals track is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカルのトラックは「破棄」にあります</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="99"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
-        <translation type="unfinished"></translation>
+        <translation>この録音にはボーカルがありません。ある場合は、トラックパネルでトラックを復元してください</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="102"/>
         <source>The drums are not split into pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムはパーツごとに分けられていません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムのトラックは「破棄」にあるか、オーケストラのパーカッションを含んでいるか、トラックパネルでの回答を待っています</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="106"/>
         <source>This work has no lead vocals track</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはリードボーカルのトラックがありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルを得るには、先にリードボーカルとバッキングボーカルを分離してください</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="109"/>
         <source>No separated track has sound</source>
-        <translation type="unfinished"></translation>
+        <translation>音のある分離トラックがありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>この録音の分離したトラックには、読み取れる音符がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The lead vocals are silent</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルが無音です</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>There are no lyrics to transcribe in this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>この録音には、書き起こす歌詞がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>The notes come from the MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はMIDIファイルから取得されます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIの作品にはすでに音符があるため、採譜は不要です</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>by verse</source>
-        <translation type="unfinished"></translation>
+        <translation>詩単位</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="121"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
-        <translation type="unfinished"></translation>
+        <translation>この言語には、無償ライセンスの単語タイミングモデルがありません。歌詞はWhisperの詩単位のタイミングに従い、単語ごとのタイミングはありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="127"/>
         <source>Needs {steps} first</source>
-        <translation type="unfinished"></translation>
+        <translation>先に{steps}が必要です</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="134"/>
-        <source>Replaces {files}. A copy goes to Transcripcion/backups first.</source>
-        <translation type="unfinished"></translation>
+        <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
+        <translation>{files}を置き換えます。先にコピーがTranscription/backupsに保存されます。</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>{files} are made again from the source, without a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>{files}はソースからコピーなしで作り直されます。</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>There is nothing to replace.</source>
-        <translation type="unfinished"></translation>
+        <translation>置き換えるものはありません。</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="159"/>
         <source>Done {when}</source>
-        <translation type="unfinished"></translation>
+        <translation>{when}に完了</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>in {duration}</source>
-        <translation type="unfinished"></translation>
+        <translation>所要時間 {duration}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>from the {source} notes</source>
-        <translation type="unfinished"></translation>
+        <translation>{source}の音符から</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Cancelling...</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル中...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="176"/>
         <source>Running {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中 {percent}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="184"/>
         <source>Failed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="185"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="212"/>
         <location filename="../tasks/pipeline_view.py" line="352"/>
         <location filename="../tasks/pipeline_view.py" line="442"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>実行</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="215"/>
         <source>Show what the last run did</source>
-        <translation type="unfinished"></translation>
+        <translation>前回の実行内容を表示</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="240"/>
         <source>This step has not run since the app opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>この手順は、アプリを開いてから実行されていません。</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>保持</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="257"/>
         <location filename="../tasks/pipeline_view.py" line="348"/>
         <location filename="../tasks/pipeline_view.py" line="437"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直し</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="348"/>
         <location filename="../tasks/pipeline_view.py" line="442"/>
         <source>Run...</source>
-        <translation type="unfinished"></translation>
+        <translation>実行...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="349"/>
         <location filename="../tasks/pipeline_view.py" line="434"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="349"/>
         <location filename="../tasks/pipeline_view.py" line="427"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="384"/>
         <source>Queued</source>
-        <translation type="unfinished"></translation>
+        <translation>待機中</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="408"/>
         <source>Outdated: the lyrics language changed</source>
-        <translation type="unfinished"></translation>
+        <translation>古い情報: 歌詞の言語が変更されました</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="411"/>
         <source>Outdated: {file} changed after it</source>
-        <translation type="unfinished"></translation>
+        <translation>古い情報: 後で{file}が変更されました</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="415"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="451"/>
         <source>Runs it again; you confirm first what gets replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一度実行します。置き換えられるものは、先に確認できます</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="500"/>
         <source>Steps of this work</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品の手順</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="504"/>
         <source>Show progress</source>
-        <translation type="unfinished"></translation>
+        <translation>進行状況を表示</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="543"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を開くか、ライブラリで作品の「手順を表示」を選ぶと、ここに手順が表示されます。</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="596"/>
         <source>The work does not say where its video came from</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には、動画の取得元の記録がありません</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="602"/>
         <source>Runs in order: {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>順番に実行: {steps}</translation>
     </message>
 </context>
 <context>
@@ -7834,7 +7854,7 @@
     <message>
         <location filename="../mixer/play_along.py" line="67"/>
         <source>Play along needs at least 2 tracks: this work has a single one. Recover a track from Discarded or raise the Sensitivity in the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>「一緒に弾く」には、トラックが2つ以上必要です。この作品には1つしかありません。「破棄」からトラックを復元するか、トラックパネルで感度を上げてください</translation>
     </message>
 </context>
 <context>
@@ -7842,37 +7862,37 @@
     <message>
         <location filename="../mixer/play_along.py" line="103"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="128"/>
         <source>Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>一緒に弾く</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="131"/>
         <source>Choose my part</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートを選ぶ</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="133"/>
         <source>{part}: guide {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}: ガイド{percent}%</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="136"/>
         <source>{part}: muted</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}: ミュート</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="143"/>
         <source>Choose which part you play and how it sounds  (Y turns it on or off)</source>
-        <translation type="unfinished"></translation>
+        <translation>弾くパートと、その聞こえ方を選びます  (Yでオン/オフ)</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="144"/>
         <source>Play along: your part goes quiet so you can play it  (Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>一緒に弾く: 自分のパートが無音になるので、自分で弾けます  (Y)</translation>
     </message>
 </context>
 <context>
@@ -7881,187 +7901,184 @@
         <location filename="../mixer/play_along.py" line="209"/>
         <location filename="../mixer/play_along.py" line="214"/>
         <source>Muted</source>
-        <translation type="unfinished"></translation>
+        <translation>ミュート</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="210"/>
         <source>Your part does not sound</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートは鳴りません</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="212"/>
         <source>The original part sounds low under you, as a guide</source>
-        <translation type="unfinished"></translation>
+        <translation>元のパートがガイドとして、自分の演奏の下で小さく鳴ります</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="273"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
-        <translation type="unfinished"></translation>
+        <translation>{instrument}には独立したトラックがなく、{track}の中で鳴っています。「一緒に弾く」では{track}全体をミュートします(または小さいガイドとして残します)。</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="353"/>
         <source>Tracks of this song</source>
-        <translation type="unfinished"></translation>
+        <translation>この曲のトラック</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="354"/>
         <source>Nothing, I just listen</source>
-        <translation type="unfinished"></translation>
+        <translation>なし、聴くだけ</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="355"/>
         <source>Everything sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて鳴らす</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="370"/>
         <source>Any instrument ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>任意の楽器({count})</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/play_along.py" line="390"/>
-        <source>{count} instruments</source>
-        <translation type="unfinished"></translation>
+        <source>%n instruments</source>
+        <translation>
+            <numerusform>%n楽器</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="397"/>
         <source>This song has no track where it sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>この曲には、その楽器が鳴っているトラックがありません</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="399"/>
         <source>Sounds inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>{track}の中で鳴っています</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="401"/>
         <source>Its own track: {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>独立したトラック: {track}</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="419"/>
         <source>Notes ready</source>
-        <translation type="unfinished"></translation>
+        <translation>音符あり</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="420"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はまだありません</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="447"/>
         <source>Low guide {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>小さいガイド {percent}%</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="450"/>
         <source>Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>一緒に弾く</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="451"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートが無音になるので、自分で弾けます。キー1〜6でトラックを選び、Yでオン/オフします。</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="453"/>
         <source>Search instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を検索</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="454"/>
         <source>MY PART SOUNDS</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートを鳴らす</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="455"/>
         <source>Guide level</source>
-        <translation type="unfinished"></translation>
+        <translation>ガイドの音量</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="456"/>
         <source>Open my notes in their viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の音符をビューアーで開く</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="457"/>
         <source>Arrives with the viewer engine: for now the notes are shown in the piano roll</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーエンジンと同時に対応します。今のところ、音符はピアノロールで表示されます</translation>
     </message>
 </context>
 <context>
     <name>Player</name>
     <message>
+        <location filename="../player/proxy_optimization.py" line="61"/>
+        <source>Optimize the mix</source>
+        <translation>ミックスを最適化</translation>
+    </message>
+    <message>
         <location filename="../player/click_control.py" line="120"/>
-        <location filename="../player/controller.py" line="310"/>
-        <location filename="../player/controller.py" line="432"/>
-        <location filename="../player/controller.py" line="442"/>
-        <source>play</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="339"/>
+        <location filename="../player/controller.py" line="471"/>
+        <location filename="../player/controller.py" line="481"/>
+        <source>Could not play: {error}</source>
+        <translation>再生できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="258"/>
-        <source>Could not {action}: {error}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="264"/>
-        <location filename="../player/controller.py" line="271"/>
-        <source>load the video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="303"/>
-        <location filename="../player/controller.py" line="307"/>
-        <source>pause</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="323"/>
-        <location filename="../player/mix_control.py" line="786"/>
-        <source>seek</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="291"/>
+        <location filename="../player/controller.py" line="299"/>
+        <source>Could not load the video: {error}</source>
+        <translation>動画を読み込めませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../player/controller.py" line="331"/>
-        <source>step a frame</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="336"/>
+        <source>Could not pause: {error}</source>
+        <translation>一時停止できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="393"/>
-        <source>change the speed</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="354"/>
+        <location filename="../player/mix_control.py" line="786"/>
+        <source>Could not seek: {error}</source>
+        <translation>シークできませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="400"/>
-        <source>set the loop</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="369"/>
+        <source>Could not step a frame: {error}</source>
+        <translation>コマ送りできませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="485"/>
-        <source>add the transcription</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="431"/>
+        <source>Could not change the speed: {error}</source>
+        <translation>速度を変更できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="525"/>
-        <location filename="../player/controller.py" line="539"/>
-        <source>change what you hear</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="439"/>
+        <source>Could not set the loop: {error}</source>
+        <translation>ループを設定できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="554"/>
-        <source>change the volume</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="524"/>
+        <source>Could not add the transcription: {error}</source>
+        <translation>採譜結果を追加できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="580"/>
-        <source>mute</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="564"/>
+        <location filename="../player/controller.py" line="578"/>
+        <source>Could not change what you hear: {error}</source>
+        <translation>聞こえ方を変更できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../player/proxy_optimization.py" line="61"/>
-        <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="593"/>
+        <source>Could not change the volume: {error}</source>
+        <translation>音量を変更できませんでした: {error}</translation>
+    </message>
+    <message>
+        <location filename="../player/controller.py" line="620"/>
+        <source>Could not mute: {error}</source>
+        <translation>ミュートできませんでした: {error}</translation>
     </message>
 </context>
 <context>
@@ -8069,62 +8086,62 @@
     <message>
         <location filename="../work/panels.py" line="282"/>
         <source>Starting speed</source>
-        <translation type="unfinished"></translation>
+        <translation>開始速度</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="283"/>
         <source>Increase each time</source>
-        <translation type="unfinished"></translation>
+        <translation>上げる幅</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="284"/>
         <source>Repetitions per step</source>
-        <translation type="unfinished"></translation>
+        <translation>ステップごとの繰り返し回数</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="289"/>
         <source>PROGRESSIVE PRACTICE</source>
-        <translation type="unfinished"></translation>
+        <translation>段階的な練習</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="291"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>ループをN回通すごとに速度が1段階上がり、100%に達するまで続きます。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="329"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
-        <translation type="unfinished"></translation>
+        <translation>先にA-Bループ(Lキーを2回)を設定するか、保存済みのループを選んでください。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="333"/>
         <source>Stop practice  (P)</source>
-        <translation type="unfinished"></translation>
+        <translation>練習を停止  (P)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="333"/>
         <source>Start practice  (P)</source>
-        <translation type="unfinished"></translation>
+        <translation>練習を開始  (P)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="337"/>
         <source>Ready to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>開始できます。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="338"/>
         <source>Set an A-B loop {keys} and start.</source>
-        <translation type="unfinished"></translation>
+        <translation>A-Bループ({keys})を設定して開始してください。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="341"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>練習が完了しました。すべての繰り返しを速度100%でやり遂げました。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="343"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>速度 {speed}%  ·  繰り返し {current} / {total}</translation>
     </message>
 </context>
 <context>
@@ -8132,54 +8149,54 @@
     <message>
         <location filename="../player/practice_tools.py" line="51"/>
         <source>The metronome plays over the separated instruments, and this work has none yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームは分離した楽器に重ねて鳴りますが、この作品にはまだありません。</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="54"/>
         <source>The metronome needs a tempo: set a fixed one or mark the bars of the work.</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームにはテンポが必要です。固定テンポを設定するか、作品の小節を設定してください。</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="56"/>
         <source>The metronome needs a work with audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームには、音声のある作品が必要です。</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="97"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="98"/>
         <location filename="../player/practice_tools.py" line="130"/>
         <source>Fixed tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>固定テンポ</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="128"/>
         <source>Fixed tempo 1 bpm slower</source>
-        <translation type="unfinished"></translation>
+        <translation>固定テンポを1 bpm下げる</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="129"/>
         <source>Fixed tempo 1 bpm faster</source>
-        <translation type="unfinished"></translation>
+        <translation>固定テンポを1 bpm上げる</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="135"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>音量</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="158"/>
         <location filename="../player/practice_tools.py" line="165"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>自動</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="221"/>
         <source>Metronome settings</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノームの設定</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="248"/>
@@ -8188,72 +8205,72 @@
         <location filename="../player/practice_tools.py" line="385"/>
         <location filename="../player/practice_tools.py" line="389"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="334"/>
         <source>Recording plays your take over the separated instruments, and this work has none yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>録音では、自分のテイクを分離した楽器に重ねて再生しますが、この作品にはまだありません。</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="347"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノーム</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="362"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>チューナー</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="372"/>
         <source>Count-in</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントイン</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="372"/>
         <source>Count-in 1</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントイン 1</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="373"/>
         <source>Count-in 2</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントイン 2</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="381"/>
         <source>Click over the music, following the tempo of the work. The arrow opens the tempo and the volume.</source>
-        <translation type="unfinished"></translation>
+        <translation>作品のテンポに合わせて、音楽に重ねてクリックを鳴らします。矢印でテンポと音量を設定できます。</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="385"/>
         <source>1 bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1小節</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="386"/>
         <source>2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>2小節</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="387"/>
         <source>Count-in before playing from a pause: {state}. Click to change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>一時停止から再生する前のカウントイン: {state}。クリックで切り替えます。</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="251"/>
         <source>Record a take</source>
-        <translation type="unfinished"></translation>
+        <translation>テイクを録音</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="252"/>
         <source>A take is recorded with the work at 100 % and not transposed, so it stays in time with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>テイクは、作品とずれないよう、速度100%、移調なしで録音されます。</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="255"/>
         <source>Back to 100 % without transposing, and record</source>
-        <translation type="unfinished"></translation>
+        <translation>移調なしで100%に戻して録音</translation>
     </message>
 </context>
 <context>
@@ -8261,97 +8278,97 @@
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="56"/>
         <source>Could not connect to the report server. Check your internet connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>レポートサーバーに接続できませんでした。インターネット接続を確認してください。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="58"/>
         <source>The report server did not accept the anti-spam check.</source>
-        <translation type="unfinished"></translation>
+        <translation>レポートサーバーがスパム対策のチェックを受け付けませんでした。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="60"/>
         <source>Too many reports were sent from your connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>お使いの接続から送信されたレポートが多すぎます。しばらくしてからもう一度お試しください。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="62"/>
         <source>The report server rejected the report. Check the text and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>レポートサーバーがレポートを拒否しました。テキストを確認して、もう一度お試しください。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="65"/>
         <source>The report server failed. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>レポートサーバーで障害が発生しました。しばらくしてからもう一度お試しください。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="81"/>
         <source>What went wrong? (required, at least %1 characters)</source>
-        <translation type="unfinished"></translation>
+        <translation>何が起きましたか?(必須、%1文字以上)</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="87"/>
         <source>Your email, if you want a reply (optional)</source>
-        <translation type="unfinished"></translation>
+        <translation>メールアドレス(返信が必要な場合、任意)</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="94"/>
         <source>Attach technical information</source>
-        <translation type="unfinished"></translation>
+        <translation>技術情報を添付</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="99"/>
         <source>See what is sent</source>
-        <translation type="unfinished"></translation>
+        <translation>送信内容を確認</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="111"/>
         <source>The report goes to the Zapada Studio server (%1) and is read by the author. It includes your text, your email if you give one and, if checked, the technical information shown by &quot;See what is sent&quot;. Your works, files and folder names are never sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>レポートはZapada Studioのサーバー(%1)に送られ、作者が読みます。入力したテキスト、メールアドレス(入力した場合)、そしてチェックを入れた場合は「送信内容を確認」に表示される技術情報が含まれます。作品、ファイル、フォルダーの名前が送信されることはありません。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="122"/>
         <source>Open an issue on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>GitHubでIssueを作成</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="126"/>
         <source>Write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1に連絡</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="139"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>送信</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="161"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="161"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="183"/>
         <source>Describe the problem in at least %1 characters (at most %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>問題を%1文字以上(最大%2文字)で説明してください。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="188"/>
         <source>The email does not look valid. Fix it or leave it empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>メールアドレスが正しくないようです。修正するか、空欄にしてください。</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="198"/>
         <source>Sending...</source>
-        <translation type="unfinished"></translation>
+        <translation>送信中...</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="204"/>
         <source>Report sent. Your report number is %1. Thank you!</source>
-        <translation type="unfinished"></translation>
+        <translation>レポートを送信しました。レポート番号は%1です。ありがとうございました!</translation>
     </message>
 </context>
 <context>
@@ -8359,7 +8376,7 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="71"/>
         <source>It is {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}です</translation>
     </message>
 </context>
 <context>
@@ -8367,27 +8384,27 @@
     <message>
         <location filename="../ui/record_chip.py" line="18"/>
         <source>Recording needs the separated tracks of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>録音には、作品の分離したトラックが必要です</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="20"/>
         <source>Recording needs the work at 100 % and not transposed. Click to go back to that and record.</source>
-        <translation type="unfinished"></translation>
+        <translation>録音には、速度100%、移調なしの作品が必要です。クリックしてその状態に戻し、録音します。</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="67"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>録音</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="78"/>
         <source>Stop recording and save the take</source>
-        <translation type="unfinished"></translation>
+        <translation>録音を停止してテイクを保存</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="82"/>
         <source>Record yourself with the microphone while the work plays</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の再生中に、マイクで自分を録音します</translation>
     </message>
 </context>
 <context>
@@ -8395,12 +8412,12 @@
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
         <source>Right click: reset to {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>右クリック: {value}にリセット</translation>
     </message>
     <message>
         <location filename="../ui/reset_default.py" line="18"/>
         <source>Right click: reset</source>
-        <translation type="unfinished"></translation>
+        <translation>右クリック: リセット</translation>
     </message>
 </context>
 <context>
@@ -8408,7 +8425,7 @@
     <message>
         <location filename="../ui/gpu.py" line="645"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>このビューアーを描画できませんでした。パートまたはビューアーを変更して、もう一度お試しください。</translation>
     </message>
 </context>
 <context>
@@ -8416,113 +8433,113 @@
     <message>
         <location filename="../work/stage_bars.py" line="153"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>比較</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="156"/>
         <location filename="../work/stage_bars.py" line="223"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="159"/>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>指</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="161"/>
         <source>Spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラム</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="167"/>
         <source>Spectrogram opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムの不透明度</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="172"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムに表示する音声: ミックスまたは分離した1トラック(初めて選んだときに計算されます)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="177"/>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
+        <translation>スクロール</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="178"/>
         <source>Falling</source>
-        <translation type="unfinished"></translation>
+        <translation>落下</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="181"/>
         <source>Lookahead</source>
-        <translation type="unfinished"></translation>
+        <translation>先読み</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="186"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>先に表示する音符の秒数  (音符の上でCtrl+ホイール)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="190"/>
         <source>Score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="191"/>
         <source>View or export the score of this work</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品の楽譜を表示または書き出し</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="195"/>
         <source>View score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を表示</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="201"/>
         <source>Export {format}...</source>
-        <translation type="unfinished"></translation>
+        <translation>{format}を書き出し...</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="209"/>
         <source>Statistics bar</source>
-        <translation type="unfinished"></translation>
+        <translation>統計バー</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="210"/>
         <source>Notes, hands, range and duration under the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の下に、音符数、手、音域、長さを表示</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="214"/>
         <source>Notes options</source>
-        <translation type="unfinished"></translation>
+        <translation>音符のオプション</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="217"/>
         <source>Hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を隠す</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="244"/>
         <source>shown</source>
-        <translation type="unfinished"></translation>
+        <translation>表示中</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="246"/>
         <source>hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>非表示</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="249"/>
         <source>Statistics bar shown</source>
-        <translation type="unfinished"></translation>
+        <translation>統計バーを表示中</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="262"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
-        <translation type="unfinished"></translation>
+        <translation>音符に手が割り当てられていないため、表示できる指がありません。音符を選んで、1(左)または2(右)を押してください。</translation>
     </message>
 </context>
 <context>
@@ -8530,72 +8547,72 @@
     <message>
         <location filename="../work/score_actions.py" line="51"/>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="52"/>
         <source>MusicXML (*.musicxml)</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="53"/>
         <source>MIDI (*.mid)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI (*.mid)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="72"/>
         <source>View score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を表示</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="82"/>
         <source>Export {format}...</source>
-        <translation type="unfinished"></translation>
+        <translation>{format}を書き出し...</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="88"/>
         <source>Show the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を表示</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="118"/>
         <source>This work cannot make a score.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品では楽譜を作成できません。</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="136"/>
         <source>The score has no PDF yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜にはまだPDFがありません。</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="139"/>
         <source>The system could not open {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>システムで{path}を開けませんでした</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="148"/>
         <source>The score has no {format} file yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜にはまだ{format}ファイルがありません。</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="157"/>
         <source>There are no transcribed notes to export yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出せる採譜済みの音符がまだありません。</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="164"/>
         <source>Export score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を書き出し</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="172"/>
         <source>Could not export the score: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を書き出せませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="175"/>
         <source>Score exported to {path}.</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を{path}に書き出しました。</translation>
     </message>
 </context>
 <context>
@@ -8603,7 +8620,7 @@
     <message>
         <location filename="../viewers/score/score_bar.py" line="28"/>
         <source>More options of the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線のその他のオプション</translation>
     </message>
 </context>
 <context>
@@ -8611,17 +8628,17 @@
     <message>
         <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
-        <translation type="unfinished"></translation>
+        <translation>自動の下書き</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}、右手</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}、左手</translation>
     </message>
 </context>
 <context>
@@ -8629,194 +8646,196 @@
     <message>
         <location filename="../viewers/score/score_graphics.py" line="98"/>
         <source>Drag to move this measure&apos;s start. Right-click to remove it.</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラッグでこの小節の開始位置を移動します。右クリックで削除します。</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="159"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="161"/>
         <source>Pages</source>
-        <translation type="unfinished"></translation>
+        <translation>ページ</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="163"/>
         <source>Strip</source>
-        <translation type="unfinished"></translation>
+        <translation>ストリップ</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="166"/>
         <source>Previous page</source>
-        <translation type="unfinished"></translation>
+        <translation>前のページ</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="167"/>
         <source>Next page</source>
-        <translation type="unfinished"></translation>
+        <translation>次のページ</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="172"/>
         <source>Zoom out the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を縮小</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="173"/>
         <source>Zoom in the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を拡大</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="203"/>
         <source>Hide the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線譜を隠す</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="206"/>
         <location filename="../viewers/score/score_view.py" line="346"/>
         <source>All instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>すべての楽器</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="237"/>
         <source>Create score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を作成</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="242"/>
         <source>Sync</source>
-        <translation type="unfinished"></translation>
+        <translation>同期</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Click each measure as it starts, or drag its anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>小節が始まるたびにクリックするか、アンカーをドラッグします</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="247"/>
         <source>not syncing</source>
-        <translation type="unfinished"></translation>
+        <translation>同期していません</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="248"/>
         <source>Sync options</source>
-        <translation type="unfinished"></translation>
+        <translation>同期のオプション</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="252"/>
         <source>Build from the beats</source>
-        <translation type="unfinished"></translation>
+        <translation>拍から作成</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="253"/>
         <source>Mark the next measure</source>
-        <translation type="unfinished"></translation>
+        <translation>次の小節をマーク</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="254"/>
         <source>Clear the anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>アンカーをクリア</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/score/score_view.py" line="273"/>
-        <source>{count} anchors</source>
-        <translation type="unfinished"></translation>
+        <source>%n anchors</source>
+        <translation>
+            <numerusform>アンカー%n個</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="279"/>
         <source>Page {page} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>{total}ページ中{page}ページ</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="285"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはまだ楽譜がありません。音符から作成すると、再生中に楽譜を目で追えます。</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="286"/>
         <source>Drawing the score...</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を描画中...</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="349"/>
         <source>Choose which instrument&apos;s part to show</source>
-        <translation type="unfinished"></translation>
+        <translation>表示する楽器のパートを選択</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="417"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
-        <translation type="unfinished"></translation>
+        <translation>音声の採譜では、信頼できる小節、拍子、キーは得られません。</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="419"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
-        <translation type="unfinished"></translation>
+        <translation>このMIDIは記譜ソフトから書き出されたものではなく、ライブ演奏されたものなので、小節と拍子は信頼できません。</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="422"/>
         <source>Show the score as pages</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜をページで表示</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="424"/>
         <source>Show the score as one continuous strip</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を1本の連続したストリップで表示</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="425"/>
         <source>Show the notes sounding now on a fixed staff</source>
-        <translation type="unfinished"></translation>
+        <translation>今鳴っている音符を固定の五線譜で表示</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="821"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>同期モード: 小節が始まるたびにクリックするか、アンカーをドラッグします</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="839"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>拍子を検出できていないため、同期の準備ができません。再生中に小節をクリックしてください</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="939"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜の同期</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="940"/>
         <source>Stop syncing the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜の同期を停止</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="941"/>
         <source>Sync the score with the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を録音と同期</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="944"/>
         <source>Mark the next measure as starting now</source>
-        <translation type="unfinished"></translation>
+        <translation>次の小節を今から始まるものとしてマーク</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="946"/>
         <source>Arm the sync from the detected beats</source>
-        <translation type="unfinished"></translation>
+        <translation>検出した拍から同期を準備</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="948"/>
         <source>Clear the sync anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>同期アンカーをクリア</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="97"/>
         <source>Undo the last anchor change</source>
-        <translation type="unfinished"></translation>
+        <translation>直前のアンカー変更を元に戻す</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="99"/>
         <source>Redo the last anchor change</source>
-        <translation type="unfinished"></translation>
+        <translation>直前のアンカー変更をやり直す</translation>
     </message>
 </context>
 <context>
@@ -8824,32 +8843,32 @@
     <message>
         <location filename="../mixer/section_names.py" line="10"/>
         <source>Intro</source>
-        <translation type="unfinished"></translation>
+        <translation>イントロ</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="11"/>
         <source>Verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Aメロ</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="12"/>
         <source>Chorus</source>
-        <translation type="unfinished"></translation>
+        <translation>サビ</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="13"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Bメロ</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="14"/>
         <source>Solo</source>
-        <translation type="unfinished"></translation>
+        <translation>ソロ</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="15"/>
         <source>Outro</source>
-        <translation type="unfinished"></translation>
+        <translation>アウトロ</translation>
     </message>
 </context>
 <context>
@@ -8857,22 +8876,24 @@
     <message>
         <location filename="../work/stage_bars.py" line="54"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>左</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="55"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>右</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="56"/>
         <source>Swap</source>
-        <translation type="unfinished"></translation>
+        <translation>入れ替え</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/stage_bars.py" line="86"/>
-        <source>{count} selected ({left} left, {right} right)</source>
-        <translation type="unfinished"></translation>
+        <source>%n selected ({left} left, {right} right)</source>
+        <translation>
+            <numerusform>%n個選択({left}個が左、{right}個が右)</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -8880,72 +8901,72 @@
     <message>
         <location filename="../dialogs/settings_dialog.py" line="59"/>
         <source>Automatic (GPU if available)</source>
-        <translation type="unfinished"></translation>
+        <translation>自動(利用可能ならGPU)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="60"/>
         <source>CPU only</source>
-        <translation type="unfinished"></translation>
+        <translation>CPUのみ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="63"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>標準</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="64"/>
         <source>Colorblind (Okabe-Ito)</source>
-        <translation type="unfinished"></translation>
+        <translation>色覚多様性対応(Okabe-Ito)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="67"/>
         <source>Follow the system</source>
-        <translation type="unfinished"></translation>
+        <translation>システムに合わせる</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="68"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>ダーク</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="69"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>ライト</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="72"/>
         <source>Automatic (based on the machine)</source>
-        <translation type="unfinished"></translation>
+        <translation>自動(マシンに基づく)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="73"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>手動</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="86"/>
         <source>Best available</source>
-        <translation type="unfinished"></translation>
+        <translation>利用可能な最良のもの</translation>
     </message>
     <message>
         <location filename="../settings.py" line="27"/>
         <source>Hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>非表示</translation>
     </message>
     <message>
         <location filename="../settings.py" line="28"/>
         <source>Over the video keys</source>
-        <translation type="unfinished"></translation>
+        <translation>動画の上にキーを重ねる</translation>
     </message>
     <message>
         <location filename="../settings.py" line="29"/>
         <source>Floating panel</source>
-        <translation type="unfinished"></translation>
+        <translation>フローティングパネル</translation>
     </message>
     <message>
         <location filename="../settings.py" line="30"/>
         <source>Below the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画の下</translation>
     </message>
 </context>
 <context>
@@ -8954,245 +8975,247 @@
         <location filename="../dialogs/settings_dialog.py" line="99"/>
         <location filename="../dialogs/settings_dialog.py" line="138"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>設定</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="102"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>システム</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="123"/>
         <source>Transcription processor</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜プロセッサー</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="142"/>
         <source>GENERAL</source>
-        <translation type="unfinished"></translation>
+        <translation>一般</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="144"/>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>言語</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="144"/>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="145"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>色</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="146"/>
         <source>LIBRARY</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="148"/>
         <source>Library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリのフォルダー</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="149"/>
         <source>NOTES AND VIEW</source>
-        <translation type="unfinished"></translation>
+        <translation>音符と表示</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="151"/>
         <source>Default notes source</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の既定の取得元</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="152"/>
         <source>Falling notes lookahead</source>
-        <translation type="unfinished"></translation>
+        <translation>落下する音符の先読み</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>Keyboard in fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面でのキーボード</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="154"/>
         <source>TRANSCRIPTION AND JOBS</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜とジョブ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>MIDI KEYBOARD</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIキーボード</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>MIDI keyboard (input)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIキーボード(入力)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>MIDI output (other hand, key lights)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI出力(もう一方の手、鍵盤ライト)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="162"/>
         <source>Key lights channel</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵盤ライトのチャンネル</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>MICROPHONE AND LATENCY</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクとレイテンシー</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Microphone (input)</source>
-        <translation type="unfinished"></translation>
+        <translation>マイク(入力)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Input latency</source>
-        <translation type="unfinished"></translation>
+        <translation>入力レイテンシー</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>Lookahead is how many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>先読みは、落下表示で先に見せる音符の秒数です。変更すると、作品ごとに記憶されます。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="230"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライトまたはダークのインターフェース。「システムに合わせる」は、OSのライト/ダークモードに連動します。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="246"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
-        <translation type="unfinished"></translation>
+        <translation>手、トラック、楽器の色です。色覚多様性対応パレット(Okabe-Ito)は、1型・2型・3型色覚でも区別できます。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="283"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>選択...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="295"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
-        <translation type="unfinished"></translation>
+        <translation>環境変数ZAPADA_LIBRARY_DIRで設定されています。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="307"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト: {projects}
+クイック作品: {quick}
+既存の作品は移動されません。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="329"/>
         <source>Calibrate</source>
-        <translation type="unfinished"></translation>
+        <translation>キャリブレーション</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="336"/>
         <source>Calibrate by tapping...</source>
-        <translation type="unfinished"></translation>
+        <translation>タップしてキャリブレーション...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="337"/>
         <source>Tap along with a regular click, with a key, the MIDI keyboard or the microphone, and use the median offset.</source>
-        <translation type="unfinished"></translation>
+        <translation>規則的なクリックに合わせて、キー、MIDIキーボード、マイクのいずれかでタップし、中央値のずれを使います。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="344"/>
         <source>not calibrated</source>
-        <translation type="unfinished"></translation>
+        <translation>未キャリブレーション</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="349"/>
         <source>System default</source>
-        <translation type="unfinished"></translation>
+        <translation>システムの既定</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="358"/>
         <location filename="../dialogs/settings_dialog.py" line="449"/>
         <source>{port} (not connected)</source>
-        <translation type="unfinished"></translation>
+        <translation>{port}(未接続)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="360"/>
         <source>The microphone the tuner listens to.</source>
-        <translation type="unfinished"></translation>
+        <translation>チューナーが聴き取るマイクです。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="361"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>スピーカーからクリックを数回鳴らし、マイクに戻ってくるまでの時間を測定します。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="366"/>
         <source>{ms} ms</source>
-        <translation type="unfinished"></translation>
+        <translation>{ms} ms</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="368"/>
         <source>Not calibrated</source>
-        <translation type="unfinished"></translation>
+        <translation>未キャリブレーション</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="381"/>
         <source>Measuring...</source>
-        <translation type="unfinished"></translation>
+        <translation>測定中...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="439"/>
         <source>Automatic (the only keyboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>自動(唯一のキーボード)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="442"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>なし</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="451"/>
         <source>Your MIDI keyboard, used by the wait mode in the Practice panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>練習パネルの待機モードで使うMIDIキーボードです。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="452"/>
         <source>Where the hand you are not practicing is played and where the key lights are sent, for example your digital piano. None sends nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>練習していない方の手を演奏する先と、鍵盤ライトの信号を送る先です(例: 電子ピアノ)。「なし」では何も送りません。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="455"/>
         <source>MIDI channel (1 to 16) on which your keyboard lights its keys. Check your keyboard manual: it depends on the brand and model.</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードが鍵盤を光らせるMIDIチャンネル(1〜16)です。キーボードの取扱説明書を確認してください。メーカーや機種によって異なります。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="466"/>
         <source>Parallel jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>並列ジョブ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="478"/>
         <source>AI jobs at once (manual)</source>
-        <translation type="unfinished"></translation>
+        <translation>同時に実行するAIジョブ(手動)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="480"/>
         <source>CPU jobs at once (manual)</source>
-        <translation type="unfinished"></translation>
+        <translation>同時に実行するCPUジョブ(手動)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="498"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
-        <translation type="unfinished"></translation>
+        <translation>自動では、このマシンのGPUメモリ、RAM、コアの空きがある限り、他のプログラムが使っている分を避けながら、より多くのジョブを同時に開始します。手動では、下の固定の数を使います。</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="502"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜、ビートトラッキング、分離、歌詞は、GPU(NVIDIA、AMD、Intel、Apple)があればそれを使います。CPUのみは遅くなりますが、どのコンピューターでも動作します。</translation>
     </message>
 </context>
 <context>
@@ -9200,772 +9223,772 @@ Existing works are not moved.</source>
     <message>
         <location filename="../shortcuts.py" line="9"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>編集</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="10"/>
         <source>Playback</source>
-        <translation type="unfinished"></translation>
+        <translation>再生</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="11"/>
         <source>Markers and loops</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーとループ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="12"/>
         <source>Tracks and Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックと一緒に弾く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="13"/>
         <source>View</source>
-        <translation type="unfinished"></translation>
+        <translation>表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="14"/>
         <source>Practice</source>
-        <translation type="unfinished"></translation>
+        <translation>練習</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="15"/>
         <source>Harmony</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニー</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="16"/>
         <source>Hands</source>
-        <translation type="unfinished"></translation>
+        <translation>手</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="17"/>
         <source>Work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="18"/>
         <source>App</source>
-        <translation type="unfinished"></translation>
+        <translation>アプリ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="33"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="34"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="36"/>
         <source>Play / pause</source>
-        <translation type="unfinished"></translation>
+        <translation>再生 / 一時停止</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="37"/>
         <source>Back 5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>5秒戻る</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="39"/>
         <source>Forward 5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>5秒進む</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="41"/>
         <source>Back 1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>1秒戻る</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="43"/>
         <source>Forward 1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>1秒進む</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="45"/>
         <source>Back 30 s</source>
-        <translation type="unfinished"></translation>
+        <translation>30秒戻る</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="46"/>
         <source>Forward 30 s</source>
-        <translation type="unfinished"></translation>
+        <translation>30秒進む</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="48"/>
         <source>Previous frame</source>
-        <translation type="unfinished"></translation>
+        <translation>前のフレーム</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="49"/>
         <source>Next frame</source>
-        <translation type="unfinished"></translation>
+        <translation>次のフレーム</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="50"/>
         <source>Speed down 5%</source>
-        <translation type="unfinished"></translation>
+        <translation>速度を5%下げる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="51"/>
         <source>Speed up 5%</source>
-        <translation type="unfinished"></translation>
+        <translation>速度を5%上げる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="52"/>
         <source>Speed 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>速度100%</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="53"/>
         <source>Transpose up a semitone</source>
-        <translation type="unfinished"></translation>
+        <translation>半音上げる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="55"/>
         <source>Transpose down a semitone</source>
-        <translation type="unfinished"></translation>
+        <translation>半音下げる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="57"/>
         <source>Remove transposition</source>
-        <translation type="unfinished"></translation>
+        <translation>移調を解除</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="59"/>
         <source>Reset fine tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>微調整をリセット</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="61"/>
         <source>Go to start</source>
-        <translation type="unfinished"></translation>
+        <translation>先頭へ移動</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="62"/>
         <source>Go to end</source>
-        <translation type="unfinished"></translation>
+        <translation>末尾へ移動</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
         <source>Listen: original, MIDI, both</source>
-        <translation type="unfinished"></translation>
+        <translation>聴く対象: オリジナル、MIDI、両方</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>
         <source>Mute or unmute</source>
-        <translation type="unfinished"></translation>
+        <translation>ミュートの切り替え</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="67"/>
         <source>Add marker here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここにマーカーを追加</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="69"/>
         <source>Add named marker</source>
-        <translation type="unfinished"></translation>
+        <translation>名前付きマーカーを追加</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="71"/>
         <source>Add an annotation here</source>
-        <translation type="unfinished"></translation>
+        <translation>ここに注釈を追加</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="73"/>
         <source>Mark the first beat of a bar</source>
-        <translation type="unfinished"></translation>
+        <translation>小節の1拍目をマーク</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="75"/>
         <source>Undo the last marked bar</source>
-        <translation type="unfinished"></translation>
+        <translation>直前にマークした小節を取り消す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="77"/>
         <source>Clear all marked bars</source>
-        <translation type="unfinished"></translation>
+        <translation>マークした小節をすべてクリア</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="79"/>
         <source>Mark the next measure of the score sync</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜同期の次の小節をマーク</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="81"/>
         <source>Previous marker</source>
-        <translation type="unfinished"></translation>
+        <translation>前のマーカー</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="83"/>
         <source>Next marker</source>
-        <translation type="unfinished"></translation>
+        <translation>次のマーカー</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="85"/>
         <source>Loop: set A, set B, clear</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ: A設定、B設定、解除</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="87"/>
         <source>Save the current loop with a name</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のループに名前を付けて保存</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="90"/>
         <source>Clear the current loop</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のループをクリア</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="91"/>
         <source>Metronome: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>メトロノーム: オン/オフ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="93"/>
         <source>Count-in: none, 1 or 2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントイン: なし、1小節、2小節</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="95"/>
         <source>Start or stop progressive practice</source>
-        <translation type="unfinished"></translation>
+        <translation>段階的な練習の開始/停止</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="98"/>
         <source>Start or stop wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>待機モードの開始/停止</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="101"/>
         <source>Wait mode with the microphone: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクでの待機モード: オン/オフ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="103"/>
         <source>My voice: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の声: オン/オフ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="105"/>
         <source>Light the keys: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵盤を光らせる: オン/オフ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="107"/>
         <source>Record a take: start or stop</source>
-        <translation type="unfinished"></translation>
+        <translation>テイクを録音: 開始/停止</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="109"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>チューナー</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="111"/>
         <source>Calibrate the input latency</source>
-        <translation type="unfinished"></translation>
+        <translation>入力レイテンシーをキャリブレーション</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="114"/>
         <source>Calibrate the input latency by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>タップして入力レイテンシーをキャリブレーション</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="116"/>
         <source>Play along: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>一緒に弾く: オン/オフ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="119"/>
         <source>Choose my part for Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>一緒に弾くための自分のパートを選ぶ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="121"/>
         <source>Mix: all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックス: すべてのトラック</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="122"/>
         <source>Mix: without my part</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックス: 自分のパートなし</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="124"/>
         <source>Mix: only my part</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックス: 自分のパートのみ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="126"/>
         <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスを最適化</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="127"/>
         <source>Undo the last mixer change</source>
-        <translation type="unfinished"></translation>
+        <translation>直前のミキサーの変更を元に戻す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="129"/>
         <source>Redo the mixer change</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーの変更をやり直す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="131"/>
         <source>Show or hide the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画の表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="133"/>
         <source>Show or hide the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="135"/>
         <source>Show or hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="137"/>
         <source>Show or hide the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線譜の表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="139"/>
         <source>Fingers on the piano: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノの指: オン/オフ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="141"/>
         <source>Choose the viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーを選択</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="143"/>
         <source>Split the stage in 2 viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージを2つのビューアーに分割</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="146"/>
         <source>Choose the part to see</source>
-        <translation type="unfinished"></translation>
+        <translation>表示するパートを選択</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="148"/>
         <source>Back to my part</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートに戻る</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="149"/>
         <source>Multitrack: back to all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>マルチトラック: すべてのパートに戻る</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="151"/>
         <source>Multitrack: open the selected part</source>
-        <translation type="unfinished"></translation>
+        <translation>マルチトラック: 選択したパートを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="153"/>
         <source>Multitrack: follow the playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>マルチトラック: 再生位置を追従</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="155"/>
         <source>Show or hide the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサーの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="157"/>
         <source>Mixer: maximize or restore</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサー: 最大化または元に戻す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="159"/>
         <source>Multitrack: see the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>マルチトラック: 作品全体を表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="162"/>
         <source>Compact string viewers: only the neck</source>
-        <translation type="unfinished"></translation>
+        <translation>コンパクトな弦楽器ビューアー: ネックのみ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="164"/>
         <source>Part notes: more sensitive (more notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの音符: より敏感に(音符が増える)</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="167"/>
         <source>Part notes: stricter (fewer notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの音符: より厳しく(音符が減る)</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="170"/>
         <source>Part notes: default sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの音符: 既定の感度</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="172"/>
         <source>Part notes: choose the engine</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの音符: エンジンを選択</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="174"/>
         <source>Show or hide the karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>カラオケの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="177"/>
         <source>Voice viewer: roll with keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカルビューアー: ロールとキーボード</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="179"/>
         <source>Voice viewer: karaoke lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカルビューアー: カラオケ歌詞</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="182"/>
         <source>Voice viewer: roll and karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカルビューアー: ロールとカラオケ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="185"/>
         <source>Button viewers: rings over the buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタンのビューアー: ボタンの上にリング</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="188"/>
         <source>Button accordion: system C</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン式アコーディオン: Cシステム</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="191"/>
         <source>Button accordion: system B</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン式アコーディオン: Bシステム</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="194"/>
         <source>Button accordion: 3 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン式アコーディオン: 3列</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="196"/>
         <source>Button accordion: 5 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン式アコーディオン: 5列</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="198"/>
         <source>Show or hide the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキットの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="200"/>
         <source>Karaoke settings</source>
-        <translation type="unfinished"></translation>
+        <translation>カラオケ設定</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="202"/>
         <source>Show or hide the sidebar</source>
-        <translation type="unfinished"></translation>
+        <translation>サイドバーの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="204"/>
         <source>Switch notes view: scroll or falling</source>
-        <translation type="unfinished"></translation>
+        <translation>音符表示の切り替え: スクロールまたは落下</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="207"/>
         <source>Notes in the viewer&apos;s own representation</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューア固有の表現での音符</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="209"/>
         <source>Notes as a piano roll scrolling sideways</source>
-        <translation type="unfinished"></translation>
+        <translation>横にスクロールするピアノロールでの音符</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="212"/>
         <source>Notes as a piano roll falling</source>
-        <translation type="unfinished"></translation>
+        <translation>落下するピアノロールでの音符</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="214"/>
         <source>Fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="216"/>
         <source>Exit fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面を終了</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="218"/>
         <source>Fullscreen keyboard: next placement</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面キーボード: 次の配置</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="219"/>
         <source>Fullscreen keyboard: hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面キーボード: 非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="222"/>
         <source>Fullscreen keyboard: over the video keys</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面キーボード: 動画の上にキーを重ねる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="224"/>
         <source>Fullscreen keyboard: separate, floating</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面キーボード: 独立したフローティング</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="227"/>
         <source>Fullscreen keyboard: below the video</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面キーボード: 動画の下</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="229"/>
         <source>Keyboard width: full, manual</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードの幅: 全幅、手動</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="231"/>
         <source>Align the keyboard with the video</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードを動画に位置合わせ</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="233"/>
         <source>Reset keyboard alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードの位置合わせをリセット</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="235"/>
         <source>Next note source</source>
-        <translation type="unfinished"></translation>
+        <translation>次の音符の取得元</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="236"/>
         <source>Compare two sources</source>
-        <translation type="unfinished"></translation>
+        <translation>2つの取得元を比較</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="239"/>
         <source>Show or hide the notes in the roll</source>
-        <translation type="unfinished"></translation>
+        <translation>ロールの音符の表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="241"/>
         <source>Show or hide the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="243"/>
         <source>Zoom in the notes or the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符またはレーンを拡大</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="245"/>
         <source>Zoom out the notes or the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符またはレーンを縮小</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="247"/>
         <source>Open or close the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックパネルを開く/閉じる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="249"/>
         <source>Open the Markers panel</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカーパネルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="250"/>
         <source>Open the Annotations panel</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈パネルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="252"/>
         <source>Open the Loops panel</source>
-        <translation type="unfinished"></translation>
+        <translation>ループパネルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="253"/>
         <source>Open the Practice panel</source>
-        <translation type="unfinished"></translation>
+        <translation>練習パネルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="254"/>
         <source>Open the Audio panel</source>
-        <translation type="unfinished"></translation>
+        <translation>音声パネルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="255"/>
         <source>Open the Work panel</source>
-        <translation type="unfinished"></translation>
+        <translation>作業パネルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="256"/>
         <source>Show or hide jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブの表示/非表示</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="258"/>
         <source>Move selected notes to the left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した音符を左手へ移動</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="260"/>
         <source>Move selected notes to the right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した音符を右手へ移動</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="262"/>
         <source>Swap the hands of the selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>選択した音符の手を入れ替え</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="264"/>
         <source>Undo the last hand change</source>
-        <translation type="unfinished"></translation>
+        <translation>直前の手の変更を元に戻す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="266"/>
         <source>Redo the hand change</source>
-        <translation type="unfinished"></translation>
+        <translation>手の変更をやり直す</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="268"/>
         <source>Clear the note selection</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の選択を解除</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="269"/>
         <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>コードシート</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="271"/>
         <source>Reload note sources</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の取得元を再読み込み</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="273"/>
         <source>Back to the library</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリに戻る</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="275"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>新規作品</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="277"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>ローカルファイルを開く</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="279"/>
         <source>Search YouTube to import</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTubeを検索して読み込む</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="281"/>
         <source>Cancel the import queue</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込みキューをキャンセル</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="283"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を書き出し</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="284"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を書き出し</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="286"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="288"/>
         <source>Export the MIDI of all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>全パートのMIDIを書き出し</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="290"/>
         <source>Export a DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWprojectを書き出し</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="291"/>
         <source>Export the work package</source>
-        <translation type="unfinished"></translation>
+        <translation>作品パッケージを書き出し</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="292"/>
         <source>Import a work package</source>
-        <translation type="unfinished"></translation>
+        <translation>作品パッケージを読み込む</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="294"/>
         <source>Command palette</source>
-        <translation type="unfinished"></translation>
+        <translation>コマンドパレット</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="296"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>設定</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="298"/>
         <source>Choose the library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブラリのフォルダーを選択</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="300"/>
         <source>Automatic parallel jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>並列ジョブを自動にする</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="302"/>
         <source>Colorblind palette</source>
-        <translation type="unfinished"></translation>
+        <translation>色覚多様性対応パレット</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="304"/>
         <source>Theme: dark, light or follow the system</source>
-        <translation type="unfinished"></translation>
+        <translation>テーマ: ダーク、ライト、システムに合わせる</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="306"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードショートカット</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="308"/>
         <source>About Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studioについて</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="310"/>
         <source>Report a problem...</source>
-        <translation type="unfinished"></translation>
+        <translation>問題を報告...</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="312"/>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>終了</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="323"/>
-        <source> or </source>
-        <translation type="unfinished"></translation>
+        <location filename="../shortcuts.py" line="327"/>
+        <source>{first} or {second}</source>
+        <translation>{first} または {second}</translation>
     </message>
 </context>
 <context>
@@ -9973,7 +9996,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/sidebar.py" line="43"/>
         <source>Hide the sidebar</source>
-        <translation type="unfinished"></translation>
+        <translation>サイドバーを隠す</translation>
     </message>
 </context>
 <context>
@@ -9981,90 +10004,87 @@ Existing works are not moved.</source>
     <message>
         <location filename="../viewers/song_viewers.py" line="251"/>
         <source>The microphone could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクを開けませんでした</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="314"/>
         <source>Could not read the lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞を読み取れませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="355"/>
         <source>Could not read the pitch of the voice: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>声のピッチを読み取れませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="381"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
-        <translation type="unfinished"></translation>
+        <translation>オクターブシフト {octaves:+d}: このパートはこの声域に合いません</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="384"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞はまだありません。ジョブパネルから書き起こしてください</translation>
     </message>
 </context>
 <context>
     <name>SourceStatisticsRow</name>
-    <message>
+    <message numerus="yes">
         <location filename="../work/notes_statistics.py" line="174"/>
-        <source>{count} note</source>
-        <translation type="unfinished"></translation>
+        <source>%n notes</source>
+        <translation>
+            <numerusform>%n音</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="175"/>
-        <source>{count} notes</source>
-        <translation type="unfinished"></translation>
+        <source>Notes in {source}</source>
+        <translation>{source}の音符</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="176"/>
-        <source>Notes in {source}</source>
-        <translation type="unfinished"></translation>
+        <location filename="../work/notes_statistics.py" line="182"/>
+        <source>Left {count}</source>
+        <translation>左 {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="183"/>
-        <source>Left {count}</source>
-        <translation type="unfinished"></translation>
+        <source>Notes played by the left hand</source>
+        <translation>左手で弾く音符</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="184"/>
-        <source>Notes played by the left hand</source>
-        <translation type="unfinished"></translation>
+        <source>Right {count}</source>
+        <translation>右 {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="185"/>
-        <source>Right {count}</source>
-        <translation type="unfinished"></translation>
+        <source>Notes played by the right hand</source>
+        <translation>右手で弾く音符</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="186"/>
-        <source>Notes played by the right hand</source>
-        <translation type="unfinished"></translation>
+        <source>No hand {count}</source>
+        <translation>手なし {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="187"/>
-        <source>No hand {count}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/notes_statistics.py" line="188"/>
         <source>Notes without an assigned hand</source>
-        <translation type="unfinished"></translation>
+        <translation>手が割り当てられていない音符</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="193"/>
+        <location filename="../work/notes_statistics.py" line="192"/>
         <source>{lowest} to {highest}</source>
-        <translation type="unfinished"></translation>
+        <translation>{lowest} から {highest}</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="195"/>
+        <location filename="../work/notes_statistics.py" line="194"/>
         <source>Lowest and highest note</source>
-        <translation type="unfinished"></translation>
+        <translation>最低音と最高音</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="197"/>
+        <location filename="../work/notes_statistics.py" line="196"/>
         <source>Duration of the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符の長さ</translation>
     </message>
 </context>
 <context>
@@ -10072,7 +10092,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../ui/controls.py" line="449"/>
         <source>Back to 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>100%に戻す</translation>
     </message>
 </context>
 <context>
@@ -10081,28 +10101,28 @@ Existing works are not moved.</source>
         <location filename="../viewers/song_viewer_options.py" line="230"/>
         <location filename="../viewers/song_viewer_options.py" line="235"/>
         <source>Written</source>
-        <translation type="unfinished"></translation>
+        <translation>記譜音</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="231"/>
         <source>Concert</source>
-        <translation type="unfinished"></translation>
+        <translation>実音</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="242"/>
         <location filename="../viewers/song_viewer_options.py" line="247"/>
         <source>This instrument sounds as written</source>
-        <translation type="unfinished"></translation>
+        <translation>この楽器は記譜どおりに鳴ります</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="243"/>
         <source>The notes as the player of this instrument reads them</source>
-        <translation type="unfinished"></translation>
+        <translation>この楽器の奏者が読むとおりの音符</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="248"/>
         <source>The notes as they sound (concert pitch)</source>
-        <translation type="unfinished"></translation>
+        <translation>実際に鳴るとおりの音符(実音)</translation>
     </message>
 </context>
 <context>
@@ -10110,22 +10130,22 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/stage.py" line="165"/>
         <source>Show the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を表示</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="166"/>
         <source>Show the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードを表示</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="167"/>
         <source>Show the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を表示</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="169"/>
         <source>Show a viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーを表示</translation>
     </message>
 </context>
 <context>
@@ -10133,17 +10153,17 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/stage_slots.py" line="130"/>
         <source>Could not read the parts of this work: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品のパートを読み取れませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/stage_slots.py" line="363"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}はすでに採譜中です。ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
         <location filename="../work/stage_slots.py" line="371"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}を採譜中: ジョブパネルで進行状況を確認できます</translation>
     </message>
 </context>
 <context>
@@ -10151,362 +10171,362 @@ Existing works are not moved.</source>
     <message>
         <location filename="../tasks/step_labels.py" line="74"/>
         <source>Read the video information</source>
-        <translation type="unfinished"></translation>
+        <translation>動画情報を読み取り</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="75"/>
         <source>Download the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画をダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="76"/>
         <source>Download the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="77"/>
         <source>Merge video and audio</source>
-        <translation type="unfinished"></translation>
+        <translation>動画と音声を結合</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="78"/>
         <source>Read the file</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを読み取り</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="79"/>
         <source>Copy the file into the work</source>
-        <translation type="unfinished"></translation>
+        <translation>ファイルを作品にコピー</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="80"/>
         <source>Read the MIDI notes</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIの音符を読み取り</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="81"/>
         <source>Write the DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWprojectを書き込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="82"/>
         <source>Write the work package</source>
-        <translation type="unfinished"></translation>
+        <translation>作品パッケージを書き込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="83"/>
         <source>Render the MIDI to audio</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIを音声にレンダリング</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="84"/>
         <source>Read the Spotify track</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotifyの曲を読み取り</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="85"/>
         <source>Find the song on YouTube</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTubeで曲を検索</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="86"/>
         <source>Copy the video into the work</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を作品にコピー</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="87"/>
         <source>Create the playback proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>再生用プロキシを作成</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="88"/>
         <source>Extract the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を抽出</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="89"/>
         <source>Make the thumbnail</source>
-        <translation type="unfinished"></translation>
+        <translation>サムネイルを作成</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="90"/>
         <source>Save the work file</source>
-        <translation type="unfinished"></translation>
+        <translation>作品ファイルを保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="91"/>
         <source>Load the model</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルを読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="92"/>
         <source>Read the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を読み取り</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="93"/>
         <source>Transcribe the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を採譜</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="94"/>
         <source>Save the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="95"/>
         <source>Save the MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIを保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="96"/>
         <source>Download the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンをダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="97"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンをインストール</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="98"/>
         <source>Check the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>AIエンジンを確認</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="99"/>
         <source>Download the separation models</source>
-        <translation type="unfinished"></translation>
+        <translation>分離モデルをダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="100"/>
         <source>Download the program</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムをダウンロード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="101"/>
         <source>Install the program</source>
-        <translation type="unfinished"></translation>
+        <translation>プログラムをインストール</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="102"/>
         <source>Compute the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムを計算</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="103"/>
         <source>Save the spectrogram tiles</source>
-        <translation type="unfinished"></translation>
+        <translation>スペクトログラムのタイルを保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="104"/>
         <source>Read the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を読み取り</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="105"/>
         <source>Build the tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポマップを作成</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="106"/>
         <source>Quantize the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符をクオンタイズ</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="107"/>
         <source>Build the score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を作成</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="108"/>
         <source>Save the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXMLを保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="109"/>
         <source>Engrave the PDF (MuseScore)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDFを浄書(MuseScore)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="110"/>
         <source>Read the score (Audiveris)</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み取り(Audiveris)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="111"/>
         <source>Extract the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXMLを抽出</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="112"/>
         <source>Repair the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXMLを修復</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="113"/>
         <source>Convert the score to MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜をMusicXMLに変換</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="114"/>
         <source>Listen to the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を聴取</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="115"/>
         <source>Check the piano in a short excerpt</source>
-        <translation type="unfinished"></translation>
+        <translation>短い抜粋でピアノを確認</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="116"/>
         <source>Decide the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品の種類を判定</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="117"/>
         <source>Check the graphics memory</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィックスメモリを確認</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="118"/>
         <source>Separate the instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="119"/>
         <source>Separate the lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカルとバッキングボーカルを分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="120"/>
         <source>Separate the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキットを分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the stems</source>
-        <translation type="unfinished"></translation>
+        <translation>ステムを保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="122"/>
         <source>Download the model (first time only)</source>
-        <translation type="unfinished"></translation>
+        <translation>モデルをダウンロード(初回のみ)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="123"/>
         <source>Separate the instruments in &quot;other&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」の楽器を分離</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="124"/>
         <source>Sort and save the found instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>見つかった楽器を振り分けて保存</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="125"/>
         <source>Measure each track against the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>各トラックをミックスと照合して計測</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="126"/>
         <source>Tell a drum kit from orchestral percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムキットとオーケストラのパーカッションを判別</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="127"/>
         <source>Load the lyrics models</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞モデルを読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="128"/>
         <source>Transcribe the vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカルを書き起こし</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="129"/>
         <source>Align the words and syllables</source>
-        <translation type="unfinished"></translation>
+        <translation>単語と音節を整列</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="130"/>
         <source>Write the lyrics file</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞ファイルを書き込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="131"/>
         <source>Render the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスをレンダリング</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="132"/>
         <source>Check the track and the instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックと楽器を確認</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="133"/>
         <source>Find the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を検出</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="134"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
-        <translation type="unfinished"></translation>
+        <translation>ゴーストノート(無音、かぶり、ノイズ)を除去</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="135"/>
         <source>Detect the drum hits</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラムの打音を検出</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="136"/>
         <source>Prepare the viewers and the encoder</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーとエンコーダーを準備</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="137"/>
         <source>Render the audio of the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画の音声をレンダリング</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="138"/>
         <source>Write the audio files</source>
-        <translation type="unfinished"></translation>
+        <translation>音声ファイルを書き込み</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="139"/>
         <source>Draw and encode the frames</source>
-        <translation type="unfinished"></translation>
+        <translation>フレームを描画してエンコード</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="140"/>
         <source>Join the image and the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>映像と音声を結合</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="141"/>
         <source>Read the harmony (NNLS Chroma)</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニーを読み取り(NNLS Chroma)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="142"/>
         <source>Choose the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを選択</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="143"/>
         <source>Measure the sound of each bar</source>
-        <translation type="unfinished"></translation>
+        <translation>各小節の音を計測</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="144"/>
         <source>Find where the sections change</source>
-        <translation type="unfinished"></translation>
+        <translation>セクションの切り替わりを検出</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="145"/>
         <source>Name the sections by their repetitions</source>
-        <translation type="unfinished"></translation>
+        <translation>繰り返しからセクションに名前を付ける</translation>
     </message>
 </context>
 <context>
@@ -10515,168 +10535,168 @@ Existing works are not moved.</source>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
         <location filename="../viewers/strings/string_lanes.py" line="77"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="75"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ譜</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="76"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>ストラム</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="80"/>
         <source>Arrow down: towards the floor. Arrow up: towards your face.</source>
-        <translation type="unfinished"></translation>
+        <translation>下矢印: 床に向かって。上矢印: 顔に向かって。</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="156"/>
         <source>No chords to strum in this part</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートにはストラムするコードがありません</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="82"/>
         <source>{ordinal} position</source>
-        <translation type="unfinished"></translation>
+        <translation>{ordinal}ポジション</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="89"/>
         <source>the root</source>
-        <translation type="unfinished"></translation>
+        <translation>根音</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="91"/>
         <source>the {ordinal}</source>
-        <translation type="unfinished"></translation>
+        <translation>{ordinal}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="66"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>次</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="73"/>
         <source>Suggested pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨パターン</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="88"/>
         <source>Double stop {note}: {place}</source>
-        <translation type="unfinished"></translation>
+        <translation>重音 {note}: {place}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="92"/>
         <source>CHORD</source>
-        <translation type="unfinished"></translation>
+        <translation>コード</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="95"/>
         <source>{chord}: it is {role}</source>
-        <translation type="unfinished"></translation>
+        <translation>{chord}: {role}です</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="99"/>
         <source>No chord to compare</source>
-        <translation type="unfinished"></translation>
+        <translation>比較するコードがありません</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="102"/>
         <source>POSITION</source>
-        <translation type="unfinished"></translation>
+        <translation>ポジション</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="104"/>
         <source>Open string</source>
-        <translation type="unfinished"></translation>
+        <translation>開放弦</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
         <location filename="../viewers/strings/string_viewer.py" line="678"/>
         <source>Next {notes}</source>
-        <translation type="unfinished"></translation>
+        <translation>次 {notes}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="117"/>
         <source>String {string}, open</source>
-        <translation type="unfinished"></translation>
+        <translation>{string}弦、開放</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="119"/>
         <source>String {string}, finger {finger}</source>
-        <translation type="unfinished"></translation>
+        <translation>{string}弦、{finger}の指</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="120"/>
         <source>String {string}, fret {fret}, finger {finger}</source>
-        <translation type="unfinished"></translation>
+        <translation>{string}弦、{fret}フレット、{finger}の指</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="324"/>
         <source>guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>ギター</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="324"/>
         <source>bass</source>
-        <translation type="unfinished"></translation>
+        <translation>ベース</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="325"/>
         <source>ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>ウクレレ</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="326"/>
         <source>violin</source>
-        <translation type="unfinished"></translation>
+        <translation>バイオリン</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="327"/>
         <source>This part has no {instrument} notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートには{instrument}の音符がありません。</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="329"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>{instrument}のパートを選ぶか、「パート」メニューから採譜してください。</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="647"/>
         <source>Sounding now</source>
-        <translation type="unfinished"></translation>
+        <translation>現在鳴っている音</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="655"/>
         <source>Number: left-hand finger</source>
-        <translation type="unfinished"></translation>
+        <translation>数字: 左手の指</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="656"/>
         <source>Letter: note name</source>
-        <translation type="unfinished"></translation>
+        <translation>文字: 音名</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="657"/>
         <source>Degree in the chord</source>
-        <translation type="unfinished"></translation>
+        <translation>コード内の度数</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="666"/>
         <source>No notes to show</source>
-        <translation type="unfinished"></translation>
+        <translation>表示する音符がありません</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="671"/>
         <source>Next {chord}, in {seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>次の{chord}まで{seconds}秒</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="684"/>
         <source>{note} open</source>
-        <translation type="unfinished"></translation>
+        <translation>{note}開放</translation>
     </message>
 </context>
 <context>
@@ -10684,140 +10704,142 @@ Existing works are not moved.</source>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="135"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>パートを読み取る楽器</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
         <source>Tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>チューニング</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
         <source>Capo: moves the whole neck</source>
-        <translation type="unfinished"></translation>
+        <translation>カポ: ネック全体を移動します</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="154"/>
         <source>Suggest capo</source>
-        <translation type="unfinished"></translation>
+        <translation>カポを提案</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="159"/>
         <source>Where on the neck the fingering is built</source>
-        <translation type="unfinished"></translation>
+        <translation>運指を組み立てるネック上の位置</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>指</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
         <source>Finger in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>各ドットに指を表示</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Note name in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>各ドットに音名を表示</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="167"/>
         <source>Intervals</source>
-        <translation type="unfinished"></translation>
+        <translation>音程</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
         <source>Degree in the chord in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>各ドットにコード内の度数を表示</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>ストラム</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
         <source>Suggested strumming</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨のストラミング</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ譜</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
         <source>Tablature lane</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ譜レーン</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
         <source>Strumming pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>ストラミングパターン</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
         <source>Compact: only the neck</source>
-        <translation type="unfinished"></translation>
+        <translation>コンパクト: ネックのみ</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
         <source>Suggest the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のコードを開放形でいちばん多く弾けるカポのフレットを提案します。コードがまだ読み取られていない場合は、先に音声から読み取ります。</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
-        <source>Capo {fret}: {shapes} ({open} of {total} chords open)</source>
-        <translation type="unfinished"></translation>
+        <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
+        <translation>
+            <numerusform>カポ{fret}: {shapes}(コード%n個中{open}個が開放形)</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="222"/>
         <source>No capo</source>
-        <translation type="unfinished"></translation>
+        <translation>カポなし</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="224"/>
         <source>Capo {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>カポ {fret}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="229"/>
         <source>Automatic position</source>
-        <translation type="unfinished"></translation>
+        <translation>ポジション自動</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="235"/>
         <source>Position {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>ポジション {fret}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Suggested pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>推奨パターン</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Down only</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンのみ</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Down and up</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンとアップ</translation>
     </message>
 </context>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="500"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>パートを読み取る楽器</translation>
     </message>
 </context>
 <context>
@@ -10825,7 +10847,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/takes_session.py" line="106"/>
         <source>Take {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>テイク {number}</translation>
     </message>
 </context>
 <context>
@@ -10833,58 +10855,58 @@ Existing works are not moved.</source>
     <message>
         <location filename="../mixer/takes_strip.py" line="40"/>
         <source>Mute this take</source>
-        <translation type="unfinished"></translation>
+        <translation>このテイクをミュート</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="42"/>
         <source>Play only this take</source>
-        <translation type="unfinished"></translation>
+        <translation>このテイクだけを再生</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="46"/>
         <source>Delete this take</source>
-        <translation type="unfinished"></translation>
+        <translation>このテイクを削除</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="87"/>
         <source>Delete take</source>
-        <translation type="unfinished"></translation>
+        <translation>テイクを削除</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="88"/>
         <source>Delete &quot;{name}&quot;? The recording is removed from the work and this cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>「{name}」を削除しますか? 録音は作品から削除され、元に戻せません。</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="133"/>
         <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラ</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="136"/>
         <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
-        <translation type="unfinished"></translation>
+        <translation>各テイクと一緒に、このカメラの映像も録画します。書き出す動画に追加できます</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="157"/>
         <source>no camera</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラなし</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="165"/>
         <location filename="../mixer/takes_strip.py" line="221"/>
         <source>No camera</source>
-        <translation type="unfinished"></translation>
+        <translation>カメラなし</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="218"/>
         <source>Takes ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>テイク({count})</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="219"/>
         <source>Recording...</source>
-        <translation type="unfinished"></translation>
+        <translation>録音中...</translation>
     </message>
 </context>
 <context>
@@ -10892,75 +10914,75 @@ Existing works are not moved.</source>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="72"/>
         <source>Calibrate by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>タップしてキャリブレーション</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="81"/>
         <source>Calibrate the latency by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>タップしてレイテンシーをキャリブレーション</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="83"/>
         <source>Press Start and tap along with the click, as exactly as you can. The first taps and the stray ones are discarded and the median is the input latency.</source>
-        <translation type="unfinished"></translation>
+        <translation>「開始」を押して、できるだけ正確にクリックに合わせてタップしてください。最初のタップとずれたタップは除外され、中央値が入力レイテンシーになります。</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="87"/>
         <source>Keyboard (Space)</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード(スペース)</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="89"/>
         <source>MIDI keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIキーボード</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="91"/>
         <source>Microphone (a clap or a knock)</source>
-        <translation type="unfinished"></translation>
+        <translation>マイク(手拍子または軽く叩く音)</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="92"/>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>開始</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="94"/>
         <source>Tap</source>
-        <translation type="unfinished"></translation>
+        <translation>タップ</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="97"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="145"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="154"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="146"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="155"/>
         <source>Taps: {count} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>タップ: {count} / {total}</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="99"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="153"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="154"/>
         <source>Not measured</source>
-        <translation type="unfinished"></translation>
+        <translation>未測定</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="101"/>
         <source>not measured</source>
-        <translation type="unfinished"></translation>
+        <translation>未測定</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="103"/>
         <source>Use this value</source>
-        <translation type="unfinished"></translation>
+        <translation>この値を使う</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="105"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="212"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="213"/>
         <source>Input latency: {ms} ms</source>
-        <translation type="unfinished"></translation>
+        <translation>入力レイテンシー: {ms} ms</translation>
     </message>
 </context>
 <context>
@@ -10968,56 +10990,60 @@ Existing works are not moved.</source>
     <message>
         <location filename="../tasks/task_coordinator.py" line="69"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>新規作品</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>新しい作品のフォルダーを準備できませんでした。
+
+詳細: {detail}</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="81"/>
         <source>Import: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>読み込み: {name}</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="117"/>
         <source>There is nothing in progress for this work.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には進行中の処理はありません。</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="154"/>
         <source>Replace the corrected lyrics?</source>
-        <translation type="unfinished"></translation>
+        <translation>修正した歌詞を置き換えますか?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="155"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>この歌詞は手作業で修正されています。歌詞をやり直すと置き換えられ、修正は失われます(コピーは作品のbackupsフォルダーに残ります)。続けますか?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="183"/>
         <source>Replace the corrected sections?</source>
-        <translation type="unfinished"></translation>
+        <translation>修正したセクションを置き換えますか?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="184"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のセクションは手作業で修正されています。検出し直すと置き換えられ、修正は失われます(コピーは作品のbackupsフォルダーに残ります)。続けますか?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="237"/>
         <source>Create project</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクトを作成</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクトを作成できませんでした。作品は{path}にクイック作品として残ります。
+
+詳細: {error}</translation>
     </message>
 </context>
 <context>
@@ -11025,82 +11051,82 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/import_session.py" line="76"/>
         <source>Importing work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を読み込み中</translation>
     </message>
     <message>
         <location filename="../tasks/import_session.py" line="84"/>
         <source>Open work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を開く</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="116"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポを毎分{bpm}拍に変更中</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Reload the work</source>
-        <translation type="unfinished"></translation>
+        <translation>作品を再読み込み</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="143"/>
         <source>Separating instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離中</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="158"/>
         <source>Changing the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを変更中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="245"/>
         <source>Redoing: {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直し中: {step}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="247"/>
         <source>Generating score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を生成中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="249"/>
         <source>Importing score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み込み中</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="250"/>
         <source>Running: {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中: {step}</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="48"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>実行中</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="50"/>
         <source>Pending</source>
-        <translation type="unfinished"></translation>
+        <translation>保留中</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="51"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="52"/>
         <source>Skipped</source>
-        <translation type="unfinished"></translation>
+        <translation>スキップ</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="53"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>失敗</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="54"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>未実行</translation>
     </message>
 </context>
 <context>
@@ -11108,47 +11134,49 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/task_progress.py" line="157"/>
         <source>Run in background</source>
-        <translation type="unfinished"></translation>
+        <translation>バックグラウンドで実行</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="159"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="161"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../tasks/task_progress.py" line="278"/>
-        <source>{done} of {total} steps</source>
-        <translation type="unfinished"></translation>
+        <source>{done} of %n steps</source>
+        <translation>
+            <numerusform>%nステップ中{done}</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="300"/>
         <source>Something failed. Retry the step or close this window.</source>
-        <translation type="unfinished"></translation>
+        <translation>問題が発生しました。手順を再試行するか、このウィンドウを閉じてください。</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="302"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>問題が発生しました。手順を再試行するか、作品をそのまま開いてください。</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="304"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
-        <translation type="unfinished"></translation>
+        <translation>処理中です。アプリはそのまま使えます。ジョブはバックグラウンドで実行されます。</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="306"/>
         <source>The task was cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>タスクはキャンセルされました。</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="308"/>
         <source>Ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>完了しました。</translation>
     </message>
 </context>
 <context>
@@ -11156,7 +11184,7 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/task_progress.py" line="74"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>再試行</translation>
     </message>
 </context>
 <context>
@@ -11164,38 +11192,39 @@ Details: {error}</source>
     <message>
         <location filename="../mixer/notes_button.py" line="91"/>
         <source>Show the notes of this track</source>
-        <translation type="unfinished"></translation>
+        <translation>このトラックの音符を表示</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="94"/>
         <source>Transcribe this track: its notes appear here when the job ends (follow it in the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>このトラックを採譜: ジョブが終わると、ここに音符が表示されます(ジョブパネルで進行状況を確認できます)</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="97"/>
         <source>Transcribing: waiting for its turn in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜中: ジョブパネルで順番を待っています</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="98"/>
         <source>Transcribing: {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜中: {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="100"/>
         <source>The transcription failed: {error}
 Click to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜に失敗しました: {error}
+クリックして再試行します。</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="103"/>
         <source>Cannot transcribe it: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜できません: {error}</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="104"/>
         <source>No notes yet: this track has not been transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はまだありません: このトラックは採譜されていません</translation>
     </message>
 </context>
 <context>
@@ -11203,17 +11232,17 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/tracks_panel.py" line="258"/>
         <source>Show or hide the instruments found in Other</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」に含まれる楽器の表示/非表示</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="259"/>
         <source>Show or hide its pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>パーツの表示/非表示</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="263"/>
         <source>I play</source>
-        <translation type="unfinished"></translation>
+        <translation>自分が弾く</translation>
     </message>
 </context>
 <context>
@@ -11221,7 +11250,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/tracks_panel.py" line="135"/>
         <source>Volume: {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>音量: {percent}%</translation>
     </message>
 </context>
 <context>
@@ -11229,118 +11258,118 @@ Click to try again.</source>
     <message>
         <location filename="../ui/track_visuals.py" line="18"/>
         <source>Vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカル</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="19"/>
         <source>Lead vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>リードボーカル</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="20"/>
         <source>Backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>バッキングボーカル</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="21"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラム</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="22"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>キック</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="23"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>スネア</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="24"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>タム</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="25"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>ハイハット</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Ride cymbal</source>
-        <translation type="unfinished"></translation>
+        <translation>ライドシンバル</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="27"/>
         <source>Crash cymbal</source>
-        <translation type="unfinished"></translation>
+        <translation>クラッシュシンバル</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="28"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>ベース</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="29"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>ギター</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="30"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノ</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="31"/>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>その他</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="32"/>
         <location filename="../ui/track_visuals.py" line="41"/>
         <source>Percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>パーカッション</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="35"/>
         <source>Keyboards</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="36"/>
         <source>Fretted strings</source>
-        <translation type="unfinished"></translation>
+        <translation>フレット付き弦楽器</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="37"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>弓弦楽器</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="38"/>
         <source>Woodwinds</source>
-        <translation type="unfinished"></translation>
+        <translation>木管楽器</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="39"/>
         <source>Brass</source>
-        <translation type="unfinished"></translation>
+        <translation>金管楽器</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="40"/>
         <source>Harmonicas</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニカ</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="42"/>
         <source>Voices</source>
-        <translation type="unfinished"></translation>
+        <translation>ボイス</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="43"/>
         <source>For any part</source>
-        <translation type="unfinished"></translation>
+        <translation>どのパートにも</translation>
     </message>
 </context>
 <context>
@@ -11353,7 +11382,7 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>M</source>
         <comment>mute</comment>
-        <translation type="unfinished"></translation>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="55"/>
@@ -11368,14 +11397,14 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="250"/>
         <location filename="../mixer/tracks_panel.py" line="252"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="122"/>
         <location filename="../mixer/multitrack_view.py" line="119"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Mute this track</source>
-        <translation type="unfinished"></translation>
+        <translation>このトラックをミュート</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="123"/>
@@ -11384,217 +11413,217 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>S</source>
         <comment>solo</comment>
-        <translation type="unfinished"></translation>
+        <translation>S</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="124"/>
         <location filename="../mixer/multitrack_view.py" line="121"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Solo: hear only the soloed tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>ソロ: ソロにしたトラックだけを聴きます</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="209"/>
         <source>What was found in Other</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」で見つかったもの</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="345"/>
         <location filename="../mixer/tracks_panel.py" line="355"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="346"/>
         <source>Everything sounds: the original recording, with Play along off</source>
-        <translation type="unfinished"></translation>
+        <translation>すべて鳴らす: 一緒に弾くをオフにした元の録音</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="349"/>
         <source>Without my part</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートなし</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="351"/>
         <source>Only my part</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートのみ</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="374"/>
         <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Optimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="415"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
-        <translation type="unfinished"></translation>
+        <translation>「一緒に弾く」をオンにします: 自分のパートが無音になるので、自分で弾けます</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="416"/>
         <source>Only your part sounds, to learn it</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートだけが鳴ります。覚えるのに便利です</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="530"/>
         <location filename="../mixer/tracks_panel.py" line="531"/>
         <source>Confirm: it is {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>確定: {name}です</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="534"/>
         <source>Remove: leave it inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>削除: {track}の中に残す</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="535"/>
         <source>Remove {name}: leave it inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}を削除: {track}の中に残す</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="539"/>
         <source>Return {name} to Other</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}を「その他」に戻す</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="542"/>
         <source>Add {name} back to {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}を{track}に戻す</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="556"/>
         <source>{name}: it is {candidate}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {candidate}です</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="559"/>
         <source>Recover {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}を復元</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="582"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のミックス、速度、ピッチをファイルにレンダリングして、そのファイルを再生します。再生が途切れるときに使ってください</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="588"/>
         <source>Low guide, {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>小さいガイド、{percent}%</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="590"/>
         <source>Muted: you play it</source>
-        <translation type="unfinished"></translation>
+        <translation>ミュート中: 自分が弾きます</translation>
     </message>
     <message numerus="yes">
         <location filename="../mixer/tracks_panel.py" line="594"/>
         <source>%n pieces</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%nパーツ</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="596"/>
         <source>Lead and backing</source>
-        <translation type="unfinished"></translation>
+        <translation>リードとバッキング</translation>
     </message>
     <message numerus="yes">
         <location filename="../mixer/tracks_panel.py" line="599"/>
         <location filename="../mixer/tracks_panel.py" line="618"/>
         <source>%n instruments</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n楽器</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="602"/>
         <source>{gain} dB from Other</source>
-        <translation type="unfinished"></translation>
+        <translation>「その他」から{gain} dB</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="606"/>
         <source>Notes ready</source>
-        <translation type="unfinished"></translation>
+        <translation>音符あり</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="614"/>
         <source>Doubtful: see below</source>
-        <translation type="unfinished"></translation>
+        <translation>不確か: 下を参照</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="616"/>
         <source>Not confirmed</source>
-        <translation type="unfinished"></translation>
+        <translation>未確認</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="620"/>
         <source>Recovered by you</source>
-        <translation type="unfinished"></translation>
+        <translation>自分で復元</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="622"/>
         <source>Also in {tracks}</source>
-        <translation type="unfinished"></translation>
+        <translation>{tracks}にもあります</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="628"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>音符のある各パートは、その楽器の音でMIDIを再生します。各パートのM、S、音量は、そのレーンにあります。</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="631"/>
         <source>Playing the original recording</source>
-        <translation type="unfinished"></translation>
+        <translation>元の録音を再生中</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="633"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックのミックスを再生します。各トラックのM、S、音量は、そのレーンにあります。</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Playing the mix of the tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>トラックのミックスを再生中</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブでミキシング中。再生が途切れる場合は、「最適化」でレンダリング済みのファイルを再生します。</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Optimizing...</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化中...</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Rendering the mix to a file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックスをファイルにレンダリング中。</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="641"/>
         <source>Optimized</source>
-        <translation type="unfinished"></translation>
+        <translation>最適化済み</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="641"/>
         <source>Playing the rendered file: the processor rests.</source>
-        <translation type="unfinished"></translation>
+        <translation>レンダリング済みのファイルを再生中: プロセッサーは休んでいます。</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="642"/>
         <source>Optimize again</source>
-        <translation type="unfinished"></translation>
+        <translation>もう一度最適化</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="642"/>
         <source>Mixing live.</source>
-        <translation type="unfinished"></translation>
+        <translation>ライブでミキシング中。</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="647"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックス、速度、またはピッチが変更されました。最適化済みファイルとは一致しなくなったため、トラックはライブでミキシングされます。</translation>
     </message>
 </context>
 <context>
@@ -11602,67 +11631,67 @@ Click to try again.</source>
     <message>
         <location filename="../player/transport.py" line="87"/>
         <source>Playback speed  ([ and ], \ resets)</source>
-        <translation type="unfinished"></translation>
+        <translation>再生速度  ([と]、\でリセット)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="89"/>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>移調</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="96"/>
         <source>Set loop start here  (L)</source>
-        <translation type="unfinished"></translation>
+        <translation>ここをループの開始位置にする  (L)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="97"/>
         <source>Set loop end here  (L)</source>
-        <translation type="unfinished"></translation>
+        <translation>ここをループの終了位置にする  (L)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="122"/>
         <source>More controls</source>
-        <translation type="unfinished"></translation>
+        <translation>その他のコントロール</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="127"/>
         <source>Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="145"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>半音単位で移調します。テンポはピッチに連動します(レコードプレーヤーのように)。Ctrl+0で解除します。</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>半音単位で移調します。テンポは変わりません。Ctrl+0で解除します。</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="150"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ピッチとテンポを連動: 半音ごとに速度も変わります(劣化なし)。クリックすると、再び切り離します。</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="152"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
-        <translation type="unfinished"></translation>
+        <translation>ピッチとテンポをレコードプレーヤーのように連動します: 移調すると速度も変わります(劣化なし)。クリックすると連動します。</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="156"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
-        <translation type="unfinished"></translation>
+        <translation>ピッチとテンポが連動している間は、速度が移調に従います。自由に設定するには、連動を解除してください。</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="288"/>
         <source>Piano: {placement} ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノ: {placement} ▾</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="290"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面でのキーボード: {placement}  ({keys})</translation>
     </message>
 </context>
 <context>
@@ -11671,72 +11700,72 @@ Click to try again.</source>
         <location filename="../dialogs/tuner_dialog.py" line="105"/>
         <location filename="../dialogs/tuner_dialog.py" line="110"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>チューナー</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="132"/>
         <source>Reference A 1 Hz lower</source>
-        <translation type="unfinished"></translation>
+        <translation>基準Aを1 Hz下げる</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="133"/>
         <source>Reference A 1 Hz higher</source>
-        <translation type="unfinished"></translation>
+        <translation>基準Aを1 Hz上げる</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="134"/>
         <source>A =</source>
-        <translation type="unfinished"></translation>
+        <translation>A =</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="138"/>
         <source>Reference pitch of the A4 note</source>
-        <translation type="unfinished"></translation>
+        <translation>A4の基準ピッチ</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="142"/>
         <source>Chromatic, or the open strings of an instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>クロマチック、または楽器の開放弦</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="172"/>
         <source>Chromatic</source>
-        <translation type="unfinished"></translation>
+        <translation>クロマチック</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="223"/>
         <source>Microphone: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>マイク: {name}</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="224"/>
         <source>system default</source>
-        <translation type="unfinished"></translation>
+        <translation>システムの既定</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="321"/>
         <source>In tune</source>
-        <translation type="unfinished"></translation>
+        <translation>合っています</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="322"/>
         <source>Too high: tune it down</source>
-        <translation type="unfinished"></translation>
+        <translation>高すぎます: 下げてください</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="323"/>
         <source>Too low: tune it up</source>
-        <translation type="unfinished"></translation>
+        <translation>低すぎます: 上げてください</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="329"/>
         <source>Play a note near the microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクの近くで音を鳴らしてください</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="330"/>
         <source>The microphone is not available</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクを利用できません</translation>
     </message>
 </context>
 <context>
@@ -11744,42 +11773,42 @@ Click to try again.</source>
     <message>
         <location filename="../player/tuning_control.py" line="34"/>
         <source>Detune 1 cent down</source>
-        <translation type="unfinished"></translation>
+        <translation>1セント下げる</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="35"/>
         <source>Detune 1 cent up</source>
-        <translation type="unfinished"></translation>
+        <translation>1セント上げる</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="36"/>
         <source>Cents</source>
-        <translation type="unfinished"></translation>
+        <translation>セント</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="37"/>
         <source>Reference A 1 Hz lower</source>
-        <translation type="unfinished"></translation>
+        <translation>基準Aを1 Hz下げる</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="38"/>
         <source>Reference A 1 Hz higher</source>
-        <translation type="unfinished"></translation>
+        <translation>基準Aを1 Hz上げる</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="39"/>
         <source>A =</source>
-        <translation type="unfinished"></translation>
+        <translation>A =</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="43"/>
         <source>Works are assumed to be at A = 440 Hz. The views keep showing the same notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>作品は A = 440 Hz を前提としています。ビューには、同じ音符が表示され続けます。</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="69"/>
         <source>Fine tuning: cents and reference A (432, 415...). Right click or Ctrl+Shift+0 resets</source>
-        <translation type="unfinished"></translation>
+        <translation>微調整: セントと基準A(432、415...)。右クリックまたはCtrl+Shift+0でリセット</translation>
     </message>
 </context>
 <context>
@@ -11787,12 +11816,12 @@ Click to try again.</source>
     <message>
         <location filename="../work/video_frame.py" line="64"/>
         <source>Hide the video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を隠す</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="93"/>
         <source>Audio only: this work has no video</source>
-        <translation type="unfinished"></translation>
+        <translation>音声のみ: この作品には動画がありません</translation>
     </message>
 </context>
 <context>
@@ -11800,37 +11829,37 @@ Click to try again.</source>
     <message>
         <location filename="../work/stage_bars.py" line="345"/>
         <source>All parts</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのパート</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="346"/>
         <source>Back to all the parts (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>すべてのパートに戻る(Escape)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="360"/>
         <source>in</source>
-        <translation type="unfinished"></translation>
+        <translation>の</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="374"/>
         <source>More options of this viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>このビューアーのその他のオプション</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="377"/>
         <source>Back to my part</source>
-        <translation type="unfinished"></translation>
+        <translation>自分のパートに戻る</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
+        <location filename="../work/stage_bars.py" line="465"/>
         <source>Close the part and go back to all of them (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>パートを閉じて、すべてのパートに戻る(Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="464"/>
+        <location filename="../work/stage_bars.py" line="466"/>
         <source>Close this viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>このビューアーを閉じる</translation>
     </message>
 </context>
 <context>
@@ -11838,167 +11867,167 @@ Click to try again.</source>
     <message>
         <location filename="../viewers/viewer_menus.py" line="57"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノ</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="58"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線譜</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="59"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>ロール</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="60"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>タブ譜</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="61"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>ギター</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="62"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>ベース</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="63"/>
         <source>Ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>ウクレレ</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="64"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>弓弦楽器</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="65"/>
         <source>Keys</source>
-        <translation type="unfinished"></translation>
+        <translation>鍵盤</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="66"/>
         <source>Valves</source>
-        <translation type="unfinished"></translation>
+        <translation>バルブ</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="67"/>
         <source>Slide</source>
-        <translation type="unfinished"></translation>
+        <translation>スライド</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="68"/>
         <source>Harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニカ</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="69"/>
         <source>Bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>バンドネオン</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="70"/>
         <source>Button accordion</source>
-        <translation type="unfinished"></translation>
+        <translation>ボタン式アコーディオン</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="71"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>ドラム</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="72"/>
         <source>Voice</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカル</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="73"/>
         <source>Karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>カラオケ</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="104"/>
         <source>this part has no pitches to read here</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートには、ここで読み取れるピッチがありません</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="105"/>
         <source>this part has no drum hits to read here</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートには、ここで読み取れるドラムの打音がありません</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="106"/>
         <source>already on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>すでにステージにあります</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="114"/>
         <source>Full mix</source>
-        <translation type="unfinished"></translation>
+        <translation>フルミックス</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="163"/>
         <source>Transcribing...</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜中...</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="165"/>
         <source>Has notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符あり</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="168"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はまだありません</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="172"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>動画</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="173"/>
         <source>Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="174"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>音符</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="204"/>
         <source>Read in another instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>別の楽器で読み取る</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="207"/>
         <source>{viewer} (its own viewer)</source>
-        <translation type="unfinished"></translation>
+        <translation>{viewer}(専用ビューアー)</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="222"/>
         <source>Parts on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージのパート</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="272"/>
         <source>Transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="274"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>このパートを採譜(ジョブパネルで実行されます)</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="309"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>パート</translation>
     </message>
 </context>
 <context>
@@ -12006,12 +12035,12 @@ Click to try again.</source>
     <message>
         <location filename="visualization_strings.py" line="7"/>
         <source>Drag the handles to align the keyboard with the video. Double click a handle to reset.</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンドルをドラッグして、キーボードを動画に位置合わせします。ハンドルをダブルクリックするとリセットします。</translation>
     </message>
     <message>
         <location filename="visualization_strings.py" line="9"/>
         <source>Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>ホイール: シーク。Ctrl+ホイール: 先に見える範囲を変更。ドラッグ: スクラブ。クリック: 音符を選択。Shift+クリック: 追加または解除。Ctrl+ドラッグ: 範囲選択。右クリック: 手の切り替え。</translation>
     </message>
 </context>
 <context>
@@ -12019,88 +12048,88 @@ Click to try again.</source>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="135"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>ロール</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="136"/>
         <source>The notes on a pitch grid with the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード付きのピッチグリッド上の音符</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="138"/>
         <source>Karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>カラオケ</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="139"/>
         <source>The lyrics, karaoke style</source>
-        <translation type="unfinished"></translation>
+        <translation>カラオケ形式の歌詞</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="141"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>両方</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="142"/>
         <source>The roll with the karaoke beside it</source>
-        <translation type="unfinished"></translation>
+        <translation>ロールの横にカラオケを表示</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Both with lyrics, Roll without</source>
-        <translation type="unfinished"></translation>
+        <translation>両方は歌詞付き、ロールは歌詞なし</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="149"/>
         <source>Show the lyrics on the bars</source>
-        <translation type="unfinished"></translation>
+        <translation>バーの上に歌詞を表示</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="153"/>
         <location filename="../viewers/song_viewer_options.py" line="159"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>オン</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Original curve</source>
-        <translation type="unfinished"></translation>
+        <translation>元のカーブ</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="155"/>
         <source>Show the pitch of the original voice</source>
-        <translation type="unfinished"></translation>
+        <translation>元の声のピッチを表示</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="162"/>
         <source>My voice</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の声</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="168"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="204"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の声はバーの上に描かれ、ピアノロールの上には描かれません。クリックするとバーに戻ってオンになります。</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="207"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の声にはロールが必要です: 「ロール」または「両方」を選んでください。</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="208"/>
         <source>Sing into the microphone and see your pitch over the bars</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクに向かって歌うと、バーの上に自分のピッチが表示されます</translation>
     </message>
 </context>
 <context>
@@ -12108,145 +12137,147 @@ Click to try again.</source>
     <message>
         <location filename="../work/wait_panel.py" line="106"/>
         <source>Reset counts</source>
-        <translation type="unfinished"></translation>
+        <translation>カウントをリセット</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="106"/>
         <source>Clear hits and wrong notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>成功と失敗をクリアします。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="111"/>
         <source>Hand to practice</source>
-        <translation type="unfinished"></translation>
+        <translation>練習する手</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="112"/>
         <source>Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>許容範囲</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="113"/>
         <source>Advance with</source>
-        <translation type="unfinished"></translation>
+        <translation>進める方法</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="118"/>
         <source>WAIT MODE</source>
-        <translation type="unfinished"></translation>
+        <translation>待機モード</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="120"/>
         <source>Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing or play it into the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>自分の手のコードごとに再生が止まり、MIDIキーボードで弾くか、マイクに向かって歌う・演奏するまで待ちます。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="130"/>
         <source>Stop at each chord until you play it.</source>
-        <translation type="unfinished"></translation>
+        <translation>コードごとに、弾くまで止まります。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="134"/>
         <source>How far apart the notes of a chord may be to count as well played. Saved with the loop that is set.</source>
-        <translation type="unfinished"></translation>
+        <translation>コードの音符が、どれだけずれていても「うまく弾けた」と数えるかの範囲です。設定中のループと一緒に保存されます。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="142"/>
         <location filename="../work/wait_panel.py" line="176"/>
         <source>MIDI keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIキーボード</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="144"/>
         <source>What moves the wait forward. The microphone picks up the speakers: use headphones.</source>
-        <translation type="unfinished"></translation>
+        <translation>待機を進める方法です。マイクはスピーカーの音を拾うため、ヘッドホンを使ってください。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="170"/>
         <source>Both hands</source>
-        <translation type="unfinished"></translation>
+        <translation>両手</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="170"/>
         <location filename="../work/wait_panel.py" line="211"/>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="171"/>
         <location filename="../work/wait_panel.py" line="211"/>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="177"/>
         <source>Microphone: voice or single-note instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>マイク: 声または単音の楽器</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="178"/>
         <source>Microphone: acoustic piano (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>マイク: アコースティックピアノ(試験的)</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="206"/>
         <source>Section done: {line}</source>
-        <translation type="unfinished"></translation>
+        <translation>区間完了: {line}</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="214"/>
-        <source>{hand}: {hits} hits, {wrong} wrong, {accuracy} %</source>
-        <translation type="unfinished"></translation>
+        <source>{hand}: hits {hits}, wrong {wrong}, {accuracy} %</source>
+        <translation>{hand}: 成功{hits}、失敗{wrong}、{accuracy}%</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/wait_panel.py" line="223"/>
+        <source>Chords: %n of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
+        <translation>
+            <numerusform>コード: {total}個中%n個成功({accuracy}%)  ·  連続 {current}(最高 {best})</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="216"/>
         <source>nothing played yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/wait_panel.py" line="223"/>
-        <source>Chords: {ok} of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
-        <translation type="unfinished"></translation>
+        <translation>まだ何も弾いていません</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="229"/>
         <source>Stop wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>待機モードを停止</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="229"/>
         <source>Start wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>待機モードを開始</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="232"/>
         <source>Off. The recording plays normally.</source>
-        <translation type="unfinished"></translation>
+        <translation>オフ。録音は通常どおり再生されます。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="234"/>
         <source>There are no notes of this hand in the section.</source>
-        <translation type="unfinished"></translation>
+        <translation>この区間には、この手の音符がありません。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="236"/>
         <source>Waiting for you to play the chord.</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを弾くのを待っています。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="238"/>
         <source>Listening to the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>マイクを聴いています。</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="241"/>
         <source>Keyboard: {port}</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード: {port}</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="242"/>
         <source>No MIDI keyboard connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIキーボードが接続されていません。</translation>
     </message>
 </context>
 <context>
@@ -12254,265 +12285,262 @@ Click to try again.</source>
     <message>
         <location filename="../work/panels.py" line="414"/>
         <source>STEPS</source>
-        <translation type="unfinished"></translation>
+        <translation>手順</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="417"/>
         <source>SINGLE STEPS</source>
-        <translation type="unfinished"></translation>
+        <translation>単独の手順</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="424"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>楽器を分離</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="425"/>
         <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>ボーカル、ドラム、ベース、ギター、ピアノをそれぞれのトラックに分離し、ピアノだけを採譜するので、楽譜に他の楽器が混ざりません</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="433"/>
         <source>Change the mode...</source>
-        <translation type="unfinished"></translation>
+        <translation>モードを変更...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="444"/>
         <source>SCORE</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="445"/>
         <source>Import score...</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜を読み込み...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="446"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>印刷またはスキャンした楽譜(PDFまたは画像)を光学認識で、またはデジタル楽譜(MusicXML、MuseScore、MEI、ABC、Humdrum)を、MusicXMLとMIDIに読み込みます</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="450"/>
         <source>Tempo...</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="451"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
-        <translation type="unfinished"></translation>
+        <translation>この楽譜の再生テンポ(毎分の拍数)を変更し、音符と音声をレンダリングし直します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="455"/>
         <source>Convert to project...</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクトに変換...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="460"/>
         <source>HARMONY</source>
-        <translation type="unfinished"></translation>
+        <translation>ハーモニー</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="463"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のコードを音声から検出します(GPU不要)。マルチトラックのルーラーのコード行と、コードシートに表示されます</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="466"/>
         <source>Find the sections</source>
-        <translation type="unfinished"></translation>
+        <translation>セクションを検出</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="467"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>曲のAメロ、サビなどのセクションを見つけて、コードと歌詞から名前を付けます</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="470"/>
         <source>Chord sheet...</source>
-        <translation type="unfinished"></translation>
+        <translation>コードシート...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="471"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
-        <translation type="unfinished"></translation>
+        <translation>コードと歌詞を1ページにまとめて、読む、印刷する、書き出すことができます  (Ctrl+Shift+C)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="476"/>
         <source>EXPORT</source>
-        <translation type="unfinished"></translation>
+        <translation>書き出し</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="478"/>
         <source>Video...</source>
-        <translation type="unfinished"></translation>
+        <translation>動画...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="479"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>ビューアーと現在のミックス、速度、移調を使ったMP4動画を作ります(例: 自分の楽器抜きのカラオケ)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="482"/>
         <source>Audio...</source>
-        <translation type="unfinished"></translation>
+        <translation>音声...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="483"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
-        <translation type="unfinished"></translation>
+        <translation>現在のミックスや分離したトラックを、現在の速度と移調で、WAV、FLAC、MP3ファイルとして保存します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="486"/>
         <source>MIDI...</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="487"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
-        <translation type="unfinished"></translation>
+        <translation>音符のあるパートごとに1トラックを持つMIDIファイルを1つ作成します(テンポとマーカー付き)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="490"/>
         <source>MusicXML...</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="490"/>
         <source>The score of all the parts as MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>全パートの楽譜をMusicXMLで書き出します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="492"/>
         <source>DAWproject...</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWproject...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="493"/>
         <source>A project for Bitwig, Studio One and other DAWs: the stems as audio, the MIDI of each part, the tempo and the markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Bitwig、Studio Oneなどに対応したDAWプロジェクト: ステムの音声、各パートのMIDI、テンポ、マーカー</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="496"/>
         <source>Work package...</source>
-        <translation type="unfinished"></translation>
+        <translation>作品パッケージ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="497"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>ミキサー、ループ、マーカー、注釈、音符、歌詞、コード、構成を含む.zapadaファイルで、別のZapada Studioでこの作品を開けます</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="500"/>
         <source>Include the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を含める</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="501"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
-        <translation type="unfinished"></translation>
+        <translation>パッケージに音声とステムを含めます。含めない場合、パッケージは小さくなり、読み込み時にZapada Studioがリンクから音声をダウンロードし直します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="515"/>
         <source>AUDIO</source>
-        <translation type="unfinished"></translation>
+        <translation>音声</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="517"/>
         <source>Clean the audio...</source>
-        <translation type="unfinished"></translation>
+        <translation>音声をクリーニング...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="518"/>
         <source>Takes out the mains hum, the background noise and the clicks of the original audio, without AI, in a separate file you can compare with the original</source>
-        <translation type="unfinished"></translation>
+        <translation>元の音声から、電源ハム、背景ノイズ、クリックノイズをAIなしで取り除き、元の音声と比較できる別のファイルに保存します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="551"/>
         <source>Runs in order: {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>順番に実行: {steps}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="554"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>実行するものはありません: 不足している手順は、すでにジョブパネルにあります</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="557"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>今は何も実行できません: {steps}は、実行できない手順を待っています(ジョブパネルを参照)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="561"/>
         <source>Nothing is missing: every step of this work is done</source>
-        <translation type="unfinished"></translation>
+        <translation>不足しているものはありません: この作品のすべての手順が完了しています</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="568"/>
         <source>Read the chords again</source>
-        <translation type="unfinished"></translation>
+        <translation>コードを再読み取り</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="568"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声からコードを読み取る</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="595"/>
         <source>Wait until the jobs of this work in the Jobs panel end</source>
-        <translation type="unfinished"></translation>
+        <translation>ジョブパネルで、この作品のジョブが終わるまでお待ちください</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="596"/>
         <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
-        <translation type="unfinished"></translation>
+        <translation>ピアノソロ、バンド、オーケストラ: 楽器を再分離せずに、音符、歌詞、楽譜の作り方を変更します</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="601"/>
         <source>Mode: {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>モード: {mode}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="601"/>
         <source>Mode: not chosen yet</source>
-        <translation type="unfinished"></translation>
+        <translation>モード: 未選択</translation>
     </message>
 </context>
 <context>
     <name>WorkChips</name>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/mix_view.py" line="151"/>
-        <source>1 track</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mixer/mix_view.py" line="151"/>
-        <source>{count} tracks</source>
-        <translation type="unfinished"></translation>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%nトラック</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="154"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
-        <translation type="unfinished"></translation>
+        <translation>分離せずに録音: 作業パネルの「楽器を分離」</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="156"/>
         <source>Notes: {parts}</source>
-        <translation type="unfinished"></translation>
+        <translation>音符: {parts}</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="157"/>
         <source>Tracks with transcribed notes</source>
-        <translation type="unfinished"></translation>
+        <translation>採譜済みの音符があるトラック</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="158"/>
         <source>Score</source>
-        <translation type="unfinished"></translation>
+        <translation>楽譜</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="159"/>
         <source>Show the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>五線譜を表示</translation>
     </message>
 </context>
 <context>
@@ -12521,397 +12549,399 @@ Click to try again.</source>
         <location filename="../viewers/strings/string_viewer.py" line="321"/>
         <location filename="../work/work_sources.py" line="425"/>
         <source>Loading notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を読み込み中...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="323"/>
         <location filename="../work/work_sources.py" line="476"/>
         <source>Could not load the notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>音符を読み込めませんでした。</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="224"/>
         <source>Tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>テンポ</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="227"/>
         <location filename="../work/work_actions.py" line="246"/>
         <source>This work has jobs in progress: wait for them to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品には実行中のジョブがあります。完了を待ってください。</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="232"/>
         <source>Beats per minute (quarter notes):</source>
-        <translation type="unfinished"></translation>
+        <translation>毎分の拍数(4分音符):</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="243"/>
         <source>Convert to project</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクトに変換</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="248"/>
         <source>Project name:</source>
-        <translation type="unfinished"></translation>
+        <translation>プロジェクト名:</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="256"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>作品をプロジェクトに変換できませんでした。
+
+詳細: {detail}</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="260"/>
         <source>Work converted to a project: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>作品をプロジェクトに変換しました: {path}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="44"/>
         <source>Move to left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>左手へ移動</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="45"/>
         <source>Move to right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>右手へ移動</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="46"/>
         <source>Swap hands</source>
-        <translation type="unfinished"></translation>
+        <translation>手を入れ替え</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="63"/>
         <source>Could not save the hand changes: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>手の変更を保存できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="110"/>
         <source>Nothing to undo</source>
-        <translation type="unfinished"></translation>
+        <translation>元に戻すものはありません</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="114"/>
         <source>Nothing to redo</source>
-        <translation type="unfinished"></translation>
+        <translation>やり直すものはありません</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="143"/>
         <source>New marker</source>
-        <translation type="unfinished"></translation>
+        <translation>新規マーカー</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="144"/>
         <source>Marker name:</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカー名:</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="150"/>
         <source>Marker added at {time}</source>
-        <translation type="unfinished"></translation>
+        <translation>{time}にマーカーを追加しました</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="161"/>
         <source>There are no marked bars to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>取り消せる、マークした小節はありません。</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="166"/>
         <source>Turn on Sync in the staff viewer to mark the measures.</source>
-        <translation type="unfinished"></translation>
+        <translation>小節をマークするには、五線譜ビューアーで「同期」をオンにしてください。</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="183"/>
         <source>There is no A-B loop to save: set A and B with the L key.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存できるA-Bループがありません。Lキーで AとB を設定してください。</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="185"/>
         <source>Save loop</source>
-        <translation type="unfinished"></translation>
+        <translation>ループを保存</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="186"/>
         <source>Loop name:</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ名:</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="202"/>
         <source>Drag the handles to align the keyboard with the video.</source>
-        <translation type="unfinished"></translation>
+        <translation>ハンドルをドラッグして、キーボードを動画に位置合わせします。</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="214"/>
         <source>Keyboard alignment reset to full width.</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボードの位置合わせを全幅にリセットしました。</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="84"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>動画を{path}に書き出し中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="111"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>音声を{path}に書き出し中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="115"/>
         <source>Export MIDI of all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>全パートのMIDIを書き出し</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="116"/>
         <source>MIDI files (*.mid)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIファイル (*.mid)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="122"/>
         <source>Export DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWprojectを書き出し</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="123"/>
         <source>DAWproject (*.dawproject)</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWproject (*.dawproject)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="129"/>
         <source>Export work package</source>
-        <translation type="unfinished"></translation>
+        <translation>作品パッケージを書き出し</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="130"/>
         <source>Zapada work package (*.zapada)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada作品パッケージ (*.zapada)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="147"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>{path}に書き出し中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="222"/>
         <source>Rename section</source>
-        <translation type="unfinished"></translation>
+        <translation>セクション名を変更</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="223"/>
         <source>Name of the section:</source>
-        <translation type="unfinished"></translation>
+        <translation>セクションの名前:</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="239"/>
         <source>Could not save the sections: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>セクションを保存できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_layout.py" line="93"/>
         <source>Fullscreen keyboard: {placement}</source>
-        <translation type="unfinished"></translation>
+        <translation>全画面キーボード: {placement}</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="54"/>
         <source>Playing the original audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>元の音声を再生中です。</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="64"/>
         <source>Listening: {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>聴く対象: {mode}</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="94"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
-        <translation type="unfinished"></translation>
+        <translation>「{source}」の音符を、ライブピアノで再生中です。</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="104"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
-        <translation type="unfinished"></translation>
+        <translation>「{source}」のMIDIをFluidSynthでレンダリング中...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="112"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
-        <translation type="unfinished"></translation>
+        <translation>「{source}」のMIDIの準備ができました({file}、作品のキャッシュ内)。</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="126"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
-        <translation type="unfinished"></translation>
+        <translation>各パートのMIDIを、その楽器の音でレンダリング中...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="139"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
-        <translation type="unfinished"></translation>
+        <translation>各パートのMIDIをレンダリング中: {total}件中{done}件...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="150"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDIのパート: {count}。それぞれ、ミキサーのレーンで再生されます。</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="164"/>
         <source>There is no note source to listen to: run a transcription first.</source>
-        <translation type="unfinished"></translation>
+        <translation>聴ける音符の取得元がありません: 先に採譜を実行してください。</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="80"/>
         <source>Could not save the lyrics language: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の言語を保存できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="132"/>
         <source>Open lyrics file</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞ファイルを開く</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="133"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞 (*.lrc *.txt);;すべてのファイル (*)</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="195"/>
         <source>Language of the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の言語</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="196"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞の言語を選んでください: 単語は、その言語のモデルでタイミングが付けられます。</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="206"/>
         <source>Lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>歌詞: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="123"/>
         <location filename="../work/work_sources.py" line="266"/>
         <source>Mix</source>
-        <translation type="unfinished"></translation>
+        <translation>ミックス</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="131"/>
         <source>the instrument of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>パートの楽器</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="284"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>{track}のスペクトログラムを計算できませんでした: {error}。ミックスを表示しています。再試行するには、もう一度トラックを選んでください。</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="292"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
-        <translation type="unfinished"></translation>
+        <translation>{track}のスペクトログラムを計算中です。それまではミックスを表示します。</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="457"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はまだありません: ジョブパネルから手順を実行してください。</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="469"/>
         <source>Could not read the notes of {source}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>{source}の音符を読み取れませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="659"/>
         <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation type="unfinished"></translation>
+        <translation>音符はまだありません: 「パート」メニューから採譜してください</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="672"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>オクターブシフト {octaves:+d}: この楽器に合わない音があります</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="739"/>
         <source>Notes: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>音符: {source}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="241"/>
         <source>Tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>トラック</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="242"/>
         <source>Markers</source>
-        <translation type="unfinished"></translation>
+        <translation>マーカー</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="243"/>
         <source>Annotations</source>
-        <translation type="unfinished"></translation>
+        <translation>注釈</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="244"/>
         <source>Loops</source>
-        <translation type="unfinished"></translation>
+        <translation>ループ</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="245"/>
         <source>Practice</source>
-        <translation type="unfinished"></translation>
+        <translation>練習</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="246"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>音声</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="247"/>
         <source>Work</source>
-        <translation type="unfinished"></translation>
+        <translation>作業</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="544"/>
         <source>Notes of {track} on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>ステージ上の{track}の音符</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="786"/>
         <source>Could not read the saved view: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>保存した表示設定を読み取れませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="861"/>
         <source>Could not save the view: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>表示設定を保存できませんでした: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="915"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品の音声が見つかりませんでした。zapada-studio fetchをもう一度実行してください。</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="924"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品の動画が見つかりませんでした(プロキシ{proxy})。zapada-studio fetchをもう一度実行してください。</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="928"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
-        <translation type="unfinished"></translation>
+        <translation>編集用プロキシがありません: 元の動画を再生します(コマ送りは即座には動きません)。</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="934"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>この作品にはレンダリング済みの音声がありません: 音符は表示されますが、音は出ません。fluidsynthとGeneral MIDIサウンドフォントをインストールしてから、ファイルをもう一度読み込んでください。</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="1109"/>
         <source>Keyboard: full width</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード: 全幅</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="1110"/>
         <source>Keyboard: manual alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>キーボード: 手動で位置合わせ</translation>
     </message>
 </context>
 </TS>

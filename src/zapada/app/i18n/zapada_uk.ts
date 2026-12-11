@@ -6,57 +6,57 @@
     <message>
         <location filename="../dialogs/about_dialog.py" line="63"/>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Версія %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="65"/>
         <source>Created by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Автор: %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="78"/>
         <source>Zapada Studio is free software under the %1, version 3 or (at your option) any later version.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio є вільним програмним забезпеченням за ліцензією %1, версії 3 або (на ваш вибір) будь-якої пізнішої версії.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="79"/>
         <source>GNU General Public License</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальна публічна ліцензія GNU</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="84"/>
         <source>It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal project: there is no obligation to provide support, fixes or updates.</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма постачається без жодних гарантій у межах, дозволених законом (розділ 15 GPL). Це особистий проєкт: підтримка, виправлення й оновлення не гарантуються.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="87"/>
         <source>Contact: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Контакт: %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="91"/>
         <source>Support Zapada Studio on GitHub Sponsors</source>
-        <translation type="unfinished"></translation>
+        <translation>Підтримати Zapada Studio на GitHub Sponsors</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="96"/>
         <source>Donations are voluntary and do not buy support. They help keep the project going.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пожертви добровільні й не дають права на підтримку. Вони допомагають розвивати проєкт.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="103"/>
         <source>Built with open source software, models and data</source>
-        <translation type="unfinished"></translation>
+        <translation>Створено на основі відкритого програмного забезпечення, моделей і даних</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="108"/>
         <source>Each license was checked against its official source. &quot;Unconfirmed&quot; marks what could not be checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожну ліцензію звірено з офіційним джерелом. «Не підтверджено» позначає те, що перевірити не вдалося.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="192"/>
         <source>%1 (unconfirmed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (не підтверджено)</translation>
     </message>
 </context>
 <context>
@@ -64,127 +64,127 @@
     <message>
         <location filename="../tasks/step_labels.py" line="47"/>
         <source>Importing</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="48"/>
         <source>Detecting the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначення типу твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="49"/>
         <source>Separating instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділення інструментів</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="50"/>
         <source>Sorting the separated tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Сортування розділених доріжок</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="51"/>
         <source>Transcribing audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="52"/>
         <source>Transcribing the piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція фортепіано</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="53"/>
         <source>Analyzing the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Аналіз спектрограми</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="54"/>
         <source>Computing the spectrogram of a track</source>
-        <translation type="unfinished"></translation>
+        <translation>Обчислення спектрограми доріжки</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="55"/>
         <source>Reading the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнавання акордів</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="56"/>
         <source>Finding the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук частин пісні</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="57"/>
         <source>Generating the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Створення партитури</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="58"/>
         <source>Importing the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт партитури</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
         <source>Separating the vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Відокремлення вокалу</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="60"/>
         <source>Transcribing the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція тексту пісні</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="61"/>
         <source>Separating the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділення ударної установки</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
         <source>Optimizing the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізація міксу</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="63"/>
         <source>Separating the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Відокремлення інших інструментів</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
         <source>Transcribing the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція нот</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="65"/>
         <source>Exporting the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт відео</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="66"/>
         <source>Exporting the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>
         <source>Cleaning the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Очищення аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="68"/>
         <source>Exporting the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="69"/>
         <source>Installing the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановлення ШІ-рушія</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="70"/>
         <source>Installing a program</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановлення програми</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="186"/>
         <source>Transcribing {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція: {part}</translation>
     </message>
 </context>
 <context>
@@ -192,42 +192,42 @@
     <message>
         <location filename="../work/annotations_panel.py" line="42"/>
         <source>Annotation</source>
-        <translation type="unfinished"></translation>
+        <translation>Примітка</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="46"/>
         <source>What to remember here</source>
-        <translation type="unfinished"></translation>
+        <translation>Що тут запам&apos;ятати</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="51"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Увесь твір</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="56"/>
         <source>Annotation at {position}</source>
-        <translation type="unfinished"></translation>
+        <translation>Примітка на {position}</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="59"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Позиція</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="60"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="61"/>
         <source>Author</source>
-        <translation type="unfinished"></translation>
+        <translation>Автор</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="62"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>Партія</translation>
     </message>
 </context>
 <context>
@@ -235,47 +235,47 @@
     <message>
         <location filename="../work/annotations_panel.py" line="89"/>
         <source>Add here</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати тут</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="90"/>
         <source>Note at the current position, or over the loop if there is one</source>
-        <translation type="unfinished"></translation>
+        <translation>Примітка в поточній позиції або на всьому циклі, якщо він є</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="92"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="93"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="97"/>
         <source>No annotations yet. Add one to leave a note on a moment or a stretch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Приміток ще немає. Додайте примітку до моменту чи фрагмента.</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="105"/>
         <source>Double click a note to jump to it. They travel in the work package.</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть примітку, щоб перейти до неї. Вони зберігаються в пакеті твору.</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="132"/>
         <source>(no text)</source>
-        <translation type="unfinished"></translation>
+        <translation>(без тексту)</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete annotation</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити примітку</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete the selected annotation?</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити вибрану примітку?</translation>
     </message>
 </context>
 <context>
@@ -284,129 +284,133 @@
         <location filename="../dialogs/audio_export_dialog.py" line="75"/>
         <location filename="../dialogs/audio_export_dialog.py" line="78"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт аудіо</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="80"/>
         <source>The current mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточний мікс</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="99"/>
         <location filename="../dialogs/audio_export_dialog.py" line="164"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Увесь твір</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="105"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати...</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="124"/>
         <location filename="../dialogs/audio_export_dialog.py" line="137"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="125"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="126"/>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation>Діапазон</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="127"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="128"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="157"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>увімк.</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="160"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="173"/>
         <source>Loop A-B</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл A-B</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="175"/>
         <source>Loop {start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл від {start} до {end}</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="180"/>
         <source>Mark an A-B loop first (press L)</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу позначте цикл A-B (клавіша L)</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="186"/>
         <source>The mix is the original recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс: оригінальний запис</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="188"/>
         <source>The mix is the current track mix (Play along, volumes, mutes, pan and equalizer)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс: поточне зведення доріжок («Я граю», гучність, вимкнення звуку, панорама й еквалайзер)</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="190"/>
         <source>at {percent}% speed</source>
-        <translation type="unfinished"></translation>
+        <translation>зі швидкістю {percent}%</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/audio_export_dialog.py" line="192"/>
         <source>transposed {semitones:+d} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>транспоновано на {semitones:+d} півтон</numerusform>
+            <numerusform>транспоновано на {semitones:+d} півтони</numerusform>
+            <numerusform>транспоновано на {semitones:+d} півтонів</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="195"/>
         <source>pitch and tempo coupled</source>
-        <translation type="unfinished"></translation>
+        <translation>висота й темп пов&apos;язані</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="202"/>
         <source>Save the audio in</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти аудіо в</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="220"/>
         <source>Choose the mix or at least one track</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть мікс або принаймні одну доріжку</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="223"/>
         <source>Choose the folder where to save the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку для збереження аудіо</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="225"/>
         <source>Choose a folder inside your home folder (for example music), not the home folder itself</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку всередині домашньої теки (наприклад, «Музика»), а не саму домашню теку</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="228"/>
         <source>Write a name for the files</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть назву файлів</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="245"/>
         <source>Export audio: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт аудіо: {work}</translation>
     </message>
 </context>
 <context>
@@ -414,135 +418,135 @@
     <message>
         <location filename="../work/panels.py" line="360"/>
         <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Щоб почути вибране джерело, виберіть MIDI або «Обидва» на панелі нижче.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="365"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>Оригінал</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="367"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="369"/>
         <source>BALANCE IN BOTH</source>
-        <translation type="unfinished"></translation>
+        <translation>БАЛАНС В ОБОХ</translation>
     </message>
 </context>
 <context>
     <name>ChordControls</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="162"/>
         <location filename="../viewers/score/chord_controls.py" line="33"/>
         <location filename="../viewers/score/chord_controls.py" line="64"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>Назви</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
+        <location filename="../viewers/score/chord_controls.py" line="34"/>
+        <source>Chord names (Am)</source>
+        <translation>Назви акордів (Am)</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="155"/>
-        <location filename="../viewers/score/chord_controls.py" line="34"/>
-        <source>Chord names (Am)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="35"/>
+        <source>Degrees</source>
+        <translation>Ступені</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
-        <location filename="../viewers/score/chord_controls.py" line="35"/>
-        <source>Degrees</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <source>Roman numerals in the key (vi)</source>
+        <translation>Римські цифри в тональності (vi)</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
-        <location filename="../viewers/score/chord_controls.py" line="36"/>
-        <source>Roman numerals in the key (vi)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="37"/>
+        <source>Both</source>
+        <translation>Обидва</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
-        <location filename="../viewers/score/chord_controls.py" line="37"/>
-        <source>Both</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="159"/>
         <location filename="../viewers/score/chord_controls.py" line="38"/>
         <source>Name and degree (Am · vi)</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва й ступінь (Am · vi)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../viewers/score/chord_controls.py" line="39"/>
+        <source>Simplify</source>
+        <translation>Спростити</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="164"/>
-        <location filename="../viewers/score/chord_controls.py" line="39"/>
-        <source>Simplify</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="165"/>
         <location filename="../viewers/score/chord_controls.py" line="40"/>
         <source>Reduce each chord to its triad</source>
-        <translation type="unfinished"></translation>
+        <translation>Звести кожен акорд до тризвуку</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="170"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="169"/>
         <location filename="../viewers/score/chord_controls.py" line="66"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="27"/>
         <location filename="../viewers/score/chord_controls.py" line="62"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="28"/>
         <source>Chords read from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди, розпізнані з аудіо</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="29"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="30"/>
         <source>Chords read from the transcribed notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди, розпізнані з транскрибованих нот</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="48"/>
         <source>Read chords from audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="49"/>
         <source>Find the chords in the recording (runs in the background, takes about a second a minute)</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти акорди в записі (працює у фоні, приблизно секунду на хвилину)</translation>
     </message>
 </context>
 <context>
     <name>ChordFacts</name>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Root</source>
-        <translation type="unfinished"></translation>
+        <translation>Основний тон</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="226"/>
+        <location filename="../viewers/score/chord_panel.py" line="222"/>
         <source>Sounding</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить</translation>
     </message>
 </context>
 <context>
@@ -550,290 +554,295 @@
     <message>
         <location filename="../viewers/score/chord_panel.py" line="31"/>
         <source>Root position</source>
-        <translation type="unfinished"></translation>
+        <translation>Основне положення</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="32"/>
         <source>First inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Перше обернення</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="33"/>
         <source>Second inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Друге обернення</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="34"/>
         <source>Third inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Третє обернення</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="35"/>
         <source>Inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Обернення</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="38"/>
         <source>Major</source>
-        <translation type="unfinished"></translation>
+        <translation>Мажорний</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="39"/>
         <source>Minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Мінорний</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="40"/>
         <source>Dominant</source>
-        <translation type="unfinished"></translation>
+        <translation>Домінантовий</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="41"/>
         <source>Diminished</source>
-        <translation type="unfinished"></translation>
+        <translation>Зменшений</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="42"/>
         <source>Half-diminished</source>
-        <translation type="unfinished"></translation>
+        <translation>Напівзменшений</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="43"/>
         <source>Augmented</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшений</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="44"/>
         <source>Suspended</source>
-        <translation type="unfinished"></translation>
+        <translation>Суспендований</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="45"/>
         <source>Power chord</source>
-        <translation type="unfinished"></translation>
+        <translation>Квінтакорд</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="46"/>
         <source>Single note</source>
-        <translation type="unfinished"></translation>
+        <translation>Одна нота</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="47"/>
         <source>Interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтервал</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="50"/>
         <source>minor second</source>
-        <translation type="unfinished"></translation>
+        <translation>мала секунда</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="51"/>
         <source>major second</source>
-        <translation type="unfinished"></translation>
+        <translation>велика секунда</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="52"/>
         <source>minor third</source>
-        <translation type="unfinished"></translation>
+        <translation>мала терція</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="53"/>
         <source>major third</source>
-        <translation type="unfinished"></translation>
+        <translation>велика терція</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="54"/>
         <source>perfect fourth</source>
-        <translation type="unfinished"></translation>
+        <translation>чиста кварта</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="55"/>
         <source>tritone</source>
-        <translation type="unfinished"></translation>
+        <translation>тритон</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="56"/>
         <source>perfect fifth</source>
-        <translation type="unfinished"></translation>
+        <translation>чиста квінта</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="57"/>
         <source>minor sixth</source>
-        <translation type="unfinished"></translation>
+        <translation>мала секста</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="58"/>
         <source>major sixth</source>
-        <translation type="unfinished"></translation>
+        <translation>велика секста</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="59"/>
         <source>minor seventh</source>
-        <translation type="unfinished"></translation>
+        <translation>мала септіма</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="60"/>
         <source>major seventh</source>
-        <translation type="unfinished"></translation>
+        <translation>велика септіма</translation>
     </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="88"/>
-        <source>{count} played</source>
-        <comment>one</comment>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/score/chord_panel.py" line="86"/>
+        <source>%n played</source>
+        <translation>
+            <numerusform>зіграно: %n</numerusform>
+            <numerusform>зіграно: %n</numerusform>
+            <numerusform>зіграно: %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="90"/>
-        <source>{count} played</source>
-        <comment>many</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="93"/>
-        <source>{count} with pedal</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/score/chord_panel.py" line="89"/>
+        <source>%n with pedal</source>
+        <translation>
+            <numerusform>з педаллю: %n</numerusform>
+            <numerusform>з педаллю: %n</numerusform>
+            <numerusform>з педаллю: %n</numerusform>
+        </translation>
     </message>
 </context>
 <context>
     <name>ChordPoster</name>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="166"/>
+        <location filename="../viewers/score/chord_panel.py" line="162"/>
         <source>No notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає нот</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="167"/>
+        <location filename="../viewers/score/chord_panel.py" line="163"/>
         <source>Play the work or your MIDI keyboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворіть твір або пограйте на MIDI-клавіатурі.</translation>
     </message>
 </context>
 <context>
     <name>ChordSheet</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="136"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="135"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати акорди з аудіо</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="143"/>
+        <source>Capo one fret lower</source>
+        <translation>Каподастр на один лад нижче</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="144"/>
-        <source>Capo one fret lower</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="145"/>
         <source>Capo one fret higher</source>
-        <translation type="unfinished"></translation>
+        <translation>Каподастр на один лад вище</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
         <source>Capo</source>
-        <translation type="unfinished"></translation>
+        <translation>Каподастр</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
+        <source>none</source>
+        <translation>немає</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="150"/>
-        <source>none</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="252"/>
+        <source>No capo</source>
+        <translation>Без каподастра</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="151"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="253"/>
-        <source>No capo</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="171"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
+        <source>Export PDF</source>
+        <translation>Експортувати PDF</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="374"/>
-        <source>Export PDF</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as a PDF</source>
+        <translation>Зберегти таблицю як PDF</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="173"/>
-        <source>Write the sheet as a PDF</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
+        <source>Export text</source>
+        <translation>Експортувати текст</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="378"/>
-        <source>Export text</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as plain text, chords over the lyrics</source>
+        <translation>Зберегти таблицю як звичайний текст: акорди над словами</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="176"/>
-        <source>Write the sheet as plain text, chords over the lyrics</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="179"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
+        <source>Export ChordPro</source>
+        <translation>Експортувати ChordPro</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="180"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="382"/>
-        <source>Export ChordPro</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as a ChordPro file</source>
+        <translation>Зберегти таблицю як файл ChordPro</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="181"/>
-        <source>Write the sheet as a ChordPro file</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <source>Print</source>
+        <translation>Друкувати</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="184"/>
-        <source>Print</source>
-        <translation type="unfinished"></translation>
+        <source>Print the sheet</source>
+        <translation>Надрукувати таблицю</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="185"/>
-        <source>Print the sheet</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="222"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="282"/>
+        <source>Chord sheet</source>
+        <translation>Таблиця акордів</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="223"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
-        <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="224"/>
         <source>There are no chords yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Акордів ще немає.</translation>
     </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="284"/>
+    <message numerus="yes">
+        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
         <source>Transposed {semitones} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>Транспоновано на {semitones} півтон</numerusform>
+            <numerusform>Транспоновано на {semitones} півтони</numerusform>
+            <numerusform>Транспоновано на {semitones} півтонів</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="297"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="296"/>
         <source>Capo {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>Каподастр {fret}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="370"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="369"/>
         <source>Could not print: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося надрукувати: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="374"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="378"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
         <source>Text (*.txt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст (*.txt)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="382"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
         <source>ChordPro (*.cho)</source>
-        <translation type="unfinished"></translation>
+        <translation>ChordPro (*.cho)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="396"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="395"/>
         <source>Could not write {file}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати {file}: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="401"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="400"/>
         <source>Saved {file}</source>
-        <translation type="unfinished"></translation>
+        <translation>Збережено {file}</translation>
     </message>
 </context>
 <context>
@@ -842,133 +851,133 @@
         <location filename="../dialogs/clean_audio_dialog.py" line="37"/>
         <location filename="../dialogs/clean_audio_dialog.py" line="40"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити аудіо</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="44"/>
         <source>Takes out the mains hum (50 or 60 Hz and its harmonics), the background noise and the clicks of the original audio, without AI. The result is saved apart: the original is never changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Прибирає мережевий гул (50 або 60 Гц і його гармоніки), фоновий шум і клацання з оригінального аудіо без ШІ. Результат зберігається окремо: оригінал ніколи не змінюється.</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="49"/>
         <source>Mains hum (50 or 60 Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мережевий гул (50 або 60 Гц)</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="51"/>
         <source>Background noise</source>
-        <translation type="unfinished"></translation>
+        <translation>Фоновий шум</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="53"/>
         <source>Clicks</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацання</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="67"/>
         <location filename="../dialogs/clean_audio_dialog.py" line="110"/>
         <source>A  Original</source>
-        <translation type="unfinished"></translation>
+        <translation>A  Оригінал</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="68"/>
         <source>B  Clean</source>
-        <translation type="unfinished"></translation>
+        <translation>B  Очищене</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="74"/>
         <source>Discard the cleaning</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинути очищення</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="77"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="108"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>увімк.</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="132"/>
         <source>Clean again</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити ще раз</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="133"/>
         <source>Clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="139"/>
         <source>Clean the audio first</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу очистіть аудіо</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="146"/>
         <source>Cleaning the audio: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Очищення аудіо: стежте за ним на панелі завдань</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="148"/>
         <source>This work has no original audio to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає оригінального аудіо для очищення</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="150"/>
         <source>Choose what to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, що очистити</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="152"/>
         <source>Listen to the original (A) and the cleaned audio (B) and keep the one you like. The original stays untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Послухайте оригінал (A) і очищене аудіо (B) та залиште те, що подобається. Оригінал залишається незайманим.</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="154"/>
         <source>Not cleaned yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще не очищено</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="163"/>
         <source>Hum of {hertz} Hz: {before:.0f} dB to {after:.0f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>Гул {hertz} Гц: від {before:.0f} дБ до {after:.0f} дБ</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="166"/>
         <source>No mains hum found</source>
-        <translation type="unfinished"></translation>
+        <translation>Мережевого гулу не виявлено</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="167"/>
         <source>Clicks repaired: {count}</source>
-        <translation type="unfinished"></translation>
+        <translation>Виправлено клацань: {count}</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="168"/>
         <source>Noise floor: {before:.0f} dB to {after:.0f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівень шуму: від {before:.0f} дБ до {after:.0f} дБ</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="199"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="200"/>
         <source>Listen 10 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Слухати 10 с</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="203"/>
         <source>Could not play the audio: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відтворити аудіо: {error}</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="220"/>
         <source>Clean the audio: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити аудіо: {work}</translation>
     </message>
 </context>
 <context>
@@ -976,84 +985,84 @@
     <message>
         <location filename="../work/click_panel.py" line="40"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="41"/>
         <source>Metronome over the music, following the tempo of the work  (Shift+K)</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном поверх музики за темпом твору  (Shift+K)</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <location filename="../work/click_panel.py" line="73"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимк.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <source>1 bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1 такт</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <source>2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>2 такти</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="51"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="52"/>
         <source>The metronome plays over the separated tracks: separate the instruments to use it</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном грає поверх розділених доріжок: щоб ним користуватися, розділіть інструменти</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="57"/>
         <source>Fixed tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Фіксований темп</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="61"/>
         <source>METRONOME AND COUNT-IN</source>
-        <translation type="unfinished"></translation>
+        <translation>МЕТРОНОМ І ВСТУПНИЙ ВІДЛІК</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="64"/>
         <source>Count-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступний відлік</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="69"/>
         <source>Bars of click before playing starts from a pause.</source>
-        <translation type="unfinished"></translation>
+        <translation>Такти метронома перед початком відтворення з паузи.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="71"/>
         <source>Use this tempo instead of the one of the work (0: the one of the work).</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати цей темп замість темпу твору (0: темп твору).</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="75"/>
         <location filename="../work/click_panel.py" line="86"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="110"/>
         <source>The metronome needs the separated tracks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроному потрібні розділені доріжки.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="112"/>
         <source>The metronome needs a tempo: mark the bars (B) or set a fixed tempo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроному потрібен темп: позначте такти (B) або задайте фіксований темп.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="114"/>
         <source>Counting in...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відлік...</translation>
     </message>
 </context>
 <context>
@@ -1061,22 +1070,22 @@
     <message>
         <location filename="../mixer/click_strip.py" line="29"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <source>Mute the click</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути звук метронома</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="78"/>
         <source>Metronome click over the music, following the tempo of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Клік метронома поверх музики за темпом твору</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="81"/>
         <source>The click needs the separated tracks and a tempo (mark the bars or detect them)</source>
-        <translation type="unfinished"></translation>
+        <translation>Кліку потрібні розділені доріжки й темп (позначте такти або визначте їх)</translation>
     </message>
 </context>
 <context>
@@ -1084,17 +1093,17 @@
     <message>
         <location filename="../dialogs/command_palette.py" line="179"/>
         <source>Type a command</source>
-        <translation type="unfinished"></translation>
+        <translation>Введіть команду</translation>
     </message>
     <message>
         <location filename="../dialogs/command_palette.py" line="187"/>
         <source>No matching command</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає відповідної команди</translation>
     </message>
     <message>
         <location filename="../dialogs/command_palette.py" line="191"/>
         <source>Enter runs  ·  Esc closes  ·  Up and Down move</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter виконує  ·  Esc закриває  ·  Вгору й вниз пересуваються</translation>
     </message>
 </context>
 <context>
@@ -1102,232 +1111,232 @@
     <message>
         <location filename="../dialogs/credits.py" line="20"/>
         <source>Application</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосунок</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="21"/>
         <source>Engines</source>
-        <translation type="unfinished"></translation>
+        <translation>Рушії</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="22"/>
         <source>Models</source>
-        <translation type="unfinished"></translation>
+        <translation>Моделі</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="23"/>
         <source>Lyrics alignment models (one per language)</source>
-        <translation type="unfinished"></translation>
+        <translation>Моделі вирівнювання тексту (по одній на мову)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="24"/>
         <source>Training data of the models</source>
-        <translation type="unfinished"></translation>
+        <translation>Навчальні дані моделей</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="25"/>
         <source>Sounds, fonts and icons</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки, шрифти й значки</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="26"/>
         <source>Instrument data</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані про інструменти</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="27"/>
         <source>Online services (only when you ask)</source>
-        <translation type="unfinished"></translation>
+        <translation>Онлайн-сервіси (лише на ваш запит)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="32"/>
         <source>No license declared</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліцензію не вказано</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="33"/>
         <source>Restricted access</source>
-        <translation type="unfinished"></translation>
+        <translation>Обмежений доступ</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="34"/>
         <source>Facts only, nothing copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише факти, нічого не скопійовано</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="104"/>
         <source>The Python the installers bring</source>
-        <translation type="unfinished"></translation>
+        <translation>Python, який постачають інсталятори</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="106"/>
         <source>Installs the AI engine on the first start</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановлює ШІ-рушій під час першого запуску</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="111"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція фортепіано й гітари, код і додані ваги 2.0</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="114"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди з аудіо, алгоритм портовано на NumPy</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="116"/>
         <source>Notes of violin and viola, code included in the engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти скрипки й альта, код входить до рушія</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="125"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти розділеної доріжки, код і додана модель ONNX</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="127"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти голосів, баса, мідних, віолончелі й контрабаса, код і модель ONNX</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="137"/>
         <source>BS-RoFormer code included in the separation engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Код BS-RoFormer входить до рушія розділення</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="139"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
-        <translation type="unfinished"></translation>
+        <translation>Код теґування аудіо входить до рушія розділення (ударна установка чи перкусія)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="160"/>
         <source>Beat tracking, code and published weights</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстеження ритму, код і опубліковані ваги</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="165"/>
         <source>6 stem separation; the original repository is no longer online</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділення на 6 стемів; оригінальний репозиторій більше недоступний</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="168"/>
         <source>Lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Головний і бек-вокал</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="172"/>
         <source>6 drum pieces; the original repository is no longer online</source>
-        <translation type="unfinished"></translation>
+        <translation>6 елементів ударної установки; оригінальний репозиторій більше недоступний</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="176"/>
         <source>Instruments inside &quot;other&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Інструменти всередині «Інше»</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="179"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
-        <translation type="unfinished"></translation>
+        <translation>Відрізняє ударну установку від оркестрової перкусії, на процесорі</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="182"/>
         <source>Mode detection</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначення ладу</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="184"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="188"/>
         <source>Voice activity in WhisperX</source>
-        <translation type="unfinished"></translation>
+        <translation>Виявлення голосу у WhisperX</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="191"/>
         <source>Notes of bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти смичкових</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="229"/>
         <source>General MIDI soundfont for the instruments without samples</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуковий банк General MIDI для інструментів без семплів</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="232"/>
         <source>General MIDI soundfont included with the installers</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуковий банк General MIDI, що входить до інсталяторів</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="234"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Системний звуковий банк, використовується, якщо GeneralUser GS не встановлено</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="236"/>
         <source>Orchestral instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Оркестрові інструменти</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="238"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Арфа, клавесин, блокфлейта, ксилофон і вібрафон</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="240"/>
         <source>Drums and percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударні та перкусія</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="242"/>
         <source>Saxophones</source>
-        <translation type="unfinished"></translation>
+        <translation>Саксофони</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="245"/>
         <source>Electric basses</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас-гітари</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="247"/>
         <source>Guitars, mandolin and bouzouki</source>
-        <translation type="unfinished"></translation>
+        <translation>Гітари, мандоліна й бузукі</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="249"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Синтезатор</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="251"/>
         <source>Double bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Контрабас</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="257"/>
         <source>Drawn for Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Намальовано для Zapada Studio</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="263"/>
         <source>Consulted to check the bandoneon layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Використано для перевірки розкладки бандонеона</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="265"/>
         <source>Drum note numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Номери нот ударних</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="268"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
-        <translation type="unfinished"></translation>
+        <translation>Написано для Zapada Studio, потребує перевірки музиканта</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="271"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Код сервера. Пошук тексту лише коли ви натискаєте «Шукати текст» у LRCLIB; тексти пісень не мають заявленої ліцензії й залишаються за їхніми авторами</translation>
     </message>
 </context>
 <context>
@@ -1335,47 +1344,47 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="25"/>
         <source>Almost silent</source>
-        <translation type="unfinished"></translation>
+        <translation>Майже тиша</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="26"/>
         <source>Leak from another</source>
-        <translation type="unfinished"></translation>
+        <translation>Просочування з іншої</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="27"/>
         <source>Same as another</source>
-        <translation type="unfinished"></translation>
+        <translation>Те саме, що інша</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="28"/>
         <source>Too little</source>
-        <translation type="unfinished"></translation>
+        <translation>Замало</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="29"/>
         <source>You removed it</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви видалили її</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="35"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Звичайна</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="36"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>Висока</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="37"/>
         <source>Very high</source>
-        <translation type="unfinished"></translation>
+        <translation>Дуже висока</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="38"/>
         <source>Highest</source>
-        <translation type="unfinished"></translation>
+        <translation>Найвища</translation>
     </message>
 </context>
 <context>
@@ -1383,27 +1392,27 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="164"/>
         <source>Sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Чутливість</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="223"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскільки слабкою може бути розділена доріжка чи інструмент, щоб її все ж зберегли. Вище значення зберігає більше (і більше просочувань з інших інструментів); доріжки сортуються заново за секунди, без повторного розділення, і те, що ви відновили чи видалили, залишається</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="236"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
-        <translation type="unfinished"></translation>
+        <translation>Те, що розділення знайшло, але не залишило доріжкою (майже тиша чи просочування), і чому</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="240"/>
         <source>QUESTIONS ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>ПИТАННЯ ({count})</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="242"/>
         <source>Discarded ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинуто ({count})</translation>
     </message>
 </context>
 <context>
@@ -1412,705 +1421,705 @@
         <location filename="../ui/data_names.py" line="21"/>
         <location filename="../ui/data_names.py" line="102"/>
         <source>Violin</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрипка</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="22"/>
         <location filename="../ui/data_names.py" line="103"/>
         <source>Viola</source>
-        <translation type="unfinished"></translation>
+        <translation>Альт</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="23"/>
         <location filename="../ui/data_names.py" line="104"/>
         <source>Cello</source>
-        <translation type="unfinished"></translation>
+        <translation>Віолончель</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="24"/>
         <location filename="../ui/data_names.py" line="105"/>
         <source>Double bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Контрабас</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="25"/>
         <source>Trumpet in B flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Труба в сі бемоль</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="26"/>
         <source>Trumpet in C</source>
-        <translation type="unfinished"></translation>
+        <translation>Труба в до</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="27"/>
         <source>Flugelhorn</source>
-        <translation type="unfinished"></translation>
+        <translation>Флюгельгорн</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="28"/>
         <source>French horn in F</source>
-        <translation type="unfinished"></translation>
+        <translation>Валторна у фа</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="29"/>
         <source>Tenor trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>Тенор-тромбон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="30"/>
         <source>Bass trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас-тромбон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="31"/>
         <source>Euphonium</source>
-        <translation type="unfinished"></translation>
+        <translation>Євфоніум</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="32"/>
         <location filename="../ui/data_names.py" line="135"/>
         <source>Tuba</source>
-        <translation type="unfinished"></translation>
+        <translation>Туба</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="33"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="34"/>
         <source>7-string guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>7-струнна гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="35"/>
         <source>12-string guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>12-струнна гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="36"/>
         <source>4-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>4-струнна бас-гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="37"/>
         <source>5-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>5-струнна бас-гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="38"/>
         <source>6-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>6-струнна бас-гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="39"/>
         <source>Fretless bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Безладовий бас</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="40"/>
         <location filename="../ui/data_names.py" line="112"/>
         <source>Ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>Укулеле</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="41"/>
         <source>Baritone ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>Баритон-укулеле</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="42"/>
         <location filename="../ui/data_names.py" line="110"/>
         <source>Mandolin</source>
-        <translation type="unfinished"></translation>
+        <translation>Мандоліна</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="43"/>
         <source>5-string banjo</source>
-        <translation type="unfinished"></translation>
+        <translation>5-струнне банджо</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="44"/>
         <source>Charango</source>
-        <translation type="unfinished"></translation>
+        <translation>Чаранго</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="45"/>
         <source>Venezuelan cuatro</source>
-        <translation type="unfinished"></translation>
+        <translation>Венесуельське куатро</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="46"/>
         <source>Irish bouzouki</source>
-        <translation type="unfinished"></translation>
+        <translation>Ірландське бузукі</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="47"/>
         <source>Cavaquinho</source>
-        <translation type="unfinished"></translation>
+        <translation>Кавакіньйо</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="48"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотний стан</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="49"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Табулатура</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="50"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="51"/>
         <source>10-hole diatonic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>10-отворова діатонічна губна гармоніка</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="52"/>
         <source>12-hole chromatic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>12-отворова хроматична губна гармоніка</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="53"/>
         <source>16-hole chromatic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>16-отворова хроматична губна гармоніка</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="54"/>
         <location filename="../ui/data_names.py" line="117"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Фортепіано</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="55"/>
         <location filename="../ui/data_names.py" line="119"/>
         <source>Organ</source>
-        <translation type="unfinished"></translation>
+        <translation>Орган</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="56"/>
         <location filename="../ui/data_names.py" line="121"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Синтезатор</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="57"/>
         <location filename="../ui/data_names.py" line="120"/>
         <source>Harpsichord</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавесин</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="58"/>
         <source>Melodica</source>
-        <translation type="unfinished"></translation>
+        <translation>Мелодика</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="59"/>
         <source>Accordion, piano side</source>
-        <translation type="unfinished"></translation>
+        <translation>Акордеон, права рука</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="60"/>
         <source>Accordion, Stradella bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Акордеон, бас Страделли</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="61"/>
         <source>Button accordion</source>
-        <translation type="unfinished"></translation>
+        <translation>Баян</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="62"/>
         <source>Bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>Бандонеон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="63"/>
         <location filename="../ui/data_names.py" line="114"/>
         <source>Harp</source>
-        <translation type="unfinished"></translation>
+        <translation>Арфа</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="64"/>
         <source>Drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударна установка</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="65"/>
         <location filename="../ui/data_names.py" line="142"/>
         <source>Congas</source>
-        <translation type="unfinished"></translation>
+        <translation>Конги</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="66"/>
         <source>Bongos</source>
-        <translation type="unfinished"></translation>
+        <translation>Бонго</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="67"/>
         <source>Timbales</source>
-        <translation type="unfinished"></translation>
+        <translation>Тімбалес</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="68"/>
         <source>Peruvian cajon</source>
-        <translation type="unfinished"></translation>
+        <translation>Перуанський кахон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="69"/>
         <source>Bombo legüero</source>
-        <translation type="unfinished"></translation>
+        <translation>Бомбо легуеро</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="70"/>
         <source>Guiro, maracas, claves and cowbell</source>
-        <translation type="unfinished"></translation>
+        <translation>Гуїро, маракаси, клавес і ковбел</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="71"/>
         <location filename="../ui/data_names.py" line="145"/>
         <source>Orchestral timpani</source>
-        <translation type="unfinished"></translation>
+        <translation>Оркестрові литаври</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="72"/>
         <source>Xylophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Ксилофон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="73"/>
         <location filename="../ui/data_names.py" line="148"/>
         <source>Marimba</source>
-        <translation type="unfinished"></translation>
+        <translation>Марімба</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="74"/>
         <source>Vibraphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Вібрафон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="75"/>
         <location filename="../ui/data_names.py" line="147"/>
         <source>Glockenspiel</source>
-        <translation type="unfinished"></translation>
+        <translation>Глокеншпіль</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="76"/>
         <source>Soprano</source>
-        <translation type="unfinished"></translation>
+        <translation>Сопрано</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="77"/>
         <source>Mezzo-soprano</source>
-        <translation type="unfinished"></translation>
+        <translation>Меццо-сопрано</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="78"/>
         <source>Contralto</source>
-        <translation type="unfinished"></translation>
+        <translation>Контральто</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="79"/>
         <source>Tenor</source>
-        <translation type="unfinished"></translation>
+        <translation>Тенор</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="80"/>
         <source>Baritone</source>
-        <translation type="unfinished"></translation>
+        <translation>Баритон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="81"/>
         <source>Bass voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас (голос)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <source>Choir</source>
-        <translation type="unfinished"></translation>
+        <translation>Хор</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
         <location filename="../ui/data_names.py" line="126"/>
         <source>Flute</source>
-        <translation type="unfinished"></translation>
+        <translation>Флейта</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
         <source>Piccolo</source>
-        <translation type="unfinished"></translation>
+        <translation>Піколо</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="85"/>
         <source>Soprano recorder</source>
-        <translation type="unfinished"></translation>
+        <translation>Блокфлейта сопрано</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="86"/>
         <source>Quena</source>
-        <translation type="unfinished"></translation>
+        <translation>Кена</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="87"/>
         <source>Clarinet in B flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Кларнет у сі бемоль</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="88"/>
         <source>Bass clarinet</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас-кларнет</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="89"/>
         <location filename="../ui/data_names.py" line="128"/>
         <source>Oboe</source>
-        <translation type="unfinished"></translation>
+        <translation>Гобой</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="90"/>
         <source>English horn</source>
-        <translation type="unfinished"></translation>
+        <translation>Англійський ріжок</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="91"/>
         <location filename="../ui/data_names.py" line="129"/>
         <source>Bassoon</source>
-        <translation type="unfinished"></translation>
+        <translation>Фагот</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="92"/>
         <source>Soprano saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Сопрано-саксофон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="93"/>
         <source>Alto saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Альт-саксофон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="94"/>
         <source>Tenor saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Тенор-саксофон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="95"/>
         <source>Baritone saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Баритон-саксофон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="100"/>
         <source>Strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Струнні</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="101"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Смичкові</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="106"/>
         <source>Guitars</source>
-        <translation type="unfinished"></translation>
+        <translation>Гітари</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="107"/>
         <source>Acoustic guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Акустична гітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="108"/>
         <source>Electric guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Електрогітара</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="109"/>
         <source>Dobro</source>
-        <translation type="unfinished"></translation>
+        <translation>Добро</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="111"/>
         <source>Banjo</source>
-        <translation type="unfinished"></translation>
+        <translation>Банджо</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="113"/>
         <source>Sitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Сітар</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="115"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="116"/>
         <source>Keyboards</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавішні</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="118"/>
         <source>Digital piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Цифрове піаніно</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="122"/>
         <source>Accordion or bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>Акордеон або бандонеон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="123"/>
         <source>Harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Губна гармоніка</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="124"/>
         <source>Winds</source>
-        <translation type="unfinished"></translation>
+        <translation>Духові</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="125"/>
         <source>Woodwinds</source>
-        <translation type="unfinished"></translation>
+        <translation>Дерев&apos;яні духові</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="127"/>
         <source>Clarinet</source>
-        <translation type="unfinished"></translation>
+        <translation>Кларнет</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="130"/>
         <source>Saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Саксофон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="131"/>
         <source>Brass</source>
-        <translation type="unfinished"></translation>
+        <translation>Мідні духові</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="132"/>
         <source>Trumpet</source>
-        <translation type="unfinished"></translation>
+        <translation>Труба</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="133"/>
         <source>Trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>Тромбон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="134"/>
         <source>French horn</source>
-        <translation type="unfinished"></translation>
+        <translation>Валторна</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="136"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударні</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="137"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас-барабан</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="138"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>Малий барабан</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="139"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>Хай-хет</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="140"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>Томи</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="141"/>
         <source>Percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Перкусія</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="143"/>
         <source>Tambourine</source>
-        <translation type="unfinished"></translation>
+        <translation>Бубон</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="144"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Тріангл</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="146"/>
         <source>Bells</source>
-        <translation type="unfinished"></translation>
+        <translation>Дзвони</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="149"/>
         <source>Wind chimes</source>
-        <translation type="unfinished"></translation>
+        <translation>Вітряні дзвіночки</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="150"/>
         <source>Vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Вокал</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="151"/>
         <source>Lead vocal</source>
-        <translation type="unfinished"></translation>
+        <translation>Головний вокал</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="152"/>
         <source>Backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Бек-вокал</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="157"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>Стандартний</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="158"/>
         <source>Drop D</source>
-        <translation type="unfinished"></translation>
+        <translation>Drop D</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="159"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінійний</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="160"/>
         <source>Fifths</source>
-        <translation type="unfinished"></translation>
+        <translation>Квінтами</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="161"/>
         <source>Re-entrant</source>
-        <translation type="unfinished"></translation>
+        <translation>З поверненням (re-entrant)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="166"/>
         <source>Accordion or bandoneon (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Акордеон або бандонеон (сумнівно)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="167"/>
         <source>Bass or double bass (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас або контрабас (сумнівно)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
         <source>Harpsichord (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавесин (сумнівно)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
         <source>Viola or violin (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Альт чи скрипка (сумнівно)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="170"/>
         <source>Oboe or English horn (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Гобой чи англійський ріжок (сумнівно)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
         <source>Harmonica or melodica (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Губна гармоніка чи мелодика (сумнівно)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="174"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Це бандонеон, акордеон чи концертина? З голосами бандонеона вони звучать схоже.</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="176"/>
         <source>Is it an electric bass or a double bass?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це бас-гітара чи контрабас?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="177"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це клавесин чи клавішні зі щипковим звучанням (фортепіано, гітара або арфа)?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="179"/>
         <source>Is it a viola or a violin playing low?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це альт чи скрипка, що грає низько?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="180"/>
         <source>Is it an oboe or an English horn?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це гобой чи англійський ріжок?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="181"/>
         <source>Is it a harmonica or a melodica?</source>
-        <translation type="unfinished"></translation>
+        <translation>Це губна гармоніка чи мелодика?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="184"/>
         <source>{name} (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} (сумнівно)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="186"/>
+        <location filename="../ui/data_names.py" line="187"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель не відрізняє {name} від інших інструментів. Що це?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="188"/>
+        <location filename="../ui/data_names.py" line="189"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Той самий звук виявили «голови» інших родин: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
+        <location filename="../ui/data_names.py" line="193"/>
         <source>Concertina</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/data_names.py" line="195"/>
-        <source>Drum kit or percussion (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Концертина</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="196"/>
-        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
-        <translation type="unfinished"></translation>
+        <source>Drum kit or percussion (doubtful)</source>
+        <translation>Ударна установка чи перкусія (сумнівно)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
-        <source>Separated piano</source>
-        <translation type="unfinished"></translation>
+        <location filename="../ui/data_names.py" line="197"/>
+        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
+        <translation>Доріжка ударних: це ударна установка чи оркестрова перкусія (литаври, великий барабан, тарілки)? Установку розбивають на частини; перкусія залишається цілою.</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="229"/>
-        <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <source>Separated piano</source>
+        <translation>Розділене фортепіано</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="230"/>
-        <source>Score (notation)</source>
-        <translation type="unfinished"></translation>
+        <source>Audio</source>
+        <translation>Аудіо</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="231"/>
-        <source>Score (OMR)</source>
-        <translation type="unfinished"></translation>
+        <source>Score (notation)</source>
+        <translation>Партитура (нотація)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="232"/>
+        <source>Score (OMR)</source>
+        <translation>Партитура (OMR)</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл MIDI</translation>
     </message>
 </context>
 <context>
@@ -2118,32 +2127,32 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="91"/>
         <source>Recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="112"/>
         <source>You removed it: it sounds inside Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви її видалили: вона звучить усередині «Інше»</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="113"/>
         <source>{kind}, {level} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{kind}, {level} дБ</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="118"/>
         <source>Bring it back as a track of the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути як доріжку мікшера</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="120"/>
         <source>Bring it back as a track of its own inside Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути як окрему доріжку всередині «Інше»</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="121"/>
         <source>Its audio was not kept (more than 30 dB below Other): it cannot be recovered</source>
-        <translation type="unfinished"></translation>
+        <translation>Її аудіо не збережено (понад 30 дБ нижче за «Інше»): відновити неможливо</translation>
     </message>
 </context>
 <context>
@@ -2152,52 +2161,52 @@
         <location filename="../viewers/song_viewer_options.py" line="62"/>
         <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="63"/>
         <source>One lane per piece of the kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Одна доріжка на елемент установки</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="64"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотний стан</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="65"/>
         <source>The hits on a drum staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Удари на нотному стані ударних</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Установка</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="70"/>
         <source>Show the drum kit lighting up with each hit</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати, як установка підсвічується з кожним ударом</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="73"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімк.</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>Pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Елементи</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="84"/>
         <source>Choose which pieces to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, які елементи показувати</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="87"/>
         <source>All pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі елементи</translation>
     </message>
 </context>
 <context>
@@ -2205,44 +2214,44 @@
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="87"/>
         <source>Crash</source>
-        <translation type="unfinished"></translation>
+        <translation>Креш</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="88"/>
         <source>Ride</source>
-        <translation type="unfinished"></translation>
+        <translation>Райд</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="89"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>Хай-хет</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="90"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>Томи</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="91"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>Малий барабан</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="92"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас-барабан</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="99"/>
         <source>&amp;</source>
         <comment>the off-beat eighth when counting 1 &amp; 2 &amp;</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="468"/>
         <location filename="../viewers/drums/drum_viewer.py" line="503"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударні</translation>
     </message>
 </context>
 <context>
@@ -2250,22 +2259,22 @@
     <message>
         <location filename="../library/work_dialogs.py" line="214"/>
         <source>Edit work</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати твір</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="217"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Невідомо</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="220"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="221"/>
         <source>Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконавець</translation>
     </message>
 </context>
 <context>
@@ -2273,107 +2282,107 @@
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="48"/>
         <source>AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>ШІ-рушій</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="54"/>
         <source>Looking at your computer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка вашого комп&apos;ютера...</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="64"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>Пізніше</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="65"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити завантаження: воно продовжиться під час наступного запуску Zapada Studio</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="67"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="68"/>
         <source>Keep downloading in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжити завантаження на панелі завдань</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="70"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="73"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="98"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio завантажує свій ШІ-рушій для процесора: {download} для завантаження, {disk} на диску.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="101"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайдено вашу {gpu}. Zapada Studio завантажує свій ШІ-рушій: {download} для завантаження, {disk} на диску.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="108"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Недостатньо вільного місця на диску: потрібно {needed}, вільно {free}. Звільніть місце й знову запустіть Zapada Studio.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="116"/>
         <source>Could not prepare the AI engine download: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося підготувати завантаження ШІ-рушія: {error}</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>its driver is too old; update it to use the card</source>
-        <translation type="unfinished"></translation>
+        <translation>її драйвер надто старий; оновіть його, щоб використовувати карту</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="122"/>
         <source>it is too old for PyTorch</source>
-        <translation type="unfinished"></translation>
+        <translation>вона надто стара для PyTorch</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="123"/>
         <source>your user is not in the render group</source>
-        <translation type="unfinished"></translation>
+        <translation>вашого користувача немає в групі render</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="124"/>
         <source>PyTorch has no engine for this AMD family</source>
-        <translation type="unfinished"></translation>
+        <translation>PyTorch не має рушія для цього сімейства AMD</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="125"/>
         <source>it did not answer the test</source>
-        <translation type="unfinished"></translation>
+        <translation>вона не відповіла на тест</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they work the same, only slower.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося використати вашу відеокарту {gpu} ({reason}). Рушії працюватимуть на процесорі: так само, лише повільніше.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="138"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити ШІ-рушій</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="158"/>
         <source>The AI engine is ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>ШІ-рушій готовий.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="163"/>
         <source>The AI engine could not be installed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося встановити ШІ-рушій: {error}</translation>
     </message>
 </context>
 <context>
@@ -2381,1355 +2390,1364 @@
     <message>
         <location filename="../tasks/error_messages.py" line="21"/>
         <source>The work folder name &quot;{name}&quot; is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва теки твору «{name}» недійсна</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="22"/>
         <source>The video frame rate &quot;{value}&quot; is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Частота кадрів відео «{value}» недійсна</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="23"/>
         <source>Could not run {tool}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося запустити {tool}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="24"/>
         <source>The file has no audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі немає звукової доріжки</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="25"/>
         <source>The file has no video track</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі немає відеодоріжки</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="26"/>
         <source>YouTube needs a JavaScript runtime (Deno or Node) and none is installed</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTube потребує середовища виконання JavaScript (Deno або Node), але жодного не встановлено</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="28"/>
         <source>The download finished without reporting its file</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження завершилося, не повідомивши свій файл</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="29"/>
         <source>The downloaded {stream} file is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажений файл ({stream}) відсутній: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="30"/>
         <source>The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажений файл ({stream}) неповний ({actual_bytes} з {expected_bytes} байтів)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="32"/>
         <source>&quot;{source}&quot; is not a link or a file that can be imported</source>
-        <translation type="unfinished"></translation>
+        <translation>«{source}» не є посиланням чи файлом, який можна імпортувати</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="33"/>
         <source>Spotify albums and playlists are not supported, use the link of a single track</source>
-        <translation type="unfinished"></translation>
+        <translation>Альбоми й плейлисти Spotify не підтримуються, використайте посилання на один трек</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="35"/>
         <source>No YouTube video was found for &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Не знайдено відео YouTube для «{track}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="36"/>
         <source>&quot;{source}&quot; is not a Spotify track</source>
-        <translation type="unfinished"></translation>
+        <translation>«{source}» не є треком Spotify</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="37"/>
         <source>The Spotify track has no audio to download</source>
-        <translation type="unfinished"></translation>
+        <translation>У треку Spotify немає аудіо для завантаження</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="38"/>
         <source>Could not download the thumbnail {url}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити мініатюру {url}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="39"/>
         <source>The file has no audio or video streams</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі немає ні аудіо-, ні відеопотоків</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="40"/>
         <source>Could not read {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="41"/>
         <source>Spotify returned an empty page</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotify повернув порожню сторінку</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="42"/>
         <source>Could not read the Spotify page</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати сторінку Spotify</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="43"/>
         <source>The Spotify page has no title</source>
-        <translation type="unfinished"></translation>
+        <translation>На сторінці Spotify немає назви</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="44"/>
         <source>Could not read the Spotify response</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати відповідь Spotify</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="45"/>
         <source>Could not reach {host}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зв&apos;язатися з {host}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="46"/>
         <source>Could not read the Spotify track information</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати відомості про трек Spotify</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="47"/>
         <source>{name} is not a valid MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} не є дійсним файлом MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="48"/>
         <source>{name} has no piano notes</source>
-        <translation type="unfinished"></translation>
+        <translation>У {name} немає нот фортепіано</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="49"/>
         <source>FluidSynth is not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSynth не встановлено</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="50"/>
         <source>No General MIDI soundfont is installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не встановлено жодного звукового банку General MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="51"/>
         <source>FluidSynth failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSynth завершився помилкою (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="52"/>
         <source>sfizz failed to render the instrument (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>sfizz не зміг відтворити інструмент (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="53"/>
         <source>{path} does not exist: this source has no MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} не існує: у цього джерела немає файлу MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="54"/>
         <source>Could not normalize the rendered audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося нормалізувати відтворене аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="55"/>
         <source>Could not save the rendered audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти відтворене аудіо в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="56"/>
         <source>Could not load the notes of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити ноти твору</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="57"/>
         <source>Could not render the MIDI of the parts (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відтворити MIDI партій (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="59"/>
         <source>The live piano is not installed (libsfizz is missing): playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Живе фортепіано не встановлено (немає libsfizz): відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="61"/>
         <source>Could not load the live piano library {path}: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити бібліотеку живого фортепіано {path}: відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="63"/>
         <source>The open piano is not installed: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрите фортепіано не встановлено: відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="65"/>
         <source>The live piano could not load {path}: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Живе фортепіано не змогло завантажити {path}: відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="67"/>
         <source>The live piano could not start: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Живе фортепіано не вдалося запустити: відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="69"/>
         <source>Could not open the audio output for the live piano: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити аудіовихід для живого фортепіано: відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="71"/>
         <source>The live piano stopped unexpectedly: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Живе фортепіано несподівано зупинилося: відтворюється готове аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="73"/>
         <source>The title cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва не може бути порожньою</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="74"/>
         <source>Could not save the title in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти назву в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="75"/>
         <source>The name cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Ім&apos;я не може бути порожнім</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="76"/>
         <source>A project already exists at {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт у {path} уже існує</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="77"/>
         <source>{path} is not a quick work inside {quick_root}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} не є швидким твором у {quick_root}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="78"/>
         <source>The work file is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл твору відсутній: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="79"/>
         <source>{path} already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} уже існує</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="80"/>
         <source>Could not move {path} to the trash</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перемістити {path} до кошика</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="81"/>
         <source>Importing a score needs the score file</source>
-        <translation type="unfinished"></translation>
+        <translation>Для імпорту партитури потрібен файл партитури</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="82"/>
         <source>Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Для розділення інструментів потрібен GPU, що повідомляє про вільну пам&apos;ять, а такого немає (або процесор налаштовано лише на CPU)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="85"/>
         <source>The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB: close other programs that use it and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>У GPU вільно {free_mb} МБ, а для розділення інструментів потрібно {needed_mb} МБ: закрийте інші програми, що його використовують, і повторіть спробу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="88"/>
         <source>The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>У GPU закінчилася пам&apos;ять: закрийте програми, що його використовують (браузери, ігри, відеоредактори), і натисніть «Повторити»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="91"/>
         <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Для транскрипції тексту пісні потрібен GPU, що повідомляє про вільну пам&apos;ять, а такого немає</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="94"/>
         <source>The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB: close other programs that use it and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>У GPU вільно {free_mb} МБ, а для транскрипції тексту потрібно {needed_mb} МБ: закрийте інші програми, що його використовують, і повторіть спробу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="97"/>
         <source>The lyrics language set in the work is not a valid language code</source>
-        <translation type="unfinished"></translation>
+        <translation>Мова тексту пісні, задана для твору, не є дійсним кодом мови</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="99"/>
         <source>The lead vocals track is missing, so there are no lyrics to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки головного вокалу немає, тож нема що транскрибувати</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="101"/>
         <source>The lead vocals track is silent, so there are no lyrics to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка головного вокалу мовчить, тож нема що транскрибувати</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="104"/>
         <source>Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити з {url} модель, що розставляє в часі слова тексту: перевірте з&apos;єднання з інтернетом і повторіть спробу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="107"/>
         <source>The model file {path} is not the official one (its checksum does not match the model at {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл моделі {path} не є офіційним (його контрольна сума не збігається з моделлю на {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="110"/>
         <source>The lyrics in {path} were corrected by hand and are not replaced unless you ask for it</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні в {path} виправлено вручну, і його не буде замінено, доки ви цього не попросите</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="113"/>
         <source>Could not read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося розпізнати акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="114"/>
         <source>Could not read the chords file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати файл акордів {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="115"/>
         <source>Could not find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося знайти частини пісні</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="116"/>
         <source>Could not read the song sections file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати файл частин пісні {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="117"/>
         <source>The song sections in {path} were corrected by hand and are not replaced unless you ask for it</source>
-        <translation type="unfinished"></translation>
+        <translation>Частини пісні в {path} виправлено вручну, і їх не буде замінено, доки ви цього не попросите</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="120"/>
         <source>Could not read the lyrics file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати файл тексту пісні {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="121"/>
         <source>The lyrics text has no lines</source>
-        <translation type="unfinished"></translation>
+        <translation>У тексті пісні немає рядків</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="122"/>
         <source>Could not read the lyrics file {path}: it must be a text or .lrc file</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати файл тексту {path}: це має бути текстовий файл або .lrc</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="124"/>
         <source>The chosen lyrics are missing or damaged ({path}): choose them again</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="126"/>
-        <source>LRCLIB asked to wait: try again in {seconds} seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибраний текст пісні відсутній або пошкоджений ({path}): виберіть його знову</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="127"/>
         <source>Could not reach LRCLIB at {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зв&apos;язатися з LRCLIB на {url}: перевірте з&apos;єднання з інтернетом і повторіть спробу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="130"/>
         <source>LRCLIB answered something that is not a list of lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB відповів не списком текстів пісень</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="131"/>
         <source>Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст без часових міток не можна розмістити цією мовою ({language}): скористайтеся файлом .lrc із мітками або виберіть мову, що має модель розстановки в часі</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="135"/>
         <source>Pick the language of the lyrics before using your own text</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть мову тексту, перш ніж використовувати власний текст</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="137"/>
         <source>Could not read the pitch of the voice in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати висоту голосу в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="138"/>
         <source>The separation did not produce all the instrument tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділення не створило всіх доріжок інструментів</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="139"/>
         <source>An extra separation source is not written as track=file</source>
-        <translation type="unfinished"></translation>
+        <translation>Додаткове джерело розділення записано не у вигляді доріжка=файл</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="140"/>
         <source>The model file {path} is missing (official origin: {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл моделі {path} відсутній (офіційне джерело: {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="141"/>
         <source>The model file {path} is not the official one (its checksum does not match the published one at {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл моделі {path} не є офіційним (його контрольна сума не збігається з опублікованою на {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="144"/>
         <source>Could not download the model file {name} from {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити файл моделі {name} з {url}: перевірте з&apos;єднання з інтернетом і повторіть спробу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="147"/>
         <source>Could not save the model file {name} in {path}: check that the disk has free space and can be written</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти файл моделі {name} у {path}: перевірте, чи є на диску вільне місце й чи можна на нього писати</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="150"/>
         <source>There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free</source>
-        <translation type="unfinished"></translation>
+        <translation>Недостатньо місця на диску в {path} для моделей: потрібно {needed_mb} МБ, вільно {free_mb} МБ</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="153"/>
         <source>Could not detect the kind of music of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося визначити тип музики твору</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the separated instrument tracks: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати розділені доріжки інструментів: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="155"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати доріжку інструмента {path}: відтворюється оригінальне аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="157"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка інструмента {path} має іншу частоту дискретизації, ніж решта: відтворюється оригінальне аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="160"/>
         <source>The time stretcher (Rubber Band) is not available: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Розтягування в часі (Rubber Band) недоступне: відтворюється оригінальне аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="162"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити аудіовихід для міксу доріжок: відтворюється оригінальне аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="164"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікшер доріжок несподівано зупинився: відтворюється оригінальне аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="166"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Збережений мікс доріжок цього твору недійсний: починаємо зі стандартного міксу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="168"/>
         <source>Could not save the optimized mix in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти оптимізований мікс у {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="170"/>
         <source>This work has no audio to put in the video</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає аудіо для відео</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="171"/>
         <source>This work has no original video to show above the viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає оригінального відео для показу над візуалізаторами</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="172"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Діапазон від {start} с до {end} с лежить поза межами твору</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="173"/>
         <source>Choose at least one viewer or the original video for the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть для відео принаймні один візуалізатор або оригінальне відео</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="175"/>
         <source>There is no viewer called {viewer}</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатора з назвою {viewer} немає</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="176"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатор «{viewer}» не може показати партію {part}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="177"/>
         <source>This work has no part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає партії {part}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="178"/>
         <source>The video encoder ({encoder}) failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Відеокодер ({encoder}) завершився помилкою</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="179"/>
         <source>Drawing the video frames failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося намалювати кадри відео</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="180"/>
         <source>Could not save the video in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти відео в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="181"/>
         <source>Choose the mix or at least one track to export</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть мікс або принаймні одну доріжку для експорту</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="182"/>
         <source>This work has no track {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає доріжки {track}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="183"/>
         <source>The audio format {format} is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіоформат {format} не підтримується</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="184"/>
         <source>Could not save the audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти аудіо в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="185"/>
         <source>This work has no original audio to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає оригінального аудіо для очищення</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not save the cleaned audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти очищене аудіо в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="187"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати інструменти, знайдені в «Інше» ({path}): показано лише розділені доріжки</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="189"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>Темп має бути від {minimum} до {maximum} ударів за хвилину</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="191"/>
         <source>The score has no MusicXML file yet: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>У партитури ще немає файлу MusicXML: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="192"/>
         <source>Could not read the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати партитуру {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="193"/>
         <source>The score {name} has no piano notes</source>
-        <translation type="unfinished"></translation>
+        <translation>У партитурі {name} немає нот фортепіано</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
         <source>The score format {suffix} is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Формат партитури {suffix} не підтримується</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
         <source>The score import failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт партитури завершився помилкою (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not draw the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося намалювати партитуру {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not make the thumbnail of the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити мініатюру партитури {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
         <source>Could not encode the image tile {tile}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося закодувати плитку зображення {tile}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="199"/>
         <source>This work has no audio for the track {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає аудіо для доріжки {track}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="200"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл нот {path} має непідтримувану версію ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="202"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі MIDI {path} {found} тіків на долю, очікувалося {expected}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="204"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл рук {path} має непідтримувану версію ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="206"/>
         <source>Could not read the hands file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати файл рук {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="207"/>
         <source>The downbeats in {path} are not a list</source>
-        <translation type="unfinished"></translation>
+        <translation>Сильні долі в {path} не є списком</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="208"/>
         <source>The tempo map times do not increase</source>
-        <translation type="unfinished"></translation>
+        <translation>Часові позначки карти темпу не зростають</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="209"/>
         <source>There are too few downbeats to build a tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>Замало сильних долей, щоб побудувати карту темпу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="210"/>
         <source>The beats file is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл ударів відсутній</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="211"/>
         <source>There are too few beats to build the grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Замало ударів, щоб побудувати сітку</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="212"/>
         <source>The downbeats are missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Сильні долі відсутні</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
         <source>There are no notes to measure the tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає нот, за якими можна виміряти темп</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="214"/>
         <source>The beat detection model is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Модель виявлення ударів відсутня: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="215"/>
         <source>Could not read the notes {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати ноти {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="216"/>
         <source>No notes file was found in {directory}</source>
-        <translation type="unfinished"></translation>
+        <translation>У {directory} не знайдено файлу нот</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="217"/>
         <source>The notes of {source} are empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти з {source} порожні</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes fall outside the span of the tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти виходять за межі карти темпу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="219"/>
         <source>MuseScore is not installed ({path})</source>
-        <translation type="unfinished"></translation>
+        <translation>MuseScore не встановлено ({path})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="126"/>
+        <source>LRCLIB asked to wait: try again in {seconds} s</source>
+        <translation>LRCLIB просить зачекати: спробуйте ще раз через {seconds} с</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="220"/>
-        <source>MuseScore did not finish in {seconds} seconds</source>
-        <translation type="unfinished"></translation>
+        <source>MuseScore did not finish in {seconds} s</source>
+        <translation>MuseScore не завершив роботу за {seconds} с</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>MuseScore завершився помилкою (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="222"/>
         <source>Audiveris is not installed ({path})</source>
-        <translation type="unfinished"></translation>
+        <translation>Audiveris не встановлено ({path})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Audiveris завершився помилкою (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="224"/>
         <source>{addon} cannot be installed on {platform}</source>
-        <translation type="unfinished"></translation>
+        <translation>{addon} не можна встановити на {platform}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not unpack the downloaded program</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося розпакувати завантажену програму</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not read the AI engine list {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати список ШІ-рушіїв {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not install the AI engine ({tool})</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося встановити ШІ-рушій ({tool})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="228"/>
         <source>The AI engine was installed but does not work on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>ШІ-рушій встановлено, але він не працює на цьому комп&apos;ютері</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="230"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
-        <translation type="unfinished"></translation>
+        <translation>Недостатньо місця на диску в {path} для ШІ-рушія: потрібно {needed_mb} МБ, вільно {free_mb} МБ</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="233"/>
         <source>The view file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл вигляду має непідтримувану версію ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an invalid value in {field}: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл вигляду має недійсне значення в {field}: {value}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл вигляду недійсний</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="236"/>
         <source>Could not read {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="237"/>
         <source>{path} does not contain a JSON object</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} не містить об&apos;єкта JSON</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="238"/>
         <source>Could not save {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="239"/>
         <source>The markers file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл маркерів має непідтримувану версію ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not read the markers in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати маркери в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not save the markers in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти маркери в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="243"/>
         <source>The practice history has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Історія практики має непідтримувану версію ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="245"/>
         <source>Could not read the practice history in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати історію практики в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not save the practice history in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти історію практики в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not read the score sync in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати синхронізацію партитури в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not save the score sync in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти синхронізацію партитури в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="249"/>
         <source>The annotations file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл приміток має непідтримувану версію ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not read the annotations in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати примітки в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not save the annotations in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти примітки в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="253"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
-        <translation type="unfinished"></translation>
+        <translation>У творі ще немає нот для експорту: спершу транскрибуйте партію</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not read the notes in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати ноти в {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not write the file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося записати файл {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="256"/>
         <source>{path} is not a valid Zapada package</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} не є дійсним пакетом Zapada</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="257"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет має непідтримувану версію ({version}): оновіть Zapada Studio</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="259"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет містить небезпечний запис ({entry}), тому його не відкрито</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="260"/>
         <source>Could not create the work in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити твір у {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not read the work file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати файл твору {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="262"/>
-        <source>Could not read the tempo map {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
-        <source>Transkun could not write the MIDI file</source>
-        <translation type="unfinished"></translation>
+        <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
+        <translation>Твір {path} має і папку Transcripcion, і папку Transcription: залиште лише одну</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="264"/>
-        <source>Not run: a step it needs failed</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the tempo map {path}</source>
+        <translation>Не вдалося прочитати карту темпу {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="265"/>
-        <source>Could not start {script}</source>
-        <translation type="unfinished"></translation>
+        <source>Transkun could not write the MIDI file</source>
+        <translation>Transkun не зміг записати файл MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="266"/>
-        <source>MIDI is not available on this computer</source>
-        <translation type="unfinished"></translation>
+        <source>Not run: a step it needs failed</source>
+        <translation>Не виконано: крок, який йому потрібен, завершився помилкою</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="267"/>
-        <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
-        <translation type="unfinished"></translation>
+        <source>Could not start {script}</source>
+        <translation>Не вдалося запустити {script}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="268"/>
-        <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
-        <translation type="unfinished"></translation>
+        <source>MIDI is not available on this computer</source>
+        <translation>MIDI недоступний на цьому комп&apos;ютері</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="269"/>
-        <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
+        <translation>MIDI-клавіатуру «{port}» відключено</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="270"/>
-        <source>The MIDI output &quot;{port}&quot; was disconnected</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
+        <translation>MIDI-клавіатуру «{port}» не підключено</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="271"/>
-        <source>The MIDI output &quot;{port}&quot; is not connected</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
+        <translation>Не вдалося відкрити MIDI-клавіатуру «{port}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="272"/>
-        <source>Could not open the MIDI output &quot;{port}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI output &quot;{port}&quot; was disconnected</source>
+        <translation>MIDI-вихід «{port}» відключено</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="273"/>
-        <source>Audio input is not available on this computer</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI output &quot;{port}&quot; is not connected</source>
+        <translation>MIDI-вихід «{port}» не підключено</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="274"/>
-        <source>Could not open the microphone</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the MIDI output &quot;{port}&quot;</source>
+        <translation>Не вдалося відкрити MIDI-вихід «{port}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="275"/>
-        <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
-        <translation type="unfinished"></translation>
+        <source>Audio input is not available on this computer</source>
+        <translation>Аудіовхід недоступний на цьому комп&apos;ютері</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="276"/>
+        <source>Could not open the microphone</source>
+        <translation>Не вдалося відкрити мікрофон</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="277"/>
-        <source>Too few regular taps: tap along with every click, and try again</source>
-        <translation type="unfinished"></translation>
+        <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
+        <translation>Мікрофон не вловив калібрувальних кліків: збільште гучність або піднесіть його ближче</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="279"/>
-        <source>The taps came before the click or too long after it: tap exactly with the click</source>
-        <translation type="unfinished"></translation>
+        <source>Too few regular taps: tap along with every click, and try again</source>
+        <translation>Замало рівних ударів: стукайте разом із кожним кліком і повторіть спробу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="281"/>
-        <source>Could not read the recorded takes of this work</source>
-        <translation type="unfinished"></translation>
+        <source>The taps came before the click or too long after it: tap exactly with the click</source>
+        <translation>Удари були до кліка або надто довго після нього: стукайте точно з кліком</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
-        <source>The recorded takes were saved by a newer version of the app</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="283"/>
+        <source>Could not read the recorded takes of this work</source>
+        <translation>Не вдалося прочитати записані дублі цього твору</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="284"/>
-        <source>Could not save the take</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
-        <source>Nothing was recorded: play along while the recording is on</source>
-        <translation type="unfinished"></translation>
+        <source>The recorded takes were saved by a newer version of the app</source>
+        <translation>Записані дублі збережено новішою версією застосунку</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="286"/>
-        <source>That take no longer exists</source>
-        <translation type="unfinished"></translation>
+        <source>Could not save the take</source>
+        <translation>Не вдалося зберегти дубль</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="287"/>
-        <source>Recording needs the separated tracks of the work</source>
-        <translation type="unfinished"></translation>
+        <source>Nothing was recorded: play along while the recording is on</source>
+        <translation>Нічого не записано: грайте разом, поки йде запис</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="288"/>
-        <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
-        <translation type="unfinished"></translation>
+        <source>That take no longer exists</source>
+        <translation>Цього дубля більше не існує</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="289"/>
+        <source>Recording needs the separated tracks of the work</source>
+        <translation>Для запису потрібні розділені доріжки твору</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="290"/>
-        <source>Could not open the camera: the take is recorded with the audio only</source>
-        <translation type="unfinished"></translation>
+        <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
+        <translation>Записуйте зі швидкістю 100 % і без транспонування, щоб дубль збігався з твором у часі</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="292"/>
-        <source>The camera recording failed: the take was saved with the audio only</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the camera: the take is recorded with the audio only</source>
+        <translation>Не вдалося відкрити камеру: дубль записано лише з аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="294"/>
-        <source>None of the takes has a camera video to show</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
-        <source>Could not back up the previous results</source>
-        <translation type="unfinished"></translation>
+        <source>The camera recording failed: the take was saved with the audio only</source>
+        <translation>Запис з камери не вдався: дубль збережено лише з аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="296"/>
-        <source>The work has no audio to transcribe</source>
-        <translation type="unfinished"></translation>
+        <source>None of the takes has a camera video to show</source>
+        <translation>Жоден із дублів не має відео з камери для показу</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="297"/>
-        <source>The work has no separated track &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>Could not back up the previous results</source>
+        <translation>Не вдалося створити резервну копію попередніх результатів</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="298"/>
-        <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
-        <translation type="unfinished"></translation>
+        <source>The work has no audio to transcribe</source>
+        <translation>У творі немає аудіо для транскрипції</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="299"/>
-        <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
-        <translation type="unfinished"></translation>
+        <source>The work has no separated track &quot;{track}&quot;</source>
+        <translation>У творі немає розділеної доріжки «{track}»</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="300"/>
+        <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
+        <translation>Доріжка «{track}» мовчить: нема що транскрибувати</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="301"/>
-        <source>There is no instrument &quot;{instrument}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
+        <translation>«{track}» є рядком своєї частини: вона транскрибується разом із частиною</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
-        <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="303"/>
+        <source>There is no instrument &quot;{instrument}&quot;</source>
+        <translation>Інструмента «{instrument}» не існує</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="304"/>
-        <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
-        <translation type="unfinished"></translation>
+        <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
+        <translation>Інструмент «{instrument}» не можна транскрибувати з доріжки «{track}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="306"/>
-        <source>The note transcription failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
+        <translation>Ударну установку ще не розділено на елементи: спершу розділіть вокал і ударні</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
-        <source>The note transcription model {path} is damaged or is not the expected one</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="308"/>
+        <source>The note transcription failed (exit code {exit_code})</source>
+        <translation>Транскрипція нот завершилася помилкою (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="309"/>
-        <source>Could not read the list of transcribed parts {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
-        <source>The {engine} engine cannot transcribe {instrument}</source>
-        <translation type="unfinished"></translation>
+        <source>The note transcription model {path} is damaged or is not the expected one</source>
+        <translation>Модель транскрипції нот {path} пошкоджена або не та, що очікувалася</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="311"/>
+        <source>Could not read the list of transcribed parts {path}</source>
+        <translation>Не вдалося прочитати список транскрибованих партій {path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="312"/>
+        <source>The {engine} engine cannot transcribe {instrument}</source>
+        <translation>Рушій {engine} не може транскрибувати {instrument}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
-        <source>Could not read the video information (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
-        <source>Could not get the thumbnail (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати збережені транскрипції партії {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="319"/>
-        <source>The YouTube search failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the video information (exit code {exit_code})</source>
+        <translation>Не вдалося прочитати відомості про відео (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="320"/>
-        <source>Could not read the list (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not get the thumbnail (exit code {exit_code})</source>
+        <translation>Не вдалося отримати мініатюру (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="321"/>
-        <source>Could not inspect the file (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>The YouTube search failed (exit code {exit_code})</source>
+        <translation>Пошук на YouTube завершився помилкою (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="322"/>
-        <source>Could not build the editing video (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the list (exit code {exit_code})</source>
+        <translation>Не вдалося прочитати список (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="323"/>
-        <source>Could not extract the audio (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not inspect the file (exit code {exit_code})</source>
+        <translation>Не вдалося перевірити файл (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="324"/>
-        <source>Could not merge video and audio (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not build the editing video (exit code {exit_code})</source>
+        <translation>Не вдалося створити відео для редагування (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="325"/>
-        <source>Could not repackage the video (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not extract the audio (exit code {exit_code})</source>
+        <translation>Не вдалося видобути аудіо (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="326"/>
-        <source>The video download failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not merge video and audio (exit code {exit_code})</source>
+        <translation>Не вдалося об&apos;єднати відео й аудіо (код виходу {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="327"/>
+        <source>Could not repackage the video (exit code {exit_code})</source>
+        <translation>Не вдалося перепакувати відео (код виходу {exit_code})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="328"/>
+        <source>The video download failed (exit code {exit_code})</source>
+        <translation>Завантаження відео не вдалося (код виходу {exit_code})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The audio download failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження аудіо не вдалося (код виходу {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>The audio has decoding errors</source>
-        <translation type="unfinished"></translation>
+        <translation>В аудіо є помилки декодування</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The video has decoding errors</source>
-        <translation type="unfinished"></translation>
+        <translation>У відео є помилки декодування</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The step failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Крок завершився помилкою</translation>
     </message>
 </context>
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="143"/>
+        <location filename="../dialogs/export_dialog.py" line="144"/>
         <source>The part this viewer shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Партія, яку показує цей візуалізатор</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="161"/>
+        <location filename="../dialogs/export_dialog.py" line="162"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="180"/>
-        <location filename="../dialogs/export_dialog.py" line="183"/>
+        <location filename="../dialogs/export_dialog.py" line="181"/>
+        <location filename="../dialogs/export_dialog.py" line="184"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="185"/>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <source>Landscape</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт відео</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="186"/>
-        <source>1920 x 1080, for screens and video sites</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <source>Landscape</source>
+        <translation>Альбомна</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="188"/>
-        <source>Portrait</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="187"/>
+        <source>1920 x 1080, for screens and video sites</source>
+        <translation>1920 x 1080, для екранів і відеосайтів</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="189"/>
+        <source>Portrait</source>
+        <translation>Портретна</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="190"/>
         <source>1080 x 1920, for phones</source>
-        <translation type="unfinished"></translation>
+        <translation>1080 x 1920, для телефонів</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="192"/>
+        <location filename="../dialogs/export_dialog.py" line="193"/>
         <source>{fps} fps</source>
-        <translation type="unfinished"></translation>
+        <translation>{fps} к/с</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="196"/>
+        <location filename="../dialogs/export_dialog.py" line="197"/>
         <source>Show the original video above the viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати оригінальне відео над візуалізаторами</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="199"/>
+        <location filename="../dialogs/export_dialog.py" line="200"/>
         <source>This work has no video</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає відео</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="202"/>
+        <location filename="../dialogs/export_dialog.py" line="203"/>
         <source>Show the camera video of the takes</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати відео з камери дублів</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="205"/>
+        <location filename="../dialogs/export_dialog.py" line="206"/>
         <source>None of the takes has a camera video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="209"/>
-        <location filename="../dialogs/export_dialog.py" line="309"/>
-        <source>Bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден із дублів не має відео з камери</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="210"/>
-        <source>Bottom left</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="310"/>
+        <source>Bottom right</source>
+        <translation>Внизу праворуч</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="211"/>
-        <source>Top right</source>
-        <translation type="unfinished"></translation>
+        <source>Bottom left</source>
+        <translation>Внизу ліворуч</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="212"/>
-        <source>Top left</source>
-        <translation type="unfinished"></translation>
+        <source>Top right</source>
+        <translation>Угорі праворуч</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="311"/>
-        <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="213"/>
+        <source>Top left</source>
+        <translation>Угорі ліворуч</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="224"/>
+        <location filename="../dialogs/export_dialog.py" line="312"/>
+        <source>Whole work</source>
+        <translation>Увесь твір</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="225"/>
         <source>Mark a loop (L) to export only that part</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначте цикл (L), щоб експортувати лише цей фрагмент</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="233"/>
+        <location filename="../dialogs/export_dialog.py" line="234"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="247"/>
-        <source>Orientation</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати...</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="248"/>
-        <source>Frame rate</source>
-        <translation type="unfinished"></translation>
+        <source>Orientation</source>
+        <translation>Орієнтація</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="249"/>
-        <source>Top viewer</source>
-        <translation type="unfinished"></translation>
+        <source>Frame rate</source>
+        <translation>Частота кадрів</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="250"/>
-        <source>Bottom viewer</source>
-        <translation type="unfinished"></translation>
+        <source>Top viewer</source>
+        <translation>Верхній візуалізатор</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="251"/>
-        <source>Video</source>
-        <translation type="unfinished"></translation>
+        <source>Bottom viewer</source>
+        <translation>Нижній візуалізатор</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="252"/>
-        <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <source>Video</source>
+        <translation>Відео</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <source>Range</source>
-        <translation type="unfinished"></translation>
+        <source>Camera</source>
+        <translation>Камера</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="254"/>
+        <source>Range</source>
+        <translation>Діапазон</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="255"/>
         <source>Save to</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти в</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="263"/>
+        <location filename="../dialogs/export_dialog.py" line="264"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="302"/>
+        <location filename="../dialogs/export_dialog.py" line="303"/>
         <source>the viewers on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>візуалізатори на сцені</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="304"/>
-        <location filename="../dialogs/export_dialog.py" line="306"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
+        <location filename="../dialogs/export_dialog.py" line="307"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="319"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Loop A-B</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="321"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Loop {start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл від {start} до {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Audio: the original recording</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
-        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо: оригінальний запис</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="330"/>
+        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
+        <translation>Аудіо: поточний мікс доріжок («Я граю», гучність і вимкнення звуку)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="331"/>
         <source>at {percent}% speed</source>
-        <translation type="unfinished"></translation>
+        <translation>зі швидкістю {percent}%</translation>
     </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+    <message numerus="yes">
+        <location filename="../dialogs/export_dialog.py" line="333"/>
         <source>transposed {semitones:+d} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>транспоновано на {semitones:+d} півтон</numerusform>
+            <numerusform>транспоновано на {semitones:+d} півтони</numerusform>
+            <numerusform>транспоновано на {semitones:+d} півтонів</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="335"/>
+        <location filename="../dialogs/export_dialog.py" line="336"/>
         <source>pitch and tempo coupled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="342"/>
-        <source>Save the video</source>
-        <translation type="unfinished"></translation>
+        <translation>висота й темп пов&apos;язані</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="343"/>
+        <source>Save the video</source>
+        <translation>Зберегти відео</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="344"/>
         <source>MP4 video (*.mp4)</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="364"/>
+        <location filename="../dialogs/export_dialog.py" line="365"/>
         <source>Choose 2 different viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть 2 різні візуалізатори</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="368"/>
+        <location filename="../dialogs/export_dialog.py" line="369"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатор «{viewer}» не може показати партію {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="371"/>
+        <location filename="../dialogs/export_dialog.py" line="372"/>
         <source>Choose at least one viewer or the original video</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть принаймні один візуалізатор або оригінальне відео</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="374"/>
+        <location filename="../dialogs/export_dialog.py" line="375"/>
         <source>Choose where to save the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, де зберегти відео</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="376"/>
+        <location filename="../dialogs/export_dialog.py" line="377"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку всередині домашньої теки (наприклад, «Відео»), а не саму домашню теку</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="403"/>
+        <location filename="../dialogs/export_dialog.py" line="404"/>
         <source>Export video: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт відео: {work}</translation>
     </message>
 </context>
 <context>
@@ -3737,44 +3755,44 @@
     <message>
         <location filename="../ui/file_filters.py" line="25"/>
         <source>Video, audio, MIDI and scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео, аудіо, MIDI й партитури ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="27"/>
         <source>Video ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="28"/>
         <source>Audio ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="29"/>
         <source>MIDI ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="30"/>
         <location filename="../ui/file_filters.py" line="38"/>
         <source>Scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Партитури ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="31"/>
         <location filename="../ui/file_filters.py" line="43"/>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі файли (*)</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="39"/>
         <source>Printed or scanned scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Друковані або скановані партитури ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="41"/>
         <source>Digital notation ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Цифрова нотація ({patterns})</translation>
     </message>
 </context>
 <context>
@@ -3782,291 +3800,305 @@
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="38"/>
         <source>R</source>
-        <translation type="unfinished"></translation>
+        <translation>П</translation>
     </message>
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="38"/>
         <source>L</source>
-        <translation type="unfinished"></translation>
+        <translation>Л</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="156"/>
         <source>Written {note}</source>
-        <translation type="unfinished"></translation>
+        <translation>Записано: {note}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="158"/>
         <source>Concert {note}</source>
-        <translation type="unfinished"></translation>
+        <translation>Концертний стрій: {note}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="164"/>
         <source>Octave shift {octaves:+d}</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув октави {octaves:+d}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="177"/>
         <source>Not in the fingering table: no fingering shown</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає в таблиці аплікатури: аплікатуру не показано</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="180"/>
         <source>Register {register}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
-        <source>(1 alternate)</source>
-        <translation type="unfinished"></translation>
+        <translation>Регістр {register}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="185"/>
-        <source>({count} alternates)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>In doubt: {reason}</source>
-        <translation type="unfinished"></translation>
+        <translation>Сумнівно: {reason}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="196"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="194"/>
         <source>No valve or slide gives this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден вентиль чи куліса не дає цієї ноти</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="201"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="199"/>
         <source>Harmonica in {key}</source>
-        <translation type="unfinished"></translation>
+        <translation>Губна гармоніка в тональності {key}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="204"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="202"/>
         <source>No hole gives this note in this key</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден отвір у цій тональності не дає цієї ноти</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
+        <source>(%n alternates)</source>
+        <translation>
+            <numerusform>(%n альтернатива)</numerusform>
+            <numerusform>(%n альтернативи)</numerusform>
+            <numerusform>(%n альтернатив)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="207"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="792"/>
+        <source>System {system}, %n rows</source>
+        <translation>
+            <numerusform>Система {system}, рядів: %n</numerusform>
+            <numerusform>Система {system}, рядів: %n</numerusform>
+            <numerusform>Система {system}, рядів: %n</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="209"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="797"/>
-        <source>System {system}, {rows} rows</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="215"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="213"/>
         <source>Opening the bellows</source>
-        <translation type="unfinished"></translation>
+        <translation>Розтягування міха</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="216"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
         <source>Closing the bellows</source>
-        <translation type="unfinished"></translation>
+        <translation>Стискання міха</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="240"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="238"/>
         <source>Next: {instrument}</source>
-        <translation type="unfinished"></translation>
+        <translation>Далі: {instrument}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="254"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="252"/>
         <source>Row {row}, button {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряд {row}, кнопка {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="257"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="255"/>
         <source>(also row {row})</source>
-        <translation type="unfinished"></translation>
+        <translation>(також ряд {row})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="266"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="264"/>
         <source>Position {position}</source>
-        <translation type="unfinished"></translation>
+        <translation>Позиція {position}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="271"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="269"/>
         <source>Trigger, valves {valves}</source>
-        <translation type="unfinished"></translation>
+        <translation>Тригер, вентилі {valves}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
+        <source>Trigger, open</source>
+        <translation>Тригер, відкрито</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="272"/>
-        <source>Trigger, open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="274"/>
         <source>Valves {valves}</source>
-        <translation type="unfinished"></translation>
+        <translation>Вентилі {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="275"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="273"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрито</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="278"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="276"/>
         <source>(also {options})</source>
-        <translation type="unfinished"></translation>
+        <translation>(також {options})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="623"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="618"/>
         <source>Blow</source>
-        <translation type="unfinished"></translation>
+        <translation>Видих</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="624"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="619"/>
         <source>Draw</source>
-        <translation type="unfinished"></translation>
+        <translation>Вдих</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
+        <source>bend %n semitones</source>
+        <translation>
+            <numerusform>бенд на %n півтон</numerusform>
+            <numerusform>бенд на %n півтони</numerusform>
+            <numerusform>бенд на %n півтонів</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="286"/>
-        <source>bend 1 semitone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
-        <source>bend {semitones} semitones</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
         <source>slide in</source>
-        <translation type="unfinished"></translation>
+        <translation>ковзання знизу</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="632"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="627"/>
         <source>Slide</source>
-        <translation type="unfinished"></translation>
+        <translation>Куліса</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="692"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="687"/>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліва рука</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="693"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="688"/>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Права рука</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="745"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Opening</source>
-        <translation type="unfinished"></translation>
+        <translation>Розтягування</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="745"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Closing</source>
-        <translation type="unfinished"></translation>
+        <translation>Стискання</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="405"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>Інструмент, для якого читається партія</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="412"/>
         <source>the instrument of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>інструмент партії</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="418"/>
         <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
         <source>Written</source>
-        <translation type="unfinished"></translation>
+        <translation>Записано</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="419"/>
         <source>Show the note as written for this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати ноту так, як вона записана для цього інструмента</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
         <source>Concert</source>
-        <translation type="unfinished"></translation>
+        <translation>Концертний стрій</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
         <source>Show the note as it sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати ноту так, як вона звучить</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="433"/>
         <source>System {system}</source>
-        <translation type="unfinished"></translation>
+        <translation>Система {system}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="435"/>
         <source>Layout of the buttons: system {system}</source>
-        <translation type="unfinished"></translation>
+        <translation>Розкладка кнопок: система {system}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
         <source>the button system</source>
-        <translation type="unfinished"></translation>
+        <translation>система кнопок</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
-        <source>{rows} rows</source>
-        <translation type="unfinished"></translation>
+        <source>%n rows</source>
+        <translation>
+            <numerusform>рядів: %n</numerusform>
+            <numerusform>рядів: %n</numerusform>
+            <numerusform>рядів: %n</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
-        <source>Keyboard with {rows} rows of buttons</source>
-        <translation type="unfinished"></translation>
+        <source>Keyboard with %n rows of buttons</source>
+        <translation>
+            <numerusform>Клавіатура з %n рядом кнопок</numerusform>
+            <numerusform>Клавіатура з %n рядами кнопок</numerusform>
+            <numerusform>Клавіатура з %n рядами кнопок</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="449"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
         <source>the number of rows</source>
-        <translation type="unfinished"></translation>
+        <translation>кількість рядів</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="452"/>
+        <source>Rings</source>
+        <translation>Кільця</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
-        <source>Rings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
         <source>Rings that shrink onto the button about to be pressed</source>
-        <translation type="unfinished"></translation>
+        <translation>Кільця, що стискаються до кнопки, яку ось-ось натиснуть</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="459"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="458"/>
         <source>rings off</source>
-        <translation type="unfinished"></translation>
+        <translation>кільця вимк.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="463"/>
         <source>Key of the harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Тональність губної гармоніки</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="470"/>
         <source>the suggested key</source>
-        <translation type="unfinished"></translation>
+        <translation>запропонована тональність</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="495"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="494"/>
         <source>Auto ({key})</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="662"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="661"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
-        <translation type="unfinished"></translation>
+        <translation>{instrument}: запропоновано за регістром (розраховано, можливі помилки)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="665"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="664"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонована губна гармоніка в тональності {key} (розраховано, можливі помилки)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="668"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="667"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув октави {octaves:+d}: деякі ноти не підходять цьому інструменту</translation>
     </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="671"/>
-        <source>{count} notes without a fingering</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_viewers.py" line="670"/>
+        <source>%n notes without a fingering</source>
+        <translation>
+            <numerusform>Нот без аплікатури: %n</numerusform>
+            <numerusform>Нот без аплікатури: %n</numerusform>
+            <numerusform>Нот без аплікатури: %n</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4074,12 +4106,12 @@
     <message>
         <location filename="../viewers/piano/floating_keyboard.py" line="137"/>
         <source>Reset position and size</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути позицію й розмір</translation>
     </message>
     <message>
         <location filename="../viewers/piano/floating_keyboard.py" line="139"/>
         <source>Hide the floating keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати плаваючу клавіатуру</translation>
     </message>
 </context>
 <context>
@@ -4087,22 +4119,22 @@
     <message>
         <location filename="../tasks/step_labels.py" line="151"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="152"/>
         <source>Read the file</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання файлу</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="153"/>
         <source>Read the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання партитури</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="154"/>
         <source>Prepare video</source>
-        <translation type="unfinished"></translation>
+        <translation>Підготовка відео</translation>
     </message>
 </context>
 <context>
@@ -4110,47 +4142,47 @@
     <message>
         <location filename="../work/work_harmony.py" line="247"/>
         <source>Harmony</source>
-        <translation type="unfinished"></translation>
+        <translation>Гармонія</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="249"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="250"/>
         <source>Find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти частини пісні</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="255"/>
         <source>Chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="256"/>
         <source>Chords from the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди з нот</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="258"/>
         <source>Show chords as degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати акорди як ступені</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="260"/>
         <source>Show chords as names</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати акорди як назви</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="262"/>
         <source>Show the chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати таблицю акордів</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="263"/>
         <source>Simplify the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Спростити акорди</translation>
     </message>
 </context>
 <context>
@@ -4158,7 +4190,7 @@
     <message>
         <location filename="../dialogs/help_dialog.py" line="31"/>
         <source>With the mouse: click an empty spot of the notes or the progress bar to jump there, and drag to scrub; click a note to select it, Shift+click to add or remove one, Ctrl+drag to select a box (Shift+drag adds the box), right click to change the hand, Esc to clear the selection. Click the video to pause or resume and double click it for fullscreen. {keys} opens the command palette with every action, including the ones without a key. Right click on a slider, a stepper, a spin box or the listening and view buttons sets it back to its default value.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мишею: клацніть порожнє місце серед нот або на смузі прогресу, щоб перейти туди, і перетягуйте для прокрутки; клацніть ноту, щоб вибрати її, Shift+клац додає чи прибирає одну, Ctrl+перетягування вибирає рамкою (Shift+перетягування додає рамку), правий клац змінює руку, Esc скасовує вибір. Клацніть відео, щоб призупинити чи продовжити, і двічі клацніть для повноекранного режиму. {keys} відкриває палітру команд з усіма діями, навіть тими, що без клавіші. Правий клац на повзунку, кроковому регуляторі, полі числа чи кнопках прослуховування й вигляду повертає типове значення.</translation>
     </message>
 </context>
 <context>
@@ -4166,7 +4198,7 @@
     <message>
         <location filename="../dialogs/help_dialog.py" line="50"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Комбінації клавіш</translation>
     </message>
 </context>
 <context>
@@ -4174,80 +4206,88 @@
     <message>
         <location filename="../work/click_panel.py" line="130"/>
         <source>Delete the practice time and scores of this work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити час практики й результати цього твору.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="135"/>
         <source>PRACTICE HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>ІСТОРІЯ ПРАКТИКИ</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="145"/>
         <source>Delete history</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити історію</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="146"/>
         <source>Delete the practice time and scores of this work? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити час практики й результати цього твору? Це не можна скасувати.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="153"/>
         <source>{hours} h {minutes} min</source>
-        <translation type="unfinished"></translation>
+        <translation>{hours} год {minutes} хв</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="156"/>
         <source>{minutes} min</source>
-        <translation type="unfinished"></translation>
+        <translation>{minutes} хв</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="157"/>
         <source>{seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds} с</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/click_panel.py" line="161"/>
-        <source>Total: {total}  ·  this week: {week}  ·  streak: {days} days</source>
-        <translation type="unfinished"></translation>
+        <source>Total: {total}  ·  this week: {week}  ·  streak: %n days</source>
+        <translation>
+            <numerusform>Усього: {total}  ·  цього тижня: {week}  ·  серія: %n дн.</numerusform>
+            <numerusform>Усього: {total}  ·  цього тижня: {week}  ·  серія: %n дн.</numerusform>
+            <numerusform>Усього: {total}  ·  цього тижня: {week}  ·  серія: %n дн.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="166"/>
         <source>{start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>від {start} до {end}</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="168"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Увесь твір</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="169"/>
         <source>{name}: {time}, up to {speed} %</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {time}, до {speed} %</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="172"/>
         <source>, chords {accuracy} %</source>
-        <translation type="unfinished"></translation>
+        <translation>, акорди {accuracy} %</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="174"/>
         <source>Nothing practiced yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще нічого не практиковано.</translation>
     </message>
 </context>
 <context>
     <name>ImportQuality</name>
     <message>
         <location filename="../tasks/import_quality.py" line="26"/>
-        <source>Optical reading: {measures} measures repaired, {tuplets} tuplets inferred, {notes} notes cut</source>
-        <translation type="unfinished"></translation>
+        <source>Optical reading: measures repaired {measures}, tuplets inferred {tuplets}, notes cut {notes}</source>
+        <translation>Оптичне розпізнавання: виправлено тактів {measures}, виведено нерегулярних груп {tuplets}, обрізано нот {notes}</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../tasks/import_quality.py" line="36"/>
-        <source>The optical reading cut {count} notes; check the score.</source>
-        <translation type="unfinished"></translation>
+        <source>The optical reading cut %n notes; check the score.</source>
+        <translation>
+            <numerusform>Оптичне розпізнавання обрізало нот: %n; перевірте партитуру.</numerusform>
+            <numerusform>Оптичне розпізнавання обрізало нот: %n; перевірте партитуру.</numerusform>
+            <numerusform>Оптичне розпізнавання обрізало нот: %n; перевірте партитуру.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4255,17 +4295,17 @@
     <message>
         <location filename="../tasks/import_queue_strip.py" line="35"/>
         <source>Cancel all</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати все</translation>
     </message>
     <message>
         <location filename="../tasks/import_queue_strip.py" line="57"/>
         <source>Waiting: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Очікування: {name}</translation>
     </message>
     <message>
         <location filename="../tasks/import_queue_strip.py" line="91"/>
         <source>Cancel this import</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати цей імпорт</translation>
     </message>
 </context>
 <context>
@@ -4273,82 +4313,86 @@
     <message>
         <location filename="../library/import_search.py" line="73"/>
         <source>Search YouTube or paste a URL</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукайте на YouTube або вставте URL</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="75"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="77"/>
         <source>Show list</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати список</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="80"/>
         <source>You are responsible for having the rights to what you download. Searches send only the text you write; no audio leaves your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви самі відповідаєте за наявність прав на те, що завантажуєте. Пошук надсилає лише введений вами текст; аудіо не залишає ваш комп&apos;ютер.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="94"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати все</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="95"/>
         <source>Select none</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого не вибирати</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="143"/>
         <source>Searches YouTube for the text you wrote.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукає на YouTube за введеним текстом.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="144"/>
         <source>What you wrote is a URL: it is used as it is, or press &quot;Show list&quot; to choose songs from a playlist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введене вами є URL: його буде використано як є, або натисніть «Показати список», щоб вибрати пісні з плейлиста.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="146"/>
         <source>Lists the songs of the playlist or album in the URL, to choose which to import.</source>
-        <translation type="unfinished"></translation>
+        <translation>Показує пісні плейлиста чи альбому за URL, щоб вибрати, які імпортувати.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="148"/>
         <source>Paste the URL of a playlist or album to list its songs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставте URL плейлиста чи альбому, щоб показати його пісні.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="154"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук...</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="160"/>
         <source>Paste the URL of a playlist or album first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу вставте URL плейлиста чи альбому.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="162"/>
         <source>Reading the list...</source>
-        <translation type="unfinished"></translation>
+        <translation>Читання списку...</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="182"/>
         <source>Could not get the results: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося отримати результати: {error}</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="197"/>
         <source>No results.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає результатів.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../library/import_search.py" line="237"/>
-        <source>{count} of {total} selected</source>
-        <translation type="unfinished"></translation>
+        <source>%n of {total} selected</source>
+        <translation>
+            <numerusform>Вибрано %n з {total}</numerusform>
+            <numerusform>Вибрано %n з {total}</numerusform>
+            <numerusform>Вибрано %n з {total}</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4356,17 +4400,17 @@
     <message>
         <location filename="../tasks/job_indicator.py" line="77"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../tasks/job_indicator.py" line="102"/>
         <source>{name}{suffix}: click to show the jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}{suffix}: клацніть, щоб показати завдання</translation>
     </message>
     <message>
         <location filename="../tasks/job_indicator.py" line="113"/>
         <source>{name} failed</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: помилка</translation>
     </message>
 </context>
 <context>
@@ -4375,156 +4419,157 @@
         <location filename="../tasks/job_widgets.py" line="67"/>
         <location filename="../tasks/job_widgets.py" line="95"/>
         <source>Already done</source>
-        <translation type="unfinished"></translation>
+        <translation>Уже виконано</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="69"/>
         <location filename="../tasks/job_widgets.py" line="97"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>Не виконано</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="244"/>
         <source>Waiting to start</source>
-        <translation type="unfinished"></translation>
+        <translation>Очікує на початок</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="245"/>
         <source>Waiting for the step plan...</source>
-        <translation type="unfinished"></translation>
+        <translation>Очікування плану кроків...</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="263"/>
         <location filename="../tasks/job_widgets.py" line="311"/>
         <location filename="../tasks/job_widgets.py" line="320"/>
         <source>Download log</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити журнал</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="321"/>
         <source>Could not save the log:
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти журнал:
+{error}</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="327"/>
         <source>Hide log</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати журнал</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="327"/>
         <source>Show log</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати журнал</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="331"/>
         <source>The program has not written anything yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Програма ще нічого не записала</translation>
     </message>
     <message>
         <location filename="../tasks/jobs.py" line="546"/>
         <source>Transcribe the part: {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати партію: {part}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs.py" line="556"/>
         <source>Spectrogram of {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Спектрограма: {part}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="223"/>
         <source>{names} (pass {pass_number} of {passes})</source>
-        <translation type="unfinished"></translation>
+        <translation>{names} (прохід {pass_number} з {passes})</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="233"/>
         <source>drum hits</source>
-        <translation type="unfinished"></translation>
+        <translation>удари ударних</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="290"/>
         <source>Frame {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Кадр {done} з {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="290"/>
         <source>Frame {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Кадр {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="291"/>
         <source>Segment {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Сегмент {done} з {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="292"/>
         <source>Segment {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Сегмент {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="293"/>
         <source>Block {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Блок {done} з {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="293"/>
         <source>Block {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Блок {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="294"/>
         <source>Tile {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Плитка {done} з {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="294"/>
         <source>Tile {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Плитка {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="295"/>
         <source>Sheet {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш {done} з {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="295"/>
         <source>Sheet {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="296"/>
         <source>Track {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка {done} з {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="296"/>
         <source>Track {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="301"/>
         <source>{rate} fps</source>
-        <translation type="unfinished"></translation>
+        <translation>{rate} к/с</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="308"/>
         <source>on GPU</source>
-        <translation type="unfinished"></translation>
+        <translation>на GPU</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="310"/>
         <source>on CPU (slower)</source>
-        <translation type="unfinished"></translation>
+        <translation>на CPU (повільніше)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="318"/>
         <source>almost done</source>
-        <translation type="unfinished"></translation>
+        <translation>майже готово</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="319"/>
         <source>{time} left</source>
-        <translation type="unfinished"></translation>
+        <translation>залишилось {time}</translation>
     </message>
 </context>
 <context>
@@ -4532,17 +4577,17 @@
     <message>
         <location filename="../tasks/jobs_panel.py" line="63"/>
         <source>Queued: {work} · {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>У черзі: {work} · {step}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs_panel.py" line="65"/>
         <source>Also running: {work} · {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>Також виконується: {work} · {step}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs_panel.py" line="100"/>
         <source>Show the steps of {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати кроки: {work}</translation>
     </message>
 </context>
 <context>
@@ -4550,62 +4595,62 @@
     <message>
         <location filename="../viewers/song_viewer_options.py" line="273"/>
         <source>Sung part of the line</source>
-        <translation type="unfinished"></translation>
+        <translation>Проспівана частина рядка</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="274"/>
         <source>Not sung yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще не проспівано</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>Lines already sung</source>
-        <translation type="unfinished"></translation>
+        <translation>Уже проспівані рядки</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Next lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступні рядки</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="277"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Тло</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="325"/>
         <source>Karaoke settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування караоке</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines before the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядки перед поточним</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Lines after the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядки після поточного</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Size of the current line</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір поточного рядка</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="333"/>
         <source>Size of the other lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір решти рядків</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Back to the factory values</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути заводські значення</translation>
     </message>
 </context>
 <context>
@@ -4613,42 +4658,42 @@
     <message>
         <location filename="../work/wait_panel.py" line="36"/>
         <source>Light the keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Підсвітити клавіші</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="37"/>
         <source>Light on your keyboard the notes of the hand you practice.</source>
-        <translation type="unfinished"></translation>
+        <translation>Підсвічувати на вашій клавіатурі ноти руки, яку ви тренуєте.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="39"/>
         <source>Choose the MIDI output...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати MIDI-вихід...</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="40"/>
         <source>Opens the Settings to pick the MIDI output of the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриває налаштування, щоб вибрати MIDI-вихід клавіатури</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="45"/>
         <source>KEYBOARD WITH LIGHTS</source>
-        <translation type="unfinished"></translation>
+        <translation>КЛАВІАТУРА З ПІДСВІТКОЮ</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="51"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="66"/>
         <source>No MIDI output chosen: the keys cannot light.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-вихід не вибрано: клавіші не можуть світитися.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="68"/>
         <source>Lighting the keys of the hand to practice (channel {channel}).</source>
-        <translation type="unfinished"></translation>
+        <translation>Підсвічуються клавіші руки, яку тренують (канал {channel}).</translation>
     </message>
 </context>
 <context>
@@ -4656,122 +4701,122 @@
     <message>
         <location filename="../viewers/score/key_names.py" line="11"/>
         <source>C major</source>
-        <translation type="unfinished"></translation>
+        <translation>До мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="11"/>
         <source>G major</source>
-        <translation type="unfinished"></translation>
+        <translation>Соль мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="12"/>
         <source>D major</source>
-        <translation type="unfinished"></translation>
+        <translation>Ре мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="12"/>
         <source>A major</source>
-        <translation type="unfinished"></translation>
+        <translation>Ля мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="13"/>
         <source>E major</source>
-        <translation type="unfinished"></translation>
+        <translation>Мі мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="13"/>
         <source>B major</source>
-        <translation type="unfinished"></translation>
+        <translation>Сі мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="14"/>
         <source>F# major</source>
-        <translation type="unfinished"></translation>
+        <translation>Фа-дієз мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="14"/>
         <source>Db major</source>
-        <translation type="unfinished"></translation>
+        <translation>Ре-бемоль мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="15"/>
         <source>Ab major</source>
-        <translation type="unfinished"></translation>
+        <translation>Ля-бемоль мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="15"/>
         <source>Eb major</source>
-        <translation type="unfinished"></translation>
+        <translation>Мі-бемоль мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="16"/>
         <source>Bb major</source>
-        <translation type="unfinished"></translation>
+        <translation>Сі-бемоль мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="16"/>
         <source>F major</source>
-        <translation type="unfinished"></translation>
+        <translation>Фа мажор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="17"/>
         <source>A minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Ля мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="17"/>
         <source>E minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Мі мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="18"/>
         <source>B minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Сі мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="18"/>
         <source>F# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Фа-дієз мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="19"/>
         <source>C# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>До-дієз мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="19"/>
         <source>G# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Соль-дієз мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="20"/>
         <source>Eb minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Мі-бемоль мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="20"/>
         <source>Bb minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Сі-бемоль мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="21"/>
         <source>F minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Фа мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="21"/>
         <source>C minor</source>
-        <translation type="unfinished"></translation>
+        <translation>До мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="22"/>
         <source>G minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Соль мінор</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="22"/>
         <source>D minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Ре мінор</translation>
     </message>
 </context>
 <context>
@@ -4779,37 +4824,37 @@
     <message>
         <location filename="../viewers/score/key_picker.py" line="142"/>
         <source>No key</source>
-        <translation type="unfinished"></translation>
+        <translation>Без тональності</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="165"/>
         <source>Majors</source>
-        <translation type="unfinished"></translation>
+        <translation>Мажорні</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="165"/>
         <source>Minors</source>
-        <translation type="unfinished"></translation>
+        <translation>Мінорні</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="205"/>
         <source>Suggested</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропоновані</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="224"/>
         <source>Suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропоновано твором</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="227"/>
         <source>Use</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="231"/>
         <source>Use the key suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати тональність, запропоновану твором</translation>
     </message>
 </context>
 <context>
@@ -4817,22 +4862,22 @@
     <message>
         <location filename="../viewers/score/key_picker.py" line="95"/>
         <source>Key</source>
-        <translation type="unfinished"></translation>
+        <translation>Тональність</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="96"/>
         <source>No key</source>
-        <translation type="unfinished"></translation>
+        <translation>Без тональності</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="97"/>
         <source>Key used to write the notes and name the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Тональність для запису нот і назв акордів</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="99"/>
         <source>This is the key suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Це тональність, запропонована твором</translation>
     </message>
 </context>
 <context>
@@ -4840,32 +4885,32 @@
     <message>
         <location filename="../work/video_frame.py" line="215"/>
         <source>Full width</source>
-        <translation type="unfinished"></translation>
+        <translation>На всю ширину</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="216"/>
         <source>Manual alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Ручне вирівнювання</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="227"/>
         <source>Align keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти клавіатуру</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="232"/>
         <source>Reset alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути вирівнювання</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="234"/>
         <source>Keyboard options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри клавіатури</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="239"/>
         <source>Hide the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати клавіатуру</translation>
     </message>
 </context>
 <context>
@@ -4873,502 +4918,502 @@
     <message>
         <location filename="../work/lyrics_language.py" line="24"/>
         <source>Afrikaans</source>
-        <translation type="unfinished"></translation>
+        <translation>Африкаанс</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="25"/>
         <source>Amharic</source>
-        <translation type="unfinished"></translation>
+        <translation>Амхарська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="26"/>
         <source>Arabic</source>
-        <translation type="unfinished"></translation>
+        <translation>Арабська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="27"/>
         <source>Assamese</source>
-        <translation type="unfinished"></translation>
+        <translation>Ассамська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="28"/>
         <source>Azerbaijani</source>
-        <translation type="unfinished"></translation>
+        <translation>Азербайджанська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="29"/>
         <source>Bashkir</source>
-        <translation type="unfinished"></translation>
+        <translation>Башкирська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="30"/>
         <source>Belarusian</source>
-        <translation type="unfinished"></translation>
+        <translation>Білоруська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="31"/>
         <source>Bulgarian</source>
-        <translation type="unfinished"></translation>
+        <translation>Болгарська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="32"/>
         <source>Bengali</source>
-        <translation type="unfinished"></translation>
+        <translation>Бенгальська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="33"/>
         <source>Tibetan</source>
-        <translation type="unfinished"></translation>
+        <translation>Тибетська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="34"/>
         <source>Breton</source>
-        <translation type="unfinished"></translation>
+        <translation>Бретонська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="35"/>
         <source>Bosnian</source>
-        <translation type="unfinished"></translation>
+        <translation>Боснійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="36"/>
         <source>Catalan</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталанська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="37"/>
         <source>Czech</source>
-        <translation type="unfinished"></translation>
+        <translation>Чеська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="38"/>
         <source>Welsh</source>
-        <translation type="unfinished"></translation>
+        <translation>Валлійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="39"/>
         <source>Danish</source>
-        <translation type="unfinished"></translation>
+        <translation>Данська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="40"/>
         <source>German</source>
-        <translation type="unfinished"></translation>
+        <translation>Німецька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="41"/>
         <source>Greek</source>
-        <translation type="unfinished"></translation>
+        <translation>Грецька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="42"/>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation>Англійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="43"/>
         <source>Spanish</source>
-        <translation type="unfinished"></translation>
+        <translation>Іспанська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="44"/>
         <source>Estonian</source>
-        <translation type="unfinished"></translation>
+        <translation>Естонська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="45"/>
         <source>Basque</source>
-        <translation type="unfinished"></translation>
+        <translation>Баскська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="46"/>
         <source>Persian</source>
-        <translation type="unfinished"></translation>
+        <translation>Перська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="47"/>
         <source>Finnish</source>
-        <translation type="unfinished"></translation>
+        <translation>Фінська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="48"/>
         <source>Faroese</source>
-        <translation type="unfinished"></translation>
+        <translation>Фарерська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="49"/>
         <source>French</source>
-        <translation type="unfinished"></translation>
+        <translation>Французька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="50"/>
         <source>Galician</source>
-        <translation type="unfinished"></translation>
+        <translation>Галісійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="51"/>
         <source>Gujarati</source>
-        <translation type="unfinished"></translation>
+        <translation>Гуджараті</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="52"/>
         <source>Hausa</source>
-        <translation type="unfinished"></translation>
+        <translation>Хауса</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="53"/>
         <source>Hawaiian</source>
-        <translation type="unfinished"></translation>
+        <translation>Гавайська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="54"/>
         <source>Hebrew</source>
-        <translation type="unfinished"></translation>
+        <translation>Іврит</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="55"/>
         <source>Hindi</source>
-        <translation type="unfinished"></translation>
+        <translation>Гінді</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="56"/>
         <source>Croatian</source>
-        <translation type="unfinished"></translation>
+        <translation>Хорватська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="57"/>
         <source>Haitian Creole</source>
-        <translation type="unfinished"></translation>
+        <translation>Гаїтянська креольська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="58"/>
         <source>Hungarian</source>
-        <translation type="unfinished"></translation>
+        <translation>Угорська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="59"/>
         <source>Armenian</source>
-        <translation type="unfinished"></translation>
+        <translation>Вірменська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="60"/>
         <source>Indonesian</source>
-        <translation type="unfinished"></translation>
+        <translation>Індонезійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="61"/>
         <source>Icelandic</source>
-        <translation type="unfinished"></translation>
+        <translation>Ісландська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="62"/>
         <source>Italian</source>
-        <translation type="unfinished"></translation>
+        <translation>Італійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="63"/>
         <source>Japanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Японська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="64"/>
         <source>Javanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Яванська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="65"/>
         <source>Georgian</source>
-        <translation type="unfinished"></translation>
+        <translation>Грузинська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="66"/>
         <source>Kazakh</source>
-        <translation type="unfinished"></translation>
+        <translation>Казахська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="67"/>
         <source>Khmer</source>
-        <translation type="unfinished"></translation>
+        <translation>Кхмерська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="68"/>
         <source>Kannada</source>
-        <translation type="unfinished"></translation>
+        <translation>Каннада</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="69"/>
         <source>Korean</source>
-        <translation type="unfinished"></translation>
+        <translation>Корейська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="70"/>
         <source>Latin</source>
-        <translation type="unfinished"></translation>
+        <translation>Латинська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="71"/>
         <source>Luxembourgish</source>
-        <translation type="unfinished"></translation>
+        <translation>Люксембурзька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="72"/>
         <source>Lingala</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінгала</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="73"/>
         <source>Lao</source>
-        <translation type="unfinished"></translation>
+        <translation>Лаоська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="74"/>
         <source>Lithuanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Литовська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="75"/>
         <source>Latvian</source>
-        <translation type="unfinished"></translation>
+        <translation>Латиська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="76"/>
         <source>Malagasy</source>
-        <translation type="unfinished"></translation>
+        <translation>Малагасійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="77"/>
         <source>Maori</source>
-        <translation type="unfinished"></translation>
+        <translation>Маорі</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="78"/>
         <source>Macedonian</source>
-        <translation type="unfinished"></translation>
+        <translation>Македонська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="79"/>
         <source>Malayalam</source>
-        <translation type="unfinished"></translation>
+        <translation>Малаялам</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="80"/>
         <source>Mongolian</source>
-        <translation type="unfinished"></translation>
+        <translation>Монгольська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="81"/>
         <source>Marathi</source>
-        <translation type="unfinished"></translation>
+        <translation>Маратхі</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="82"/>
         <source>Malay</source>
-        <translation type="unfinished"></translation>
+        <translation>Малайська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="83"/>
         <source>Maltese</source>
-        <translation type="unfinished"></translation>
+        <translation>Мальтійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="84"/>
         <source>Burmese</source>
-        <translation type="unfinished"></translation>
+        <translation>Бірманська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="85"/>
         <source>Nepali</source>
-        <translation type="unfinished"></translation>
+        <translation>Непальська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="86"/>
         <source>Dutch</source>
-        <translation type="unfinished"></translation>
+        <translation>Нідерландська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="87"/>
         <source>Norwegian Nynorsk</source>
-        <translation type="unfinished"></translation>
+        <translation>Норвезька нюноршк</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="88"/>
         <source>Norwegian</source>
-        <translation type="unfinished"></translation>
+        <translation>Норвезька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="89"/>
         <source>Occitan</source>
-        <translation type="unfinished"></translation>
+        <translation>Окситанська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="90"/>
         <source>Punjabi</source>
-        <translation type="unfinished"></translation>
+        <translation>Пенджабі</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="91"/>
         <source>Polish</source>
-        <translation type="unfinished"></translation>
+        <translation>Польська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="92"/>
         <source>Pashto</source>
-        <translation type="unfinished"></translation>
+        <translation>Пушту</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="93"/>
         <source>Portuguese</source>
-        <translation type="unfinished"></translation>
+        <translation>Португальська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="94"/>
         <source>Romanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Румунська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="95"/>
         <source>Russian</source>
-        <translation type="unfinished"></translation>
+        <translation>Російська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="96"/>
         <source>Sanskrit</source>
-        <translation type="unfinished"></translation>
+        <translation>Санскрит</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="97"/>
         <source>Sindhi</source>
-        <translation type="unfinished"></translation>
+        <translation>Сіндхі</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="98"/>
         <source>Sinhala</source>
-        <translation type="unfinished"></translation>
+        <translation>Сингальська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="99"/>
         <source>Slovak</source>
-        <translation type="unfinished"></translation>
+        <translation>Словацька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="100"/>
         <source>Slovenian</source>
-        <translation type="unfinished"></translation>
+        <translation>Словенська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="101"/>
         <source>Shona</source>
-        <translation type="unfinished"></translation>
+        <translation>Шона</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="102"/>
         <source>Somali</source>
-        <translation type="unfinished"></translation>
+        <translation>Сомалійська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="103"/>
         <source>Albanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Албанська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="104"/>
         <source>Serbian</source>
-        <translation type="unfinished"></translation>
+        <translation>Сербська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="105"/>
         <source>Sundanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Сунданська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="106"/>
         <source>Swedish</source>
-        <translation type="unfinished"></translation>
+        <translation>Шведська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="107"/>
         <source>Swahili</source>
-        <translation type="unfinished"></translation>
+        <translation>Суахілі</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="108"/>
         <source>Tamil</source>
-        <translation type="unfinished"></translation>
+        <translation>Тамільська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="109"/>
         <source>Telugu</source>
-        <translation type="unfinished"></translation>
+        <translation>Телугу</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="110"/>
         <source>Tajik</source>
-        <translation type="unfinished"></translation>
+        <translation>Таджицька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="111"/>
         <source>Thai</source>
-        <translation type="unfinished"></translation>
+        <translation>Тайська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="112"/>
         <source>Turkmen</source>
-        <translation type="unfinished"></translation>
+        <translation>Туркменська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="113"/>
         <source>Tagalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Тагалог</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="114"/>
         <source>Turkish</source>
-        <translation type="unfinished"></translation>
+        <translation>Турецька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="115"/>
         <source>Tatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Татарська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="116"/>
         <source>Ukrainian</source>
-        <translation type="unfinished"></translation>
+        <translation>Українська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="117"/>
         <source>Urdu</source>
-        <translation type="unfinished"></translation>
+        <translation>Урду</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="118"/>
         <source>Uzbek</source>
-        <translation type="unfinished"></translation>
+        <translation>Узбецька</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="119"/>
         <source>Vietnamese</source>
-        <translation type="unfinished"></translation>
+        <translation>В&apos;єтнамська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="120"/>
         <source>Yiddish</source>
-        <translation type="unfinished"></translation>
+        <translation>Їдиш</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="121"/>
         <source>Yoruba</source>
-        <translation type="unfinished"></translation>
+        <translation>Йоруба</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="122"/>
         <source>Chinese</source>
-        <translation type="unfinished"></translation>
+        <translation>Китайська</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="123"/>
         <source>Cantonese</source>
-        <translation type="unfinished"></translation>
+        <translation>Кантонська</translation>
     </message>
 </context>
 <context>
@@ -5376,7 +5421,7 @@
     <message>
         <location filename="../library/library_folder.py" line="16"/>
         <source>Choose the library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть теку бібліотеки</translation>
     </message>
 </context>
 <context>
@@ -5384,200 +5429,199 @@
     <message>
         <location filename="../library/library_view.py" line="239"/>
         <source>Importing</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="241"/>
         <source>Quick</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкий</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="241"/>
         <source>Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="245"/>
         <source>working</source>
-        <translation type="unfinished"></translation>
+        <translation>в обробці</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="249"/>
         <source>not transcribed yet</source>
-        <translation type="unfinished"></translation>
+        <translation>ще не транскрибовано</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="335"/>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Бібліотека</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="341"/>
         <source>Search works</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати твори</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="346"/>
         <location filename="../library/library_view.py" line="386"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий твір</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="350"/>
         <location filename="../library/library_view.py" line="390"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити локальний файл</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="353"/>
         <source>Import package</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати пакет</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="354"/>
         <source>Opens a .zapada work package exported from Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкриває пакет твору .zapada, експортований із Zapada Studio</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="437"/>
         <location filename="../library/library_view.py" line="454"/>
         <source>Loading works...</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження творів...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="465"/>
         <source>Could not read the library: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати бібліотеку: {error}</translation>
     </message>
-    <message>
-        <location filename="../library/library_view.py" line="473"/>
-        <source>1 work</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../library/library_view.py" line="472"/>
+        <source>%n works</source>
+        <translation>
+            <numerusform>%n твір</numerusform>
+            <numerusform>%n твори</numerusform>
+            <numerusform>%n творів</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="475"/>
-        <source>{count} works</source>
-        <translation type="unfinished"></translation>
+        <source>No works yet</source>
+        <translation>Творів ще немає</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="478"/>
-        <source>No works yet</source>
-        <translation type="unfinished"></translation>
+        <location filename="../library/library_view.py" line="476"/>
+        <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
+        <translation>Створіть твір за посиланням чи пошуком або відкрийте локальний файл. Також сюди можна перетягнути посилання, відео, аудіо, MIDI чи партитуру.</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="479"/>
-        <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="482"/>
         <source>Nothing matches &quot;{query}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого не знайдено за запитом «{query}»</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="483"/>
+        <location filename="../library/library_view.py" line="480"/>
         <source>Try another word from the title or a source name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спробуйте інше слово з назви або назву джерела.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="516"/>
+        <location filename="../library/library_view.py" line="513"/>
         <source>This work is still importing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей твір ще імпортується.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="517"/>
+        <location filename="../library/library_view.py" line="514"/>
         <source>A job is running on this work. Wait for it to finish or cancel it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>З цим твором виконується завдання. Дочекайтеся його завершення або спершу скасуйте його.</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="525"/>
+        <source>Open</source>
+        <translation>Відкрити</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="527"/>
+        <source>Show import progress</source>
+        <translation>Показати перебіг імпорту</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="528"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
+        <source>Show steps</source>
+        <translation>Показати кроки</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="530"/>
-        <source>Show import progress</source>
-        <translation type="unfinished"></translation>
+        <source>Edit...</source>
+        <translation>Редагувати...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="531"/>
-        <source>Show steps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="533"/>
-        <source>Edit...</source>
-        <translation type="unfinished"></translation>
+        <source>Recreate...</source>
+        <translation>Створити заново...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="534"/>
-        <source>Recreate...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="537"/>
         <source>Show in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати в теці</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="539"/>
+        <location filename="../library/library_view.py" line="536"/>
         <source>Export score...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати партитуру...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="548"/>
+        <location filename="../library/library_view.py" line="545"/>
         <source>Copy source link</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати посилання на джерело</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="550"/>
+        <location filename="../library/library_view.py" line="547"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="562"/>
+        <location filename="../library/library_view.py" line="559"/>
         <source>&quot;{title}&quot; is still importing.</source>
-        <translation type="unfinished"></translation>
+        <translation>«{title}» ще імпортується.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="33"/>
         <source>Delete work</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити твір</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="34"/>
         <source>Move &quot;{title}&quot; to the trash?</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити «{title}» до кошика?</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="36"/>
         <source>Its media, notes, markers and analysis go to the system trash, so you can recover them from there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Його медіафайли, ноти, маркери й аналіз потраплять до системного кошика, звідки їх можна відновити.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="39"/>
         <source>Move to trash</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до кошика</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="248"/>
         <source>Recreate work</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити твір заново</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="249"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити «{title}» заново з його джерела?</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="251"/>
-        <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcripcion/backups first.</source>
-        <translation type="unfinished"></translation>
+        <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
+        <translation>Джерело імпортується знову, і кожен крок виконується знову. Копія попередніх результатів спершу потрапить до Transcription/backups.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="254"/>
         <source>Recreate</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити заново</translation>
     </message>
 </context>
 <context>
@@ -5585,17 +5629,17 @@
     <message>
         <location filename="../player/listening.py" line="23"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>Оригінал</translation>
     </message>
     <message>
         <location filename="../player/listening.py" line="24"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../player/listening.py" line="25"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидва</translation>
     </message>
 </context>
 <context>
@@ -5603,52 +5647,52 @@
     <message>
         <location filename="../work/panels.py" line="179"/>
         <source>Save current loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти поточний цикл</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="180"/>
         <source>Save the current A-B loop with a name</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти поточний цикл A-B під назвою</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="183"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворити</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="184"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="185"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="189"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Збережених циклів немає. Задайте A і B ({keys}) та збережіть його тут.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="215"/>
         <source>{start} to {end}   {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>{start} до {end}   {label}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="217"/>
         <source>(untitled)</source>
-        <translation type="unfinished"></translation>
+        <translation>(без назви)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="238"/>
         <source>Rename loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати цикл</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="238"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва:</translation>
     </message>
 </context>
 <context>
@@ -5657,77 +5701,77 @@
         <location filename="../viewers/voice/lyrics_editor.py" line="211"/>
         <location filename="../viewers/voice/lyrics_editor.py" line="233"/>
         <source>Edit lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати текст пісні</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="227"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="228"/>
         <source>Merge with next</source>
-        <translation type="unfinished"></translation>
+        <translation>Об&apos;єднати з наступним</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="229"/>
         <source>Split at cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити в позиції курсору</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="230"/>
         <source>Realign verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти вірш заново</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="231"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="232"/>
         <source>Lyrics of {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні: {work}</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="235"/>
         <source>Undoes the last correction ({shortcut})</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасовує останнє виправлення ({shortcut})</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="237"/>
         <source>Joins this verse and the next one into one</source>
-        <translation type="unfinished"></translation>
+        <translation>Об&apos;єднує цей вірш і наступний в один</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="238"/>
         <source>Splits the verse before the word where the text cursor is</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділяє вірш перед словом, де стоїть текстовий курсор</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="240"/>
         <source>Times this verse again against the voice, around where it is now (uses the GPU)</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову розставляє цей вірш у часі за голосом, навколо його поточного місця (використовує GPU)</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="308"/>
         <source>There are no verses left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Віршів не залишилося.</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="317"/>
         <source>Drag the verse or its edges, or a word, on the strip. The marked verses (*) changed their text: realign them with the voice.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягуйте вірш чи його краї, або слово, на смузі. Позначені вірші (*) змінили текст: вирівняйте їх заново за голосом.</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="320"/>
         <source>Drag the verse or its edges, or a word, on the strip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягуйте вірш чи його краї, або слово, на смузі.</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="336"/>
         <source>Could not save the lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти текст пісні: {error}</translation>
     </message>
 </context>
 <context>
@@ -5735,43 +5779,43 @@
     <message>
         <location filename="../work/lyrics_language.py" line="158"/>
         <source>LYRICS LANGUAGE</source>
-        <translation type="unfinished"></translation>
+        <translation>МОВА ТЕКСТУ ПІСНІ</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="179"/>
         <location filename="../work/lyrics_language.py" line="196"/>
         <source>Detect automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначати автоматично</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="205"/>
         <source>{language} (verses only)</source>
-        <translation type="unfinished"></translation>
+        <translation>{language} (лише вірші)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="207"/>
         <source>Whisper detects the language of the lyrics. Set it if it got it wrong and redo Lyrics in the Jobs panel. In the languages marked &quot;verses only&quot; there is no free word alignment model: the karaoke lights whole verses.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisper визначає мову тексту пісні. Задайте її, якщо він помилився, і повторіть «Текст пісні» на панелі завдань. Для мов із позначкою «лише вірші» немає вільної моделі пословного вирівнювання: караоке підсвічує вірші цілком.</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="226"/>
         <source>Current lyrics: {language}, set by hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточний текст: {language}, задано вручну</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="228"/>
         <source>Current lyrics: {language}, detected ({percent} % sure)</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточний текст: {language}, визначено (упевненість {percent} %)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="231"/>
         <source>Current lyrics: {language}, detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточний текст: {language}, визначено</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="233"/>
         <source>Redo Lyrics in the Jobs panel to use the language chosen here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторіть «Текст пісні» на панелі завдань, щоб використати вибрану тут мову.</translation>
     </message>
 </context>
 <context>
@@ -5779,147 +5823,147 @@
     <message>
         <location filename="../work/lyrics_source.py" line="20"/>
         <source>Whisper (transcribed from the voice)</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisper (транскрибовано з голосу)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="21"/>
         <source>LRCLIB, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB, вирівняно за голосом</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="22"/>
         <source>pasted text, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>вставлений текст, вирівняно за голосом</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="23"/>
         <source>.lrc file, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>файл .lrc, вирівняно за голосом</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="41"/>
         <source>LYRICS SOURCE</source>
-        <translation type="unfinished"></translation>
+        <translation>ДЖЕРЕЛО ТЕКСТУ ПІСНІ</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
         <location filename="../work/work_lyrics.py" line="270"/>
         <source>Edit lyrics...</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати текст пісні...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="48"/>
         <source>Other source</source>
-        <translation type="unfinished"></translation>
+        <translation>Інше джерело</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="49"/>
         <source>Brings the lyrics from LRCLIB, a pasted text or a .lrc file, or goes back to the ones Whisper transcribes</source>
-        <translation type="unfinished"></translation>
+        <translation>Бере текст пісні з LRCLIB, вставленого тексту чи файлу .lrc або повертається до того, що транскрибує Whisper</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="62"/>
         <source>Lyrics from {service}</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні з {service}</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="81"/>
         <source>Whisper lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні від Whisper</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="97"/>
         <source>No lyrics yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексту пісні ще немає</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="99"/>
         <source>Current lyrics: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточний текст пісні: {source}</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="101"/>
         <source>Corrected by hand: redoing the lyrics would replace the corrections</source>
-        <translation type="unfinished"></translation>
+        <translation>Виправлено вручну: повторення створення тексту замінить виправлення</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
         <location filename="../work/work_lyrics.py" line="264"/>
         <source>Search lyrics on LRCLIB...</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати текст пісні на LRCLIB...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="107"/>
         <source>Looks the lyrics up on LRCLIB (only the title and the artist you see go out) and times them against the voice on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукає текст пісні на LRCLIB (надсилаються лише видимі назва й виконавець) і розставляє його в часі за голосом на цьому комп&apos;ютері</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
         <location filename="../work/work_lyrics.py" line="265"/>
         <source>Paste lyrics...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити текст пісні...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="111"/>
         <source>Uses the text you paste as the lyrics and times it against the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовує вставлений вами текст як текст пісні та розставляє його в часі за голосом</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
         <location filename="../work/work_lyrics.py" line="266"/>
         <source>Open .lrc file...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити файл .lrc...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="114"/>
         <source>Uses the lyrics of a .lrc (or text) file and times them against the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Використовує текст пісні з файлу .lrc (або текстового) і розставляє його в часі за голосом</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
         <location filename="../work/work_lyrics.py" line="267"/>
         <source>Back to Whisper lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до тексту від Whisper</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="118"/>
         <source>Corrects the text, drags the times, realigns a verse, merges and splits verses</source>
-        <translation type="unfinished"></translation>
+        <translation>Виправляє текст, перетягує мітки часу, вирівнює вірш заново, об&apos;єднує й розділяє вірші</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="120"/>
         <source>Bring or transcribe the lyrics first</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу візьміть або транскрибуйте текст пісні</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="123"/>
         <source>Transcribes the lyrics from the voice again, replacing the current ones</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову транскрибує текст пісні з голосу, замінюючи поточний</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="126"/>
         <source>There are no lyrics yet: transcribe them from the voice with the Lyrics step</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексту пісні ще немає: транскрибуйте його з голосу кроком «Текст пісні»</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="129"/>
         <source>The lyrics already are the ones Whisper transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>Це вже той текст пісні, який транскрибував Whisper</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="262"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="272"/>
         <source>Undo lyrics correction</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати виправлення тексту пісні</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="274"/>
         <source>Realign the selected verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти вибраний вірш заново</translation>
     </message>
 </context>
 <context>
@@ -5927,92 +5971,96 @@
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="39"/>
         <source>instrumental</source>
-        <translation type="unfinished"></translation>
+        <translation>інструментальна</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="41"/>
         <source>with times</source>
-        <translation type="unfinished"></translation>
+        <translation>з часовими мітками</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="43"/>
         <source>text only</source>
-        <translation type="unfinished"></translation>
+        <translation>лише текст</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="54"/>
         <source>Search lyrics on LRCLIB</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати текст пісні на LRCLIB</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="55"/>
         <source>Search the lyrics on LRCLIB</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати текст пісні на LRCLIB</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="67"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="71"/>
         <source>Check the title and the artist, then press Search. The lyrics that match show up here, the closest in length to this work first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірте назву й виконавця, потім натисніть «Шукати». Тут з&apos;являться знайдені тексти, спершу найближчі за тривалістю до цього твору.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="78"/>
         <source>Only the title and the artist above are sent to LRCLIB, and only when you press Search.</source>
-        <translation type="unfinished"></translation>
+        <translation>До LRCLIB надсилаються лише наведені вище назва й виконавець, і тільки коли ви натискаєте «Шукати».</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="83"/>
         <source>Use these lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати цей текст</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="90"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="91"/>
         <source>Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконавець</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="114"/>
         <source>Type the title of the song first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу введіть назву пісні.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="121"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук...</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="145"/>
         <source>LRCLIB has no lyrics for that title and artist.</source>
-        <translation type="unfinished"></translation>
+        <translation>У LRCLIB немає тексту для цієї назви й виконавця.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/lyrics_source_dialogs.py" line="147"/>
-        <source>{count} results. The ones closest in length to this work come first.</source>
-        <translation type="unfinished"></translation>
+        <source>%n results. The ones closest in length to this work come first.</source>
+        <translation>
+            <numerusform>Результатів: %n. Спершу ті, що найближчі за тривалістю до цього твору.</numerusform>
+            <numerusform>Результатів: %n. Спершу ті, що найближчі за тривалістю до цього твору.</numerusform>
+            <numerusform>Результатів: %n. Спершу ті, що найближчі за тривалістю до цього твору.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="181"/>
         <source>Paste lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити текст пісні</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="185"/>
         <source>One verse per line. Lines with [mm:ss.xx] marks keep those times.</source>
-        <translation type="unfinished"></translation>
+        <translation>Один вірш на рядок. Рядки з мітками [mm:ss.xx] зберігають ці часи.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="188"/>
         <source>Use this text</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати цей текст</translation>
     </message>
 </context>
 <context>
@@ -6021,217 +6069,218 @@
         <location filename="../main_window.py" line="122"/>
         <location filename="../main_window.py" line="127"/>
         <source>Jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Завдання</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="125"/>
         <source>Hide jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати завдання</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="263"/>
         <source>Parallel jobs: manual.</source>
-        <translation type="unfinished"></translation>
+        <translation>Паралельні завдання: вручну.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="263"/>
         <source>Parallel jobs: automatic.</source>
-        <translation type="unfinished"></translation>
+        <translation>Паралельні завдання: автоматично.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="281"/>
         <source>Colors: standard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори: стандартні.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="281"/>
         <source>Colors: colorblind palette.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори: палітра для дальтоніків.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="289"/>
         <source>Theme: follow the system.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема: за системою.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="289"/>
+        <source>Theme: dark.</source>
+        <translation>Тема: темна.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="290"/>
-        <source>Theme: dark.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема: світла.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="431"/>
+        <location filename="../main_window.py" line="430"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Теку бібліотеки задано змінною ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="438"/>
+        <location filename="../main_window.py" line="437"/>
         <source>Library folder: {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека бібліотеки: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="479"/>
+        <location filename="../main_window.py" line="478"/>
         <source>Settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування збережено.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="512"/>
         <source>Open work</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити твір</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="512"/>
         <source>Could not open the work:
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити твір:
+{error}</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="528"/>
+        <source>Delete work</source>
+        <translation>Видалити твір</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="529"/>
-        <source>Delete work</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="530"/>
         <location filename="../main_window.py" line="581"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
-        <translation type="unfinished"></translation>
+        <translation>У «{title}» є незавершені завдання. Дочекайтеся їх завершення або спершу скасуйте їх.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="542"/>
+        <location filename="../main_window.py" line="541"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перемістити «{title}» до кошика: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="547"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
-        <translation type="unfinished"></translation>
+        <translation>«{title}» переміщено до кошика.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="566"/>
         <source>Could not save the changes: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти зміни: {error}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="578"/>
         <source>Recreate work</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити твір заново</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="589"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкове джерело «{title}» недоступне ({source}), тому створити його заново не можна. Нічого не змінено.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="590"/>
         <source>no source recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>джерело не записано</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="597"/>
         <source>Recreate: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити заново: {name}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="613"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити локальний файл</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="621"/>
         <location filename="../main_window.py" line="649"/>
         <location filename="../main_window.py" line="660"/>
         <source>Import work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати пакет твору</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="622"/>
         <source>Zapada work package (*.zapada)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет твору Zapada (*.zapada)</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="630"/>
         <source>A package is already being imported. Wait for it to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет уже імпортується. Дочекайтеся завершення.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="633"/>
         <source>Importing the package &quot;{name}&quot;...</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт пакета «{name}»...</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="652"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
-        <translation type="unfinished"></translation>
+        <translation>Твір «{title}» імпортовано з пакета.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="678"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий твір</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="680"/>
         <source>The URL or the file is missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Бракує URL або файлу.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="684"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
-        <translation type="unfinished"></translation>
+        <translation>Можна імпортувати лише окремі треки Spotify, а не альбоми, плейлисти чи виконавців. Вставте посилання на один трек.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="707"/>
         <source>Job failed: {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>Завдання не вдалося: {label}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="708"/>
         <source>Show details</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати подробиці</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="710"/>
         <source>Job finished: {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>Завдання завершено: {label}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="715"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цього кроку потрібен {name}, але його не встановлено. Zapada Studio може встановити його для вас.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="716"/>
         <location filename="../main_window.py" line="721"/>
         <source>Install {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити {name}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="728"/>
         <source>Zapada Studio was added to the applications menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio додано до меню застосунків.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="755"/>
         <source>Zapada Studio {version} is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Доступна Zapada Studio {version}.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="756"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="762"/>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="762"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>Є незавершені завдання. Вихід скасує їх. Усе одно вийти?</translation>
     </message>
 </context>
 <context>
@@ -6239,73 +6288,76 @@
     <message>
         <location filename="../work/panels.py" line="82"/>
         <source>Add here</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати тут</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="83"/>
         <source>Marker at the current position</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркер у поточній позиції</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="85"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="86"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="89"/>
         <source>No markers yet. Press M while playing to drop one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркерів ще немає. Натисніть M під час відтворення, щоб поставити маркер.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="98"/>
         <source>Double click a marker to jump to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть маркер, щоб перейти до нього.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="100"/>
         <source>BARS</source>
-        <translation type="unfinished"></translation>
+        <translation>ТАКТИ</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="103"/>
         <location filename="../work/panels.py" line="161"/>
         <source>Clear bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити такти</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="103"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити всі позначені такти (B позначає, Shift+B скасовує)</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/panels.py" line="119"/>
-        <source>1 bar marked</source>
-        <translation type="unfinished"></translation>
+        <source>%n bars marked</source>
+        <translation>
+            <numerusform>Позначено %n такт</numerusform>
+            <numerusform>Позначено %n такти</numerusform>
+            <numerusform>Позначено %n тактів</numerusform>
+        </translation>
     </message>
-    <message>
-        <location filename="../work/panels.py" line="119"/>
-        <source>{count} bars marked</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="162"/>
+        <source>Delete the %n marked bars?</source>
+        <translation>
+            <numerusform>Видалити позначені такти (%n)?</numerusform>
+            <numerusform>Видалити позначені такти (%n)?</numerusform>
+            <numerusform>Видалити позначені такти (%n)?</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="153"/>
         <source>Rename marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати маркер</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="153"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="162"/>
-        <source>Delete the {count} marked bars?</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва:</translation>
     </message>
 </context>
 <context>
@@ -6313,42 +6365,42 @@
     <message>
         <location filename="../mixer/mix_view.py" line="384"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору одна доріжка: розділіть інструменти на панелі «Твір», щоб отримати мікшер і «Я граю».</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="409"/>
         <source>Choose your part first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу виберіть свою партію.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="460"/>
         <source>Mixer change undone</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміну в мікшері скасовано</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="466"/>
         <source>Mixer change redone</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміну в мікшері повторено</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="483"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>«Оптимізувати» працює із записаними доріжками: перейдіть на «Оригінал», щоб ним скористатися.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="486"/>
         <source>Nothing to optimize: the original recording is playing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нема що оптимізувати: відтворюється оригінальний запис.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="488"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки ще завантажуються: за мить спробуйте «Оптимізувати» знову.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="494"/>
         <source>The mix changed: the optimized file no longer matches.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс змінився: оптимізований файл більше не відповідає йому.</translation>
     </message>
 </context>
 <context>
@@ -6356,181 +6408,181 @@
     <message>
         <location filename="../mixer/eq_popover.py" line="49"/>
         <source>Equalizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Еквалайзер</translation>
     </message>
     <message>
         <location filename="../mixer/eq_popover.py" line="50"/>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівно</translation>
     </message>
     <message>
         <location filename="../mixer/eq_popover.py" line="51"/>
         <source>Return every band to flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути всі смуги в рівне положення</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="71"/>
         <source>C</source>
         <comment>pan center</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ц</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="73"/>
         <source>L {value}</source>
         <comment>pan left</comment>
-        <translation type="unfinished"></translation>
+        <translation>Л {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="74"/>
         <source>R {value}</source>
         <comment>pan right</comment>
-        <translation type="unfinished"></translation>
+        <translation>П {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="92"/>
         <source>no peak</source>
-        <translation type="unfinished"></translation>
+        <translation>без піку</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="95"/>
         <source>Level meter, left and right. Click to clear the clip light</source>
-        <translation type="unfinished"></translation>
+        <translation>Індикатор рівня, лівий і правий. Клацніть, щоб скинути індикатор кліпінгу</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="192"/>
         <location filename="../mixer/mixer_controls.py" line="515"/>
         <source>0 dB</source>
-        <translation type="unfinished"></translation>
+        <translation>0 дБ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="211"/>
         <source>Master volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальна гучність</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="211"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Гучність</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="214"/>
         <source>{name}: {db} dB ({percent} %)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {db} дБ ({percent} %)</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="297"/>
         <source>center</source>
-        <translation type="unfinished"></translation>
+        <translation>центр</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="313"/>
         <source>Pan: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Панорама: {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="464"/>
         <source>{name}: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="516"/>
         <source>{db:+.1f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{db:+.1f} дБ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="522"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="524"/>
         <source>{khz:.1f} kHz</source>
-        <translation type="unfinished"></translation>
+        <translation>{khz:.1f} кГц</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="525"/>
         <source>{hz:.0f} Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>{hz:.0f} Гц</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="193"/>
         <source>flat</source>
-        <translation type="unfinished"></translation>
+        <translation>рівно</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="231"/>
         <source>EQ</source>
-        <translation type="unfinished"></translation>
+        <translation>EQ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="232"/>
         <source>Equalizer of this track</source>
-        <translation type="unfinished"></translation>
+        <translation>Еквалайзер цієї доріжки</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="233"/>
         <source>Low</source>
-        <translation type="unfinished"></translation>
+        <translation>Низькі</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="233"/>
         <source>Mid</source>
-        <translation type="unfinished"></translation>
+        <translation>Середні</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
         <source>Mid Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>Серед. Гц</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>Високі</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="235"/>
         <source>High-pass</source>
-        <translation type="unfinished"></translation>
+        <translation>Фільтр високих</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="341"/>
         <source>Master</source>
-        <translation type="unfinished"></translation>
+        <translation>Загальна</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="345"/>
         <source>{db} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{db} дБ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="381"/>
         <source>Close the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити мікшер</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="399"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="432"/>
         <source>restored</source>
-        <translation type="unfinished"></translation>
+        <translation>відновлено</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="436"/>
         <source>Mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікшер</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Restore the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити мікшер</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Maximize the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгорнути мікшер</translation>
     </message>
 </context>
 <context>
@@ -6538,74 +6590,78 @@
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="39"/>
         <source>the lyrics you corrected</source>
-        <translation type="unfinished"></translation>
+        <translation>виправлений вами текст пісні</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="40"/>
         <source>your hand corrections of {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>ваші ручні виправлення в {source}</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="51"/>
         <source>&lt;b&gt;Recomputed:&lt;/b&gt; {steps}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Перераховано:&lt;/b&gt; {steps}.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="53"/>
         <source>&lt;b&gt;Recomputed:&lt;/b&gt; nothing, this work already has what the mode needs.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Перераховано:&lt;/b&gt; нічого, у цього твору вже є все, що потрібно режиму.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="54"/>
         <source>the separated tracks and how they were sorted (they are not separated again), the markers, loops and annotations</source>
-        <translation type="unfinished"></translation>
+        <translation>розділені доріжки та їх сортування (їх не розділяють знову), маркери, цикли й примітки</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="57"/>
         <source>, and the results of {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>, а також результати: {steps}</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="58"/>
         <source>&lt;b&gt;Kept:&lt;/b&gt; {kept}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Збережено:&lt;/b&gt; {kept}.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="60"/>
         <source>&lt;b&gt;Not done in this mode:&lt;/b&gt; {steps}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Не виконується в цьому режимі:&lt;/b&gt; {steps}.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/mode_change_dialog.py" line="64"/>
         <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>&lt;b&gt;Втрачено:&lt;/b&gt; {edits} більше не відповідають новим результатам (копія залишається в резервних копіях).</numerusform>
+            <numerusform>&lt;b&gt;Втрачено:&lt;/b&gt; {edits} більше не відповідають новим результатам (копія залишається в резервних копіях).</numerusform>
+            <numerusform>&lt;b&gt;Втрачено:&lt;/b&gt; {edits} більше не відповідають новим результатам (копія залишається в резервних копіях).</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="67"/>
         <source>&lt;b&gt;Lost:&lt;/b&gt; nothing, your corrections of notes, hands, lyrics, markers and annotations stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Втрачено:&lt;/b&gt; нічого, ваші виправлення нот, рук, тексту пісні, маркерів і приміток залишаються.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="83"/>
         <location filename="../dialogs/mode_change_dialog.py" line="86"/>
         <location filename="../dialogs/mode_change_dialog.py" line="105"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити режим</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="90"/>
         <source>Every mode separates the instruments the same way. The mode decides how the notes are transcribed (from the mix or from each track), the lyrics and the score.</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі режими розділяють інструменти однаково. Режим визначає, як транскрибуються ноти (з міксу чи з кожної доріжки), текст пісні та партитуру.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="124"/>
         <source>{mode} (current)</source>
-        <translation type="unfinished"></translation>
+        <translation>{mode} (поточний)</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="137"/>
         <source>Choose another mode to see what changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть інший режим, щоб побачити, що зміниться.</translation>
     </message>
 </context>
 <context>
@@ -6613,57 +6669,57 @@
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="39"/>
         <source>Piano solo</source>
-        <translation type="unfinished"></translation>
+        <translation>Соло на фортепіано</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="40"/>
         <source>Band</source>
-        <translation type="unfinished"></translation>
+        <translation>Гурт</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="41"/>
         <source>Orchestra (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Оркестр (експериментально)</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="48"/>
         <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибує запис як є, без розділення. Найкращий варіант для одного фортепіано.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="51"/>
         <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділяє інструменти (голос, ударні, бас, гітару, фортепіано й інші) і транскрибує розділене фортепіано. Займає більше часу.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="54"/>
         <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибує весь мікс без розділення. Експериментально: це тимчасове рішення, доки оркестри не отримають власної обробки.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="72"/>
         <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить на {band} % як гурт і на {orchestra} % як оркестр: надто близько, щоб бути впевненим. «Гурт» лише попереднє припущення.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="76"/>
         <source>It sounds like one piano alone ({piano} % confidence).</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить як одне фортепіано (впевненість {piano} %).</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="79"/>
         <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
-        <translation type="unfinished"></translation>
+        <translation>Після розділення короткого уривка фортепіано становить {share} % звуку.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="83"/>
         <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить більше як оркестр (струнні, духові, мідні), ніж як гурт: {orchestra} % оркестр проти {band} % гурт.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="86"/>
         <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить більше як гурт (голос, ударні, бас, гітари), ніж як оркестр: {band} % гурт проти {orchestra} % оркестр.</translation>
     </message>
 </context>
 <context>
@@ -6671,72 +6727,72 @@
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="120"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити режим</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="133"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="196"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="197"/>
         <source>Listen {seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>Слухати {seconds} с</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="201"/>
         <source>Continue with {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжити з режимом «{mode}»</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="212"/>
         <source>I am not sure about the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Я не впевнений щодо режиму</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="213"/>
         <source>It looks like {mode}, but it could be an orchestra.</source>
-        <translation type="unfinished"></translation>
+        <translation>Схоже на «{mode}», але це може бути оркестр.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="215"/>
         <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тим часом уже виконуються кроки, спільні для обох.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="217"/>
         <source>Mode detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим визначено</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="218"/>
         <source>I detected: {mode}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначено: {mode}.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="219"/>
         <source>The import is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт чекає на ваше рішення.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="225"/>
         <source>If you continue: {effect}</source>
-        <translation type="unfinished"></translation>
+        <translation>Якщо продовжити: {effect}</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="227"/>
         <source>Choose what is in the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, що в записі</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="271"/>
         <source>The recording could not be played: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відтворити запис: {detail}</translation>
     </message>
 </context>
 <context>
@@ -6744,32 +6800,32 @@
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="31"/>
         <source>Decide the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначте режим</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="33"/>
         <source>Continue now</source>
-        <translation type="unfinished"></translation>
+        <translation>Продовжити зараз</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="35"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити режим</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="59"/>
         <source>Detected: {mode}. It continues by itself in {seconds} s.</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначено: {mode}. Продовжиться автоматично за {seconds} с.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="62"/>
         <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Незрозуміло, це гурт чи оркестр. Очікується ваше рішення.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="64"/>
         <source>Detected: {mode}. It is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначено: {mode}. Очікується ваше рішення.</translation>
     </message>
 </context>
 <context>
@@ -6778,273 +6834,277 @@
         <location filename="../mixer/mixer_dock.py" line="147"/>
         <location filename="../mixer/multitrack_view.py" line="117"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="226"/>
         <location filename="../mixer/multitrack_view.py" line="189"/>
         <source>I play</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="227"/>
         <location filename="../mixer/multitrack_view.py" line="190"/>
         <source>I play this part</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю цю партію</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="229"/>
         <location filename="../mixer/multitrack_view.py" line="194"/>
         <source>Open in its viewer (double-click the lane)</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити у своєму візуалізаторі (двічі клацніть доріжку)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="453"/>
         <source>Read chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="462"/>
         <source>Find the sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти частини</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="652"/>
         <source>Add an annotation here</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати тут примітку</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="109"/>
         <source>Queued for transcription</source>
-        <translation type="unfinished"></translation>
+        <translation>У черзі на транскрипцію</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="111"/>
         <source>Transcribing... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="114"/>
         <source>Could not transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося транскрибувати</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="115"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Нот ще немає</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="122"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="124"/>
         <source>Transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="131"/>
         <source>Muted: you play it</source>
-        <translation type="unfinished"></translation>
+        <translation>Без звуку: ви граєте її самі</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="132"/>
         <source>Guide, {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Підказка, {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="163"/>
         <source>Chords queued</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди в черзі</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="163"/>
         <source>Sections queued</source>
-        <translation type="unfinished"></translation>
+        <translation>Частини в черзі</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="164"/>
         <source>Reading chords... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнавання акордів... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="164"/>
         <source>Finding sections... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Пошук частин... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="191"/>
         <source>I play this part (its notes are not here yet)</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю цю партію (її нот тут ще немає)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="317"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Такти</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="318"/>
         <source>A-B loop: drag</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл A-B: перетягніть</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="319"/>
         <location filename="../mixer/multitrack_view.py" line="469"/>
         <source>Chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="321"/>
         <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Частини</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="322"/>
         <source>Click: loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Клац: цикл</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="377"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Двічі клацніть доріжку або «Відкрити», щоб побачити її у візуалізаторі</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="380"/>
         <source>Lane height</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота доріжок</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="386"/>
         <source>Height of the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота доріжок</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="389"/>
         <source>Zoom out (Ctrl+wheel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зменшити (Ctrl+колесо)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="394"/>
         <source>Zoom in (Ctrl+wheel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшити (Ctrl+колесо)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="395"/>
         <source>Follow playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Стежити за курсором</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="396"/>
         <source>The lanes follow the playhead while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки стежать за курсором відтворення, поки триває відтворення</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="399"/>
         <source>Mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікшер</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="424"/>
         <location filename="../mixer/multitrack_view.py" line="426"/>
         <source>the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>увесь твір</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="428"/>
         <source>closed</source>
-        <translation type="unfinished"></translation>
+        <translation>закрито</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="430"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>увімк.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="470"/>
         <source>Chord options: source, names or degrees, simplify</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри акордів: джерело, назви чи ступені, спрощення</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>Source</source>
-        <translation type="unfinished"></translation>
+        <translation>Джерело</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="477"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="478"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="480"/>
         <source>Written as</source>
-        <translation type="unfinished"></translation>
+        <translation>Записувати як</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="481"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>Назви</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="482"/>
         <source>Degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>Ступені</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="483"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидва</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="488"/>
         <source>Simplify</source>
-        <translation type="unfinished"></translation>
+        <translation>Спростити</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="490"/>
         <source>Read again</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати знову</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="493"/>
         <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця акордів</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="500"/>
         <source>audio, names, not simplified</source>
-        <translation type="unfinished"></translation>
+        <translation>аудіо, назви, без спрощення</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
-        <translation type="unfinished"></translation>
+        <translation>Клац: цикл · подвійний клац: перейменувати · перетягніть край, щоб перемістити</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Find again</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти знову</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>All parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі партії</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/multitrack_view.py" line="552"/>
-        <source>{count} tracks</source>
-        <translation type="unfinished"></translation>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%n доріжка</numerusform>
+            <numerusform>%n доріжки</numerusform>
+            <numerusform>%n доріжок</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="795"/>
         <source>{seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds} с</translation>
     </message>
 </context>
 <context>
@@ -7052,123 +7112,123 @@
     <message>
         <location filename="../library/work_dialogs.py" line="56"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий твір</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="56"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити локальний файл</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="61"/>
         <source>Empty: the title of the source is used</source>
-        <translation type="unfinished"></translation>
+        <translation>Порожньо: використовується назва джерела</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="63"/>
         <source>Quick, without a project ({folder})</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидко, без проєкту ({folder})</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="65"/>
         <source>Create a project in {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити проєкт у {folder}</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="70"/>
         <source>Video and audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео й аудіо</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="71"/>
         <source>Audio only</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише аудіо</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="73"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео не завантажується, і попередній перегляд для нього не створюється: твір лише з аудіо.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="78"/>
         <source>Transcribe the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати текст пісні</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="81"/>
         <location filename="../library/work_dialogs.py" line="160"/>
         <source>checked</source>
-        <translation type="unfinished"></translation>
+        <translation>позначено</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
         <source>Detect it for me</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначити автоматично</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="88"/>
         <source>The instruments are separated first and only the piano is transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу розділяються інструменти, і транскрибується лише фортепіано</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="90"/>
         <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
-        <translation type="unfinished"></translation>
+        <translation>Експериментально: уся аудіодоріжка транскрибується як є, без розділення</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="92"/>
         <source>You can change the mode later with &quot;Change the mode...&quot; in the Work panel, without separating the instruments again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим можна змінити пізніше через «Змінити режим...» на панелі «Твір», без повторного розділення інструментів.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="99"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="100"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="115"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли MusicXML і MuseScore точні; PDF і зображення читаються оптично й можуть містити помилки.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="120"/>
         <source>Where to save it</source>
-        <translation type="unfinished"></translation>
+        <translation>Де зберегти</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="121"/>
         <source>What to process</source>
-        <translation type="unfinished"></translation>
+        <translation>Що обробляти</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="123"/>
         <source>What is in the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Що в записі</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="146"/>
         <source>This source has no video, so there is nothing to choose.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього джерела немає відео, тож вибирати нема з чого.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="156"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
-        <translation type="unfinished"></translation>
+        <translation>У файлі MIDI чи партитури немає запису, з якого можна взяти текст пісні.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="158"/>
         <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей режим не відокремлює голос, тому нема що транскрибувати. Виберіть «Гурт» або «Визначити автоматично», щоб мати текст пісні.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="169"/>
         <source>Paste a URL, or search and tick the results you want.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставте URL або знайдіть і позначте потрібні результати.</translation>
     </message>
 </context>
 <context>
@@ -7176,17 +7236,17 @@
     <message>
         <location filename="../viewers/note_choice_options.py" line="379"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція {part} рушієм {engine}: стежте за нею на панелі завдань</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="401"/>
         <source>Could not change the notes of the part: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося змінити ноти партії: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="434"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрийте у візуалізаторі партію, транскрибовану окремо, щоб скоригувати її ноти</translation>
     </message>
 </context>
 <context>
@@ -7194,52 +7254,52 @@
     <message>
         <location filename="../viewers/note_choice_options.py" line="104"/>
         <source>{engine} (recommended)</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine} (рекомендовано)</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="106"/>
         <source>{engine} (transcribe)</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine} (транскрибувати)</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="130"/>
         <source>Sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Чутливість</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="141"/>
         <source>Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Праворуч показує більше нот, ліворуч ховає сумнівні (примарні ноти); 0 означає виміряний поріг</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="155"/>
         <source>Engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Рушій</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="159"/>
         <source>The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Рушій, що транскрибував ноти; позначений «(транскрибувати)» транскрибується на панелі завдань</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="168"/>
         <source>the recommended engine</source>
-        <translation type="unfinished"></translation>
+        <translation>рекомендований рушій</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="171"/>
         <source>Transcribe the part again to adjust it</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибуйте партію знову, щоб скоригувати її</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="172"/>
         <source>Transcribe again</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати знову</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="173"/>
         <source>Transcribe this part again to adjust its notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибуйте цю партію знову, щоб скоригувати її ноти</translation>
     </message>
 </context>
 <context>
@@ -7247,77 +7307,77 @@
     <message>
         <location filename="../viewers/notes_modes.py" line="20"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="20"/>
         <location filename="../viewers/notes_modes.py" line="21"/>
         <location filename="../viewers/notes_modes.py" line="22"/>
         <source>Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Табулатура</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>Бій</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="24"/>
         <location filename="../viewers/notes_modes.py" line="25"/>
         <location filename="../viewers/notes_modes.py" line="26"/>
         <source>Chips</source>
-        <translation type="unfinished"></translation>
+        <translation>Фішки</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="27"/>
         <source>Holes</source>
-        <translation type="unfinished"></translation>
+        <translation>Отвори</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="28"/>
         <location filename="../viewers/notes_modes.py" line="29"/>
         <source>Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Кнопки</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Смуги</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="49"/>
         <source>How the notes are drawn: the viewer&apos;s own, or the piano roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Як малюються ноти: власним способом візуалізатора чи піанороллом</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="51"/>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
+        <translation>Прокрутка</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="52"/>
         <source>Piano roll scrolling sideways</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл, що прокручується вбік</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="53"/>
         <source>Falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Падіння</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="54"/>
         <source>Piano roll falling toward the instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл, що падає до інструмента</translation>
     </message>
 </context>
 <context>
@@ -7325,12 +7385,12 @@
     <message>
         <location filename="../viewers/score/notes_view.py" line="141"/>
         <source>The key estimated from the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Тональність, оцінена за всім твором</translation>
     </message>
     <message>
         <location filename="../viewers/score/notes_view.py" line="147"/>
         <source>Use {key}</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати {key}</translation>
     </message>
 </context>
 <context>
@@ -7338,127 +7398,127 @@
     <message>
         <location filename="../tasks/step_labels.py" line="18"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="19"/>
         <source>Detect the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначити тип твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="20"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="21"/>
         <source>Sort the separated tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Відсортувати розділені доріжки</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="22"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="23"/>
         <source>Transcribe the separated piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати розділене фортепіано</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="24"/>
         <source>Analyze spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Проаналізувати спектрограму</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="25"/>
         <source>Spectrogram of a track</source>
-        <translation type="unfinished"></translation>
+        <translation>Спектрограма доріжки</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="26"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="27"/>
         <source>Find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти частини пісні</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="28"/>
         <source>Generate score</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити партитуру</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="29"/>
         <source>Import score</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати партитуру</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="30"/>
         <source>Separate the lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити головний і бек-вокал</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="31"/>
         <source>Transcribe the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати текст пісні</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
         <source>Separate the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити ударну установку</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="33"/>
         <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізувати мікс</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="34"/>
         <source>Separate the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Відокремити інші інструменти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="35"/>
         <source>Transcribe a part</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати партію</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="36"/>
         <source>Transcribe the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати ноти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="37"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати відео</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="38"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="39"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати твір</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="41"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити ШІ-рушій</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="42"/>
         <source>Install a program</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити програму</translation>
     </message>
 </context>
 <context>
@@ -7466,32 +7526,32 @@
     <message>
         <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередні результати скопійовано до {path}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="167"/>
         <source>Complete missing steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконати відсутні кроки</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="168"/>
         <source>Import work</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати твір</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="169"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="170"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити режим</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="171"/>
         <source>Generate score</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити партитуру</translation>
     </message>
 </context>
 <context>
@@ -7499,334 +7559,334 @@
     <message>
         <location filename="../tasks/pipeline_view.py" line="43"/>
         <source>Import score</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати партитуру</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="51"/>
         <source>today at {time}</source>
-        <translation type="unfinished"></translation>
+        <translation>сьогодні о {time}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="59"/>
         <source>{count} more</source>
-        <translation type="unfinished"></translation>
+        <translation>ще {count}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="66"/>
         <source>This work has no rendered audio</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає відтвореного аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="67"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановіть fluidsynth і звуковий банк General MIDI, а потім імпортуйте файл знову</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>The notes come from the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти беруться з партитури</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="71"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
-        <translation type="unfinished"></translation>
+        <translation>У твору з партитури вже є ноти й партитура: нема що транскрибувати чи малювати</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="74"/>
         <source>This work has no separated instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає розділених інструментів</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="75"/>
         <source>Use &quot;Separate instruments&quot; in the Work panel to separate them</source>
-        <translation type="unfinished"></translation>
+        <translation>Скористайтеся «Розділити інструменти» на панелі «Твір», щоб їх розділити</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>The notes come from the whole audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти беруться з усього аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Piano solo and orchestra works are separated to listen to each track, but their notes are transcribed from the whole audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Твори для фортепіано соло й оркестру розділяються, щоб слухати кожну доріжку, але їхні ноти транскрибуються з усього аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>This kind of work has no lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього типу твору немає тексту пісні</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>Lyrics are transcribed in band works</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні транскрибується в творах для гурту</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="84"/>
         <source>The notes come from the separated piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти беруться з розділеного фортепіано</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>In a band work the piano is separated first and transcribed alone</source>
-        <translation type="unfinished"></translation>
+        <translation>У творі для гурту фортепіано спершу розділяється й транскрибується окремо</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The separated piano is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділене фортепіано в «Відкинутих»</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="88"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому записі немає фортепіано для транскрипції. Відновіть доріжку на панелі «Доріжки», якщо вона там є</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="91"/>
         <source>This work has no audio to separate</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає аудіо для розділення</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>Only works with a recording can be separated</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити можна лише твори із записом</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="94"/>
         <source>The other instruments track is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка інших інструментів у «Відкинутих»</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="95"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому записі немає інших інструментів для відокремлення. Відновіть доріжку на панелі «Доріжки», якщо вони там є</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="98"/>
         <source>The vocals track is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка вокалу у «Відкинутих»</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="99"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому записі немає вокалу. Відновіть доріжку на панелі «Доріжки», якщо він там є</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="102"/>
         <source>The drums are not split into pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударні не розділено на елементи</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка ударних у «Відкинутих», містить оркестрову перкусію або чекає на вашу відповідь на панелі «Доріжки»</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="106"/>
         <source>This work has no lead vocals track</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає доріжки головного вокалу</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу розділіть головний і бек-вокал, щоб отримати головний вокал</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="109"/>
         <source>No separated track has sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Жодна розділена доріжка не має звуку</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>У розділених доріжках цього запису немає нот для читання</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The lead vocals are silent</source>
-        <translation type="unfinished"></translation>
+        <translation>Головний вокал мовчить</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>There are no lyrics to transcribe in this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому записі немає тексту пісні для транскрипції</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>The notes come from the MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти беруться з файлу MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>У твору з MIDI вже є ноти: нема що транскрибувати</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>by verse</source>
-        <translation type="unfinished"></translation>
+        <translation>за віршами</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="121"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цієї мови немає моделі розстановки слів у часі з вільною ліцензією: текст пісні йде за часом віршів від Whisper, без часу кожного слова</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="127"/>
         <source>Needs {steps} first</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу потрібно: {steps}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="134"/>
-        <source>Replaces {files}. A copy goes to Transcripcion/backups first.</source>
-        <translation type="unfinished"></translation>
+        <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
+        <translation>Замінює: {files}. Спершу копія потрапляє до Transcription/backups.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>{files} are made again from the source, without a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>{files}: створюються знову з джерела, без копії.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>There is nothing to replace.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нема що замінювати.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="159"/>
         <source>Done {when}</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконано {when}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>in {duration}</source>
-        <translation type="unfinished"></translation>
+        <translation>за {duration}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>from the {source} notes</source>
-        <translation type="unfinished"></translation>
+        <translation>з нот ({source})</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Cancelling...</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасування...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконується</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="176"/>
         <source>Running {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконується {percent}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="184"/>
         <source>Failed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="185"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="212"/>
         <location filename="../tasks/pipeline_view.py" line="352"/>
         <location filename="../tasks/pipeline_view.py" line="442"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконати</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="215"/>
         <source>Show what the last run did</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати, що зробив останній запуск</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="240"/>
         <source>This step has not run since the app opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей крок не виконувався відтоді, як застосунок відкрито.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Залишити</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="257"/>
         <location filename="../tasks/pipeline_view.py" line="348"/>
         <location filename="../tasks/pipeline_view.py" line="437"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="348"/>
         <location filename="../tasks/pipeline_view.py" line="442"/>
         <source>Run...</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконати...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="349"/>
         <location filename="../tasks/pipeline_view.py" line="434"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="349"/>
         <location filename="../tasks/pipeline_view.py" line="427"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="384"/>
         <source>Queued</source>
-        <translation type="unfinished"></translation>
+        <translation>У черзі</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="408"/>
         <source>Outdated: the lyrics language changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Застаріло: мову тексту пісні змінено</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="411"/>
         <source>Outdated: {file} changed after it</source>
-        <translation type="unfinished"></translation>
+        <translation>Застаріло: {file} змінився після нього</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="415"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>Не виконано</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="451"/>
         <source>Runs it again; you confirm first what gets replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>Запускає знову; спершу ви підтверджуєте, що буде замінено</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="500"/>
         <source>Steps of this work</source>
-        <translation type="unfinished"></translation>
+        <translation>Кроки цього твору</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="504"/>
         <source>Show progress</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати перебіг</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="543"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрийте твір або виберіть «Показати кроки» для твору в бібліотеці, щоб побачити тут його кроки.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="596"/>
         <source>The work does not say where its video came from</source>
-        <translation type="unfinished"></translation>
+        <translation>У творі не вказано, звідки взято його відео</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="602"/>
         <source>Runs in order: {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконуються по черзі: {steps}</translation>
     </message>
 </context>
 <context>
@@ -7834,7 +7894,7 @@
     <message>
         <location filename="../mixer/play_along.py" line="67"/>
         <source>Play along needs at least 2 tracks: this work has a single one. Recover a track from Discarded or raise the Sensitivity in the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>«Я граю» потребує принаймні 2 доріжок: у цього твору лише одна. Відновіть доріжку з «Відкинутих» або підвищте чутливість на панелі «Доріжки»</translation>
     </message>
 </context>
 <context>
@@ -7842,37 +7902,37 @@
     <message>
         <location filename="../mixer/play_along.py" line="103"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="128"/>
         <source>Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="131"/>
         <source>Choose my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати мою партію</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="133"/>
         <source>{part}: guide {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}: підказка {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="136"/>
         <source>{part}: muted</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}: без звуку</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="143"/>
         <source>Choose which part you play and how it sounds  (Y turns it on or off)</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, яку партію ви граєте і як вона звучить  (Y вмикає чи вимикає)</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="144"/>
         <source>Play along: your part goes quiet so you can play it  (Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю: ваша партія стишується, щоб ви могли її зіграти  (Y)</translation>
     </message>
 </context>
 <context>
@@ -7881,187 +7941,186 @@
         <location filename="../mixer/play_along.py" line="209"/>
         <location filename="../mixer/play_along.py" line="214"/>
         <source>Muted</source>
-        <translation type="unfinished"></translation>
+        <translation>Без звуку</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="210"/>
         <source>Your part does not sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваша партія не звучить</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="212"/>
         <source>The original part sounds low under you, as a guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Оригінальна партія тихо звучить під вами як підказка</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="273"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
-        <translation type="unfinished"></translation>
+        <translation>У {instrument} немає власної доріжки: вона звучить усередині {track}. «Я граю» вимикає весь {track} (або залишає його тихою підказкою).</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="353"/>
         <source>Tracks of this song</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки цієї пісні</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="354"/>
         <source>Nothing, I just listen</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого, я лише слухаю</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="355"/>
         <source>Everything sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Усе звучить</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="370"/>
         <source>Any instrument ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>Будь-який інструмент ({count})</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/play_along.py" line="390"/>
-        <source>{count} instruments</source>
-        <translation type="unfinished"></translation>
+        <source>%n instruments</source>
+        <translation>
+            <numerusform>Інструментів: %n</numerusform>
+            <numerusform>Інструментів: %n</numerusform>
+            <numerusform>Інструментів: %n</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="397"/>
         <source>This song has no track where it sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>У цій пісні немає доріжки, де він звучить</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="399"/>
         <source>Sounds inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить усередині {track}</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="401"/>
         <source>Its own track: {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Власна доріжка: {track}</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="419"/>
         <source>Notes ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти готові</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="420"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Нот ще немає</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="447"/>
         <source>Low guide {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Тиха підказка {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="450"/>
         <source>Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="451"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваша партія стишується, щоб ви могли її зіграти. Клавіші від 1 до 6 вибирають доріжку, Y вмикає чи вимикає.</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="453"/>
         <source>Search instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати інструмент</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="454"/>
         <source>MY PART SOUNDS</source>
-        <translation type="unfinished"></translation>
+        <translation>МОЯ ПАРТІЯ ЗВУЧИТЬ</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="455"/>
         <source>Guide level</source>
-        <translation type="unfinished"></translation>
+        <translation>Рівень підказки</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="456"/>
         <source>Open my notes in their viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити мої ноти у візуалізаторі</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="457"/>
         <source>Arrives with the viewer engine: for now the notes are shown in the piano roll</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;явиться разом із рушієм візуалізатора: поки що ноти показано в піаноролі</translation>
     </message>
 </context>
 <context>
     <name>Player</name>
     <message>
+        <location filename="../player/proxy_optimization.py" line="61"/>
+        <source>Optimize the mix</source>
+        <translation>Оптимізувати мікс</translation>
+    </message>
+    <message>
         <location filename="../player/click_control.py" line="120"/>
-        <location filename="../player/controller.py" line="310"/>
-        <location filename="../player/controller.py" line="432"/>
-        <location filename="../player/controller.py" line="442"/>
-        <source>play</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="339"/>
+        <location filename="../player/controller.py" line="471"/>
+        <location filename="../player/controller.py" line="481"/>
+        <source>Could not play: {error}</source>
+        <translation>Не вдалося відтворити: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="258"/>
-        <source>Could not {action}: {error}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="264"/>
-        <location filename="../player/controller.py" line="271"/>
-        <source>load the video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="303"/>
-        <location filename="../player/controller.py" line="307"/>
-        <source>pause</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="323"/>
-        <location filename="../player/mix_control.py" line="786"/>
-        <source>seek</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="291"/>
+        <location filename="../player/controller.py" line="299"/>
+        <source>Could not load the video: {error}</source>
+        <translation>Не вдалося завантажити відео: {error}</translation>
     </message>
     <message>
         <location filename="../player/controller.py" line="331"/>
-        <source>step a frame</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="336"/>
+        <source>Could not pause: {error}</source>
+        <translation>Не вдалося призупинити: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="393"/>
-        <source>change the speed</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="354"/>
+        <location filename="../player/mix_control.py" line="786"/>
+        <source>Could not seek: {error}</source>
+        <translation>Не вдалося перемотати: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="400"/>
-        <source>set the loop</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="369"/>
+        <source>Could not step a frame: {error}</source>
+        <translation>Не вдалося зробити крок на кадр: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="485"/>
-        <source>add the transcription</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="431"/>
+        <source>Could not change the speed: {error}</source>
+        <translation>Не вдалося змінити швидкість: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="525"/>
-        <location filename="../player/controller.py" line="539"/>
-        <source>change what you hear</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="439"/>
+        <source>Could not set the loop: {error}</source>
+        <translation>Не вдалося задати цикл: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="554"/>
-        <source>change the volume</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="524"/>
+        <source>Could not add the transcription: {error}</source>
+        <translation>Не вдалося додати транскрипцію: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="580"/>
-        <source>mute</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="564"/>
+        <location filename="../player/controller.py" line="578"/>
+        <source>Could not change what you hear: {error}</source>
+        <translation>Не вдалося змінити те, що ви чуєте: {error}</translation>
     </message>
     <message>
-        <location filename="../player/proxy_optimization.py" line="61"/>
-        <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="593"/>
+        <source>Could not change the volume: {error}</source>
+        <translation>Не вдалося змінити гучність: {error}</translation>
+    </message>
+    <message>
+        <location filename="../player/controller.py" line="620"/>
+        <source>Could not mute: {error}</source>
+        <translation>Не вдалося вимкнути звук: {error}</translation>
     </message>
 </context>
 <context>
@@ -8069,62 +8128,62 @@
     <message>
         <location filename="../work/panels.py" line="282"/>
         <source>Starting speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Початкова швидкість</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="283"/>
         <source>Increase each time</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшувати щоразу на</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="284"/>
         <source>Repetitions per step</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторень на крок</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="289"/>
         <source>PROGRESSIVE PRACTICE</source>
-        <translation type="unfinished"></translation>
+        <translation>ПОСТУПОВА ПРАКТИКА</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="291"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкість зростає на один крок кожні N проходів циклу, доки не досягне 100 %.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="329"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спершу задайте цикл A-B (клавіша L двічі) або виберіть збережений.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="333"/>
         <source>Stop practice  (P)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити практику  (P)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="333"/>
         <source>Start practice  (P)</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати практику  (P)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="337"/>
         <source>Ready to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Готово до початку.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="338"/>
         <source>Set an A-B loop {keys} and start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Задайте цикл A-B ({keys}) і почніть.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="341"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>Практику завершено: ви виконали всі повторення на 100 %.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="343"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкість {speed} %  ·  повторення {current} з {total}</translation>
     </message>
 </context>
 <context>
@@ -8132,54 +8191,54 @@
     <message>
         <location filename="../player/practice_tools.py" line="51"/>
         <source>The metronome plays over the separated instruments, and this work has none yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном грає поверх розділених інструментів, а в цього твору їх ще немає.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="54"/>
         <source>The metronome needs a tempo: set a fixed one or mark the bars of the work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроному потрібен темп: задайте фіксований або позначте такти твору.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="56"/>
         <source>The metronome needs a work with audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроному потрібен твір з аудіо.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="97"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="98"/>
         <location filename="../player/practice_tools.py" line="130"/>
         <source>Fixed tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Фіксований темп</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="128"/>
         <source>Fixed tempo 1 bpm slower</source>
-        <translation type="unfinished"></translation>
+        <translation>Фіксований темп на 1 уд/хв повільніше</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="129"/>
         <source>Fixed tempo 1 bpm faster</source>
-        <translation type="unfinished"></translation>
+        <translation>Фіксований темп на 1 уд/хв швидше</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="135"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Гучність</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="158"/>
         <location filename="../player/practice_tools.py" line="165"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="221"/>
         <source>Metronome settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування метронома</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="248"/>
@@ -8188,72 +8247,72 @@
         <location filename="../player/practice_tools.py" line="385"/>
         <location filename="../player/practice_tools.py" line="389"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="334"/>
         <source>Recording plays your take over the separated instruments, and this work has none yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис відтворює ваш дубль поверх розділених інструментів, а в цього твору їх ще немає.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="347"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="362"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Тюнер</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="372"/>
         <source>Count-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступний відлік</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="372"/>
         <source>Count-in 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступний відлік 1</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="373"/>
         <source>Count-in 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступний відлік 2</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="381"/>
         <source>Click over the music, following the tempo of the work. The arrow opens the tempo and the volume.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клік поверх музики за темпом твору. Стрілка відкриває темп і гучність.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="385"/>
         <source>1 bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1 такт</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="386"/>
         <source>2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>2 такти</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="387"/>
         <source>Count-in before playing from a pause: {state}. Click to change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступний відлік перед відтворенням з паузи: {state}. Клацніть, щоб змінити.</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="251"/>
         <source>Record a take</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати дубль</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="252"/>
         <source>A take is recorded with the work at 100 % and not transposed, so it stays in time with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Дубль записується, коли твір іде на 100 % і без транспонування, щоб він збігався з ним у часі.</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="255"/>
         <source>Back to 100 % without transposing, and record</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до 100 % без транспонування й записати</translation>
     </message>
 </context>
 <context>
@@ -8261,97 +8320,97 @@
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="56"/>
         <source>Could not connect to the report server. Check your internet connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося з&apos;єднатися із сервером звітів. Перевірте з&apos;єднання з інтернетом.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="58"/>
         <source>The report server did not accept the anti-spam check.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер звітів не прийняв перевірку на спам.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="60"/>
         <source>Too many reports were sent from your connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>З вашого з&apos;єднання надіслано забагато звітів. Спробуйте пізніше.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="62"/>
         <source>The report server rejected the report. Check the text and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер звітів відхилив звіт. Перевірте текст і повторіть спробу.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="65"/>
         <source>The report server failed. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер звітів дав збій. Спробуйте пізніше.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="81"/>
         <source>What went wrong? (required, at least %1 characters)</source>
-        <translation type="unfinished"></translation>
+        <translation>Що пішло не так? (обов&apos;язково, щонайменше %1 символів)</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="87"/>
         <source>Your email, if you want a reply (optional)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваш email, якщо хочете отримати відповідь (необов&apos;язково)</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="94"/>
         <source>Attach technical information</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати технічну інформацію</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="99"/>
         <source>See what is sent</source>
-        <translation type="unfinished"></translation>
+        <translation>Подивитися, що надсилається</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="111"/>
         <source>The report goes to the Zapada Studio server (%1) and is read by the author. It includes your text, your email if you give one and, if checked, the technical information shown by &quot;See what is sent&quot;. Your works, files and folder names are never sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Звіт надсилається на сервер Zapada Studio (%1), і його читає автор. Він містить ваш текст, ваш email, якщо ви його вказали, і, якщо позначено, технічну інформацію, показану в «Подивитися, що надсилається». Ваші твори, файли й назви тек ніколи не надсилаються.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="122"/>
         <source>Open an issue on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити issue на GitHub</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="126"/>
         <source>Write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Написати на %1</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="139"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>Надіслати</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="161"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="161"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="183"/>
         <source>Describe the problem in at least %1 characters (at most %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Опишіть проблему щонайменше %1 символами (щонайбільше %2).</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="188"/>
         <source>The email does not look valid. Fix it or leave it empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Email виглядає недійсним. Виправте його або залиште порожнім.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="198"/>
         <source>Sending...</source>
-        <translation type="unfinished"></translation>
+        <translation>Надсилання...</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="204"/>
         <source>Report sent. Your report number is %1. Thank you!</source>
-        <translation type="unfinished"></translation>
+        <translation>Звіт надіслано. Номер вашого звіту: %1. Дякуємо!</translation>
     </message>
 </context>
 <context>
@@ -8359,7 +8418,7 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="71"/>
         <source>It is {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Це {name}</translation>
     </message>
 </context>
 <context>
@@ -8367,27 +8426,27 @@
     <message>
         <location filename="../ui/record_chip.py" line="18"/>
         <source>Recording needs the separated tracks of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Для запису потрібні розділені доріжки твору</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="20"/>
         <source>Recording needs the work at 100 % and not transposed. Click to go back to that and record.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для запису твір має йти на 100 % і без транспонування. Клацніть, щоб повернутися до цього й записати.</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="67"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="78"/>
         <source>Stop recording and save the take</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити запис і зберегти дубль</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="82"/>
         <source>Record yourself with the microphone while the work plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Записувати себе мікрофоном, поки грає твір</translation>
     </message>
 </context>
 <context>
@@ -8395,12 +8454,12 @@
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
         <source>Right click: reset to {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Правий клац: скинути до {value}</translation>
     </message>
     <message>
         <location filename="../ui/reset_default.py" line="18"/>
         <source>Right click: reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Правий клац: скинути</translation>
     </message>
 </context>
 <context>
@@ -8408,7 +8467,7 @@
     <message>
         <location filename="../ui/gpu.py" line="645"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося намалювати цей візуалізатор. Змініть партію чи візуалізатор і спробуйте знову.</translation>
     </message>
 </context>
 <context>
@@ -8416,113 +8475,113 @@
     <message>
         <location filename="../work/stage_bars.py" line="153"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Порівняти</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="156"/>
         <location filename="../work/stage_bars.py" line="223"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="159"/>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>Пальці</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="161"/>
         <source>Spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Спектрограма</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="167"/>
         <source>Spectrogram opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозорість спектрограми</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="172"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
-        <translation type="unfinished"></translation>
+        <translation>Яке аудіо показує спектрограма: мікс чи одну розділену доріжку (обчислюється під час першого вибору)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="177"/>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
+        <translation>Прокрутка</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="178"/>
         <source>Falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Падіння</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="181"/>
         <source>Lookahead</source>
-        <translation type="unfinished"></translation>
+        <translation>Випередження</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="186"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Секунди нот, що наближаються  (Ctrl+колесо на нотах)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="190"/>
         <source>Score</source>
-        <translation type="unfinished"></translation>
+        <translation>Партитура</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="191"/>
         <source>View or export the score of this work</source>
-        <translation type="unfinished"></translation>
+        <translation>Переглянути чи експортувати партитуру цього твору</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="195"/>
         <source>View score</source>
-        <translation type="unfinished"></translation>
+        <translation>Переглянути партитуру</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="201"/>
         <source>Export {format}...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати {format}...</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="209"/>
         <source>Statistics bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядок статистики</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="210"/>
         <source>Notes, hands, range and duration under the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти, руки, діапазон і тривалість під нотами</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="214"/>
         <source>Notes options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри нот</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="217"/>
         <source>Hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати ноти</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="244"/>
         <source>shown</source>
-        <translation type="unfinished"></translation>
+        <translation>показано</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="246"/>
         <source>hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>сховано</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="249"/>
         <source>Statistics bar shown</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядок статистики показано</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="262"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотам не призначено рук, тому пальців для показу немає. Виберіть ноти й натисніть 1 (ліва) або 2 (права).</translation>
     </message>
 </context>
 <context>
@@ -8530,72 +8589,72 @@
     <message>
         <location filename="../work/score_actions.py" line="51"/>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="52"/>
         <source>MusicXML (*.musicxml)</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="53"/>
         <source>MIDI (*.mid)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI (*.mid)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="72"/>
         <source>View score</source>
-        <translation type="unfinished"></translation>
+        <translation>Переглянути партитуру</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="82"/>
         <source>Export {format}...</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати {format}...</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="88"/>
         <source>Show the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати партитуру</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="118"/>
         <source>This work cannot make a score.</source>
-        <translation type="unfinished"></translation>
+        <translation>З цього твору не можна створити партитуру.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="136"/>
         <source>The score has no PDF yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>У партитури ще немає PDF.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="139"/>
         <source>The system could not open {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Системі не вдалося відкрити {path}</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="148"/>
         <source>The score has no {format} file yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>У партитури ще немає файлу {format}.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="157"/>
         <source>There are no transcribed notes to export yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибованих нот для експорту ще немає.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="164"/>
         <source>Export score</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт партитури</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="172"/>
         <source>Could not export the score: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося експортувати партитуру: {error}</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="175"/>
         <source>Score exported to {path}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Партитуру експортовано до {path}.</translation>
     </message>
 </context>
 <context>
@@ -8603,7 +8662,7 @@
     <message>
         <location filename="../viewers/score/score_bar.py" line="28"/>
         <source>More options of the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше параметрів нотного стану</translation>
     </message>
 </context>
 <context>
@@ -8611,17 +8670,17 @@
     <message>
         <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматична чернетка</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}, права рука</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}, ліва рука</translation>
     </message>
 </context>
 <context>
@@ -8629,194 +8688,198 @@
     <message>
         <location filename="../viewers/score/score_graphics.py" line="98"/>
         <source>Drag to move this measure&apos;s start. Right-click to remove it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягніть, щоб пересунути початок цього такту. Правий клац, щоб видалити.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="159"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="161"/>
         <source>Pages</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторінки</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="163"/>
         <source>Strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрічка</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="166"/>
         <source>Previous page</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередня сторінка</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="167"/>
         <source>Next page</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступна сторінка</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="172"/>
         <source>Zoom out the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Зменшити партитуру</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="173"/>
         <source>Zoom in the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшити партитуру</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="203"/>
         <source>Hide the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати нотний стан</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="206"/>
         <location filename="../viewers/score/score_view.py" line="346"/>
         <source>All instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі інструменти</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="237"/>
         <source>Create score</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити партитуру</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="242"/>
         <source>Sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронізація</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Click each measure as it starts, or drag its anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацайте кожен такт, коли він починається, або перетягуйте його якорі</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="247"/>
         <source>not syncing</source>
-        <translation type="unfinished"></translation>
+        <translation>без синхронізації</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="248"/>
         <source>Sync options</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри синхронізації</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="252"/>
         <source>Build from the beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати за ударами</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="253"/>
         <source>Mark the next measure</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначити наступний такт</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="254"/>
         <source>Clear the anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити якорі</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/score/score_view.py" line="273"/>
-        <source>{count} anchors</source>
-        <translation type="unfinished"></translation>
+        <source>%n anchors</source>
+        <translation>
+            <numerusform>Якорів: %n</numerusform>
+            <numerusform>Якорів: %n</numerusform>
+            <numerusform>Якорів: %n</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="279"/>
         <source>Page {page} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Сторінка {page} з {total}</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="285"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору ще немає партитури. Створіть її з нот, щоб читати разом із відтворенням.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="286"/>
         <source>Drawing the score...</source>
-        <translation type="unfinished"></translation>
+        <translation>Малювання партитури...</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="349"/>
         <source>Choose which instrument&apos;s part to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть, партію якого інструмента показувати</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="417"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція аудіо не дає надійних тактів, розміру чи тональності.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="419"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей MIDI зіграно наживо, а не експортовано з нотного редактора, тому його такти й розмір ненадійні.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="422"/>
         <source>Show the score as pages</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати партитуру сторінками</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="424"/>
         <source>Show the score as one continuous strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати партитуру однією безперервною стрічкою</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="425"/>
         <source>Show the notes sounding now on a fixed staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати ноти, що звучать зараз, на нерухомому нотному стані</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="821"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим синхронізації: клацайте кожен такт, коли він починається, або перетягуйте його якорі</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="839"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає виявлених ударів, з яких можна підготувати синхронізацію: клацайте такти під час відтворення</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="939"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронізація партитури</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="940"/>
         <source>Stop syncing the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити синхронізацію партитури</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="941"/>
         <source>Sync the score with the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Синхронізувати партитуру із записом</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="944"/>
         <source>Mark the next measure as starting now</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначити наступний такт як такий, що починається зараз</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="946"/>
         <source>Arm the sync from the detected beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Підготувати синхронізацію за виявленими ударами</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="948"/>
         <source>Clear the sync anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити якорі синхронізації</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="97"/>
         <source>Undo the last anchor change</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати останню зміну якоря</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="99"/>
         <source>Redo the last anchor change</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити останню зміну якоря</translation>
     </message>
 </context>
 <context>
@@ -8824,32 +8887,32 @@
     <message>
         <location filename="../mixer/section_names.py" line="10"/>
         <source>Intro</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступ</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="11"/>
         <source>Verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Куплет</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="12"/>
         <source>Chorus</source>
-        <translation type="unfinished"></translation>
+        <translation>Приспів</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="13"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Місток</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="14"/>
         <source>Solo</source>
-        <translation type="unfinished"></translation>
+        <translation>Соло</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="15"/>
         <source>Outro</source>
-        <translation type="unfinished"></translation>
+        <translation>Закінчення</translation>
     </message>
 </context>
 <context>
@@ -8857,22 +8920,26 @@
     <message>
         <location filename="../work/stage_bars.py" line="54"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліва</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="55"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Права</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="56"/>
         <source>Swap</source>
-        <translation type="unfinished"></translation>
+        <translation>Поміняти</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/stage_bars.py" line="86"/>
-        <source>{count} selected ({left} left, {right} right)</source>
-        <translation type="unfinished"></translation>
+        <source>%n selected ({left} left, {right} right)</source>
+        <translation>
+            <numerusform>Вибрано %n (ліва: {left}, права: {right})</numerusform>
+            <numerusform>Вибрано %n (ліва: {left}, права: {right})</numerusform>
+            <numerusform>Вибрано %n (ліва: {left}, права: {right})</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -8880,72 +8947,72 @@
     <message>
         <location filename="../dialogs/settings_dialog.py" line="59"/>
         <source>Automatic (GPU if available)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично (GPU, якщо є)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="60"/>
         <source>CPU only</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише CPU</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="63"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>Стандартні</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="64"/>
         <source>Colorblind (Okabe-Ito)</source>
-        <translation type="unfinished"></translation>
+        <translation>Для дальтоніків (Окабе-Іто)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="67"/>
         <source>Follow the system</source>
-        <translation type="unfinished"></translation>
+        <translation>За системою</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="68"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Темна</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="69"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Світла</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="72"/>
         <source>Automatic (based on the machine)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично (залежно від комп&apos;ютера)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="73"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Вручну</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="86"/>
         <source>Best available</source>
-        <translation type="unfinished"></translation>
+        <translation>Найкраще з доступного</translation>
     </message>
     <message>
         <location filename="../settings.py" line="27"/>
         <source>Hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховано</translation>
     </message>
     <message>
         <location filename="../settings.py" line="28"/>
         <source>Over the video keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Над клавішами відео</translation>
     </message>
     <message>
         <location filename="../settings.py" line="29"/>
         <source>Floating panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Плаваюча панель</translation>
     </message>
     <message>
         <location filename="../settings.py" line="30"/>
         <source>Below the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Під відео</translation>
     </message>
 </context>
 <context>
@@ -8954,245 +9021,247 @@
         <location filename="../dialogs/settings_dialog.py" line="99"/>
         <location filename="../dialogs/settings_dialog.py" line="138"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="102"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Система</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="123"/>
         <source>Transcription processor</source>
-        <translation type="unfinished"></translation>
+        <translation>Процесор для транскрипції</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="142"/>
         <source>GENERAL</source>
-        <translation type="unfinished"></translation>
+        <translation>ЗАГАЛЬНЕ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="144"/>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Мова</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="144"/>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="145"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="146"/>
         <source>LIBRARY</source>
-        <translation type="unfinished"></translation>
+        <translation>БІБЛІОТЕКА</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="148"/>
         <source>Library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека бібліотеки</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="149"/>
         <source>NOTES AND VIEW</source>
-        <translation type="unfinished"></translation>
+        <translation>НОТИ Й ВИГЛЯД</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="151"/>
         <source>Default notes source</source>
-        <translation type="unfinished"></translation>
+        <translation>Типове джерело нот</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="152"/>
         <source>Falling notes lookahead</source>
-        <translation type="unfinished"></translation>
+        <translation>Випередження падаючих нот</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>Keyboard in fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="154"/>
         <source>TRANSCRIPTION AND JOBS</source>
-        <translation type="unfinished"></translation>
+        <translation>ТРАНСКРИПЦІЯ Й ЗАВДАННЯ</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>MIDI KEYBOARD</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-КЛАВІАТУРА</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>MIDI keyboard (input)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-клавіатура (вхід)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>MIDI output (other hand, key lights)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-вихід (інша рука, підсвітка клавіш)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="162"/>
         <source>Key lights channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Канал підсвітки клавіш</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>MICROPHONE AND LATENCY</source>
-        <translation type="unfinished"></translation>
+        <translation>МІКРОФОН І ЗАТРИМКА</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Microphone (input)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон (вхід)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Input latency</source>
-        <translation type="unfinished"></translation>
+        <translation>Затримка входу</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>Lookahead is how many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Випередження показує, скільки секунд нот, що наближаються, відображає падаючий вигляд. Кожен твір запам&apos;ятовує своє значення, щойно ви його змінюєте.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="230"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
-        <translation type="unfinished"></translation>
+        <translation>Світлий або темний інтерфейс. «За системою» змінюється разом зі світлим чи темним режимом операційної системи.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="246"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кольори рук, доріжок та інструментів. Палітра для дальтоніків (Окабе-Іто) лишається розрізнюваною при протанопії, дейтеранопії й тританопії.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="283"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="295"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Задано змінною середовища ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="307"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкти: {projects}
+Швидкі твори: {quick}
+Існуючі твори не переміщуються.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="329"/>
         <source>Calibrate</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкалібрувати</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="336"/>
         <source>Calibrate by tapping...</source>
-        <translation type="unfinished"></translation>
+        <translation>Калібрування стукотом...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="337"/>
         <source>Tap along with a regular click, with a key, the MIDI keyboard or the microphone, and use the median offset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Стукайте в такт рівному кліку клавішею, MIDI-клавіатурою чи мікрофоном, і буде використано медіанне зміщення.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="344"/>
         <source>not calibrated</source>
-        <translation type="unfinished"></translation>
+        <translation>не відкалібровано</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="349"/>
         <source>System default</source>
-        <translation type="unfinished"></translation>
+        <translation>Типово в системі</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="358"/>
         <location filename="../dialogs/settings_dialog.py" line="449"/>
         <source>{port} (not connected)</source>
-        <translation type="unfinished"></translation>
+        <translation>{port} (не підключено)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="360"/>
         <source>The microphone the tuner listens to.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон, який слухає тюнер.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="361"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворює кілька кліків через колонки й вимірює, скільки часу вони йдуть назад через мікрофон.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="366"/>
         <source>{ms} ms</source>
-        <translation type="unfinished"></translation>
+        <translation>{ms} мс</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="368"/>
         <source>Not calibrated</source>
-        <translation type="unfinished"></translation>
+        <translation>Не відкалібровано</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="381"/>
         <source>Measuring...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимірювання...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="439"/>
         <source>Automatic (the only keyboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматично (єдина клавіатура)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="442"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="451"/>
         <source>Your MIDI keyboard, used by the wait mode in the Practice panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваша MIDI-клавіатура, яку використовує режим очікування на панелі «Практика».</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="452"/>
         <source>Where the hand you are not practicing is played and where the key lights are sent, for example your digital piano. None sends nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Куди йде гра руки, яку ви не тренуєте, і куди надсилається підсвітка клавіш, наприклад на ваше цифрове піаніно. «Немає» нічого не надсилає.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="455"/>
         <source>MIDI channel (1 to 16) on which your keyboard lights its keys. Check your keyboard manual: it depends on the brand and model.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-канал (від 1 до 16), на якому ваша клавіатура підсвічує клавіші. Дивіться посібник до клавіатури: це залежить від марки й моделі.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="466"/>
         <source>Parallel jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Паралельні завдання</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="478"/>
         <source>AI jobs at once (manual)</source>
-        <translation type="unfinished"></translation>
+        <translation>ШІ-завдань одночасно (вручну)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="480"/>
         <source>CPU jobs at once (manual)</source>
-        <translation type="unfinished"></translation>
+        <translation>CPU-завдань одночасно (вручну)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="498"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичний режим запускає більше завдань одночасно, поки це дозволяють вільна пам&apos;ять GPU, RAM і ядра цього комп&apos;ютера, не чіпаючи того, що використовують інші програми. Ручний використовує фіксовані числа нижче.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="502"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція, відстеження ритму, розділення й текст пісні використовують GPU, якщо він є (NVIDIA, AMD, Intel чи Apple). Лише CPU повільніше, але працює на будь-якому комп&apos;ютері.</translation>
     </message>
 </context>
 <context>
@@ -9200,772 +9269,772 @@ Existing works are not moved.</source>
     <message>
         <location filename="../shortcuts.py" line="9"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагування</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="10"/>
         <source>Playback</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворення</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="11"/>
         <source>Markers and loops</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркери й цикли</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="12"/>
         <source>Tracks and Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки й «Я граю»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="13"/>
         <source>View</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="14"/>
         <source>Practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Практика</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="15"/>
         <source>Harmony</source>
-        <translation type="unfinished"></translation>
+        <translation>Гармонія</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="16"/>
         <source>Hands</source>
-        <translation type="unfinished"></translation>
+        <translation>Руки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="17"/>
         <source>Work</source>
-        <translation type="unfinished"></translation>
+        <translation>Твір</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="18"/>
         <source>App</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосунок</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="33"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="34"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="36"/>
         <source>Play / pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворення / пауза</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="37"/>
         <source>Back 5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад на 5 с</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="39"/>
         <source>Forward 5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Уперед на 5 с</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="41"/>
         <source>Back 1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад на 1 с</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="43"/>
         <source>Forward 1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Уперед на 1 с</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="45"/>
         <source>Back 30 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад на 30 с</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="46"/>
         <source>Forward 30 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Уперед на 30 с</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="48"/>
         <source>Previous frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередній кадр</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="49"/>
         <source>Next frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступний кадр</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="50"/>
         <source>Speed down 5%</source>
-        <translation type="unfinished"></translation>
+        <translation>Повільніше на 5%</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="51"/>
         <source>Speed up 5%</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидше на 5%</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="52"/>
         <source>Speed 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкість 100%</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="53"/>
         <source>Transpose up a semitone</source>
-        <translation type="unfinished"></translation>
+        <translation>Транспонувати на пів тону вгору</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="55"/>
         <source>Transpose down a semitone</source>
-        <translation type="unfinished"></translation>
+        <translation>Транспонувати на пів тону вниз</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="57"/>
         <source>Remove transposition</source>
-        <translation type="unfinished"></translation>
+        <translation>Прибрати транспонування</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="59"/>
         <source>Reset fine tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути тонке налаштування</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="61"/>
         <source>Go to start</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти на початок</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="62"/>
         <source>Go to end</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейти в кінець</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
         <source>Listen: original, MIDI, both</source>
-        <translation type="unfinished"></translation>
+        <translation>Слухати: оригінал, MIDI, обидва</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>
         <source>Mute or unmute</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути чи ввімкнути звук</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="67"/>
         <source>Add marker here</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати маркер тут</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="69"/>
         <source>Add named marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати іменований маркер</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="71"/>
         <source>Add an annotation here</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати тут примітку</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="73"/>
         <source>Mark the first beat of a bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначити першу долю такту</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="75"/>
         <source>Undo the last marked bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати останній позначений такт</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="77"/>
         <source>Clear all marked bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити всі позначені такти</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="79"/>
         <source>Mark the next measure of the score sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Позначити наступний такт синхронізації партитури</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="81"/>
         <source>Previous marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередній маркер</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="83"/>
         <source>Next marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступний маркер</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="85"/>
         <source>Loop: set A, set B, clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл: задати A, задати B, очистити</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="87"/>
         <source>Save the current loop with a name</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти поточний цикл під назвою</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="90"/>
         <source>Clear the current loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити поточний цикл</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="91"/>
         <source>Metronome: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Метроном: увімкнути чи вимкнути</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="93"/>
         <source>Count-in: none, 1 or 2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Вступний відлік: немає, 1 або 2 такти</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="95"/>
         <source>Start or stop progressive practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати чи зупинити поступову практику</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="98"/>
         <source>Start or stop wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати чи зупинити режим очікування</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="101"/>
         <source>Wait mode with the microphone: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим очікування з мікрофоном: увімкнути чи вимкнути</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="103"/>
         <source>My voice: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Мій голос: увімкнути чи вимкнути</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="105"/>
         <source>Light the keys: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Підсвітити клавіші: увімкнути чи вимкнути</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="107"/>
         <source>Record a take: start or stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати дубль: почати чи зупинити</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="109"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Тюнер</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="111"/>
         <source>Calibrate the input latency</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкалібрувати затримку входу</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="114"/>
         <source>Calibrate the input latency by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкалібрувати затримку входу стукотом</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="116"/>
         <source>Play along: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю: увімкнути чи вимкнути</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="119"/>
         <source>Choose my part for Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати мою партію для «Я граю»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="121"/>
         <source>Mix: all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс: усі доріжки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="122"/>
         <source>Mix: without my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс: без моєї партії</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="124"/>
         <source>Mix: only my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс: лише моя партія</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="126"/>
         <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізувати мікс</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="127"/>
         <source>Undo the last mixer change</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати останню зміну в мікшері</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="129"/>
         <source>Redo the mixer change</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити зміну в мікшері</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="131"/>
         <source>Show or hide the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати відео</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="133"/>
         <source>Show or hide the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати клавіатуру</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="135"/>
         <source>Show or hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати ноти</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="137"/>
         <source>Show or hide the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати нотний стан</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="139"/>
         <source>Fingers on the piano: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Пальці на фортепіано: увімкнути чи вимкнути</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="141"/>
         <source>Choose the viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати візуалізатор</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="143"/>
         <source>Split the stage in 2 viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити сцену на 2 візуалізатори</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="146"/>
         <source>Choose the part to see</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати партію для перегляду</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="148"/>
         <source>Back to my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до моєї партії</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="149"/>
         <source>Multitrack: back to all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Мультитрек: повернутися до всіх партій</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="151"/>
         <source>Multitrack: open the selected part</source>
-        <translation type="unfinished"></translation>
+        <translation>Мультитрек: відкрити вибрану партію</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="153"/>
         <source>Multitrack: follow the playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Мультитрек: стежити за курсором</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="155"/>
         <source>Show or hide the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати мікшер</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="157"/>
         <source>Mixer: maximize or restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікшер: розгорнути чи відновити</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="159"/>
         <source>Multitrack: see the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Мультитрек: побачити весь твір</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="162"/>
         <source>Compact string viewers: only the neck</source>
-        <translation type="unfinished"></translation>
+        <translation>Стислі струнні візуалізатори: лише гриф</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="164"/>
         <source>Part notes: more sensitive (more notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти партії: чутливіше (більше нот)</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="167"/>
         <source>Part notes: stricter (fewer notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти партії: суворіше (менше нот)</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="170"/>
         <source>Part notes: default sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти партії: типова чутливість</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="172"/>
         <source>Part notes: choose the engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти партії: вибрати рушій</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="174"/>
         <source>Show or hide the karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати караоке</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="177"/>
         <source>Voice viewer: roll with keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатор голосу: піаноролл із клавіатурою</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="179"/>
         <source>Voice viewer: karaoke lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатор голосу: текст для караоке</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="182"/>
         <source>Voice viewer: roll and karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатор голосу: піаноролл і караоке</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="185"/>
         <source>Button viewers: rings over the buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Візуалізатори з кнопками: кільця над кнопками</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="188"/>
         <source>Button accordion: system C</source>
-        <translation type="unfinished"></translation>
+        <translation>Баян: система C</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="191"/>
         <source>Button accordion: system B</source>
-        <translation type="unfinished"></translation>
+        <translation>Баян: система B</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="194"/>
         <source>Button accordion: 3 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Баян: 3 ряди</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="196"/>
         <source>Button accordion: 5 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Баян: 5 рядів</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="198"/>
         <source>Show or hide the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати ударну установку</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="200"/>
         <source>Karaoke settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування караоке</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="202"/>
         <source>Show or hide the sidebar</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати бічну панель</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="204"/>
         <source>Switch notes view: scroll or falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемкнути вигляд нот: прокрутка чи падіння</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="207"/>
         <source>Notes in the viewer&apos;s own representation</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти у власному поданні візуалізатора</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="209"/>
         <source>Notes as a piano roll scrolling sideways</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти як піаноролл, що прокручується вбік</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="212"/>
         <source>Notes as a piano roll falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти як піаноролл, що падає</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="214"/>
         <source>Fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>На весь екран</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="216"/>
         <source>Exit fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти з повноекранного режиму</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="218"/>
         <source>Fullscreen keyboard: next placement</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: наступне розташування</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="219"/>
         <source>Fullscreen keyboard: hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: сховано</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="222"/>
         <source>Fullscreen keyboard: over the video keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: над клавішами відео</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="224"/>
         <source>Fullscreen keyboard: separate, floating</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: окремо, плаваюча</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="227"/>
         <source>Fullscreen keyboard: below the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: під відео</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="229"/>
         <source>Keyboard width: full, manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина клавіатури: повна, вручну</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="231"/>
         <source>Align the keyboard with the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти клавіатуру з відео</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="233"/>
         <source>Reset keyboard alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути вирівнювання клавіатури</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="235"/>
         <source>Next note source</source>
-        <translation type="unfinished"></translation>
+        <translation>Наступне джерело нот</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="236"/>
         <source>Compare two sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Порівняти два джерела</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="239"/>
         <source>Show or hide the notes in the roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати ноти в піанороллі</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="241"/>
         <source>Show or hide the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати спектрограму</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="243"/>
         <source>Zoom in the notes or the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Збільшити ноти чи доріжки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="245"/>
         <source>Zoom out the notes or the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Зменшити ноти чи доріжки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="247"/>
         <source>Open or close the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити чи закрити панель «Доріжки»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="249"/>
         <source>Open the Markers panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити панель «Маркери»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="250"/>
         <source>Open the Annotations panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити панель «Примітки»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="252"/>
         <source>Open the Loops panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити панель «Цикли»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="253"/>
         <source>Open the Practice panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити панель «Практика»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="254"/>
         <source>Open the Audio panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити панель «Аудіо»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="255"/>
         <source>Open the Work panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити панель «Твір»</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="256"/>
         <source>Show or hide jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати завдання</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="258"/>
         <source>Move selected notes to the left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити вибрані ноти до лівої руки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="260"/>
         <source>Move selected notes to the right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити вибрані ноти до правої руки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="262"/>
         <source>Swap the hands of the selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Поміняти руки вибраних нот</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="264"/>
         <source>Undo the last hand change</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати останню зміну руки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="266"/>
         <source>Redo the hand change</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити зміну руки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="268"/>
         <source>Clear the note selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати вибір нот</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="269"/>
         <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця акордів</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="271"/>
         <source>Reload note sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезавантажити джерела нот</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="273"/>
         <source>Back to the library</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до бібліотеки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="275"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий твір</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="277"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити локальний файл</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="279"/>
         <source>Search YouTube to import</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукати на YouTube для імпорту</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="281"/>
         <source>Cancel the import queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати чергу імпорту</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="283"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати відео</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="284"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати аудіо</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="286"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити аудіо</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="288"/>
         <source>Export the MIDI of all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати MIDI усіх партій</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="290"/>
         <source>Export a DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати DAWproject</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="291"/>
         <source>Export the work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати пакет твору</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="292"/>
         <source>Import a work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати пакет твору</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="294"/>
         <source>Command palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Палітра команд</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="296"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="298"/>
         <source>Choose the library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати теку бібліотеки</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="300"/>
         <source>Automatic parallel jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичні паралельні завдання</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="302"/>
         <source>Colorblind palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Палітра для дальтоніків</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="304"/>
         <source>Theme: dark, light or follow the system</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема: темна, світла чи за системою</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="306"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Комбінації клавіш</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="308"/>
         <source>About Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Про Zapada Studio</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="310"/>
         <source>Report a problem...</source>
-        <translation type="unfinished"></translation>
+        <translation>Повідомити про проблему...</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="312"/>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>Вийти</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="323"/>
-        <source> or </source>
-        <translation type="unfinished"></translation>
+        <location filename="../shortcuts.py" line="327"/>
+        <source>{first} or {second}</source>
+        <translation>{first} або {second}</translation>
     </message>
 </context>
 <context>
@@ -9973,7 +10042,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/sidebar.py" line="43"/>
         <source>Hide the sidebar</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати бічну панель</translation>
     </message>
 </context>
 <context>
@@ -9981,90 +10050,89 @@ Existing works are not moved.</source>
     <message>
         <location filename="../viewers/song_viewers.py" line="251"/>
         <source>The microphone could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося відкрити мікрофон</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="314"/>
         <source>Could not read the lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати текст пісні: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="355"/>
         <source>Could not read the pitch of the voice: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати висоту голосу: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="381"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув октави {octaves:+d}: партія не підходить цьому голосу</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="384"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Тексту пісні ще немає: транскрибуйте його на панелі завдань</translation>
     </message>
 </context>
 <context>
     <name>SourceStatisticsRow</name>
-    <message>
+    <message numerus="yes">
         <location filename="../work/notes_statistics.py" line="174"/>
-        <source>{count} note</source>
-        <translation type="unfinished"></translation>
+        <source>%n notes</source>
+        <translation>
+            <numerusform>%n нота</numerusform>
+            <numerusform>%n ноти</numerusform>
+            <numerusform>%n нот</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="175"/>
-        <source>{count} notes</source>
-        <translation type="unfinished"></translation>
+        <source>Notes in {source}</source>
+        <translation>Ноти в {source}</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="176"/>
-        <source>Notes in {source}</source>
-        <translation type="unfinished"></translation>
+        <location filename="../work/notes_statistics.py" line="182"/>
+        <source>Left {count}</source>
+        <translation>Ліва: {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="183"/>
-        <source>Left {count}</source>
-        <translation type="unfinished"></translation>
+        <source>Notes played by the left hand</source>
+        <translation>Ноти, які грає ліва рука</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="184"/>
-        <source>Notes played by the left hand</source>
-        <translation type="unfinished"></translation>
+        <source>Right {count}</source>
+        <translation>Права: {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="185"/>
-        <source>Right {count}</source>
-        <translation type="unfinished"></translation>
+        <source>Notes played by the right hand</source>
+        <translation>Ноти, які грає права рука</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="186"/>
-        <source>Notes played by the right hand</source>
-        <translation type="unfinished"></translation>
+        <source>No hand {count}</source>
+        <translation>Без руки: {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="187"/>
-        <source>No hand {count}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/notes_statistics.py" line="188"/>
         <source>Notes without an assigned hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти без призначеної руки</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="193"/>
+        <location filename="../work/notes_statistics.py" line="192"/>
         <source>{lowest} to {highest}</source>
-        <translation type="unfinished"></translation>
+        <translation>від {lowest} до {highest}</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="195"/>
+        <location filename="../work/notes_statistics.py" line="194"/>
         <source>Lowest and highest note</source>
-        <translation type="unfinished"></translation>
+        <translation>Найнижча й найвища нота</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="197"/>
+        <location filename="../work/notes_statistics.py" line="196"/>
         <source>Duration of the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Тривалість нот</translation>
     </message>
 </context>
 <context>
@@ -10072,7 +10140,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../ui/controls.py" line="449"/>
         <source>Back to 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути 100%</translation>
     </message>
 </context>
 <context>
@@ -10081,28 +10149,28 @@ Existing works are not moved.</source>
         <location filename="../viewers/song_viewer_options.py" line="230"/>
         <location filename="../viewers/song_viewer_options.py" line="235"/>
         <source>Written</source>
-        <translation type="unfinished"></translation>
+        <translation>Записано</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="231"/>
         <source>Concert</source>
-        <translation type="unfinished"></translation>
+        <translation>Концертний стрій</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="242"/>
         <location filename="../viewers/song_viewer_options.py" line="247"/>
         <source>This instrument sounds as written</source>
-        <translation type="unfinished"></translation>
+        <translation>Цей інструмент звучить так, як записано</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="243"/>
         <source>The notes as the player of this instrument reads them</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти так, як їх читає виконавець на цьому інструменті</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="248"/>
         <source>The notes as they sound (concert pitch)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти так, як вони звучать (концертний стрій)</translation>
     </message>
 </context>
 <context>
@@ -10110,22 +10178,22 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/stage.py" line="165"/>
         <source>Show the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати відео</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="166"/>
         <source>Show the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати клавіатуру</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="167"/>
         <source>Show the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати ноти</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="169"/>
         <source>Show a viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати візуалізатор</translation>
     </message>
 </context>
 <context>
@@ -10133,17 +10201,17 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/stage_slots.py" line="130"/>
         <source>Could not read the parts of this work: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати партії цього твору: {error}</translation>
     </message>
     <message>
         <location filename="../work/stage_slots.py" line="363"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>{part} уже транскрибується: стежте за цим на панелі завдань</translation>
     </message>
     <message>
         <location filename="../work/stage_slots.py" line="371"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція {part}: стежте за нею на панелі завдань</translation>
     </message>
 </context>
 <context>
@@ -10151,362 +10219,362 @@ Existing works are not moved.</source>
     <message>
         <location filename="../tasks/step_labels.py" line="74"/>
         <source>Read the video information</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати відомості про відео</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="75"/>
         <source>Download the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити відео</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="76"/>
         <source>Download the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="77"/>
         <source>Merge video and audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Об&apos;єднати відео й аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="78"/>
         <source>Read the file</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати файл</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="79"/>
         <source>Copy the file into the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопіювати файл до твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="80"/>
         <source>Read the MIDI notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати ноти MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="81"/>
         <source>Write the DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати DAWproject</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="82"/>
         <source>Write the work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати пакет твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="83"/>
         <source>Render the MIDI to audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворити MIDI в аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="84"/>
         <source>Read the Spotify track</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати трек Spotify</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="85"/>
         <source>Find the song on YouTube</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти пісню на YouTube</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="86"/>
         <source>Copy the video into the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопіювати відео до твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="87"/>
         <source>Create the playback proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити проксі для відтворення</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="88"/>
         <source>Extract the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Видобути аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="89"/>
         <source>Make the thumbnail</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити мініатюру</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="90"/>
         <source>Save the work file</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти файл твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="91"/>
         <source>Load the model</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити модель</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="92"/>
         <source>Read the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="93"/>
         <source>Transcribe the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати ноти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="94"/>
         <source>Save the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти ноти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="95"/>
         <source>Save the MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="96"/>
         <source>Download the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити ШІ-рушій</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="97"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити ШІ-рушій</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="98"/>
         <source>Check the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити ШІ-рушій</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="99"/>
         <source>Download the separation models</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити моделі розділення</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="100"/>
         <source>Download the program</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити програму</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="101"/>
         <source>Install the program</source>
-        <translation type="unfinished"></translation>
+        <translation>Встановити програму</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="102"/>
         <source>Compute the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Обчислити спектрограму</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="103"/>
         <source>Save the spectrogram tiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти плитки спектрограми</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="104"/>
         <source>Read the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати ноти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="105"/>
         <source>Build the tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати карту темпу</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="106"/>
         <source>Quantize the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Квантувати ноти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="107"/>
         <source>Build the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Побудувати партитуру</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="108"/>
         <source>Save the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="109"/>
         <source>Engrave the PDF (MuseScore)</source>
-        <translation type="unfinished"></translation>
+        <translation>Згенерувати PDF (MuseScore)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="110"/>
         <source>Read the score (Audiveris)</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати партитуру (Audiveris)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="111"/>
         <source>Extract the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Видобути MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="112"/>
         <source>Repair the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Виправити MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="113"/>
         <source>Convert the score to MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити партитуру на MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="114"/>
         <source>Listen to the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Прослухати аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="115"/>
         <source>Check the piano in a short excerpt</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити фортепіано на короткому уривку</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="116"/>
         <source>Decide the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначити тип твору</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="117"/>
         <source>Check the graphics memory</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити відеопам&apos;ять</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="118"/>
         <source>Separate the instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="119"/>
         <source>Separate the lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити головний і бек-вокал</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="120"/>
         <source>Separate the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити ударну установку</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the stems</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти стеми</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="122"/>
         <source>Download the model (first time only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити модель (лише вперше)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="123"/>
         <source>Separate the instruments in &quot;other&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти в «Інше»</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="124"/>
         <source>Sort and save the found instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Відсортувати й зберегти знайдені інструменти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="125"/>
         <source>Measure each track against the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Виміряти кожну доріжку відносно міксу</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="126"/>
         <source>Tell a drum kit from orchestral percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Відрізнити ударну установку від оркестрової перкусії</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="127"/>
         <source>Load the lyrics models</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити моделі тексту пісні</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="128"/>
         <source>Transcribe the vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати вокал</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="129"/>
         <source>Align the words and syllables</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівняти слова й склади</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="130"/>
         <source>Write the lyrics file</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати файл тексту пісні</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="131"/>
         <source>Render the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворити мікс</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="132"/>
         <source>Check the track and the instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірити доріжку та інструмент</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="133"/>
         <source>Find the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти ноти</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="134"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкинути примарні ноти (тиша, просочування й шум)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="135"/>
         <source>Detect the drum hits</source>
-        <translation type="unfinished"></translation>
+        <translation>Виявити удари ударних</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="136"/>
         <source>Prepare the viewers and the encoder</source>
-        <translation type="unfinished"></translation>
+        <translation>Підготувати візуалізатори й кодер</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="137"/>
         <source>Render the audio of the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворити аудіо для відео</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="138"/>
         <source>Write the audio files</source>
-        <translation type="unfinished"></translation>
+        <translation>Записати аудіофайли</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="139"/>
         <source>Draw and encode the frames</source>
-        <translation type="unfinished"></translation>
+        <translation>Намалювати й закодувати кадри</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="140"/>
         <source>Join the image and the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>З&apos;єднати зображення й аудіо</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="141"/>
         <source>Read the harmony (NNLS Chroma)</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати гармонію (NNLS Chroma)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="142"/>
         <source>Choose the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати акорди</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="143"/>
         <source>Measure the sound of each bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Виміряти звучання кожного такту</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="144"/>
         <source>Find where the sections change</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти, де змінюються частини</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="145"/>
         <source>Name the sections by their repetitions</source>
-        <translation type="unfinished"></translation>
+        <translation>Назвати частини за їх повторами</translation>
     </message>
 </context>
 <context>
@@ -10515,168 +10583,168 @@ Existing works are not moved.</source>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
         <location filename="../viewers/strings/string_lanes.py" line="77"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="75"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Табулатура</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="76"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>Бій</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="80"/>
         <source>Arrow down: towards the floor. Arrow up: towards your face.</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрілка вниз: до підлоги. Стрілка вгору: до вашого обличчя.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="156"/>
         <source>No chords to strum in this part</source>
-        <translation type="unfinished"></translation>
+        <translation>У цій партії немає акордів для бою</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="82"/>
         <source>{ordinal} position</source>
-        <translation type="unfinished"></translation>
+        <translation>позиція {number}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="89"/>
         <source>the root</source>
-        <translation type="unfinished"></translation>
+        <translation>основний тон</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="91"/>
         <source>the {ordinal}</source>
-        <translation type="unfinished"></translation>
+        <translation>{number}-й ступінь</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="66"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Далі</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="73"/>
         <source>Suggested pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонований малюнок</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="88"/>
         <source>Double stop {note}: {place}</source>
-        <translation type="unfinished"></translation>
+        <translation>Подвійна нота {note}: {place}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="92"/>
         <source>CHORD</source>
-        <translation type="unfinished"></translation>
+        <translation>АКОРД</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="95"/>
         <source>{chord}: it is {role}</source>
-        <translation type="unfinished"></translation>
+        <translation>{chord}: це {role}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="99"/>
         <source>No chord to compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає акорду для порівняння</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="102"/>
         <source>POSITION</source>
-        <translation type="unfinished"></translation>
+        <translation>ПОЗИЦІЯ</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="104"/>
         <source>Open string</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрита струна</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
         <location filename="../viewers/strings/string_viewer.py" line="678"/>
         <source>Next {notes}</source>
-        <translation type="unfinished"></translation>
+        <translation>Далі {notes}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="117"/>
         <source>String {string}, open</source>
-        <translation type="unfinished"></translation>
+        <translation>Струна {string}, відкрита</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="119"/>
         <source>String {string}, finger {finger}</source>
-        <translation type="unfinished"></translation>
+        <translation>Струна {string}, палець {finger}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="120"/>
         <source>String {string}, fret {fret}, finger {finger}</source>
-        <translation type="unfinished"></translation>
+        <translation>Струна {string}, лад {fret}, палець {finger}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="324"/>
         <source>guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>гітара</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="324"/>
         <source>bass</source>
-        <translation type="unfinished"></translation>
+        <translation>бас</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="325"/>
         <source>ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>укулеле</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="326"/>
         <source>violin</source>
-        <translation type="unfinished"></translation>
+        <translation>скрипка</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="327"/>
         <source>This part has no {instrument} notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цій партії немає нот для інструмента: {instrument}.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="329"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть партію інструмента ({instrument}) або транскрибуйте її в меню «Партія».</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="647"/>
         <source>Sounding now</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить зараз</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="655"/>
         <source>Number: left-hand finger</source>
-        <translation type="unfinished"></translation>
+        <translation>Цифра: палець лівої руки</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="656"/>
         <source>Letter: note name</source>
-        <translation type="unfinished"></translation>
+        <translation>Літера: назва ноти</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="657"/>
         <source>Degree in the chord</source>
-        <translation type="unfinished"></translation>
+        <translation>Ступінь в акорді</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="666"/>
         <source>No notes to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає нот для показу</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="671"/>
         <source>Next {chord}, in {seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>Далі {chord}, за {seconds} с</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="684"/>
         <source>{note} open</source>
-        <translation type="unfinished"></translation>
+        <translation>{note} відкрита</translation>
     </message>
 </context>
 <context>
@@ -10684,140 +10752,144 @@ Existing works are not moved.</source>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="135"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>Інструмент, для якого читається партія</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
         <source>Tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>Стрій</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
         <source>Capo: moves the whole neck</source>
-        <translation type="unfinished"></translation>
+        <translation>Каподастр: зсуває весь гриф</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="154"/>
         <source>Suggest capo</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонувати каподастр</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="159"/>
         <source>Where on the neck the fingering is built</source>
-        <translation type="unfinished"></translation>
+        <translation>Де на грифі будується аплікатура</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>Пальці</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
         <source>Finger in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Палець у кожній точці</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Note name in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва ноти в кожній точці</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="167"/>
         <source>Intervals</source>
-        <translation type="unfinished"></translation>
+        <translation>Інтервали</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
         <source>Degree in the chord in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Ступінь в акорді в кожній точці</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>Бій</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
         <source>Suggested strumming</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонований бій</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Табулатура</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
         <source>Tablature lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжка табулатури</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
         <source>Strumming pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Малюнок бою</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
         <source>Compact: only the neck</source>
-        <translation type="unfinished"></translation>
+        <translation>Компактно: лише гриф</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
         <source>Suggest the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонувати лад каподастра, за якого найбільше акордів пісні звучать відкритими. Якщо акорди ще не прочитано, спершу їх розпізнають з аудіо.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
-        <source>Capo {fret}: {shapes} ({open} of {total} chords open)</source>
-        <translation type="unfinished"></translation>
+        <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
+        <translation>
+            <numerusform>Каподастр {fret}: {shapes} (відкритих акордів: {open} з %n)</numerusform>
+            <numerusform>Каподастр {fret}: {shapes} (відкритих акордів: {open} з %n)</numerusform>
+            <numerusform>Каподастр {fret}: {shapes} (відкритих акордів: {open} з %n)</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="222"/>
         <source>No capo</source>
-        <translation type="unfinished"></translation>
+        <translation>Без каподастра</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="224"/>
         <source>Capo {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>Каподастр {fret}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="229"/>
         <source>Automatic position</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматична позиція</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="235"/>
         <source>Position {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>Позиція {fret}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Suggested pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Запропонований малюнок</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Down only</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише вниз</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Down and up</source>
-        <translation type="unfinished"></translation>
+        <translation>Вниз і вгору</translation>
     </message>
 </context>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="500"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>Інструмент, для якого читається партія</translation>
     </message>
 </context>
 <context>
@@ -10825,7 +10897,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/takes_session.py" line="106"/>
         <source>Take {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>Дубль {number}</translation>
     </message>
 </context>
 <context>
@@ -10833,58 +10905,58 @@ Existing works are not moved.</source>
     <message>
         <location filename="../mixer/takes_strip.py" line="40"/>
         <source>Mute this take</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути звук цього дубля</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="42"/>
         <source>Play only this take</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворювати лише цей дубль</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="46"/>
         <source>Delete this take</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити цей дубль</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="87"/>
         <source>Delete take</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити дубль</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="88"/>
         <source>Delete &quot;{name}&quot;? The recording is removed from the work and this cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити «{name}»? Запис буде вилучено з твору, і це не можна скасувати.</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="133"/>
         <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Камера</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="136"/>
         <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
-        <translation type="unfinished"></translation>
+        <translation>Також записувати відео з цієї камери з кожним дублем; його можна додати до експортованого відео</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="157"/>
         <source>no camera</source>
-        <translation type="unfinished"></translation>
+        <translation>без камери</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="165"/>
         <location filename="../mixer/takes_strip.py" line="221"/>
         <source>No camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Без камери</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="218"/>
         <source>Takes ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>Дублі ({count})</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="219"/>
         <source>Recording...</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис...</translation>
     </message>
 </context>
 <context>
@@ -10892,75 +10964,75 @@ Existing works are not moved.</source>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="72"/>
         <source>Calibrate by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Калібрування стукотом</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="81"/>
         <source>Calibrate the latency by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкалібруйте затримку стукотом</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="83"/>
         <source>Press Start and tap along with the click, as exactly as you can. The first taps and the stray ones are discarded and the median is the input latency.</source>
-        <translation type="unfinished"></translation>
+        <translation>Натисніть «Почати» й стукайте в такт кліку якомога точніше. Перші й випадкові удари відкидаються, а медіана є затримкою входу.</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="87"/>
         <source>Keyboard (Space)</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура (пробіл)</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="89"/>
         <source>MIDI keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-клавіатура</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="91"/>
         <source>Microphone (a clap or a knock)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон (оплеск чи стукіт)</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="92"/>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="94"/>
         <source>Tap</source>
-        <translation type="unfinished"></translation>
+        <translation>Стукнути</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="97"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="145"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="154"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="146"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="155"/>
         <source>Taps: {count} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударів: {count} з {total}</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="99"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="153"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="154"/>
         <source>Not measured</source>
-        <translation type="unfinished"></translation>
+        <translation>Не виміряно</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="101"/>
         <source>not measured</source>
-        <translation type="unfinished"></translation>
+        <translation>не виміряно</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="103"/>
         <source>Use this value</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати це значення</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="105"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="212"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="213"/>
         <source>Input latency: {ms} ms</source>
-        <translation type="unfinished"></translation>
+        <translation>Затримка входу: {ms} мс</translation>
     </message>
 </context>
 <context>
@@ -10968,56 +11040,60 @@ Existing works are not moved.</source>
     <message>
         <location filename="../tasks/task_coordinator.py" line="69"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий твір</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося підготувати теку для нового твору.
+
+Подробиці: {detail}</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="81"/>
         <source>Import: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт: {name}</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="117"/>
         <source>There is nothing in progress for this work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для цього твору нічого не виконується.</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="154"/>
         <source>Replace the corrected lyrics?</source>
-        <translation type="unfinished"></translation>
+        <translation>Замінити виправлений текст пісні?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="155"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви виправили цей текст пісні вручну. Повторення створення тексту замінить його, і виправлення буде втрачено (копія залишиться в теці резервних копій твору). Продовжити?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="183"/>
         <source>Replace the corrected sections?</source>
-        <translation type="unfinished"></translation>
+        <translation>Замінити виправлені частини?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="184"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви виправили частини пісні вручну. Повторний пошук замінить їх, і виправлення буде втрачено (копія залишиться в теці резервних копій твору). Продовжити?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="237"/>
         <source>Create project</source>
-        <translation type="unfinished"></translation>
+        <translation>Створити проєкт</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося створити проєкт: твір залишається швидким у {path}.
+
+Подробиці: {error}</translation>
     </message>
 </context>
 <context>
@@ -11025,82 +11101,82 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/import_session.py" line="76"/>
         <source>Importing work</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт твору</translation>
     </message>
     <message>
         <location filename="../tasks/import_session.py" line="84"/>
         <source>Open work</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити твір</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="116"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміна темпу на {bpm} ударів за хвилину</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Reload the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезавантажити твір</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="143"/>
         <source>Separating instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділення інструментів</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="158"/>
         <source>Changing the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Зміна режиму</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="245"/>
         <source>Redoing: {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторне виконання: {step}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="247"/>
         <source>Generating score</source>
-        <translation type="unfinished"></translation>
+        <translation>Створення партитури</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="249"/>
         <source>Importing score</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпорт партитури</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="250"/>
         <source>Running: {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконується: {step}</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="48"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконується</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="50"/>
         <source>Pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Очікує</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="51"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>ОК</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="52"/>
         <source>Skipped</source>
-        <translation type="unfinished"></translation>
+        <translation>Пропущено</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="53"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="54"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>Не виконано</translation>
     </message>
 </context>
 <context>
@@ -11108,47 +11184,51 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/task_progress.py" line="157"/>
         <source>Run in background</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконувати у фоні</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="159"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="161"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../tasks/task_progress.py" line="278"/>
-        <source>{done} of {total} steps</source>
-        <translation type="unfinished"></translation>
+        <source>{done} of %n steps</source>
+        <translation>
+            <numerusform>Кроків: {done} з %n</numerusform>
+            <numerusform>Кроків: {done} з %n</numerusform>
+            <numerusform>Кроків: {done} з %n</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="300"/>
         <source>Something failed. Retry the step or close this window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Щось пішло не так. Повторіть крок або закрийте це вікно.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="302"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Щось пішло не так. Повторіть крок або відкрийте твір як є.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="304"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
-        <translation type="unfinished"></translation>
+        <translation>Триває робота. Ви можете й далі користуватися застосунком: завдання виконуються у фоні.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="306"/>
         <source>The task was cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Завдання скасовано.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="308"/>
         <source>Ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>Готово.</translation>
     </message>
 </context>
 <context>
@@ -11156,7 +11236,7 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/task_progress.py" line="74"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторити</translation>
     </message>
 </context>
 <context>
@@ -11164,38 +11244,39 @@ Details: {error}</source>
     <message>
         <location filename="../mixer/notes_button.py" line="91"/>
         <source>Show the notes of this track</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати ноти цієї доріжки</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="94"/>
         <source>Transcribe this track: its notes appear here when the job ends (follow it in the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати цю доріжку: її ноти з&apos;являться тут, коли завдання завершиться (стежте за ним на панелі завдань)</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="97"/>
         <source>Transcribing: waiting for its turn in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція: очікує своєї черги на панелі завдань</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="98"/>
         <source>Transcribing: {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція: {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="100"/>
         <source>The transcription failed: {error}
 Click to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція не вдалася: {error}
+Клацніть, щоб спробувати знову.</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="103"/>
         <source>Cannot transcribe it: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдається транскрибувати: {error}</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="104"/>
         <source>No notes yet: this track has not been transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>Нот ще немає: цю доріжку ще не транскрибовано</translation>
     </message>
 </context>
 <context>
@@ -11203,17 +11284,17 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/tracks_panel.py" line="258"/>
         <source>Show or hide the instruments found in Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати інструменти, знайдені в «Інше»</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="259"/>
         <source>Show or hide its pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати чи сховати її елементи</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="263"/>
         <source>I play</source>
-        <translation type="unfinished"></translation>
+        <translation>Я граю</translation>
     </message>
 </context>
 <context>
@@ -11221,7 +11302,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/tracks_panel.py" line="135"/>
         <source>Volume: {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Гучність: {percent} %</translation>
     </message>
 </context>
 <context>
@@ -11229,118 +11310,118 @@ Click to try again.</source>
     <message>
         <location filename="../ui/track_visuals.py" line="18"/>
         <source>Vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Вокал</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="19"/>
         <source>Lead vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Головний вокал</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="20"/>
         <source>Backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Бек-вокал</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="21"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударні</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="22"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас-барабан</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="23"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>Малий барабан</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="24"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>Томи</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="25"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>Хай-хет</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Ride cymbal</source>
-        <translation type="unfinished"></translation>
+        <translation>Тарілка райд</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="27"/>
         <source>Crash cymbal</source>
-        <translation type="unfinished"></translation>
+        <translation>Тарілка креш</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="28"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="29"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Гітара</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="30"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Фортепіано</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="31"/>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Інше</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="32"/>
         <location filename="../ui/track_visuals.py" line="41"/>
         <source>Percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Перкусія</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="35"/>
         <source>Keyboards</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавішні</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="36"/>
         <source>Fretted strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Струнні щипкові</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="37"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Смичкові</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="38"/>
         <source>Woodwinds</source>
-        <translation type="unfinished"></translation>
+        <translation>Дерев&apos;яні духові</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="39"/>
         <source>Brass</source>
-        <translation type="unfinished"></translation>
+        <translation>Мідні духові</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="40"/>
         <source>Harmonicas</source>
-        <translation type="unfinished"></translation>
+        <translation>Губні гармоніки</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="42"/>
         <source>Voices</source>
-        <translation type="unfinished"></translation>
+        <translation>Голоси</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="43"/>
         <source>For any part</source>
-        <translation type="unfinished"></translation>
+        <translation>Для будь-якої партії</translation>
     </message>
 </context>
 <context>
@@ -11353,7 +11434,7 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>M</source>
         <comment>mute</comment>
-        <translation type="unfinished"></translation>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="55"/>
@@ -11368,14 +11449,14 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="250"/>
         <location filename="../mixer/tracks_panel.py" line="252"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>вимк.</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="122"/>
         <location filename="../mixer/multitrack_view.py" line="119"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Mute this track</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнути звук цієї доріжки</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="123"/>
@@ -11384,221 +11465,221 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>S</source>
         <comment>solo</comment>
-        <translation type="unfinished"></translation>
+        <translation>S</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="124"/>
         <location filename="../mixer/multitrack_view.py" line="121"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Solo: hear only the soloed tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Соло: чути лише доріжки в соло</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="209"/>
         <source>What was found in Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Те, що знайдено в «Інше»</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="345"/>
         <location filename="../mixer/tracks_panel.py" line="355"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="346"/>
         <source>Everything sounds: the original recording, with Play along off</source>
-        <translation type="unfinished"></translation>
+        <translation>Усе звучить: оригінальний запис, «Я граю» вимкнено</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="349"/>
         <source>Without my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Без моєї партії</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="351"/>
         <source>Only my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише моя партія</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="374"/>
         <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Optimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізувати</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="415"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
-        <translation type="unfinished"></translation>
+        <translation>Вмикає «Я граю»: ваша партія стишується, щоб ви могли її зіграти</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="416"/>
         <source>Only your part sounds, to learn it</source>
-        <translation type="unfinished"></translation>
+        <translation>Звучить лише ваша партія, щоб її вивчити</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="530"/>
         <location filename="../mixer/tracks_panel.py" line="531"/>
         <source>Confirm: it is {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Підтвердити: це {name}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="534"/>
         <source>Remove: leave it inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Прибрати: залишити всередині {track}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="535"/>
         <source>Remove {name}: leave it inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Прибрати {name}: залишити всередині {track}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="539"/>
         <source>Return {name} to Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути {name} до «Інше»</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="542"/>
         <source>Add {name} back to {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати {name} назад до {track}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="556"/>
         <source>{name}: it is {candidate}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: це {candidate}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="559"/>
         <source>Recover {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити {name}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="582"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворює поточний мікс, швидкість і висоту у файл і програє цей файл: скористайтеся, якщо відтворення смикається</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="588"/>
         <source>Low guide, {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Тиха підказка, {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="590"/>
         <source>Muted: you play it</source>
-        <translation type="unfinished"></translation>
+        <translation>Без звуку: ви граєте її самі</translation>
     </message>
     <message numerus="yes">
         <location filename="../mixer/tracks_panel.py" line="594"/>
         <source>%n pieces</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n елемент</numerusform>
+            <numerusform>%n елементи</numerusform>
+            <numerusform>%n елементів</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="596"/>
         <source>Lead and backing</source>
-        <translation type="unfinished"></translation>
+        <translation>Основний і бек</translation>
     </message>
     <message numerus="yes">
         <location filename="../mixer/tracks_panel.py" line="599"/>
         <location filename="../mixer/tracks_panel.py" line="618"/>
         <source>%n instruments</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n інструмент</numerusform>
+            <numerusform>%n інструменти</numerusform>
+            <numerusform>%n інструментів</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="602"/>
         <source>{gain} dB from Other</source>
-        <translation type="unfinished"></translation>
+        <translation>{gain} дБ з «Інше»</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="606"/>
         <source>Notes ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти готові</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="614"/>
         <source>Doubtful: see below</source>
-        <translation type="unfinished"></translation>
+        <translation>Сумнівно: див. нижче</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="616"/>
         <source>Not confirmed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не підтверджено</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="620"/>
         <source>Recovered by you</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновлено вами</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="622"/>
         <source>Also in {tracks}</source>
-        <translation type="unfinished"></translation>
+        <translation>Також у {tracks}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="628"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кожна партія з нотами відтворює свій MIDI зі звуком свого інструмента. M, S і гучність кожної партії є на її доріжці.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="631"/>
         <source>Playing the original recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворюється оригінальний запис</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="633"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворюється мікс доріжок. M, S і гучність кожної доріжки є на її смузі.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Playing the mix of the tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворюється мікс доріжок</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікшування наживо. Якщо відтворення смикається, «Оптимізувати» відтворює готовий файл.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Optimizing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізація...</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Rendering the mix to a file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс відтворюється у файл.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="641"/>
         <source>Optimized</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізовано</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="641"/>
         <source>Playing the rendered file: the processor rests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворюється готовий файл: процесор відпочиває.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="642"/>
         <source>Optimize again</source>
-        <translation type="unfinished"></translation>
+        <translation>Оптимізувати знову</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="642"/>
         <source>Mixing live.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікшування наживо.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="647"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс, швидкість або висота змінилися: оптимізований файл більше не відповідає, і доріжки знову мікшуються наживо.</translation>
     </message>
 </context>
 <context>
@@ -11606,67 +11687,67 @@ Click to try again.</source>
     <message>
         <location filename="../player/transport.py" line="87"/>
         <source>Playback speed  ([ and ], \ resets)</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкість відтворення  ([ і ], \ скидає)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="89"/>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Транспонувати</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="96"/>
         <source>Set loop start here  (L)</source>
-        <translation type="unfinished"></translation>
+        <translation>Поставити початок циклу тут  (L)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="97"/>
         <source>Set loop end here  (L)</source>
-        <translation type="unfinished"></translation>
+        <translation>Поставити кінець циклу тут  (L)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="122"/>
         <source>More controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше елементів керування</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="127"/>
         <source>Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикл</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="145"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транспонування в пів тонах; темп іде за висотою, як на програвачі. Ctrl+0 прибирає його.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Транспонування в пів тонах; темп не змінюється. Ctrl+0 прибирає його.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="150"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота й темп пов&apos;язані: кожен пів тон також змінює швидкість, без артефактів. Клацніть, щоб знову розділити їх.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="152"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зв&apos;язати висоту й темп, як на програвачі: транспонування також змінює швидкість, без артефактів. Клацніть, щоб зв&apos;язати їх.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="156"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкість іде за транспонуванням, поки висота й темп пов&apos;язані. Роз&apos;єднайте їх, щоб задати її вільно.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="288"/>
         <source>Piano: {placement} ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>Фортепіано: {placement} ▾</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="290"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: {placement}  ({keys})</translation>
     </message>
 </context>
 <context>
@@ -11675,72 +11756,72 @@ Click to try again.</source>
         <location filename="../dialogs/tuner_dialog.py" line="105"/>
         <location filename="../dialogs/tuner_dialog.py" line="110"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Тюнер</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="132"/>
         <source>Reference A 1 Hz lower</source>
-        <translation type="unfinished"></translation>
+        <translation>Опорне «ля» на 1 Гц нижче</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="133"/>
         <source>Reference A 1 Hz higher</source>
-        <translation type="unfinished"></translation>
+        <translation>Опорне «ля» на 1 Гц вище</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="134"/>
         <source>A =</source>
-        <translation type="unfinished"></translation>
+        <translation>A =</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="138"/>
         <source>Reference pitch of the A4 note</source>
-        <translation type="unfinished"></translation>
+        <translation>Опорна висота ноти A4</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="142"/>
         <source>Chromatic, or the open strings of an instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Хроматичний або відкриті струни інструмента</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="172"/>
         <source>Chromatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Хроматичний</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="223"/>
         <source>Microphone: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон: {name}</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="224"/>
         <source>system default</source>
-        <translation type="unfinished"></translation>
+        <translation>типовий у системі</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="321"/>
         <source>In tune</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштовано точно</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="322"/>
         <source>Too high: tune it down</source>
-        <translation type="unfinished"></translation>
+        <translation>Занадто високо: знизьте стрій</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="323"/>
         <source>Too low: tune it up</source>
-        <translation type="unfinished"></translation>
+        <translation>Занадто низько: підвищте стрій</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="329"/>
         <source>Play a note near the microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Зіграйте ноту біля мікрофона</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="330"/>
         <source>The microphone is not available</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон недоступний</translation>
     </message>
 </context>
 <context>
@@ -11748,42 +11829,42 @@ Click to try again.</source>
     <message>
         <location filename="../player/tuning_control.py" line="34"/>
         <source>Detune 1 cent down</source>
-        <translation type="unfinished"></translation>
+        <translation>Розстроїти на 1 цент вниз</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="35"/>
         <source>Detune 1 cent up</source>
-        <translation type="unfinished"></translation>
+        <translation>Розстроїти на 1 цент вгору</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="36"/>
         <source>Cents</source>
-        <translation type="unfinished"></translation>
+        <translation>Центи</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="37"/>
         <source>Reference A 1 Hz lower</source>
-        <translation type="unfinished"></translation>
+        <translation>Опорне «ля» на 1 Гц нижче</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="38"/>
         <source>Reference A 1 Hz higher</source>
-        <translation type="unfinished"></translation>
+        <translation>Опорне «ля» на 1 Гц вище</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="39"/>
         <source>A =</source>
-        <translation type="unfinished"></translation>
+        <translation>A =</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="43"/>
         <source>Works are assumed to be at A = 440 Hz. The views keep showing the same notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Передбачається, що твори мають A = 440 Гц. Вигляди й далі показують ті самі ноти.</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="69"/>
         <source>Fine tuning: cents and reference A (432, 415...). Right click or Ctrl+Shift+0 resets</source>
-        <translation type="unfinished"></translation>
+        <translation>Тонке налаштування: центи й опорне «ля» (432, 415...). Правий клац або Ctrl+Shift+0 скидає</translation>
     </message>
 </context>
 <context>
@@ -11791,12 +11872,12 @@ Click to try again.</source>
     <message>
         <location filename="../work/video_frame.py" line="64"/>
         <source>Hide the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховати відео</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="93"/>
         <source>Audio only: this work has no video</source>
-        <translation type="unfinished"></translation>
+        <translation>Лише аудіо: у цього твору немає відео</translation>
     </message>
 </context>
 <context>
@@ -11804,37 +11885,37 @@ Click to try again.</source>
     <message>
         <location filename="../work/stage_bars.py" line="345"/>
         <source>All parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі партії</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="346"/>
         <source>Back to all the parts (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Назад до всіх партій (Escape)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="360"/>
         <source>in</source>
-        <translation type="unfinished"></translation>
+        <translation>в</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="374"/>
         <source>More options of this viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше параметрів цього візуалізатора</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="377"/>
         <source>Back to my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернутися до моєї партії</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
+        <location filename="../work/stage_bars.py" line="465"/>
         <source>Close the part and go back to all of them (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити партію й повернутися до всіх (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="464"/>
+        <location filename="../work/stage_bars.py" line="466"/>
         <source>Close this viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити цей візуалізатор</translation>
     </message>
 </context>
 <context>
@@ -11842,167 +11923,167 @@ Click to try again.</source>
     <message>
         <location filename="../viewers/viewer_menus.py" line="57"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Фортепіано</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="58"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Нотний стан</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="59"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="60"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Табулатура</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="61"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Гітара</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="62"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Бас</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="63"/>
         <source>Ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>Укулеле</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="64"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Смичкові</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="65"/>
         <source>Keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіші</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="66"/>
         <source>Valves</source>
-        <translation type="unfinished"></translation>
+        <translation>Вентилі</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="67"/>
         <source>Slide</source>
-        <translation type="unfinished"></translation>
+        <translation>Куліса</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="68"/>
         <source>Harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Губна гармоніка</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="69"/>
         <source>Bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>Бандонеон</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="70"/>
         <source>Button accordion</source>
-        <translation type="unfinished"></translation>
+        <translation>Баян</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="71"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Ударні</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="72"/>
         <source>Voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Голос</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="73"/>
         <source>Karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Караоке</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="104"/>
         <source>this part has no pitches to read here</source>
-        <translation type="unfinished"></translation>
+        <translation>у цій партії немає висот для читання тут</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="105"/>
         <source>this part has no drum hits to read here</source>
-        <translation type="unfinished"></translation>
+        <translation>у цій партії немає ударів для читання тут</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="106"/>
         <source>already on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>уже на сцені</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="114"/>
         <source>Full mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Увесь мікс</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="163"/>
         <source>Transcribing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрипція...</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="165"/>
         <source>Has notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Є ноти</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="168"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Нот ще немає</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="172"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="173"/>
         <source>Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="174"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="204"/>
         <source>Read in another instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Читати на іншому інструменті</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="207"/>
         <source>{viewer} (its own viewer)</source>
-        <translation type="unfinished"></translation>
+        <translation>{viewer} (власний візуалізатор)</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="222"/>
         <source>Parts on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>Партії на сцені</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="272"/>
         <source>Transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="274"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Транскрибувати цю партію (виконується на панелі завдань)</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="309"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>Партія</translation>
     </message>
 </context>
 <context>
@@ -12010,12 +12091,12 @@ Click to try again.</source>
     <message>
         <location filename="visualization_strings.py" line="7"/>
         <source>Drag the handles to align the keyboard with the video. Double click a handle to reset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягніть маркери, щоб вирівняти клавіатуру з відео. Двічі клацніть маркер, щоб скинути.</translation>
     </message>
     <message>
         <location filename="visualization_strings.py" line="9"/>
         <source>Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>Колесо: перемотування. Ctrl+колесо: скільки майбутнього видно. Перетягування: прокрутка. Клац: вибрати ноту. Shift+клац: додати чи прибрати. Ctrl+перетягування: вибрати рамкою. Правий клац: змінити руку.</translation>
     </message>
 </context>
 <context>
@@ -12023,88 +12104,88 @@ Click to try again.</source>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="135"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="136"/>
         <source>The notes on a pitch grid with the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти на сітці висот разом із клавіатурою</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="138"/>
         <source>Karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Караоке</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="139"/>
         <source>The lyrics, karaoke style</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні у стилі караоке</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="141"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидва</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="142"/>
         <source>The roll with the karaoke beside it</source>
-        <translation type="unfinished"></translation>
+        <translation>Піаноролл із караоке поруч</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Both with lyrics, Roll without</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидва з текстом, піаноролл без</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="149"/>
         <source>Show the lyrics on the bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати текст на смугах</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="153"/>
         <location filename="../viewers/song_viewer_options.py" line="159"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімк.</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Original curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Оригінальна крива</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="155"/>
         <source>Show the pitch of the original voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати висоту оригінального голосу</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="162"/>
         <source>My voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Мій голос</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="168"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимк.</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="204"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мій голос малюється над смугами, а не над піанороллом. Клацніть, щоб повернутися до «Смуг» і ввімкнути його.</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="207"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
-        <translation type="unfinished"></translation>
+        <translation>Для «Мій голос» потрібен піаноролл: виберіть «Піаноролл» чи «Обидва».</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="208"/>
         <source>Sing into the microphone and see your pitch over the bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Співайте в мікрофон і дивіться свою висоту над смугами</translation>
     </message>
 </context>
 <context>
@@ -12112,145 +12193,149 @@ Click to try again.</source>
     <message>
         <location filename="../work/wait_panel.py" line="106"/>
         <source>Reset counts</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути лічильники</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="106"/>
         <source>Clear hits and wrong notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити влучання й хибні ноти.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="111"/>
         <source>Hand to practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Рука для тренування</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="112"/>
         <source>Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>Допуск</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="113"/>
         <source>Advance with</source>
-        <translation type="unfinished"></translation>
+        <translation>Рухатися далі за допомогою</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="118"/>
         <source>WAIT MODE</source>
-        <translation type="unfinished"></translation>
+        <translation>РЕЖИМ ОЧІКУВАННЯ</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="120"/>
         <source>Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing or play it into the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворення зупиняється на кожному акорді вашої руки, доки ви не зіграєте його на MIDI-клавіатурі чи не заспіваєте або зіграєте в мікрофон.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="130"/>
         <source>Stop at each chord until you play it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинятися на кожному акорді, доки ви його не зіграєте.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="134"/>
         <source>How far apart the notes of a chord may be to count as well played. Saved with the loop that is set.</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскільки далеко одна від одної можуть бути ноти акорду, щоб зарахуватися як добре зіграні. Зберігається із заданим циклом.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="142"/>
         <location filename="../work/wait_panel.py" line="176"/>
         <source>MIDI keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-клавіатура</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="144"/>
         <source>What moves the wait forward. The microphone picks up the speakers: use headphones.</source>
-        <translation type="unfinished"></translation>
+        <translation>Що рухає очікування далі. Мікрофон вловлює колонки: користуйтеся навушниками.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="170"/>
         <source>Both hands</source>
-        <translation type="unfinished"></translation>
+        <translation>Обидві руки</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="170"/>
         <location filename="../work/wait_panel.py" line="211"/>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Права рука</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="171"/>
         <location filename="../work/wait_panel.py" line="211"/>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліва рука</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="177"/>
         <source>Microphone: voice or single-note instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон: голос чи одноголосний інструмент</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="178"/>
         <source>Microphone: acoustic piano (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікрофон: акустичне фортепіано (експериментально)</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="206"/>
         <source>Section done: {line}</source>
-        <translation type="unfinished"></translation>
+        <translation>Фрагмент пройдено: {line}</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="214"/>
-        <source>{hand}: {hits} hits, {wrong} wrong, {accuracy} %</source>
-        <translation type="unfinished"></translation>
+        <source>{hand}: hits {hits}, wrong {wrong}, {accuracy} %</source>
+        <translation>{hand}: влучань {hits}, помилок {wrong}, {accuracy} %</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/wait_panel.py" line="223"/>
+        <source>Chords: %n of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
+        <translation>
+            <numerusform>Акорди: добре зіграно %n з {total} ({accuracy} %)  ·  серія {current} (найкраща {best})</numerusform>
+            <numerusform>Акорди: добре зіграно %n з {total} ({accuracy} %)  ·  серія {current} (найкраща {best})</numerusform>
+            <numerusform>Акорди: добре зіграно %n з {total} ({accuracy} %)  ·  серія {current} (найкраща {best})</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="216"/>
         <source>nothing played yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/wait_panel.py" line="223"/>
-        <source>Chords: {ok} of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
-        <translation type="unfinished"></translation>
+        <translation>ще нічого не зіграно</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="229"/>
         <source>Stop wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити режим очікування</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="229"/>
         <source>Start wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати режим очікування</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="232"/>
         <source>Off. The recording plays normally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимк. Запис відтворюється як зазвичай.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="234"/>
         <source>There are no notes of this hand in the section.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цьому фрагменті немає нот цієї руки.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="236"/>
         <source>Waiting for you to play the chord.</source>
-        <translation type="unfinished"></translation>
+        <translation>Чекаю, поки ви зіграєте акорд.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="238"/>
         <source>Listening to the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Слухаю мікрофон.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="241"/>
         <source>Keyboard: {port}</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура: {port}</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="242"/>
         <source>No MIDI keyboard connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-клавіатуру не підключено.</translation>
     </message>
 </context>
 <context>
@@ -12258,265 +12343,264 @@ Click to try again.</source>
     <message>
         <location filename="../work/panels.py" line="414"/>
         <source>STEPS</source>
-        <translation type="unfinished"></translation>
+        <translation>КРОКИ</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="417"/>
         <source>SINGLE STEPS</source>
-        <translation type="unfinished"></translation>
+        <translation>ОКРЕМІ КРОКИ</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="424"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділити інструменти</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="425"/>
         <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Розділяє вокал, ударні, бас, гітару й фортепіано на окремі доріжки й транскрибує фортепіано окремо, щоб у партитуру не потрапили інші інструменти</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="433"/>
         <source>Change the mode...</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити режим...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="444"/>
         <source>SCORE</source>
-        <translation type="unfinished"></translation>
+        <translation>ПАРТИТУРА</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="445"/>
         <source>Import score...</source>
-        <translation type="unfinished"></translation>
+        <translation>Імпортувати партитуру...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="446"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>Читає друковану чи сканову партитуру (PDF або зображення) оптичним розпізнаванням або цифрову (MusicXML, MuseScore, MEI, ABC, Humdrum) у MusicXML і MIDI</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="450"/>
         <source>Tempo...</source>
-        <translation type="unfinished"></translation>
+        <translation>Темп...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="451"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінює темп відтворення цієї партитури (удари за хвилину) і знову відтворює ноти й аудіо</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="455"/>
         <source>Convert to project...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на проєкт...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="460"/>
         <source>HARMONY</source>
-        <translation type="unfinished"></translation>
+        <translation>ГАРМОНІЯ</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="463"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Визначає акорди пісні в аудіо, без GPU. Вони показуються в ряду акордів лінійки мультитрека й у таблиці акордів</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="466"/>
         <source>Find the sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Знайти частини</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="467"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Знаходить куплети, приспіви й інші частини пісні та називає їх за акордами й текстом</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="470"/>
         <source>Chord sheet...</source>
-        <translation type="unfinished"></translation>
+        <translation>Таблиця акордів...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="471"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
-        <translation type="unfinished"></translation>
+        <translation>Акорди й текст пісні на сторінці, щоб читати, друкувати чи експортувати  (Ctrl+Shift+C)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="476"/>
         <source>EXPORT</source>
-        <translation type="unfinished"></translation>
+        <translation>ЕКСПОРТ</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="478"/>
         <source>Video...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="479"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Створює відео MP4 з візуалізаторами, поточним міксом, швидкістю й транспонуванням, наприклад караоке без вашого інструмента</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="482"/>
         <source>Audio...</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="483"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігає поточний мікс і/або розділені доріжки у файлах WAV, FLAC чи MP3 з поточною швидкістю й транспонуванням</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="486"/>
         <source>MIDI...</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="487"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Один файл MIDI з доріжкою на кожну партію з нотами, а також темп і маркери</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="490"/>
         <source>MusicXML...</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="490"/>
         <source>The score of all the parts as MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Партитура всіх партій у MusicXML</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="492"/>
         <source>DAWproject...</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWproject...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="493"/>
         <source>A project for Bitwig, Studio One and other DAWs: the stems as audio, the MIDI of each part, the tempo and the markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт для Bitwig, Studio One та інших DAW: стеми як аудіо, MIDI кожної партії, темп і маркери</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="496"/>
         <source>Work package...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет твору...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="497"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл .zapada з мікшером, циклами, маркерами, примітками, нотами, текстом пісні, акордами й структурою, щоб відкрити цей твір в іншій Zapada Studio</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="500"/>
         <source>Include the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Включити аудіо</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="501"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
-        <translation type="unfinished"></translation>
+        <translation>Включає в пакет аудіо й стеми. Без них пакет малий, а Zapada Studio під час імпорту знову завантажує аудіо за його посиланням</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="515"/>
         <source>AUDIO</source>
-        <translation type="unfinished"></translation>
+        <translation>АУДІО</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="517"/>
         <source>Clean the audio...</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити аудіо...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="518"/>
         <source>Takes out the mains hum, the background noise and the clicks of the original audio, without AI, in a separate file you can compare with the original</source>
-        <translation type="unfinished"></translation>
+        <translation>Прибирає мережевий гул, фоновий шум і клацання з оригінального аудіо, без ШІ, в окремий файл, який можна порівняти з оригіналом</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="551"/>
         <source>Runs in order: {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>Виконуються по черзі: {steps}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="554"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Більше нічого виконувати: відсутні кроки вже на панелі завдань</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="557"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зараз нічого не можна виконати: {steps} чекають на крок, який не може виконатися (див. панель завдань)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="561"/>
         <source>Nothing is missing: every step of this work is done</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого не бракує: усі кроки цього твору виконано</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="568"/>
         <source>Read the chords again</source>
-        <translation type="unfinished"></translation>
+        <translation>Прочитати акорди знову</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="568"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="595"/>
         <source>Wait until the jobs of this work in the Jobs panel end</source>
-        <translation type="unfinished"></translation>
+        <translation>Дочекайтеся завершення завдань цього твору на панелі завдань</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="596"/>
         <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
-        <translation type="unfinished"></translation>
+        <translation>Фортепіано соло, гурт чи оркестр: змінює спосіб створення нот, тексту пісні й партитури, без повторного розділення інструментів</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="601"/>
         <source>Mode: {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим: {mode}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="601"/>
         <source>Mode: not chosen yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим: ще не вибрано</translation>
     </message>
 </context>
 <context>
     <name>WorkChips</name>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/mix_view.py" line="151"/>
-        <source>1 track</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mixer/mix_view.py" line="151"/>
-        <source>{count} tracks</source>
-        <translation type="unfinished"></translation>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%n доріжка</numerusform>
+            <numerusform>%n доріжки</numerusform>
+            <numerusform>%n доріжок</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="154"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Запис без розділення: «Розділити інструменти» на панелі «Твір»</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="156"/>
         <source>Notes: {parts}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти: {parts}</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="157"/>
         <source>Tracks with transcribed notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки з транскрибованими нотами</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="158"/>
         <source>Score</source>
-        <translation type="unfinished"></translation>
+        <translation>Партитура</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="159"/>
         <source>Show the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати нотний стан</translation>
     </message>
 </context>
 <context>
@@ -12525,397 +12609,399 @@ Click to try again.</source>
         <location filename="../viewers/strings/string_viewer.py" line="321"/>
         <location filename="../work/work_sources.py" line="425"/>
         <source>Loading notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантаження нот...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="323"/>
         <location filename="../work/work_sources.py" line="476"/>
         <source>Could not load the notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося завантажити ноти.</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="224"/>
         <source>Tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Темп</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="227"/>
         <location filename="../work/work_actions.py" line="246"/>
         <source>This work has jobs in progress: wait for them to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору є незавершені завдання: дочекайтеся їх завершення.</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="232"/>
         <source>Beats per minute (quarter notes):</source>
-        <translation type="unfinished"></translation>
+        <translation>Удари за хвилину (четвертні ноти):</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="243"/>
         <source>Convert to project</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на проєкт</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="248"/>
         <source>Project name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва проєкту:</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="256"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося перетворити твір на проєкт.
+
+Подробиці: {detail}</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="260"/>
         <source>Work converted to a project: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Твір перетворено на проєкт: {path}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="44"/>
         <source>Move to left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до лівої руки</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="45"/>
         <source>Move to right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити до правої руки</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="46"/>
         <source>Swap hands</source>
-        <translation type="unfinished"></translation>
+        <translation>Поміняти руки</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="63"/>
         <source>Could not save the hand changes: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти зміни рук: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="110"/>
         <source>Nothing to undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Нема що скасовувати</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="114"/>
         <source>Nothing to redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Нема що повторювати</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="143"/>
         <source>New marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Новий маркер</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="144"/>
         <source>Marker name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва маркера:</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="150"/>
         <source>Marker added at {time}</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркер додано в {time}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="161"/>
         <source>There are no marked bars to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає позначених тактів для скасування.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="166"/>
         <source>Turn on Sync in the staff viewer to mark the measures.</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкніть «Синхронізацію» у візуалізаторі нотного стану, щоб позначати такти.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="183"/>
         <source>There is no A-B loop to save: set A and B with the L key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає циклу A-B для збереження: задайте A і B клавішею L.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="185"/>
         <source>Save loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти цикл</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="186"/>
         <source>Loop name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва циклу:</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="202"/>
         <source>Drag the handles to align the keyboard with the video.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягніть маркери, щоб вирівняти клавіатуру з відео.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="214"/>
         <source>Keyboard alignment reset to full width.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирівнювання клавіатури скинуто до повної ширини.</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="84"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт відео до {path}: стежте за ним на панелі завдань</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="111"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт аудіо до {path}: стежте за ним на панелі завдань</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="115"/>
         <source>Export MIDI of all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати MIDI усіх партій</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="116"/>
         <source>MIDI files (*.mid)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файли MIDI (*.mid)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="122"/>
         <source>Export DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати DAWproject</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="123"/>
         <source>DAWproject (*.dawproject)</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWproject (*.dawproject)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="129"/>
         <source>Export work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати пакет твору</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="130"/>
         <source>Zapada work package (*.zapada)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пакет твору Zapada (*.zapada)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="147"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Експорт до {path}: стежте за ним на панелі завдань</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="222"/>
         <source>Rename section</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати частину</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="223"/>
         <source>Name of the section:</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва частини:</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="239"/>
         <source>Could not save the sections: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти частини: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_layout.py" line="93"/>
         <source>Fullscreen keyboard: {placement}</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура на весь екран: {placement}</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="54"/>
         <source>Playing the original audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворюється оригінальне аудіо.</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="64"/>
         <source>Listening: {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>Прослуховування: {mode}</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="94"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворюються ноти «{source}» живим фортепіано.</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="104"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворення MIDI «{source}» за допомогою FluidSynth...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="112"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI «{source}» готовий ({file}, у кеші твору).</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="126"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворення MIDI кожної партії зі звуком її інструмента...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="139"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
-        <translation type="unfinished"></translation>
+        <translation>Відтворення MIDI кожної партії: {done} з {total}...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="150"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Партій у MIDI: {count}. Кожна грає на своїй доріжці мікшера.</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="164"/>
         <source>There is no note source to listen to: run a transcription first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає джерела нот для прослуховування: спершу виконайте транскрипцію.</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="80"/>
         <source>Could not save the lyrics language: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти мову тексту пісні: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="132"/>
         <source>Open lyrics file</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити файл тексту пісні</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="133"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні (*.lrc *.txt);;Усі файли (*)</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="195"/>
         <source>Language of the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Мова тексту пісні</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="196"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть мову тексту пісні: слова розставляються в часі за моделлю цієї мови.</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="206"/>
         <source>Lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст пісні: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="123"/>
         <location filename="../work/work_sources.py" line="266"/>
         <source>Mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Мікс</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="131"/>
         <source>the instrument of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>інструмент партії</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="284"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося обчислити спектрограму доріжки {track}: {error}. Показано мікс; виберіть доріжку знову, щоб повторити.</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="292"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обчислення спектрограми доріжки {track}. Поки що показано мікс.</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="457"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нот ще немає: виконайте кроки на панелі завдань.</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="469"/>
         <source>Could not read the notes of {source}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати ноти з {source}: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="659"/>
         <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Нот ще немає: транскрибуйте їх у меню «Партія»</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="672"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув октави {octaves:+d}: деякі ноти не підходять цьому інструменту</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="739"/>
         <source>Notes: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти: {source}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="241"/>
         <source>Tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Доріжки</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="242"/>
         <source>Markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Маркери</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="243"/>
         <source>Annotations</source>
-        <translation type="unfinished"></translation>
+        <translation>Примітки</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="244"/>
         <source>Loops</source>
-        <translation type="unfinished"></translation>
+        <translation>Цикли</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="245"/>
         <source>Practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Практика</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="246"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="247"/>
         <source>Work</source>
-        <translation type="unfinished"></translation>
+        <translation>Твір</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="544"/>
         <source>Notes of {track} on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>Ноти доріжки {track} на сцені</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="786"/>
         <source>Could not read the saved view: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося прочитати збережений вигляд: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="861"/>
         <source>Could not save the view: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти вигляд: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="915"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Аудіо цього твору не знайдено. Запустіть zapada-studio fetch знову.</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="924"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Відео цього твору не знайдено (проксі {proxy}). Запустіть zapada-studio fetch знову.</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="928"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
-        <translation type="unfinished"></translation>
+        <translation>Проксі для редагування відсутній: відтворюється оригінал (покадрові кроки будуть не миттєвими).</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="934"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>У цього твору немає відтвореного аудіо: ноти показано, але звуку немає. Встановіть fluidsynth і звуковий банк General MIDI, а потім імпортуйте файл знову.</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="1109"/>
         <source>Keyboard: full width</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура: на всю ширину</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="1110"/>
         <source>Keyboard: manual alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавіатура: ручне вирівнювання</translation>
     </message>
 </context>
 </TS>

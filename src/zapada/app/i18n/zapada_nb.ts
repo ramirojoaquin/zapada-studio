@@ -6,57 +6,57 @@
     <message>
         <location filename="../dialogs/about_dialog.py" line="63"/>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Versjon %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="65"/>
         <source>Created by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Laget av %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="78"/>
         <source>Zapada Studio is free software under the %1, version 3 or (at your option) any later version.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio er fri programvare under %1, versjon 3 eller (om du vil) en senere versjon.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="79"/>
         <source>GNU General Public License</source>
-        <translation type="unfinished"></translation>
+        <translation>GNU General Public License</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="84"/>
         <source>It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal project: there is no obligation to provide support, fixes or updates.</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmet leveres helt uten garanti, så langt loven tillater det (GPL, avsnitt 15). Det er et personlig prosjekt: det er ingen plikt til å gi støtte, rettelser eller oppdateringer.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="87"/>
         <source>Contact: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontakt: %1</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="91"/>
         <source>Support Zapada Studio on GitHub Sponsors</source>
-        <translation type="unfinished"></translation>
+        <translation>Støtt Zapada Studio på GitHub Sponsors</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="96"/>
         <source>Donations are voluntary and do not buy support. They help keep the project going.</source>
-        <translation type="unfinished"></translation>
+        <translation>Donasjoner er frivillige og gir ikke rett til støtte. De hjelper til med å holde prosjektet i gang.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="103"/>
         <source>Built with open source software, models and data</source>
-        <translation type="unfinished"></translation>
+        <translation>Laget med åpen kildekode-programvare, modeller og data</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="108"/>
         <source>Each license was checked against its official source. &quot;Unconfirmed&quot; marks what could not be checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hver lisens er kontrollert mot den offisielle kilden. «Ubekreftet» viser det som ikke kunne kontrolleres.</translation>
     </message>
     <message>
         <location filename="../dialogs/about_dialog.py" line="192"/>
         <source>%1 (unconfirmed)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (ubekreftet)</translation>
     </message>
 </context>
 <context>
@@ -64,127 +64,127 @@
     <message>
         <location filename="../tasks/step_labels.py" line="47"/>
         <source>Importing</source>
-        <translation type="unfinished"></translation>
+        <translation>Importerer</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="48"/>
         <source>Detecting the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>Finner ut hva slags verk det er</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="49"/>
         <source>Separating instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="50"/>
         <source>Sorting the separated tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Sorterer de adskilte sporene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="51"/>
         <source>Transcribing audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="52"/>
         <source>Transcribing the piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer pianoet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="53"/>
         <source>Analyzing the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Analyserer spektrogrammet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="54"/>
         <source>Computing the spectrogram of a track</source>
-        <translation type="unfinished"></translation>
+        <translation>Beregner spektrogrammet for et spor</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="55"/>
         <source>Reading the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Leser akkordene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="56"/>
         <source>Finding the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Finner delene i låten</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="57"/>
         <source>Generating the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Lager partituret</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="58"/>
         <source>Importing the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Importerer partituret</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
         <source>Separating the vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller vokalen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="60"/>
         <source>Transcribing the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer teksten</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="61"/>
         <source>Separating the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller trommesettet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
         <source>Optimizing the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliserer miksen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="63"/>
         <source>Separating the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller de andre instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
         <source>Transcribing the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="65"/>
         <source>Exporting the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporterer videoen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="66"/>
         <source>Exporting the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporterer lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>
         <source>Cleaning the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydder opp i lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="68"/>
         <source>Exporting the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporterer verket</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="69"/>
         <source>Installing the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Installerer KI-motoren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="70"/>
         <source>Installing a program</source>
-        <translation type="unfinished"></translation>
+        <translation>Installerer et program</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="186"/>
         <source>Transcribing {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer {part}</translation>
     </message>
 </context>
 <context>
@@ -192,42 +192,42 @@
     <message>
         <location filename="../work/annotations_panel.py" line="42"/>
         <source>Annotation</source>
-        <translation type="unfinished"></translation>
+        <translation>Merknad</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="46"/>
         <source>What to remember here</source>
-        <translation type="unfinished"></translation>
+        <translation>Hva du vil huske her</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="51"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Hele verket</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="56"/>
         <source>Annotation at {position}</source>
-        <translation type="unfinished"></translation>
+        <translation>Merknad ved {position}</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="59"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Posisjon</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="60"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="61"/>
         <source>Author</source>
-        <translation type="unfinished"></translation>
+        <translation>Forfatter</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="62"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemme</translation>
     </message>
 </context>
 <context>
@@ -235,47 +235,47 @@
     <message>
         <location filename="../work/annotations_panel.py" line="89"/>
         <source>Add here</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg til her</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="90"/>
         <source>Note at the current position, or over the loop if there is one</source>
-        <translation type="unfinished"></translation>
+        <translation>Merknad ved gjeldende posisjon, eller over løkka hvis det finnes en</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="92"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Rediger</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="93"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="97"/>
         <source>No annotations yet. Add one to leave a note on a moment or a stretch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen merknader ennå. Legg til en for å skrive en merknad om et øyeblikk eller en passasje.</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="105"/>
         <source>Double click a note to jump to it. They travel in the work package.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dobbeltklikk på en merknad for å hoppe til den. De følger med i verkspakken.</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="132"/>
         <source>(no text)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ingen tekst)</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete annotation</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett merknad</translation>
     </message>
     <message>
         <location filename="../work/annotations_panel.py" line="186"/>
         <source>Delete the selected annotation?</source>
-        <translation type="unfinished"></translation>
+        <translation>Vil du slette den valgte merknaden?</translation>
     </message>
 </context>
 <context>
@@ -284,129 +284,132 @@
         <location filename="../dialogs/audio_export_dialog.py" line="75"/>
         <location filename="../dialogs/audio_export_dialog.py" line="78"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter lyd</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="80"/>
         <source>The current mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjeldende miks</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="99"/>
         <location filename="../dialogs/audio_export_dialog.py" line="164"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Hele verket</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="105"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg ...</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="124"/>
         <location filename="../dialogs/audio_export_dialog.py" line="137"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="125"/>
         <source>Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Format</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="126"/>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation>Område</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="127"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Mappe</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="128"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="157"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>på</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="160"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="173"/>
         <source>Loop A-B</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkke A-B</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="175"/>
         <source>Loop {start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkke {start} til {end}</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="180"/>
         <source>Mark an A-B loop first (press L)</source>
-        <translation type="unfinished"></translation>
+        <translation>Merk en A-B-løkke først (trykk L)</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="186"/>
         <source>The mix is the original recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Miksen er originalopptaket</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="188"/>
         <source>The mix is the current track mix (Play along, volumes, mutes, pan and equalizer)</source>
-        <translation type="unfinished"></translation>
+        <translation>Miksen er gjeldende spormiks (Spill med, volum, demping, panorering og equalizer)</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="190"/>
         <source>at {percent}% speed</source>
-        <translation type="unfinished"></translation>
+        <translation>med {percent} % hastighet</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/audio_export_dialog.py" line="192"/>
         <source>transposed {semitones:+d} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>transponert {semitones:+d} halvtone</numerusform>
+            <numerusform>transponert {semitones:+d} halvtoner</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="195"/>
         <source>pitch and tempo coupled</source>
-        <translation type="unfinished"></translation>
+        <translation>tonehøyde og tempo koblet sammen</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="202"/>
         <source>Save the audio in</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre lyden i</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="220"/>
         <source>Choose the mix or at least one track</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg miksen eller minst ett spor</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="223"/>
         <source>Choose the folder where to save the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg mappen der lyden skal lagres</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="225"/>
         <source>Choose a folder inside your home folder (for example music), not the home folder itself</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg en mappe inne i hjemmemappen din (for eksempel musikk), ikke selve hjemmemappen</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="228"/>
         <source>Write a name for the files</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv inn et navn på filene</translation>
     </message>
     <message>
         <location filename="../dialogs/audio_export_dialog.py" line="245"/>
         <source>Export audio: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter lyd: {work}</translation>
     </message>
 </context>
 <context>
@@ -414,135 +417,135 @@
     <message>
         <location filename="../work/panels.py" line="360"/>
         <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg MIDI eller Begge i linja under for å høre den valgte kilden.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="365"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>Original</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="367"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="369"/>
         <source>BALANCE IN BOTH</source>
-        <translation type="unfinished"></translation>
+        <translation>BALANSE I BEGGE</translation>
     </message>
 </context>
 <context>
     <name>ChordControls</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="162"/>
         <location filename="../viewers/score/chord_controls.py" line="33"/>
         <location filename="../viewers/score/chord_controls.py" line="64"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
+        <location filename="../viewers/score/chord_controls.py" line="34"/>
+        <source>Chord names (Am)</source>
+        <translation>Akkordnavn (Am)</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="155"/>
-        <location filename="../viewers/score/chord_controls.py" line="34"/>
-        <source>Chord names (Am)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="35"/>
+        <source>Degrees</source>
+        <translation>Trinn</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
-        <location filename="../viewers/score/chord_controls.py" line="35"/>
-        <source>Degrees</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <source>Roman numerals in the key (vi)</source>
+        <translation>Romertall i tonearten (vi)</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
-        <location filename="../viewers/score/chord_controls.py" line="36"/>
-        <source>Roman numerals in the key (vi)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../viewers/score/chord_controls.py" line="37"/>
+        <source>Both</source>
+        <translation>Begge</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
-        <location filename="../viewers/score/chord_controls.py" line="37"/>
-        <source>Both</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="159"/>
         <location filename="../viewers/score/chord_controls.py" line="38"/>
         <source>Name and degree (Am · vi)</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn og trinn (Am · vi)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../viewers/score/chord_controls.py" line="39"/>
+        <source>Simplify</source>
+        <translation>Forenkle</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="164"/>
-        <location filename="../viewers/score/chord_controls.py" line="39"/>
-        <source>Simplify</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="165"/>
         <location filename="../viewers/score/chord_controls.py" line="40"/>
         <source>Reduce each chord to its triad</source>
-        <translation type="unfinished"></translation>
+        <translation>Reduser hver akkord til treklangen</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="170"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="169"/>
         <location filename="../viewers/score/chord_controls.py" line="66"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="27"/>
         <location filename="../viewers/score/chord_controls.py" line="62"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyd</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="28"/>
         <source>Chords read from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder lest fra lyden</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="29"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="30"/>
         <source>Chords read from the transcribed notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder lest fra de transkriberte notene</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="48"/>
         <source>Read chords from audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkorder fra lyden</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_controls.py" line="49"/>
         <source>Find the chords in the recording (runs in the background, takes about a second a minute)</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn akkordene i opptaket (kjører i bakgrunnen, tar omtrent ett sekund per minutt)</translation>
     </message>
 </context>
 <context>
     <name>ChordFacts</name>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Root</source>
-        <translation type="unfinished"></translation>
+        <translation>Grunntone</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="225"/>
+        <location filename="../viewers/score/chord_panel.py" line="221"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Posisjon</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="226"/>
+        <location filename="../viewers/score/chord_panel.py" line="222"/>
         <source>Sounding</source>
-        <translation type="unfinished"></translation>
+        <translation>Klingende</translation>
     </message>
 </context>
 <context>
@@ -550,290 +553,292 @@
     <message>
         <location filename="../viewers/score/chord_panel.py" line="31"/>
         <source>Root position</source>
-        <translation type="unfinished"></translation>
+        <translation>Grunnstilling</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="32"/>
         <source>First inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Første omvending</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="33"/>
         <source>Second inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Andre omvending</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="34"/>
         <source>Third inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Tredje omvending</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="35"/>
         <source>Inversion</source>
-        <translation type="unfinished"></translation>
+        <translation>Omvending</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="38"/>
         <source>Major</source>
-        <translation type="unfinished"></translation>
+        <translation>Dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="39"/>
         <source>Minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="40"/>
         <source>Dominant</source>
-        <translation type="unfinished"></translation>
+        <translation>Dominant</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="41"/>
         <source>Diminished</source>
-        <translation type="unfinished"></translation>
+        <translation>Forminsket</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="42"/>
         <source>Half-diminished</source>
-        <translation type="unfinished"></translation>
+        <translation>Halvforminsket</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="43"/>
         <source>Augmented</source>
-        <translation type="unfinished"></translation>
+        <translation>Forstørret</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="44"/>
         <source>Suspended</source>
-        <translation type="unfinished"></translation>
+        <translation>Sus</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="45"/>
         <source>Power chord</source>
-        <translation type="unfinished"></translation>
+        <translation>Kvintakkord</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="46"/>
         <source>Single note</source>
-        <translation type="unfinished"></translation>
+        <translation>Enkelttone</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="47"/>
         <source>Interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervall</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="50"/>
         <source>minor second</source>
-        <translation type="unfinished"></translation>
+        <translation>liten sekund</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="51"/>
         <source>major second</source>
-        <translation type="unfinished"></translation>
+        <translation>stor sekund</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="52"/>
         <source>minor third</source>
-        <translation type="unfinished"></translation>
+        <translation>liten ters</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="53"/>
         <source>major third</source>
-        <translation type="unfinished"></translation>
+        <translation>stor ters</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="54"/>
         <source>perfect fourth</source>
-        <translation type="unfinished"></translation>
+        <translation>ren kvart</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="55"/>
         <source>tritone</source>
-        <translation type="unfinished"></translation>
+        <translation>tritonus</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="56"/>
         <source>perfect fifth</source>
-        <translation type="unfinished"></translation>
+        <translation>ren kvint</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="57"/>
         <source>minor sixth</source>
-        <translation type="unfinished"></translation>
+        <translation>liten sekst</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="58"/>
         <source>major sixth</source>
-        <translation type="unfinished"></translation>
+        <translation>stor sekst</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="59"/>
         <source>minor seventh</source>
-        <translation type="unfinished"></translation>
+        <translation>liten septim</translation>
     </message>
     <message>
         <location filename="../viewers/score/chord_panel.py" line="60"/>
         <source>major seventh</source>
-        <translation type="unfinished"></translation>
+        <translation>stor septim</translation>
     </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="88"/>
-        <source>{count} played</source>
-        <comment>one</comment>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/score/chord_panel.py" line="86"/>
+        <source>%n played</source>
+        <translation>
+            <numerusform>%n spilt</numerusform>
+            <numerusform>%n spilt</numerusform>
+        </translation>
     </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="90"/>
-        <source>{count} played</source>
-        <comment>many</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/score/chord_panel.py" line="93"/>
-        <source>{count} with pedal</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/score/chord_panel.py" line="89"/>
+        <source>%n with pedal</source>
+        <translation>
+            <numerusform>%n med pedal</numerusform>
+            <numerusform>%n med pedal</numerusform>
+        </translation>
     </message>
 </context>
 <context>
     <name>ChordPoster</name>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="166"/>
+        <location filename="../viewers/score/chord_panel.py" line="162"/>
         <source>No notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_panel.py" line="167"/>
+        <location filename="../viewers/score/chord_panel.py" line="163"/>
         <source>Play the work or your MIDI keyboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill verket eller MIDI-keyboardet ditt.</translation>
     </message>
 </context>
 <context>
     <name>ChordSheet</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="136"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="135"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkordene fra lyden</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="143"/>
+        <source>Capo one fret lower</source>
+        <translation>Capo ett bånd lavere</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="144"/>
-        <source>Capo one fret lower</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="145"/>
         <source>Capo one fret higher</source>
-        <translation type="unfinished"></translation>
+        <translation>Capo ett bånd høyere</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
         <source>Capo</source>
-        <translation type="unfinished"></translation>
+        <translation>Capo</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
+        <source>none</source>
+        <translation>ingen</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="150"/>
-        <source>none</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="252"/>
+        <source>No capo</source>
+        <translation>Ingen capo</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="151"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="253"/>
-        <source>No capo</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="171"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
+        <source>Export PDF</source>
+        <translation>Eksporter PDF</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="374"/>
-        <source>Export PDF</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as a PDF</source>
+        <translation>Skriv arket som PDF</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="173"/>
-        <source>Write the sheet as a PDF</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
+        <source>Export text</source>
+        <translation>Eksporter tekst</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="378"/>
-        <source>Export text</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as plain text, chords over the lyrics</source>
+        <translation>Skriv arket som ren tekst, med akkordene over teksten</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="176"/>
-        <source>Write the sheet as plain text, chords over the lyrics</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="179"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
+        <source>Export ChordPro</source>
+        <translation>Eksporter ChordPro</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="180"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="382"/>
-        <source>Export ChordPro</source>
-        <translation type="unfinished"></translation>
+        <source>Write the sheet as a ChordPro file</source>
+        <translation>Skriv arket som en ChordPro-fil</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="181"/>
-        <source>Write the sheet as a ChordPro file</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <source>Print</source>
+        <translation>Skriv ut</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="184"/>
-        <source>Print</source>
-        <translation type="unfinished"></translation>
+        <source>Print the sheet</source>
+        <translation>Skriv ut arket</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="185"/>
-        <source>Print the sheet</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="222"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="282"/>
+        <source>Chord sheet</source>
+        <translation>Akkordark</translation>
     </message>
     <message>
         <location filename="../dialogs/chord_sheet_dialog.py" line="223"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
-        <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="224"/>
         <source>There are no chords yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen akkorder ennå.</translation>
     </message>
-    <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="284"/>
+    <message numerus="yes">
+        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
         <source>Transposed {semitones} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>Transponert {semitones} halvtone</numerusform>
+            <numerusform>Transponert {semitones} halvtoner</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="297"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="296"/>
         <source>Capo {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>Capo {fret}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="370"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="369"/>
         <source>Could not print: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke skrive ut: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="374"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="378"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
         <source>Text (*.txt)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst (*.txt)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="382"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
         <source>ChordPro (*.cho)</source>
-        <translation type="unfinished"></translation>
+        <translation>ChordPro (*.cho)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="396"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="395"/>
         <source>Could not write {file}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke skrive {file}: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="401"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="400"/>
         <source>Saved {file}</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagret {file}</translation>
     </message>
 </context>
 <context>
@@ -842,133 +847,133 @@
         <location filename="../dialogs/clean_audio_dialog.py" line="37"/>
         <location filename="../dialogs/clean_audio_dialog.py" line="40"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp i lyden</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="44"/>
         <source>Takes out the mains hum (50 or 60 Hz and its harmonics), the background noise and the clicks of the original audio, without AI. The result is saved apart: the original is never changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjerner nettbrummen (50 eller 60 Hz og overtonene), bakgrunnsstøyen og klikkene i originallyden, uten KI. Resultatet lagres separat: originalen endres aldri.</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="49"/>
         <source>Mains hum (50 or 60 Hz)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nettbrumming (50 eller 60 Hz)</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="51"/>
         <source>Background noise</source>
-        <translation type="unfinished"></translation>
+        <translation>Bakgrunnsstøy</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="53"/>
         <source>Clicks</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikk</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="67"/>
         <location filename="../dialogs/clean_audio_dialog.py" line="110"/>
         <source>A  Original</source>
-        <translation type="unfinished"></translation>
+        <translation>A  Original</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="68"/>
         <source>B  Clean</source>
-        <translation type="unfinished"></translation>
+        <translation>B  Renset</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="74"/>
         <source>Discard the cleaning</source>
-        <translation type="unfinished"></translation>
+        <translation>Forkast oppryddingen</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="77"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="108"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>på</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="132"/>
         <source>Clean again</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp igjen</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="133"/>
         <source>Clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="139"/>
         <source>Clean the audio first</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp i lyden først</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="146"/>
         <source>Cleaning the audio: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydder opp i lyden: følg med i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="148"/>
         <source>This work has no original audio to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen originallyd å rydde opp i</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="150"/>
         <source>Choose what to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg hva som skal ryddes</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="152"/>
         <source>Listen to the original (A) and the cleaned audio (B) and keep the one you like. The original stays untouched.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hør på originalen (A) og den rensede lyden (B), og behold den du liker best. Originalen forblir urørt.</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="154"/>
         <source>Not cleaned yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke ryddet ennå</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="163"/>
         <source>Hum of {hertz} Hz: {before:.0f} dB to {after:.0f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>Brumming på {hertz} Hz: {before:.0f} dB til {after:.0f} dB</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="166"/>
         <source>No mains hum found</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen nettbrumming funnet</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="167"/>
         <source>Clicks repaired: {count}</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikk reparert: {count}</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="168"/>
         <source>Noise floor: {before:.0f} dB to {after:.0f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>Støygulv: {before:.0f} dB til {after:.0f} dB</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="199"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="200"/>
         <source>Listen 10 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Lytt 10 s</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="203"/>
         <source>Could not play the audio: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke spille av lyden: {error}</translation>
     </message>
     <message>
         <location filename="../dialogs/clean_audio_dialog.py" line="220"/>
         <source>Clean the audio: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp i lyden: {work}</translation>
     </message>
 </context>
 <context>
@@ -976,84 +981,84 @@
     <message>
         <location filename="../work/click_panel.py" line="40"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronom</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="41"/>
         <source>Metronome over the music, following the tempo of the work  (Shift+K)</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronom over musikken, etter tempoet i verket  (Shift+K)</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <location filename="../work/click_panel.py" line="73"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Av</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <source>1 bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1 takt</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="44"/>
         <source>2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>2 takter</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="51"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="52"/>
         <source>The metronome plays over the separated tracks: separate the instruments to use it</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomen spilles over de adskilte sporene: skill instrumentene for å bruke den</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="57"/>
         <source>Fixed tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Fast tempo</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="61"/>
         <source>METRONOME AND COUNT-IN</source>
-        <translation type="unfinished"></translation>
+        <translation>METRONOM OG INNTELLING</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="64"/>
         <source>Count-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Inntelling</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="69"/>
         <source>Bars of click before playing starts from a pause.</source>
-        <translation type="unfinished"></translation>
+        <translation>Takter med klikk før avspillingen starter fra en pause.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="71"/>
         <source>Use this tempo instead of the one of the work (0: the one of the work).</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk dette tempoet i stedet for tempoet i verket (0: tempoet i verket).</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="75"/>
         <location filename="../work/click_panel.py" line="86"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="110"/>
         <source>The metronome needs the separated tracks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomen trenger de adskilte sporene.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="112"/>
         <source>The metronome needs a tempo: mark the bars (B) or set a fixed tempo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomen trenger et tempo: marker taktene (B) eller sett et fast tempo.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="114"/>
         <source>Counting in...</source>
-        <translation type="unfinished"></translation>
+        <translation>Teller inn ...</translation>
     </message>
 </context>
 <context>
@@ -1061,22 +1066,22 @@
     <message>
         <location filename="../mixer/click_strip.py" line="29"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronom</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <source>Mute the click</source>
-        <translation type="unfinished"></translation>
+        <translation>Demp klikket</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="78"/>
         <source>Metronome click over the music, following the tempo of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomklikk over musikken, etter tempoet i verket</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="81"/>
         <source>The click needs the separated tracks and a tempo (mark the bars or detect them)</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikket trenger de adskilte sporene og et tempo (marker taktene eller finn dem automatisk)</translation>
     </message>
 </context>
 <context>
@@ -1084,17 +1089,17 @@
     <message>
         <location filename="../dialogs/command_palette.py" line="179"/>
         <source>Type a command</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv en kommando</translation>
     </message>
     <message>
         <location filename="../dialogs/command_palette.py" line="187"/>
         <source>No matching command</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen treff på kommandoer</translation>
     </message>
     <message>
         <location filename="../dialogs/command_palette.py" line="191"/>
         <source>Enter runs  ·  Esc closes  ·  Up and Down move</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter kjører  ·  Esc lukker  ·  Opp og Ned flytter</translation>
     </message>
 </context>
 <context>
@@ -1102,232 +1107,232 @@
     <message>
         <location filename="../dialogs/credits.py" line="20"/>
         <source>Application</source>
-        <translation type="unfinished"></translation>
+        <translation>Program</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="21"/>
         <source>Engines</source>
-        <translation type="unfinished"></translation>
+        <translation>Motorer</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="22"/>
         <source>Models</source>
-        <translation type="unfinished"></translation>
+        <translation>Modeller</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="23"/>
         <source>Lyrics alignment models (one per language)</source>
-        <translation type="unfinished"></translation>
+        <translation>Modeller for tekstjustering (én per språk)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="24"/>
         <source>Training data of the models</source>
-        <translation type="unfinished"></translation>
+        <translation>Treningsdata for modellene</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="25"/>
         <source>Sounds, fonts and icons</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyder, skrifttyper og ikoner</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="26"/>
         <source>Instrument data</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumentdata</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="27"/>
         <source>Online services (only when you ask)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nettjenester (bare når du ber om det)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="32"/>
         <source>No license declared</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen lisens oppgitt</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="33"/>
         <source>Restricted access</source>
-        <translation type="unfinished"></translation>
+        <translation>Begrenset tilgang</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="34"/>
         <source>Facts only, nothing copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare fakta, ingenting kopiert</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="104"/>
         <source>The Python the installers bring</source>
-        <translation type="unfinished"></translation>
+        <translation>Python-versjonen som installasjonsprogrammene tar med</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="106"/>
         <source>Installs the AI engine on the first start</source>
-        <translation type="unfinished"></translation>
+        <translation>Installerer KI-motoren ved første start</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="111"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkribering av piano og gitar, kode og de medfølgende 2.0-vektene</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="114"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder fra lyden, algoritme portert til NumPy</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="116"/>
         <source>Notes of violin and viola, code included in the engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter for fiolin og bratsj, kode inkludert i motoren</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="125"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter for et adskilt spor, kode og den medfølgende ONNX-modellen</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="127"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter for stemmer, bass, messing, cello og kontrabass, kode og ONNX-modell</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="137"/>
         <source>BS-RoFormer code included in the separation engine</source>
-        <translation type="unfinished"></translation>
+        <translation>BS-RoFormer-kode inkludert i separeringsmotoren</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="139"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
-        <translation type="unfinished"></translation>
+        <translation>Kode for lydmerking inkludert i separeringsmotoren (trommesett eller perkusjon)</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="160"/>
         <source>Beat tracking, code and published weights</source>
-        <translation type="unfinished"></translation>
+        <translation>Taktfølging, kode og publiserte vekter</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="165"/>
         <source>6 stem separation; the original repository is no longer online</source>
-        <translation type="unfinished"></translation>
+        <translation>Separering i 6 stemmer; det opprinnelige depotet er ikke lenger på nett</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="168"/>
         <source>Lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokal og kor</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="172"/>
         <source>6 drum pieces; the original repository is no longer online</source>
-        <translation type="unfinished"></translation>
+        <translation>6 trommedeler; det opprinnelige depotet er ikke lenger på nett</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="176"/>
         <source>Instruments inside &quot;other&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumenter inne i «Annet»</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="179"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller et trommesett fra orkesterperkusjon, på CPU-en</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="182"/>
         <source>Mode detection</source>
-        <translation type="unfinished"></translation>
+        <translation>Moduspåvisning</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="184"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekster</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="188"/>
         <source>Voice activity in WhisperX</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmeaktivitet i WhisperX</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="191"/>
         <source>Notes of bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter for strykeinstrumenter</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="229"/>
         <source>General MIDI soundfont for the instruments without samples</source>
-        <translation type="unfinished"></translation>
+        <translation>General MIDI-lydfont for instrumenter uten samples</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="232"/>
         <source>General MIDI soundfont included with the installers</source>
-        <translation type="unfinished"></translation>
+        <translation>General MIDI-lydfont som følger med installasjonsprogrammene</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="234"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Systemets lydfont, brukes hvis GeneralUser GS ikke er installert</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="236"/>
         <source>Orchestral instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Orkesterinstrumenter</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="238"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Harpe, cembalo, blokkfløyte, xylofon og vibrafon</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="240"/>
         <source>Drums and percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommer og perkusjon</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="242"/>
         <source>Saxophones</source>
-        <translation type="unfinished"></translation>
+        <translation>Saksofoner</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="245"/>
         <source>Electric basses</source>
-        <translation type="unfinished"></translation>
+        <translation>Elektriske basser</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="247"/>
         <source>Guitars, mandolin and bouzouki</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitarer, mandolin og bouzouki</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="249"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Synthesizer</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="251"/>
         <source>Double bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrabass</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="257"/>
         <source>Drawn for Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Tegnet for Zapada Studio</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="263"/>
         <source>Consulted to check the bandoneon layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Konsultert for å kontrollere bandoneon-oppsettet</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="265"/>
         <source>Drum note numbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Notenumre for trommer</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="268"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrevet for Zapada Studio, skal gjennomgås av en musiker</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="271"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Serverkode. Tekstsøk bare når du trykker Søk etter tekst på LRCLIB; tekstene har ingen oppgitt lisens og forblir forfatternes</translation>
     </message>
 </context>
 <context>
@@ -1335,47 +1340,47 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="25"/>
         <source>Almost silent</source>
-        <translation type="unfinished"></translation>
+        <translation>Nesten stille</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="26"/>
         <source>Leak from another</source>
-        <translation type="unfinished"></translation>
+        <translation>Lekkasje fra en annen</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="27"/>
         <source>Same as another</source>
-        <translation type="unfinished"></translation>
+        <translation>Lik en annen</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="28"/>
         <source>Too little</source>
-        <translation type="unfinished"></translation>
+        <translation>For lite</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="29"/>
         <source>You removed it</source>
-        <translation type="unfinished"></translation>
+        <translation>Du fjernet den</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="35"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normal</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="36"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>Høy</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="37"/>
         <source>Very high</source>
-        <translation type="unfinished"></translation>
+        <translation>Veldig høy</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="38"/>
         <source>Highest</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyest</translation>
     </message>
 </context>
 <context>
@@ -1383,27 +1388,27 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="164"/>
         <source>Sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Følsomhet</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="223"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvor svakt et adskilt spor eller instrument kan være og likevel beholdes. Høyere beholder mer (og mer lekkasje fra andre instrumenter); sporene sorteres på nytt på sekunder, uten ny separering, og det du gjenopprettet eller fjernet beholdes</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="236"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
-        <translation type="unfinished"></translation>
+        <translation>Det separeringen fant, men ikke beholdt som spor (nesten stille eller lekkasje), og hvorfor</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="240"/>
         <source>QUESTIONS ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>SPØRSMÅL ({count})</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="242"/>
         <source>Discarded ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>Forkastet ({count})</translation>
     </message>
 </context>
 <context>
@@ -1412,705 +1417,705 @@
         <location filename="../ui/data_names.py" line="21"/>
         <location filename="../ui/data_names.py" line="102"/>
         <source>Violin</source>
-        <translation type="unfinished"></translation>
+        <translation>Fiolin</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="22"/>
         <location filename="../ui/data_names.py" line="103"/>
         <source>Viola</source>
-        <translation type="unfinished"></translation>
+        <translation>Bratsj</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="23"/>
         <location filename="../ui/data_names.py" line="104"/>
         <source>Cello</source>
-        <translation type="unfinished"></translation>
+        <translation>Cello</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="24"/>
         <location filename="../ui/data_names.py" line="105"/>
         <source>Double bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrabass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="25"/>
         <source>Trumpet in B flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Trompet i B</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="26"/>
         <source>Trumpet in C</source>
-        <translation type="unfinished"></translation>
+        <translation>Trompet i C</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="27"/>
         <source>Flugelhorn</source>
-        <translation type="unfinished"></translation>
+        <translation>Flügelhorn</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="28"/>
         <source>French horn in F</source>
-        <translation type="unfinished"></translation>
+        <translation>Valthorn i F</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="29"/>
         <source>Tenor trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenortrombone</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="30"/>
         <source>Bass trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>Basstrombone</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="31"/>
         <source>Euphonium</source>
-        <translation type="unfinished"></translation>
+        <translation>Eufonium</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="32"/>
         <location filename="../ui/data_names.py" line="135"/>
         <source>Tuba</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuba</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="33"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitar</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="34"/>
         <source>7-string guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>7-strengers gitar</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="35"/>
         <source>12-string guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>12-strengers gitar</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="36"/>
         <source>4-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>4-strengers bass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="37"/>
         <source>5-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>5-strengers bass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="38"/>
         <source>6-string bass</source>
-        <translation type="unfinished"></translation>
+        <translation>6-strengers bass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="39"/>
         <source>Fretless bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Båndløs bass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="40"/>
         <location filename="../ui/data_names.py" line="112"/>
         <source>Ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukulele</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="41"/>
         <source>Baritone ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>Baritonukulele</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="42"/>
         <location filename="../ui/data_names.py" line="110"/>
         <source>Mandolin</source>
-        <translation type="unfinished"></translation>
+        <translation>Mandolin</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="43"/>
         <source>5-string banjo</source>
-        <translation type="unfinished"></translation>
+        <translation>5-strengers banjo</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="44"/>
         <source>Charango</source>
-        <translation type="unfinished"></translation>
+        <translation>Charango</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="45"/>
         <source>Venezuelan cuatro</source>
-        <translation type="unfinished"></translation>
+        <translation>Venezuelansk cuatro</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="46"/>
         <source>Irish bouzouki</source>
-        <translation type="unfinished"></translation>
+        <translation>Irsk bouzouki</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="47"/>
         <source>Cavaquinho</source>
-        <translation type="unfinished"></translation>
+        <translation>Cavaquinho</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="48"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Notesystem</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="49"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulatur</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="50"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianorulle</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="51"/>
         <source>10-hole diatonic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Diatonisk munnspill med 10 hull</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="52"/>
         <source>12-hole chromatic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Kromatisk munnspill med 12 hull</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="53"/>
         <source>16-hole chromatic harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Kromatisk munnspill med 16 hull</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="54"/>
         <location filename="../ui/data_names.py" line="117"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Piano</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="55"/>
         <location filename="../ui/data_names.py" line="119"/>
         <source>Organ</source>
-        <translation type="unfinished"></translation>
+        <translation>Orgel</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="56"/>
         <location filename="../ui/data_names.py" line="121"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Synthesizer</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="57"/>
         <location filename="../ui/data_names.py" line="120"/>
         <source>Harpsichord</source>
-        <translation type="unfinished"></translation>
+        <translation>Cembalo</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="58"/>
         <source>Melodica</source>
-        <translation type="unfinished"></translation>
+        <translation>Melodika</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="59"/>
         <source>Accordion, piano side</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekkspill, pianosiden</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="60"/>
         <source>Accordion, Stradella bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekkspill, Stradella-bass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="61"/>
         <source>Button accordion</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappetrekkspill</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="62"/>
         <source>Bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>Bandoneon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="63"/>
         <location filename="../ui/data_names.py" line="114"/>
         <source>Harp</source>
-        <translation type="unfinished"></translation>
+        <translation>Harpe</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="64"/>
         <source>Drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommesett</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="65"/>
         <location filename="../ui/data_names.py" line="142"/>
         <source>Congas</source>
-        <translation type="unfinished"></translation>
+        <translation>Congas</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="66"/>
         <source>Bongos</source>
-        <translation type="unfinished"></translation>
+        <translation>Bongos</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="67"/>
         <source>Timbales</source>
-        <translation type="unfinished"></translation>
+        <translation>Timbales</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="68"/>
         <source>Peruvian cajon</source>
-        <translation type="unfinished"></translation>
+        <translation>Peruansk cajón</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="69"/>
         <source>Bombo legüero</source>
-        <translation type="unfinished"></translation>
+        <translation>Bombo legüero</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="70"/>
         <source>Guiro, maracas, claves and cowbell</source>
-        <translation type="unfinished"></translation>
+        <translation>Guiro, maracas, claves og kubjelle</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="71"/>
         <location filename="../ui/data_names.py" line="145"/>
         <source>Orchestral timpani</source>
-        <translation type="unfinished"></translation>
+        <translation>Orkesterpauker</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="72"/>
         <source>Xylophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Xylofon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="73"/>
         <location filename="../ui/data_names.py" line="148"/>
         <source>Marimba</source>
-        <translation type="unfinished"></translation>
+        <translation>Marimba</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="74"/>
         <source>Vibraphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Vibrafon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="75"/>
         <location filename="../ui/data_names.py" line="147"/>
         <source>Glockenspiel</source>
-        <translation type="unfinished"></translation>
+        <translation>Klokkespill</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="76"/>
         <source>Soprano</source>
-        <translation type="unfinished"></translation>
+        <translation>Sopran</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="77"/>
         <source>Mezzo-soprano</source>
-        <translation type="unfinished"></translation>
+        <translation>Mezzosopran</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="78"/>
         <source>Contralto</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="79"/>
         <source>Tenor</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenor</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="80"/>
         <source>Baritone</source>
-        <translation type="unfinished"></translation>
+        <translation>Baryton</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="81"/>
         <source>Bass voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Bassstemme</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <source>Choir</source>
-        <translation type="unfinished"></translation>
+        <translation>Kor</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
         <location filename="../ui/data_names.py" line="126"/>
         <source>Flute</source>
-        <translation type="unfinished"></translation>
+        <translation>Fløyte</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
         <source>Piccolo</source>
-        <translation type="unfinished"></translation>
+        <translation>Piccolo</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="85"/>
         <source>Soprano recorder</source>
-        <translation type="unfinished"></translation>
+        <translation>Sopranblokkfløyte</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="86"/>
         <source>Quena</source>
-        <translation type="unfinished"></translation>
+        <translation>Quena</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="87"/>
         <source>Clarinet in B flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Klarinett i B</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="88"/>
         <source>Bass clarinet</source>
-        <translation type="unfinished"></translation>
+        <translation>Bassklarinett</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="89"/>
         <location filename="../ui/data_names.py" line="128"/>
         <source>Oboe</source>
-        <translation type="unfinished"></translation>
+        <translation>Obo</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="90"/>
         <source>English horn</source>
-        <translation type="unfinished"></translation>
+        <translation>Engelskhorn</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="91"/>
         <location filename="../ui/data_names.py" line="129"/>
         <source>Bassoon</source>
-        <translation type="unfinished"></translation>
+        <translation>Fagott</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="92"/>
         <source>Soprano saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Sopransaksofon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="93"/>
         <source>Alto saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Altsaksofon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="94"/>
         <source>Tenor saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenorsaksofon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="95"/>
         <source>Baritone saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Barytonsaksofon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="100"/>
         <source>Strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Strykere</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="101"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Strykeinstrumenter</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="106"/>
         <source>Guitars</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitarer</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="107"/>
         <source>Acoustic guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Akustisk gitar</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="108"/>
         <source>Electric guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Elektrisk gitar</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="109"/>
         <source>Dobro</source>
-        <translation type="unfinished"></translation>
+        <translation>Dobro</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="111"/>
         <source>Banjo</source>
-        <translation type="unfinished"></translation>
+        <translation>Banjo</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="113"/>
         <source>Sitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Sitar</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="115"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="116"/>
         <source>Keyboards</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangenter</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="118"/>
         <source>Digital piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Digitalpiano</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="122"/>
         <source>Accordion or bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekkspill eller bandoneon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="123"/>
         <source>Harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspill</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="124"/>
         <source>Winds</source>
-        <translation type="unfinished"></translation>
+        <translation>Blåsere</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="125"/>
         <source>Woodwinds</source>
-        <translation type="unfinished"></translation>
+        <translation>Treblåsere</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="127"/>
         <source>Clarinet</source>
-        <translation type="unfinished"></translation>
+        <translation>Klarinett</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="130"/>
         <source>Saxophone</source>
-        <translation type="unfinished"></translation>
+        <translation>Saksofon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="131"/>
         <source>Brass</source>
-        <translation type="unfinished"></translation>
+        <translation>Messing</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="132"/>
         <source>Trumpet</source>
-        <translation type="unfinished"></translation>
+        <translation>Trompet</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="133"/>
         <source>Trombone</source>
-        <translation type="unfinished"></translation>
+        <translation>Trombone</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="134"/>
         <source>French horn</source>
-        <translation type="unfinished"></translation>
+        <translation>Valthorn</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="136"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommer</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="137"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>Stortromme</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="138"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>Skarptromme</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="139"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>Hi-hat</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="140"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomtommer</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="141"/>
         <source>Percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Perkusjon</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="143"/>
         <source>Tambourine</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamburin</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="144"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Triangel</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="146"/>
         <source>Bells</source>
-        <translation type="unfinished"></translation>
+        <translation>Bjeller</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="149"/>
         <source>Wind chimes</source>
-        <translation type="unfinished"></translation>
+        <translation>Vindklokker</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="150"/>
         <source>Vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Vokal</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="151"/>
         <source>Lead vocal</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokal</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="152"/>
         <source>Backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Kor</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="157"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>Standard</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="158"/>
         <source>Drop D</source>
-        <translation type="unfinished"></translation>
+        <translation>Drop D</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="159"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Lineær</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="160"/>
         <source>Fifths</source>
-        <translation type="unfinished"></translation>
+        <translation>Kvinter</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="161"/>
         <source>Re-entrant</source>
-        <translation type="unfinished"></translation>
+        <translation>Re-entrant</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="166"/>
         <source>Accordion or bandoneon (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekkspill eller bandoneon (usikkert)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="167"/>
         <source>Bass or double bass (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass eller kontrabass (usikkert)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
         <source>Harpsichord (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cembalo (usikkert)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
         <source>Viola or violin (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bratsj eller fiolin (usikkert)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="170"/>
         <source>Oboe or English horn (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Obo eller engelskhorn (usikkert)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
         <source>Harmonica or melodica (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspill eller melodika (usikkert)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="174"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
-        <translation type="unfinished"></translation>
+        <translation>Er det en bandoneon, et trekkspill eller en concertina? De høres like ut med bandoneon-stemmer.</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="176"/>
         <source>Is it an electric bass or a double bass?</source>
-        <translation type="unfinished"></translation>
+        <translation>Er det en elbass eller en kontrabass?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="177"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
-        <translation type="unfinished"></translation>
+        <translation>Er det et cembalo eller et tangentinstrument med plukkelyd (piano, gitar eller harpe)?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="179"/>
         <source>Is it a viola or a violin playing low?</source>
-        <translation type="unfinished"></translation>
+        <translation>Er det en bratsj eller en fiolin som spiller lavt?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="180"/>
         <source>Is it an oboe or an English horn?</source>
-        <translation type="unfinished"></translation>
+        <translation>Er det en obo eller et engelskhorn?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="181"/>
         <source>Is it a harmonica or a melodica?</source>
-        <translation type="unfinished"></translation>
+        <translation>Er det et munnspill eller en melodika?</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="184"/>
         <source>{name} (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} (usikkert)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="186"/>
+        <location filename="../ui/data_names.py" line="187"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
-        <translation type="unfinished"></translation>
+        <translation>Modellen kan ikke skille {name} fra andre instrumenter. Hvilket er det?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="188"/>
+        <location filename="../ui/data_names.py" line="189"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den samme lyden ble oppdaget av hoder fra andre familier: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
+        <location filename="../ui/data_names.py" line="193"/>
         <source>Concertina</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/data_names.py" line="195"/>
-        <source>Drum kit or percussion (doubtful)</source>
-        <translation type="unfinished"></translation>
+        <translation>Concertina</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="196"/>
-        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
-        <translation type="unfinished"></translation>
+        <source>Drum kit or percussion (doubtful)</source>
+        <translation>Trommesett eller perkusjon (usikkert)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
-        <source>Separated piano</source>
-        <translation type="unfinished"></translation>
+        <location filename="../ui/data_names.py" line="197"/>
+        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
+        <translation>Er trommesporet et trommesett eller orkesterperkusjon (pauker, stortromme, cymbaler)? Et trommesett deles opp i delene sine; perkusjon forblir samlet.</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="229"/>
-        <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <source>Separated piano</source>
+        <translation>Adskilt piano</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="230"/>
-        <source>Score (notation)</source>
-        <translation type="unfinished"></translation>
+        <source>Audio</source>
+        <translation>Lyd</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="231"/>
-        <source>Score (OMR)</source>
-        <translation type="unfinished"></translation>
+        <source>Score (notation)</source>
+        <translation>Partitur (notasjon)</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="232"/>
+        <source>Score (OMR)</source>
+        <translation>Partitur (OMR)</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-fil</translation>
     </message>
 </context>
 <context>
@@ -2118,32 +2123,32 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="91"/>
         <source>Recover</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjenopprett</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="112"/>
         <source>You removed it: it sounds inside Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Du fjernet det: det høres inne i Annet</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="113"/>
         <source>{kind}, {level} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{kind}, {level} dB</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="118"/>
         <source>Bring it back as a track of the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Hent det tilbake som et spor i mikseren</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="120"/>
         <source>Bring it back as a track of its own inside Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Hent det tilbake som et eget spor inne i Annet</translation>
     </message>
     <message>
         <location filename="../mixer/curation_widgets.py" line="121"/>
         <source>Its audio was not kept (more than 30 dB below Other): it cannot be recovered</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyden ble ikke beholdt (mer enn 30 dB under Annet): den kan ikke gjenopprettes</translation>
     </message>
 </context>
 <context>
@@ -2152,52 +2157,52 @@
         <location filename="../viewers/song_viewer_options.py" line="62"/>
         <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Felter</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="63"/>
         <source>One lane per piece of the kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Ett felt per del av settet</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="64"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Notesystem</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="65"/>
         <source>The hits on a drum staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Slagene på et trommenotesystem</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="70"/>
         <source>Show the drum kit lighting up with each hit</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis trommesettet som lyser opp ved hvert slag</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="73"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>På</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>Pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Deler</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="84"/>
         <source>Choose which pieces to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg hvilke deler som skal vises</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="87"/>
         <source>All pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle deler</translation>
     </message>
 </context>
 <context>
@@ -2205,44 +2210,44 @@
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="87"/>
         <source>Crash</source>
-        <translation type="unfinished"></translation>
+        <translation>Crash</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="88"/>
         <source>Ride</source>
-        <translation type="unfinished"></translation>
+        <translation>Ride</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="89"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>Hi-hat</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="90"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomtommer</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="91"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>Skarptromme</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="92"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>Stortromme</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="99"/>
         <source>&amp;</source>
         <comment>the off-beat eighth when counting 1 &amp; 2 &amp;</comment>
-        <translation type="unfinished"></translation>
+        <translation>&amp;</translation>
     </message>
     <message>
         <location filename="../viewers/drums/drum_viewer.py" line="468"/>
         <location filename="../viewers/drums/drum_viewer.py" line="503"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommer</translation>
     </message>
 </context>
 <context>
@@ -2250,22 +2255,22 @@
     <message>
         <location filename="../library/work_dialogs.py" line="214"/>
         <source>Edit work</source>
-        <translation type="unfinished"></translation>
+        <translation>Rediger verk</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="217"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukjent</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="220"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Tittel</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="221"/>
         <source>Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Artist</translation>
     </message>
 </context>
 <context>
@@ -2273,107 +2278,107 @@
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="48"/>
         <source>AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>KI-motor</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="54"/>
         <source>Looking at your computer...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ser på datamaskinen din ...</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="64"/>
         <source>Later</source>
-        <translation type="unfinished"></translation>
+        <translation>Senere</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="65"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp nedlastingen: den fortsetter neste gang Zapada Studio starter</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="67"/>
         <source>Hide</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="68"/>
         <source>Keep downloading in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Fortsett nedlastingen i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="70"/>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Prøv igjen</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="73"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="98"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio laster ned KI-motoren sin for prosessoren: {download} å laste ned, {disk} på disken.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="101"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vi fant {gpu}. Zapada Studio laster ned KI-motoren sin: {download} å laste ned, {disk} på disken.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="108"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ikke nok ledig diskplass: {needed} trengs, {free} er ledig. Frigjør plass og start Zapada Studio på nytt.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="116"/>
         <source>Could not prepare the AI engine download: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke forberede nedlastingen av KI-motoren: {error}</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>its driver is too old; update it to use the card</source>
-        <translation type="unfinished"></translation>
+        <translation>driveren er for gammel; oppdater den for å bruke kortet</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="122"/>
         <source>it is too old for PyTorch</source>
-        <translation type="unfinished"></translation>
+        <translation>det er for gammelt for PyTorch</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="123"/>
         <source>your user is not in the render group</source>
-        <translation type="unfinished"></translation>
+        <translation>brukeren din er ikke i render-gruppen</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="124"/>
         <source>PyTorch has no engine for this AMD family</source>
-        <translation type="unfinished"></translation>
+        <translation>PyTorch har ingen motor for denne AMD-familien</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="125"/>
         <source>it did not answer the test</source>
-        <translation type="unfinished"></translation>
+        <translation>det svarte ikke på testen</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they work the same, only slower.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vi kunne ikke bruke skjermkortet {gpu} ({reason}). Motorene kjører på prosessoren: de fungerer likt, bare tregere.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="138"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer KI-motoren</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="158"/>
         <source>The AI engine is ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>KI-motoren er klar.</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="163"/>
         <source>The AI engine could not be installed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>KI-motoren kunne ikke installeres: {error}</translation>
     </message>
 </context>
 <context>
@@ -2381,1355 +2386,1363 @@
     <message>
         <location filename="../tasks/error_messages.py" line="21"/>
         <source>The work folder name &quot;{name}&quot; is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Navnet på verksmappen «{name}» er ugyldig</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="22"/>
         <source>The video frame rate &quot;{value}&quot; is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Bildefrekvensen for videoen «{value}» er ugyldig</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="23"/>
         <source>Could not run {tool}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke kjøre {tool}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="24"/>
         <source>The file has no audio track</source>
-        <translation type="unfinished"></translation>
+        <translation>Filen har ikke noe lydspor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="25"/>
         <source>The file has no video track</source>
-        <translation type="unfinished"></translation>
+        <translation>Filen har ikke noe videospor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="26"/>
         <source>YouTube needs a JavaScript runtime (Deno or Node) and none is installed</source>
-        <translation type="unfinished"></translation>
+        <translation>YouTube trenger et JavaScript-kjøremiljø (Deno eller Node), og ingen er installert</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="28"/>
         <source>The download finished without reporting its file</source>
-        <translation type="unfinished"></translation>
+        <translation>Nedlastingen ble ferdig uten å oppgi filen sin</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="29"/>
         <source>The downloaded {stream} file is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Den nedlastede {stream}-filen mangler: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="30"/>
         <source>The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Den nedlastede {stream} er ufullstendig ({actual_bytes} av {expected_bytes} byte)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="32"/>
         <source>&quot;{source}&quot; is not a link or a file that can be imported</source>
-        <translation type="unfinished"></translation>
+        <translation>«{source}» er ikke en lenke eller en fil som kan importeres</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="33"/>
         <source>Spotify albums and playlists are not supported, use the link of a single track</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotify-album og -spillelister støttes ikke, bruk lenken til ett enkelt spor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="35"/>
         <source>No YouTube video was found for &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Fant ingen YouTube-video for «{track}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="36"/>
         <source>&quot;{source}&quot; is not a Spotify track</source>
-        <translation type="unfinished"></translation>
+        <translation>«{source}» er ikke et Spotify-spor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="37"/>
         <source>The Spotify track has no audio to download</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotify-sporet har ingen lyd å laste ned</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="38"/>
         <source>Could not download the thumbnail {url}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke laste ned miniatyrbildet {url}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="39"/>
         <source>The file has no audio or video streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Filen har verken lyd- eller videostrømmer</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="40"/>
         <source>Could not read {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="41"/>
         <source>Spotify returned an empty page</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotify returnerte en tom side</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="42"/>
         <source>Could not read the Spotify page</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese Spotify-siden</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="43"/>
         <source>The Spotify page has no title</source>
-        <translation type="unfinished"></translation>
+        <translation>Spotify-siden har ingen tittel</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="44"/>
         <source>Could not read the Spotify response</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese svaret fra Spotify</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="45"/>
         <source>Could not reach {host}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke nå {host}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="46"/>
         <source>Could not read the Spotify track information</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese informasjonen om Spotify-sporet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="47"/>
         <source>{name} is not a valid MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} er ikke en gyldig MIDI-fil</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="48"/>
         <source>{name} has no piano notes</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} har ingen pianonoter</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="49"/>
         <source>FluidSynth is not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSynth er ikke installert</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="50"/>
         <source>No General MIDI soundfont is installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen General MIDI-lydfont er installert</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="51"/>
         <source>FluidSynth failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>FluidSynth mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="52"/>
         <source>sfizz failed to render the instrument (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>sfizz klarte ikke å gjengi instrumentet (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="53"/>
         <source>{path} does not exist: this source has no MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} finnes ikke: denne kilden har ingen MIDI-fil</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="54"/>
         <source>Could not normalize the rendered audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke normalisere den gjengitte lyden</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="55"/>
         <source>Could not save the rendered audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre den gjengitte lyden i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="56"/>
         <source>Could not load the notes of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke laste notene i verket</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="57"/>
         <source>Could not render the MIDI of the parts (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke gjengi MIDI for stemmene (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="59"/>
         <source>The live piano is not installed (libsfizz is missing): playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Live-pianoet er ikke installert (libsfizz mangler): spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="61"/>
         <source>Could not load the live piano library {path}: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke laste live-pianobiblioteket {path}: spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="63"/>
         <source>The open piano is not installed: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Det åpne pianoet er ikke installert: spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="65"/>
         <source>The live piano could not load {path}: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Live-pianoet kunne ikke laste {path}: spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="67"/>
         <source>The live piano could not start: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Live-pianoet kunne ikke starte: spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="69"/>
         <source>Could not open the audio output for the live piano: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke åpne lydutgangen for live-pianoet: spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="71"/>
         <source>The live piano stopped unexpectedly: playing the rendered audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Live-pianoet stoppet uventet: spiller den gjengitte lyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="73"/>
         <source>The title cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Tittelen kan ikke være tom</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="74"/>
         <source>Could not save the title in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre tittelen i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="75"/>
         <source>The name cannot be empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Navnet kan ikke være tomt</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="76"/>
         <source>A project already exists at {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Det finnes allerede et prosjekt i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="77"/>
         <source>{path} is not a quick work inside {quick_root}</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} er ikke et hurtigverk i {quick_root}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="78"/>
         <source>The work file is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Verksfilen mangler: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="79"/>
         <source>{path} already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} finnes allerede</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="80"/>
         <source>Could not move {path} to the trash</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke flytte {path} til papirkurven</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="81"/>
         <source>Importing a score needs the score file</source>
-        <translation type="unfinished"></translation>
+        <translation>Import av et partitur krever partiturfilen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="82"/>
         <source>Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Separering av instrumenter krever en GPU som melder fra om ledig minne, og ingen er tilgjengelig (eller prosessoren er satt til kun CPU)</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="85"/>
         <source>The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB: close other programs that use it and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU-en har {free_mb} MB ledig, og separering av instrumenter trenger {needed_mb} MB: lukk andre programmer som bruker den og prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="88"/>
         <source>The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU-en gikk tom for minne: lukk programmene som bruker den (nettlesere, spill, videoredigerere) og trykk Prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="91"/>
         <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkribering av teksten krever en GPU som melder fra om ledig minne, og ingen er tilgjengelig</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="94"/>
         <source>The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB: close other programs that use it and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU-en har {free_mb} MB ledig, og transkribering av teksten trenger {needed_mb} MB: lukk andre programmer som bruker den og prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="97"/>
         <source>The lyrics language set in the work is not a valid language code</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekstspråket som er satt i verket, er ikke en gyldig språkkode</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="99"/>
         <source>The lead vocals track is missing, so there are no lyrics to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokalsporet mangler, så det er ingen tekst å transkribere</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="101"/>
         <source>The lead vocals track is silent, so there are no lyrics to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokalsporet er stille, så det er ingen tekst å transkribere</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="104"/>
         <source>Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke laste ned modellen som tidfester ordene i teksten fra {url}: sjekk internettforbindelsen og prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="107"/>
         <source>The model file {path} is not the official one (its checksum does not match the model at {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>Modellfilen {path} er ikke den offisielle (sjekksummen stemmer ikke med modellen på {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="110"/>
         <source>The lyrics in {path} were corrected by hand and are not replaced unless you ask for it</source>
-        <translation type="unfinished"></translation>
+        <translation>Teksten i {path} er rettet for hånd og erstattes ikke med mindre du ber om det</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="113"/>
         <source>Could not read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese akkordene fra lyden</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="114"/>
         <source>Could not read the chords file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese akkordfilen {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="115"/>
         <source>Could not find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke finne delene i låten</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="116"/>
         <source>Could not read the song sections file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese filen med delene i låten {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="117"/>
         <source>The song sections in {path} were corrected by hand and are not replaced unless you ask for it</source>
-        <translation type="unfinished"></translation>
+        <translation>Delene i låten i {path} er rettet for hånd og erstattes ikke med mindre du ber om det</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="120"/>
         <source>Could not read the lyrics file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese tekstfilen {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="121"/>
         <source>The lyrics text has no lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Teksten har ingen linjer</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="122"/>
         <source>Could not read the lyrics file {path}: it must be a text or .lrc file</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese tekstfilen {path}: den må være en tekstfil eller en .lrc-fil</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="124"/>
         <source>The chosen lyrics are missing or damaged ({path}): choose them again</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="126"/>
-        <source>LRCLIB asked to wait: try again in {seconds} seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Den valgte teksten mangler eller er skadet ({path}): velg den på nytt</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="127"/>
         <source>Could not reach LRCLIB at {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke nå LRCLIB på {url}: sjekk internettforbindelsen og prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="130"/>
         <source>LRCLIB answered something that is not a list of lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB svarte med noe som ikke er en liste over tekster</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="131"/>
         <source>Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekster uten tider kan ikke plasseres på dette språket ({language}): bruk en .lrc-fil med tider eller velg et språk som har en tidsmodell</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="135"/>
         <source>Pick the language of the lyrics before using your own text</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg språket for teksten før du bruker din egen tekst</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="137"/>
         <source>Could not read the pitch of the voice in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese tonehøyden til stemmen i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="138"/>
         <source>The separation did not produce all the instrument tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Separeringen laget ikke alle instrumentsporene</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="139"/>
         <source>An extra separation source is not written as track=file</source>
-        <translation type="unfinished"></translation>
+        <translation>En ekstra separeringskilde er ikke skrevet som track=fil</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="140"/>
         <source>The model file {path} is missing (official origin: {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>Modellfilen {path} mangler (offisiell opprinnelse: {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="141"/>
         <source>The model file {path} is not the official one (its checksum does not match the published one at {origin})</source>
-        <translation type="unfinished"></translation>
+        <translation>Modellfilen {path} er ikke den offisielle (sjekksummen stemmer ikke med den publiserte på {origin})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="144"/>
         <source>Could not download the model file {name} from {url}: check the internet connection and try again</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke laste ned modellfilen {name} fra {url}: sjekk internettforbindelsen og prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="147"/>
         <source>Could not save the model file {name} in {path}: check that the disk has free space and can be written</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre modellfilen {name} i {path}: sjekk at disken har ledig plass og kan skrives til</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="150"/>
         <source>There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ikke nok diskplass i {path} til modellene: {needed_mb} MB trengs, {free_mb} MB er ledig</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="153"/>
         <source>Could not detect the kind of music of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke finne ut hva slags musikk verket er</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="154"/>
         <source>Could not read the separated instrument tracks: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese de adskilte instrumentsporene: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="155"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese instrumentsporet {path}: spiller originallyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="157"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumentsporet {path} har en annen samplingsfrekvens enn de andre: spiller originallyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="160"/>
         <source>The time stretcher (Rubber Band) is not available: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Tidsstrekkeren (Rubber Band) er ikke tilgjengelig: spiller originallyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="162"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke åpne lydutgangen for spormiksen: spiller originallyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="164"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
-        <translation type="unfinished"></translation>
+        <translation>Spormikseren stoppet uventet: spiller originallyden i stedet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="166"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Den lagrede spormiksen for dette verket er ugyldig: starter fra standardmiksen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="168"/>
         <source>Could not save the optimized mix in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre den optimaliserte miksen i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="170"/>
         <source>This work has no audio to put in the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen lyd å legge i videoen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="171"/>
         <source>This work has no original video to show above the viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen originalvideo å vise over visningene</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="172"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Området fra {start} s til {end} s ligger ikke innenfor verket</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="173"/>
         <source>Choose at least one viewer or the original video for the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg minst én visning eller originalvideoen til videoen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="175"/>
         <source>There is no viewer called {viewer}</source>
-        <translation type="unfinished"></translation>
+        <translation>Det finnes ingen visning som heter {viewer}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="176"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Visningen {viewer} kan ikke vise stemmen {part}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="177"/>
         <source>This work has no part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen stemme {part}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="178"/>
         <source>The video encoder ({encoder}) failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Videokoderen ({encoder}) mislyktes</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="179"/>
         <source>Drawing the video frames failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tegningen av videobildene mislyktes</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="180"/>
         <source>Could not save the video in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre videoen i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="181"/>
         <source>Choose the mix or at least one track to export</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg miksen eller minst ett spor å eksportere</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="182"/>
         <source>This work has no track {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ikke sporet {track}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="183"/>
         <source>The audio format {format} is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Lydformatet {format} støttes ikke</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="184"/>
         <source>Could not save the audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre lyden i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="185"/>
         <source>This work has no original audio to clean</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen originallyd å rydde opp i</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="186"/>
         <source>Could not save the cleaned audio in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre den rensede lyden i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="187"/>
         <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese instrumentene funnet i Annet ({path}): viser bare de adskilte sporene</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="189"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempoet må ligge mellom {minimum} og {maximum} slag per minutt</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="191"/>
         <source>The score has no MusicXML file yet: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Partituret har ingen MusicXML-fil ennå: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="192"/>
         <source>Could not read the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese partituret {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="193"/>
         <source>The score {name} has no piano notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Partituret {name} har ingen pianonoter</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
         <source>The score format {suffix} is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Partiturformatet {suffix} støttes ikke</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
         <source>The score import failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Importen av partituret mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not draw the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke tegne partituret {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not make the thumbnail of the score {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lage miniatyrbildet av partituret {name}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
         <source>Could not encode the image tile {tile}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke kode bildefliken {tile}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="199"/>
         <source>This work has no audio for the track {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen lyd for sporet {track}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="200"/>
         <source>The notes file {path} has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Notefilen {path} har en versjon som ikke støttes ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="202"/>
         <source>The MIDI file {path} has {found} ticks per beat, {expected} were expected</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-filen {path} har {found} tikk per slag, {expected} var forventet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="204"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Hendefilen {path} har en versjon som ikke støttes ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="206"/>
         <source>Could not read the hands file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese hendefilen {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="207"/>
         <source>The downbeats in {path} are not a list</source>
-        <translation type="unfinished"></translation>
+        <translation>Førstetaktslagene i {path} er ikke en liste</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="208"/>
         <source>The tempo map times do not increase</source>
-        <translation type="unfinished"></translation>
+        <translation>Tidene i tempokartet øker ikke</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="209"/>
         <source>There are too few downbeats to build a tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er for få førstetaktslag til å lage et tempokart</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="210"/>
         <source>The beats file is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Slagfilen mangler</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="211"/>
         <source>There are too few beats to build the grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er for få slag til å lage rutenettet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="212"/>
         <source>The downbeats are missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Førstetaktslagene mangler</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
         <source>There are no notes to measure the tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen noter å måle tempoet på</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="214"/>
         <source>The beat detection model is missing: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Modellen for slagpåvisning mangler: {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="215"/>
         <source>Could not read the notes {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese notene {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="216"/>
         <source>No notes file was found in {directory}</source>
-        <translation type="unfinished"></translation>
+        <translation>Fant ingen notefil i {directory}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="217"/>
         <source>The notes of {source} are empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene fra {source} er tomme</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes fall outside the span of the tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene ligger utenfor tempokartets område</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="219"/>
         <source>MuseScore is not installed ({path})</source>
-        <translation type="unfinished"></translation>
+        <translation>MuseScore er ikke installert ({path})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="126"/>
+        <source>LRCLIB asked to wait: try again in {seconds} s</source>
+        <translation>LRCLIB ba om å vente: prøv igjen om {seconds} s</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="220"/>
-        <source>MuseScore did not finish in {seconds} seconds</source>
-        <translation type="unfinished"></translation>
+        <source>MuseScore did not finish in {seconds} s</source>
+        <translation>MuseScore ble ikke ferdig innen {seconds} s</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>MuseScore mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="222"/>
         <source>Audiveris is not installed ({path})</source>
-        <translation type="unfinished"></translation>
+        <translation>Audiveris er ikke installert ({path})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Audiveris mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="224"/>
         <source>{addon} cannot be installed on {platform}</source>
-        <translation type="unfinished"></translation>
+        <translation>{addon} kan ikke installeres på {platform}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not unpack the downloaded program</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke pakke ut det nedlastede programmet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not read the AI engine list {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese listen over KI-motorer {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not install the AI engine ({tool})</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke installere KI-motoren ({tool})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="228"/>
         <source>The AI engine was installed but does not work on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>KI-motoren ble installert, men fungerer ikke på denne datamaskinen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="230"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ikke nok diskplass i {path} til KI-motoren: {needed_mb} MB trengs, {free_mb} MB er ledig</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="233"/>
         <source>The view file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Visningsfilen har en versjon som ikke støttes ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an invalid value in {field}: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Visningsfilen har en ugyldig verdi i {field}: {value}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file is not valid</source>
-        <translation type="unfinished"></translation>
+        <translation>Visningsfilen er ikke gyldig</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="236"/>
         <source>Could not read {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="237"/>
         <source>{path} does not contain a JSON object</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} inneholder ikke et JSON-objekt</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="238"/>
         <source>Could not save {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="239"/>
         <source>The markers file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Markørfilen har en versjon som ikke støttes ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not read the markers in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese markørene i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not save the markers in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre markørene i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="243"/>
         <source>The practice history has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Øvingshistorikken har en versjon som ikke støttes ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="245"/>
         <source>Could not read the practice history in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese øvingshistorikken i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not save the practice history in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre øvingshistorikken i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not read the score sync in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese partitursynkroniseringen i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not save the score sync in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre partitursynkroniseringen i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="249"/>
         <source>The annotations file has an unsupported version ({version})</source>
-        <translation type="unfinished"></translation>
+        <translation>Merknadsfilen har en versjon som ikke støttes ({version})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not read the annotations in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese merknadene i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not save the annotations in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre merknadene i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="253"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
-        <translation type="unfinished"></translation>
+        <translation>Verket har ingen noter å eksportere ennå: transkriber en stemme først</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not read the notes in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese notene i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not write the file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke skrive filen {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="256"/>
         <source>{path} is not a valid Zapada package</source>
-        <translation type="unfinished"></translation>
+        <translation>{path} er ikke en gyldig Zapada-pakke</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="257"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Pakken har en versjon som ikke støttes ({version}): oppdater Zapada Studio</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="259"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Pakken har en usikker oppføring ({entry}) og ble ikke åpnet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="260"/>
         <source>Could not create the work in {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke opprette verket i {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not read the work file {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese verksfilen {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="262"/>
-        <source>Could not read the tempo map {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
-        <source>Transkun could not write the MIDI file</source>
-        <translation type="unfinished"></translation>
+        <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
+        <translation>Verket {path} har både en mappe Transcripcion og en mappe Transcription: behold bare én</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="264"/>
-        <source>Not run: a step it needs failed</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the tempo map {path}</source>
+        <translation>Kunne ikke lese tempokartet {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="265"/>
-        <source>Could not start {script}</source>
-        <translation type="unfinished"></translation>
+        <source>Transkun could not write the MIDI file</source>
+        <translation>Transkun kunne ikke skrive MIDI-filen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="266"/>
-        <source>MIDI is not available on this computer</source>
-        <translation type="unfinished"></translation>
+        <source>Not run: a step it needs failed</source>
+        <translation>Ikke kjørt: et trinn den trenger mislyktes</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="267"/>
-        <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
-        <translation type="unfinished"></translation>
+        <source>Could not start {script}</source>
+        <translation>Kunne ikke starte {script}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="268"/>
-        <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
-        <translation type="unfinished"></translation>
+        <source>MIDI is not available on this computer</source>
+        <translation>MIDI er ikke tilgjengelig på denne datamaskinen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="269"/>
-        <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
+        <translation>MIDI-keyboardet «{port}» ble koblet fra</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="270"/>
-        <source>The MIDI output &quot;{port}&quot; was disconnected</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
+        <translation>MIDI-keyboardet «{port}» er ikke tilkoblet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="271"/>
-        <source>The MIDI output &quot;{port}&quot; is not connected</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
+        <translation>Kunne ikke åpne MIDI-keyboardet «{port}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="272"/>
-        <source>Could not open the MIDI output &quot;{port}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI output &quot;{port}&quot; was disconnected</source>
+        <translation>MIDI-utgangen «{port}» ble koblet fra</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="273"/>
-        <source>Audio input is not available on this computer</source>
-        <translation type="unfinished"></translation>
+        <source>The MIDI output &quot;{port}&quot; is not connected</source>
+        <translation>MIDI-utgangen «{port}» er ikke tilkoblet</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="274"/>
-        <source>Could not open the microphone</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the MIDI output &quot;{port}&quot;</source>
+        <translation>Kunne ikke åpne MIDI-utgangen «{port}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="275"/>
-        <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
-        <translation type="unfinished"></translation>
+        <source>Audio input is not available on this computer</source>
+        <translation>Lydinngang er ikke tilgjengelig på denne datamaskinen</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="276"/>
+        <source>Could not open the microphone</source>
+        <translation>Kunne ikke åpne mikrofonen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="277"/>
-        <source>Too few regular taps: tap along with every click, and try again</source>
-        <translation type="unfinished"></translation>
+        <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
+        <translation>Mikrofonen fanget ikke opp kalibreringsklikkene: skru opp volumet eller flytt den nærmere</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="279"/>
-        <source>The taps came before the click or too long after it: tap exactly with the click</source>
-        <translation type="unfinished"></translation>
+        <source>Too few regular taps: tap along with every click, and try again</source>
+        <translation>For få jevne trykk: trykk i takt med hvert klikk, og prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="281"/>
-        <source>Could not read the recorded takes of this work</source>
-        <translation type="unfinished"></translation>
+        <source>The taps came before the click or too long after it: tap exactly with the click</source>
+        <translation>Trykkene kom før klikket eller for lenge etter det: trykk nøyaktig sammen med klikket</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
-        <source>The recorded takes were saved by a newer version of the app</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="283"/>
+        <source>Could not read the recorded takes of this work</source>
+        <translation>Kunne ikke lese de innspilte opptakene for dette verket</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="284"/>
-        <source>Could not save the take</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
-        <source>Nothing was recorded: play along while the recording is on</source>
-        <translation type="unfinished"></translation>
+        <source>The recorded takes were saved by a newer version of the app</source>
+        <translation>De innspilte opptakene ble lagret av en nyere versjon av appen</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="286"/>
-        <source>That take no longer exists</source>
-        <translation type="unfinished"></translation>
+        <source>Could not save the take</source>
+        <translation>Kunne ikke lagre opptaket</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="287"/>
-        <source>Recording needs the separated tracks of the work</source>
-        <translation type="unfinished"></translation>
+        <source>Nothing was recorded: play along while the recording is on</source>
+        <translation>Ingenting ble tatt opp: spill med mens opptaket pågår</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="288"/>
-        <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
-        <translation type="unfinished"></translation>
+        <source>That take no longer exists</source>
+        <translation>Det opptaket finnes ikke lenger</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="289"/>
+        <source>Recording needs the separated tracks of the work</source>
+        <translation>Opptak krever de adskilte sporene i verket</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="290"/>
-        <source>Could not open the camera: the take is recorded with the audio only</source>
-        <translation type="unfinished"></translation>
+        <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
+        <translation>Ta opp med 100 % hastighet og uten transponering, slik at opptaket holder takten med verket</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="292"/>
-        <source>The camera recording failed: the take was saved with the audio only</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open the camera: the take is recorded with the audio only</source>
+        <translation>Kunne ikke åpne kameraet: opptaket tas bare med lyd</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="294"/>
-        <source>None of the takes has a camera video to show</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
-        <source>Could not back up the previous results</source>
-        <translation type="unfinished"></translation>
+        <source>The camera recording failed: the take was saved with the audio only</source>
+        <translation>Kameraopptaket mislyktes: opptaket ble lagret bare med lyd</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="296"/>
-        <source>The work has no audio to transcribe</source>
-        <translation type="unfinished"></translation>
+        <source>None of the takes has a camera video to show</source>
+        <translation>Ingen av opptakene har en kameravideo å vise</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="297"/>
-        <source>The work has no separated track &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>Could not back up the previous results</source>
+        <translation>Kunne ikke sikkerhetskopiere de forrige resultatene</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="298"/>
-        <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
-        <translation type="unfinished"></translation>
+        <source>The work has no audio to transcribe</source>
+        <translation>Verket har ingen lyd å transkribere</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="299"/>
-        <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
-        <translation type="unfinished"></translation>
+        <source>The work has no separated track &quot;{track}&quot;</source>
+        <translation>Verket har ikke det adskilte sporet «{track}»</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="300"/>
+        <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
+        <translation>Sporet «{track}» er stille: det er ingenting å transkribere</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="301"/>
-        <source>There is no instrument &quot;{instrument}&quot;</source>
-        <translation type="unfinished"></translation>
+        <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
+        <translation>«{track}» er en linje i delen sin: den transkriberes når delen transkriberes</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
-        <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="303"/>
+        <source>There is no instrument &quot;{instrument}&quot;</source>
+        <translation>Det finnes ikke noe instrument «{instrument}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="304"/>
-        <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
-        <translation type="unfinished"></translation>
+        <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
+        <translation>Instrumentet «{instrument}» kan ikke transkriberes fra sporet «{track}»</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="306"/>
-        <source>The note transcription failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
+        <translation>Trommesettet er ikke delt opp i delene sine ennå: skill vokal og trommer først</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
-        <source>The note transcription model {path} is damaged or is not the expected one</source>
-        <translation type="unfinished"></translation>
+        <location filename="../tasks/error_messages.py" line="308"/>
+        <source>The note transcription failed (exit code {exit_code})</source>
+        <translation>Notetranskripsjonen mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="309"/>
-        <source>Could not read the list of transcribed parts {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
-        <source>The {engine} engine cannot transcribe {instrument}</source>
-        <translation type="unfinished"></translation>
+        <source>The note transcription model {path} is damaged or is not the expected one</source>
+        <translation>Modellen for notetranskripsjon {path} er skadet eller ikke den forventede</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="311"/>
+        <source>Could not read the list of transcribed parts {path}</source>
+        <translation>Kunne ikke lese listen over transkriberte stemmer {path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="312"/>
+        <source>The {engine} engine cannot transcribe {instrument}</source>
+        <translation>Motoren {engine} kan ikke transkribere {instrument}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
-        <source>Could not read the video information (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
-        <source>Could not get the thumbnail (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese de lagrede transkripsjonene av en stemme {path}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="319"/>
-        <source>The YouTube search failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the video information (exit code {exit_code})</source>
+        <translation>Kunne ikke lese videoinformasjonen (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="320"/>
-        <source>Could not read the list (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not get the thumbnail (exit code {exit_code})</source>
+        <translation>Kunne ikke hente miniatyrbildet (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="321"/>
-        <source>Could not inspect the file (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>The YouTube search failed (exit code {exit_code})</source>
+        <translation>YouTube-søket mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="322"/>
-        <source>Could not build the editing video (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not read the list (exit code {exit_code})</source>
+        <translation>Kunne ikke lese listen (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="323"/>
-        <source>Could not extract the audio (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not inspect the file (exit code {exit_code})</source>
+        <translation>Kunne ikke undersøke filen (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="324"/>
-        <source>Could not merge video and audio (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not build the editing video (exit code {exit_code})</source>
+        <translation>Kunne ikke bygge redigeringsvideoen (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="325"/>
-        <source>Could not repackage the video (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not extract the audio (exit code {exit_code})</source>
+        <translation>Kunne ikke trekke ut lyden (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="326"/>
-        <source>The video download failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <source>Could not merge video and audio (exit code {exit_code})</source>
+        <translation>Kunne ikke slå sammen video og lyd (avslutningskode {exit_code})</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="327"/>
+        <source>Could not repackage the video (exit code {exit_code})</source>
+        <translation>Kunne ikke pakke videoen på nytt (avslutningskode {exit_code})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="328"/>
+        <source>The video download failed (exit code {exit_code})</source>
+        <translation>Nedlastingen av videoen mislyktes (avslutningskode {exit_code})</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The audio download failed (exit code {exit_code})</source>
-        <translation type="unfinished"></translation>
+        <translation>Nedlastingen av lyden mislyktes (avslutningskode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>The audio has decoding errors</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyden har dekodingsfeil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The video has decoding errors</source>
-        <translation type="unfinished"></translation>
+        <translation>Videoen har dekodingsfeil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The step failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Trinnet mislyktes</translation>
     </message>
 </context>
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="143"/>
+        <location filename="../dialogs/export_dialog.py" line="144"/>
         <source>The part this viewer shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmen denne visningen viser</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="161"/>
+        <location filename="../dialogs/export_dialog.py" line="162"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="180"/>
-        <location filename="../dialogs/export_dialog.py" line="183"/>
+        <location filename="../dialogs/export_dialog.py" line="181"/>
+        <location filename="../dialogs/export_dialog.py" line="184"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="185"/>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <source>Landscape</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter video</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="186"/>
-        <source>1920 x 1080, for screens and video sites</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <source>Landscape</source>
+        <translation>Liggende</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="188"/>
-        <source>Portrait</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="187"/>
+        <source>1920 x 1080, for screens and video sites</source>
+        <translation>1920 x 1080, for skjermer og videosider</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="189"/>
+        <source>Portrait</source>
+        <translation>Stående</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="190"/>
         <source>1080 x 1920, for phones</source>
-        <translation type="unfinished"></translation>
+        <translation>1080 x 1920, for mobiler</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="192"/>
+        <location filename="../dialogs/export_dialog.py" line="193"/>
         <source>{fps} fps</source>
-        <translation type="unfinished"></translation>
+        <translation>{fps} fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="196"/>
+        <location filename="../dialogs/export_dialog.py" line="197"/>
         <source>Show the original video above the viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis originalvideoen over visningene</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="199"/>
+        <location filename="../dialogs/export_dialog.py" line="200"/>
         <source>This work has no video</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="202"/>
+        <location filename="../dialogs/export_dialog.py" line="203"/>
         <source>Show the camera video of the takes</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis kameravideoen fra opptakene</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="205"/>
+        <location filename="../dialogs/export_dialog.py" line="206"/>
         <source>None of the takes has a camera video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="209"/>
-        <location filename="../dialogs/export_dialog.py" line="309"/>
-        <source>Bottom right</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen av opptakene har en kameravideo</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="210"/>
-        <source>Bottom left</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="310"/>
+        <source>Bottom right</source>
+        <translation>Nederst til høyre</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="211"/>
-        <source>Top right</source>
-        <translation type="unfinished"></translation>
+        <source>Bottom left</source>
+        <translation>Nederst til venstre</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="212"/>
-        <source>Top left</source>
-        <translation type="unfinished"></translation>
+        <source>Top right</source>
+        <translation>Øverst til høyre</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="311"/>
-        <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/export_dialog.py" line="213"/>
+        <source>Top left</source>
+        <translation>Øverst til venstre</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="224"/>
+        <location filename="../dialogs/export_dialog.py" line="312"/>
+        <source>Whole work</source>
+        <translation>Hele verket</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="225"/>
         <source>Mark a loop (L) to export only that part</source>
-        <translation type="unfinished"></translation>
+        <translation>Marker en løkke (L) for å eksportere bare den delen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="233"/>
+        <location filename="../dialogs/export_dialog.py" line="234"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="247"/>
-        <source>Orientation</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg ...</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="248"/>
-        <source>Frame rate</source>
-        <translation type="unfinished"></translation>
+        <source>Orientation</source>
+        <translation>Retning</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="249"/>
-        <source>Top viewer</source>
-        <translation type="unfinished"></translation>
+        <source>Frame rate</source>
+        <translation>Bildefrekvens</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="250"/>
-        <source>Bottom viewer</source>
-        <translation type="unfinished"></translation>
+        <source>Top viewer</source>
+        <translation>Øvre visning</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="251"/>
-        <source>Video</source>
-        <translation type="unfinished"></translation>
+        <source>Bottom viewer</source>
+        <translation>Nedre visning</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="252"/>
-        <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <source>Video</source>
+        <translation>Video</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <source>Range</source>
-        <translation type="unfinished"></translation>
+        <source>Camera</source>
+        <translation>Kamera</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="254"/>
+        <source>Range</source>
+        <translation>Område</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="255"/>
         <source>Save to</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre i</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="263"/>
+        <location filename="../dialogs/export_dialog.py" line="264"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="302"/>
+        <location filename="../dialogs/export_dialog.py" line="303"/>
         <source>the viewers on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>visningene på scenen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="304"/>
-        <location filename="../dialogs/export_dialog.py" line="306"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
+        <location filename="../dialogs/export_dialog.py" line="307"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="319"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Loop A-B</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkke A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="321"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Loop {start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkke {start} til {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Audio: the original recording</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
-        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyd: originalopptaket</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="330"/>
+        <source>Audio: the current track mix (Play along, volumes and mutes)</source>
+        <translation>Lyd: gjeldende spormiks (Spill med, volum og demping)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="331"/>
         <source>at {percent}% speed</source>
-        <translation type="unfinished"></translation>
+        <translation>med {percent} % hastighet</translation>
     </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+    <message numerus="yes">
+        <location filename="../dialogs/export_dialog.py" line="333"/>
         <source>transposed {semitones:+d} semitones</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>transponert {semitones:+d} halvtone</numerusform>
+            <numerusform>transponert {semitones:+d} halvtoner</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="335"/>
+        <location filename="../dialogs/export_dialog.py" line="336"/>
         <source>pitch and tempo coupled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="342"/>
-        <source>Save the video</source>
-        <translation type="unfinished"></translation>
+        <translation>tonehøyde og tempo koblet sammen</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="343"/>
+        <source>Save the video</source>
+        <translation>Lagre videoen</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="344"/>
         <source>MP4 video (*.mp4)</source>
-        <translation type="unfinished"></translation>
+        <translation>MP4-video (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="364"/>
+        <location filename="../dialogs/export_dialog.py" line="365"/>
         <source>Choose 2 different viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg 2 forskjellige visninger</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="368"/>
+        <location filename="../dialogs/export_dialog.py" line="369"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Visningen {viewer} kan ikke vise stemmen {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="371"/>
+        <location filename="../dialogs/export_dialog.py" line="372"/>
         <source>Choose at least one viewer or the original video</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg minst én visning eller originalvideoen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="374"/>
+        <location filename="../dialogs/export_dialog.py" line="375"/>
         <source>Choose where to save the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg hvor videoen skal lagres</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="376"/>
+        <location filename="../dialogs/export_dialog.py" line="377"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg en mappe inne i hjemmemappen din (for eksempel videoer), ikke selve hjemmemappen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="403"/>
+        <location filename="../dialogs/export_dialog.py" line="404"/>
         <source>Export video: {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter video: {work}</translation>
     </message>
 </context>
 <context>
@@ -3737,44 +3750,44 @@
     <message>
         <location filename="../ui/file_filters.py" line="25"/>
         <source>Video, audio, MIDI and scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Video, lyd, MIDI og partiturer ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="27"/>
         <source>Video ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Video ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="28"/>
         <source>Audio ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyd ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="29"/>
         <source>MIDI ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="30"/>
         <location filename="../ui/file_filters.py" line="38"/>
         <source>Scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Partiturer ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="31"/>
         <location filename="../ui/file_filters.py" line="43"/>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle filer (*)</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="39"/>
         <source>Printed or scanned scores ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Trykte eller skannede partiturer ({patterns})</translation>
     </message>
     <message>
         <location filename="../ui/file_filters.py" line="41"/>
         <source>Digital notation ({patterns})</source>
-        <translation type="unfinished"></translation>
+        <translation>Digital notasjon ({patterns})</translation>
     </message>
 </context>
 <context>
@@ -3782,291 +3795,299 @@
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="38"/>
         <source>R</source>
-        <translation type="unfinished"></translation>
+        <translation>H</translation>
     </message>
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="38"/>
         <source>L</source>
-        <translation type="unfinished"></translation>
+        <translation>V</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="156"/>
         <source>Written {note}</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrevet {note}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="158"/>
         <source>Concert {note}</source>
-        <translation type="unfinished"></translation>
+        <translation>Klingende {note}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="164"/>
         <source>Octave shift {octaves:+d}</source>
-        <translation type="unfinished"></translation>
+        <translation>Oktavforskyvning {octaves:+d}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="177"/>
         <source>Not in the fingering table: no fingering shown</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke i gripetabellen: ingen fingersetting vises</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="180"/>
         <source>Register {register}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
-        <source>(1 alternate)</source>
-        <translation type="unfinished"></translation>
+        <translation>Register {register}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="185"/>
-        <source>({count} alternates)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>In doubt: {reason}</source>
-        <translation type="unfinished"></translation>
+        <translation>I tvil: {reason}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="196"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="194"/>
         <source>No valve or slide gives this note</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen ventil eller trekk gir denne tonen</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="201"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="199"/>
         <source>Harmonica in {key}</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspill i {key}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="204"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="202"/>
         <source>No hole gives this note in this key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen hull gir denne tonen i denne tonearten</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
+        <source>(%n alternates)</source>
+        <translation>
+            <numerusform>(%n alternativ)</numerusform>
+            <numerusform>(%n alternativer)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="207"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="792"/>
+        <source>System {system}, %n rows</source>
+        <translation>
+            <numerusform>System {system}, %n rad</numerusform>
+            <numerusform>System {system}, %n rader</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="209"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="797"/>
-        <source>System {system}, {rows} rows</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="215"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="213"/>
         <source>Opening the bellows</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpner belgen</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="216"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
         <source>Closing the bellows</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukker belgen</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="240"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="238"/>
         <source>Next: {instrument}</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste: {instrument}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="254"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="252"/>
         <source>Row {row}, button {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>Rad {row}, knapp {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="257"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="255"/>
         <source>(also row {row})</source>
-        <translation type="unfinished"></translation>
+        <translation>(også rad {row})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="266"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="264"/>
         <source>Position {position}</source>
-        <translation type="unfinished"></translation>
+        <translation>Posisjon {position}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="271"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="269"/>
         <source>Trigger, valves {valves}</source>
-        <translation type="unfinished"></translation>
+        <translation>Trigger, ventiler {valves}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
+        <source>Trigger, open</source>
+        <translation>Trigger, åpen</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="272"/>
-        <source>Trigger, open</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="274"/>
         <source>Valves {valves}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventiler {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="275"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="273"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpen</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="278"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="276"/>
         <source>(also {options})</source>
-        <translation type="unfinished"></translation>
+        <translation>(også {options})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="623"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="618"/>
         <source>Blow</source>
-        <translation type="unfinished"></translation>
+        <translation>Blås</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="624"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="619"/>
         <source>Draw</source>
-        <translation type="unfinished"></translation>
+        <translation>Sug</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
+        <source>bend %n semitones</source>
+        <translation>
+            <numerusform>bøy %n halvtone</numerusform>
+            <numerusform>bøy %n halvtoner</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_diagrams.py" line="286"/>
-        <source>bend 1 semitone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
-        <source>bend {semitones} semitones</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
         <source>slide in</source>
-        <translation type="unfinished"></translation>
+        <translation>gli inn</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="632"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="627"/>
         <source>Slide</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekk</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="692"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="687"/>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Venstre hånd</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="693"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="688"/>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyre hånd</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="745"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Opening</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpner</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="745"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Closing</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukker</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="405"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumentet stemmen leses på</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="412"/>
         <source>the instrument of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>instrumentet til stemmen</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="418"/>
         <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
         <source>Written</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrevet</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="419"/>
         <source>Show the note as written for this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis tonen slik den er skrevet for dette instrumentet</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
         <source>Concert</source>
-        <translation type="unfinished"></translation>
+        <translation>Klingende</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
         <source>Show the note as it sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis tonen slik den høres</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="433"/>
         <source>System {system}</source>
-        <translation type="unfinished"></translation>
+        <translation>System {system}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="435"/>
         <source>Layout of the buttons: system {system}</source>
-        <translation type="unfinished"></translation>
+        <translation>Oppsett av knappene: system {system}</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
         <source>the button system</source>
-        <translation type="unfinished"></translation>
+        <translation>knappesystemet</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
-        <source>{rows} rows</source>
-        <translation type="unfinished"></translation>
+        <source>%n rows</source>
+        <translation>
+            <numerusform>%n rad</numerusform>
+            <numerusform>%n rader</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
-        <source>Keyboard with {rows} rows of buttons</source>
-        <translation type="unfinished"></translation>
+        <source>Keyboard with %n rows of buttons</source>
+        <translation>
+            <numerusform>Tangentbord med %n rad med knapper</numerusform>
+            <numerusform>Tangentbord med %n rader med knapper</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="449"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
         <source>the number of rows</source>
-        <translation type="unfinished"></translation>
+        <translation>antall rader</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="452"/>
+        <source>Rings</source>
+        <translation>Ringer</translation>
     </message>
     <message>
         <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
-        <source>Rings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
         <source>Rings that shrink onto the button about to be pressed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ringer som krymper mot knappen som snart skal trykkes</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="459"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="458"/>
         <source>rings off</source>
-        <translation type="unfinished"></translation>
+        <translation>ringer av</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="463"/>
         <source>Key of the harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspillets toneart</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="470"/>
         <source>the suggested key</source>
-        <translation type="unfinished"></translation>
+        <translation>den foreslåtte tonearten</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="495"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="494"/>
         <source>Auto ({key})</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="662"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="661"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
-        <translation type="unfinished"></translation>
+        <translation>{instrument} foreslått ut fra register (beregnet, kan ha feil)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="665"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="664"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspill i {key} foreslått (beregnet, kan ha feil)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="668"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="667"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Oktavforskyvning {octaves:+d}: noen toner passer ikke på dette instrumentet</translation>
     </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="671"/>
-        <source>{count} notes without a fingering</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../viewers/winds/fingering_viewers.py" line="670"/>
+        <source>%n notes without a fingering</source>
+        <translation>
+            <numerusform>%n note uten fingersetting</numerusform>
+            <numerusform>%n noter uten fingersetting</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4074,12 +4095,12 @@
     <message>
         <location filename="../viewers/piano/floating_keyboard.py" line="137"/>
         <source>Reset position and size</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbakestill posisjon og størrelse</translation>
     </message>
     <message>
         <location filename="../viewers/piano/floating_keyboard.py" line="139"/>
         <source>Hide the floating keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul det flytende tangentbordet</translation>
     </message>
 </context>
 <context>
@@ -4087,22 +4108,22 @@
     <message>
         <location filename="../tasks/step_labels.py" line="151"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="152"/>
         <source>Read the file</source>
-        <translation type="unfinished"></translation>
+        <translation>Les filen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="153"/>
         <source>Read the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Les partituret</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="154"/>
         <source>Prepare video</source>
-        <translation type="unfinished"></translation>
+        <translation>Forbered video</translation>
     </message>
 </context>
 <context>
@@ -4110,47 +4131,47 @@
     <message>
         <location filename="../work/work_harmony.py" line="247"/>
         <source>Harmony</source>
-        <translation type="unfinished"></translation>
+        <translation>Harmoni</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="249"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkordene fra lyden</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="250"/>
         <source>Find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn delene i låten</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="255"/>
         <source>Chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder fra lyden</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="256"/>
         <source>Chords from the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder fra notene</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="258"/>
         <source>Show chords as degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis akkorder som trinn</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="260"/>
         <source>Show chords as names</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis akkorder som navn</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="262"/>
         <source>Show the chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis akkordarket</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="263"/>
         <source>Simplify the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Forenkle akkordene</translation>
     </message>
 </context>
 <context>
@@ -4158,7 +4179,7 @@
     <message>
         <location filename="../dialogs/help_dialog.py" line="31"/>
         <source>With the mouse: click an empty spot of the notes or the progress bar to jump there, and drag to scrub; click a note to select it, Shift+click to add or remove one, Ctrl+drag to select a box (Shift+drag adds the box), right click to change the hand, Esc to clear the selection. Click the video to pause or resume and double click it for fullscreen. {keys} opens the command palette with every action, including the ones without a key. Right click on a slider, a stepper, a spin box or the listening and view buttons sets it back to its default value.</source>
-        <translation type="unfinished"></translation>
+        <translation>Med musa: klikk på et tomt sted i notene eller i fremdriftslinja for å hoppe dit, og dra for å skrubbe; klikk på en note for å velge den, Shift+klikk for å legge til eller fjerne en, Ctrl+dra for å merke en boks (Shift+dra legger til boksen), høyreklikk for å bytte hånd, Esc for å fjerne utvalget. Klikk på videoen for å pause eller fortsette, og dobbeltklikk for fullskjerm. {keys} åpner kommandopaletten med alle handlinger, også de uten tastatursnarvei. Høyreklikk på en glidebryter, en stepper, en tallboks eller lytte- og visningsknappene setter den tilbake til standardverdien.</translation>
     </message>
 </context>
 <context>
@@ -4166,7 +4187,7 @@
     <message>
         <location filename="../dialogs/help_dialog.py" line="50"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastatursnarveier</translation>
     </message>
 </context>
 <context>
@@ -4174,80 +4195,86 @@
     <message>
         <location filename="../work/click_panel.py" line="130"/>
         <source>Delete the practice time and scores of this work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett øvingstiden og poengsummene for dette verket.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="135"/>
         <source>PRACTICE HISTORY</source>
-        <translation type="unfinished"></translation>
+        <translation>ØVINGSHISTORIKK</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="145"/>
         <source>Delete history</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett historikk</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="146"/>
         <source>Delete the practice time and scores of this work? This cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vil du slette øvingstiden og poengsummene for dette verket? Dette kan ikke angres.</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="153"/>
         <source>{hours} h {minutes} min</source>
-        <translation type="unfinished"></translation>
+        <translation>{hours} t {minutes} min</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="156"/>
         <source>{minutes} min</source>
-        <translation type="unfinished"></translation>
+        <translation>{minutes} min</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="157"/>
         <source>{seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds} s</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/click_panel.py" line="161"/>
-        <source>Total: {total}  ·  this week: {week}  ·  streak: {days} days</source>
-        <translation type="unfinished"></translation>
+        <source>Total: {total}  ·  this week: {week}  ·  streak: %n days</source>
+        <translation>
+            <numerusform>Totalt: {total}  ·  denne uka: {week}  ·  rekke: %n dag</numerusform>
+            <numerusform>Totalt: {total}  ·  denne uka: {week}  ·  rekke: %n dager</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="166"/>
         <source>{start} to {end}</source>
-        <translation type="unfinished"></translation>
+        <translation>{start} til {end}</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="168"/>
         <source>Whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Hele verket</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="169"/>
         <source>{name}: {time}, up to {speed} %</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {time}, opptil {speed} %</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="172"/>
         <source>, chords {accuracy} %</source>
-        <translation type="unfinished"></translation>
+        <translation>, akkorder {accuracy} %</translation>
     </message>
     <message>
         <location filename="../work/click_panel.py" line="174"/>
         <source>Nothing practiced yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting øvd ennå.</translation>
     </message>
 </context>
 <context>
     <name>ImportQuality</name>
     <message>
         <location filename="../tasks/import_quality.py" line="26"/>
-        <source>Optical reading: {measures} measures repaired, {tuplets} tuplets inferred, {notes} notes cut</source>
-        <translation type="unfinished"></translation>
+        <source>Optical reading: measures repaired {measures}, tuplets inferred {tuplets}, notes cut {notes}</source>
+        <translation>Optisk lesing: takter reparert {measures}, oltoler utledet {tuplets}, noter kuttet {notes}</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../tasks/import_quality.py" line="36"/>
-        <source>The optical reading cut {count} notes; check the score.</source>
-        <translation type="unfinished"></translation>
+        <source>The optical reading cut %n notes; check the score.</source>
+        <translation>
+            <numerusform>Den optiske lesingen kuttet %n note; sjekk partituret.</numerusform>
+            <numerusform>Den optiske lesingen kuttet %n noter; sjekk partituret.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4255,17 +4282,17 @@
     <message>
         <location filename="../tasks/import_queue_strip.py" line="35"/>
         <source>Cancel all</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryt alle</translation>
     </message>
     <message>
         <location filename="../tasks/import_queue_strip.py" line="57"/>
         <source>Waiting: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Venter: {name}</translation>
     </message>
     <message>
         <location filename="../tasks/import_queue_strip.py" line="91"/>
         <source>Cancel this import</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryt denne importen</translation>
     </message>
 </context>
 <context>
@@ -4273,82 +4300,85 @@
     <message>
         <location filename="../library/import_search.py" line="73"/>
         <source>Search YouTube or paste a URL</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk på YouTube eller lim inn en URL</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="75"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="77"/>
         <source>Show list</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis liste</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="80"/>
         <source>You are responsible for having the rights to what you download. Searches send only the text you write; no audio leaves your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Du har ansvaret for å ha rettighetene til det du laster ned. Søk sender bare teksten du skriver; ingen lyd forlater datamaskinen din.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="94"/>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg alle</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="95"/>
         <source>Select none</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg ingen</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="143"/>
         <source>Searches YouTube for the text you wrote.</source>
-        <translation type="unfinished"></translation>
+        <translation>Søker på YouTube etter teksten du skrev.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="144"/>
         <source>What you wrote is a URL: it is used as it is, or press &quot;Show list&quot; to choose songs from a playlist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det du skrev er en URL: den brukes som den er, eller trykk «Vis liste» for å velge låter fra en spilleliste.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="146"/>
         <source>Lists the songs of the playlist or album in the URL, to choose which to import.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lister opp låtene i spillelisten eller albumet i URL-en, så du kan velge hvilke som skal importeres.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="148"/>
         <source>Paste the URL of a playlist or album to list its songs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lim inn URL-en til en spilleliste eller et album for å liste opp låtene.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="154"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>Søker ...</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="160"/>
         <source>Paste the URL of a playlist or album first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lim inn URL-en til en spilleliste eller et album først.</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="162"/>
         <source>Reading the list...</source>
-        <translation type="unfinished"></translation>
+        <translation>Leser listen ...</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="182"/>
         <source>Could not get the results: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke hente resultatene: {error}</translation>
     </message>
     <message>
         <location filename="../library/import_search.py" line="197"/>
         <source>No results.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen resultater.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../library/import_search.py" line="237"/>
-        <source>{count} of {total} selected</source>
-        <translation type="unfinished"></translation>
+        <source>%n of {total} selected</source>
+        <translation>
+            <numerusform>%n av {total} valgt</numerusform>
+            <numerusform>%n av {total} valgt</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4356,17 +4386,17 @@
     <message>
         <location filename="../tasks/job_indicator.py" line="77"/>
         <source>Dismiss</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk</translation>
     </message>
     <message>
         <location filename="../tasks/job_indicator.py" line="102"/>
         <source>{name}{suffix}: click to show the jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}{suffix}: klikk for å vise jobbene</translation>
     </message>
     <message>
         <location filename="../tasks/job_indicator.py" line="113"/>
         <source>{name} failed</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} mislyktes</translation>
     </message>
 </context>
 <context>
@@ -4375,156 +4405,157 @@
         <location filename="../tasks/job_widgets.py" line="67"/>
         <location filename="../tasks/job_widgets.py" line="95"/>
         <source>Already done</source>
-        <translation type="unfinished"></translation>
+        <translation>Allerede ferdig</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="69"/>
         <location filename="../tasks/job_widgets.py" line="97"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke kjørt</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="244"/>
         <source>Waiting to start</source>
-        <translation type="unfinished"></translation>
+        <translation>Venter på å starte</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="245"/>
         <source>Waiting for the step plan...</source>
-        <translation type="unfinished"></translation>
+        <translation>Venter på trinnplanen ...</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="263"/>
         <location filename="../tasks/job_widgets.py" line="311"/>
         <location filename="../tasks/job_widgets.py" line="320"/>
         <source>Download log</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned loggen</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="321"/>
         <source>Could not save the log:
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre loggen:
+{error}</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="327"/>
         <source>Hide log</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul loggen</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="327"/>
         <source>Show log</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis loggen</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="331"/>
         <source>The program has not written anything yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmet har ikke skrevet noe ennå</translation>
     </message>
     <message>
         <location filename="../tasks/jobs.py" line="546"/>
         <source>Transcribe the part: {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber stemmen: {part}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs.py" line="556"/>
         <source>Spectrogram of {part}</source>
-        <translation type="unfinished"></translation>
+        <translation>Spektrogram av {part}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="223"/>
         <source>{names} (pass {pass_number} of {passes})</source>
-        <translation type="unfinished"></translation>
+        <translation>{names} (runde {pass_number} av {passes})</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="233"/>
         <source>drum hits</source>
-        <translation type="unfinished"></translation>
+        <translation>trommeslag</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="290"/>
         <source>Frame {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilde {done} av {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="290"/>
         <source>Frame {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Bilde {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="291"/>
         <source>Segment {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Segment {done} av {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="292"/>
         <source>Segment {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Segment {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="293"/>
         <source>Block {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Blokk {done} av {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="293"/>
         <source>Block {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Blokk {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="294"/>
         <source>Tile {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Flis {done} av {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="294"/>
         <source>Tile {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Flis {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="295"/>
         <source>Sheet {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ark {done} av {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="295"/>
         <source>Sheet {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ark {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="296"/>
         <source>Track {done} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Spor {done} av {total}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="296"/>
         <source>Track {done}</source>
-        <translation type="unfinished"></translation>
+        <translation>Spor {done}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="301"/>
         <source>{rate} fps</source>
-        <translation type="unfinished"></translation>
+        <translation>{rate} fps</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="308"/>
         <source>on GPU</source>
-        <translation type="unfinished"></translation>
+        <translation>på GPU</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="310"/>
         <source>on CPU (slower)</source>
-        <translation type="unfinished"></translation>
+        <translation>på CPU (tregere)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="318"/>
         <source>almost done</source>
-        <translation type="unfinished"></translation>
+        <translation>nesten ferdig</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="319"/>
         <source>{time} left</source>
-        <translation type="unfinished"></translation>
+        <translation>{time} igjen</translation>
     </message>
 </context>
 <context>
@@ -4532,17 +4563,17 @@
     <message>
         <location filename="../tasks/jobs_panel.py" line="63"/>
         <source>Queued: {work} · {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>I kø: {work} · {step}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs_panel.py" line="65"/>
         <source>Also running: {work} · {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører også: {work} · {step}</translation>
     </message>
     <message>
         <location filename="../tasks/jobs_panel.py" line="100"/>
         <source>Show the steps of {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis trinnene for {work}</translation>
     </message>
 </context>
 <context>
@@ -4550,62 +4581,62 @@
     <message>
         <location filename="../viewers/song_viewer_options.py" line="273"/>
         <source>Sung part of the line</source>
-        <translation type="unfinished"></translation>
+        <translation>Den sungne delen av linja</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="274"/>
         <source>Not sung yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke sunget ennå</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>Lines already sung</source>
-        <translation type="unfinished"></translation>
+        <translation>Linjer som allerede er sunget</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Next lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste linjer</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="277"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Bakgrunn</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="325"/>
         <source>Karaoke settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Karaokeinnstillinger</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines before the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>Linjer før den gjeldende</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Lines after the current one</source>
-        <translation type="unfinished"></translation>
+        <translation>Linjer etter den gjeldende</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Size of the current line</source>
-        <translation type="unfinished"></translation>
+        <translation>Størrelse på gjeldende linje</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="333"/>
         <source>Size of the other lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Størrelse på de andre linjene</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbakestill</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Back to the factory values</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til fabrikkverdiene</translation>
     </message>
 </context>
 <context>
@@ -4613,42 +4644,42 @@
     <message>
         <location filename="../work/wait_panel.py" line="36"/>
         <source>Light the keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenn tangentene</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="37"/>
         <source>Light on your keyboard the notes of the hand you practice.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenn tangentene på keyboardet ditt for noten til hånden du øver på.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="39"/>
         <source>Choose the MIDI output...</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg MIDI-utgang ...</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="40"/>
         <source>Opens the Settings to pick the MIDI output of the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpner innstillingene for å velge MIDI-utgangen til keyboardet</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="45"/>
         <source>KEYBOARD WITH LIGHTS</source>
-        <translation type="unfinished"></translation>
+        <translation>KEYBOARD MED LYS</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="51"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="66"/>
         <source>No MIDI output chosen: the keys cannot light.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen MIDI-utgang valgt: tangentene kan ikke lyse.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="68"/>
         <source>Lighting the keys of the hand to practice (channel {channel}).</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenner tangentene til hånden som øves (kanal {channel}).</translation>
     </message>
 </context>
 <context>
@@ -4656,122 +4687,122 @@
     <message>
         <location filename="../viewers/score/key_names.py" line="11"/>
         <source>C major</source>
-        <translation type="unfinished"></translation>
+        <translation>C-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="11"/>
         <source>G major</source>
-        <translation type="unfinished"></translation>
+        <translation>G-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="12"/>
         <source>D major</source>
-        <translation type="unfinished"></translation>
+        <translation>D-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="12"/>
         <source>A major</source>
-        <translation type="unfinished"></translation>
+        <translation>A-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="13"/>
         <source>E major</source>
-        <translation type="unfinished"></translation>
+        <translation>E-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="13"/>
         <source>B major</source>
-        <translation type="unfinished"></translation>
+        <translation>B-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="14"/>
         <source>F# major</source>
-        <translation type="unfinished"></translation>
+        <translation>F#-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="14"/>
         <source>Db major</source>
-        <translation type="unfinished"></translation>
+        <translation>Db-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="15"/>
         <source>Ab major</source>
-        <translation type="unfinished"></translation>
+        <translation>Ab-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="15"/>
         <source>Eb major</source>
-        <translation type="unfinished"></translation>
+        <translation>Eb-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="16"/>
         <source>Bb major</source>
-        <translation type="unfinished"></translation>
+        <translation>Bb-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="16"/>
         <source>F major</source>
-        <translation type="unfinished"></translation>
+        <translation>F-dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="17"/>
         <source>A minor</source>
-        <translation type="unfinished"></translation>
+        <translation>A-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="17"/>
         <source>E minor</source>
-        <translation type="unfinished"></translation>
+        <translation>E-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="18"/>
         <source>B minor</source>
-        <translation type="unfinished"></translation>
+        <translation>B-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="18"/>
         <source>F# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>F#-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="19"/>
         <source>C# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>C#-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="19"/>
         <source>G# minor</source>
-        <translation type="unfinished"></translation>
+        <translation>G#-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="20"/>
         <source>Eb minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Eb-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="20"/>
         <source>Bb minor</source>
-        <translation type="unfinished"></translation>
+        <translation>Bb-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="21"/>
         <source>F minor</source>
-        <translation type="unfinished"></translation>
+        <translation>F-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="21"/>
         <source>C minor</source>
-        <translation type="unfinished"></translation>
+        <translation>C-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="22"/>
         <source>G minor</source>
-        <translation type="unfinished"></translation>
+        <translation>G-moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_names.py" line="22"/>
         <source>D minor</source>
-        <translation type="unfinished"></translation>
+        <translation>D-moll</translation>
     </message>
 </context>
 <context>
@@ -4779,37 +4810,37 @@
     <message>
         <location filename="../viewers/score/key_picker.py" line="142"/>
         <source>No key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen toneart</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="165"/>
         <source>Majors</source>
-        <translation type="unfinished"></translation>
+        <translation>Dur</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="165"/>
         <source>Minors</source>
-        <translation type="unfinished"></translation>
+        <translation>Moll</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="205"/>
         <source>Suggested</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslått</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="224"/>
         <source>Suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslått av verket</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="227"/>
         <source>Use</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="231"/>
         <source>Use the key suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk tonearten verket foreslår</translation>
     </message>
 </context>
 <context>
@@ -4817,22 +4848,22 @@
     <message>
         <location filename="../viewers/score/key_picker.py" line="95"/>
         <source>Key</source>
-        <translation type="unfinished"></translation>
+        <translation>Toneart</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="96"/>
         <source>No key</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen toneart</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="97"/>
         <source>Key used to write the notes and name the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Tonearten som brukes til å skrive notene og navngi akkordene</translation>
     </message>
     <message>
         <location filename="../viewers/score/key_picker.py" line="99"/>
         <source>This is the key suggested by the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette er tonearten verket foreslår</translation>
     </message>
 </context>
 <context>
@@ -4840,32 +4871,32 @@
     <message>
         <location filename="../work/video_frame.py" line="215"/>
         <source>Full width</source>
-        <translation type="unfinished"></translation>
+        <translation>Full bredde</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="216"/>
         <source>Manual alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Manuell justering</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="227"/>
         <source>Align keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Juster tangentbordet</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="232"/>
         <source>Reset alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbakestill justeringen</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="234"/>
         <source>Keyboard options</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbordvalg</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="239"/>
         <source>Hide the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul tangentbordet</translation>
     </message>
 </context>
 <context>
@@ -4873,502 +4904,502 @@
     <message>
         <location filename="../work/lyrics_language.py" line="24"/>
         <source>Afrikaans</source>
-        <translation type="unfinished"></translation>
+        <translation>Afrikaans</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="25"/>
         <source>Amharic</source>
-        <translation type="unfinished"></translation>
+        <translation>Amharisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="26"/>
         <source>Arabic</source>
-        <translation type="unfinished"></translation>
+        <translation>Arabisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="27"/>
         <source>Assamese</source>
-        <translation type="unfinished"></translation>
+        <translation>Assamesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="28"/>
         <source>Azerbaijani</source>
-        <translation type="unfinished"></translation>
+        <translation>Aserbajdsjansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="29"/>
         <source>Bashkir</source>
-        <translation type="unfinished"></translation>
+        <translation>Basjkirsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="30"/>
         <source>Belarusian</source>
-        <translation type="unfinished"></translation>
+        <translation>Hviterussisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="31"/>
         <source>Bulgarian</source>
-        <translation type="unfinished"></translation>
+        <translation>Bulgarsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="32"/>
         <source>Bengali</source>
-        <translation type="unfinished"></translation>
+        <translation>Bengali</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="33"/>
         <source>Tibetan</source>
-        <translation type="unfinished"></translation>
+        <translation>Tibetansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="34"/>
         <source>Breton</source>
-        <translation type="unfinished"></translation>
+        <translation>Bretonsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="35"/>
         <source>Bosnian</source>
-        <translation type="unfinished"></translation>
+        <translation>Bosnisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="36"/>
         <source>Catalan</source>
-        <translation type="unfinished"></translation>
+        <translation>Katalansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="37"/>
         <source>Czech</source>
-        <translation type="unfinished"></translation>
+        <translation>Tsjekkisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="38"/>
         <source>Welsh</source>
-        <translation type="unfinished"></translation>
+        <translation>Walisisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="39"/>
         <source>Danish</source>
-        <translation type="unfinished"></translation>
+        <translation>Dansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="40"/>
         <source>German</source>
-        <translation type="unfinished"></translation>
+        <translation>Tysk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="41"/>
         <source>Greek</source>
-        <translation type="unfinished"></translation>
+        <translation>Gresk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="42"/>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation>Engelsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="43"/>
         <source>Spanish</source>
-        <translation type="unfinished"></translation>
+        <translation>Spansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="44"/>
         <source>Estonian</source>
-        <translation type="unfinished"></translation>
+        <translation>Estisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="45"/>
         <source>Basque</source>
-        <translation type="unfinished"></translation>
+        <translation>Baskisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="46"/>
         <source>Persian</source>
-        <translation type="unfinished"></translation>
+        <translation>Persisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="47"/>
         <source>Finnish</source>
-        <translation type="unfinished"></translation>
+        <translation>Finsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="48"/>
         <source>Faroese</source>
-        <translation type="unfinished"></translation>
+        <translation>Færøysk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="49"/>
         <source>French</source>
-        <translation type="unfinished"></translation>
+        <translation>Fransk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="50"/>
         <source>Galician</source>
-        <translation type="unfinished"></translation>
+        <translation>Galisisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="51"/>
         <source>Gujarati</source>
-        <translation type="unfinished"></translation>
+        <translation>Gujarati</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="52"/>
         <source>Hausa</source>
-        <translation type="unfinished"></translation>
+        <translation>Hausa</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="53"/>
         <source>Hawaiian</source>
-        <translation type="unfinished"></translation>
+        <translation>Hawaiisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="54"/>
         <source>Hebrew</source>
-        <translation type="unfinished"></translation>
+        <translation>Hebraisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="55"/>
         <source>Hindi</source>
-        <translation type="unfinished"></translation>
+        <translation>Hindi</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="56"/>
         <source>Croatian</source>
-        <translation type="unfinished"></translation>
+        <translation>Kroatisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="57"/>
         <source>Haitian Creole</source>
-        <translation type="unfinished"></translation>
+        <translation>Haitisk kreolsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="58"/>
         <source>Hungarian</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungarsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="59"/>
         <source>Armenian</source>
-        <translation type="unfinished"></translation>
+        <translation>Armensk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="60"/>
         <source>Indonesian</source>
-        <translation type="unfinished"></translation>
+        <translation>Indonesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="61"/>
         <source>Icelandic</source>
-        <translation type="unfinished"></translation>
+        <translation>Islandsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="62"/>
         <source>Italian</source>
-        <translation type="unfinished"></translation>
+        <translation>Italiensk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="63"/>
         <source>Japanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Japansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="64"/>
         <source>Javanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Javanesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="65"/>
         <source>Georgian</source>
-        <translation type="unfinished"></translation>
+        <translation>Georgisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="66"/>
         <source>Kazakh</source>
-        <translation type="unfinished"></translation>
+        <translation>Kasakhisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="67"/>
         <source>Khmer</source>
-        <translation type="unfinished"></translation>
+        <translation>Khmer</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="68"/>
         <source>Kannada</source>
-        <translation type="unfinished"></translation>
+        <translation>Kannada</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="69"/>
         <source>Korean</source>
-        <translation type="unfinished"></translation>
+        <translation>Koreansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="70"/>
         <source>Latin</source>
-        <translation type="unfinished"></translation>
+        <translation>Latin</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="71"/>
         <source>Luxembourgish</source>
-        <translation type="unfinished"></translation>
+        <translation>Luxembourgsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="72"/>
         <source>Lingala</source>
-        <translation type="unfinished"></translation>
+        <translation>Lingala</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="73"/>
         <source>Lao</source>
-        <translation type="unfinished"></translation>
+        <translation>Laotisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="74"/>
         <source>Lithuanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Litauisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="75"/>
         <source>Latvian</source>
-        <translation type="unfinished"></translation>
+        <translation>Latvisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="76"/>
         <source>Malagasy</source>
-        <translation type="unfinished"></translation>
+        <translation>Malagassisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="77"/>
         <source>Maori</source>
-        <translation type="unfinished"></translation>
+        <translation>Maori</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="78"/>
         <source>Macedonian</source>
-        <translation type="unfinished"></translation>
+        <translation>Makedonsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="79"/>
         <source>Malayalam</source>
-        <translation type="unfinished"></translation>
+        <translation>Malayalam</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="80"/>
         <source>Mongolian</source>
-        <translation type="unfinished"></translation>
+        <translation>Mongolsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="81"/>
         <source>Marathi</source>
-        <translation type="unfinished"></translation>
+        <translation>Marathi</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="82"/>
         <source>Malay</source>
-        <translation type="unfinished"></translation>
+        <translation>Malayisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="83"/>
         <source>Maltese</source>
-        <translation type="unfinished"></translation>
+        <translation>Maltesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="84"/>
         <source>Burmese</source>
-        <translation type="unfinished"></translation>
+        <translation>Burmesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="85"/>
         <source>Nepali</source>
-        <translation type="unfinished"></translation>
+        <translation>Nepali</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="86"/>
         <source>Dutch</source>
-        <translation type="unfinished"></translation>
+        <translation>Nederlandsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="87"/>
         <source>Norwegian Nynorsk</source>
-        <translation type="unfinished"></translation>
+        <translation>Norsk nynorsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="88"/>
         <source>Norwegian</source>
-        <translation type="unfinished"></translation>
+        <translation>Norsk bokmål</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="89"/>
         <source>Occitan</source>
-        <translation type="unfinished"></translation>
+        <translation>Oksitansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="90"/>
         <source>Punjabi</source>
-        <translation type="unfinished"></translation>
+        <translation>Punjabi</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="91"/>
         <source>Polish</source>
-        <translation type="unfinished"></translation>
+        <translation>Polsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="92"/>
         <source>Pashto</source>
-        <translation type="unfinished"></translation>
+        <translation>Pashto</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="93"/>
         <source>Portuguese</source>
-        <translation type="unfinished"></translation>
+        <translation>Portugisisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="94"/>
         <source>Romanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Rumensk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="95"/>
         <source>Russian</source>
-        <translation type="unfinished"></translation>
+        <translation>Russisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="96"/>
         <source>Sanskrit</source>
-        <translation type="unfinished"></translation>
+        <translation>Sanskrit</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="97"/>
         <source>Sindhi</source>
-        <translation type="unfinished"></translation>
+        <translation>Sindhi</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="98"/>
         <source>Sinhala</source>
-        <translation type="unfinished"></translation>
+        <translation>Singalesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="99"/>
         <source>Slovak</source>
-        <translation type="unfinished"></translation>
+        <translation>Slovakisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="100"/>
         <source>Slovenian</source>
-        <translation type="unfinished"></translation>
+        <translation>Slovensk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="101"/>
         <source>Shona</source>
-        <translation type="unfinished"></translation>
+        <translation>Shona</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="102"/>
         <source>Somali</source>
-        <translation type="unfinished"></translation>
+        <translation>Somali</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="103"/>
         <source>Albanian</source>
-        <translation type="unfinished"></translation>
+        <translation>Albansk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="104"/>
         <source>Serbian</source>
-        <translation type="unfinished"></translation>
+        <translation>Serbisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="105"/>
         <source>Sundanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Sundanesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="106"/>
         <source>Swedish</source>
-        <translation type="unfinished"></translation>
+        <translation>Svensk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="107"/>
         <source>Swahili</source>
-        <translation type="unfinished"></translation>
+        <translation>Swahili</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="108"/>
         <source>Tamil</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamil</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="109"/>
         <source>Telugu</source>
-        <translation type="unfinished"></translation>
+        <translation>Telugu</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="110"/>
         <source>Tajik</source>
-        <translation type="unfinished"></translation>
+        <translation>Tadsjikisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="111"/>
         <source>Thai</source>
-        <translation type="unfinished"></translation>
+        <translation>Thai</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="112"/>
         <source>Turkmen</source>
-        <translation type="unfinished"></translation>
+        <translation>Turkmensk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="113"/>
         <source>Tagalog</source>
-        <translation type="unfinished"></translation>
+        <translation>Tagalog</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="114"/>
         <source>Turkish</source>
-        <translation type="unfinished"></translation>
+        <translation>Tyrkisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="115"/>
         <source>Tatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Tatarisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="116"/>
         <source>Ukrainian</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukrainsk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="117"/>
         <source>Urdu</source>
-        <translation type="unfinished"></translation>
+        <translation>Urdu</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="118"/>
         <source>Uzbek</source>
-        <translation type="unfinished"></translation>
+        <translation>Usbekisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="119"/>
         <source>Vietnamese</source>
-        <translation type="unfinished"></translation>
+        <translation>Vietnamesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="120"/>
         <source>Yiddish</source>
-        <translation type="unfinished"></translation>
+        <translation>Jiddisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="121"/>
         <source>Yoruba</source>
-        <translation type="unfinished"></translation>
+        <translation>Yoruba</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="122"/>
         <source>Chinese</source>
-        <translation type="unfinished"></translation>
+        <translation>Kinesisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="123"/>
         <source>Cantonese</source>
-        <translation type="unfinished"></translation>
+        <translation>Kantonesisk</translation>
     </message>
 </context>
 <context>
@@ -5376,7 +5407,7 @@
     <message>
         <location filename="../library/library_folder.py" line="16"/>
         <source>Choose the library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg bibliotekmappen</translation>
     </message>
 </context>
 <context>
@@ -5384,200 +5415,198 @@
     <message>
         <location filename="../library/library_view.py" line="239"/>
         <source>Importing</source>
-        <translation type="unfinished"></translation>
+        <translation>Importerer</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="241"/>
         <source>Quick</source>
-        <translation type="unfinished"></translation>
+        <translation>Hurtig</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="241"/>
         <source>Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Prosjekt</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="245"/>
         <source>working</source>
-        <translation type="unfinished"></translation>
+        <translation>jobber</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="249"/>
         <source>not transcribed yet</source>
-        <translation type="unfinished"></translation>
+        <translation>ikke transkribert ennå</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="335"/>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Bibliotek</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="341"/>
         <source>Search works</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk i verk</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="346"/>
         <location filename="../library/library_view.py" line="386"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Nytt verk</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="350"/>
         <location filename="../library/library_view.py" line="390"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne lokal fil</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="353"/>
         <source>Import package</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer pakke</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="354"/>
         <source>Opens a .zapada work package exported from Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpner en .zapada-verkspakke eksportert fra Zapada Studio</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="437"/>
         <location filename="../library/library_view.py" line="454"/>
         <source>Loading works...</source>
-        <translation type="unfinished"></translation>
+        <translation>Laster verk ...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="465"/>
         <source>Could not read the library: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese biblioteket: {error}</translation>
     </message>
-    <message>
-        <location filename="../library/library_view.py" line="473"/>
-        <source>1 work</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../library/library_view.py" line="472"/>
+        <source>%n works</source>
+        <translation>
+            <numerusform>%n verk</numerusform>
+            <numerusform>%n verk</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="475"/>
-        <source>{count} works</source>
-        <translation type="unfinished"></translation>
+        <source>No works yet</source>
+        <translation>Ingen verk ennå</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="478"/>
-        <source>No works yet</source>
-        <translation type="unfinished"></translation>
+        <location filename="../library/library_view.py" line="476"/>
+        <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
+        <translation>Lag ett fra en lenke eller et søk, eller åpne en lokal fil. Du kan også slippe en lenke, en video, en lydfil, en MIDI-fil eller et partitur her.</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="479"/>
-        <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="482"/>
         <source>Nothing matches &quot;{query}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting samsvarer med «{query}»</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="483"/>
+        <location filename="../library/library_view.py" line="480"/>
         <source>Try another word from the title or a source name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Prøv et annet ord fra tittelen eller et kildenavn.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="516"/>
+        <location filename="../library/library_view.py" line="513"/>
         <source>This work is still importing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket importeres fortsatt.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="517"/>
+        <location filename="../library/library_view.py" line="514"/>
         <source>A job is running on this work. Wait for it to finish or cancel it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>En jobb kjører på dette verket. Vent til den er ferdig eller avbryt den først.</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="525"/>
+        <source>Open</source>
+        <translation>Åpne</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="527"/>
+        <source>Show import progress</source>
+        <translation>Vis importfremdrift</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="528"/>
-        <source>Open</source>
-        <translation type="unfinished"></translation>
+        <source>Show steps</source>
+        <translation>Vis trinn</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="530"/>
-        <source>Show import progress</source>
-        <translation type="unfinished"></translation>
+        <source>Edit...</source>
+        <translation>Rediger ...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="531"/>
-        <source>Show steps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="533"/>
-        <source>Edit...</source>
-        <translation type="unfinished"></translation>
+        <source>Recreate...</source>
+        <translation>Lag på nytt ...</translation>
     </message>
     <message>
         <location filename="../library/library_view.py" line="534"/>
-        <source>Recreate...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../library/library_view.py" line="537"/>
         <source>Show in folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis i mappen</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="539"/>
+        <location filename="../library/library_view.py" line="536"/>
         <source>Export score...</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter partitur ...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="548"/>
+        <location filename="../library/library_view.py" line="545"/>
         <source>Copy source link</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopier kildelenke</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="550"/>
+        <location filename="../library/library_view.py" line="547"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett ...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="562"/>
+        <location filename="../library/library_view.py" line="559"/>
         <source>&quot;{title}&quot; is still importing.</source>
-        <translation type="unfinished"></translation>
+        <translation>«{title}» importeres fortsatt.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="33"/>
         <source>Delete work</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett verk</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="34"/>
         <source>Move &quot;{title}&quot; to the trash?</source>
-        <translation type="unfinished"></translation>
+        <translation>Vil du flytte «{title}» til papirkurven?</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="36"/>
         <source>Its media, notes, markers and analysis go to the system trash, so you can recover them from there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Media, noter, markører og analyse flyttes til systemets papirkurv, så du kan hente dem tilbake derfra.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="39"/>
         <source>Move to trash</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytt til papirkurven</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="248"/>
         <source>Recreate work</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag verket på nytt</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="249"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
-        <translation type="unfinished"></translation>
+        <translation>Vil du lage «{title}» på nytt fra kilden?</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="251"/>
-        <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcripcion/backups first.</source>
-        <translation type="unfinished"></translation>
+        <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
+        <translation>Kilden importeres på nytt og alle trinn kjøres på nytt. En kopi av de forrige resultatene legges først i Transcription/backups.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="254"/>
         <source>Recreate</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag på nytt</translation>
     </message>
 </context>
 <context>
@@ -5585,17 +5614,17 @@
     <message>
         <location filename="../player/listening.py" line="23"/>
         <source>Original</source>
-        <translation type="unfinished"></translation>
+        <translation>Original</translation>
     </message>
     <message>
         <location filename="../player/listening.py" line="24"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../player/listening.py" line="25"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Begge</translation>
     </message>
 </context>
 <context>
@@ -5603,52 +5632,52 @@
     <message>
         <location filename="../work/panels.py" line="179"/>
         <source>Save current loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre gjeldende løkke</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="180"/>
         <source>Save the current A-B loop with a name</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre den gjeldende A-B-løkka med et navn</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="183"/>
         <source>Play</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="184"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Gi nytt navn</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="185"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="189"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen lagrede løkker. Sett A og B {keys} og lagre den her.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="215"/>
         <source>{start} to {end}   {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>{start} til {end}   {label}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="217"/>
         <source>(untitled)</source>
-        <translation type="unfinished"></translation>
+        <translation>(uten navn)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="238"/>
         <source>Rename loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Gi løkka nytt navn</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="238"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn:</translation>
     </message>
 </context>
 <context>
@@ -5657,77 +5686,77 @@
         <location filename="../viewers/voice/lyrics_editor.py" line="211"/>
         <location filename="../viewers/voice/lyrics_editor.py" line="233"/>
         <source>Edit lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Rediger tekst</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="227"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="228"/>
         <source>Merge with next</source>
-        <translation type="unfinished"></translation>
+        <translation>Slå sammen med neste</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="229"/>
         <source>Split at cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Del ved markøren</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="230"/>
         <source>Realign verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Juster linja på nytt</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="231"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="232"/>
         <source>Lyrics of {work}</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst til {work}</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="235"/>
         <source>Undoes the last correction ({shortcut})</source>
-        <translation type="unfinished"></translation>
+        <translation>Angrer den siste rettelsen ({shortcut})</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="237"/>
         <source>Joins this verse and the next one into one</source>
-        <translation type="unfinished"></translation>
+        <translation>Slår denne linja og den neste sammen til én</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="238"/>
         <source>Splits the verse before the word where the text cursor is</source>
-        <translation type="unfinished"></translation>
+        <translation>Deler linja før ordet der tekstmarkøren står</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="240"/>
         <source>Times this verse again against the voice, around where it is now (uses the GPU)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tidfester denne linja mot stemmen på nytt, rundt der den er nå (bruker GPU-en)</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="308"/>
         <source>There are no verses left.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen linjer igjen.</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="317"/>
         <source>Drag the verse or its edges, or a word, on the strip. The marked verses (*) changed their text: realign them with the voice.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dra linja eller kantene på den, eller et ord, på stripa. De merkede linjene (*) fikk endret tekst: juster dem på nytt mot stemmen.</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="320"/>
         <source>Drag the verse or its edges, or a word, on the strip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dra linja eller kantene på den, eller et ord, på stripa.</translation>
     </message>
     <message>
         <location filename="../viewers/voice/lyrics_editor.py" line="336"/>
         <source>Could not save the lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre teksten: {error}</translation>
     </message>
 </context>
 <context>
@@ -5735,43 +5764,43 @@
     <message>
         <location filename="../work/lyrics_language.py" line="158"/>
         <source>LYRICS LANGUAGE</source>
-        <translation type="unfinished"></translation>
+        <translation>TEKSTSPRÅK</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="179"/>
         <location filename="../work/lyrics_language.py" line="196"/>
         <source>Detect automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn automatisk</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="205"/>
         <source>{language} (verses only)</source>
-        <translation type="unfinished"></translation>
+        <translation>{language} (bare linjer)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="207"/>
         <source>Whisper detects the language of the lyrics. Set it if it got it wrong and redo Lyrics in the Jobs panel. In the languages marked &quot;verses only&quot; there is no free word alignment model: the karaoke lights whole verses.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisper finner språket i teksten. Sett det selv hvis det tok feil, og gjør Tekst på nytt i Jobber-panelet. På språkene merket «bare linjer» finnes det ingen fri modell for ordjustering: karaoken lyser opp hele linjer.</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="226"/>
         <source>Current lyrics: {language}, set by hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjeldende tekst: {language}, satt for hånd</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="228"/>
         <source>Current lyrics: {language}, detected ({percent} % sure)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjeldende tekst: {language}, påvist ({percent} % sikker)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="231"/>
         <source>Current lyrics: {language}, detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjeldende tekst: {language}, påvist</translation>
     </message>
     <message>
         <location filename="../work/lyrics_language.py" line="233"/>
         <source>Redo Lyrics in the Jobs panel to use the language chosen here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør Tekst på nytt i Jobber-panelet for å bruke språket som er valgt her.</translation>
     </message>
 </context>
 <context>
@@ -5779,147 +5808,147 @@
     <message>
         <location filename="../work/lyrics_source.py" line="20"/>
         <source>Whisper (transcribed from the voice)</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisper (transkribert fra stemmen)</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="21"/>
         <source>LRCLIB, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB, justert mot stemmen</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="22"/>
         <source>pasted text, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>limt inn tekst, justert mot stemmen</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="23"/>
         <source>.lrc file, aligned with the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>.lrc-fil, justert mot stemmen</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="41"/>
         <source>LYRICS SOURCE</source>
-        <translation type="unfinished"></translation>
+        <translation>TEKSTKILDE</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
         <location filename="../work/work_lyrics.py" line="270"/>
         <source>Edit lyrics...</source>
-        <translation type="unfinished"></translation>
+        <translation>Rediger tekst ...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="48"/>
         <source>Other source</source>
-        <translation type="unfinished"></translation>
+        <translation>Annen kilde</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="49"/>
         <source>Brings the lyrics from LRCLIB, a pasted text or a .lrc file, or goes back to the ones Whisper transcribes</source>
-        <translation type="unfinished"></translation>
+        <translation>Henter teksten fra LRCLIB, en innlimt tekst eller en .lrc-fil, eller går tilbake til den Whisper transkriberer</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="62"/>
         <source>Lyrics from {service}</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst fra {service}</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="81"/>
         <source>Whisper lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Whisper-tekst</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="97"/>
         <source>No lyrics yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen tekst ennå</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="99"/>
         <source>Current lyrics: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjeldende tekst: {source}</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="101"/>
         <source>Corrected by hand: redoing the lyrics would replace the corrections</source>
-        <translation type="unfinished"></translation>
+        <translation>Rettet for hånd: å gjøre teksten på nytt ville erstatte rettelsene</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
         <location filename="../work/work_lyrics.py" line="264"/>
         <source>Search lyrics on LRCLIB...</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk etter tekst på LRCLIB ...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="107"/>
         <source>Looks the lyrics up on LRCLIB (only the title and the artist you see go out) and times them against the voice on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Slår opp teksten på LRCLIB (bare tittelen og artisten du ser sendes) og tidfester den mot stemmen på denne datamaskinen</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
         <location filename="../work/work_lyrics.py" line="265"/>
         <source>Paste lyrics...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lim inn tekst ...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="111"/>
         <source>Uses the text you paste as the lyrics and times it against the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruker teksten du limer inn som tekst og tidfester den mot stemmen</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
         <location filename="../work/work_lyrics.py" line="266"/>
         <source>Open .lrc file...</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne .lrc-fil ...</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="114"/>
         <source>Uses the lyrics of a .lrc (or text) file and times them against the voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruker teksten fra en .lrc-fil (eller tekstfil) og tidfester den mot stemmen</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
         <location filename="../work/work_lyrics.py" line="267"/>
         <source>Back to Whisper lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til Whisper-tekst</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="118"/>
         <source>Corrects the text, drags the times, realigns a verse, merges and splits verses</source>
-        <translation type="unfinished"></translation>
+        <translation>Retter teksten, drar tidene, justerer en linje på nytt, slår sammen og deler linjer</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="120"/>
         <source>Bring or transcribe the lyrics first</source>
-        <translation type="unfinished"></translation>
+        <translation>Hent eller transkriber teksten først</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="123"/>
         <source>Transcribes the lyrics from the voice again, replacing the current ones</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer teksten fra stemmen på nytt og erstatter den gjeldende</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="126"/>
         <source>There are no lyrics yet: transcribe them from the voice with the Lyrics step</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen tekst ennå: transkriber den fra stemmen med trinnet Tekst</translation>
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="129"/>
         <source>The lyrics already are the ones Whisper transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>Teksten er allerede den Whisper transkriberte</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="262"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="272"/>
         <source>Undo lyrics correction</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre tekstrettelse</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="274"/>
         <source>Realign the selected verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Juster den valgte linja på nytt</translation>
     </message>
 </context>
 <context>
@@ -5927,92 +5956,95 @@
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="39"/>
         <source>instrumental</source>
-        <translation type="unfinished"></translation>
+        <translation>instrumental</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="41"/>
         <source>with times</source>
-        <translation type="unfinished"></translation>
+        <translation>med tider</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="43"/>
         <source>text only</source>
-        <translation type="unfinished"></translation>
+        <translation>bare tekst</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="54"/>
         <source>Search lyrics on LRCLIB</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk etter tekst på LRCLIB</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="55"/>
         <source>Search the lyrics on LRCLIB</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk etter teksten på LRCLIB</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="67"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="71"/>
         <source>Check the title and the artist, then press Search. The lyrics that match show up here, the closest in length to this work first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sjekk tittelen og artisten, og trykk så Søk. Tekstene som passer vises her, de som ligger nærmest i lengde til dette verket først.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="78"/>
         <source>Only the title and the artist above are sent to LRCLIB, and only when you press Search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare tittelen og artisten ovenfor sendes til LRCLIB, og bare når du trykker Søk.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="83"/>
         <source>Use these lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk denne teksten</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="90"/>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Tittel</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="91"/>
         <source>Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Artist</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="114"/>
         <source>Type the title of the song first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv inn tittelen på låten først.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="121"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>Søker ...</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="145"/>
         <source>LRCLIB has no lyrics for that title and artist.</source>
-        <translation type="unfinished"></translation>
+        <translation>LRCLIB har ingen tekst for den tittelen og artisten.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/lyrics_source_dialogs.py" line="147"/>
-        <source>{count} results. The ones closest in length to this work come first.</source>
-        <translation type="unfinished"></translation>
+        <source>%n results. The ones closest in length to this work come first.</source>
+        <translation>
+            <numerusform>%n resultat. De som ligger nærmest i lengde til dette verket kommer først.</numerusform>
+            <numerusform>%n resultater. De som ligger nærmest i lengde til dette verket kommer først.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="181"/>
         <source>Paste lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Lim inn tekst</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="185"/>
         <source>One verse per line. Lines with [mm:ss.xx] marks keep those times.</source>
-        <translation type="unfinished"></translation>
+        <translation>Én linje per rad. Linjer med [mm:ss.xx]-merker beholder de tidene.</translation>
     </message>
     <message>
         <location filename="../dialogs/lyrics_source_dialogs.py" line="188"/>
         <source>Use this text</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk denne teksten</translation>
     </message>
 </context>
 <context>
@@ -6021,217 +6053,218 @@
         <location filename="../main_window.py" line="122"/>
         <location filename="../main_window.py" line="127"/>
         <source>Jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Jobber</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="125"/>
         <source>Hide jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul jobber</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="263"/>
         <source>Parallel jobs: manual.</source>
-        <translation type="unfinished"></translation>
+        <translation>Parallelle jobber: manuelt.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="264"/>
+        <location filename="../main_window.py" line="263"/>
         <source>Parallel jobs: automatic.</source>
-        <translation type="unfinished"></translation>
+        <translation>Parallelle jobber: automatisk.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="281"/>
         <source>Colors: standard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Farger: standard.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="282"/>
+        <location filename="../main_window.py" line="281"/>
         <source>Colors: colorblind palette.</source>
-        <translation type="unfinished"></translation>
+        <translation>Farger: fargeblindpalett.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="290"/>
+        <location filename="../main_window.py" line="289"/>
         <source>Theme: follow the system.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema: følg systemet.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="289"/>
+        <source>Theme: dark.</source>
+        <translation>Tema: mørkt.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="290"/>
-        <source>Theme: dark.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="291"/>
         <source>Theme: light.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema: lyst.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="431"/>
+        <location filename="../main_window.py" line="430"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bibliotekmappen er satt av variabelen ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="438"/>
+        <location filename="../main_window.py" line="437"/>
         <source>Library folder: {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>Bibliotekmappe: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="479"/>
+        <location filename="../main_window.py" line="478"/>
         <source>Settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Innstillingene er lagret.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="512"/>
         <source>Open work</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne verk</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="513"/>
+        <location filename="../main_window.py" line="512"/>
         <source>Could not open the work:
 {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke åpne verket:
+{error}</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="528"/>
+        <source>Delete work</source>
+        <translation>Slett verk</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="529"/>
-        <source>Delete work</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="530"/>
         <location filename="../main_window.py" line="581"/>
         <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
-        <translation type="unfinished"></translation>
+        <translation>«{title}» har jobber i gang. Vent til de er ferdige eller avbryt dem først.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="542"/>
+        <location filename="../main_window.py" line="541"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke flytte «{title}» til papirkurven: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="547"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
-        <translation type="unfinished"></translation>
+        <translation>«{title}» ble flyttet til papirkurven.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="566"/>
         <source>Could not save the changes: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre endringene: {error}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="578"/>
         <source>Recreate work</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag verket på nytt</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="589"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den opprinnelige kilden til «{title}» er ikke tilgjengelig ({source}), så verket kan ikke lages på nytt. Ingenting ble endret.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="590"/>
         <source>no source recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>ingen kilde registrert</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="597"/>
         <source>Recreate: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag på nytt: {name}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="613"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne lokal fil</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="621"/>
         <location filename="../main_window.py" line="649"/>
         <location filename="../main_window.py" line="660"/>
         <source>Import work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer verkspakke</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="622"/>
         <source>Zapada work package (*.zapada)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada-verkspakke (*.zapada)</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="630"/>
         <source>A package is already being imported. Wait for it to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>En pakke importeres allerede. Vent til den er ferdig.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="633"/>
         <source>Importing the package &quot;{name}&quot;...</source>
-        <translation type="unfinished"></translation>
+        <translation>Importerer pakken «{name}» ...</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="652"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
-        <translation type="unfinished"></translation>
+        <translation>Verket «{title}» ble importert fra pakken.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="678"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Nytt verk</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="680"/>
         <source>The URL or the file is missing.</source>
-        <translation type="unfinished"></translation>
+        <translation>URL-en eller filen mangler.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="684"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare enkeltspor fra Spotify kan importeres, ikke album, spillelister eller artister. Lim inn lenken til ett spor.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="707"/>
         <source>Job failed: {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>Jobben mislyktes: {label}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="708"/>
         <source>Show details</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis detaljer</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="710"/>
         <source>Job finished: {label}</source>
-        <translation type="unfinished"></translation>
+        <translation>Jobben er ferdig: {label}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="715"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
-        <translation type="unfinished"></translation>
+        <translation>{name} trengs for dette trinnet og er ikke installert. Zapada Studio kan installere det for deg.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="716"/>
         <location filename="../main_window.py" line="721"/>
         <source>Install {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer {name}</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="728"/>
         <source>Zapada Studio was added to the applications menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio ble lagt til i programmenyen.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="755"/>
         <source>Zapada Studio {version} is available.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada Studio {version} er tilgjengelig.</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="756"/>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="762"/>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>Avslutt</translation>
     </message>
     <message>
         <location filename="../main_window.py" line="762"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er jobber i gang. Avslutning avbryter dem. Avslutte likevel?</translation>
     </message>
 </context>
 <context>
@@ -6239,73 +6272,74 @@
     <message>
         <location filename="../work/panels.py" line="82"/>
         <source>Add here</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg til her</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="83"/>
         <source>Marker at the current position</source>
-        <translation type="unfinished"></translation>
+        <translation>Markør ved gjeldende posisjon</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="85"/>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Gi nytt navn</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="86"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="89"/>
         <source>No markers yet. Press M while playing to drop one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen markører ennå. Trykk M under avspilling for å sette en.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="98"/>
         <source>Double click a marker to jump to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dobbeltklikk på en markør for å hoppe til den.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="100"/>
         <source>BARS</source>
-        <translation type="unfinished"></translation>
+        <translation>TAKTER</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="103"/>
         <location filename="../work/panels.py" line="161"/>
         <source>Clear bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern takter</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="103"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett alle markerte takter (B markerer én, Shift+B angrer)</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/panels.py" line="119"/>
-        <source>1 bar marked</source>
-        <translation type="unfinished"></translation>
+        <source>%n bars marked</source>
+        <translation>
+            <numerusform>%n takt markert</numerusform>
+            <numerusform>%n takter markert</numerusform>
+        </translation>
     </message>
-    <message>
-        <location filename="../work/panels.py" line="119"/>
-        <source>{count} bars marked</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="162"/>
+        <source>Delete the %n marked bars?</source>
+        <translation>
+            <numerusform>Vil du slette %n markert takt?</numerusform>
+            <numerusform>Vil du slette de %n markerte taktene?</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="153"/>
         <source>Rename marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Gi markøren nytt navn</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="153"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="162"/>
-        <source>Delete the {count} marked bars?</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn:</translation>
     </message>
 </context>
 <context>
@@ -6313,42 +6347,42 @@
     <message>
         <location filename="../mixer/mix_view.py" line="384"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har bare ett spor: Skill instrumentene i Verk-panelet for å få mikseren og Spill med.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="409"/>
         <source>Choose your part first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg stemmen din først.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="460"/>
         <source>Mixer change undone</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikserendring angret</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="466"/>
         <source>Mixer change redone</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikserendring gjort på nytt</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="483"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliser fungerer med de innspilte sporene: bytt til Original for å bruke det.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="486"/>
         <source>Nothing to optimize: the original recording is playing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting å optimalisere: originalopptaket spilles.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="488"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sporene lastes fortsatt: prøv Optimaliser igjen om et øyeblikk.</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="494"/>
         <source>The mix changed: the optimized file no longer matches.</source>
-        <translation type="unfinished"></translation>
+        <translation>Miksen ble endret: den optimaliserte filen stemmer ikke lenger.</translation>
     </message>
 </context>
 <context>
@@ -6356,181 +6390,181 @@
     <message>
         <location filename="../mixer/eq_popover.py" line="49"/>
         <source>Equalizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Equalizer</translation>
     </message>
     <message>
         <location filename="../mixer/eq_popover.py" line="50"/>
         <source>Flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Flat</translation>
     </message>
     <message>
         <location filename="../mixer/eq_popover.py" line="51"/>
         <source>Return every band to flat</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett alle bånd tilbake til flat</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="71"/>
         <source>C</source>
         <comment>pan center</comment>
-        <translation type="unfinished"></translation>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="73"/>
         <source>L {value}</source>
         <comment>pan left</comment>
-        <translation type="unfinished"></translation>
+        <translation>V {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="74"/>
         <source>R {value}</source>
         <comment>pan right</comment>
-        <translation type="unfinished"></translation>
+        <translation>H {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="92"/>
         <source>no peak</source>
-        <translation type="unfinished"></translation>
+        <translation>ingen topp</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="95"/>
         <source>Level meter, left and right. Click to clear the clip light</source>
-        <translation type="unfinished"></translation>
+        <translation>Nivåmåler, venstre og høyre. Klikk for å nullstille overstyringslyset</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="192"/>
         <location filename="../mixer/mixer_controls.py" line="515"/>
         <source>0 dB</source>
-        <translation type="unfinished"></translation>
+        <translation>0 dB</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="211"/>
         <source>Master volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvolum</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="211"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Volum</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="214"/>
         <source>{name}: {db} dB ({percent} %)</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {db} dB ({percent} %)</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="297"/>
         <source>center</source>
-        <translation type="unfinished"></translation>
+        <translation>midten</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="313"/>
         <source>Pan: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Panorering: {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="464"/>
         <source>{name}: {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: {value}</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="516"/>
         <source>{db:+.1f} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{db:+.1f} dB</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="522"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="524"/>
         <source>{khz:.1f} kHz</source>
-        <translation type="unfinished"></translation>
+        <translation>{khz:.1f} kHz</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_controls.py" line="525"/>
         <source>{hz:.0f} Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="193"/>
         <source>flat</source>
-        <translation type="unfinished"></translation>
+        <translation>flat</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="231"/>
         <source>EQ</source>
-        <translation type="unfinished"></translation>
+        <translation>EQ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="232"/>
         <source>Equalizer of this track</source>
-        <translation type="unfinished"></translation>
+        <translation>Equalizer for dette sporet</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="233"/>
         <source>Low</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="233"/>
         <source>Mid</source>
-        <translation type="unfinished"></translation>
+        <translation>Mellom</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
         <source>Mid Hz</source>
-        <translation type="unfinished"></translation>
+        <translation>Mellom Hz</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
         <source>High</source>
-        <translation type="unfinished"></translation>
+        <translation>Diskant</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="235"/>
         <source>High-pass</source>
-        <translation type="unfinished"></translation>
+        <translation>Høypass</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="341"/>
         <source>Master</source>
-        <translation type="unfinished"></translation>
+        <translation>Master</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="345"/>
         <source>{db} dB</source>
-        <translation type="unfinished"></translation>
+        <translation>{db} dB</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="381"/>
         <source>Close the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk mikseren</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="399"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronom</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="432"/>
         <source>restored</source>
-        <translation type="unfinished"></translation>
+        <translation>gjenopprettet</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="436"/>
         <source>Mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikser</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Restore the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjenopprett mikseren</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="442"/>
         <source>Maximize the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Maksimer mikseren</translation>
     </message>
 </context>
 <context>
@@ -6538,74 +6572,77 @@
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="39"/>
         <source>the lyrics you corrected</source>
-        <translation type="unfinished"></translation>
+        <translation>tekstene du rettet</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="40"/>
         <source>your hand corrections of {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>dine manuelle rettelser av {source}</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="51"/>
         <source>&lt;b&gt;Recomputed:&lt;/b&gt; {steps}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Beregnet på nytt:&lt;/b&gt; {steps}.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="53"/>
         <source>&lt;b&gt;Recomputed:&lt;/b&gt; nothing, this work already has what the mode needs.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Beregnet på nytt:&lt;/b&gt; ingenting, dette verket har allerede det modusen trenger.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="54"/>
         <source>the separated tracks and how they were sorted (they are not separated again), the markers, loops and annotations</source>
-        <translation type="unfinished"></translation>
+        <translation>de adskilte sporene og hvordan de ble sortert (de skilles ikke på nytt), markørene, løkkene og merknadene</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="57"/>
         <source>, and the results of {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>, og resultatene av {steps}</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="58"/>
         <source>&lt;b&gt;Kept:&lt;/b&gt; {kept}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Beholdt:&lt;/b&gt; {kept}.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="60"/>
         <source>&lt;b&gt;Not done in this mode:&lt;/b&gt; {steps}.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Ikke gjort i denne modusen:&lt;/b&gt; {steps}.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../dialogs/mode_change_dialog.py" line="64"/>
         <source>&lt;b&gt;Lost:&lt;/b&gt; {edits} no longer match the new results (a copy stays in backups).</source>
-        <translation type="unfinished"></translation>
+        <translation>
+            <numerusform>&lt;b&gt;Tapt:&lt;/b&gt; {edits} stemmer ikke lenger med de nye resultatene (en kopi blir liggende i backups).</numerusform>
+            <numerusform>&lt;b&gt;Tapt:&lt;/b&gt; {edits} stemmer ikke lenger med de nye resultatene (en kopi blir liggende i backups).</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="67"/>
         <source>&lt;b&gt;Lost:&lt;/b&gt; nothing, your corrections of notes, hands, lyrics, markers and annotations stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Tapt:&lt;/b&gt; ingenting, rettelsene dine av noter, hender, tekster, markører og merknader beholdes.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="83"/>
         <location filename="../dialogs/mode_change_dialog.py" line="86"/>
         <location filename="../dialogs/mode_change_dialog.py" line="105"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Endre modus</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="90"/>
         <source>Every mode separates the instruments the same way. The mode decides how the notes are transcribed (from the mix or from each track), the lyrics and the score.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle moduser skiller instrumentene på samme måte. Modusen avgjør hvordan notene transkriberes (fra miksen eller fra hvert spor), teksten og partituret.</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="124"/>
         <source>{mode} (current)</source>
-        <translation type="unfinished"></translation>
+        <translation>{mode} (gjeldende)</translation>
     </message>
     <message>
         <location filename="../dialogs/mode_change_dialog.py" line="137"/>
         <source>Choose another mode to see what changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg en annen modus for å se hva som endres.</translation>
     </message>
 </context>
 <context>
@@ -6613,57 +6650,57 @@
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="39"/>
         <source>Piano solo</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianosolo</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="40"/>
         <source>Band</source>
-        <translation type="unfinished"></translation>
+        <translation>Band</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="41"/>
         <source>Orchestra (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Orkester (eksperimentell)</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="48"/>
         <source>It transcribes the recording as it is, without separating it. The best option for one piano alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer opptaket som det er, uten å skille det. Det beste valget for ett piano alene.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="51"/>
         <source>It separates the instruments (voice, drums, bass, guitar, piano and others) and transcribes the separated piano. It takes longer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller instrumentene (vokal, trommer, bass, gitar, piano og andre) og transkriberer det adskilte pianoet. Det tar lengre tid.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="54"/>
         <source>It transcribes the whole mix without separating it. Experimental: it is a stopgap until orchestras get their own treatment.</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer hele miksen uten å skille den. Eksperimentell: en midlertidig løsning til orkestre får sin egen behandling.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="72"/>
         <source>It sounds {band} % like a band and {orchestra} % like an orchestra: too close to be sure. Band is only a provisional guess.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det høres {band} % ut som et band og {orchestra} % som et orkester: for likt til å være sikker. Band er bare et midlertidig gjett.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="76"/>
         <source>It sounds like one piano alone ({piano} % confidence).</source>
-        <translation type="unfinished"></translation>
+        <translation>Det høres ut som ett piano alene ({piano} % sikkerhet).</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="79"/>
         <source>After separating a short excerpt, the piano carries {share} % of the sound.</source>
-        <translation type="unfinished"></translation>
+        <translation>Etter å ha skilt ut et kort utdrag står pianoet for {share} % av lyden.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="83"/>
         <source>It sounds more like an orchestra (strings, winds, brass) than like a band: {orchestra} % orchestra against {band} % band.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det høres mer ut som et orkester (strykere, blåsere, messing) enn som et band: {orchestra} % orkester mot {band} % band.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="86"/>
         <source>It sounds more like a band (voice, drums, bass, guitars) than like an orchestra: {band} % band against {orchestra} % orchestra.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det høres mer ut som et band (vokal, trommer, bass, gitarer) enn som et orkester: {band} % band mot {orchestra} % orkester.</translation>
     </message>
 </context>
 <context>
@@ -6671,72 +6708,72 @@
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="120"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Endre modus</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="133"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="196"/>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="197"/>
         <source>Listen {seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>Lytt {seconds} s</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="201"/>
         <source>Continue with {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>Fortsett med {mode}</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="212"/>
         <source>I am not sure about the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeg er usikker på modusen</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="213"/>
         <source>It looks like {mode}, but it could be an orchestra.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det ser ut som {mode}, men det kan være et orkester.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="215"/>
         <source>Meanwhile, the steps that serve both are already running.</source>
-        <translation type="unfinished"></translation>
+        <translation>I mellomtiden kjører trinnene som passer for begge allerede.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="217"/>
         <source>Mode detected</source>
-        <translation type="unfinished"></translation>
+        <translation>Modus påvist</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="218"/>
         <source>I detected: {mode}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeg påviste: {mode}.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="219"/>
         <source>The import is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Importen venter på avgjørelsen din.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="225"/>
         <source>If you continue: {effect}</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvis du fortsetter: {effect}</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="227"/>
         <source>Choose what is in the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg hva som er i opptaket</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_dialog.py" line="271"/>
         <source>The recording could not be played: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptaket kunne ikke spilles av: {detail}</translation>
     </message>
 </context>
 <context>
@@ -6744,32 +6781,32 @@
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="31"/>
         <source>Decide the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg modus</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="33"/>
         <source>Continue now</source>
-        <translation type="unfinished"></translation>
+        <translation>Fortsett nå</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="35"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Endre modus</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="59"/>
         <source>Detected: {mode}. It continues by itself in {seconds} s.</source>
-        <translation type="unfinished"></translation>
+        <translation>Påvist: {mode}. Det fortsetter av seg selv om {seconds} s.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="62"/>
         <source>It is not clear whether it is a band or an orchestra. It is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er uklart om det er et band eller et orkester. Venter på avgjørelsen din.</translation>
     </message>
     <message>
         <location filename="../tasks/mode_decision_panel.py" line="64"/>
         <source>Detected: {mode}. It is waiting for your decision.</source>
-        <translation type="unfinished"></translation>
+        <translation>Påvist: {mode}. Venter på avgjørelsen din.</translation>
     </message>
 </context>
 <context>
@@ -6778,273 +6815,276 @@
         <location filename="../mixer/mixer_dock.py" line="147"/>
         <location filename="../mixer/multitrack_view.py" line="117"/>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="226"/>
         <location filename="../mixer/multitrack_view.py" line="189"/>
         <source>I play</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeg spiller</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="227"/>
         <location filename="../mixer/multitrack_view.py" line="190"/>
         <source>I play this part</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeg spiller denne stemmen</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="229"/>
         <location filename="../mixer/multitrack_view.py" line="194"/>
         <source>Open in its viewer (double-click the lane)</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne i visningen sin (dobbeltklikk på feltet)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="453"/>
         <source>Read chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkorder fra lyden</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="462"/>
         <source>Find the sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn delene</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_canvas.py" line="652"/>
         <source>Add an annotation here</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg til en merknad her</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="109"/>
         <source>Queued for transcription</source>
-        <translation type="unfinished"></translation>
+        <translation>I kø for transkribering</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="111"/>
         <source>Transcribing... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer ... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="114"/>
         <source>Could not transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke transkribere</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="115"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter ennå</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="122"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Prøv igjen</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="124"/>
         <source>Transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="131"/>
         <source>Muted: you play it</source>
-        <translation type="unfinished"></translation>
+        <translation>Dempet: du spiller den</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_lanes.py" line="132"/>
         <source>Guide, {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide, {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="163"/>
         <source>Chords queued</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder i kø</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="163"/>
         <source>Sections queued</source>
-        <translation type="unfinished"></translation>
+        <translation>Deler i kø</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="164"/>
         <source>Reading chords... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Leser akkorder ... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_section.py" line="164"/>
         <source>Finding sections... {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Finner deler ... {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="191"/>
         <source>I play this part (its notes are not here yet)</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeg spiller denne stemmen (notene er ikke her ennå)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="317"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Takter</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="318"/>
         <source>A-B loop: drag</source>
-        <translation type="unfinished"></translation>
+        <translation>A-B-løkke: dra</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="319"/>
         <location filename="../mixer/multitrack_view.py" line="469"/>
         <source>Chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkorder</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="321"/>
         <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Deler</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="322"/>
         <source>Click: loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikk: løkke</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="377"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Dobbeltklikk på et felt eller «Åpne» for å se det i visningen sin</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="380"/>
         <source>Lane height</source>
-        <translation type="unfinished"></translation>
+        <translation>Feltets høyde</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="386"/>
         <source>Height of the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyde på feltene</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="389"/>
         <source>Zoom out (Ctrl+wheel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom ut (Ctrl+hjul)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="394"/>
         <source>Zoom in (Ctrl+wheel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom inn (Ctrl+hjul)</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="395"/>
         <source>Follow playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Følg avspillingsposisjonen</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="396"/>
         <source>The lanes follow the playhead while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Feltene følger avspillingsposisjonen mens det spilles</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="399"/>
         <source>Mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikser</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="424"/>
         <location filename="../mixer/multitrack_view.py" line="426"/>
         <source>the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>hele verket</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="428"/>
         <source>closed</source>
-        <translation type="unfinished"></translation>
+        <translation>lukket</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="430"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>på</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="470"/>
         <source>Chord options: source, names or degrees, simplify</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkordvalg: kilde, navn eller trinn, forenkle</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>Source</source>
-        <translation type="unfinished"></translation>
+        <translation>Kilde</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="477"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyd</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="478"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="480"/>
         <source>Written as</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrives som</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="481"/>
         <source>Names</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="482"/>
         <source>Degrees</source>
-        <translation type="unfinished"></translation>
+        <translation>Trinn</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="483"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Begge</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="488"/>
         <source>Simplify</source>
-        <translation type="unfinished"></translation>
+        <translation>Forenkle</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="490"/>
         <source>Read again</source>
-        <translation type="unfinished"></translation>
+        <translation>Les på nytt</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="493"/>
         <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkordark</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="500"/>
         <source>audio, names, not simplified</source>
-        <translation type="unfinished"></translation>
+        <translation>lyd, navn, ikke forenklet</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="533"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikk: løkke · dobbeltklikk: gi nytt navn · dra en kant for å flytte den</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Find again</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn på nytt</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>All parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle stemmer</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/multitrack_view.py" line="552"/>
-        <source>{count} tracks</source>
-        <translation type="unfinished"></translation>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%n spor</numerusform>
+            <numerusform>%n spor</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="795"/>
         <source>{seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>{seconds} s</translation>
     </message>
 </context>
 <context>
@@ -7052,123 +7092,123 @@
     <message>
         <location filename="../library/work_dialogs.py" line="56"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Nytt verk</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="56"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne lokal fil</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="61"/>
         <source>Empty: the title of the source is used</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomt: tittelen på kilden brukes</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="63"/>
         <source>Quick, without a project ({folder})</source>
-        <translation type="unfinished"></translation>
+        <translation>Hurtig, uten prosjekt ({folder})</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="65"/>
         <source>Create a project in {folder}</source>
-        <translation type="unfinished"></translation>
+        <translation>Opprett et prosjekt i {folder}</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="70"/>
         <source>Video and audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Video og lyd</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="71"/>
         <source>Audio only</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare lyd</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="73"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Videoen lastes ikke ned og det lages ingen forhåndsvisning av den: verket er bare lyd.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="78"/>
         <source>Transcribe the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber teksten</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="81"/>
         <location filename="../library/work_dialogs.py" line="160"/>
         <source>checked</source>
-        <translation type="unfinished"></translation>
+        <translation>avkrysset</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
         <source>Detect it for me</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn det for meg</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="88"/>
         <source>The instruments are separated first and only the piano is transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumentene skilles først og bare pianoet transkriberes</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="90"/>
         <source>Experimental: the whole audio is transcribed as it is, with no separation</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksperimentell: hele lyden transkriberes som den er, uten separering</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="92"/>
         <source>You can change the mode later with &quot;Change the mode...&quot; in the Work panel, without separating the instruments again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Du kan endre modus senere med «Endre modus ...» i Verk-panelet, uten å skille instrumentene på nytt.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="99"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="100"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="115"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML- og MuseScore-filer er nøyaktige; PDF-er og bilder leses optisk og kan ha feil.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="120"/>
         <source>Where to save it</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvor det skal lagres</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="121"/>
         <source>What to process</source>
-        <translation type="unfinished"></translation>
+        <translation>Hva som skal behandles</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="123"/>
         <source>What is in the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Hva som er i opptaket</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="146"/>
         <source>This source has no video, so there is nothing to choose.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne kilden har ingen video, så det er ingenting å velge.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="156"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
-        <translation type="unfinished"></translation>
+        <translation>En MIDI-fil eller et partitur har ikke noe opptak å hente teksten fra.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="158"/>
         <source>This mode does not separate the voice, so there are no lyrics to transcribe. Choose &quot;Band&quot; or &quot;Detect it for me&quot; to have them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne modusen skiller ikke ut stemmen, så det er ingen tekst å transkribere. Velg «Band» eller «Finn det for meg» for å få den.</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="169"/>
         <source>Paste a URL, or search and tick the results you want.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lim inn en URL, eller søk og kryss av for resultatene du vil ha.</translation>
     </message>
 </context>
 <context>
@@ -7176,17 +7216,17 @@
     <message>
         <location filename="../viewers/note_choice_options.py" line="379"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer {part} med {engine}: følg med i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="401"/>
         <source>Could not change the notes of the part: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke endre notene i stemmen: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="434"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne en stemme som er transkribert for seg i en visning for å justere notene</translation>
     </message>
 </context>
 <context>
@@ -7194,52 +7234,52 @@
     <message>
         <location filename="../viewers/note_choice_options.py" line="104"/>
         <source>{engine} (recommended)</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine} (anbefalt)</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="106"/>
         <source>{engine} (transcribe)</source>
-        <translation type="unfinished"></translation>
+        <translation>{engine} (transkriber)</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="130"/>
         <source>Sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Følsomhet</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="141"/>
         <source>Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Til høyre vises flere noter, til venstre skjules de tvilsomme (spøkelsesnoter); 0 er det målte kuttet</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="155"/>
         <source>Engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Motor</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="159"/>
         <source>The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Motoren som transkriberte notene; en merket (transkriber) transkriberes i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="168"/>
         <source>the recommended engine</source>
-        <translation type="unfinished"></translation>
+        <translation>den anbefalte motoren</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="171"/>
         <source>Transcribe the part again to adjust it</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber stemmen på nytt for å justere den</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="172"/>
         <source>Transcribe again</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber på nytt</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="173"/>
         <source>Transcribe this part again to adjust its notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber denne stemmen på nytt for å justere notene</translation>
     </message>
 </context>
 <context>
@@ -7247,77 +7287,77 @@
     <message>
         <location filename="../viewers/notes_modes.py" line="20"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Rulle</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="20"/>
         <location filename="../viewers/notes_modes.py" line="21"/>
         <location filename="../viewers/notes_modes.py" line="22"/>
         <source>Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>Strumming</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="24"/>
         <location filename="../viewers/notes_modes.py" line="25"/>
         <location filename="../viewers/notes_modes.py" line="26"/>
         <source>Chips</source>
-        <translation type="unfinished"></translation>
+        <translation>Brikker</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="27"/>
         <source>Holes</source>
-        <translation type="unfinished"></translation>
+        <translation>Hull</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="28"/>
         <location filename="../viewers/notes_modes.py" line="29"/>
         <source>Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Knapper</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Felter</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Stolper</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="49"/>
         <source>How the notes are drawn: the viewer&apos;s own, or the piano roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvordan notene tegnes: visningens egen måte, eller pianorullen</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="51"/>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
+        <translation>Rull</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="52"/>
         <source>Piano roll scrolling sideways</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianorulle som ruller sidelengs</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="53"/>
         <source>Falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Fallende</translation>
     </message>
     <message>
         <location filename="../viewers/notes_modes.py" line="54"/>
         <source>Piano roll falling toward the instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianorulle som faller mot instrumentet</translation>
     </message>
 </context>
 <context>
@@ -7325,12 +7365,12 @@
     <message>
         <location filename="../viewers/score/notes_view.py" line="141"/>
         <source>The key estimated from the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Tonearten anslått ut fra hele verket</translation>
     </message>
     <message>
         <location filename="../viewers/score/notes_view.py" line="147"/>
         <source>Use {key}</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk {key}</translation>
     </message>
 </context>
 <context>
@@ -7338,127 +7378,127 @@
     <message>
         <location filename="../tasks/step_labels.py" line="18"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="19"/>
         <source>Detect the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn ut hva slags verk det er</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="20"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="21"/>
         <source>Sort the separated tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Sorter de adskilte sporene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="22"/>
         <source>Transcribe audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="23"/>
         <source>Transcribe the separated piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber det adskilte pianoet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="24"/>
         <source>Analyze spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Analyser spektrogrammet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="25"/>
         <source>Spectrogram of a track</source>
-        <translation type="unfinished"></translation>
+        <translation>Spektrogram av et spor</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="26"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkordene fra lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="27"/>
         <source>Find the song sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn delene i låten</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="28"/>
         <source>Generate score</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag partitur</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="29"/>
         <source>Import score</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer partitur</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="30"/>
         <source>Separate the lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill hovedvokal og kor</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="31"/>
         <source>Transcribe the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber teksten</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
         <source>Separate the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill trommesettet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="33"/>
         <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliser miksen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="34"/>
         <source>Separate the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill de andre instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="35"/>
         <source>Transcribe a part</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber en stemme</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="36"/>
         <source>Transcribe the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="37"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter video</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="38"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter lyd</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="39"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp i lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter verket</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="41"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer KI-motoren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="42"/>
         <source>Install a program</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer et program</translation>
     </message>
 </context>
 <context>
@@ -7466,32 +7506,32 @@
     <message>
         <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Forrige resultater kopiert til {path}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="167"/>
         <source>Complete missing steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Fullfør manglende trinn</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="168"/>
         <source>Import work</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer verk</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="169"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="170"/>
         <source>Change the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Endre modus</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="171"/>
         <source>Generate score</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag partitur</translation>
     </message>
 </context>
 <context>
@@ -7499,334 +7539,334 @@
     <message>
         <location filename="../tasks/pipeline_view.py" line="43"/>
         <source>Import score</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer partitur</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="51"/>
         <source>today at {time}</source>
-        <translation type="unfinished"></translation>
+        <translation>i dag kl. {time}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="59"/>
         <source>{count} more</source>
-        <translation type="unfinished"></translation>
+        <translation>{count} til</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="66"/>
         <source>This work has no rendered audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen gjengitt lyd</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="67"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer fluidsynth og en General MIDI-lydfont, og importer filen på nytt</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>The notes come from the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene kommer fra partituret</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="71"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
-        <translation type="unfinished"></translation>
+        <translation>Et partiturverk har allerede notene og partituret sitt: det er ingenting å transkribere eller tegne</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="74"/>
         <source>This work has no separated instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen adskilte instrumenter</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="75"/>
         <source>Use &quot;Separate instruments&quot; in the Work panel to separate them</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk «Skill instrumentene» i Verk-panelet for å skille dem</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>The notes come from the whole audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene kommer fra hele lyden</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Piano solo and orchestra works are separated to listen to each track, but their notes are transcribed from the whole audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianosolo- og orkesterverk skilles for å lytte til hvert spor, men notene transkriberes fra hele lyden</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>This kind of work has no lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne typen verk har ingen tekst</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>Lyrics are transcribed in band works</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekster transkriberes i bandverk</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="84"/>
         <source>The notes come from the separated piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene kommer fra det adskilte pianoet</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>In a band work the piano is separated first and transcribed alone</source>
-        <translation type="unfinished"></translation>
+        <translation>I et bandverk skilles pianoet først og transkriberes alene</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The separated piano is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>Det adskilte pianoet ligger i Forkastet</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="88"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ikke noe piano å transkribere i dette opptaket. Gjenopprett sporet i Spor-panelet hvis det har ett</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="91"/>
         <source>This work has no audio to separate</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen lyd å skille</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>Only works with a recording can be separated</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare verk med et opptak kan skilles</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="94"/>
         <source>The other instruments track is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>Sporet med de andre instrumentene ligger i Forkastet</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="95"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen andre instrumenter å skille i dette opptaket. Gjenopprett sporet i Spor-panelet hvis det har noen</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="98"/>
         <source>The vocals track is in Discarded</source>
-        <translation type="unfinished"></translation>
+        <translation>Vokalsporet ligger i Forkastet</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="99"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen vokal i dette opptaket. Gjenopprett sporet i Spor-panelet hvis det har noen</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="102"/>
         <source>The drums are not split into pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommene er ikke delt i deler</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommesporet ligger i Forkastet, inneholder orkesterperkusjon eller venter på svaret ditt i Spor-panelet</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="106"/>
         <source>This work has no lead vocals track</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ikke noe hovedvokalspor</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill hovedvokal og kor først for å få hovedvokalen</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="109"/>
         <source>No separated track has sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen adskilte spor har lyd</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen noter å lese i de adskilte sporene i dette opptaket</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The lead vocals are silent</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokalen er stille</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>There are no lyrics to transcribe in this recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen tekst å transkribere i dette opptaket</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>The notes come from the MIDI file</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene kommer fra MIDI-filen</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Et MIDI-verk har allerede notene sine: det er ingenting å transkribere</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>by verse</source>
-        <translation type="unfinished"></translation>
+        <translation>per linje</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="121"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
-        <translation type="unfinished"></translation>
+        <translation>Det finnes ingen modell for ordtiming med fri lisens for dette språket: teksten følger linjetidene fra Whisper, uten tiden for hvert ord</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="127"/>
         <source>Needs {steps} first</source>
-        <translation type="unfinished"></translation>
+        <translation>Trenger {steps} først</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="134"/>
-        <source>Replaces {files}. A copy goes to Transcripcion/backups first.</source>
-        <translation type="unfinished"></translation>
+        <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
+        <translation>Erstatter {files}. En kopi legges først i Transcription/backups.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>{files} are made again from the source, without a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>{files} lages på nytt fra kilden, uten kopi.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>There is nothing to replace.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingenting å erstatte.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="159"/>
         <source>Done {when}</source>
-        <translation type="unfinished"></translation>
+        <translation>Ferdig {when}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>in {duration}</source>
-        <translation type="unfinished"></translation>
+        <translation>på {duration}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>from the {source} notes</source>
-        <translation type="unfinished"></translation>
+        <translation>fra notene fra {source}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Cancelling...</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryter ...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="176"/>
         <source>Running {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører {percent}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="184"/>
         <source>Failed: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Mislyktes: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="185"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Mislyktes</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="212"/>
         <location filename="../tasks/pipeline_view.py" line="352"/>
         <location filename="../tasks/pipeline_view.py" line="442"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjør</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="215"/>
         <source>Show what the last run did</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis hva forrige kjøring gjorde</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="240"/>
         <source>This step has not run since the app opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette trinnet har ikke kjørt siden appen ble åpnet.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Behold</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="257"/>
         <location filename="../tasks/pipeline_view.py" line="348"/>
         <location filename="../tasks/pipeline_view.py" line="437"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør på nytt</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="348"/>
         <location filename="../tasks/pipeline_view.py" line="442"/>
         <source>Run...</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjør ...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="349"/>
         <location filename="../tasks/pipeline_view.py" line="434"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Prøv igjen</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="349"/>
         <location filename="../tasks/pipeline_view.py" line="427"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryt</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="384"/>
         <source>Queued</source>
-        <translation type="unfinished"></translation>
+        <translation>I kø</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="408"/>
         <source>Outdated: the lyrics language changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Utdatert: tekstspråket ble endret</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="411"/>
         <source>Outdated: {file} changed after it</source>
-        <translation type="unfinished"></translation>
+        <translation>Utdatert: {file} ble endret etter det</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="415"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke kjørt</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="451"/>
         <source>Runs it again; you confirm first what gets replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører det på nytt; du bekrefter først hva som erstattes</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="500"/>
         <source>Steps of this work</source>
-        <translation type="unfinished"></translation>
+        <translation>Trinnene i dette verket</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="504"/>
         <source>Show progress</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis fremdrift</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="543"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne et verk, eller velg «Vis trinn» på et verk i biblioteket, for å se trinnene her.</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="596"/>
         <source>The work does not say where its video came from</source>
-        <translation type="unfinished"></translation>
+        <translation>Verket sier ikke hvor videoen kom fra</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="602"/>
         <source>Runs in order: {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører i rekkefølge: {steps}</translation>
     </message>
 </context>
 <context>
@@ -7834,7 +7874,7 @@
     <message>
         <location filename="../mixer/play_along.py" line="67"/>
         <source>Play along needs at least 2 tracks: this work has a single one. Recover a track from Discarded or raise the Sensitivity in the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill med trenger minst 2 spor: dette verket har bare ett. Gjenopprett et spor fra Forkastet eller øk Følsomhet i Spor-panelet</translation>
     </message>
 </context>
 <context>
@@ -7842,37 +7882,37 @@
     <message>
         <location filename="../mixer/play_along.py" line="103"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="128"/>
         <source>Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill med</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="131"/>
         <source>Choose my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg min stemme</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="133"/>
         <source>{part}: guide {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}: guide {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="136"/>
         <source>{part}: muted</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}: dempet</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="143"/>
         <source>Choose which part you play and how it sounds  (Y turns it on or off)</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg hvilken stemme du spiller og hvordan den høres  (Y slår på eller av)</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="144"/>
         <source>Play along: your part goes quiet so you can play it  (Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill med: stemmen din blir stille slik at du kan spille den  (Y)</translation>
     </message>
 </context>
 <context>
@@ -7881,187 +7921,185 @@
         <location filename="../mixer/play_along.py" line="209"/>
         <location filename="../mixer/play_along.py" line="214"/>
         <source>Muted</source>
-        <translation type="unfinished"></translation>
+        <translation>Dempet</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="210"/>
         <source>Your part does not sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmen din høres ikke</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="212"/>
         <source>The original part sounds low under you, as a guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Den originale stemmen høres lavt under deg, som en guide</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="273"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
-        <translation type="unfinished"></translation>
+        <translation>{instrument} har ikke et eget spor: det høres inne i {track}. Spill med demper hele {track} (eller lar det stå som en lav guide).</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="353"/>
         <source>Tracks of this song</source>
-        <translation type="unfinished"></translation>
+        <translation>Spor i denne låten</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="354"/>
         <source>Nothing, I just listen</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting, jeg bare lytter</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="355"/>
         <source>Everything sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt høres</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="370"/>
         <source>Any instrument ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvilket som helst instrument ({count})</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/play_along.py" line="390"/>
-        <source>{count} instruments</source>
-        <translation type="unfinished"></translation>
+        <source>%n instruments</source>
+        <translation>
+            <numerusform>%n instrument</numerusform>
+            <numerusform>%n instrumenter</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="397"/>
         <source>This song has no track where it sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne låten har ikke noe spor der det høres</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="399"/>
         <source>Sounds inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Høres inne i {track}</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="401"/>
         <source>Its own track: {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Eget spor: {track}</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="419"/>
         <source>Notes ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter klare</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="420"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter ennå</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="447"/>
         <source>Low guide {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Lav guide {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="450"/>
         <source>Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill med</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="451"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmen din blir stille slik at du kan spille den. Tastene 1 til 6 velger et spor, Y slår på eller av.</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="453"/>
         <source>Search instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk etter instrument</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="454"/>
         <source>MY PART SOUNDS</source>
-        <translation type="unfinished"></translation>
+        <translation>MIN STEMME HØRES</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="455"/>
         <source>Guide level</source>
-        <translation type="unfinished"></translation>
+        <translation>Guidenivå</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="456"/>
         <source>Open my notes in their viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne notene mine i visningen deres</translation>
     </message>
     <message>
         <location filename="../mixer/play_along.py" line="457"/>
         <source>Arrives with the viewer engine: for now the notes are shown in the piano roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Kommer med visningsmotoren: foreløpig vises notene i pianorullen</translation>
     </message>
 </context>
 <context>
     <name>Player</name>
     <message>
+        <location filename="../player/proxy_optimization.py" line="61"/>
+        <source>Optimize the mix</source>
+        <translation>Optimaliser miksen</translation>
+    </message>
+    <message>
         <location filename="../player/click_control.py" line="120"/>
-        <location filename="../player/controller.py" line="310"/>
-        <location filename="../player/controller.py" line="432"/>
-        <location filename="../player/controller.py" line="442"/>
-        <source>play</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="339"/>
+        <location filename="../player/controller.py" line="471"/>
+        <location filename="../player/controller.py" line="481"/>
+        <source>Could not play: {error}</source>
+        <translation>Kunne ikke spille av: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="258"/>
-        <source>Could not {action}: {error}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="264"/>
-        <location filename="../player/controller.py" line="271"/>
-        <source>load the video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="303"/>
-        <location filename="../player/controller.py" line="307"/>
-        <source>pause</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../player/controller.py" line="323"/>
-        <location filename="../player/mix_control.py" line="786"/>
-        <source>seek</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="291"/>
+        <location filename="../player/controller.py" line="299"/>
+        <source>Could not load the video: {error}</source>
+        <translation>Kunne ikke laste videoen: {error}</translation>
     </message>
     <message>
         <location filename="../player/controller.py" line="331"/>
-        <source>step a frame</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="336"/>
+        <source>Could not pause: {error}</source>
+        <translation>Kunne ikke sette på pause: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="393"/>
-        <source>change the speed</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="354"/>
+        <location filename="../player/mix_control.py" line="786"/>
+        <source>Could not seek: {error}</source>
+        <translation>Kunne ikke søke: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="400"/>
-        <source>set the loop</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="369"/>
+        <source>Could not step a frame: {error}</source>
+        <translation>Kunne ikke gå ett bilde frem: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="485"/>
-        <source>add the transcription</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="431"/>
+        <source>Could not change the speed: {error}</source>
+        <translation>Kunne ikke endre hastigheten: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="525"/>
-        <location filename="../player/controller.py" line="539"/>
-        <source>change what you hear</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="439"/>
+        <source>Could not set the loop: {error}</source>
+        <translation>Kunne ikke sette løkka: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="554"/>
-        <source>change the volume</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="524"/>
+        <source>Could not add the transcription: {error}</source>
+        <translation>Kunne ikke legge til transkripsjonen: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="580"/>
-        <source>mute</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="564"/>
+        <location filename="../player/controller.py" line="578"/>
+        <source>Could not change what you hear: {error}</source>
+        <translation>Kunne ikke endre hva du hører: {error}</translation>
     </message>
     <message>
-        <location filename="../player/proxy_optimization.py" line="61"/>
-        <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <location filename="../player/controller.py" line="593"/>
+        <source>Could not change the volume: {error}</source>
+        <translation>Kunne ikke endre volumet: {error}</translation>
+    </message>
+    <message>
+        <location filename="../player/controller.py" line="620"/>
+        <source>Could not mute: {error}</source>
+        <translation>Kunne ikke dempe: {error}</translation>
     </message>
 </context>
 <context>
@@ -8069,62 +8107,62 @@
     <message>
         <location filename="../work/panels.py" line="282"/>
         <source>Starting speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Starthastighet</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="283"/>
         <source>Increase each time</source>
-        <translation type="unfinished"></translation>
+        <translation>Øk hver gang</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="284"/>
         <source>Repetitions per step</source>
-        <translation type="unfinished"></translation>
+        <translation>Repetisjoner per trinn</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="289"/>
         <source>PROGRESSIVE PRACTICE</source>
-        <translation type="unfinished"></translation>
+        <translation>PROGRESSIV ØVING</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="291"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hastigheten går opp ett trinn for hver N gjennomspilling av løkka til den når 100 %.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="329"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett først en A-B-løkke (tasten L, to ganger) eller velg en lagret.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="333"/>
         <source>Stop practice  (P)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp øving  (P)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="333"/>
         <source>Start practice  (P)</source>
-        <translation type="unfinished"></translation>
+        <translation>Start øving  (P)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="337"/>
         <source>Ready to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klar til å starte.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="338"/>
         <source>Set an A-B loop {keys} and start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett en A-B-løkke {keys} og start.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="341"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>Øvingen er ferdig: du fullførte alle repetisjonene med 100 %.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="343"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Hastighet {speed} %  ·  repetisjon {current} av {total}</translation>
     </message>
 </context>
 <context>
@@ -8132,54 +8170,54 @@
     <message>
         <location filename="../player/practice_tools.py" line="51"/>
         <source>The metronome plays over the separated instruments, and this work has none yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomen spilles over de adskilte instrumentene, og dette verket har ingen ennå.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="54"/>
         <source>The metronome needs a tempo: set a fixed one or mark the bars of the work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomen trenger et tempo: sett et fast tempo eller marker taktene i verket.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="56"/>
         <source>The metronome needs a work with audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronomen trenger et verk med lyd.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="97"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="98"/>
         <location filename="../player/practice_tools.py" line="130"/>
         <source>Fixed tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Fast tempo</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="128"/>
         <source>Fixed tempo 1 bpm slower</source>
-        <translation type="unfinished"></translation>
+        <translation>Fast tempo 1 bpm saktere</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="129"/>
         <source>Fixed tempo 1 bpm faster</source>
-        <translation type="unfinished"></translation>
+        <translation>Fast tempo 1 bpm raskere</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="135"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Volum</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="158"/>
         <location filename="../player/practice_tools.py" line="165"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="221"/>
         <source>Metronome settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronominnstillinger</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="248"/>
@@ -8188,72 +8226,72 @@
         <location filename="../player/practice_tools.py" line="385"/>
         <location filename="../player/practice_tools.py" line="389"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="334"/>
         <source>Recording plays your take over the separated instruments, and this work has none yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptak spiller opptaket ditt over de adskilte instrumentene, og dette verket har ingen ennå.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="347"/>
         <source>Metronome</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronom</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="362"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmeapparat</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="372"/>
         <source>Count-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Inntelling</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="372"/>
         <source>Count-in 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Inntelling 1</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="373"/>
         <source>Count-in 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Inntelling 2</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="381"/>
         <source>Click over the music, following the tempo of the work. The arrow opens the tempo and the volume.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikk over musikken, etter tempoet i verket. Pilen åpner tempo og volum.</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="385"/>
         <source>1 bar</source>
-        <translation type="unfinished"></translation>
+        <translation>1 takt</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="386"/>
         <source>2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>2 takter</translation>
     </message>
     <message>
         <location filename="../player/practice_tools.py" line="387"/>
         <source>Count-in before playing from a pause: {state}. Click to change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inntelling før avspilling fra en pause: {state}. Klikk for å endre.</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="251"/>
         <source>Record a take</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta opp et opptak</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="252"/>
         <source>A take is recorded with the work at 100 % and not transposed, so it stays in time with it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Et opptak tas opp med verket på 100 % og uten transponering, slik at det holder takten med verket.</translation>
     </message>
     <message>
         <location filename="../work/work_practice_tools.py" line="255"/>
         <source>Back to 100 % without transposing, and record</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til 100 % uten transponering, og ta opp</translation>
     </message>
 </context>
 <context>
@@ -8261,97 +8299,97 @@
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="56"/>
         <source>Could not connect to the report server. Check your internet connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke koble til rapportserveren. Sjekk internettforbindelsen.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="58"/>
         <source>The report server did not accept the anti-spam check.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rapportserveren godtok ikke søppelpostkontrollen.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="60"/>
         <source>Too many reports were sent from your connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>For mange rapporter ble sendt fra tilkoblingen din. Prøv igjen senere.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="62"/>
         <source>The report server rejected the report. Check the text and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rapportserveren avviste rapporten. Sjekk teksten og prøv igjen.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="65"/>
         <source>The report server failed. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rapportserveren feilet. Prøv igjen senere.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="81"/>
         <source>What went wrong? (required, at least %1 characters)</source>
-        <translation type="unfinished"></translation>
+        <translation>Hva gikk galt? (påkrevd, minst %1 tegn)</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="87"/>
         <source>Your email, if you want a reply (optional)</source>
-        <translation type="unfinished"></translation>
+        <translation>E-postadressen din, hvis du vil ha svar (valgfritt)</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="94"/>
         <source>Attach technical information</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg ved teknisk informasjon</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="99"/>
         <source>See what is sent</source>
-        <translation type="unfinished"></translation>
+        <translation>Se hva som sendes</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="111"/>
         <source>The report goes to the Zapada Studio server (%1) and is read by the author. It includes your text, your email if you give one and, if checked, the technical information shown by &quot;See what is sent&quot;. Your works, files and folder names are never sent.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rapporten går til Zapada Studio-serveren (%1) og leses av utvikleren. Den inneholder teksten din, e-postadressen din hvis du oppgir en og, hvis avkrysset, den tekniske informasjonen som vises under «Se hva som sendes». Verkene, filene og mappenavnene dine sendes aldri.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="122"/>
         <source>Open an issue on GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Opprett en sak på GitHub</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="126"/>
         <source>Write to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv til %1</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="139"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>Send</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="161"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="161"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryt</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="183"/>
         <source>Describe the problem in at least %1 characters (at most %2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Beskriv problemet med minst %1 tegn (høyst %2).</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="188"/>
         <source>The email does not look valid. Fix it or leave it empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>E-postadressen ser ikke gyldig ut. Rett den eller la feltet stå tomt.</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="198"/>
         <source>Sending...</source>
-        <translation type="unfinished"></translation>
+        <translation>Sender ...</translation>
     </message>
     <message>
         <location filename="../dialogs/problem_report_dialog.py" line="204"/>
         <source>Report sent. Your report number is %1. Thank you!</source>
-        <translation type="unfinished"></translation>
+        <translation>Rapporten er sendt. Rapportnummeret ditt er %1. Takk!</translation>
     </message>
 </context>
 <context>
@@ -8359,7 +8397,7 @@
     <message>
         <location filename="../mixer/curation_widgets.py" line="71"/>
         <source>It is {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er {name}</translation>
     </message>
 </context>
 <context>
@@ -8367,27 +8405,27 @@
     <message>
         <location filename="../ui/record_chip.py" line="18"/>
         <source>Recording needs the separated tracks of the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptak krever de adskilte sporene i verket</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="20"/>
         <source>Recording needs the work at 100 % and not transposed. Click to go back to that and record.</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptak krever verket på 100 % og uten transponering. Klikk for å gå tilbake til det og ta opp.</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="67"/>
         <source>Record</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta opp</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="78"/>
         <source>Stop recording and save the take</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp opptaket og lagre opptaket</translation>
     </message>
     <message>
         <location filename="../ui/record_chip.py" line="82"/>
         <source>Record yourself with the microphone while the work plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta opp deg selv med mikrofonen mens verket spilles</translation>
     </message>
 </context>
 <context>
@@ -8395,12 +8433,12 @@
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
         <source>Right click: reset to {value}</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyreklikk: tilbakestill til {value}</translation>
     </message>
     <message>
         <location filename="../ui/reset_default.py" line="18"/>
         <source>Right click: reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyreklikk: tilbakestill</translation>
     </message>
 </context>
 <context>
@@ -8408,7 +8446,7 @@
     <message>
         <location filename="../ui/gpu.py" line="645"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne visningen kunne ikke tegnes. Bytt stemme eller visning for å prøve igjen.</translation>
     </message>
 </context>
 <context>
@@ -8416,113 +8454,113 @@
     <message>
         <location filename="../work/stage_bars.py" line="153"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Sammenlign</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="156"/>
         <location filename="../work/stage_bars.py" line="223"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="159"/>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>Fingre</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="161"/>
         <source>Spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Spektrogram</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="167"/>
         <source>Spectrogram opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjennomsiktighet for spektrogrammet</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="172"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvilken lyd spektrogrammet viser: miksen eller ett adskilt spor (beregnes første gang du velger det)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="177"/>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
+        <translation>Rull</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="178"/>
         <source>Falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Fallende</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="181"/>
         <source>Lookahead</source>
-        <translation type="unfinished"></translation>
+        <translation>Forsprang</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="186"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sekunder med kommende noter  (Ctrl+hjul på notene)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="190"/>
         <source>Score</source>
-        <translation type="unfinished"></translation>
+        <translation>Partitur</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="191"/>
         <source>View or export the score of this work</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller eksporter partituret til dette verket</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="195"/>
         <source>View score</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis partitur</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="201"/>
         <source>Export {format}...</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter {format} ...</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="209"/>
         <source>Statistics bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Statistikklinje</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="210"/>
         <source>Notes, hands, range and duration under the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter, hender, omfang og varighet under notene</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="214"/>
         <source>Notes options</source>
-        <translation type="unfinished"></translation>
+        <translation>Notevalg</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="217"/>
         <source>Hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul notene</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="244"/>
         <source>shown</source>
-        <translation type="unfinished"></translation>
+        <translation>vist</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="246"/>
         <source>hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>skjult</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="249"/>
         <source>Statistics bar shown</source>
-        <translation type="unfinished"></translation>
+        <translation>Statistikklinje vist</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="262"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene har ingen hånd tildelt, så det er ingen fingre å vise. Velg noter og trykk 1 (venstre) eller 2 (høyre).</translation>
     </message>
 </context>
 <context>
@@ -8530,72 +8568,72 @@
     <message>
         <location filename="../work/score_actions.py" line="51"/>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="52"/>
         <source>MusicXML (*.musicxml)</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="53"/>
         <source>MIDI (*.mid)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI (*.mid)</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="72"/>
         <source>View score</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis partitur</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="82"/>
         <source>Export {format}...</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter {format} ...</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="88"/>
         <source>Show the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis partituret</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="118"/>
         <source>This work cannot make a score.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket kan ikke lage et partitur.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="136"/>
         <source>The score has no PDF yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Partituret har ingen PDF ennå.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="139"/>
         <source>The system could not open {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Systemet kunne ikke åpne {path}</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="148"/>
         <source>The score has no {format} file yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Partituret har ingen {format}-fil ennå.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="157"/>
         <source>There are no transcribed notes to export yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen transkriberte noter å eksportere ennå.</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="164"/>
         <source>Export score</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter partitur</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="172"/>
         <source>Could not export the score: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke eksportere partituret: {error}</translation>
     </message>
     <message>
         <location filename="../work/score_actions.py" line="175"/>
         <source>Score exported to {path}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Partituret ble eksportert til {path}.</translation>
     </message>
 </context>
 <context>
@@ -8603,7 +8641,7 @@
     <message>
         <location filename="../viewers/score/score_bar.py" line="28"/>
         <source>More options of the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Flere valg for notesystemet</translation>
     </message>
 </context>
 <context>
@@ -8611,17 +8649,17 @@
     <message>
         <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatisk utkast</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}, høyre hånd</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>{part}, venstre hånd</translation>
     </message>
 </context>
 <context>
@@ -8629,194 +8667,197 @@
     <message>
         <location filename="../viewers/score/score_graphics.py" line="98"/>
         <source>Drag to move this measure&apos;s start. Right-click to remove it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dra for å flytte starten på denne takten. Høyreklikk for å fjerne den.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="159"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="161"/>
         <source>Pages</source>
-        <translation type="unfinished"></translation>
+        <translation>Sider</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="163"/>
         <source>Strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Stripe</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="166"/>
         <source>Previous page</source>
-        <translation type="unfinished"></translation>
+        <translation>Forrige side</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="167"/>
         <source>Next page</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste side</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="172"/>
         <source>Zoom out the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom ut partituret</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="173"/>
         <source>Zoom in the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom inn partituret</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="203"/>
         <source>Hide the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul notesystemet</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="206"/>
         <location filename="../viewers/score/score_view.py" line="346"/>
         <source>All instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle instrumenter</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="237"/>
         <source>Create score</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag partitur</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="242"/>
         <source>Sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Synk</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Click each measure as it starts, or drag its anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikk på hver takt når den starter, eller dra ankrene</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="247"/>
         <source>not syncing</source>
-        <translation type="unfinished"></translation>
+        <translation>synkroniserer ikke</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="248"/>
         <source>Sync options</source>
-        <translation type="unfinished"></translation>
+        <translation>Synkroniseringsvalg</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="252"/>
         <source>Build from the beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygg fra slagene</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="253"/>
         <source>Mark the next measure</source>
-        <translation type="unfinished"></translation>
+        <translation>Marker neste takt</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="254"/>
         <source>Clear the anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern ankrene</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/score/score_view.py" line="273"/>
-        <source>{count} anchors</source>
-        <translation type="unfinished"></translation>
+        <source>%n anchors</source>
+        <translation>
+            <numerusform>%n anker</numerusform>
+            <numerusform>%n ankre</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="279"/>
         <source>Page {page} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Side {page} av {total}</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="285"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ikke noe partitur ennå. Lag det fra notene for å lese med mens det spilles.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="286"/>
         <source>Drawing the score...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tegner partituret ...</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="349"/>
         <source>Choose which instrument&apos;s part to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg hvilket instruments stemme som skal vises</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="417"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lydtranskripsjon gir ikke pålitelige takter, taktart eller toneart.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="419"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne MIDI-filen ble spilt inn live, ikke eksportert fra notasjonsprogram, så taktene og taktarten er ikke pålitelige.</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="422"/>
         <source>Show the score as pages</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis partituret som sider</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="424"/>
         <source>Show the score as one continuous strip</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis partituret som én sammenhengende stripe</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="425"/>
         <source>Show the notes sounding now on a fixed staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis notene som høres nå på et fast notesystem</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="821"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Synkroniseringsmodus: klikk på hver takt når den starter, eller dra ankrene</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="839"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen påviste slag å starte synkroniseringen fra: klikk på taktene mens det spilles</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="939"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Partitursynkronisering</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="940"/>
         <source>Stop syncing the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp synkroniseringen av partituret</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="941"/>
         <source>Sync the score with the recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Synkroniser partituret med opptaket</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="944"/>
         <source>Mark the next measure as starting now</source>
-        <translation type="unfinished"></translation>
+        <translation>Marker neste takt som startende nå</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="946"/>
         <source>Arm the sync from the detected beats</source>
-        <translation type="unfinished"></translation>
+        <translation>Start synkroniseringen fra de påviste slagene</translation>
     </message>
     <message>
         <location filename="../viewers/score/score_view.py" line="948"/>
         <source>Clear the sync anchors</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern synkroniseringsankrene</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="97"/>
         <source>Undo the last anchor change</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre den siste ankerendringen</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="99"/>
         <source>Redo the last anchor change</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør den siste ankerendringen på nytt</translation>
     </message>
 </context>
 <context>
@@ -8824,32 +8865,32 @@
     <message>
         <location filename="../mixer/section_names.py" line="10"/>
         <source>Intro</source>
-        <translation type="unfinished"></translation>
+        <translation>Intro</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="11"/>
         <source>Verse</source>
-        <translation type="unfinished"></translation>
+        <translation>Vers</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="12"/>
         <source>Chorus</source>
-        <translation type="unfinished"></translation>
+        <translation>Refreng</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="13"/>
         <source>Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Bro</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="14"/>
         <source>Solo</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo</translation>
     </message>
     <message>
         <location filename="../mixer/section_names.py" line="15"/>
         <source>Outro</source>
-        <translation type="unfinished"></translation>
+        <translation>Outro</translation>
     </message>
 </context>
 <context>
@@ -8857,22 +8898,25 @@
     <message>
         <location filename="../work/stage_bars.py" line="54"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Venstre</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="55"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyre</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="56"/>
         <source>Swap</source>
-        <translation type="unfinished"></translation>
+        <translation>Bytt</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../work/stage_bars.py" line="86"/>
-        <source>{count} selected ({left} left, {right} right)</source>
-        <translation type="unfinished"></translation>
+        <source>%n selected ({left} left, {right} right)</source>
+        <translation>
+            <numerusform>%n valgt ({left} venstre, {right} høyre)</numerusform>
+            <numerusform>%n valgt ({left} venstre, {right} høyre)</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -8880,72 +8924,72 @@
     <message>
         <location filename="../dialogs/settings_dialog.py" line="59"/>
         <source>Automatic (GPU if available)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatisk (GPU hvis tilgjengelig)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="60"/>
         <source>CPU only</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare CPU</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="63"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>Standard</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="64"/>
         <source>Colorblind (Okabe-Ito)</source>
-        <translation type="unfinished"></translation>
+        <translation>Fargeblind (Okabe-Ito)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="67"/>
         <source>Follow the system</source>
-        <translation type="unfinished"></translation>
+        <translation>Følg systemet</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="68"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Mørk</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="69"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Lys</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="72"/>
         <source>Automatic (based on the machine)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatisk (ut fra maskinen)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="73"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Manuell</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="86"/>
         <source>Best available</source>
-        <translation type="unfinished"></translation>
+        <translation>Beste tilgjengelige</translation>
     </message>
     <message>
         <location filename="../settings.py" line="27"/>
         <source>Hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjult</translation>
     </message>
     <message>
         <location filename="../settings.py" line="28"/>
         <source>Over the video keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Over videotastene</translation>
     </message>
     <message>
         <location filename="../settings.py" line="29"/>
         <source>Floating panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytende panel</translation>
     </message>
     <message>
         <location filename="../settings.py" line="30"/>
         <source>Below the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Under videoen</translation>
     </message>
 </context>
 <context>
@@ -8954,245 +8998,247 @@
         <location filename="../dialogs/settings_dialog.py" line="99"/>
         <location filename="../dialogs/settings_dialog.py" line="138"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Innstillinger</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="102"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>System</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="123"/>
         <source>Transcription processor</source>
-        <translation type="unfinished"></translation>
+        <translation>Prosessor for transkribering</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="142"/>
         <source>GENERAL</source>
-        <translation type="unfinished"></translation>
+        <translation>GENERELT</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="144"/>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Språk</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="144"/>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="145"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Farger</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="146"/>
         <source>LIBRARY</source>
-        <translation type="unfinished"></translation>
+        <translation>BIBLIOTEK</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="148"/>
         <source>Library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Bibliotekmappe</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="149"/>
         <source>NOTES AND VIEW</source>
-        <translation type="unfinished"></translation>
+        <translation>NOTER OG VISNING</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="151"/>
         <source>Default notes source</source>
-        <translation type="unfinished"></translation>
+        <translation>Standard notekilde</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="152"/>
         <source>Falling notes lookahead</source>
-        <translation type="unfinished"></translation>
+        <translation>Forsprang for fallende noter</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>Keyboard in fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="154"/>
         <source>TRANSCRIPTION AND JOBS</source>
-        <translation type="unfinished"></translation>
+        <translation>TRANSKRIBERING OG JOBBER</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>MIDI KEYBOARD</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-KEYBOARD</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>MIDI keyboard (input)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-keyboard (inngang)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>MIDI output (other hand, key lights)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-utgang (den andre hånda, tangentlys)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="162"/>
         <source>Key lights channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Kanal for tangentlys</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>MICROPHONE AND LATENCY</source>
-        <translation type="unfinished"></translation>
+        <translation>MIKROFON OG LATENS</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Microphone (input)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofon (inngang)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Input latency</source>
-        <translation type="unfinished"></translation>
+        <translation>Inngangslatens</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>Lookahead is how many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Forsprang er hvor mange sekunder med kommende noter den fallende visningen viser. Hvert verk husker sitt eget når du endrer det.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="230"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyst eller mørkt grensesnitt. Følg systemet endrer seg sammen med lys eller mørk modus i operativsystemet.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="246"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
-        <translation type="unfinished"></translation>
+        <translation>Farger for hender, spor og instrumenter. Fargeblindpaletten (Okabe-Ito) forblir skillbar ved protanopi, deuteranopi og tritanopi.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="283"/>
         <source>Choose...</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg ...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="295"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Satt av miljøvariabelen ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="307"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Prosjekter: {projects}
+Hurtigverk: {quick}
+Eksisterende verk flyttes ikke.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="329"/>
         <source>Calibrate</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrer</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="336"/>
         <source>Calibrate by tapping...</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrer ved å trykke ...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="337"/>
         <source>Tap along with a regular click, with a key, the MIDI keyboard or the microphone, and use the median offset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trykk i takt med et jevnt klikk, med en tast, MIDI-keyboardet eller mikrofonen, og bruk medianforskyvningen.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="344"/>
         <source>not calibrated</source>
-        <translation type="unfinished"></translation>
+        <translation>ikke kalibrert</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="349"/>
         <source>System default</source>
-        <translation type="unfinished"></translation>
+        <translation>Systemstandard</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="358"/>
         <location filename="../dialogs/settings_dialog.py" line="449"/>
         <source>{port} (not connected)</source>
-        <translation type="unfinished"></translation>
+        <translation>{port} (ikke tilkoblet)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="360"/>
         <source>The microphone the tuner listens to.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofonen stemmeapparatet lytter til.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="361"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiller noen klikk gjennom høyttalerne og måler hvor lang tid de bruker på å komme tilbake gjennom mikrofonen.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="366"/>
         <source>{ms} ms</source>
-        <translation type="unfinished"></translation>
+        <translation>{ms} ms</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="368"/>
         <source>Not calibrated</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke kalibrert</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="381"/>
         <source>Measuring...</source>
-        <translation type="unfinished"></translation>
+        <translation>Måler ...</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="439"/>
         <source>Automatic (the only keyboard)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatisk (det eneste keyboardet)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="442"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="451"/>
         <source>Your MIDI keyboard, used by the wait mode in the Practice panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-keyboardet ditt, brukt av ventemodusen i Øving-panelet.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="452"/>
         <source>Where the hand you are not practicing is played and where the key lights are sent, for example your digital piano. None sends nothing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvor hånda du ikke øver på spilles, og hvor tangentlysene sendes, for eksempel digitalpianoet ditt. Ingen sender ingenting.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="455"/>
         <source>MIDI channel (1 to 16) on which your keyboard lights its keys. Check your keyboard manual: it depends on the brand and model.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-kanalen (1 til 16) keyboardet ditt tenner tangentene på. Sjekk bruksanvisningen til keyboardet: det avhenger av merke og modell.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="466"/>
         <source>Parallel jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Parallelle jobber</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="478"/>
         <source>AI jobs at once (manual)</source>
-        <translation type="unfinished"></translation>
+        <translation>KI-jobber samtidig (manuelt)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="480"/>
         <source>CPU jobs at once (manual)</source>
-        <translation type="unfinished"></translation>
+        <translation>CPU-jobber samtidig (manuelt)</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="498"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatisk starter flere jobber samtidig så lenge ledig GPU-minne, RAM og kjerner på denne maskinen tillater det, og lar det andre programmer bruker være i fred. Manuelt bruker de faste tallene nedenfor.</translation>
     </message>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="502"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkribering, slagfølging, separering og tekst bruker GPU-en når det finnes en (NVIDIA, AMD, Intel eller Apple). Bare CPU er tregere, men fungerer på alle datamaskiner.</translation>
     </message>
 </context>
 <context>
@@ -9200,772 +9246,772 @@ Existing works are not moved.</source>
     <message>
         <location filename="../shortcuts.py" line="9"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Rediger</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="10"/>
         <source>Playback</source>
-        <translation type="unfinished"></translation>
+        <translation>Avspilling</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="11"/>
         <source>Markers and loops</source>
-        <translation type="unfinished"></translation>
+        <translation>Markører og løkker</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="12"/>
         <source>Tracks and Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Spor og Spill med</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="13"/>
         <source>View</source>
-        <translation type="unfinished"></translation>
+        <translation>Visning</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="14"/>
         <source>Practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Øving</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="15"/>
         <source>Harmony</source>
-        <translation type="unfinished"></translation>
+        <translation>Harmoni</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="16"/>
         <source>Hands</source>
-        <translation type="unfinished"></translation>
+        <translation>Hender</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="17"/>
         <source>Work</source>
-        <translation type="unfinished"></translation>
+        <translation>Verk</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="18"/>
         <source>App</source>
-        <translation type="unfinished"></translation>
+        <translation>App</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="33"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="34"/>
         <source>Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør om</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="36"/>
         <source>Play / pause</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill / pause</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="37"/>
         <source>Back 5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake 5 s</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="39"/>
         <source>Forward 5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Frem 5 s</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="41"/>
         <source>Back 1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake 1 s</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="43"/>
         <source>Forward 1 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Frem 1 s</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="45"/>
         <source>Back 30 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake 30 s</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="46"/>
         <source>Forward 30 s</source>
-        <translation type="unfinished"></translation>
+        <translation>Frem 30 s</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="48"/>
         <source>Previous frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Forrige bilde</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="49"/>
         <source>Next frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste bilde</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="50"/>
         <source>Speed down 5%</source>
-        <translation type="unfinished"></translation>
+        <translation>Hastighet ned 5 %</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="51"/>
         <source>Speed up 5%</source>
-        <translation type="unfinished"></translation>
+        <translation>Hastighet opp 5 %</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="52"/>
         <source>Speed 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>Hastighet 100 %</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="53"/>
         <source>Transpose up a semitone</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponer opp en halvtone</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="55"/>
         <source>Transpose down a semitone</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponer ned en halvtone</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="57"/>
         <source>Remove transposition</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern transponering</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="59"/>
         <source>Reset fine tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbakestill finstemming</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="61"/>
         <source>Go to start</source>
-        <translation type="unfinished"></translation>
+        <translation>Gå til start</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="62"/>
         <source>Go to end</source>
-        <translation type="unfinished"></translation>
+        <translation>Gå til slutt</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
         <source>Listen: original, MIDI, both</source>
-        <translation type="unfinished"></translation>
+        <translation>Lytt: original, MIDI, begge</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>
         <source>Mute or unmute</source>
-        <translation type="unfinished"></translation>
+        <translation>Demp eller slå på lyden</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="67"/>
         <source>Add marker here</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg til markør her</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="69"/>
         <source>Add named marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg til navngitt markør</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="71"/>
         <source>Add an annotation here</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg til en merknad her</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="73"/>
         <source>Mark the first beat of a bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Marker første slag i en takt</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="75"/>
         <source>Undo the last marked bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre den siste markerte takten</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="77"/>
         <source>Clear all marked bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern alle markerte takter</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="79"/>
         <source>Mark the next measure of the score sync</source>
-        <translation type="unfinished"></translation>
+        <translation>Marker neste takt i partitursynkroniseringen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="81"/>
         <source>Previous marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Forrige markør</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="83"/>
         <source>Next marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste markør</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="85"/>
         <source>Loop: set A, set B, clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkke: sett A, sett B, fjern</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="87"/>
         <source>Save the current loop with a name</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre gjeldende løkke med et navn</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="90"/>
         <source>Clear the current loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern gjeldende løkke</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="91"/>
         <source>Metronome: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Metronom: på eller av</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="93"/>
         <source>Count-in: none, 1 or 2 bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Inntelling: ingen, 1 eller 2 takter</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="95"/>
         <source>Start or stop progressive practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Start eller stopp progressiv øving</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="98"/>
         <source>Start or stop wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Start eller stopp ventemodus</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="101"/>
         <source>Wait mode with the microphone: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventemodus med mikrofonen: på eller av</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="103"/>
         <source>My voice: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Min stemme: på eller av</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="105"/>
         <source>Light the keys: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Tenn tangentene: på eller av</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="107"/>
         <source>Record a take: start or stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta opp et opptak: start eller stopp</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="109"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmeapparat</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="111"/>
         <source>Calibrate the input latency</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrer inngangslatensen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="114"/>
         <source>Calibrate the input latency by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrer inngangslatensen ved å trykke</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="116"/>
         <source>Play along: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill med: på eller av</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="119"/>
         <source>Choose my part for Play along</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg min stemme for Spill med</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="121"/>
         <source>Mix: all tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Miks: alle spor</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="122"/>
         <source>Mix: without my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Miks: uten min stemme</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="124"/>
         <source>Mix: only my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Miks: bare min stemme</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="126"/>
         <source>Optimize the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliser miksen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="127"/>
         <source>Undo the last mixer change</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre den siste mikserendringen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="129"/>
         <source>Redo the mixer change</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør mikserendringen om</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="131"/>
         <source>Show or hide the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul videoen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="133"/>
         <source>Show or hide the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul tangentbordet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="135"/>
         <source>Show or hide the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul notene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="137"/>
         <source>Show or hide the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul notesystemet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="139"/>
         <source>Fingers on the piano: on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Fingre på pianoet: på eller av</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="141"/>
         <source>Choose the viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg visning</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="143"/>
         <source>Split the stage in 2 viewers</source>
-        <translation type="unfinished"></translation>
+        <translation>Del scenen i 2 visninger</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="146"/>
         <source>Choose the part to see</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg stemmen som skal vises</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="148"/>
         <source>Back to my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til min stemme</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="149"/>
         <source>Multitrack: back to all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Flerspor: tilbake til alle stemmene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="151"/>
         <source>Multitrack: open the selected part</source>
-        <translation type="unfinished"></translation>
+        <translation>Flerspor: åpne den valgte stemmen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="153"/>
         <source>Multitrack: follow the playhead</source>
-        <translation type="unfinished"></translation>
+        <translation>Flerspor: følg avspillingsposisjonen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="155"/>
         <source>Show or hide the mixer</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul mikseren</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="157"/>
         <source>Mixer: maximize or restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikser: maksimer eller gjenopprett</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="159"/>
         <source>Multitrack: see the whole work</source>
-        <translation type="unfinished"></translation>
+        <translation>Flerspor: se hele verket</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="162"/>
         <source>Compact string viewers: only the neck</source>
-        <translation type="unfinished"></translation>
+        <translation>Kompakte strengevisninger: bare gripebrettet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="164"/>
         <source>Part notes: more sensitive (more notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmenoter: mer følsom (flere noter)</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="167"/>
         <source>Part notes: stricter (fewer notes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmenoter: strengere (færre noter)</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="170"/>
         <source>Part notes: default sensitivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmenoter: standard følsomhet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="172"/>
         <source>Part notes: choose the engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmenoter: velg motor</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="174"/>
         <source>Show or hide the karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul karaoken</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="177"/>
         <source>Voice viewer: roll with keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmevisning: rulle med tangentbord</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="179"/>
         <source>Voice viewer: karaoke lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmevisning: karaoketekst</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="182"/>
         <source>Voice viewer: roll and karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmevisning: rulle og karaoke</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="185"/>
         <source>Button viewers: rings over the buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappevisninger: ringer over knappene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="188"/>
         <source>Button accordion: system C</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappetrekkspill: system C</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="191"/>
         <source>Button accordion: system B</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappetrekkspill: system B</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="194"/>
         <source>Button accordion: 3 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappetrekkspill: 3 rader</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="196"/>
         <source>Button accordion: 5 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappetrekkspill: 5 rader</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="198"/>
         <source>Show or hide the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul trommesettet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="200"/>
         <source>Karaoke settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Karaokeinnstillinger</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="202"/>
         <source>Show or hide the sidebar</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul sidefeltet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="204"/>
         <source>Switch notes view: scroll or falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Bytt notevisning: rull eller fallende</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="207"/>
         <source>Notes in the viewer&apos;s own representation</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene i visningens egen fremstilling</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="209"/>
         <source>Notes as a piano roll scrolling sideways</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene som en pianorulle som ruller sidelengs</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="212"/>
         <source>Notes as a piano roll falling</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene som en fallende pianorulle</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="214"/>
         <source>Fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Fullskjerm</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="216"/>
         <source>Exit fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Avslutt fullskjerm</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="218"/>
         <source>Fullscreen keyboard: next placement</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: neste plassering</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="219"/>
         <source>Fullscreen keyboard: hidden</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: skjult</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="222"/>
         <source>Fullscreen keyboard: over the video keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: over videotastene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="224"/>
         <source>Fullscreen keyboard: separate, floating</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: separat, flytende</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="227"/>
         <source>Fullscreen keyboard: below the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: under videoen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="229"/>
         <source>Keyboard width: full, manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbordbredde: full, manuell</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="231"/>
         <source>Align the keyboard with the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Juster tangentbordet etter videoen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="233"/>
         <source>Reset keyboard alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbakestill tangentbordjusteringen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="235"/>
         <source>Next note source</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste notekilde</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="236"/>
         <source>Compare two sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Sammenlign to kilder</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="239"/>
         <source>Show or hide the notes in the roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul notene i rullen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="241"/>
         <source>Show or hide the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul spektrogrammet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="243"/>
         <source>Zoom in the notes or the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom inn på notene eller feltene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="245"/>
         <source>Zoom out the notes or the lanes</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom ut på notene eller feltene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="247"/>
         <source>Open or close the Tracks panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne eller lukk Spor-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="249"/>
         <source>Open the Markers panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne Markører-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="250"/>
         <source>Open the Annotations panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne Merknader-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="252"/>
         <source>Open the Loops panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne Løkker-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="253"/>
         <source>Open the Practice panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne Øving-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="254"/>
         <source>Open the Audio panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne Lyd-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="255"/>
         <source>Open the Work panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne Verk-panelet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="256"/>
         <source>Show or hide jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul jobber</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="258"/>
         <source>Move selected notes to the left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytt valgte noter til venstre hånd</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="260"/>
         <source>Move selected notes to the right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytt valgte noter til høyre hånd</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="262"/>
         <source>Swap the hands of the selected notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Bytt hender på de valgte notene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="264"/>
         <source>Undo the last hand change</source>
-        <translation type="unfinished"></translation>
+        <translation>Angre den siste håndendringen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="266"/>
         <source>Redo the hand change</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør håndendringen om</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="268"/>
         <source>Clear the note selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern notevalget</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="269"/>
         <source>Chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkordark</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="271"/>
         <source>Reload note sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Last notekildene på nytt</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="273"/>
         <source>Back to the library</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til biblioteket</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="275"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Nytt verk</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="277"/>
         <source>Open local file</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne lokal fil</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="279"/>
         <source>Search YouTube to import</source>
-        <translation type="unfinished"></translation>
+        <translation>Søk på YouTube for å importere</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="281"/>
         <source>Cancel the import queue</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryt importkøen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="283"/>
         <source>Export video</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter video</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="284"/>
         <source>Export audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter lyd</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="286"/>
         <source>Clean the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp i lyden</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="288"/>
         <source>Export the MIDI of all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter MIDI for alle stemmene</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="290"/>
         <source>Export a DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter et DAWproject</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="291"/>
         <source>Export the work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter verkspakken</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="292"/>
         <source>Import a work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer en verkspakke</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="294"/>
         <source>Command palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Kommandopalett</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="296"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Innstillinger</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="298"/>
         <source>Choose the library folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg bibliotekmappen</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="300"/>
         <source>Automatic parallel jobs</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatiske parallelle jobber</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="302"/>
         <source>Colorblind palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Fargeblindpalett</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="304"/>
         <source>Theme: dark, light or follow the system</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema: mørkt, lyst eller følg systemet</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="306"/>
         <source>Keyboard shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastatursnarveier</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="308"/>
         <source>About Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Om Zapada Studio</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="310"/>
         <source>Report a problem...</source>
-        <translation type="unfinished"></translation>
+        <translation>Rapporter et problem ...</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="312"/>
         <source>Quit</source>
-        <translation type="unfinished"></translation>
+        <translation>Avslutt</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="323"/>
-        <source> or </source>
-        <translation type="unfinished"></translation>
+        <location filename="../shortcuts.py" line="327"/>
+        <source>{first} or {second}</source>
+        <translation>{first} eller {second}</translation>
     </message>
 </context>
 <context>
@@ -9973,7 +10019,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/sidebar.py" line="43"/>
         <source>Hide the sidebar</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul sidefeltet</translation>
     </message>
 </context>
 <context>
@@ -9981,90 +10027,88 @@ Existing works are not moved.</source>
     <message>
         <location filename="../viewers/song_viewers.py" line="251"/>
         <source>The microphone could not be opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofonen kunne ikke åpnes</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="314"/>
         <source>Could not read the lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese teksten: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="355"/>
         <source>Could not read the pitch of the voice: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese tonehøyden til stemmen: {error}</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="381"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Oktavforskyvning {octaves:+d}: partiet passer ikke til denne stemmen</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewers.py" line="384"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen tekst ennå: transkriber den fra Jobber-panelet</translation>
     </message>
 </context>
 <context>
     <name>SourceStatisticsRow</name>
-    <message>
+    <message numerus="yes">
         <location filename="../work/notes_statistics.py" line="174"/>
-        <source>{count} note</source>
-        <translation type="unfinished"></translation>
+        <source>%n notes</source>
+        <translation>
+            <numerusform>%n note</numerusform>
+            <numerusform>%n noter</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="175"/>
-        <source>{count} notes</source>
-        <translation type="unfinished"></translation>
+        <source>Notes in {source}</source>
+        <translation>Noter i {source}</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="176"/>
-        <source>Notes in {source}</source>
-        <translation type="unfinished"></translation>
+        <location filename="../work/notes_statistics.py" line="182"/>
+        <source>Left {count}</source>
+        <translation>Venstre {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="183"/>
-        <source>Left {count}</source>
-        <translation type="unfinished"></translation>
+        <source>Notes played by the left hand</source>
+        <translation>Noter spilt av venstre hånd</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="184"/>
-        <source>Notes played by the left hand</source>
-        <translation type="unfinished"></translation>
+        <source>Right {count}</source>
+        <translation>Høyre {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="185"/>
-        <source>Right {count}</source>
-        <translation type="unfinished"></translation>
+        <source>Notes played by the right hand</source>
+        <translation>Noter spilt av høyre hånd</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="186"/>
-        <source>Notes played by the right hand</source>
-        <translation type="unfinished"></translation>
+        <source>No hand {count}</source>
+        <translation>Ingen hånd {count}</translation>
     </message>
     <message>
         <location filename="../work/notes_statistics.py" line="187"/>
-        <source>No hand {count}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/notes_statistics.py" line="188"/>
         <source>Notes without an assigned hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter uten tildelt hånd</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="193"/>
+        <location filename="../work/notes_statistics.py" line="192"/>
         <source>{lowest} to {highest}</source>
-        <translation type="unfinished"></translation>
+        <translation>{lowest} til {highest}</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="195"/>
+        <location filename="../work/notes_statistics.py" line="194"/>
         <source>Lowest and highest note</source>
-        <translation type="unfinished"></translation>
+        <translation>Laveste og høyeste note</translation>
     </message>
     <message>
-        <location filename="../work/notes_statistics.py" line="197"/>
+        <location filename="../work/notes_statistics.py" line="196"/>
         <source>Duration of the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Varighet på notene</translation>
     </message>
 </context>
 <context>
@@ -10072,7 +10116,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../ui/controls.py" line="449"/>
         <source>Back to 100%</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til 100 %</translation>
     </message>
 </context>
 <context>
@@ -10081,28 +10125,28 @@ Existing works are not moved.</source>
         <location filename="../viewers/song_viewer_options.py" line="230"/>
         <location filename="../viewers/song_viewer_options.py" line="235"/>
         <source>Written</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrevet</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="231"/>
         <source>Concert</source>
-        <translation type="unfinished"></translation>
+        <translation>Klingende</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="242"/>
         <location filename="../viewers/song_viewer_options.py" line="247"/>
         <source>This instrument sounds as written</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette instrumentet høres som skrevet</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="243"/>
         <source>The notes as the player of this instrument reads them</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene slik spilleren av dette instrumentet leser dem</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="248"/>
         <source>The notes as they sound (concert pitch)</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene slik de høres (klingende tonehøyde)</translation>
     </message>
 </context>
 <context>
@@ -10110,22 +10154,22 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/stage.py" line="165"/>
         <source>Show the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis videoen</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="166"/>
         <source>Show the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis tangentbordet</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="167"/>
         <source>Show the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis notene</translation>
     </message>
     <message>
         <location filename="../work/stage.py" line="169"/>
         <source>Show a viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis en visning</translation>
     </message>
 </context>
 <context>
@@ -10133,17 +10177,17 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/stage_slots.py" line="130"/>
         <source>Could not read the parts of this work: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese stemmene i dette verket: {error}</translation>
     </message>
     <message>
         <location filename="../work/stage_slots.py" line="363"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>{part} transkriberes allerede: følg med i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../work/stage_slots.py" line="371"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer {part}: følg med i Jobber-panelet</translation>
     </message>
 </context>
 <context>
@@ -10151,362 +10195,362 @@ Existing works are not moved.</source>
     <message>
         <location filename="../tasks/step_labels.py" line="74"/>
         <source>Read the video information</source>
-        <translation type="unfinished"></translation>
+        <translation>Les videoinformasjonen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="75"/>
         <source>Download the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned videoen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="76"/>
         <source>Download the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="77"/>
         <source>Merge video and audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Slå sammen video og lyd</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="78"/>
         <source>Read the file</source>
-        <translation type="unfinished"></translation>
+        <translation>Les filen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="79"/>
         <source>Copy the file into the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopier filen inn i verket</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="80"/>
         <source>Read the MIDI notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Les MIDI-notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="81"/>
         <source>Write the DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv DAWproject</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="82"/>
         <source>Write the work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv verkspakken</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="83"/>
         <source>Render the MIDI to audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengi MIDI til lyd</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="84"/>
         <source>Read the Spotify track</source>
-        <translation type="unfinished"></translation>
+        <translation>Les Spotify-sporet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="85"/>
         <source>Find the song on YouTube</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn låten på YouTube</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="86"/>
         <source>Copy the video into the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Kopier videoen inn i verket</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="87"/>
         <source>Create the playback proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag avspillingsproxyen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="88"/>
         <source>Extract the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekk ut lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="89"/>
         <source>Make the thumbnail</source>
-        <translation type="unfinished"></translation>
+        <translation>Lag miniatyrbildet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="90"/>
         <source>Save the work file</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre verksfilen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="91"/>
         <source>Load the model</source>
-        <translation type="unfinished"></translation>
+        <translation>Last modellen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="92"/>
         <source>Read the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="93"/>
         <source>Transcribe the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="94"/>
         <source>Save the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="95"/>
         <source>Save the MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre MIDI</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="96"/>
         <source>Download the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned KI-motoren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="97"/>
         <source>Install the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer KI-motoren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="98"/>
         <source>Check the AI engine</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontroller KI-motoren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="99"/>
         <source>Download the separation models</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned separeringsmodellene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="100"/>
         <source>Download the program</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned programmet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="101"/>
         <source>Install the program</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer programmet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="102"/>
         <source>Compute the spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Beregn spektrogrammet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="103"/>
         <source>Save the spectrogram tiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre spektrogramflisene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="104"/>
         <source>Read the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Les notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="105"/>
         <source>Build the tempo map</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygg tempokartet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="106"/>
         <source>Quantize the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Kvantiser notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="107"/>
         <source>Build the score</source>
-        <translation type="unfinished"></translation>
+        <translation>Bygg partituret</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="108"/>
         <source>Save the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="109"/>
         <source>Engrave the PDF (MuseScore)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett PDF-en (MuseScore)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="110"/>
         <source>Read the score (Audiveris)</source>
-        <translation type="unfinished"></translation>
+        <translation>Les partituret (Audiveris)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="111"/>
         <source>Extract the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekk ut MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="112"/>
         <source>Repair the MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Reparer MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="113"/>
         <source>Convert the score to MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Konverter partituret til MusicXML</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="114"/>
         <source>Listen to the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Lytt til lyden</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="115"/>
         <source>Check the piano in a short excerpt</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontroller pianoet i et kort utdrag</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="116"/>
         <source>Decide the kind of work</source>
-        <translation type="unfinished"></translation>
+        <translation>Avgjør hva slags verk det er</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="117"/>
         <source>Check the graphics memory</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontroller grafikkminnet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="118"/>
         <source>Separate the instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="119"/>
         <source>Separate the lead and backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill hovedvokal og kor</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="120"/>
         <source>Separate the drum kit</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill trommesettet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the stems</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre stemmene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="122"/>
         <source>Download the model (first time only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Last ned modellen (bare første gang)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="123"/>
         <source>Separate the instruments in &quot;other&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene i «Annet»</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="124"/>
         <source>Sort and save the found instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Sorter og lagre de funnede instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="125"/>
         <source>Measure each track against the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Mål hvert spor mot miksen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="126"/>
         <source>Tell a drum kit from orchestral percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill et trommesett fra orkesterperkusjon</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="127"/>
         <source>Load the lyrics models</source>
-        <translation type="unfinished"></translation>
+        <translation>Last tekstmodellene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="128"/>
         <source>Transcribe the vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber vokalen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="129"/>
         <source>Align the words and syllables</source>
-        <translation type="unfinished"></translation>
+        <translation>Juster ordene og stavelsene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="130"/>
         <source>Write the lyrics file</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv tekstfilen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="131"/>
         <source>Render the mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengi miksen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="132"/>
         <source>Check the track and the instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontroller sporet og instrumentet</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="133"/>
         <source>Find the notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn notene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="134"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern spøkelsesnoter (stillhet, lekkasje og støy)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="135"/>
         <source>Detect the drum hits</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn trommeslagene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="136"/>
         <source>Prepare the viewers and the encoder</source>
-        <translation type="unfinished"></translation>
+        <translation>Forbered visningene og koderen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="137"/>
         <source>Render the audio of the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengi lyden til videoen</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="138"/>
         <source>Write the audio files</source>
-        <translation type="unfinished"></translation>
+        <translation>Skriv lydfilene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="139"/>
         <source>Draw and encode the frames</source>
-        <translation type="unfinished"></translation>
+        <translation>Tegn og kod bildene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="140"/>
         <source>Join the image and the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett sammen bilde og lyd</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="141"/>
         <source>Read the harmony (NNLS Chroma)</source>
-        <translation type="unfinished"></translation>
+        <translation>Les harmonien (NNLS Chroma)</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="142"/>
         <source>Choose the chords</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg akkordene</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="143"/>
         <source>Measure the sound of each bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Mål lyden i hver takt</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="144"/>
         <source>Find where the sections change</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn hvor delene skifter</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="145"/>
         <source>Name the sections by their repetitions</source>
-        <translation type="unfinished"></translation>
+        <translation>Gi delene navn ut fra repetisjonene</translation>
     </message>
 </context>
 <context>
@@ -10515,168 +10559,168 @@ Existing works are not moved.</source>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
         <location filename="../viewers/strings/string_lanes.py" line="77"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="75"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulatur</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="76"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>Strumming</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="80"/>
         <source>Arrow down: towards the floor. Arrow up: towards your face.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pil ned: mot gulvet. Pil opp: mot ansiktet ditt.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="156"/>
         <source>No chords to strum in this part</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen akkorder å strumme i denne stemmen</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="82"/>
         <source>{ordinal} position</source>
-        <translation type="unfinished"></translation>
+        <translation>{number}. posisjon</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="89"/>
         <source>the root</source>
-        <translation type="unfinished"></translation>
+        <translation>grunntonen</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_layout.py" line="91"/>
         <source>the {ordinal}</source>
-        <translation type="unfinished"></translation>
+        <translation>den {number}.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="66"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="73"/>
         <source>Suggested pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslått mønster</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="88"/>
         <source>Double stop {note}: {place}</source>
-        <translation type="unfinished"></translation>
+        <translation>Dobbeltgrep {note}: {place}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="92"/>
         <source>CHORD</source>
-        <translation type="unfinished"></translation>
+        <translation>AKKORD</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="95"/>
         <source>{chord}: it is {role}</source>
-        <translation type="unfinished"></translation>
+        <translation>{chord}: det er {role}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="99"/>
         <source>No chord to compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen akkord å sammenligne</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="102"/>
         <source>POSITION</source>
-        <translation type="unfinished"></translation>
+        <translation>POSISJON</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="104"/>
         <source>Open string</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpen streng</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
         <location filename="../viewers/strings/string_viewer.py" line="678"/>
         <source>Next {notes}</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste {notes}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="117"/>
         <source>String {string}, open</source>
-        <translation type="unfinished"></translation>
+        <translation>Streng {string}, åpen</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="119"/>
         <source>String {string}, finger {finger}</source>
-        <translation type="unfinished"></translation>
+        <translation>Streng {string}, finger {finger}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="120"/>
         <source>String {string}, fret {fret}, finger {finger}</source>
-        <translation type="unfinished"></translation>
+        <translation>Streng {string}, bånd {fret}, finger {finger}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="324"/>
         <source>guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>gitar</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="324"/>
         <source>bass</source>
-        <translation type="unfinished"></translation>
+        <translation>bass</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="325"/>
         <source>ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>ukulele</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="326"/>
         <source>violin</source>
-        <translation type="unfinished"></translation>
+        <translation>fiolin</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="327"/>
         <source>This part has no {instrument} notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Denne stemmen har ingen noter for {instrument}.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="329"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg stemmen for {instrument} eller transkriber den fra Stemme-menyen.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="647"/>
         <source>Sounding now</source>
-        <translation type="unfinished"></translation>
+        <translation>Høres nå</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="655"/>
         <source>Number: left-hand finger</source>
-        <translation type="unfinished"></translation>
+        <translation>Tall: finger på venstre hånd</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="656"/>
         <source>Letter: note name</source>
-        <translation type="unfinished"></translation>
+        <translation>Bokstav: notenavn</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="657"/>
         <source>Degree in the chord</source>
-        <translation type="unfinished"></translation>
+        <translation>Trinn i akkorden</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="666"/>
         <source>No notes to show</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter å vise</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="671"/>
         <source>Next {chord}, in {seconds} s</source>
-        <translation type="unfinished"></translation>
+        <translation>Neste {chord}, om {seconds} s</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="684"/>
         <source>{note} open</source>
-        <translation type="unfinished"></translation>
+        <translation>{note} åpen</translation>
     </message>
 </context>
 <context>
@@ -10684,140 +10728,143 @@ Existing works are not moved.</source>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="135"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumentet stemmen leses på</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
         <source>Tuning</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemming</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
         <source>Capo: moves the whole neck</source>
-        <translation type="unfinished"></translation>
+        <translation>Capo: flytter hele gripebrettet</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="154"/>
         <source>Suggest capo</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslå capo</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="159"/>
         <source>Where on the neck the fingering is built</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvor på gripebrettet fingersettingen bygges</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
         <source>Fingers</source>
-        <translation type="unfinished"></translation>
+        <translation>Fingre</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
         <source>Finger in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Finger i hver prikk</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Note name in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Notenavn i hver prikk</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="167"/>
         <source>Intervals</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervaller</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
         <source>Degree in the chord in each dot</source>
-        <translation type="unfinished"></translation>
+        <translation>Trinn i akkorden i hver prikk</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
         <source>Strum</source>
-        <translation type="unfinished"></translation>
+        <translation>Strumming</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
         <source>Suggested strumming</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslått strumming</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulatur</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
         <source>Tablature lane</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulaturfelt</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
         <source>Strumming pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Strummemønster</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
         <source>Compact: only the neck</source>
-        <translation type="unfinished"></translation>
+        <translation>Kompakt: bare gripebrettet</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
         <source>Suggest the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslå capo-båndet som gir flest akkorder i sangen med åpne grep. Hvis akkordene ikke er lest ennå, leses de først fra lyden.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
-        <source>Capo {fret}: {shapes} ({open} of {total} chords open)</source>
-        <translation type="unfinished"></translation>
+        <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
+        <translation>
+            <numerusform>Capo {fret}: {shapes} ({open} av %n akkord åpen)</numerusform>
+            <numerusform>Capo {fret}: {shapes} ({open} av %n akkorder åpne)</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="222"/>
         <source>No capo</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen capo</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="224"/>
         <source>Capo {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>Capo {fret}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="229"/>
         <source>Automatic position</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatisk posisjon</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="235"/>
         <source>Position {fret}</source>
-        <translation type="unfinished"></translation>
+        <translation>Posisjon {fret}</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Suggested pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Foreslått mønster</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Down only</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare nedslag</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Down and up</source>
-        <translation type="unfinished"></translation>
+        <translation>Ned og opp</translation>
     </message>
 </context>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="500"/>
         <source>Instrument the part is read on</source>
-        <translation type="unfinished"></translation>
+        <translation>Instrumentet stemmen leses på</translation>
     </message>
 </context>
 <context>
@@ -10825,7 +10872,7 @@ Existing works are not moved.</source>
     <message>
         <location filename="../work/takes_session.py" line="106"/>
         <source>Take {number}</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptak {number}</translation>
     </message>
 </context>
 <context>
@@ -10833,58 +10880,58 @@ Existing works are not moved.</source>
     <message>
         <location filename="../mixer/takes_strip.py" line="40"/>
         <source>Mute this take</source>
-        <translation type="unfinished"></translation>
+        <translation>Demp dette opptaket</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="42"/>
         <source>Play only this take</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill bare dette opptaket</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="46"/>
         <source>Delete this take</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett dette opptaket</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="87"/>
         <source>Delete take</source>
-        <translation type="unfinished"></translation>
+        <translation>Slett opptak</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="88"/>
         <source>Delete &quot;{name}&quot;? The recording is removed from the work and this cannot be undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vil du slette «{name}»? Innspillingen fjernes fra verket, og dette kan ikke angres.</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="133"/>
         <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Kamera</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="136"/>
         <source>Also record this camera&apos;s video with each take; it can be added to the exported video</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta også opp videoen fra dette kameraet med hvert opptak; den kan legges til i den eksporterte videoen</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="157"/>
         <source>no camera</source>
-        <translation type="unfinished"></translation>
+        <translation>ingen kamera</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="165"/>
         <location filename="../mixer/takes_strip.py" line="221"/>
         <source>No camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen kamera</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="218"/>
         <source>Takes ({count})</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptak ({count})</translation>
     </message>
     <message>
         <location filename="../mixer/takes_strip.py" line="219"/>
         <source>Recording...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tar opp ...</translation>
     </message>
 </context>
 <context>
@@ -10892,75 +10939,75 @@ Existing works are not moved.</source>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="72"/>
         <source>Calibrate by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrer ved å trykke</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="81"/>
         <source>Calibrate the latency by tapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Kalibrer latensen ved å trykke</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="83"/>
         <source>Press Start and tap along with the click, as exactly as you can. The first taps and the stray ones are discarded and the median is the input latency.</source>
-        <translation type="unfinished"></translation>
+        <translation>Trykk Start og trykk i takt med klikket, så nøyaktig du kan. De første trykkene og de uregelmessige forkastes, og medianen er inngangslatensen.</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="87"/>
         <source>Keyboard (Space)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastatur (mellomrom)</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="89"/>
         <source>MIDI keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-keyboard</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="91"/>
         <source>Microphone (a clap or a knock)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofon (et klapp eller et bank)</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="92"/>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Start</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="94"/>
         <source>Tap</source>
-        <translation type="unfinished"></translation>
+        <translation>Trykk</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="97"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="145"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="154"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="146"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="155"/>
         <source>Taps: {count} of {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Trykk: {count} av {total}</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="99"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="153"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="154"/>
         <source>Not measured</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke målt</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="101"/>
         <source>not measured</source>
-        <translation type="unfinished"></translation>
+        <translation>ikke målt</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="103"/>
         <source>Use this value</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruk denne verdien</translation>
     </message>
     <message>
         <location filename="../dialogs/tap_calibration_dialog.py" line="105"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Avbryt</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="212"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="213"/>
         <source>Input latency: {ms} ms</source>
-        <translation type="unfinished"></translation>
+        <translation>Inngangslatens: {ms} ms</translation>
     </message>
 </context>
 <context>
@@ -10968,56 +11015,60 @@ Existing works are not moved.</source>
     <message>
         <location filename="../tasks/task_coordinator.py" line="69"/>
         <source>New work</source>
-        <translation type="unfinished"></translation>
+        <translation>Nytt verk</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke klargjøre mappen for det nye verket.
+
+Detaljer: {detail}</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="81"/>
         <source>Import: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer: {name}</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="117"/>
         <source>There is nothing in progress for this work.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det pågår ingenting for dette verket.</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="154"/>
         <source>Replace the corrected lyrics?</source>
-        <translation type="unfinished"></translation>
+        <translation>Erstatte den rettede teksten?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="155"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Du rettet denne teksten for hånd. Å gjøre teksten på nytt erstatter den, og rettelsene går tapt (en kopi blir liggende i backups-mappen til verket). Fortsette?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="183"/>
         <source>Replace the corrected sections?</source>
-        <translation type="unfinished"></translation>
+        <translation>Erstatte de rettede delene?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="184"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Du rettet delene i låten for hånd. Å finne dem på nytt erstatter dem, og rettelsene går tapt (en kopi blir liggende i backups-mappen til verket). Fortsette?</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="237"/>
         <source>Create project</source>
-        <translation type="unfinished"></translation>
+        <translation>Opprett prosjekt</translation>
     </message>
     <message>
         <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke opprette prosjektet: verket forblir et hurtigverk i {path}.
+
+Detaljer: {error}</translation>
     </message>
 </context>
 <context>
@@ -11025,82 +11076,82 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/import_session.py" line="76"/>
         <source>Importing work</source>
-        <translation type="unfinished"></translation>
+        <translation>Importerer verk</translation>
     </message>
     <message>
         <location filename="../tasks/import_session.py" line="84"/>
         <source>Open work</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne verk</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="116"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
-        <translation type="unfinished"></translation>
+        <translation>Endrer tempoet til {bpm} slag per minutt</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Reload the work</source>
-        <translation type="unfinished"></translation>
+        <translation>Last verket på nytt</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="143"/>
         <source>Separating instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller instrumentene</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_runner.py" line="158"/>
         <source>Changing the mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Endrer modus</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="245"/>
         <source>Redoing: {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjør på nytt: {step}</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="247"/>
         <source>Generating score</source>
-        <translation type="unfinished"></translation>
+        <translation>Lager partitur</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="249"/>
         <source>Importing score</source>
-        <translation type="unfinished"></translation>
+        <translation>Importerer partitur</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="250"/>
         <source>Running: {step}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører: {step}</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="48"/>
         <source>Running</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="50"/>
         <source>Pending</source>
-        <translation type="unfinished"></translation>
+        <translation>Venter</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="51"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="52"/>
         <source>Skipped</source>
-        <translation type="unfinished"></translation>
+        <translation>Hoppet over</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="53"/>
         <source>Failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Mislyktes</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="54"/>
         <source>Not run</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke kjørt</translation>
     </message>
 </context>
 <context>
@@ -11108,47 +11159,50 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/task_progress.py" line="157"/>
         <source>Run in background</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjør i bakgrunnen</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="159"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="161"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Prøv igjen</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../tasks/task_progress.py" line="278"/>
-        <source>{done} of {total} steps</source>
-        <translation type="unfinished"></translation>
+        <source>{done} of %n steps</source>
+        <translation>
+            <numerusform>{done} av %n trinn</numerusform>
+            <numerusform>{done} av %n trinn</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="300"/>
         <source>Something failed. Retry the step or close this window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noe mislyktes. Prøv trinnet igjen eller lukk dette vinduet.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="302"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noe mislyktes. Prøv trinnet igjen eller åpne verket som det er.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="304"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jobber. Du kan fortsette å bruke appen: jobbene kjører i bakgrunnen.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="306"/>
         <source>The task was cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oppgaven ble avbrutt.</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="308"/>
         <source>Ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klar.</translation>
     </message>
 </context>
 <context>
@@ -11156,7 +11210,7 @@ Details: {error}</source>
     <message>
         <location filename="../tasks/task_progress.py" line="74"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>Prøv igjen</translation>
     </message>
 </context>
 <context>
@@ -11164,38 +11218,39 @@ Details: {error}</source>
     <message>
         <location filename="../mixer/notes_button.py" line="91"/>
         <source>Show the notes of this track</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis notene i dette sporet</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="94"/>
         <source>Transcribe this track: its notes appear here when the job ends (follow it in the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber dette sporet: notene vises her når jobben er ferdig (følg med i Jobber-panelet)</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="97"/>
         <source>Transcribing: waiting for its turn in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer: venter på tur i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="98"/>
         <source>Transcribing: {percent}</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer: {percent}</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="100"/>
         <source>The transcription failed: {error}
 Click to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkripsjonen mislyktes: {error}
+Klikk for å prøve igjen.</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="103"/>
         <source>Cannot transcribe it: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kan ikke transkribere det: {error}</translation>
     </message>
     <message>
         <location filename="../mixer/notes_button.py" line="104"/>
         <source>No notes yet: this track has not been transcribed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter ennå: dette sporet er ikke transkribert</translation>
     </message>
 </context>
 <context>
@@ -11203,17 +11258,17 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/tracks_panel.py" line="258"/>
         <source>Show or hide the instruments found in Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul instrumentene funnet i Annet</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="259"/>
         <source>Show or hide its pieces</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis eller skjul delene</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="263"/>
         <source>I play</source>
-        <translation type="unfinished"></translation>
+        <translation>Jeg spiller</translation>
     </message>
 </context>
 <context>
@@ -11221,7 +11276,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/tracks_panel.py" line="135"/>
         <source>Volume: {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Volum: {percent} %</translation>
     </message>
 </context>
 <context>
@@ -11229,118 +11284,118 @@ Click to try again.</source>
     <message>
         <location filename="../ui/track_visuals.py" line="18"/>
         <source>Vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Vokal</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="19"/>
         <source>Lead vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokal</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="20"/>
         <source>Backing vocals</source>
-        <translation type="unfinished"></translation>
+        <translation>Kor</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="21"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommer</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="22"/>
         <source>Kick</source>
-        <translation type="unfinished"></translation>
+        <translation>Stortromme</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="23"/>
         <source>Snare</source>
-        <translation type="unfinished"></translation>
+        <translation>Skarptromme</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="24"/>
         <source>Toms</source>
-        <translation type="unfinished"></translation>
+        <translation>Tomtommer</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="25"/>
         <source>Hi-hat</source>
-        <translation type="unfinished"></translation>
+        <translation>Hi-hat</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Ride cymbal</source>
-        <translation type="unfinished"></translation>
+        <translation>Ridesymbal</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="27"/>
         <source>Crash cymbal</source>
-        <translation type="unfinished"></translation>
+        <translation>Crashsymbal</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="28"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="29"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitar</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="30"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Piano</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="31"/>
         <source>Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Annet</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="32"/>
         <location filename="../ui/track_visuals.py" line="41"/>
         <source>Percussion</source>
-        <translation type="unfinished"></translation>
+        <translation>Perkusjon</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="35"/>
         <source>Keyboards</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangenter</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="36"/>
         <source>Fretted strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Strenger med bånd</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="37"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Strykeinstrumenter</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="38"/>
         <source>Woodwinds</source>
-        <translation type="unfinished"></translation>
+        <translation>Treblåsere</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="39"/>
         <source>Brass</source>
-        <translation type="unfinished"></translation>
+        <translation>Messing</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="40"/>
         <source>Harmonicas</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspill</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="42"/>
         <source>Voices</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmer</translation>
     </message>
     <message>
         <location filename="../ui/track_visuals.py" line="43"/>
         <source>For any part</source>
-        <translation type="unfinished"></translation>
+        <translation>For alle stemmer</translation>
     </message>
 </context>
 <context>
@@ -11353,7 +11408,7 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>M</source>
         <comment>mute</comment>
-        <translation type="unfinished"></translation>
+        <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="55"/>
@@ -11368,14 +11423,14 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="250"/>
         <location filename="../mixer/tracks_panel.py" line="252"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>av</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="122"/>
         <location filename="../mixer/multitrack_view.py" line="119"/>
         <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Mute this track</source>
-        <translation type="unfinished"></translation>
+        <translation>Demp dette sporet</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="123"/>
@@ -11384,219 +11439,219 @@ Click to try again.</source>
         <location filename="../mixer/tracks_panel.py" line="200"/>
         <source>S</source>
         <comment>solo</comment>
-        <translation type="unfinished"></translation>
+        <translation>S</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="124"/>
         <location filename="../mixer/multitrack_view.py" line="121"/>
         <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Solo: hear only the soloed tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo: hør bare de solo-koblede sporene</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="209"/>
         <source>What was found in Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Det som ble funnet i Annet</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="345"/>
         <location filename="../mixer/tracks_panel.py" line="355"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="346"/>
         <source>Everything sounds: the original recording, with Play along off</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt høres: originalopptaket, med Spill med av</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="349"/>
         <source>Without my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Uten min stemme</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="351"/>
         <source>Only my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare min stemme</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="374"/>
         <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Optimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliser</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="415"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
-        <translation type="unfinished"></translation>
+        <translation>Slår på Spill med: stemmen din blir stille slik at du kan spille den</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="416"/>
         <source>Only your part sounds, to learn it</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare stemmen din høres, så du kan lære den</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="530"/>
         <location filename="../mixer/tracks_panel.py" line="531"/>
         <source>Confirm: it is {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Bekreft: det er {name}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="534"/>
         <source>Remove: leave it inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern: la det ligge inne i {track}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="535"/>
         <source>Remove {name}: leave it inside {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern {name}: la det ligge inne i {track}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="539"/>
         <source>Return {name} to Other</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg {name} tilbake i Annet</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="542"/>
         <source>Add {name} back to {track}</source>
-        <translation type="unfinished"></translation>
+        <translation>Legg {name} tilbake i {track}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="556"/>
         <source>{name}: it is {candidate}</source>
-        <translation type="unfinished"></translation>
+        <translation>{name}: det er {candidate}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="559"/>
         <source>Recover {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjenopprett {name}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="582"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengir gjeldende miks, hastighet og tonehøyde til en fil og spiller den filen: bruk det hvis avspillingen hakker</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="588"/>
         <source>Low guide, {percent} %</source>
-        <translation type="unfinished"></translation>
+        <translation>Lav guide, {percent} %</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="590"/>
         <source>Muted: you play it</source>
-        <translation type="unfinished"></translation>
+        <translation>Dempet: du spiller den</translation>
     </message>
     <message numerus="yes">
         <location filename="../mixer/tracks_panel.py" line="594"/>
         <source>%n pieces</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n del</numerusform>
+            <numerusform>%n deler</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="596"/>
         <source>Lead and backing</source>
-        <translation type="unfinished"></translation>
+        <translation>Hovedvokal og kor</translation>
     </message>
     <message numerus="yes">
         <location filename="../mixer/tracks_panel.py" line="599"/>
         <location filename="../mixer/tracks_panel.py" line="618"/>
         <source>%n instruments</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n instrument</numerusform>
+            <numerusform>%n instrumenter</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="602"/>
         <source>{gain} dB from Other</source>
-        <translation type="unfinished"></translation>
+        <translation>{gain} dB fra Annet</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="606"/>
         <source>Notes ready</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter klare</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="614"/>
         <source>Doubtful: see below</source>
-        <translation type="unfinished"></translation>
+        <translation>Tvilsomt: se nedenfor</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="616"/>
         <source>Not confirmed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ikke bekreftet</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="620"/>
         <source>Recovered by you</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjenopprettet av deg</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="622"/>
         <source>Also in {tracks}</source>
-        <translation type="unfinished"></translation>
+        <translation>Også i {tracks}</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="628"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hver stemme med noter spiller MIDI-en sin med lyden til instrumentet sitt. M, S og volum for hver stemme finnes i feltet deres.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="631"/>
         <source>Playing the original recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiller originalopptaket</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="633"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Miksen av sporene spilles. M, S og volum for hvert spor finnes i feltet deres.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Playing the mix of the tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiller miksen av sporene</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikser live. Hvis avspillingen hakker, spiller Optimaliser en gjengitt fil.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Optimizing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliserer ...</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Rendering the mix to a file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengir miksen til en fil.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="641"/>
         <source>Optimized</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimalisert</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="641"/>
         <source>Playing the rendered file: the processor rests.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiller den gjengitte filen: prosessoren hviler.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="642"/>
         <source>Optimize again</source>
-        <translation type="unfinished"></translation>
+        <translation>Optimaliser på nytt</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="642"/>
         <source>Mixing live.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikser live.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="647"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Miksen, hastigheten eller tonehøyden ble endret: den optimaliserte filen stemmer ikke lenger, og sporene mikses live igjen.</translation>
     </message>
 </context>
 <context>
@@ -11604,67 +11659,67 @@ Click to try again.</source>
     <message>
         <location filename="../player/transport.py" line="87"/>
         <source>Playback speed  ([ and ], \ resets)</source>
-        <translation type="unfinished"></translation>
+        <translation>Avspillingshastighet  ([ og ], \ nullstiller)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="89"/>
         <source>Transpose</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponer</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="96"/>
         <source>Set loop start here  (L)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett løkkestart her  (L)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="97"/>
         <source>Set loop end here  (L)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sett løkkeslutt her  (L)</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="122"/>
         <source>More controls</source>
-        <translation type="unfinished"></translation>
+        <translation>Flere kontroller</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="127"/>
         <source>Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkke</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="145"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponer i halvtoner; tempoet følger tonehøyden, som på en platespiller. Ctrl+0 fjerner den.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Transponer i halvtoner; tempoet endres ikke. Ctrl+0 fjerner den.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="150"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tonehøyde og tempo koblet sammen: hver halvtone endrer også hastigheten, uten artefakter. Klikk for å skille dem igjen.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="152"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Koble tonehøyde og tempo sammen, som på en platespiller: transponering endrer også hastigheten, uten artefakter. Klikk for å koble dem sammen.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="156"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hastigheten følger transponeringen mens tonehøyde og tempo er koblet sammen. Skill dem for å sette den fritt.</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="288"/>
         <source>Piano: {placement} ▾</source>
-        <translation type="unfinished"></translation>
+        <translation>Piano: {placement} ▾</translation>
     </message>
     <message>
         <location filename="../player/transport.py" line="290"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: {placement}  ({keys})</translation>
     </message>
 </context>
 <context>
@@ -11673,72 +11728,72 @@ Click to try again.</source>
         <location filename="../dialogs/tuner_dialog.py" line="105"/>
         <location filename="../dialogs/tuner_dialog.py" line="110"/>
         <source>Tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmeapparat</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="132"/>
         <source>Reference A 1 Hz lower</source>
-        <translation type="unfinished"></translation>
+        <translation>Referanse-A 1 Hz lavere</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="133"/>
         <source>Reference A 1 Hz higher</source>
-        <translation type="unfinished"></translation>
+        <translation>Referanse-A 1 Hz høyere</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="134"/>
         <source>A =</source>
-        <translation type="unfinished"></translation>
+        <translation>A =</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="138"/>
         <source>Reference pitch of the A4 note</source>
-        <translation type="unfinished"></translation>
+        <translation>Referansetonehøyde for tonen A4</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="142"/>
         <source>Chromatic, or the open strings of an instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Kromatisk, eller de åpne strengene på et instrument</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="172"/>
         <source>Chromatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Kromatisk</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="223"/>
         <source>Microphone: {name}</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofon: {name}</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="224"/>
         <source>system default</source>
-        <translation type="unfinished"></translation>
+        <translation>systemstandard</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="321"/>
         <source>In tune</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemt</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="322"/>
         <source>Too high: tune it down</source>
-        <translation type="unfinished"></translation>
+        <translation>For høy: stem den ned</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="323"/>
         <source>Too low: tune it up</source>
-        <translation type="unfinished"></translation>
+        <translation>For lav: stem den opp</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="329"/>
         <source>Play a note near the microphone</source>
-        <translation type="unfinished"></translation>
+        <translation>Spill en tone nær mikrofonen</translation>
     </message>
     <message>
         <location filename="../dialogs/tuner_dialog.py" line="330"/>
         <source>The microphone is not available</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofonen er ikke tilgjengelig</translation>
     </message>
 </context>
 <context>
@@ -11746,42 +11801,42 @@ Click to try again.</source>
     <message>
         <location filename="../player/tuning_control.py" line="34"/>
         <source>Detune 1 cent down</source>
-        <translation type="unfinished"></translation>
+        <translation>Forstem 1 cent ned</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="35"/>
         <source>Detune 1 cent up</source>
-        <translation type="unfinished"></translation>
+        <translation>Forstem 1 cent opp</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="36"/>
         <source>Cents</source>
-        <translation type="unfinished"></translation>
+        <translation>Cent</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="37"/>
         <source>Reference A 1 Hz lower</source>
-        <translation type="unfinished"></translation>
+        <translation>Referanse-A 1 Hz lavere</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="38"/>
         <source>Reference A 1 Hz higher</source>
-        <translation type="unfinished"></translation>
+        <translation>Referanse-A 1 Hz høyere</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="39"/>
         <source>A =</source>
-        <translation type="unfinished"></translation>
+        <translation>A =</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="43"/>
         <source>Works are assumed to be at A = 440 Hz. The views keep showing the same notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Verk antas å ligge på A = 440 Hz. Visningene viser fortsatt de samme notene.</translation>
     </message>
     <message>
         <location filename="../player/tuning_control.py" line="69"/>
         <source>Fine tuning: cents and reference A (432, 415...). Right click or Ctrl+Shift+0 resets</source>
-        <translation type="unfinished"></translation>
+        <translation>Finstemming: cent og referanse-A (432, 415 ...). Høyreklikk eller Ctrl+Shift+0 nullstiller</translation>
     </message>
 </context>
 <context>
@@ -11789,12 +11844,12 @@ Click to try again.</source>
     <message>
         <location filename="../work/video_frame.py" line="64"/>
         <source>Hide the video</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjul videoen</translation>
     </message>
     <message>
         <location filename="../work/video_frame.py" line="93"/>
         <source>Audio only: this work has no video</source>
-        <translation type="unfinished"></translation>
+        <translation>Bare lyd: dette verket har ingen video</translation>
     </message>
 </context>
 <context>
@@ -11802,37 +11857,37 @@ Click to try again.</source>
     <message>
         <location filename="../work/stage_bars.py" line="345"/>
         <source>All parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle stemmer</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="346"/>
         <source>Back to all the parts (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til alle stemmene (Escape)</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="360"/>
         <source>in</source>
-        <translation type="unfinished"></translation>
+        <translation>i</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="374"/>
         <source>More options of this viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Flere valg for denne visningen</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="377"/>
         <source>Back to my part</source>
-        <translation type="unfinished"></translation>
+        <translation>Tilbake til min stemme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
+        <location filename="../work/stage_bars.py" line="465"/>
         <source>Close the part and go back to all of them (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk stemmen og gå tilbake til alle (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="464"/>
+        <location filename="../work/stage_bars.py" line="466"/>
         <source>Close this viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Lukk denne visningen</translation>
     </message>
 </context>
 <context>
@@ -11840,167 +11895,167 @@ Click to try again.</source>
     <message>
         <location filename="../viewers/viewer_menus.py" line="57"/>
         <source>Piano</source>
-        <translation type="unfinished"></translation>
+        <translation>Piano</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="58"/>
         <source>Staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Notesystem</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="59"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Rulle</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="60"/>
         <source>Tablature</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabulatur</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="61"/>
         <source>Guitar</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitar</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="62"/>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="63"/>
         <source>Ukulele</source>
-        <translation type="unfinished"></translation>
+        <translation>Ukulele</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="64"/>
         <source>Bowed strings</source>
-        <translation type="unfinished"></translation>
+        <translation>Strykeinstrumenter</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="65"/>
         <source>Keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangenter</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="66"/>
         <source>Valves</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventiler</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="67"/>
         <source>Slide</source>
-        <translation type="unfinished"></translation>
+        <translation>Trekk</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="68"/>
         <source>Harmonica</source>
-        <translation type="unfinished"></translation>
+        <translation>Munnspill</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="69"/>
         <source>Bandoneon</source>
-        <translation type="unfinished"></translation>
+        <translation>Bandoneon</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="70"/>
         <source>Button accordion</source>
-        <translation type="unfinished"></translation>
+        <translation>Knappetrekkspill</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="71"/>
         <source>Drums</source>
-        <translation type="unfinished"></translation>
+        <translation>Trommer</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="72"/>
         <source>Voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemme</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="73"/>
         <source>Karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Karaoke</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="104"/>
         <source>this part has no pitches to read here</source>
-        <translation type="unfinished"></translation>
+        <translation>denne stemmen har ingen tonehøyder å lese her</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="105"/>
         <source>this part has no drum hits to read here</source>
-        <translation type="unfinished"></translation>
+        <translation>denne stemmen har ingen trommeslag å lese her</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="106"/>
         <source>already on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>allerede på scenen</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="114"/>
         <source>Full mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Full miks</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="163"/>
         <source>Transcribing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriberer ...</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="165"/>
         <source>Has notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Har noter</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="168"/>
         <source>No notes yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter ennå</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="172"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="173"/>
         <source>Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="174"/>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="204"/>
         <source>Read in another instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Les på et annet instrument</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="207"/>
         <source>{viewer} (its own viewer)</source>
-        <translation type="unfinished"></translation>
+        <translation>{viewer} (egen visning)</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="222"/>
         <source>Parts on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmer på scenen</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="272"/>
         <source>Transcribe</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="274"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Transkriber denne stemmen (kjører i Jobber-panelet)</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="309"/>
         <source>Part</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemme</translation>
     </message>
 </context>
 <context>
@@ -12008,12 +12063,12 @@ Click to try again.</source>
     <message>
         <location filename="visualization_strings.py" line="7"/>
         <source>Drag the handles to align the keyboard with the video. Double click a handle to reset.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dra i håndtakene for å justere tangentbordet etter videoen. Dobbeltklikk på et håndtak for å tilbakestille.</translation>
     </message>
     <message>
         <location filename="visualization_strings.py" line="9"/>
         <source>Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hjul: søk. Ctrl+hjul: endre hvor mye av fremtiden som er synlig. Dra: skrubb. Klikk: velg en note. Shift+klikk: legg til eller fjern. Ctrl+dra: merk en boks. Høyreklikk: bytt hånd.</translation>
     </message>
 </context>
 <context>
@@ -12021,88 +12076,88 @@ Click to try again.</source>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="135"/>
         <source>Roll</source>
-        <translation type="unfinished"></translation>
+        <translation>Rulle</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="136"/>
         <source>The notes on a pitch grid with the keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Notene på et tonehøyderutenett med tangentbordet</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="138"/>
         <source>Karaoke</source>
-        <translation type="unfinished"></translation>
+        <translation>Karaoke</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="139"/>
         <source>The lyrics, karaoke style</source>
-        <translation type="unfinished"></translation>
+        <translation>Teksten i karaokestil</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="141"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Begge</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="142"/>
         <source>The roll with the karaoke beside it</source>
-        <translation type="unfinished"></translation>
+        <translation>Rullen med karaoken ved siden av</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Both with lyrics, Roll without</source>
-        <translation type="unfinished"></translation>
+        <translation>Begge med tekst, Rulle uten</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="149"/>
         <source>Show the lyrics on the bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis teksten på stolpene</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="153"/>
         <location filename="../viewers/song_viewer_options.py" line="159"/>
         <source>On</source>
-        <translation type="unfinished"></translation>
+        <translation>På</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Original curve</source>
-        <translation type="unfinished"></translation>
+        <translation>Originalkurve</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="155"/>
         <source>Show the pitch of the original voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis tonehøyden til originalstemmen</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="162"/>
         <source>My voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Min stemme</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="168"/>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Av</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="204"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmen min tegnes over stolpene, ikke over pianorullen. Klikk for å gå tilbake til Stolper og slå den på.</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="207"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmen min trenger rullen: velg Rulle eller Begge.</translation>
     </message>
     <message>
         <location filename="../viewers/song_viewer_options.py" line="208"/>
         <source>Sing into the microphone and see your pitch over the bars</source>
-        <translation type="unfinished"></translation>
+        <translation>Syng i mikrofonen og se tonehøyden din over stolpene</translation>
     </message>
 </context>
 <context>
@@ -12110,145 +12165,148 @@ Click to try again.</source>
     <message>
         <location filename="../work/wait_panel.py" line="106"/>
         <source>Reset counts</source>
-        <translation type="unfinished"></translation>
+        <translation>Nullstill tellere</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="106"/>
         <source>Clear hits and wrong notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjern treff og gale noter.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="111"/>
         <source>Hand to practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Hånd å øve på</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="112"/>
         <source>Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>Toleranse</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="113"/>
         <source>Advance with</source>
-        <translation type="unfinished"></translation>
+        <translation>Gå videre med</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="118"/>
         <source>WAIT MODE</source>
-        <translation type="unfinished"></translation>
+        <translation>VENTEMODUS</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="120"/>
         <source>Playback stops at each chord of your hand until you play it on the MIDI keyboard or sing or play it into the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Avspillingen stopper ved hver akkord for hånden din til du spiller den på MIDI-keyboardet eller synger eller spiller den inn i mikrofonen.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="130"/>
         <source>Stop at each chord until you play it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp ved hver akkord til du spiller den.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="134"/>
         <source>How far apart the notes of a chord may be to count as well played. Saved with the loop that is set.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hvor langt fra hverandre tonene i en akkord kan være for å regnes som godt spilt. Lagres med løkka som er satt.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="142"/>
         <location filename="../work/wait_panel.py" line="176"/>
         <source>MIDI keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-keyboard</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="144"/>
         <source>What moves the wait forward. The microphone picks up the speakers: use headphones.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det som flytter ventingen fremover. Mikrofonen fanger opp høyttalerne: bruk hodetelefoner.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="170"/>
         <source>Both hands</source>
-        <translation type="unfinished"></translation>
+        <translation>Begge hender</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="170"/>
         <location filename="../work/wait_panel.py" line="211"/>
         <source>Right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Høyre hånd</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="171"/>
         <location filename="../work/wait_panel.py" line="211"/>
         <source>Left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Venstre hånd</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="177"/>
         <source>Microphone: voice or single-note instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofon: stemme eller enstemmig instrument</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="178"/>
         <source>Microphone: acoustic piano (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mikrofon: akustisk piano (eksperimentell)</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="206"/>
         <source>Section done: {line}</source>
-        <translation type="unfinished"></translation>
+        <translation>Del ferdig: {line}</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="214"/>
-        <source>{hand}: {hits} hits, {wrong} wrong, {accuracy} %</source>
-        <translation type="unfinished"></translation>
+        <source>{hand}: hits {hits}, wrong {wrong}, {accuracy} %</source>
+        <translation>{hand}: treff {hits}, feil {wrong}, {accuracy} %</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/wait_panel.py" line="223"/>
+        <source>Chords: %n of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
+        <translation>
+            <numerusform>Akkorder: %n av {total} godt spilt ({accuracy} %)  ·  rekke {current} (best {best})</numerusform>
+            <numerusform>Akkorder: %n av {total} godt spilt ({accuracy} %)  ·  rekke {current} (best {best})</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="216"/>
         <source>nothing played yet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../work/wait_panel.py" line="223"/>
-        <source>Chords: {ok} of {total} well played ({accuracy} %)  ·  streak {current} (best {best})</source>
-        <translation type="unfinished"></translation>
+        <translation>ingenting spilt ennå</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="229"/>
         <source>Stop wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Stopp ventemodus</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="229"/>
         <source>Start wait mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Start ventemodus</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="232"/>
         <source>Off. The recording plays normally.</source>
-        <translation type="unfinished"></translation>
+        <translation>Av. Opptaket spilles som vanlig.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="234"/>
         <source>There are no notes of this hand in the section.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen noter for denne hånda i delen.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="236"/>
         <source>Waiting for you to play the chord.</source>
-        <translation type="unfinished"></translation>
+        <translation>Venter på at du spiller akkorden.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="238"/>
         <source>Listening to the microphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lytter til mikrofonen.</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="241"/>
         <source>Keyboard: {port}</source>
-        <translation type="unfinished"></translation>
+        <translation>Keyboard: {port}</translation>
     </message>
     <message>
         <location filename="../work/wait_panel.py" line="242"/>
         <source>No MIDI keyboard connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen MIDI-keyboard tilkoblet.</translation>
     </message>
 </context>
 <context>
@@ -12256,265 +12314,263 @@ Click to try again.</source>
     <message>
         <location filename="../work/panels.py" line="414"/>
         <source>STEPS</source>
-        <translation type="unfinished"></translation>
+        <translation>TRINN</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="417"/>
         <source>SINGLE STEPS</source>
-        <translation type="unfinished"></translation>
+        <translation>ENKELTTRINN</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="424"/>
         <source>Separate instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skill instrumentene</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="425"/>
         <source>Separates the vocals, drums, bass, guitar and piano into their own tracks and transcribes the piano alone, so the score does not mix in the other instruments</source>
-        <translation type="unfinished"></translation>
+        <translation>Skiller vokal, trommer, bass, gitar og piano i egne spor og transkriberer pianoet alene, slik at partituret ikke blander inn de andre instrumentene</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="433"/>
         <source>Change the mode...</source>
-        <translation type="unfinished"></translation>
+        <translation>Endre modus ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="444"/>
         <source>SCORE</source>
-        <translation type="unfinished"></translation>
+        <translation>PARTITUR</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="445"/>
         <source>Import score...</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer partitur ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="446"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>Leser et trykt eller skannet partitur (PDF eller bilde) med optisk gjenkjenning, eller et digitalt partitur (MusicXML, MuseScore, MEI, ABC, Humdrum), til MusicXML og MIDI</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="450"/>
         <source>Tempo...</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempo ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="451"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
-        <translation type="unfinished"></translation>
+        <translation>Endrer avspillingstempoet for dette partituret (slag per minutt) og gjengir notene og lyden på nytt</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="455"/>
         <source>Convert to project...</source>
-        <translation type="unfinished"></translation>
+        <translation>Konverter til prosjekt ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="460"/>
         <source>HARMONY</source>
-        <translation type="unfinished"></translation>
+        <translation>HARMONI</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="463"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Finner akkordene i låten fra lyden, uten GPU. De vises i akkordraden på flersporlinjalen og i akkordarket</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="466"/>
         <source>Find the sections</source>
-        <translation type="unfinished"></translation>
+        <translation>Finn delene</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="467"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Finner versene, refrengene og andre deler av låten og gir dem navn ut fra akkordene og teksten</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="470"/>
         <source>Chord sheet...</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkordark ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="471"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
-        <translation type="unfinished"></translation>
+        <translation>Akkordene og teksten på en side som kan leses, skrives ut eller eksporteres  (Ctrl+Shift+C)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="476"/>
         <source>EXPORT</source>
-        <translation type="unfinished"></translation>
+        <translation>EKSPORTER</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="478"/>
         <source>Video...</source>
-        <translation type="unfinished"></translation>
+        <translation>Video ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="479"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Lager en MP4-video med visningene og gjeldende miks, hastighet og transponering, for eksempel en karaoke uten instrumentet ditt</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="482"/>
         <source>Audio...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyd ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="483"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagrer gjeldende miks og/eller adskilte spor som WAV-, FLAC- eller MP3-filer, med gjeldende hastighet og transponering</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="486"/>
         <source>MIDI...</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="487"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Én MIDI-fil med et spor per stemme som har noter, pluss tempoet og markørene</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="490"/>
         <source>MusicXML...</source>
-        <translation type="unfinished"></translation>
+        <translation>MusicXML ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="490"/>
         <source>The score of all the parts as MusicXML</source>
-        <translation type="unfinished"></translation>
+        <translation>Partituret til alle stemmene som MusicXML</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="492"/>
         <source>DAWproject...</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWproject ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="493"/>
         <source>A project for Bitwig, Studio One and other DAWs: the stems as audio, the MIDI of each part, the tempo and the markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Et prosjekt for Bitwig, Studio One og andre DAW-er: stemmene som lyd, MIDI for hver stemme, tempoet og markørene</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="496"/>
         <source>Work package...</source>
-        <translation type="unfinished"></translation>
+        <translation>Verkspakke ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="497"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>En .zapada-fil med mikser, løkker, markører, merknader, noter, tekst, akkorder og struktur, for å åpne dette verket i en annen Zapada Studio</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="500"/>
         <source>Include the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Ta med lyden</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="501"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
-        <translation type="unfinished"></translation>
+        <translation>Tar med lyden og stemmene i pakken. Uten dem er pakken liten, og Zapada Studio laster ned lyden på nytt fra lenken ved import</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="515"/>
         <source>AUDIO</source>
-        <translation type="unfinished"></translation>
+        <translation>LYD</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="517"/>
         <source>Clean the audio...</source>
-        <translation type="unfinished"></translation>
+        <translation>Rydd opp i lyden ...</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="518"/>
         <source>Takes out the mains hum, the background noise and the clicks of the original audio, without AI, in a separate file you can compare with the original</source>
-        <translation type="unfinished"></translation>
+        <translation>Fjerner nettbrummen, bakgrunnsstøyen og klikkene i originallyden, uten KI, i en egen fil du kan sammenligne med originalen</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="551"/>
         <source>Runs in order: {steps}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kjører i rekkefølge: {steps}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="554"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting mer å kjøre: de manglende trinnene ligger allerede i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="557"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting kan kjøres nå: {steps} venter på et trinn som ikke kan kjøres (se Jobber-panelet)</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="561"/>
         <source>Nothing is missing: every step of this work is done</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting mangler: alle trinn i dette verket er gjort</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="568"/>
         <source>Read the chords again</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkordene på nytt</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="568"/>
         <source>Read the chords from the audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Les akkordene fra lyden</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="595"/>
         <source>Wait until the jobs of this work in the Jobs panel end</source>
-        <translation type="unfinished"></translation>
+        <translation>Vent til jobbene for dette verket i Jobber-panelet er ferdige</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="596"/>
         <source>Piano solo, band or orchestra: changes how the notes, the lyrics and the score are made, without separating the instruments again</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianosolo, band eller orkester: endrer hvordan notene, teksten og partituret lages, uten å skille instrumentene på nytt</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="601"/>
         <source>Mode: {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>Modus: {mode}</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="601"/>
         <source>Mode: not chosen yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Modus: ikke valgt ennå</translation>
     </message>
 </context>
 <context>
     <name>WorkChips</name>
-    <message>
+    <message numerus="yes">
         <location filename="../mixer/mix_view.py" line="151"/>
-        <source>1 track</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../mixer/mix_view.py" line="151"/>
-        <source>{count} tracks</source>
-        <translation type="unfinished"></translation>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%n spor</numerusform>
+            <numerusform>%n spor</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="154"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Opptak uten separering: Skill instrumentene i Verk-panelet</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="156"/>
         <source>Notes: {parts}</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter: {parts}</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="157"/>
         <source>Tracks with transcribed notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Spor med transkriberte noter</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="158"/>
         <source>Score</source>
-        <translation type="unfinished"></translation>
+        <translation>Partitur</translation>
     </message>
     <message>
         <location filename="../mixer/mix_view.py" line="159"/>
         <source>Show the staff</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis notesystemet</translation>
     </message>
 </context>
 <context>
@@ -12523,397 +12579,399 @@ Click to try again.</source>
         <location filename="../viewers/strings/string_viewer.py" line="321"/>
         <location filename="../work/work_sources.py" line="425"/>
         <source>Loading notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Laster noter ...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="323"/>
         <location filename="../work/work_sources.py" line="476"/>
         <source>Could not load the notes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke laste notene.</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="224"/>
         <source>Tempo</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempo</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="227"/>
         <location filename="../work/work_actions.py" line="246"/>
         <source>This work has jobs in progress: wait for them to finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har jobber i gang: vent til de er ferdige.</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="232"/>
         <source>Beats per minute (quarter notes):</source>
-        <translation type="unfinished"></translation>
+        <translation>Slag per minutt (kvartnoter):</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="243"/>
         <source>Convert to project</source>
-        <translation type="unfinished"></translation>
+        <translation>Konverter til prosjekt</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="248"/>
         <source>Project name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Prosjektnavn:</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="256"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke konvertere verket til et prosjekt.
+
+Detaljer: {detail}</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="260"/>
         <source>Work converted to a project: {path}</source>
-        <translation type="unfinished"></translation>
+        <translation>Verket ble konvertert til et prosjekt: {path}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="44"/>
         <source>Move to left hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytt til venstre hånd</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="45"/>
         <source>Move to right hand</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytt til høyre hånd</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="46"/>
         <source>Swap hands</source>
-        <translation type="unfinished"></translation>
+        <translation>Bytt hender</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="63"/>
         <source>Could not save the hand changes: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre håndendringene: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="110"/>
         <source>Nothing to undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting å angre</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="114"/>
         <source>Nothing to redo</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingenting å gjøre om</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="143"/>
         <source>New marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Ny markør</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="144"/>
         <source>Marker name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Markørnavn:</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="150"/>
         <source>Marker added at {time}</source>
-        <translation type="unfinished"></translation>
+        <translation>Markør lagt til ved {time}</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="161"/>
         <source>There are no marked bars to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen markerte takter å angre.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="166"/>
         <source>Turn on Sync in the staff viewer to mark the measures.</source>
-        <translation type="unfinished"></translation>
+        <translation>Slå på Synk i notesystemvisningen for å markere taktene.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="183"/>
         <source>There is no A-B loop to save: set A and B with the L key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen A-B-løkke å lagre: sett A og B med tasten L.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="185"/>
         <source>Save loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Lagre løkke</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="186"/>
         <source>Loop name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkkenavn:</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="202"/>
         <source>Drag the handles to align the keyboard with the video.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dra i håndtakene for å justere tangentbordet etter videoen.</translation>
     </message>
     <message>
         <location filename="../work/work_editing.py" line="214"/>
         <source>Keyboard alignment reset to full width.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbordjusteringen ble tilbakestilt til full bredde.</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="84"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporterer videoen til {path}: følg med i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="111"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporterer lyden til {path}: følg med i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="115"/>
         <source>Export MIDI of all the parts</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter MIDI for alle stemmene</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="116"/>
         <source>MIDI files (*.mid)</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-filer (*.mid)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="122"/>
         <source>Export DAWproject</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter DAWproject</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="123"/>
         <source>DAWproject (*.dawproject)</source>
-        <translation type="unfinished"></translation>
+        <translation>DAWproject (*.dawproject)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="129"/>
         <source>Export work package</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporter verkspakke</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="130"/>
         <source>Zapada work package (*.zapada)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapada-verkspakke (*.zapada)</translation>
     </message>
     <message>
         <location filename="../work/work_export.py" line="147"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Eksporterer til {path}: følg med i Jobber-panelet</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="222"/>
         <source>Rename section</source>
-        <translation type="unfinished"></translation>
+        <translation>Gi delen nytt navn</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="223"/>
         <source>Name of the section:</source>
-        <translation type="unfinished"></translation>
+        <translation>Navn på delen:</translation>
     </message>
     <message>
         <location filename="../work/work_harmony.py" line="239"/>
         <source>Could not save the sections: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre delene: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_layout.py" line="93"/>
         <source>Fullscreen keyboard: {placement}</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord i fullskjerm: {placement}</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="54"/>
         <source>Playing the original audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiller originallyden.</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="64"/>
         <source>Listening: {mode}</source>
-        <translation type="unfinished"></translation>
+        <translation>Lytter: {mode}</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="94"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiller notene fra «{source}» med live-pianoet.</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="104"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengir MIDI fra «{source}» med FluidSynth ...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="112"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI fra «{source}» er klar ({file}, i verkets hurtigminne).</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="126"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengir MIDI for hver stemme med lyden til instrumentet sitt ...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="139"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
-        <translation type="unfinished"></translation>
+        <translation>Gjengir MIDI for hver stemme: {done} av {total} ...</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="150"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stemmer i MIDI: {count}. Hver spilles i sitt eget miksefelt.</translation>
     </message>
     <message>
         <location filename="../work/work_listening.py" line="164"/>
         <source>There is no note source to listen to: run a transcription first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det er ingen notekilde å lytte til: kjør en transkripsjon først.</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="80"/>
         <source>Could not save the lyrics language: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre tekstspråket: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="132"/>
         <source>Open lyrics file</source>
-        <translation type="unfinished"></translation>
+        <translation>Åpne tekstfil</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="133"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst (*.lrc *.txt);;Alle filer (*)</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="195"/>
         <source>Language of the lyrics</source>
-        <translation type="unfinished"></translation>
+        <translation>Språk for teksten</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="196"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
-        <translation type="unfinished"></translation>
+        <translation>Velg språket for teksten: ordene tidfestes med modellen for det språket.</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="206"/>
         <source>Lyrics: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Tekst: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="123"/>
         <location filename="../work/work_sources.py" line="266"/>
         <source>Mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Miks</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="131"/>
         <source>the instrument of the part</source>
-        <translation type="unfinished"></translation>
+        <translation>instrumentet til stemmen</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="284"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke beregne spektrogrammet for {track}: {error}. Det viser miksen; velg sporet igjen for å prøve på nytt.</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="292"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
-        <translation type="unfinished"></translation>
+        <translation>Beregner spektrogrammet for {track}. I mellomtiden vises miksen.</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="457"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter ennå: kjør trinnene fra Jobber-panelet.</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="469"/>
         <source>Could not read the notes of {source}: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese notene fra {source}: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="659"/>
         <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen noter ennå: Transkriber den fra Stemme-menyen</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="672"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
-        <translation type="unfinished"></translation>
+        <translation>Oktavforskyvning {octaves:+d}: noen toner passer ikke på dette instrumentet</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="739"/>
         <source>Notes: {source}</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter: {source}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="241"/>
         <source>Tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Spor</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="242"/>
         <source>Markers</source>
-        <translation type="unfinished"></translation>
+        <translation>Markører</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="243"/>
         <source>Annotations</source>
-        <translation type="unfinished"></translation>
+        <translation>Merknader</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="244"/>
         <source>Loops</source>
-        <translation type="unfinished"></translation>
+        <translation>Løkker</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="245"/>
         <source>Practice</source>
-        <translation type="unfinished"></translation>
+        <translation>Øving</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="246"/>
         <source>Audio</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyd</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="247"/>
         <source>Work</source>
-        <translation type="unfinished"></translation>
+        <translation>Verk</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="544"/>
         <source>Notes of {track} on the stage</source>
-        <translation type="unfinished"></translation>
+        <translation>Noter for {track} på scenen</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="786"/>
         <source>Could not read the saved view: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lese den lagrede visningen: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="861"/>
         <source>Could not save the view: {error}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunne ikke lagre visningen: {error}</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="915"/>
         <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lyden til dette verket ble ikke funnet. Kjør zapada-studio fetch på nytt.</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="924"/>
         <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Videoen til dette verket ble ikke funnet (proxy {proxy}). Kjør zapada-studio fetch på nytt.</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="928"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
-        <translation type="unfinished"></translation>
+        <translation>Redigeringsproxyen mangler: spiller originalen (bildestegene blir ikke umiddelbare).</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="934"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dette verket har ingen gjengitt lyd: notene vises, men det er ingen lyd. Installer fluidsynth og en General MIDI-lydfont, og importer filen på nytt.</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="1109"/>
         <source>Keyboard: full width</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord: full bredde</translation>
     </message>
     <message>
         <location filename="../work/work_view.py" line="1110"/>
         <source>Keyboard: manual alignment</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangentbord: manuell justering</translation>
     </message>
 </context>
 </TS>
