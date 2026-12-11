@@ -939,7 +939,7 @@ Cache of the MIDI audio of each part with the sound of its data entry (`src/zapa
 
 ## analysis/beats.json
 
-The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio, part of the import and of the remaining steps, right after `analyze`). It tracks the beats and downbeats of `audio.wav` with Beat This and writes them atomically.
+The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio, part of the remaining steps, right after `analyze`). It tracks the beats and downbeats of `audio.wav` with Beat This and writes them atomically.
 
 ```json
 { "version": 1, "source": "beat_this", "beats": [0.52, 1.01, 1.5], "downbeats": [0.52, 2.49] }

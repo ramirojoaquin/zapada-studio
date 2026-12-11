@@ -106,8 +106,8 @@ STAGES: tuple[Stage, ...] = (
     Stage(SEPARATE_STEMS_STAGE, requires=(DETECT_MODE_STAGE,), weight=8, resource=Resource.GPU, needs_only_audio=True),
     Stage(TRANSCRIBE_AUDIO_STAGE, requires=(FETCH_STAGE,), weight=4, resource=Resource.GPU, needs_only_audio=True),
     Stage(ANALYZE_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
-    # The beats of the audio (Beat This), the one beat source of the metronome and the score: early in the import, so
-    # the metronome follows the song from the start and the score reuses them (a work imported before it offers
+    # The beats of the audio (Beat This), the one beat source of the metronome and the score: early among the remaining
+    # steps, so the metronome follows the song soon and the score reuses them (until then the metronome offers
     # "Detect the beat").
     Stage(BEATS_STAGE, requires=(FETCH_STAGE,), weight=1, resource=Resource.GPU, needs_only_audio=True),
     # Which SW tracks stay and whether the drums are a drum kit decide what the next separations run (CPU, seconds).
