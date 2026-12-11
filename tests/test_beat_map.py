@@ -165,3 +165,40 @@ def test_the_click_grid_order(tmp_path):
     assert build_click_grid(None, [], [], 10.0, tmp_path / "missing.json") is None
     old_downbeats = build_click_grid(None, [1.0, 2.0], [], 10.0, tmp_path / "missing.json")
     assert old_downbeats.times[1] == pytest.approx(1.25)
+
+
+def test_the_score_step_and_the_metronome_share_the_beats_file(tmp_path, monkeypatch):
+    from omr_tools import beats as beats_module
+    from omr_tools import score_cli
+
+    work = tmp_path / "Transcription"
+    work.mkdir()
+    (work / "audio.wav").write_bytes(b"RIFF")
+    calls = []
+
+    def fake_track(_path):
+        calls.append(1)
+        return steady(8), steady(8)[::4]
+
+    monkeypatch.setattr(beats_module, "track_beats", fake_track)
+    first = score_cli.tracked_beats(work, "track-piano", [])
+    assert first[2] is True and len(calls) == 1
+    assert read_beats_file(work / "analysis" / "beats.json").beats == pytest.approx(steady(8))
+    assert score_cli.tracked_beats(work, "track-piano", []) == first
+    assert len(calls) == 1
+
+
+def test_the_score_step_still_reads_the_old_cache(tmp_path, monkeypatch):
+    from omr_tools import beats as beats_module
+    from omr_tools import score_cli
+
+    work = tmp_path / "Transcription"
+    (work / "score").mkdir(parents=True)
+    (work / "audio.wav").write_bytes(b"RIFF")
+    write_beats_file(work / "score" / "track-piano.beats.json", steady(6), [])
+
+    def refuse(_path):
+        raise AssertionError("the tracker must not run when a fresh cache exists")
+
+    monkeypatch.setattr(beats_module, "track_beats", refuse)
+    assert score_cli.tracked_beats(work, "track-piano", [])[0] == pytest.approx(steady(6))

@@ -107,6 +107,7 @@ Each work with a project lives in `<projects>/<Name of the work>/` (example: `<p
     lyrics/lyrics.json          Timed lyrics (below); lyrics/provided.json, lyrics pasted or brought from another source
     annotations.json            Annotations of the work (below)
     mode.pending.json           A change of the work's mode half done, if there is one
+    analysis/beats.json         Beats and downbeats of the song (Beat This), for the metronome and the score
     analysis/cqt.json           Index of the CQT spectrogram for the app
     analysis/cqt-NNN.png        Spectrogram tiles
     analysis/chords.json        Chords of the audio (below)
@@ -930,9 +931,18 @@ Cache of the MIDI audio of each part with the sound of its data entry (`src/zapa
 - **Invalidation**: a render is only used if its key is today's; writing a new one deletes those of the same source with another key. It is written first to a temporary folder inside `midi/renders/` and moved to the final name, so there is never a half-written one with a valid name. Deleting the folder is safe: it is rendered again.
 - **Command output**: one line `<track>\t<path>` per up-to-date render; the progress goes through the progress protocol (step `render-parts`, unit `tracks`). It exits with 1 if any part failed (the others are rendered anyway).
 
-## score/<source>.beats.json
+## analysis/beats.json
 
-Cache of the Beat This beats on `audio.wav`: `{"version": 1, "beats": [...], "downbeats": [...]}`, with the times in seconds. `score` reuses it as long as it is newer than the audio.
+The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio, on demand: it is not part of the remaining steps). It tracks the beats and downbeats of `audio.wav` with Beat This and writes them atomically.
+
+```json
+{ "version": 1, "source": "beat_this", "beats": [0.52, 1.01, 1.5], "downbeats": [0.52, 2.49] }
+```
+
+- `beats`, `downbeats`: seconds, ascending; the downbeats are a subset of the beats.
+- It is the raw output of the tracker. The metronome and the score step read it through the beat map (`src/zapada/score/beat_map.py`), which repairs the tracker's mistakes section by section (a doubled or half-time stretch, a missing beat), smooths the interval of neighboring beats with a local fit and takes the accents from the downbeats with a meter per section. Nothing of that is written: the map is computed from this file and from `analysis/structure.json` when it is needed.
+- The `score` step reuses it as long as it is newer than `audio.wav` and writes it when it has to track. The old cache `score/<source>.beats.json` (same shape without `source`) is still read if it is newer than the audio, and is never written again.
+- Errors: `beats-audio-missing` (no `audio.wav`, run the fetch), `beats-not-found` (Beat This found no beats) and `beats-unreadable` (the file is not valid).
 
 ## score/<source>.sync.json
 
