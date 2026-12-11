@@ -180,9 +180,9 @@ def test_the_roll_spectrogram_shifts_semitones_upward(qtbot, tmp_path, semitones
 
 
 def make_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
     write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
     write_midi_file(transcription / "midi" / "audio.mid", NOTES, [])
     return root
@@ -238,8 +238,8 @@ def test_with_transposition_the_selection_follows_the_note_and_the_override_is_s
     # Where the note was before transposing there is nothing left to choose.
     assert roll.note_at(QPointF(x + width / 2, y + 2 * roll.plot_rect().height() / 88 + height / 2)) is None
     view.callbacks()["hand_right"]()
-    midi = root / "Transcripcion" / "midi" / "audio.mid"
-    saved = read_hand_overrides(hands_file_for(root / "Transcripcion" / "midi" / "audio.notes.json"))
+    midi = root / "Transcription" / "midi" / "audio.mid"
+    saved = read_hand_overrides(hands_file_for(root / "Transcription" / "midi" / "audio.notes.json"))
     assert [(entry.pitch, entry.hand) for entry in saved.entries()] == [(48, "R")]
     exported, _ = read_midi_file(midi)
     assert sorted(note["pitch"] for note in exported) == [48, 60, 72]

@@ -71,7 +71,7 @@ EqChain = tuple[EqSettings, ...]
 
 
 def eq_payload(settings: EqSettings) -> dict[str, float]:
-    """The settings as they are saved in obra.json and travel through the CLI."""
+    """The settings as they are saved in work.json and travel through the CLI."""
     return {"low": settings.low_db, "mid": settings.mid_db, "mid_hz": settings.mid_hz, "high": settings.high_db,
             "high_pass": settings.high_pass_hz}
 

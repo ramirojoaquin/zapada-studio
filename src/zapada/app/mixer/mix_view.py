@@ -1,7 +1,7 @@
 """Track mixer and Yo toco in the work view: it joins the Tracks panel, the Yo toco switch and panel and the header
 chips with the mix player.
 
-The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of obra.json
+The player (`PlayerController`, phase F5a) owns the mixer state and saves it in the `mix` block of work.json
 (decision 15): the interface asks it for each change through its API and redraws on each `mix_state_changed`.
 """
 from __future__ import annotations

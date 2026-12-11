@@ -12,7 +12,7 @@ highest:
   notes in the same line (divisi). Within a chord the lines never cross: the highest note goes to the lowest-numbered
   line.
 
-Measured in docs/app.md ("Secciones: líneas"), with the choirs and trumpets of a work with choirs.
+Measured in docs/app.md ("Sections: lines"), with the choirs and trumpets of a work with choirs.
 """
 from __future__ import annotations
 

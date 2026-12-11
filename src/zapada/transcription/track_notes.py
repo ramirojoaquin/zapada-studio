@@ -1,4 +1,4 @@
-"""Notes per track (docs/formats.md, "Notas por pista"): names, the tracks.json manifest and which sheet is transcribed
+"""Notes per track (docs/formats.md, "Notes per track"): names, the tracks.json manifest and which sheet is transcribed
 how. Light on purpose (without audio or models): the transcribe-track stage, the Part menu (zapada.works.parts) and the
 app's job queue use it to enqueue it.
 """
@@ -53,15 +53,15 @@ YOURMT3 = "yourmt3"
 # familia"): SwiftF0 plus its segmentation wins on voice, bass and brass; YourMT3 wins on bowed strings (violin and
 # viola; the cello and the double bass stay with SwiftF0: the double bass gets 0.852 against 0.669 from it). The guitar
 # goes with Basic Pitch plus the presence threshold: Transkun, a piano model, won on Guitar-TECHS's clean guitar but on
-# the separated, distorted guitar of a real work it covers 5 % of what sounds ("Umbral de presencia (TRN-07)"). The
+# the separated, distorted guitar of a real work it covers 5 % of what sounds ("Presence threshold (TRN-07)"). The
 # woodwinds (the flute comes out an octave down with SwiftF0), the harmonica (unmeasured) and the rest stay with Basic
 # Pitch. Transkun is left only for the piano, in its own stage (piano-stem).
 ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
 # Sheets that do not follow their family's engine. The saxophones are woodwinds, but on URMP SwiftF0 gives them a note
 # F1 of 0.895 against 0.772 from Basic Pitch (which splits the long notes and adds harmonics): see docs/app.md,
-# "Vientos y violín de una obra de funk". The double bass and the cello are bowed strings, but YourMT3 gives the
+# "Winds and violin of a funk work". The double bass and the cello are bowed strings, but YourMT3 gives the
 # double bass 0.669 against SwiftF0's 0.852, and on the soft cello of a funk work it covers 0.10 of what sounds
-# against more than 0.8 from SwiftF0 ("YourMT3 en las cuerdas frotadas").
+# against more than 0.8 from SwiftF0 ("YourMT3 on the bowed strings").
 SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
 ENGINE_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0), "double-bass": SWIFT_F0, "cello": SWIFT_F0}
 DEFAULT_ENGINE = BASIC_PITCH

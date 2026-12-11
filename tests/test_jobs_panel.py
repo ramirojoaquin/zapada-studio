@@ -236,7 +236,7 @@ def test_the_strip_lists_only_what_runs_or_waits_in_other_works(panel, work_path
 
 def test_a_click_on_the_strip_switches_the_panel_to_that_work(panel, work_paths, tmp_path):
     other_root = tmp_path / "otra"
-    (other_root / "Transcripcion").mkdir(parents=True)
+    (other_root / "Transcription").mkdir(parents=True)
     panel.set_work(work_paths.root, "Nocturno")
     enqueue_in_another_work(panel, other_root, "Vals")
     [button] = panel.other_works.buttons.values()

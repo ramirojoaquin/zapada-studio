@@ -69,7 +69,7 @@ sys.stdout.flush()
 release = Path({release!r})
 while not release.exists():
     time.sleep(0.05)
-shutil.copy({notes!r}, root / "Transcripcion" / "midi" / f"track-{{track}}.notes.json")
+shutil.copy({notes!r}, root / "Transcription" / "midi" / f"track-{{track}}.notes.json")
 reporter.done("transcribe-track")
 '''
 
@@ -114,12 +114,12 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_bass_notes: bool = False) -> Path:
-    """A work separated into tracks (without the flac files): obra.json, stems.json and the notes of the separated
+    """A work separated into tracks (without the flac files): work.json, stems.json and the notes of the separated
     piano."""
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "stems").mkdir()
-    (transcription / "obra.json").write_text(json.dumps({"title": "Banda", "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": "Banda", "duration": 10.0}), encoding="utf-8")
     shutil.copy(FIXTURES / "band-stems.json", transcription / "stems" / "stems.json")
     write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", PIANO_NOTES, [])
     if has_bass_notes:
@@ -235,7 +235,7 @@ def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, wi
     QTest.mouseRelease(handle, LEFT, Qt.KeyboardModifier.NoModifier, start + QPoint(0, 120))
     top, bottom = stage.split_sizes()
     assert top > bottom
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
     qtbot.waitUntil(lambda: read_view_file(view_file).split_sizes == (top, bottom), timeout=3000)
     click(bar(window, "staff").close_button)
     assert stage.shown_viewers() == ("piano",)
@@ -347,7 +347,7 @@ def test_the_tablature_reads_the_bass_and_the_viewers_come_back_on_reopening(qtb
     assert view.tablature_instrument_id == "ukulele" and combo.currentData() == "ukulele"
     QApplication.sendEvent(combo, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
     assert view.tablature_instrument_id == "" and combo.currentData() == "bass-4-string"
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).tablature_instrument == ""
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).tablature_instrument == ""
     combo.setCurrentIndex(combo.findData("ukulele"))
     combo.activated.emit(combo.currentIndex())
     view.close_work()

@@ -1,5 +1,5 @@
 """The app's locations (zapada.runtime.locations): variable, file and default priority; derived keys; atomic writing
-and the engines' environment. Contract in docs/formats.md, "Ubicaciones y configuración". All in temporary folders."""
+and the engines' environment. Contract in docs/formats.md, "Locations and configuration". All in temporary folders."""
 from __future__ import annotations
 
 import json

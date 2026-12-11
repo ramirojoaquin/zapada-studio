@@ -20,13 +20,13 @@ from zapada.works.work import WorkPaths
 def create_work(base: Path, name: str, source_url: str = "https://example.com/v", kind: str = "video",
                with_midi: bool = True) -> Path:
     root = base / name
-    work_root = root / "Transcripcion"
+    work_root = root / "Transcription"
     (work_root / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     (root / "Video" / "original.mkv").write_text("video")
     document = {"version": 1, "title": name, "duration": 10.0, "created": "2026-01-01T00:00:00+00:00",
                  "source_url": source_url, "kind": kind}
-    (work_root / "obra.json").write_text(json.dumps(document))
+    (work_root / "work.json").write_text(json.dumps(document))
     if with_midi:
         (work_root / "midi" / "audio.notes.json").write_text("{}")
         (work_root / "midi" / "audio.mid").write_bytes(b"MThd-audio")

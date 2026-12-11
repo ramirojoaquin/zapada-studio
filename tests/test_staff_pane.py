@@ -30,10 +30,10 @@ PARTS = ("video", "keyboard", "roll", "score")
 
 
 def make_work(root: Path, view_document: dict | None = None) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "score").mkdir()
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
     write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
     shutil.copy(FIXTURE, transcription / "score" / "audio.musicxml")
     if view_document is not None:
@@ -162,7 +162,7 @@ def test_visibility_persists_per_work(qtbot, window, tmp_path):
     open_work(qtbot, window, root)
     click_header(window, "score")
     click_header(window, "roll")
-    saved = read_view_file(root / "Transcripcion" / VIEW_FILE_NAME)
+    saved = read_view_file(root / "Transcription" / VIEW_FILE_NAME)
     assert [slot.viewer for slot in saved.stage_slots] == ["piano", "staff"] and saved.panels["roll"] is False
     window.work_view.close_work()
     open_work(qtbot, window, root)
@@ -198,11 +198,11 @@ def make_long_score_work(root: Path, measures: int = 60) -> Path:
     header = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
     body = "".join(f'<measure number="{number}">{header if number == 1 else ""}{notes}</measure>'
                    for number in range(1, measures + 1))
-    (root / "Transcripcion" / "score" / "audio.musicxml").write_text(
+    (root / "Transcription" / "score" / "audio.musicxml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1">'
         f'<part-name>Piano</part-name></score-part></part-list><part id="P1">{body}</part></score-partwise>',
         encoding="utf-8")
-    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"title": "larga", "duration": 200.0}),
+    (root / "Transcription" / "work.json").write_text(json.dumps({"title": "larga", "duration": 200.0}),
                                                       encoding="utf-8")
     return root
 

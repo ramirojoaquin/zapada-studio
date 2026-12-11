@@ -1,7 +1,7 @@
 """Mixer end to end (F5c): the main window with the real player (mpv with ao=null) and the mixer in its
 process with the null output (conftest.py), over a band work with synthetic tracks and its video.
 
-Each step is done with real clicks and checks three things: the mixer state in the player, that obra.json saved it
+Each step is done with real clicks and checks three things: the mixer state in the player, that work.json saved it
 the same and that on reopening the work it is restored identical. Also that the meters receive levels while
 the mix sounds and that Optimize runs as a real job (zapada-studio mix-proxy) visible in the jobs panel."""
 from __future__ import annotations
@@ -89,7 +89,7 @@ def open_tracks_panel(window) -> None:
 
 
 def assert_saved(qtbot, window, root: Path) -> MixState:
-    """obra.json ends up saving exactly the state of the player."""
+    """work.json ends up saving exactly the state of the player."""
     state = controller(window).mix_state()
     qtbot.waitUntil(lambda: load_mix_state(WorkPaths(root)) == state, timeout=SAVE_TIMEOUT_MS)
     return state

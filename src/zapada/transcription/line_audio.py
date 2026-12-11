@@ -7,7 +7,7 @@ remainder. The lines plus the remainder add up to the section's audio.
 
 `conflict_share` measures, per line, the share of its energy that falls in bins another line also claims with at least
 CONFLICT_RATIO of its weight: there the mask splits blindly. A line with more than CLEAN_CONFLICT_SHARE is not clean
-(Yo toco replaces it with the section in MIDI). Measured in docs/app.md ("Secciones: líneas").
+(Yo toco replaces it with the section in MIDI). Measured in docs/app.md ("Sections: lines").
 """
 from __future__ import annotations
 

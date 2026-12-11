@@ -28,7 +28,7 @@ def write_impulses(path: Path, seconds: float, every: float, rate: int = RATE) -
 
 def make_mix_work(root: Path, seconds: float = 8.0, tones: dict[str, float] | None = None,
                   work_id: str = "obra-prueba", with_video: bool = False) -> WorkPaths:
-    """Work folder with obra.json, the tracks in Transcripcion/stems and their manifest."""
+    """Work folder with work.json, the tracks in Transcription/stems and their manifest."""
     paths = WorkPaths(root)
     paths.stems_dir.mkdir(parents=True)
     entries = []

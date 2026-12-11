@@ -1,6 +1,6 @@
 """Curated tracks for the mixer: what curate-stems (the 6 SW tracks) and separate-others (the heads of "others") left
 in curation.json, with the user's decisions applied (MEGA-09 to MEGA-14). No Qt. Contract in docs/formats.md
-("Curación").
+("Curation").
 
 `read_curated_tracks` builds the units (children of Others, and those of a family as children of their family), the
 folds into the SW tracks, the discarded ones (SW tracks and heads) and the drums question, without curating again.
@@ -199,7 +199,7 @@ def _lead_instruments(head: str, levels: dict[str, float]) -> tuple[str, ...]:
     those of its loudest specific head. The Winds of a funk work are a lone sax (the saxophone head at -15 dB, just
     discarded) and without an entry they went to the polyphonic roll, which added harmonics and ghost notes. A
     section with children (the Winds of a band work: trumpet and sax) is a family with children and stays in the
-    roll. Without measured specific heads, none: see docs/app.md, "Vientos y violín de una obra de funk"."""
+    roll. Without measured specific heads, none: see docs/app.md, "Winds and violin of a funk work"."""
     entry = TAXONOMY.get(head)
     if entry is None or not entry.is_family or (head != WIND_GROUP and not _is_under(head, WIND_GROUP)):
         return ()

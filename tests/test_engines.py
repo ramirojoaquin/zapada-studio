@@ -185,7 +185,7 @@ def test_transcribe_audio_validates_the_arguments_and_requires_the_previous_step
 
 
 def test_transcribe_audio_leaves_the_notes_and_the_midi_or_the_engine_code(tmp_path, monkeypatch, capsys):
-    audio = tmp_path / "Transcripcion" / "audio.wav"
+    audio = tmp_path / "Transcription" / "audio.wav"
     audio.parent.mkdir(parents=True)
     audio.write_bytes(b"")
     ran = []
@@ -198,7 +198,7 @@ def test_transcribe_audio_leaves_the_notes_and_the_midi_or_the_engine_code(tmp_p
 
     monkeypatch.setattr(engines, "run_invocation", fake_engine)
     assert engines.run_transkun([str(tmp_path)]) == 0
-    midi_dir = tmp_path / "Transcripcion" / "midi"
+    midi_dir = tmp_path / "Transcription" / "midi"
     assert (midi_dir / "audio.mid").is_file() and (midi_dir / "audio.notes.json").is_file()
     assert not (midi_dir / "audio.notes.json.tmp").exists()
     assert ran[0][0] == str(audio) and ran[0][-2:] == ["--source", "audio"]
@@ -222,7 +222,7 @@ def test_separation_requires_the_previous_steps(capsys, tmp_path):
 
 
 def test_separation_runs_the_stage_with_the_engine_script(tmp_path, monkeypatch):
-    stems = tmp_path / "Transcripcion" / "stems"
+    stems = tmp_path / "Transcription" / "stems"
     stems.mkdir(parents=True)
     (stems / "stems.json").write_text("{}", encoding="utf-8")
     seen = []
@@ -240,7 +240,7 @@ def test_lyrics_and_import_score_validate_their_arguments(capsys, tmp_path):
 
 
 def test_lyrics_accept_the_flag_to_override_the_corrected_text_and_pass_it_to_the_engine(monkeypatch, tmp_path):
-    vocals = tmp_path / "Transcripcion" / "stems" / "lead_vocals.flac"
+    vocals = tmp_path / "Transcription" / "stems" / "lead_vocals.flac"
     vocals.parent.mkdir(parents=True)
     vocals.write_bytes(b"")
     seen = []

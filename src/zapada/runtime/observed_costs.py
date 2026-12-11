@@ -3,7 +3,7 @@
 The `resource_budget.GPU_STEP_COSTS` table comes from measurements on another work and another machine load; what
 the queue sees running here is more faithful. Per step the largest VRAM and RAM peak seen is saved (and the audio
 duration with which the VRAM one was seen), and `resource_budget.step_cost` admits steps with the larger of the table
-and what was observed. Format in docs/formats.md ("Costos observados"). It only uses the standard library and filelock
+and what was observed. Format in docs/formats.md ("Observed costs"). It only uses the standard library and filelock
 (the engines and the app read it).
 """
 from __future__ import annotations

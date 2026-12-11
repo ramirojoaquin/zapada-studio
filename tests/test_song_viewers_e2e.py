@@ -72,7 +72,7 @@ LYRICS = {"version": 1, "alignment": "word", "verses": [
 def make_song_work(root: Path) -> Path:
     """A band work with the drums and the voice transcribed, the voice curve, the lyrics and an alto sax."""
     make_band_work(root)
-    midi = root / "Transcripcion" / "midi"
+    midi = root / "Transcription" / "midi"
     write_notes_file(midi / "track-drums.notes.json", "track-drums", DRUM_NOTES, [])
     vocals = midi / "track-lead_vocals.notes.json"
     write_notes_file(vocals, "track-lead_vocals", VOCAL_NOTES, [])
@@ -82,7 +82,7 @@ def make_song_work(root: Path) -> Path:
     write_notes_file(midi / "track-other.notes.json", "track-other", VOCAL_NOTES, [])
     (midi / "tracks.json").write_text(json.dumps({"version": 1, "tracks": {
         "other": {"source": "track-other", "instrument": "alto-sax"}}}), encoding="utf-8")
-    lyrics = root / "Transcripcion" / "lyrics"
+    lyrics = root / "Transcription" / "lyrics"
     lyrics.mkdir()
     (lyrics / "lyrics.json").write_text(json.dumps(LYRICS), encoding="utf-8")
     return root
@@ -178,7 +178,7 @@ def test_the_drums_fall_in_their_lanes_and_their_options_return_on_reopening(qtb
     qtbot.waitUntil(options.pieces_menu.isVisible)
     click_menu_action(qtbot, options.pieces_menu, options.lane_actions["kick"])
     assert drums.shown_lanes() == tuple(lane for lane in DRUM_LANES if lane != "kick")
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
     saved = read_view_file(view_file).viewer_options
     assert saved["drum-kit"] == {"layout": "staff", "hidden_lanes": ["kick"]}
     view.close_work()
@@ -207,7 +207,7 @@ def test_the_drum_kit_lights_and_its_switch_is_saved_and_resets_with_a_right_cli
     click(options.kit_button)
     assert not options.kit_button.isChecked() and not drums.is_kit_visible
     assert drums.plot_rect().left() < with_kit_left
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
     assert read_view_file(view_file).viewer_options["drum-kit"] == {"kit": False}
     window.actions_by_id["toggle_drum_kit"].trigger()
     assert options.kit_button.isChecked() and drums.is_kit_visible
@@ -241,7 +241,7 @@ def test_the_voice_marks_the_current_syllable_over_its_bar(qtbot, window, tmp_pa
     assert any(color.red() > 200 and 120 < color.green() < 190 and color.blue() < 90 for color in accent)
     click(stage.voice_options.lyrics_button)
     assert not voice.is_lyrics_visible
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["voice"] == {"lyrics": False}
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["voice"] == {"lyrics": False}
     assert stage.voice_options.my_voice_button.isEnabled() and not stage.voice_options.my_voice_button.isChecked()
 
 
@@ -276,7 +276,7 @@ def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtb
     open_voice(qtbot, window, root)
     stage = window.work_view.stage
     panel, options = stage.voice_panel, stage.voice_options
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
 
     def saved_mode() -> str | None:
         return read_view_file(view_file).viewer_options.get("voice", {}).get("mode")
@@ -318,7 +318,7 @@ def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtb
 
 def test_the_voice_without_lyrics_opens_in_roll_and_karaoke_says_there_are_no_lyrics(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "banda")
-    (root / "Transcripcion" / "lyrics" / "lyrics.json").unlink()
+    (root / "Transcription" / "lyrics" / "lyrics.json").unlink()
     open_voice(qtbot, window, root)
     stage = window.work_view.stage
     options, notice = stage.voice_options, bar(window, "voice").notice_label
@@ -448,7 +448,7 @@ def test_the_alto_sax_reads_at_written_or_concert_pitch(qtbot, window, tmp_path)
     assert stage.score_view.notes_view._transpose == 9
     click(options.pitch_control.button("concert"))
     assert stage.score_view.notes_view._transpose == 0
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["staff"] == {"pitch": "concert"}
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["staff"] == {"pitch": "concert"}
     choose_part(qtbot, window, "staff", "piano")
     assert not options.pitch_control.button("written").isEnabled()
     assert stage.score_view.notes_view._transpose == 0

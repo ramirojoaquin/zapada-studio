@@ -97,7 +97,7 @@ def test_arguments_round_trip_through_the_command_line(tmp_path, monkeypatch, ca
 
 
 def test_a_missing_manifest_fails_with_a_coded_error(tmp_path, capsys):
-    (tmp_path / "obra" / "Transcripcion").mkdir(parents=True)
+    (tmp_path / "obra" / "Transcription").mkdir(parents=True)
     assert mix_proxy.main([str(tmp_path / "obra"), "--output", str(tmp_path / "p.flac")]) == 1
     assert '"event": "fail"' in capsys.readouterr().out
 

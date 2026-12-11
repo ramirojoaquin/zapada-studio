@@ -10,7 +10,7 @@ from zapada.works.markers import MarkersError, read_markers_file
 
 
 def test_saving_follows_the_contract(qtbot, tmp_path):
-    path = tmp_path / "Transcripcion" / "markers.json"
+    path = tmp_path / "Transcription" / "markers.json"
     document = MarkersDocument(path)
     document.add_marker(12.48, "Tema A")
     document.add_marker(3.0)

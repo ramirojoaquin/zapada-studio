@@ -1,6 +1,6 @@
 """Where Zapada Studio keeps everything: the library of works, the models and sounds, the caches and the settings.
 
-It is the only place that decides paths (format in docs/formats.md, "Ubicaciones y configuración"). Each location
+It is the only place that decides paths (format in docs/formats.md, "Locations and configuration"). Each location
 comes, in this order, from its `ZAPADA_*` variable, from the `[paths]` table of `config.toml` and from its default,
 which `platformdirs` gives per system. Without Qt or torch: the app, the CLI and the engines import it (the engines get
 each location already resolved in its environment variable, see `environment_for_engines`). `platformdirs` is imported

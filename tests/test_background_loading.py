@@ -18,9 +18,9 @@ pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 40 + index % 40, "velocity": 64,
               "hand": "L" if index % 2 else "R"} for index in range(note_count)]
     (transcription / "midi" / "audio.notes.json").write_text(
@@ -102,7 +102,7 @@ def test_the_spectrogram_is_read_again_only_when_its_index_changes(qtbot, view, 
     from zapada.app.work import work_sources
 
     root = make_work(tmp_path / "obra", note_count=4)
-    directory = root / "Transcripcion" / "analysis"
+    directory = root / "Transcription" / "analysis"
     write_tiles(directory, ["t0.png"])
     loads = []
     real_load = work_sources.SpectrogramTiles.load
@@ -159,7 +159,7 @@ def test_an_unreadable_library_is_reported(qtbot, monkeypatch):
 
 def test_video_and_merged_notes_of_old_works_are_ignored(qtbot, view, tmp_path):
     work = make_work(tmp_path / "vieja", note_count=4)
-    midi = work / "Transcripcion" / "midi"
+    midi = work / "Transcription" / "midi"
     for old_source in ("video", "fused"):
         (midi / f"{old_source}.notes.json").write_text(
             json.dumps({"version": 1, "notes": [{"start": 0.0, "end": 1.0, "pitch": 60, "velocity": 64}],

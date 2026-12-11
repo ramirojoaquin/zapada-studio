@@ -28,7 +28,7 @@ above. Each level shifts its test's numbers one step: the spans threshold and th
 ACTIVE_DB_PER_LEVEL, bleed BLEED_DB_PER_LEVEL, signal-to-noise SNR_DB_PER_LEVEL, flatness FLATNESS_DB_PER_LEVEL and
 stability STABLE_SHARE_PER_LEVEL. A note passes at a level if its 3 scores (spans, bleed and noise) reach that level.
 
-All the numbers are here and come from the measurement in docs/app.md ("Umbral de presencia"), done on 2 works.
+All the numbers are here and come from the measurement in docs/app.md ("Presence threshold"), done on 2 works.
 Without Qt or models: it runs in the root environment, inside the transcribe-track stage.
 """
 from __future__ import annotations

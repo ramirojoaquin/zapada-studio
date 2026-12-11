@@ -1,5 +1,5 @@
 """Audio export (COMP-19): the current mix and/or separated tracks to 24-bit WAV, FLAC or MP3, of the whole work or of
-the loop. Contract in docs/formats.md ("Exportación de audio").
+the loop. Contract in docs/formats.md ("Audio export").
 
 The mix sounds with the same computation as live, in the Optimizar proxy and in the video export (`MixPipeline` and
 `write_mix_range`): volumes, M and S, pan, equalizer, speed and transposition. A separated track comes out as it was
@@ -54,7 +54,7 @@ AUDIO_FORMATS = {
 
 @dataclass
 class AudioExportRequest:
-    """What the person (or the CLI) asks for. With `gains` as None, the mix state comes from obra.json."""
+    """What the person (or the CLI) asks for. With `gains` as None, the mix state comes from work.json."""
 
     work_root: Path
     output_dir: Path

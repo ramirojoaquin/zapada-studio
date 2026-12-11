@@ -39,7 +39,7 @@ def tick(check) -> None:
 
 
 def write_original_audio(root) -> None:
-    """Today's mix is the original: the work needs its original audio (Transcripcion/audio.wav)."""
+    """Today's mix is the original: the work needs its original audio (Transcription/audio.wav)."""
     write_tone(WorkPaths(root).audio_file, 330.0, 20.0)
 
 

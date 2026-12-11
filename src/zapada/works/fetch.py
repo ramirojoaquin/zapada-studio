@@ -78,7 +78,7 @@ GROUP_DOWNLOAD = "download"
 GROUP_READ_FILE = "read-file"
 GROUP_PREPARE_VIDEO = "prepare-video"
 GROUP_READ_SCORE = "read-score"
-# What fetch produces in obra.json. Redoing fetch replaces only these and keeps everything else the work gathered
+# What fetch produces in work.json. Redoing fetch replaces only these and keeps everything else the work gathered
 # afterwards: the title and artist the user edited, its creation date (the library order), its mode, mixer, lyrics
 # language and import choices.
 FETCHED_FIELDS = ("version", "id", "source_url", "uploader", "duration", "fps", "width", "height", "kind", "original",
@@ -218,7 +218,7 @@ def build_work_document(
         "kind": kind.value,
         "original": original,
         "proxy": str(proxy) if proxy is not None else "",
-        "audio": "Transcripcion/audio.wav",
+        "audio": "Transcription/audio.wav",
         "created": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
 
@@ -276,7 +276,7 @@ def extract_audio_wav(paths: WorkPaths, source: Path, duration: float | None, fo
 
 
 def merge_fetched_fields(document: dict, fetched: dict) -> None:
-    """`document` (obra.json as it is) with the FETCHED_FIELDS of `fetched`, in the order of a new obra.json. A new
+    """`document` (work.json as it is) with the FETCHED_FIELDS of `fetched`, in the order of a new work.json. A new
     work takes all of `fetched`."""
     kept = {key: value for key, value in document.items() if key not in FETCHED_FIELDS}
     document.clear()
@@ -286,8 +286,8 @@ def merge_fetched_fields(document: dict, fetched: dict) -> None:
 
 def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path | None, kind: MediaKind,
                    original: Path, force: bool, reporter: ProgressReporter) -> None:
-    """Writes obra.json, or with `force` updates what fetch produces in it (merge_fetched_fields). An unreadable
-    obra.json is replaced: redoing fetch is how the user repairs it (the redo already backed it up)."""
+    """Writes work.json, or with `force` updates what fetch produces in it (merge_fetched_fields). An unreadable
+    work.json is replaced: redoing fetch is how the user repairs it (the redo already backed it up)."""
     if not should_run(paths.work_file, force):
         reporter.skip("work-file")
         return
@@ -308,7 +308,7 @@ def save_work_file(paths: WorkPaths, identity: dict, summary: dict, proxy: Path 
 
 
 def read_existing_work(paths: WorkPaths, force: bool) -> dict | None:
-    """The obra.json of a work fetched before, which a fetch without `force` reuses; None for a new work or a redo."""
+    """The work.json of a work fetched before, which a fetch without `force` reuses; None for a new work or a redo."""
     if paths.work_file.is_file() and not force:
         return read_work_document(paths)
     return None
@@ -645,7 +645,7 @@ def work_has_no_video(document: dict | None) -> bool:
 
 
 def record_import_choices(paths: WorkPaths, is_video_wanted: bool, is_lyrics_wanted: bool) -> None:
-    """Records in obra.json what was asked not to be processed (only what was unchecked: without the key it is true)."""
+    """Records in work.json what was asked not to be processed (only what was unchecked: without the key it is true)."""
     choices = {key: False for key, is_wanted in (("is_video_wanted", is_video_wanted),
                                                   ("is_lyrics_wanted", is_lyrics_wanted)) if not is_wanted}
     if choices:
@@ -665,7 +665,7 @@ def fetch_work(
     score) and returns its paths.
 
     With `is_video_wanted` false a source with video is imported as an audio-only work. `is_lyrics_wanted` false is
-    noted in obra.json so the lyrics are not transcribed on their own. It announces the step plan and its progress
+    noted in work.json so the lyrics are not transcribed on their own. It announces the step plan and its progress
     through `reporter` (by default, stdout). It raises FetchError if any step fails.
     """
     reporter = reporter or ProgressReporter()
@@ -695,7 +695,7 @@ def fetch_work(
 
 def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="fetch", description="Baja un video y arma la carpeta de obra (original, proxy, audio.wav, obra.json)."
+        prog="fetch", description="Baja un video y arma la carpeta de obra (original, proxy, audio.wav, work.json)."
     )
     parser.add_argument("source", help="URL del video o ruta de un archivo local")
     parser.add_argument("work_dir", type=Path, help="carpeta de la obra")

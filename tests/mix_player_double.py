@@ -1,4 +1,4 @@
-"""Double of the mix player (`PlayerController`) with the same API: it reads and saves the state in obra.json like
+"""Double of the mix player (`PlayerController`) with the same API: it reads and saves the state in work.json like
 it does and reports each change. It opens no sound device and loads no tracks: the interface tests with this
 double need no audio files."""
 from __future__ import annotations

@@ -61,7 +61,7 @@ def test_the_history_adds_only_the_playing_time_and_saves_it(tmp_path):
     controller = FakeController()
     work_clock = FakeClock()
     journal = PracticeJournal(controller, FakeWaitSession(), today=lambda: HOY, clock=work_clock)
-    path = tmp_path / "Transcripcion" / "practice.json"
+    path = tmp_path / "Transcription" / "practice.json"
     journal.open(path)
     controller.clock.is_playing = True
     journal.tick()

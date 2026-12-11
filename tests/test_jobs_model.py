@@ -447,7 +447,7 @@ def test_before_transcribing_again_the_notes_of_the_track_are_backed_up(queue_th
     paths.notes_file("track-bass").write_text("{}", encoding="utf-8")
     job = queue_that_starts_nothing.enqueue_track_transcription(tmp_path, "bass", "bass-4-string", "Bass")
     job.before_start(job)
-    copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
+    copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcription/midi/*"))
     assert [copy.name for copy in copies] == ["track-bass.notes.json"]
 
 
@@ -462,7 +462,7 @@ def test_another_engine_is_queued_with_its_argument_and_backs_up_its_candidates(
     assert job.arguments == ["transcribe-track", str(tmp_path), "--track", "bass", "--instrument", "bass-4-string",
                              "--instrument-choice", "user", "--engine", "basic-pitch"]
     job.before_start(job)
-    copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcripcion/midi/*"))
+    copies = list((paths.transcription_dir / "backups").glob("*-transcribe-track-bass/Transcription/midi/*"))
     # Only the candidates of the engine that is redone: the other engine's do not change.
     assert sorted(copy.name for copy in copies) == ["track-bass.basic-pitch.candidates.json", "track-bass.notes.json"]
 

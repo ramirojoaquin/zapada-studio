@@ -54,7 +54,7 @@ class AudioPlan:
 
 def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float],
                                                                      dict[str, EqChain]] | None:
-    """The gains, pans and equalizers of the mixer state saved in obra.json (as the player builds them); None if the
+    """The gains, pans and equalizers of the mixer state saved in work.json (as the player builds them); None if the
     original sounds."""
     curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
     curated_mix = curated.mix() if curated is not None else NO_CURATION

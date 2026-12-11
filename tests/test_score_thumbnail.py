@@ -29,11 +29,11 @@ def gui_application(qapp):
 def make_work(base: Path, original_name: str, converted: str | None = None) -> WorkPaths:
     root = base / "obra"
     (root / "Video").mkdir(parents=True)
-    (root / "Transcripcion" / "score").mkdir(parents=True)
+    (root / "Transcription" / "score").mkdir(parents=True)
     (root / "Video" / original_name).write_bytes(b"x")
     if converted:
-        shutil.copyfile(FIXTURE, root / "Transcripcion" / "score" / converted)
-    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"kind": "score",
+        shutil.copyfile(FIXTURE, root / "Transcription" / "score" / converted)
+    (root / "Transcription" / "work.json").write_text(json.dumps({"kind": "score",
                                                                   "original": f"Video/{original_name}"}))
     return WorkPaths(root)
 
@@ -136,7 +136,7 @@ def test_the_library_builds_the_thumbnail_of_an_existing_score_work(qtbot, tmp_p
     from zapada.app.library.library_view import LibraryView
     paths = make_work(tmp_path / "quick", "original.pdf")
     write_pdf(paths.video_dir / "original.pdf")
-    (paths.root / "Transcripcion" / "obra.json").write_text(json.dumps(
+    (paths.root / "Transcription" / "work.json").write_text(json.dumps(
         {"version": 1, "title": "Partitura", "duration": 10.0, "kind": "score", "original": "Video/original.pdf"}))
     view = LibraryView()
     qtbot.addWidget(view)

@@ -1,4 +1,4 @@
-"""The pan in the exported video: what is saved in obra.json and what is requested by the CLI reach the audio plan."""
+"""The pan in the exported video: what is saved in work.json and what is requested by the CLI reach the audio plan."""
 from mix_work import make_mix_work
 
 from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state

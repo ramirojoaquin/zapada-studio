@@ -1,4 +1,4 @@
-"""Mixer state in obra.json: defaults, round trip and explicit errors."""
+"""Mixer state in work.json: defaults, round trip and explicit errors."""
 import json
 
 import pytest
@@ -64,7 +64,7 @@ def test_unknown_version_is_an_error():
 
 def test_save_keeps_the_rest_of_the_work_document(tmp_path):
     root = tmp_path / "obra"
-    (root / "Transcripcion").mkdir(parents=True)
+    (root / "Transcription").mkdir(parents=True)
     paths = WorkPaths(root)
     paths.work_file.write_text(json.dumps({"title": "Canción", "mode": {"value": "band"}}), encoding="utf-8")
     save_mix_state(paths, MixState(expanded=["voz"]))

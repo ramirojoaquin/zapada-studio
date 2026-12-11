@@ -82,7 +82,7 @@ class StepCost:
     cores: int = 0
 
 
-# AI steps on the GPU: per-process peak measured on whole songs of 3, 5 and 8 min (docs/app.md, "Recursos por paso")
+# AI steps on the GPU: per-process peak measured on whole songs of 3, 5 and 8 min (docs/app.md, "Resources per step")
 # plus margin. VRAM does not depend on the duration (blocks go in one at a time); RAM does, and the 8 min one goes
 # here. lyrics and the transcriptions stay with the 60 s cut until measured whole (the queue learns the real one).
 GPU_STEP_COSTS: dict[str, StepCost] = {

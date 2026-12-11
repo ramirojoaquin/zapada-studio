@@ -1,7 +1,7 @@
 """`clean-audio` step (COMP-21): cleans the work's original audio without AI (50 or 60 Hz mains hum with its harmonics,
-background noise and clicks) and writes it separately, in `Transcripcion/audio-clean.flac`, with what was measured in
-`Transcripcion/audio-clean.json`. It never touches `audio.wav`: the original always stays and the cleaning is discarded
-by deleting the 2 new files. Contract in docs/formats.md ("Limpieza de audio").
+background noise and clicks) and writes it separately, in `Transcription/audio-clean.flac`, with what was measured in
+`Transcription/audio-clean.json`. It never touches `audio.wav`: the original always stays and the cleaning is discarded
+by deleting the 2 new files. Contract in docs/formats.md ("Audio cleanup").
 
 It runs on request and is not part of "Completar lo que falta".
 

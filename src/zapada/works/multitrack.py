@@ -1,6 +1,6 @@
 """Multitrack view without interface: which lanes a work has, with which drawing and which chords sound in each stretch.
 
-Lane rules (docs/app.md, "Vista multipista"):
+Lane rules (docs/app.md, "Multitrack view"):
 
 - One lane per instrument with sound, in the order of the Part menu (parts.available_parts).
 - The mix of an unseparated work and silent tracks are not lanes.

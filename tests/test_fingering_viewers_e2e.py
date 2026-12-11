@@ -41,7 +41,7 @@ OTHER_VIEWERS = {"valves": "trumpet-bb", "slide": "trombone-tenor", "harmonica":
 def make_sax_work(root: Path) -> Path:
     """The synthetic band work with the `other` track already transcribed as alto sax (tracks.json and its notes)."""
     make_band_work(root)
-    midi = root / "Transcripcion" / "midi"
+    midi = root / "Transcription" / "midi"
     (midi / "tracks.json").write_text(json.dumps({"version": 1, "tracks": {"other": {"instrument": "alto-sax"}}}),
                                       encoding="utf-8")
     write_notes_file(midi / "track-other.notes.json", "track-other", SAX_NOTES, [])
@@ -100,7 +100,7 @@ def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window,
         assert view.fingering.canvases[viewer].panel_state(0.6)[0] is not None, viewer
     assert "Harmonica in" not in bar(window, "bandoneon").notice_label.text()
 
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
     saved = read_view_file(view_file).viewer_options
     assert saved == {"woodwind": {OPTION_INSTRUMENT: "tenor-sax", OPTION_PITCH: PITCH_CONCERT}}
     view.close_work()

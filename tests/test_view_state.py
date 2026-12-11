@@ -27,7 +27,7 @@ def test_without_a_file_the_settings_are_the_defaults(tmp_path):
 
 
 def test_round_trip_with_manual_alignment_and_panels(tmp_path):
-    path = tmp_path / "Transcripcion" / "view.json"
+    path = tmp_path / "Transcription" / "view.json"
     settings = ViewSettings(keyboard_mode="manual", manual_alignment=ManualAlignment(0.01, 0.99, 21, 108),
                             lookahead_seconds=7.5, roll_mode="falling",
                             panels={"spectrogram": True, "inspector": False})

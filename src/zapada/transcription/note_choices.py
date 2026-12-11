@@ -1,5 +1,5 @@
 """Sensitivity and engine chosen per track: each engine's candidates with their presence score and the rewriting of the
-active notes from them (docs/formats.md, "Candidatos por motor").
+active notes from them (docs/formats.md, "Candidates per engine").
 
 The presence threshold (zapada.transcription.note_presence) scores each note instead of discarding it; here everything
 the engine gave is saved and which notes are seen is chosen with a sensitivity, without transcribing again. Light on

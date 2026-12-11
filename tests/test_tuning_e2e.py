@@ -63,9 +63,9 @@ def window(qtbot, tmp_path, monkeypatch, backend):
 
 
 def make_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": "Piano solo", "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": "Piano solo", "duration": 10.0}), encoding="utf-8")
     write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
     return root
 

@@ -30,7 +30,7 @@ OUTPUT_PORT = "Salida:Salida 30:0"
 
 
 def saved_fingering(root: Path) -> bool:
-    return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).is_fingering_visible
+    return read_view_file(root / "Transcription" / VIEW_FILE_NAME).is_fingering_visible
 
 
 def test_fingers_with_click_right_click_palette_and_saving(qtbot, window, tmp_path):

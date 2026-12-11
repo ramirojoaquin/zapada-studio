@@ -1,4 +1,4 @@
-"""Detects a work's mode (solo piano, band or orchestra) and saves it in obra.json. Contract in docs/formats.md.
+"""Detects a work's mode (solo piano, band or orchestra) and saves it in work.json. Contract in docs/formats.md.
 
 It runs as a queue job (zapada-studio detect-mode <work-folder>). First CLAP listens to 6 windows of the piece
 (engines/separation, audio-tagging environment). Only if CLAP sees solo piano is a short stretch separated with

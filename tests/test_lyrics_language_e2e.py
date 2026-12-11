@@ -1,5 +1,5 @@
 """Language of the lyrics in the Work panel with real clicks (decision 5, LYR-08): on a band work with lyrics detected
-in Spanish, choosing another language saves it in obra.json and leaves the lyrics stage outdated in the jobs panel;
+in Spanish, choosing another language saves it in work.json and leaves the lyrics stage outdated in the jobs panel;
 going back to the detected language leaves it done, and the right click goes back to "Detect automatically".
 
 The player of the mix is a double (tests/mix_player_double.py): nothing opens a sound device."""

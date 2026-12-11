@@ -213,8 +213,8 @@ class TrackRow(QFrame):
         texts = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
-        # "Yo toco" goes on its own line under the name: beside it, it did not fit with long names or in Spanish ("Toco
-        # yo") and the row asked for more width than the bar, which clipped it on the right.
+        # "Play along" goes on its own line under the name: beside it, it did not fit with long names or in Spanish
+        # ("Toco yo") and the row asked for more width than the bar, which clipped it on the right.
         texts.addWidget(self.name_label)
         texts.addWidget(self.mine_badge, 0, Qt.AlignmentFlag.AlignLeft)
         texts.addWidget(self.detail_label)

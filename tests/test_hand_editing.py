@@ -33,9 +33,9 @@ BUTTON = Qt.MouseButton.LeftButton
 
 
 def make_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
     write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
     return root
 
@@ -170,7 +170,7 @@ def test_shortcuts_bar_statistics_and_persistence(qtbot, view, tmp_path):
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
     callbacks["clear_selection"]()
     assert not editor.has_selection() and not view.stage.selection_bar.isVisible()
-    saved = root / "Transcripcion" / "midi" / "audio.hands.json"
+    saved = root / "Transcription" / "midi" / "audio.hands.json"
     assert [(entry.pitch, entry.hand) for entry in read_hand_overrides(saved).entries()] == [(60, "R")]
     view.open_work(root)
     wait_for_notes(qtbot, view)
@@ -180,7 +180,7 @@ def test_shortcuts_bar_statistics_and_persistence(qtbot, view, tmp_path):
 
 def test_context_menu_and_the_mid_use_the_corrected_hands(qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
-    midi = root / "Transcripcion" / "midi" / "audio.mid"
+    midi = root / "Transcription" / "midi" / "audio.mid"
     from zapada.transcription.notes_io import write_midi_file
     write_midi_file(midi, NOTES, [])
     open_work(qtbot, view, root)

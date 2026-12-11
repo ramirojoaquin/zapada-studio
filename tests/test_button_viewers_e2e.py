@@ -85,7 +85,7 @@ def test_the_button_accordion_changes_system_and_rows_and_saves_the_options(qtbo
     steps = view.fingering.line("button-accordion").steps
     assert all(note.button.row <= 3 for step in steps for note in step.notes)
     click(options.rings_chip)
-    view_file = root / "Transcripcion" / VIEW_FILE_NAME
+    view_file = root / "Transcription" / VIEW_FILE_NAME
     assert read_view_file(view_file).viewer_options == {
         "button-accordion": {OPTION_SYSTEM: "B", OPTION_ROWS: "3", OPTION_RINGS: RINGS_ON}}
     view.fingering.choose_accordion("system", "C")

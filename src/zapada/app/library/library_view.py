@@ -73,7 +73,7 @@ def menu_button_rect(item_rect: QRect) -> QRect:
 
 
 class LibraryModel(QAbstractListModel):
-    """The visible works, preceded by those being imported (`pending`, still without obra.json).
+    """The visible works, preceded by those being imported (`pending`, still without work.json).
 
     `activity` keeps, per work with running jobs, the progress quantized to the card width (None if unknown), so a
     card repaints only when its bar changes by a pixel.

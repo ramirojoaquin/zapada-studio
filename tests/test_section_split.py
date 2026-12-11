@@ -43,7 +43,7 @@ def make_section(tmp_path, notes: list[dict]) -> WorkPaths:
     soundfile.write(paths.stems_dir / "trumpet.flac", np.stack([audio, audio], axis=1), SAMPLE_RATE)
     write_track_notes(track_notes_file(paths, SECTION), "track-other-trumpet", notes, None)
     record_track(paths, SECTION, {"source": "track-other-trumpet", "instrument": "trumpet-bb", "engine": "basic-pitch",
-                                  "origin": {"kind": "curated-unit", "files": ["Transcripcion/stems/trumpet.flac"]}})
+                                  "origin": {"kind": "curated-unit", "files": ["Transcription/stems/trumpet.flac"]}})
     return paths
 
 
@@ -68,7 +68,7 @@ def test_a_two_voice_section_writes_its_lines(tmp_path):
     assert tracks[SECTION]["lines"] == 2 and tracks[SECTION]["voices"]["2"] > 0.9
     first = tracks["other/trumpet~1"]
     assert first["origin"] == {"kind": "section-line", "section": SECTION, "line": 1,
-                               "files": ["Transcripcion/stems/lines/other-trumpet/line-1.flac"]}
+                               "files": ["Transcription/stems/lines/other-trumpet/line-1.flac"]}
     assert first["is_clean"] and first["notes"] == 8
     high = json.loads(track_notes_file(paths, "other/trumpet~1").read_text())["notes"]
     assert {note["pitch"] for note in high} == {72}

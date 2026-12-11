@@ -1,5 +1,5 @@
 """Video export (VID-01 to VID-04): an H.264 MP4 with AAC of the stage viewers and the current mix, built apart from the
-live view. Contract in docs/formats.md ("Exportación de video").
+live view. Contract in docs/formats.md ("Video export").
 
 The job runs on 3 fronts at once:
 
@@ -84,7 +84,7 @@ FFMPEG_LOG_LINES = 20
 RESULT_POLL_SECONDS = 0.5
 # Shared buffer: frames in flight per drawing process (one being drawn and another waiting its turn for the pipe).
 SLOTS_PER_WORKER = 3
-# Drawing processes: measured in docs/app.md ("Exportar video"). A 1080p frame costs 3 to 6 ms per viewer and the pipe
+# Drawing processes: measured in docs/app.md ("Export video"). A 1080p frame costs 3 to 6 ms per viewer and the pipe
 # to the encoder reaches about 185 frames per second; with 2 processes it is as fast as with 3 or 4 and uses 360 MB less
 # RAM, because the bottleneck is the pipe and the encoder.
 MAX_FRAME_WORKERS = 2
@@ -141,7 +141,7 @@ class FramePlan:
 
 @dataclass
 class ExportRequest:
-    """What the person (or the CLI) asks for: with None, the value comes from view.json, from obra.json or from the
+    """What the person (or the CLI) asks for: with None, the value comes from view.json, from work.json or from the
     work."""
 
     work_root: Path
@@ -369,7 +369,7 @@ def plan_take_videos(request: ExportRequest, paths: WorkPaths, audio: AudioPlan)
 
 
 def build_plan(request: ExportRequest) -> ExportPlan:
-    """Resolves everything that did not come in the request (view.json, obra.json, the sources of the work) and
+    """Resolves everything that did not come in the request (view.json, work.json, the sources of the work) and
     validates."""
     paths = WorkPaths(Path(request.work_root).expanduser().resolve())
     document = require_work_document(paths)

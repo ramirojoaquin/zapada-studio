@@ -182,7 +182,7 @@ class LyricsLanguageSection(QWidget):
         return str(self.combo.currentData() or DETECT_LANGUAGE)
 
     def show_language(self, fixed_language: str | None, lyrics: LyricsLanguage | None, needs_redo: bool) -> None:
-        """The language fixed in obra.json (None: detect), the one of the written lyrics (None without lyrics) and
+        """The language fixed in work.json (None: detect), the one of the written lyrics (None without lyrics) and
         whether the lyrics became outdated by the language."""
         self._select(fixed_language or DETECT_LANGUAGE)
         self._lyrics, self._needs_redo = lyrics, needs_redo

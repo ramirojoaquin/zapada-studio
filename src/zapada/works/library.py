@@ -15,11 +15,14 @@ from zapada.errors import CodedError
 from zapada.runtime import locations
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.work import (
+    LEGACY_TRANSCRIPTION_DIR_NAME,
     NOTE_SOURCES,
     TRANSCRIPTION_DIR_NAME,
     VIDEO_DIR_NAME,
     WORK_FILE_NAME,
     WorkPaths,
+    has_legacy_layout,
+    migrate_legacy_layout,
     mix_proxies,
     playback_video,
     read_work_document,
@@ -28,7 +31,7 @@ from zapada.works.work import (
 
 logger = logging.getLogger(__name__)
 
-OWNED_FOLDER_NAMES = (VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME)
+OWNED_FOLDER_NAMES = (VIDEO_DIR_NAME, TRANSCRIPTION_DIR_NAME, LEGACY_TRANSCRIPTION_DIR_NAME)
 THUMBNAIL_FILE_NAME = "thumb.jpg"
 THUMBNAIL_WIDTH = 480
 # Width over height of the thumbnail; the library card sizes its picture box with it (app/library/library_view.py).
@@ -72,7 +75,7 @@ def list_available_sources(paths: WorkPaths) -> tuple[str, ...]:
 
 
 def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
-    """Reads one work for the library; None (and a log line) if its obra.json is broken, so one bad work never empties
+    """Reads one work for the library; None (and a log line) if its work.json is broken, so one bad work never empties
     the whole library."""
     paths = WorkPaths(root)
     try:
@@ -96,7 +99,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
 
 
 def read_duration(document: dict, root: Path) -> float:
-    """The `duration` of obra.json in seconds; 0 (and a log line) if it is not a number."""
+    """The `duration` of work.json in seconds; 0 (and a log line) if it is not a number."""
     try:
         return float(document.get("duration") or 0.0)
     except (TypeError, ValueError):
@@ -105,7 +108,7 @@ def read_duration(document: dict, root: Path) -> float:
 
 
 def rename_work(root: Path, title: str, artist: str | None = None) -> None:
-    """Changes the title (and, if given, the artist) of the work in obra.json; an empty title is an error."""
+    """Changes the title (and, if given, the artist) of the work in work.json; an empty title is an error."""
     title = title.strip()
     if not title:
         raise LibraryError("title-empty")
@@ -135,7 +138,7 @@ def list_midi_sources(paths: WorkPaths) -> tuple[str, ...]:
 
 
 def thumbnail_file(paths: WorkPaths) -> Path:
-    """Library thumbnail, cached in Transcripcion/analysis/thumb.jpg."""
+    """Library thumbnail, cached in Transcription/analysis/thumb.jpg."""
     return paths.analysis_dir / THUMBNAIL_FILE_NAME
 
 
@@ -152,11 +155,21 @@ def thumbnail_seconds(duration: float) -> float:
 
 
 def find_works_in(base: Path, is_quick: bool) -> list[WorkEntry]:
+    """The works of a library folder. A work with the legacy Spanish names is migrated before it is read; one that
+    cannot be migrated (a read-only folder, both folders present) is logged and left out."""
     if not base.is_dir():
         return []
     entries = []
-    for work_file in sorted(base.glob(f"*/{TRANSCRIPTION_DIR_NAME}/{WORK_FILE_NAME}")):
-        entry = read_work_entry(work_file.parent.parent, is_quick)
+    for root in sorted(path for path in base.iterdir() if path.is_dir() and not path.name.startswith(".")):
+        if has_legacy_layout(root):
+            try:
+                migrate_legacy_layout(root)
+            except (OSError, CodedError) as error:
+                logger.error("Could not migrate the work %s to the current names: %s", root, error)
+                continue
+        if not (root / TRANSCRIPTION_DIR_NAME / WORK_FILE_NAME).is_file():
+            continue
+        entry = read_work_entry(root, is_quick)
         if entry is not None:
             entries.append(entry)
     return entries
@@ -223,7 +236,7 @@ def convert_quick_to_project(
 
 
 def proxy_of(root: Path) -> Path | None:
-    """The work's proxy if obra.json declares one inside the proxies folder; any other path is not the work's."""
+    """The work's proxy if work.json declares one inside the proxies folder; any other path is not the work's."""
     try:
         document = read_work_document(WorkPaths(root))
     except CodedError as error:
@@ -237,7 +250,7 @@ def proxy_of(root: Path) -> Path | None:
 
 
 def work_id_of(root: Path) -> str:
-    """The work's id (obra.json) or, without one, the name of its folder: with the work's path, it names its Optimize
+    """The work's id (work.json) or, without one, the name of its folder: with the work's path, it names its Optimize
     proxies (zapada.works.work.mix_proxy_owner)."""
     try:
         document = read_work_document(WorkPaths(root))
@@ -249,7 +262,7 @@ def work_id_of(root: Path) -> str:
 
 def owned_paths(root: Path) -> list[Path]:
     """What the work owns on disk: its whole folder if it only holds what Zapada Studio creates; if the folder keeps
-    anything else (a project with the user's own files), only its Video and Transcripcion subfolders."""
+    anything else (a project with the user's own files), only its Video and Transcription subfolders."""
     root = root.resolve()
     content = {child.name for child in root.iterdir()}
     if content <= set(OWNED_FOLDER_NAMES):

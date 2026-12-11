@@ -33,7 +33,7 @@ def test_find_works_joins_projects_and_quick_works(tmp_path):
 def test_find_works_skips_a_work_with_broken_json(tmp_path):
     projects_dir = tmp_path / "projects"
     root = create_library_work(projects_dir, "Rota", "x")
-    (root / "Transcripcion" / "obra.json").write_text("{no es json")
+    (root / "Transcription" / "work.json").write_text("{no es json")
     assert library.find_works(projects_dir, tmp_path / "quick") == []
 
 
@@ -55,7 +55,7 @@ def test_convert_quick_to_project_moves_the_folder(tmp_path):
     quick_work = create_library_work(quick_dir, "q1", "Rapida")
     destination = library.convert_quick_to_project(quick_work, "Mi obra", projects_dir, quick_dir)
     assert destination == projects_dir / "Mi obra"
-    assert (destination / "Transcripcion" / "obra.json").is_file()
+    assert (destination / "Transcription" / "work.json").is_file()
     assert not quick_work.exists()
 
 
@@ -66,7 +66,7 @@ def test_convert_quick_to_project_never_overwrites(tmp_path):
     with pytest.raises(library.LibraryError):
         library.convert_quick_to_project(quick_work, "Mi obra", projects_dir, quick_dir)
     assert quick_work.exists()
-    assert json.loads((existing / "Transcripcion" / "obra.json").read_text())["title"] == "Otra"
+    assert json.loads((existing / "Transcription" / "work.json").read_text())["title"] == "Otra"
 
 
 def test_convert_quick_to_project_rejects_a_folder_outside_quick_works(tmp_path):
@@ -93,7 +93,7 @@ def test_find_works_skips_or_tolerates_an_odd_work_and_lists_the_others(tmp_path
     projects = tmp_path / "projects"
     create_library_work(projects, "Good", "Good work")
     odd = create_library_work(projects, "Odd", "Odd work")
-    (odd / "Transcripcion" / "obra.json").write_text(content)
+    (odd / "Transcription" / "work.json").write_text(content)
     titles = {work.title for work in library.find_works(projects, tmp_path / "quick")}
     assert "Good work" in titles
     assert titles <= {"Good work", "x"}
@@ -101,7 +101,7 @@ def test_find_works_skips_or_tolerates_an_odd_work_and_lists_the_others(tmp_path
 
 def test_a_non_numeric_duration_reads_as_zero(tmp_path):
     root = create_library_work(tmp_path / "projects", "Odd", "x")
-    (root / "Transcripcion" / "obra.json").write_text(json.dumps({"version": 1, "title": "x", "duration": "abc"}))
+    (root / "Transcription" / "work.json").write_text(json.dumps({"version": 1, "title": "x", "duration": "abc"}))
     [work] = library.find_works(tmp_path / "projects", tmp_path / "quick")
     assert work.duration == 0.0
 
@@ -110,4 +110,4 @@ def test_a_user_folder_named_partitura_is_never_owned_by_the_work(tmp_path):
     root = create_library_work(tmp_path / "projects", "Song", "Song")
     (root / "Partitura").mkdir()
     (root / "Partitura" / "mine.pdf").write_bytes(b"%PDF")
-    assert library.owned_paths(root) == [root.resolve() / "Transcripcion"]
+    assert library.owned_paths(root) == [root.resolve() / "Transcription"]

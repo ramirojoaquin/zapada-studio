@@ -6,7 +6,7 @@ PEAK_THRESHOLD) the pitches that are a local maximum above that threshold are co
 weakest, not counting those within 1 semitone of one already counted nor a harmonic above a stronger one (the semitones
 of zapada.transcription.basic_pitch_notes). Polyphony is the share of those frames with 2 voices or more.
 
-Measured on URMP's separate tracks (docs/app.md, "Secciones de cuerdas"): the 62 solo instruments give 0.00 to 0.30
+Measured on URMP's separate tracks (docs/app.md, "String sections"): the 62 solo instruments give 0.00 to 0.30
 (K515's second violin, with double stops) and the 13 sums of 2 to 5 instruments give 0.56 to 0.91. With
 SECTION_POLYPHONY halfway, the track is a section and goes to Basic Pitch with several voices; otherwise it is a
 single line and stays on SwiftF0.

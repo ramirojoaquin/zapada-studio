@@ -94,7 +94,7 @@ def import_with_mode(window, monkeypatch, is_url: bool, mode: str):
 
 
 def finish_fetch(window, session) -> None:
-    """Simulates that the fetch finished: leaves obra.json and takes the job as done."""
+    """Simulates that the fetch finished: leaves work.json and takes the job as done."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": "Obra", "kind": "audio"}), encoding="utf-8")
@@ -230,11 +230,11 @@ needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace f
 
 
 def make_audio_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     document = {"title": "Obra", "duration": 2.0, "kind": "audio", "proxy": "", "original": "Video/original.audio"}
-    (transcription / "obra.json").write_text(json.dumps(document), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps(document), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
              for index in range(6)]
     (transcription / "midi" / "audio.notes.json").write_text(

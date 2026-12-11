@@ -101,9 +101,9 @@ def test_view_json_saves_and_reads_the_visible_notes(tmp_path):
 
 
 def make_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
     (transcription / "midi" / "audio.notes.json").write_text(
         json.dumps({"version": 1, "notes": NOTES, "pedal": []}), encoding="utf-8")
     return root
@@ -123,7 +123,7 @@ def test_the_work_remembers_the_notes_off_and_both_views_follow(qtbot, view, tmp
     assert view.checked_state("toggle_notes") is False
     assert view.roll.is_notes_visible is False and view.falling.is_notes_visible is False
     assert len(view.roll.layers) == 1
-    assert read_view_file(root / "Transcripcion" / "view.json").is_notes_visible is False
+    assert read_view_file(root / "Transcription" / "view.json").is_notes_visible is False
 
     view.close_work()
     view.open_work(root)

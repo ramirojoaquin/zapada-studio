@@ -98,7 +98,7 @@ TROMBONE = gm(58, VSCO + "TromboneSus.sfz", sampled_range=(34, 65))
 # Sound of each catalog sheet (src/zapada/instruments/data). General MIDI programs 1 (the MIDI Association's numbering,
 # from 1). Sheets not in GM take the closest one: the melodica and the quena, the harmonica and the reed flute; the
 # charango, the cuatro and the cavaquinho, the nylon guitar. Each one's SFZ and why it was chosen is in docs/app.md
-# ("Sonido de cada instrumento"); the ranges and offsets were measured with sfizz.
+# ("Sound of each instrument"); the ranges and offsets were measured with sfizz.
 INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "piano": gm(1, PIANO_SAMPLED_SOUND),
     "organ": gm(17),

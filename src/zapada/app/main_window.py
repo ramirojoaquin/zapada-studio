@@ -550,7 +550,7 @@ class MainWindow(QMainWindow):
         return next((entry for entry in self.library_view.entries if entry.root == root), None)
 
     def edit_work(self, root: Path) -> None:
-        """Changes the title and artist of the work (in obra.json)."""
+        """Changes the title and artist of the work (in work.json)."""
         root = Path(root)
         entry = self._entry_for(root)
         if entry is None or self.queue.has_active_jobs(root):
@@ -570,7 +570,7 @@ class MainWindow(QMainWindow):
 
     def recreate_work(self, root: Path) -> None:
         """Imports the work again from its original source (link or local file) and runs the whole pipeline; what
-        existed is copied beforehand to Transcripcion/backups. Without the source it does nothing and explains
+        existed is copied beforehand to Transcription/backups. Without the source it does nothing and explains
         why."""
         root = Path(root)
         entry = self._entry_for(root)

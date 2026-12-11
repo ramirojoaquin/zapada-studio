@@ -48,7 +48,7 @@ STEP_SEPARATOR = ":"
 # The piano's steps are those of engines/transkun/transcribe_audio.py, plus the write-midi that the CLI reports
 # (zapada.runtime.engines.run_transkun).
 PIANO_STEPS = (("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1))
-# CPU parts at once. Measured in docs/app.md ("Transcribir las notas"): each CPU engine already uses several cores. The
+# CPU parts at once. Measured in docs/app.md ("Transcribing the notes"): each CPU engine already uses several cores. The
 # queue (automatic mode) changes it with ZAPADA_TRACK_PARTS according to the free cores and RAM (resource_budget).
 CPU_PARALLEL_PARTS = 3
 PARTS_ENV = "ZAPADA_TRACK_PARTS"
@@ -115,7 +115,7 @@ def part_engine(part: Part) -> str | None:
 
 def select_jobs(work_root: Path, mode: str | None = None) -> list[TrackJob]:
     """The parts the step transcribes, in the order of the Part menu (with `mode`, those of that mode instead of the
-    one in obra.json). Without separation there are none (the mix belongs to transcribe-audio)."""
+    one in work.json). Without separation there are none (the mix belongs to transcribe-audio)."""
     parts = available_parts(work_root, mode)
     if parts and parts[0].track == MIX_PART:
         return []

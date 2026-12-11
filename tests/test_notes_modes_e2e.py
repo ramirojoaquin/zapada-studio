@@ -51,7 +51,7 @@ def window_seconds(canvas) -> float:
 
 def saved_notes(root) -> dict:
     return {viewer: values.get("notes") for viewer, values in
-            read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options.items()}
+            read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options.items()}
 
 
 def show_viewer(qtbot, window, viewer: str, part: str) -> None:

@@ -93,13 +93,13 @@ def test_report_round_trip_and_counters(tmp_path):
 
 def make_work(tmp_path: Path, direction: str = "", header: str = "") -> Path:
     work = tmp_path / "work"
-    write_score(work / "Transcripcion" / "score" / "omr.musicxml", direction, header)
-    (work / "Transcripcion" / "obra.json").write_text("{}", encoding="utf-8")
+    write_score(work / "Transcription" / "score" / "omr.musicxml", direction, header)
+    (work / "Transcription" / "work.json").write_text("{}", encoding="utf-8")
     return work
 
 
 def last_end(work: Path) -> float:
-    notes = json.loads((work / "Transcripcion" / "midi" / "omr.notes.json").read_text(encoding="utf-8"))["notes"]
+    notes = json.loads((work / "Transcription" / "midi" / "omr.notes.json").read_text(encoding="utf-8"))["notes"]
     return max(note["end"] for note in notes)
 
 
@@ -111,7 +111,7 @@ def test_write_midi_uses_the_tempo_word_and_set_tempo_overrides_it(tmp_path):
     from zapada.progress import ProgressReporter
 
     work = make_work(tmp_path, header="<movement-title>Largo</movement-title>")
-    outputs = resolve_omr_outputs(work / "Transcripcion", "omr", is_work_folder=True)
+    outputs = resolve_omr_outputs(work / "Transcription", "omr", is_work_folder=True)
     summary = write_midi_and_notes(outputs.musicxml, outputs, "omr")
     assert (summary["tempo"].bpm, summary["tempo"].source) == (53, "word")
     assert last_end(work) == pytest.approx(4 * 60 / 53, abs=0.02)

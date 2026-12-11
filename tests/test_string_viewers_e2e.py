@@ -45,7 +45,7 @@ GUITAR_NOTES = [{"pitch": pitch, "start": 0.5 + 0.5 * stroke, "end": 0.9 + 0.5 *
 
 def make_strings_work(root: Path) -> Path:
     make_band_work(root, has_bass_notes=True)
-    write_notes_file(root / "Transcripcion" / "midi" / "track-guitar.notes.json", "track-guitar", GUITAR_NOTES, [])
+    write_notes_file(root / "Transcription" / "midi" / "track-guitar.notes.json", "track-guitar", GUITAR_NOTES, [])
     return root
 
 
@@ -110,7 +110,7 @@ def test_the_bass_shows_in_its_viewer_with_note_finger_and_chord(qtbot, window, 
     assert not options.capo_combo.isVisible() and options.tuning_combo.isVisible()
     click(options.labels_control.button("notes"))
     assert widget.labels == "notes"
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["bass-4-string"]["labels"] == "notes"
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["bass-4-string"]["labels"] == "notes"
     right_click(options.labels_control)
     assert widget.labels == "fingers" and options.labels_control.current() == "fingers"
 
@@ -205,7 +205,7 @@ def test_the_violin_reads_the_bass_with_position_and_finger_and_reports_the_octa
     choose_index(options.position_combo, 3)
     assert view.strings.settings_of("violin").position == 3
     assert options.position_combo.currentIndex() == 3 and options.position_combo.currentText() == "3rd position"
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).viewer_options["violin"]["instrument"] == "cello"
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["violin"]["instrument"] == "cello"
 
 
 def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, window, tmp_path):
@@ -231,6 +231,6 @@ def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, w
     assert "G Em C D" in options.suggest_capo_button.toolTip()
     click(options.suggest_capo_button)
     assert widget.scene.capo == 5 and options.capo_combo.currentIndex() == 5
-    assert read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).chord_capo == 5
+    assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).chord_capo == 5
     right_click(options.suggest_capo_button)
     assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0

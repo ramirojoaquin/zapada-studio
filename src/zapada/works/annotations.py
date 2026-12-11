@@ -1,6 +1,6 @@
 """Annotations of a work: text notes anchored to an instant or a stretch, with author and optional part.
 
-Atomic reading and writing of `Transcripcion/annotations.json` (docs/formats.md), without Qt so the `.zapada` package
+Atomic reading and writing of `Transcription/annotations.json` (docs/formats.md), without Qt so the `.zapada` package
 and the CLI can use it too.
 """
 from __future__ import annotations

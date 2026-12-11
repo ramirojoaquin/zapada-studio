@@ -102,7 +102,7 @@ class ImportSession(TaskSession):
     def start_early_pipeline(self) -> None:
         """The fetch reported the audio is ready: the steps that only need audio.wav are queued now, while the video
         keeps downloading (the mode detection and the separation included). The rest is queued when the fetch ends
-        (`start_pipeline`). A mode chosen by hand is recorded now: it keeps it as pending until obra.json exists."""
+        (`start_pipeline`). A mode chosen by hand is recorded now: it keeps it as pending until work.json exists."""
         self._record_requested_mode()
         self._enqueue_stages([stage for stage in self.pending_stages
                               if pipeline.STAGES_BY_ID[stage].needs_only_audio])
@@ -115,7 +115,7 @@ class ImportSession(TaskSession):
         self._enqueue_stages(list(self.pending_stages))
 
     def _record_requested_mode(self) -> None:
-        """A mode chosen by hand is written to obra.json before queuing; with "detect" the detection writes it."""
+        """A mode chosen by hand is written to work.json before queuing; with "detect" the detection writes it."""
         if self.request.mode == MODE_DETECT or self.request.kind in (MediaKind.MIDI, MediaKind.SCORE):
             return
         try:
@@ -158,7 +158,7 @@ class ImportSession(TaskSession):
         pipeline of a work without a mode goes on."""
         choice = read_mode(pipeline.read_stored_mode_document(paths))
         if choice is None:
-            logger.error("The detection of %s ended without leaving the mode in obra.json", self.root)
+            logger.error("The detection of %s ended without leaving the mode in work.json", self.root)
             self._enqueue_follow_up(pipeline.steps_after_detection(""))
             return
         self.detected_mode = choice

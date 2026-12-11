@@ -70,7 +70,7 @@ def play_along_unavailable_text() -> str:
 
 
 class PlayAlongControl(QWidget):
-    """In the header: "Yo toco", the switch and a button with the chosen part and its mode that opens the panel."""
+    """In the header: "Play along", the switch and a button with the chosen part and its mode that opens the panel."""
 
     enabled_toggled = Signal(bool)
     panel_requested = Signal()

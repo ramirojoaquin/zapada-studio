@@ -18,7 +18,7 @@ from zapada.works import library
 
 def create_work(base: Path, name: str, proxy: Path | None = None, extra: str | None = None) -> Path:
     root = base / name
-    work_root = root / "Transcripcion"
+    work_root = root / "Transcription"
     (work_root / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     (root / "Video" / "original.mkv").write_text("video")
@@ -27,7 +27,7 @@ def create_work(base: Path, name: str, proxy: Path | None = None, extra: str | N
         proxy.parent.mkdir(parents=True, exist_ok=True)
         proxy.write_text("proxy")
         document["proxy"] = str(proxy)
-    (work_root / "obra.json").write_text(json.dumps(document))
+    (work_root / "work.json").write_text(json.dumps(document))
     if extra:
         (root / extra).write_text("mío")
     return root
@@ -71,7 +71,7 @@ def test_a_folder_with_foreign_files_only_sends_its_own(tmp_path, proxies):
     trash = FakeTrash(tmp_path / "trash")
     library.trash_work(root, trash)
     assert (root / "notas-personales.txt").read_text() == "mío"
-    assert not (root / "Video").exists() and not (root / "Transcripcion").exists()
+    assert not (root / "Video").exists() and not (root / "Transcription").exists()
     assert root.is_dir()
 
 
@@ -88,7 +88,7 @@ def test_if_the_trash_fails_nothing_else_is_moved(tmp_path, proxies):
     trash = FakeTrash(tmp_path / "trash", failing_paths={root.resolve()})
     with pytest.raises(library.LibraryError):
         library.trash_work(root, trash)
-    assert (root / "Transcripcion" / "obra.json").is_file()
+    assert (root / "Transcription" / "work.json").is_file()
     assert proxy.is_file()
     assert trash.moved == []
 
@@ -145,7 +145,7 @@ def test_cancelling_the_confirmation_touches_nothing(qtbot, window, tmp_path, mo
     refresh_library(qtbot, window, 1)
     monkeypatch.setattr(main_window, "confirm_work_deletion", lambda title, parent: False)
     window.delete_work(root)
-    assert (root / "Transcripcion" / "obra.json").is_file()
+    assert (root / "Transcription" / "work.json").is_file()
 
 
 def test_refuses_while_a_job_of_that_work_runs(qtbot, window, tmp_path, monkeypatch):
@@ -168,7 +168,7 @@ def test_if_the_trash_fails_a_toast_says_so_and_everything_stays(qtbot, window, 
     monkeypatch.setattr(main_window, "move_path_to_trash", lambda path: False)
     monkeypatch.setattr(main_window, "confirm_work_deletion", lambda title, parent: True)
     window.delete_work(root)
-    assert (root / "Transcripcion" / "obra.json").is_file()
+    assert (root / "Transcription" / "work.json").is_file()
     assert window.settings.work_speed(root) == 90
     assert len(window.toasts.toasts()) == 1
 
@@ -224,8 +224,8 @@ def test_sends_the_optimize_proxies_of_the_work_to_the_trash(tmp_path, proxies, 
 
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(proxies))
     root = create_work(tmp_path / "quick", "q1")
-    document = json.loads((root / "Transcripcion" / "obra.json").read_text())
-    (root / "Transcripcion" / "obra.json").write_text(json.dumps({**document, "id": "abc"}))
+    document = json.loads((root / "Transcription" / "work.json").read_text())
+    (root / "Transcription" / "work.json").write_text(json.dumps({**document, "id": "abc"}))
     proxies.mkdir()
     own_files = [work.mix_proxy_path(root, "abc", "111111111111"), work.mix_proxy_path(root, "abc", "222222222222")]
     foreign_files = [proxies / "abc-mix-333333333333.flac", proxies / "otra-mix-444444444444.flac",

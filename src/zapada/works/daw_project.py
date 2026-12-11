@@ -134,7 +134,7 @@ def _to_bytes(root: ElementTree.Element) -> bytes:
 
 
 def read_title_and_artist(paths: WorkPaths) -> tuple[str, str]:
-    """Title and artist from obra.json; the folder name and no artist if it cannot be read (logged)."""
+    """Title and artist from work.json; the folder name and no artist if it cannot be read (logged)."""
     try:
         document = read_work_document(paths)
     except CodedError as error:

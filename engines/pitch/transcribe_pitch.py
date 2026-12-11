@@ -14,7 +14,7 @@ zapada.transcription.track_notes (`transcription_engine`) and arrives with `--en
   otherwise those of the requested engine, and the measure goes out in `polyphony`.
 
 It writes the raw events as JSON: the range filter, the single voice and the intensity are applied by
-zapada.transcription.track_transcription in the root environment (docs/formats.md, "Notas por pista").
+zapada.transcription.track_transcription in the root environment (docs/formats.md, "Notes per track").
 
 Progress goes out through the zapada.progress protocol (whoever launches the engine puts src/ on the PYTHONPATH). The
 plan is announced by whoever launches the engine; here only the steps load-model, read-audio, transcribe and

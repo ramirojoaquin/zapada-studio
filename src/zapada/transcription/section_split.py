@@ -1,6 +1,6 @@
 """Splits a transcribed section (choirs, trumpets) into lines: notes, MIDI, audio and tracks.json entries.
 
-Format in docs/formats.md ("Líneas de una sección"); split in zapada.transcription.section_lines and audio in
+Format in docs/formats.md ("Lines of a section"); split in zapada.transcription.section_lines and audio in
 zapada.transcription.line_audio.
 """
 from __future__ import annotations

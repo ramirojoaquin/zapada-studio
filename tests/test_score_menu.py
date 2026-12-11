@@ -19,13 +19,13 @@ from zapada.works.work import WorkPaths
 
 def create_work(base: Path, name: str, con_midi: bool = True) -> Path:
     root = base / name
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (root / "Video").mkdir()
     (root / "Video" / "original.mkv").write_text("video")
     document = {"version": 1, "title": name, "duration": 10.0, "created": "2026-01-01T00:00:00+00:00",
                  "source_url": "https://example.com/v", "kind": "video"}
-    (transcription / "obra.json").write_text(json.dumps(document))
+    (transcription / "work.json").write_text(json.dumps(document))
     if con_midi:
         (transcription / "midi" / "audio.notes.json").write_text("{}")
         (transcription / "midi" / "audio.mid").write_bytes(b"MThd-audio")
@@ -164,7 +164,7 @@ def test_the_session_retries_the_step_that_failed(window, tmp_path):
 
 def create_score_work(base: Path, source: str) -> Path:
     root = create_work(base, "partitura", con_midi=False)
-    document = root / "Transcripcion" / "obra.json"
+    document = root / "Transcription" / "work.json"
     contents = json.loads(document.read_text())
     contents["kind"] = "score"
     document.write_text(json.dumps(contents))

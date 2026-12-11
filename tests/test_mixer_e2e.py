@@ -45,7 +45,7 @@ def strip(window, track: str):
 
 
 def saved_view(root: Path):
-    return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME)
+    return read_view_file(root / "Transcription" / VIEW_FILE_NAME)
 
 
 def open_mixer(qtbot, window) -> None:

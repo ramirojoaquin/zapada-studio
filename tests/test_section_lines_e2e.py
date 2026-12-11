@@ -52,7 +52,7 @@ def make_trumpets_work(root: Path) -> Path:
     soundfile.write(paths.stems_dir / "trumpets.flac", np.stack([audio, audio], axis=1), SAMPLE_RATE)
     write_track_notes(track_notes_file(paths, SECTION), "track-other", two_voices(), None)
     record_track(paths, SECTION, {"source": "track-other", "instrument": "trumpet-bb", "engine": "basic-pitch",
-                                  "origin": {"kind": "stem", "files": ["Transcripcion/stems/trumpets.flac"]}})
+                                  "origin": {"kind": "stem", "files": ["Transcription/stems/trumpets.flac"]}})
     assert split_section(paths, SECTION) == 2
     return root
 

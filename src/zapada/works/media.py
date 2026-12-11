@@ -53,7 +53,7 @@ class MediaError(CodedError):
 
 
 def work_kind(document: dict) -> MediaKind:
-    """What the work is (obra.json "kind"); old works do not carry it and are videos."""
+    """What the work is (work.json "kind"); old works do not carry it and are videos."""
     try:
         return MediaKind(document.get("kind", MediaKind.VIDEO.value))
     except ValueError:

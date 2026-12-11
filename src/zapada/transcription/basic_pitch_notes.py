@@ -3,7 +3,7 @@
 Basic Pitch gives per frame the probability of a note onset and of a note sounding; its function
 `model_output_to_notes` opens a note where the onset passes `ONSET_THRESHOLD` and follows it while the note passes the
 frame threshold; with `melodia_trick` it also builds notes without an attack from the frames that pass that threshold.
-Here there are 2 passes over the same model output (see docs/app.md, "Cobertura de las notas de Basic Pitch"):
+Here there are 2 passes over the same model output (see docs/app.md, "Note coverage of Basic Pitch"):
 
 1. The usual one: frame threshold 0.3 with melodia (sustained notes that have no clear attack).
 2. The attacks one: the notes an attack opens continue while the frame passes 0.15, without melodia. In a separated

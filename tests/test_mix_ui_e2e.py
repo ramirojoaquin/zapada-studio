@@ -85,12 +85,12 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def make_band_work(root: Path, has_score: bool = True, mix: MixState | None = None) -> Path:
-    """Copy of the F5 test work without the flac files: obra.json, stems.json, notes of the separated piano and score.
+    """Copy of the F5 test work without the flac files: work.json, stems.json, notes of the separated piano and score.
     """
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "stems").mkdir()
-    (transcription / "obra.json").write_text(json.dumps({"title": "Banda de prueba", "duration": 10.0}),
+    (transcription / "work.json").write_text(json.dumps({"title": "Banda de prueba", "duration": 10.0}),
                                              encoding="utf-8")
     shutil.copy(FIXTURES / "band-stems.json", transcription / "stems" / "stems.json")
     write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", NOTES, [])
@@ -103,9 +103,9 @@ def make_band_work(root: Path, has_score: bool = True, mix: MixState | None = No
 
 
 def make_piano_solo_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": "Piano solo", "duration": 10.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": "Piano solo", "duration": 10.0}), encoding="utf-8")
     write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
     return root
 

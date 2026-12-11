@@ -1,4 +1,4 @@
-"""Per-work view settings (Transcripcion/view.json): keyboard alignment, waterfall and panels (docs/formats.md)."""
+"""Per-work view settings (Transcription/view.json): keyboard alignment, waterfall and panels (docs/formats.md)."""
 from __future__ import annotations
 
 import json

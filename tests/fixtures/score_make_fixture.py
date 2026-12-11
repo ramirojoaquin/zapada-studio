@@ -1,6 +1,6 @@
 """Generates the synthetic score fixture: 8 measures in G minor in 4/4 with strong rubato and a triplet.
 
-Usage: python tests/fixtures/score_make_fixture.py  (rewrites score_work/Transcripcion)
+Usage: python tests/fixtures/score_make_fixture.py  (rewrites score_work/Transcription)
 """
 import json
 import math
@@ -42,7 +42,7 @@ def build_notes() -> list[dict]:
 
 
 def main() -> None:
-    root = Path(__file__).parent / "score_work" / "Transcripcion"
+    root = Path(__file__).parent / "score_work" / "Transcription"
     (root / "midi").mkdir(parents=True, exist_ok=True)
     (root / "score").mkdir(parents=True, exist_ok=True)
     notes = build_notes()

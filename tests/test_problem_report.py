@@ -54,8 +54,8 @@ def test_the_diagnostic_carries_no_personal_paths_or_environment_variables(monke
 def test_anonymizes_the_home_and_the_user(monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: Path("/home/maria")))
     monkeypatch.setattr(problem_report.getpass, "getuser", lambda: "maria")
-    text = "falló /home/maria/Documentos/obra.json de maria (maria2 no es ella)"
-    assert problem_report.anonymize(text) == "falló ~/Documentos/obra.json de <usuario> (maria2 no es ella)"
+    text = "falló /home/maria/Documentos/work.json de maria (maria2 no es ella)"
+    assert problem_report.anonymize(text) == "falló ~/Documentos/work.json de <usuario> (maria2 no es ella)"
     assert problem_report.anonymize_value({"a": ["/home/maria/x"], "n": 3}) == {"a": ["~/x"], "n": 3}
 
 
@@ -171,7 +171,7 @@ def test_anonymize_ignores_the_case_of_the_home_on_windows(monkeypatch):
     monkeypatch.setattr(problem_report.Path, "home",
                         classmethod(lambda cls: type("Home", (),
                                                      {"name": "Ana", "__str__": lambda self: "C:\\Users\\Ana"})()))
-    assert problem_report.anonymize("error en c:\\users\\ana\\obra.json") == "error en ~\\obra.json"
+    assert problem_report.anonymize("error en c:\\users\\ana\\work.json") == "error en ~\\work.json"
 
 
 def test_an_incomplete_response_is_reported_as_a_network_error(monkeypatch):

@@ -1,4 +1,4 @@
-"""Lyrics file (Transcripcion/lyrics/lyrics.json): verses, words, syllables and timings. Contract in
+"""Lyrics file (Transcription/lyrics/lyrics.json): verses, words, syllables and timings. Contract in
 docs/formats.md.
 
 It receives the already aligned words (text, start, end, confidence and characters with their time, built by the
@@ -24,7 +24,7 @@ LYRICS_LANGUAGE_KEY = "lyrics_language"
 # Word by word with an alignment model, or by verses with Whisper's timings (language without a free model).
 ALIGNMENT_WORD = "word"
 ALIGNMENT_VERSE = "verse"
-# Where the language came from: pinned in obra.json or detected by Whisper.
+# Where the language came from: pinned in work.json or detected by Whisper.
 LANGUAGE_FIXED = "fixed"
 LANGUAGE_DETECTED = "detected"
 # A syllable is painted until the next one, but at most this long (what the karaoke viewer asks for).
@@ -228,7 +228,7 @@ class LyricsLanguage:
     confidence: float | None
 
     def needs_redo(self, fixed_language: str | None) -> bool:
-        """Whether the lyrics no longer match the language requested in obra.json: another pinned language, or detection
+        """Whether the lyrics no longer match the language requested in work.json: another pinned language, or detection
         requested for lyrics made with a pinned language. Pinning the same language that was detected changes
         nothing."""
         if fixed_language is None:
@@ -249,7 +249,7 @@ def read_lyrics_language(path: Path) -> LyricsLanguage | None:
 
 
 def read_fixed_language(work_document: dict) -> str | None:
-    """Language pinned in obra.json (key `lyrics_language`, code like "es"); None if there is none, so Whisper detects
+    """Language pinned in work.json (key `lyrics_language`, code like "es"); None if there is none, so Whisper detects
     it."""
     value = work_document.get(LYRICS_LANGUAGE_KEY)
     if value is None:

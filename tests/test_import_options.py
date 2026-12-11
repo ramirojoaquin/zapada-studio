@@ -1,4 +1,4 @@
-"""Options of the new work dialog in the pipeline: video or audio only and optional lyrics (obra.json
+"""Options of the new work dialog in the pipeline: video or audio only and optional lyrics (work.json
 `is_video_wanted` and `is_lyrics_wanted`), what is queued and the audio-only fetch on a local video."""
 from __future__ import annotations
 

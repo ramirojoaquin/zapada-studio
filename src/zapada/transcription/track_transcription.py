@@ -1,8 +1,8 @@
 """Stage transcribe-track (TRN-06): the notes of one separated track, on request, by its instrument.
 
 `zapada-studio transcribe-track <work> --track <track> --instrument <instrument-id>` writes
-`Transcripcion/midi/track-<track>.notes.json`, the same content in `track-<track>.mid` and its entry in
-`Transcripcion/midi/tracks.json` (docs/formats.md, "Notas por pista"), with its origin: the stems.json track, the drum
+`Transcription/midi/track-<track>.notes.json`, the same content in `track-<track>.mid` and its entry in
+`Transcription/midi/tracks.json` (docs/formats.md, "Notes per track"), with its origin: the stems.json track, the drum
 pieces or the curated unit of Other (`--track other/saxophone`, its curation.json file). By instrument:
 
 - Drum kit (`drum-kit`): hits per piece over the 6 DrumSep tracks, in this process (zapada.transcription.drum_hits).
@@ -371,7 +371,7 @@ def measure_section(instrument: Instrument, track: str, audio: Path, requested: 
                     reporter: ProgressReporter) -> tuple[dict, str, object]:
     """Runs the note engine and returns its output, the engine that wrote it and the measured polyphony. A curated
     head of bowed strings meant for YourMT3 is first measured with the SwiftF0 section check (--section-check):
-    YourMT3 does not separate the voices of a section (docs/app.md, "YourMT3 en las cuerdas frotadas"), so a section
+    YourMT3 does not separate the voices of a section (docs/app.md, "YourMT3 on the bowed strings"), so a section
     keeps the SwiftF0 reading. Engines without their own events folder measure it in the same run."""
     is_candidate_section = can_be_section(instrument, track)
     checks_section = is_candidate_section and engine not in EVENTS_ENGINE_DIRS and requested != SWIFT_F0

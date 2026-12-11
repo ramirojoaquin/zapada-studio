@@ -249,7 +249,7 @@ def test_a_transcription_keeps_every_candidate_and_writes_the_default_cut(tmp_pa
     assert active_pitches(paths) == [45]
     assert (entry["dropped_silent"], entry["dropped_bleed"], entry["dropped_noise"]) == (1, 0, 2)
     assert entry["sensitivity"] == 0 and entry["engine"] == entry["recommended_engine"] == "swift-f0"
-    assert entry["candidates"]["swift-f0"]["file"] == "Transcripcion/midi/track-bass.swift-f0.candidates.json"
+    assert entry["candidates"]["swift-f0"]["file"] == "Transcription/midi/track-bass.swift-f0.candidates.json"
     candidates = read_candidates(candidates_file(paths, "bass", "swift-f0"))
     assert len(candidates.notes) + len(candidates.discarded) == len(BASS_EVENTS)
     assert candidates.mode == "monophonic" and candidates.instrument == "bass-4-string"
@@ -313,7 +313,7 @@ def test_a_closer_echo_of_the_lead_comes_back_when_the_sensitivity_goes_up(tmp_p
 
 def test_an_old_entry_without_candidates_cannot_be_adjusted_but_still_reads(tmp_path):
     paths = WorkPaths(tmp_path)
-    old = {"source": "track-bass", "file": "Transcripcion/midi/track-bass.notes.json", "instrument": "bass-4-string",
+    old = {"source": "track-bass", "file": "Transcription/midi/track-bass.notes.json", "instrument": "bass-4-string",
            "mode": "monophonic", "engine": "swift-f0", "notes": 3}
     record_track(paths, "bass", old)
     assert not has_candidates(old) and has_candidates({"candidates": {"swift-f0": {"file": "x"}}})
@@ -327,4 +327,4 @@ def test_the_backup_takes_the_candidates_of_the_engine_being_redone(tmp_path):
     paths = bass_work(tmp_path)
     transcribe(paths)
     target = backup_track_outputs(paths, "bass", engine="swift-f0")
-    assert (target / "Transcripcion" / "midi" / "track-bass.swift-f0.candidates.json").is_file()
+    assert (target / "Transcription" / "midi" / "track-bass.swift-f0.candidates.json").is_file()

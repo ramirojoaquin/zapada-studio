@@ -80,7 +80,7 @@ while not release.exists():
     time.sleep(0.05)
 if track == "guitar":
     sys.exit(1)
-write_notes_file(root / "Transcripcion" / "midi" / f"track-{{track}}.notes.json", f"track-{{track}}", {notes!r}, [])
+write_notes_file(root / "Transcription" / "midi" / f"track-{{track}}.notes.json", f"track-{{track}}", {notes!r}, [])
 reporter.done("transcribe-track")
 '''
 
@@ -174,7 +174,7 @@ def bar(window, index: int = 0):
 
 
 def saved_open_part(root: Path) -> str:
-    return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).open_part_track
+    return read_view_file(root / "Transcription" / VIEW_FILE_NAME).open_part_track
 
 
 def is_muted(window, track: str) -> bool:
@@ -436,7 +436,7 @@ def test_a_part_finished_by_transcribe_tracks_shows_its_notes_while_the_job_stil
     window.queue.jobs.append(job)
     window.queue.job_changed.emit(job)
     assert section.contents["bass"].transcription.state == LaneNotes.MISSING
-    write_notes_file(root / "Transcripcion" / "midi" / "track-bass.notes.json", "track-bass", BASS_NOTES, [])
+    write_notes_file(root / "Transcription" / "midi" / "track-bass.notes.json", "track-bass", BASS_NOTES, [])
     window.queue.job_changed.emit(job)
     assert section.contents["bass"].transcription.state == LaneNotes.HAS_NOTES
     qtbot.waitUntil(lambda: section.contents["bass"].notes is not None, timeout=10000)

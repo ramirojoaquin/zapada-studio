@@ -17,7 +17,7 @@ RANGE_MARGIN_SEMITONES = 0.5
 VOICED_CONFIDENCE = 0.5
 # Confidence from which a frame enters a note when segmenting. SwiftF0 calibrates it at 0.5 (VOICED_CONFIDENCE), but
 # in a separated, soft track the pitch comes out fine with a confidence of 0.3 to 0.6 (the cello of a rock work at -38
-# dBFS) and the segmentation discards it: see docs/app.md, "Cobertura de las notas".
+# dBFS) and the segmentation discards it: see docs/app.md, "Note coverage".
 NOTE_VOICING_THRESHOLD = 0.3
 # A note's intensity comes from its strongest frame compared with the track's strongest: 40 dB below (or more) is the
 # minimum intensity, as on the usual MIDI velocity scale.
@@ -28,7 +28,7 @@ DECIMALS = 2
 # Peak the track is brought to before SwiftF0. The model's confidence depends on the input level (not the silence gate,
 # which changes nothing): a curated unit of Others arrives low (the Winds of a funk work, peak at -20 dBFS) and every 3
 # or 4 dB of gain adds frames with voice without losing precision. With the peak at -1 dBFS every track enters at the
-# same level: see docs/app.md, "Vientos y violín de una obra de funk".
+# same level: see docs/app.md, "Winds and violin of a funk work".
 INPUT_PEAK = 10 ** (-1 / 20)
 
 

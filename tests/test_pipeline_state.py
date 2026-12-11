@@ -152,7 +152,7 @@ def test_changing_the_lyrics_language_outdates_the_lyrics(tmp_path):
     assert state.status == StageStatus.OUTDATED
     assert state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
     assert state.newer_input == paths.work_file
-    # The same language that was detected does not force redoing; the rest of obra.json stays the same.
+    # The same language that was detected does not force redoing; the rest of work.json stays the same.
     pipeline.record_lyrics_language(paths, "es")
     assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
     assert json.loads(paths.work_file.read_text())["title"] == "Obra"

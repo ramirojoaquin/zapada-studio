@@ -57,7 +57,7 @@ def test_missing_file_is_an_empty_history(tmp_path):
 
 
 def test_file_roundtrip(tmp_path):
-    path = tmp_path / "Transcripcion" / "practice.json"
+    path = tmp_path / "Transcription" / "practice.json"
     original = PracticeData(PracticeSettings(ClickSettings(True, 55, True, 2, 90.0), 45),
                             [stretch(0, 12.34, (1.5, 3.25), hits=5, wrong=1, chords_ok=4, chords_total=5)])
     write_practice_file(path, original)

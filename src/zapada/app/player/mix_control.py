@@ -308,7 +308,7 @@ class MixControlMixin:
         return (*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines)
 
     def known_track_ids(self) -> tuple[str, ...]:
-        """The mixer tracks and the recorded takes: everything that can have its M, S and volume in obra.json."""
+        """The mixer tracks and the recorded takes: everything that can have its M, S and volume in work.json."""
         return (*self.mix_track_ids(), *self._take_files)
 
     def _gain_names(self) -> tuple[str, ...]:

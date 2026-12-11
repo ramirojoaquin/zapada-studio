@@ -52,7 +52,7 @@ def open_piano(qtbot, window, tmp_path):
 
 
 def saved_panels(root):
-    return read_view_file(root / "Transcripcion" / VIEW_FILE_NAME).panels
+    return read_view_file(root / "Transcription" / VIEW_FILE_NAME).panels
 
 
 def open_visor_menu(qtbot, window):

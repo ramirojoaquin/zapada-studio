@@ -64,7 +64,7 @@ class ModeChoice:
 
 
 def read_mode(document: dict) -> ModeChoice | None:
-    """The mode saved in obra.json, or None if the work does not have one yet (works from before the modes)."""
+    """The mode saved in work.json, or None if the work does not have one yet (works from before the modes)."""
     stored = document.get("mode")
     if not isinstance(stored, dict) or stored.get("value") not in MODES:
         return None

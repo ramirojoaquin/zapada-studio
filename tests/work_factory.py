@@ -1,5 +1,5 @@
-"""A work folder with a valid obra.json for tests, built like the import builds it (fetch.build_work_document), so a
-change to the obra.json contract is made in one place."""
+"""A work folder with a valid work.json for tests, built like the import builds it (fetch.build_work_document), so a
+change to the work.json contract is made in one place."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,7 +13,7 @@ DEFAULT_PROBE = {"duration": 10.0, "fps": 0.0, "width": 0, "height": 0}
 
 
 def create_work(root: Path, kind: MediaKind = MediaKind.AUDIO, **fields) -> WorkPaths:
-    """A work at `root` with its Transcripcion folder and obra.json; `fields` replace or add keys of the document."""
+    """A work at `root` with its Transcription folder and work.json; `fields` replace or add keys of the document."""
     paths = WorkPaths(Path(root))
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     original = "Video/original.flac" if kind == MediaKind.AUDIO else "Video/original.mkv"

@@ -1,4 +1,4 @@
-"""Separated tracks of a work (Transcripcion/stems/) and their manifest. Contract in docs/formats.md.
+"""Separated tracks of a work (Transcription/stems/) and their manifest. Contract in docs/formats.md.
 
 It only uses the standard library so every environment can import it (the root and the separation engines).
 """

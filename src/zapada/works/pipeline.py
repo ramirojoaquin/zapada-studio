@@ -72,7 +72,7 @@ class StageStatus(Enum):
 
 
 # Why a done step became outdated without any input file changing: the lyrics were made in another language than the
-# one obra.json asks for.
+# one work.json asks for.
 OUTDATED_LYRICS_LANGUAGE = "lyrics-language-changed"
 
 
@@ -130,7 +130,7 @@ STAGES: tuple[Stage, ...] = (
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # On-demand steps are requested from the open work, stay out of "run what is missing" and get a row at the end of the
 # jobs panel once the queue had one of the work. The queue needs to know what they wait for: transcribing one track
-# (docs/formats.md, "Notas por pista") and the spectrogram of one track read the separated tracks; the mix proxy and
+# (docs/formats.md, "Notes per track") and the spectrogram of one track read the separated tracks; the mix proxy and
 # the exports wait for nothing (they use what the work already has).
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(MIX_PROXY_STAGE, is_in_remaining=False),
@@ -217,12 +217,12 @@ def separation_steps(wants_lyrics: bool = True, mode: str = MODE_BAND) -> list[s
 
 
 def is_video_wanted(document: dict) -> bool:
-    """Whether the video was requested at import (obra.json `is_video_wanted`; without the key, yes)."""
+    """Whether the video was requested at import (work.json `is_video_wanted`; without the key, yes)."""
     return document.get("is_video_wanted", True) is not False
 
 
 def is_lyrics_wanted(document: dict) -> bool:
-    """Whether transcribing the lyrics was requested at import (obra.json `is_lyrics_wanted`; without the key, yes)."""
+    """Whether transcribing the lyrics was requested at import (work.json `is_lyrics_wanted`; without the key, yes)."""
     return document.get("is_lyrics_wanted", True) is not False
 
 
@@ -303,7 +303,7 @@ class StageState:
 @dataclass(frozen=True)
 class WorkSnapshot:
     """What the state of every step reads besides file dates, read once so all the steps see the same moment:
-    obra.json, the mode (from obra.json or the pending file), the separation manifest, the curation of the SW tracks
+    work.json, the mode (from work.json or the pending file), the separation manifest, the curation of the SW tracks
     and whether curation.json has the curation of "other" (separate-others ran)."""
 
     document: dict
@@ -348,7 +348,7 @@ def score_track_inputs(paths: WorkPaths) -> list[Path]:
 
 def stage_files(paths: WorkPaths, stage: str, mode: str | None = None) -> tuple[list[Path], list[Path]]:
     """(outputs, inputs) of a step; the first output is the one that says whether the step is done. `mode` is the
-    work's mode as the caller read it (None: the one in obra.json): which parts transcribe-tracks writes depends on
+    work's mode as the caller read it (None: the one in work.json): which parts transcribe-tracks writes depends on
     it."""
     if stage == FETCH_STAGE:
         return [paths.work_file, paths.find_original() or paths.video_dir / "original.mkv", paths.audio_file], []
@@ -552,8 +552,8 @@ def expected_output_count(stage: str, outputs: list[Path]) -> int:
 
 
 def is_lyrics_language_changed(paths: WorkPaths, document: dict) -> bool:
-    """Whether the written lyrics do not match the language obra.json asks for (`lyrics_language`). An invalid value
-    in obra.json is logged and marks nothing: the step itself rejects it with its error when it runs."""
+    """Whether the written lyrics do not match the language work.json asks for (`lyrics_language`). An invalid value
+    in work.json is logged and marks nothing: the step itself rejects it with its error when it runs."""
     lyrics = read_lyrics_language(paths.lyrics_file)
     if lyrics is None:
         return False
@@ -726,7 +726,7 @@ def redo_impact(paths: WorkPaths, stage: str) -> RedoImpact:
 
 
 def backup_outputs(paths: WorkPaths, stage: str, now: datetime | None = None) -> Path | None:
-    """Copies what `stage` is about to replace to Transcripcion/backups/<date>-<step>/, keeping their paths relative to
+    """Copies what `stage` is about to replace to Transcription/backups/<date>-<step>/, keeping their paths relative to
     the work; returns the folder, or None if there was nothing to copy. Raises OSError if the copy fails."""
     files = redo_impact(paths, stage).backed_up
     if not files:
@@ -782,7 +782,7 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool,
 
 
 def stored_mode_document(paths: WorkPaths, document: dict) -> dict:
-    """`document` (obra.json) with the work's `mode` for `modes.read_mode`: its own or, while obra.json does not
+    """`document` (work.json) with the work's `mode` for `modes.read_mode`: its own or, while work.json does not
     exist yet (fetch goes on with the video), the one detection left in its pending file."""
     if "mode" in document or not paths.pending_mode_file.is_file():
         return document
@@ -790,13 +790,13 @@ def stored_mode_document(paths: WorkPaths, document: dict) -> dict:
 
 
 def read_stored_mode_document(paths: WorkPaths) -> dict:
-    """obra.json with the work's mode, its own or the pending one (`stored_mode_document`)."""
+    """work.json with the work's mode, its own or the pending one (`stored_mode_document`)."""
     return stored_mode_document(paths, read_work_document(paths))
 
 
 def record_mode(paths: WorkPaths, choice: ModeChoice) -> None:
-    """Stores the mode in obra.json; while there is no obra.json (detection runs while fetch downloads the video) it
-    leaves it in the pending file, which `fold_pending_mode` moves into obra.json once fetch writes it."""
+    """Stores the mode in work.json; while there is no work.json (detection runs while fetch downloads the video) it
+    leaves it in the pending file, which `fold_pending_mode` moves into work.json once fetch writes it."""
     if paths.work_file.is_file():
         update_work_document(paths, lambda document: document.update(mode=choice.to_payload()))
         paths.pending_mode_file.unlink(missing_ok=True)
@@ -806,8 +806,8 @@ def record_mode(paths: WorkPaths, choice: ModeChoice) -> None:
 
 
 def record_lyrics_language(paths: WorkPaths, language: str | None) -> None:
-    """Sets the lyrics language in obra.json (`lyrics_language`), or removes it with None so Whisper detects it.
-    Raises CodedError if the work has no obra.json."""
+    """Sets the lyrics language in work.json (`lyrics_language`), or removes it with None so Whisper detects it.
+    Raises CodedError if the work has no work.json."""
     def apply(document: dict) -> None:
         if language:
             document[LYRICS_LANGUAGE_KEY] = language

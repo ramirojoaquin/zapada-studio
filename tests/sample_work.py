@@ -34,7 +34,7 @@ def make_sample_work(root: Path) -> WorkPaths:
     paths.work_file.write_text(json.dumps({
         "version": 1, "id": "sample", "title": "Obra de prueba", "source_url": SOURCE_URL, "artist": "Banda",
         "duration": 1.0, "kind": "audio", "original": "Video/original.wav", "proxy": "/tmp/proxy.mp4",
-        "audio": "Transcripcion/audio.wav", "created": "2026-12-08T10:00:00+00:00"}), encoding="utf-8")
+        "audio": "Transcription/audio.wav", "created": "2026-12-08T10:00:00+00:00"}), encoding="utf-8")
     write_tone(paths.video_dir / "original.wav")
     write_tone(paths.audio_file)
     entries = []

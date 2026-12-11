@@ -12,7 +12,7 @@ verse can be left with none. Here they are completed like this:
 
 Then a single rule builds the lines that are shown (karaoke, voice viewer, multitrack and video export all read
 through `build_lyric_lines`): it merges tiny verses with their neighbor and splits lines that are too long
-(docs/formats.md, "Letra"). `lyrics.json` is not touched.
+(docs/formats.md, "Lyrics"). `lyrics.json` is not touched.
 """
 from __future__ import annotations
 

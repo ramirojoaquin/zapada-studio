@@ -77,7 +77,7 @@ def write_played(path: Path, events: list[dict], seconds: float = 4.0, dbfs: flo
 
 
 def make_work(root: Path, tracks: dict[str, float], seconds: float = 4.0) -> WorkPaths:
-    """Work with obra.json and tracks with the RMS level of manifest that each one asks for (stem_audio)."""
+    """Work with work.json and tracks with the RMS level of manifest that each one asks for (stem_audio)."""
     paths = create_work(root, title="Prueba")
     paths.stems_dir.mkdir(parents=True)
     entries = []
@@ -220,9 +220,9 @@ def test_backup_copies_the_track_notes_and_the_manifest(tmp_path):
     record_track(paths, "bass", {"notes": 0})
     target = backup_track_outputs(paths, "bass", datetime(2026, 12, 2, 10, 0, 0))
     assert target == paths.transcription_dir / "backups" / "20261202-100000-transcribe-track-bass"
-    assert (target / "Transcripcion" / "midi" / "track-bass.notes.json").is_file()
-    assert (target / "Transcripcion" / "midi" / "track-bass.mid").is_file()
-    assert (target / "Transcripcion" / "midi" / "tracks.json").is_file()
+    assert (target / "Transcription" / "midi" / "track-bass.notes.json").is_file()
+    assert (target / "Transcription" / "midi" / "track-bass.mid").is_file()
+    assert (target / "Transcription" / "midi" / "tracks.json").is_file()
 
 
 def test_arguments_name_the_track_for_the_queue(tmp_path):
@@ -250,7 +250,7 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     assert entry["engine"] == "swift-f0" and entry["engine_version"] == "0.3.0" and entry["stems"] == ["bass"]
     assert (engine.requests[0].range_low, engine.requests[0].range_high) == (26, 63)
     assert read_tracks_manifest(paths)["tracks"]["bass"] == entry
-    assert entry["file"] == "Transcripcion/midi/track-bass.notes.json"
+    assert entry["file"] == "Transcription/midi/track-bass.notes.json"
     midi_notes, _ = read_midi_file(paths.midi_file("track-bass"))
     assert [(note["pitch"], note["velocity"]) for note in midi_notes] == [(40, 102), (43, 76)]
     assert {message.channel for message in mido.MidiFile(str(paths.midi_file("track-bass"))).tracks[1]
@@ -430,10 +430,10 @@ def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_orig
     unit_file = paths.stems_dir / "heads" / "other" / "saxophone.flac"
     assert engine.calls == [(unit_file, False)]
     assert entry["source"] == "track-other-saxophone"
-    assert entry["file"] == "Transcripcion/midi/track-other-saxophone.notes.json"
+    assert entry["file"] == "Transcription/midi/track-other-saxophone.notes.json"
     assert entry["mode"] == "monophonic" and entry["notes"] == 1 and entry["dropped_out_of_range"] == 1
     assert entry["stems"] == ["other/saxophone"]
-    assert entry["origin"] == {"kind": "curated-unit", "files": ["Transcripcion/stems/heads/other/saxophone.flac"],
+    assert entry["origin"] == {"kind": "curated-unit", "files": ["Transcription/stems/heads/other/saxophone.flac"],
                                "unit": "other/saxophone", "name": "Saxo"}
     assert read_tracks_manifest(paths)["tracks"]["other/saxophone"] == entry
     document = json.loads(paths.notes_file("track-other-saxophone").read_text(encoding="utf-8"))
@@ -568,7 +568,7 @@ def test_the_real_engine_measures_a_section_and_picks_basic_pitch_for_it(tmp_pat
 def test_a_stem_and_the_drums_record_their_origin_too(tmp_path):
     paths = make_work(tmp_path / "obra", {"bass": -20.0})
     entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), FakeEngine([]))
-    assert entry["origin"] == {"kind": "stem", "files": ["Transcripcion/stems/bass.flac"]}
+    assert entry["origin"] == {"kind": "stem", "files": ["Transcription/stems/bass.flac"]}
 
 
 @pytest.mark.parametrize("track, instrument, code", [
@@ -590,7 +590,7 @@ def test_a_unit_backup_folder_uses_a_dash_instead_of_the_slash(tmp_path):
     paths.notes_file("track-other-organ").write_text("{}", encoding="utf-8")
     target = backup_track_outputs(paths, "other/organ", datetime(2026, 12, 3, 10, 0, 0))
     assert target.name == "20261203-100000-transcribe-track-other-organ"
-    assert (target / "Transcripcion" / "midi" / "track-other-organ.notes.json").is_file()
+    assert (target / "Transcription" / "midi" / "track-other-organ.notes.json").is_file()
 
 
 def plucked_string(frequency: float, seconds: float) -> np.ndarray:

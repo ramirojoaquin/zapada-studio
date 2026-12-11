@@ -168,7 +168,7 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
     options = parser.parse_args(arguments)
 
-    # Only audio.wav is needed: it runs while fetch is still on the video, before obra.json exists.
+    # Only audio.wav is needed: it runs while fetch is still on the video, before work.json exists.
     paths = WorkPaths(options.work_dir.expanduser().resolve())
     reporter = ProgressReporter()
     reporter.plan(PLAN)

@@ -32,9 +32,9 @@ OMR_NOTES = AUDIO_NOTES[:2]
 
 
 def make_work(root: Path) -> Path:
-    transcription = root / "Transcripcion"
+    transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
-    (transcription / "obra.json").write_text(json.dumps({"title": root.name, "duration": 70.0}), encoding="utf-8")
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 70.0}), encoding="utf-8")
     for name, notes in (("audio", AUDIO_NOTES), ("omr", OMR_NOTES)):
         (transcription / "midi" / f"{name}.notes.json").write_text(
             json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
@@ -148,7 +148,7 @@ def test_the_visibility_of_the_bar_is_saved_per_work(qtbot, view, tmp_path):
     assert view.statistics_bar.isVisibleTo(view.stage.roll_part)
     toolbar.statistics_action.setChecked(False)
     assert not view.statistics_bar.isVisibleTo(view.stage.roll_part)
-    assert read_view_file(root / "Transcripcion" / "view.json").is_statistics_visible is False
+    assert read_view_file(root / "Transcription" / "view.json").is_statistics_visible is False
     view.close_work()
     view.open_work(root)
     wait_for_notes(qtbot, view)

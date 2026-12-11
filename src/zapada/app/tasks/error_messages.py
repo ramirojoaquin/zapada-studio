@@ -259,6 +259,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "package-unsafe-entry": lambda: translate("Errors", "The package has an unsafe entry ({entry}) and was not opened"),
     "package-unwritable": lambda: translate("Errors", "Could not create the work in {path}"),
     "work-file-unreadable": lambda: translate("Errors", "Could not read the work file {path}"),
+    "work-layout-conflict": lambda: translate(
+        "Errors", "The work {path} has both a Transcripcion and a Transcription folder: keep only one"),
     "tempo-map-unreadable": lambda: translate("Errors", "Could not read the tempo map {path}"),
     "write-midi-failed": lambda: translate("Errors", "Transkun could not write the MIDI file"),
     "step-not-run": lambda: translate("Errors", "Not run: a step it needs failed"),

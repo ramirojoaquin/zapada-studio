@@ -1,4 +1,4 @@
-"""MIDI audio of each transcribed part (docs/app.md, "Sonido de cada instrumento"; docs/formats.md, "Renders de las
+"""MIDI audio of each transcribed part (docs/app.md, "Sound of each instrument"; docs/formats.md, "Renders de las
 partes"): the active notes of each lane are rendered with the sound of its sheet (zapada.audio.instrument_sounds) to a
 FLAC next to its stems, with the same rate and the same length, so the mixer adds them as one more track.
 
@@ -58,7 +58,7 @@ RENDERS_DIR_NAME = "renders"
 RENDER_SUFFIX = ".flac"
 KEY_LENGTH = 16
 STEP_ID = "render-parts"
-# Measured in docs/app.md ("Sonido de cada instrumento"): each render is a single-core process; FluidSynth uses 66 MB
+# Measured in docs/app.md ("Sound of each instrument"): each render is a single-core process; FluidSynth uses 66 MB
 # and sfizz with a large SFZ 700 MB (the piano) to 1.5 GB (the Caveman Cosmonaut synthesizer). With 4 at a time the
 # whole work's render is dominated by the longest part and cores stay free for the app and for whatever the person has
 # open.
@@ -305,7 +305,7 @@ def render_parts(work_root: Path, tracks: list[str] | None = None,
 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="render-parts", description="Renderiza el MIDI de las partes de una obra.")
-    parser.add_argument("work", type=Path, help="carpeta de la obra (la que tiene Transcripcion/)")
+    parser.add_argument("work", type=Path, help="carpeta de la obra (la que tiene Transcription/)")
     parser.add_argument("--part", action="append", dest="tracks", help="solo esta pista (se puede repetir)")
     options = parser.parse_args(arguments)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)

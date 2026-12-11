@@ -54,7 +54,7 @@ def peaks_file(paths: WorkPaths, track: str) -> Path:
 
 
 def source_stamp(paths: WorkPaths, audio_file: Path) -> dict:
-    """The audio file a cache was computed from (relative to Transcripcion/), its size and its modification time: the
+    """The audio file a cache was computed from (relative to Transcription/), its size and its modification time: the
     cache is valid while the three match."""
     status = audio_file.stat()
     return {"source": audio_file.relative_to(paths.transcription_dir).as_posix(), "source_size": status.st_size,

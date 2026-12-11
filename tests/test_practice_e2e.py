@@ -81,7 +81,7 @@ def test_the_practice_panel_turns_on_the_click_and_is_saved_in_practice_json(qtb
     click(panel.click_check.switch)
     assert view.controller.click_settings().is_enabled
     view.practice_journal.close()
-    saved = json.loads((tmp_path / "obra" / "Transcripcion" / "practice.json").read_text(encoding="utf-8"))
+    saved = json.loads((tmp_path / "obra" / "Transcription" / "practice.json").read_text(encoding="utf-8"))
     assert saved["settings"]["click"]["is_enabled"] is True
 
 
@@ -110,12 +110,12 @@ def test_the_tolerance_of_a_loop_is_saved_in_the_loop_and_right_click_goes_back_
     spin = view.wait_panel.tolerance_spin
     spin.setValue(80)
     assert view.markers.find_loop(1.0, 3.0).tolerance_ms == 80
-    markers = json.loads((tmp_path / "obra" / "Transcripcion" / "markers.json").read_text(encoding="utf-8"))
+    markers = json.loads((tmp_path / "obra" / "Transcription" / "markers.json").read_text(encoding="utf-8"))
     assert markers["loops"][0]["tolerance_ms"] == 80
     right_click(spin)
     assert spin.value() == 30
     assert view.markers.find_loop(1.0, 3.0).tolerance_ms is None
-    markers = json.loads((tmp_path / "obra" / "Transcripcion" / "markers.json").read_text(encoding="utf-8"))
+    markers = json.loads((tmp_path / "obra" / "Transcription" / "markers.json").read_text(encoding="utf-8"))
     assert "tolerance_ms" not in markers["loops"][0]
 
 

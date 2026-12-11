@@ -1,4 +1,4 @@
-"""Mixer state of a work (the `mix` key of obra.json): volumes, M, S, expanded families, Play along with its mode and
+"""Mixer state of a work (the `mix` key of work.json): volumes, M, S, expanded families, Play along with its mode and
 guide level. Contract in docs/formats.md. The rule of what sounds lives here too: the gain of each track file (the
 separated tracks and the curated units of Other), the presets and when the original audio is valid. No Qt.
 
@@ -43,7 +43,7 @@ MIX_HISTORY_MERGE_SECONDS = 1.0
 
 class PartMode(StrEnum):
     """How the musician's part sounds with Play along on: Muted, or Guide at `guide_percent` (the value is what
-    obra.json stores)."""
+    work.json stores)."""
 
     MUTED = "silenced"
     GUIDE = "guide"
@@ -155,7 +155,7 @@ def _read_your_part(part: dict) -> YourPart:
 
 
 def read_mix_state(document: dict) -> MixState:
-    """The state stored in obra.json; without the `mix` key (works saved before the mixer) it is the default state.
+    """The state stored in work.json; without the `mix` key (works saved before the mixer) it is the default state.
     Raises CodedError ("mix-state-invalid") for any value or block that does not follow the contract."""
     raw = document.get("mix")
     if raw is None:
@@ -207,7 +207,7 @@ def volume_slider(track_id: str) -> str:
 
 
 class MixHistory:
-    """Mixer undo and redo for the session (not stored in obra.json). Each change that moves M, S, a volume or Play
+    """Mixer undo and redo for the session (not stored in work.json). Each change that moves M, S, a volume or Play
     along is a step; consecutive steps of the same slider within MIX_HISTORY_MERGE_SECONDS merge into one (dragging a
     volume undoes at once). Keeps the last MIX_HISTORY_LIMIT."""
 
@@ -269,7 +269,7 @@ class MixHistory:
 
 
 def save_mix_state(paths: WorkPaths, state: MixState) -> None:
-    """Writes the `mix` key of obra.json and keeps the rest of the document (zapada.works.work owns the file)."""
+    """Writes the `mix` key of work.json and keeps the rest of the document (zapada.works.work owns the file)."""
     update_work_document(paths, lambda document: document.update(mix=state.to_payload()))
 
 
