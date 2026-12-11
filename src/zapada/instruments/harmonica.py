@@ -85,12 +85,12 @@ def load_harmonica_layout(layout_name: str) -> HarmonicaLayout:
     table = read_data_file(file_name)
     kind = table.get("kind")
     if kind not in HARMONICA_KINDS:
-        raise InstrumentDataError(f"{file_name}: kind debe ser uno de {HARMONICA_KINDS}, no {kind!r}")
+        raise InstrumentDataError(f"{file_name}: kind must be one of {HARMONICA_KINDS}, not {kind!r}")
     if table.get("key") != "C":
-        raise InstrumentDataError(f"{file_name}: la disposición se escribe en Do (key = \"C\")")
+        raise InstrumentDataError(f"{file_name}: the layout is written in C (key = \"C\")")
     holes = tuple((entry["number"], parse_note(entry["blow"]), parse_note(entry["draw"])) for entry in table["hole"])
     if [hole for hole, _, _ in holes] != list(range(1, len(holes) + 1)):
-        raise InstrumentDataError(f"{file_name}: los agujeros deben ir numerados de 1 en adelante, sin saltos")
+        raise InstrumentDataError(f"{file_name}: the holes must be numbered from 1 on, without gaps")
     notes_by_hole = {hole: (blow_midi, draw_midi) for hole, blow_midi, draw_midi in holes}
     bends = []
     for entry in table.get("bend", []):
@@ -101,11 +101,11 @@ def load_harmonica_layout(layout_name: str) -> HarmonicaLayout:
 
 
 def _check_bend(bend: _Bend, notes_by_hole: dict[int, tuple[int, int]], kind: str, file_name: str) -> None:
-    context = f"{file_name}: técnica {bend.kind!r} del agujero {bend.hole}"
+    context = f"{file_name}: technique {bend.kind!r} of hole {bend.hole}"
     if kind != "diatonic":
-        raise InstrumentDataError(f"{context}: solo la diatónica tiene bendas modeladas")
+        raise InstrumentDataError(f"{context}: only the diatonic has modeled bends")
     if bend.hole not in notes_by_hole:
-        raise InstrumentDataError(f"{context}: el agujero no existe")
+        raise InstrumentDataError(f"{context}: the hole does not exist")
     blow_midi, draw_midi = notes_by_hole[bend.hole]
     if bend.kind == "draw":
         is_valid = max(blow_midi + 1, draw_midi - 3) <= bend.midi < draw_midi
@@ -116,15 +116,15 @@ def _check_bend(bend: _Bend, notes_by_hole: dict[int, tuple[int, int]], kind: st
     elif bend.kind == "overdraw":
         is_valid = draw_midi < blow_midi and bend.midi == blow_midi + 1
     else:
-        raise InstrumentDataError(f"{context}: tipo no válido; debe ser {BEND_KINDS + ADVANCED_KINDS}")
+        raise InstrumentDataError(f"{context}: invalid kind; it must be one of {BEND_KINDS + ADVANCED_KINDS}")
     if not is_valid:
-        raise InstrumentDataError(f"{context}: la nota no corresponde a esa técnica en ese agujero")
+        raise InstrumentDataError(f"{context}: the note does not match that technique on that hole")
 
 
 def key_offset(key_name: str) -> int:
     """Semitones the harmonica of that key is shifted from the C one, along the shortest path."""
     if key_name not in PITCH_CLASS_BY_KEY:
-        raise ValueError(f"tonalidad de armónica no válida: {key_name!r}")
+        raise ValueError(f"invalid harmonica key: {key_name!r}")
     pitch_class = PITCH_CLASS_BY_KEY[key_name]
     return pitch_class if pitch_class <= 6 else pitch_class - 12
 
@@ -176,7 +176,7 @@ def suggest_harmonica_key(midis: list[int] | tuple[int, ...], layout_name: str =
 
     Each distinct pitch is tested once and weighs as much as it repeats (a long melody has few pitches)."""
     if not midis:
-        raise ValueError("una melodía vacía no tiene tonalidad sugerida")
+        raise ValueError("an empty melody has no suggested key")
     counts = Counter(midis)
     best_key, best_fraction = KEY_NAMES[0], -1.0
     for key_name in KEY_NAMES:

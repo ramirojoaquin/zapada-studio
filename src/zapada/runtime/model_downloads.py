@@ -170,7 +170,7 @@ def _probe(url: str) -> tuple[int, bool]:
             if response.status == 206:
                 return int(response.headers["Content-Range"].rsplit("/", 1)[1]), True
             return int(response.headers.get("Content-Length") or 0), False
-    return _retrying(ask, f"consulta de {url}")
+    return _retrying(ask, f"query of {url}")
 
 
 class _Progress:
@@ -218,7 +218,7 @@ def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Pr
         position = start
         with _open(url, (start, end)) as response, partial.open("r+b") as target:
             if response.status != 206:
-                raise urllib.error.URLError(f"el servidor no respondió el rango {start}-{end}")
+                raise urllib.error.URLError(f"the server did not answer the range {start}-{end}")
             target.seek(start)
             for block in iter(lambda: response.read(BLOCK_BYTES), b""):
                 target.write(block)
@@ -226,7 +226,7 @@ def _download_chunk(url: str, partial: Path, start: int, end: int, progress: _Pr
                 counted += len(block)
                 progress.add(len(block))
         if position != end + 1:
-            raise urllib.error.URLError(f"el rango {start}-{end} llegó incompleto")
+            raise urllib.error.URLError(f"the range {start}-{end} arrived incomplete")
 
     _retrying(fetch, f"trozo {start}-{end}")
 
@@ -281,24 +281,24 @@ def _download_sequential(url: str, partial: Path, size: int, is_resumable: bool,
                     stream.write(block)
                     progress.add(len(block))
 
-    _retrying(fetch, f"descarga de {url}")
+    _retrying(fetch, f"download of {url}")
 
 
 def _download_from(url: str, model_file: ModelFile, partial: Path, progress: ProgressCallback,
                    connections: int) -> None:
     size, is_ranged = _probe(url)
     if size and size != model_file.size:
-        raise _SourceFailure(f"{url} mide {size} bytes y se esperaban {model_file.size}")
+        raise _SourceFailure(f"{url} is {size} bytes and {model_file.size} were expected")
     if is_ranged and model_file.size >= PARALLEL_MIN_BYTES and connections > 1:
         _download_parallel(url, partial, model_file.size, progress, connections)
     else:
         _download_sequential(url, partial, model_file.size, is_ranged, progress)
     if partial.stat().st_size != model_file.size:
-        raise _SourceFailure(f"{url} entregó {partial.stat().st_size} bytes y se esperaban {model_file.size}")
+        raise _SourceFailure(f"{url} delivered {partial.stat().st_size} bytes and {model_file.size} were expected")
     if file_sha256(partial) != model_file.sha256:
         partial.unlink()
         _state_path(partial).unlink(missing_ok=True)
-        raise _SourceFailure(f"{url} no entregó el archivo oficial (sha256 distinto)", is_hash_mismatch=True)
+        raise _SourceFailure(f"{url} did not deliver the official file (different sha256)", is_hash_mismatch=True)
 
 
 def download_model_file(model_file: ModelFile, directory: Path, on_bytes: ProgressCallback,

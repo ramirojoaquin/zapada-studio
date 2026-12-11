@@ -109,7 +109,7 @@ def read_manifest(path: Path) -> StemsManifest:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload["version"] != MANIFEST_VERSION:
-            raise CodedError("stems-unreadable", f"versión {payload['version']}", path=str(path))
+            raise CodedError("stems-unreadable", f"version {payload['version']}", path=str(path))
         return StemsManifest(
             int(payload["sample_rate"]),
             [StemEntry(str(stem["name"]), str(stem["file"]), str(stem["model"]), float(stem["rms_dbfs"]))

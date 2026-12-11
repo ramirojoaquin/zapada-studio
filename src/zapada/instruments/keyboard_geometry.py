@@ -68,7 +68,7 @@ UNIT_LAYOUT = _build_unit_layout()
 
 def _check_pitch(pitch: int) -> None:
     if not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
-        raise GeometryError(f"Altura fuera de rango (21 a 108): {pitch}")
+        raise GeometryError(f"Pitch out of range (21 to 108): {pitch}")
 
 
 def unit_left_edge(pitch: int) -> float:
@@ -118,9 +118,9 @@ class ManualAlignment:
         _check_pitch(self.left_pitch)
         _check_pitch(self.right_pitch)
         if unit_right_edge(self.right_pitch) <= unit_left_edge(self.left_pitch):
-            raise GeometryError("La referencia derecha debe quedar a la derecha de la izquierda")
+            raise GeometryError("The right reference must be to the right of the left one")
         if self.right_x <= self.left_x:
-            raise GeometryError("right_x debe ser mayor que left_x")
+            raise GeometryError("right_x must be greater than left_x")
 
     @classmethod
     def from_dict(cls, document: dict) -> ManualAlignment:
@@ -133,7 +133,7 @@ class ManualAlignment:
         except (KeyError, TypeError, ValueError) as error:
             if isinstance(error, GeometryError):
                 raise
-            raise GeometryError(f"Alineación manual inválida: {error}") from error
+            raise GeometryError(f"Invalid manual alignment: {error}") from error
 
     def to_dict(self) -> dict:
         return {
@@ -159,7 +159,7 @@ class KeyGeometry:
 
     def __init__(self, width: float, origin: float, scale: float, mode: str = "full") -> None:
         if width <= 0 or scale <= 0:
-            raise GeometryError("El ancho y la escala deben ser positivos")
+            raise GeometryError("The width and the scale must be positive")
         self.width = float(width)
         self.origin = origin
         self.scale = scale
@@ -225,7 +225,7 @@ def build_geometry(mode: str, width: float, manual: ManualAlignment | None,
     Only the x and width of `video_rect` matter; without it the video is assumed to fill the whole width.
     """
     if mode not in KEYBOARD_MODES:
-        raise GeometryError(f"Modo de teclado desconocido: {mode}")
+        raise GeometryError(f"Unknown keyboard mode: {mode}")
     rect = video_rect or VideoRect(0.0, 0.0, width, 0.0)
     if mode == "manual" and manual is not None:
         return KeyGeometry.manual(width, manual, rect)

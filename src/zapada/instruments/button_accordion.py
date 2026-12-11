@@ -55,9 +55,9 @@ class AccordionButton:
 def load_buttons(system: str, row_count: int) -> tuple[AccordionButton, ...]:
     """The buttons of a system (C or B) of 3 or 5 rows, by row and from low to high."""
     if system not in SYSTEMS:
-        raise ValueError(f"sistema de acordeón desconocido: {system!r}")
+        raise ValueError(f"unknown accordion system: {system!r}")
     if row_count not in ROW_COUNTS:
-        raise ValueError(f"filas de acordeón no válidas: {row_count}")
+        raise ValueError(f"invalid accordion rows: {row_count}")
     buttons = []
     for row in range(1, row_count + 1):
         offset = ROW_OFFSETS[system][row - 1]
@@ -87,7 +87,7 @@ def assign_buttons(midis: list[int] | tuple[int, ...], system: str = DEFAULT_SYS
     for midi in midis:
         options = buttons_for(system, row_count, midi)
         if not options:
-            raise ValueError(f"la nota {midi} no existe en el acordeón de botones")
+            raise ValueError(f"the note {midi} does not exist on the button accordion")
         states.append(options)
     chosen = cheapest_path(states, lambda button: 0.0, hand_distance)
     return tuple((options[index], tuple(button for button in options if button is not options[index]))

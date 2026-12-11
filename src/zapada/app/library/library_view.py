@@ -328,7 +328,7 @@ class LibraryView(QWidget):
         self.model = LibraryModel(self)
         self.thumbnails = ThumbnailMaker(self.model, self)
         self.destroyed.connect(self.thumbnails.stop)
-        self.scan_task = LatestTask("buscar las obras", self)
+        self.scan_task = LatestTask("find the works", self)
         self.scan_task.finished.connect(self._on_works_found)
         self.scan_task.failed.connect(self._on_scan_failed)
         title = QLabel()

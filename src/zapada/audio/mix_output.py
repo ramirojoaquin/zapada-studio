@@ -54,7 +54,7 @@ class NullStream:
 
     def start(self) -> None:
         self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name="salida-nula-de-la-mezcla", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="mix-null-output", daemon=True)
         self._thread.start()
 
     def _run(self) -> None:
@@ -152,7 +152,7 @@ class MixOutput:
         if self._callback_started.wait(CALLBACK_THREAD_WAIT_SECONDS):
             self.scheduling = make_thread_realtime(self._callback_thread_id)
         else:
-            logger.warning("El callback de la mezcla no arrancó en %.0f s: sigue con prioridad normal",
+            logger.warning("The mix callback did not start in %.0f s: it keeps the normal priority",
                            CALLBACK_THREAD_WAIT_SECONDS)
 
     def stop(self) -> None:

@@ -1,5 +1,5 @@
-"""MIDI audio of each transcribed part (docs/app.md, "Sound of each instrument"; docs/formats.md, "Renders de las
-partes"): the active notes of each lane are rendered with the sound of its sheet (zapada.audio.instrument_sounds) to a
+"""MIDI audio of each transcribed part (docs/app.md, "Sound of each instrument"; docs/formats.md, "Renders of the
+parts"): the active notes of each lane are rendered with the sound of its sheet (zapada.audio.instrument_sounds) to a
 FLAC next to its stems, with the same rate and the same length, so the mixer adds them as one more track.
 
 The render stays in the cache `midi/renders/<source>.<key>.flac`; the key sums up everything that changes the audio (the
@@ -95,7 +95,7 @@ def list_note_parts(work_root: Path) -> list[NotePart]:
                       families.get(lane.track, ""), lane.audio_file)
              for lane in build_lanes(paths.root, parts) if lane.has_notes]
     # A section's lines are not lanes, but their MIDI sounds in their place in the mixer (and completes a section when
-    # Yo toco chooses a line that is not clean).
+    # Play along chooses a line that is not clean).
     lines = [NotePart(part.track, part.notes_source, paths.notes_file(part.notes_source), part.instrument, part.family,
                       line_audio_file(paths, part.section, part.line))
              for part in parts if part.line and part.has_notes]
@@ -255,7 +255,7 @@ def render_part(paths: WorkPaths, part: NotePart, sample_rate: int) -> Path:
         os.replace(partial, final)
     for stale in stale_renders(paths, part, final):
         stale.unlink(missing_ok=True)
-    logger.info("Render de %s con %s: %s", part.track, sound.describe(), final.name)
+    logger.info("Rendered %s with %s: %s", part.track, sound.describe(), final.name)
     return final
 
 
@@ -289,7 +289,7 @@ def render_parts(work_root: Path, tracks: list[str] | None = None,
             try:
                 rendered[part.track] = future.result()
             except CodedError as error:
-                logger.error("No se pudo renderizar %s: %s", part.track, error)
+                logger.error("Could not render %s: %s", part.track, error)
                 failures.append(error)
             if reporter is not None:
                 reporter.update(STEP_ID, len(rendered) + len(failures), len(parts), "tracks")
@@ -304,9 +304,9 @@ def render_parts(work_root: Path, tracks: list[str] | None = None,
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="render-parts", description="Renderiza el MIDI de las partes de una obra.")
-    parser.add_argument("work", type=Path, help="carpeta de la obra (la que tiene Transcription/)")
-    parser.add_argument("--part", action="append", dest="tracks", help="solo esta pista (se puede repetir)")
+    parser = argparse.ArgumentParser(prog="render-parts", description="Renders the MIDI of the parts of a work.")
+    parser.add_argument("work", type=Path, help="work folder (the one that holds Transcription/)")
+    parser.add_argument("--part", action="append", dest="tracks", help="only this track (can be repeated)")
     options = parser.parse_args(arguments)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     reporter = ProgressReporter()

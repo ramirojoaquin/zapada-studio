@@ -130,5 +130,5 @@ def read_downbeats(path: Path | None) -> list[float]:
     try:
         return sorted(downbeat.time for downbeat in read_markers_file(Path(path)).downbeats)
     except CodedError as error:
-        logger.warning("No se pudieron leer los tiempos fuertes de %s: %s", path, error)
+        logger.warning("Could not read the downbeats of %s: %s", path, error)
         return []

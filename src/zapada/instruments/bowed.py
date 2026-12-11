@@ -90,7 +90,7 @@ def assign_bowed(midis: Sequence[int], open_strings: Sequence[int],
             options = tuple(option for option in options
                             if option.open or option.position == fixed_position) or options
         if not options:
-            raise ValueError(f"la nota {midi} no se puede tocar en estas cuerdas al aire {tuple(open_strings)}")
+            raise ValueError(f"the note {midi} cannot be played on these open strings {tuple(open_strings)}")
         states.append(options)
     if not states:
         return ()

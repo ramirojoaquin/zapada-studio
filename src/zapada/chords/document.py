@@ -106,7 +106,7 @@ def read_chords_file(path: Path) -> ChordsDocument:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") != CHORDS_VERSION:
-            raise CodedError("chords-unreadable", f"versión {payload.get('version')}", path=str(path))
+            raise CodedError("chords-unreadable", f"version {payload.get('version')}", path=str(path))
         segments = [ChordSegment(float(entry["start"]), float(entry["end"]), str(entry["symbol"]), int(entry["root"]),
                                  None if entry["bass"] is None else int(entry["bass"]), str(entry["suffix"]))
                     for entry in payload["chords"]]

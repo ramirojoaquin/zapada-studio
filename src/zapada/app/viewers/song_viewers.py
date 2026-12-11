@@ -310,7 +310,7 @@ class SongViewers(QObject):
         try:
             self.lines = [] if path is None else read_lyric_lines(path)
         except CodedError as error:
-            logger.error("No se pudo leer la letra %s: %s", path, error)
+            logger.error("Could not read the lyrics %s: %s", path, error)
             self.message_posted.emit(self.tr("Could not read the lyrics: {error}").format(error=exception_text(error)))
             self.lines = []
         self.stage.karaoke.set_lines(self.lines)
@@ -351,7 +351,7 @@ class SongViewers(QObject):
         try:
             curve = read_pitch_curve(path) if stamp is not None else None
         except CodedError as error:
-            logger.error("No se pudo leer la curva de la voz %s: %s", path, error)
+            logger.error("Could not read the pitch curve of the vocals %s: %s", path, error)
             self.message_posted.emit(self.tr("Could not read the pitch of the voice: {error}").format(
                 error=exception_text(error)))
             curve = None

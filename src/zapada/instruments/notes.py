@@ -14,12 +14,12 @@ def parse_note(name: str) -> int:
     """Converts a name like "Bb3" or "F#5" into a MIDI number. Accepts sharps and flats."""
     match = _NOTE_PATTERN.match(name)
     if match is None:
-        raise ValueError(f"nota no válida: {name!r}")
+        raise ValueError(f"invalid note: {name!r}")
     letter, accidental, octave = match.groups()
     offset = {"#": 1, "b": -1, None: 0}[accidental]
     midi = (int(octave) + 1) * 12 + _PITCH_CLASS[letter] + offset
     if not MIDI_MIN <= midi <= MIDI_MAX:
-        raise ValueError(f"nota fuera del rango MIDI: {name!r}")
+        raise ValueError(f"note outside the MIDI range: {name!r}")
     return midi
 
 

@@ -221,7 +221,7 @@ class StaticStaff(QWidget):
                 return
             self._drawing = self._render(padding)
         except EngravingError as error:
-            logger.error("No se pudo dibujar el pentagrama fijo: %s", error)
+            logger.error("Could not draw the fixed staff: %s", error)
             self._drawing = None
             self._renderer = None
             self.update()

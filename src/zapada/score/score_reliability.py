@@ -31,7 +31,7 @@ def is_original_midi_quantized(path: Path) -> bool:
             _quantization_cache[key] = is_quantized(path)
         return _quantization_cache[key]
     except (OSError, EOFError, ValueError, KeyError, IndexError) as error:
-        logger.error("No se pudo leer el MIDI original %s para juzgar su cuantización: %s", path, error)
+        logger.error("Could not read the original MIDI %s to judge its quantization: %s", path, error)
         return False
 
 

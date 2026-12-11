@@ -73,7 +73,7 @@ class MarkersDocument(QObject):
         try:
             self.data = read_markers_file(self.path)
         except MarkersError as error:
-            logger.error("Recarga de marcadores fallida: %s", error)
+            logger.error("Reloading the markers failed: %s", error)
             self.error_occurred.emit(error.info)
             self._last_signature = signature
             return False

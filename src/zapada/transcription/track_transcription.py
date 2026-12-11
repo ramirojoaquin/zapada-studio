@@ -444,17 +444,18 @@ def has_curated_children(paths: WorkPaths, track: str) -> bool:
 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=TRACK_TRANSCRIPTION_STAGE,
-                                     description="Transcribe una pista separada según su instrumento")
-    parser.add_argument("work", type=Path, help="carpeta de la obra")
+                                     description="Transcribes a separated track for its instrument")
+    parser.add_argument("work", type=Path, help="work folder")
     parser.add_argument("--track", required=True,
-                        help="pista de stems.json (bass, lead_vocals, snare...), drums o una unidad curada "
+                        help="track of stems.json (bass, lead_vocals, snare...), drums or a curated unit "
                              "(other/saxophone)")
-    parser.add_argument("--instrument", required=True, help="id de la ficha de instrumento")
+    parser.add_argument("--instrument", required=True, help="id of the instrument entry")
     parser.add_argument("--engine",
-                        help="otro motor que el recomendado de la ficha (swift-f0, basic-pitch, transkun, yourmt3)")
+                        help="an engine other than the one the entry recommends (swift-f0, basic-pitch, transkun, "
+                             "yourmt3)")
     parser.add_argument("--instrument-choice", choices=INSTRUMENT_CHOICES, default=CHOICE_USER,
-                        help="quién eligió la ficha: user (a propósito, por omisión) o suggested (la sugerencia "
-                             "automática)")
+                        help="who chose the entry: user (on purpose, the default) or suggested (the automatic "
+                             "suggestion)")
     options = parser.parse_args(arguments)
     entry = transcribe_track(options.work, options.track, options.instrument, ProgressReporter(),
                              engine=options.engine, instrument_choice=options.instrument_choice)

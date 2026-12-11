@@ -81,11 +81,11 @@ def analyze_structure(paths: WorkPaths, reporter: ProgressReporter) -> Structure
         try:
             samples, duration = read_audio(paths.audio_file)
         except (OSError, RuntimeError, ValueError) as error:
-            raise CodedError("structure-failed", f"no se pudo leer {paths.audio_file.name}: {error}") from error
+            raise CodedError("structure-failed", f"could not read {paths.audio_file.name}: {error}") from error
     with reporter.step("features"):
         bars = compute_bar_features(samples, duration, read_measure_times(paths.score_dir))
     if bars.bar_count < 2:
-        raise CodedError("structure-failed", "el audio es demasiado corto para tener secciones")
+        raise CodedError("structure-failed", "the audio is too short to have sections")
     with reporter.step("boundaries"):
         edges = find_boundaries(bars.features)
     with reporter.step("labels"):
@@ -106,8 +106,8 @@ def analyze_structure(paths: WorkPaths, reporter: ProgressReporter) -> Structure
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="structure", description="Secciones de una obra desde su audio")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
+    parser = argparse.ArgumentParser(prog="structure", description="Sections of a work from its audio")
+    parser.add_argument("work_dir", type=Path, help="work folder")
     parser.add_argument(REPLACE_EDITED_ARGUMENT, action="store_true", help="pisar secciones corregidas a mano")
     options = parser.parse_args(arguments)
     paths = WorkPaths(options.work_dir.expanduser().resolve())

@@ -26,7 +26,7 @@ def test_violin_a_note_is_given_with_position_and_finger():
 
 
 def test_note_below_the_violin_raises_an_error():
-    with pytest.raises(ValueError, match="no se puede tocar"):
+    with pytest.raises(ValueError, match="cannot be played"):
         assign_bowed([parse_note("C3")], CATALOG.get("violin").strings)
 
 

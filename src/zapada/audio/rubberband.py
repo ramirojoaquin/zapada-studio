@@ -98,7 +98,7 @@ class RealtimeStretcher:
         self.channels = channels
         self._handle = self._library.rubberband_new(sample_rate, channels, R3_REALTIME_OPTIONS, time_ratio, pitch_scale)
         if not self._handle:
-            raise CodedError("mix-stretch-unavailable", "rubberband_new devolvió nulo")
+            raise CodedError("mix-stretch-unavailable", "rubberband_new returned null")
         global _open_count
         _open_count += 1
         self._library.rubberband_set_max_process_size(self._handle, block_frames)

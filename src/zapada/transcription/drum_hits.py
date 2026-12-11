@@ -378,7 +378,7 @@ def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
     analyzed track (what takes longest)."""
     unknown = sorted(set(stems) - set(LANE_BY_STEM))
     if unknown:
-        raise ValueError(f"pistas de batería desconocidas: {unknown}")
+        raise ValueError(f"unknown drum tracks: {unknown}")
     candidates = {}
     for stem, (samples, sample_rate) in stems.items():
         candidates[stem] = find_candidates(samples, sample_rate)

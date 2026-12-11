@@ -176,8 +176,8 @@ class AudioInput:
             raise
 
     def subscribe(self, listener: BlockListener) -> None:
-        """Empieza a repartirle bloques a `listener` (abre el dispositivo si era el primero). Si no abre, no queda
-        suscrito."""
+        """Starts handing blocks to `listener` (opening the device if it is the first one). If the device does not
+        open, the listener is not subscribed."""
         self._listeners.append(listener)
         if self._stream is None:
             try:

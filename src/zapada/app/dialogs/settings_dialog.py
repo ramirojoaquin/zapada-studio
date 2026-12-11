@@ -338,7 +338,7 @@ class SettingsDialog(QDialog):
                                                      "the microphone, and use the median offset."))
         self.tap_calibrate_button.clicked.connect(self.calibrate_latency_by_tapping)
         row_layout.addWidget(self.tap_calibrate_button)
-        self._calibration = LatestTask("calibración de la latencia de entrada", self)
+        self._calibration = LatestTask("calibrate the input latency", self)
         self._calibration.finished.connect(self._show_calibration_result)
         self._calibration.failed.connect(self._show_calibration_failure)
         enable_reset_on_right_click(self.latency_row, self._reset_latency, self.tr("not calibrated"))

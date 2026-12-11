@@ -124,7 +124,7 @@ class _Job(QRunnable):
         try:
             result = self.function(*self.args)
         except Exception as error:  # any job failure is logged and reported to the interface
-            logger.exception("Falló en segundo plano: %s (%s)", self.description, self.key)
+            logger.exception("Failed in the background: %s (%s)", self.description, self.key)
             relay.completed.emit(self.owner_ref, self.key, self.generation, None, str(error) or type(error).__name__)
             return
         relay.completed.emit(self.owner_ref, self.key, self.generation, result, "")

@@ -1,4 +1,4 @@
-"""Tracks panel, Yo toco and work chips with real clicks and keys on the whole window.
+"""Tracks panel, Play along and work chips with real clicks and keys on the whole window.
 
 The mix player is a double (tests/mix_player_double.py) with the F5a API: no test opens a sound device, and mpv runs
 with ao=null because of the offscreen platform.
@@ -192,7 +192,7 @@ def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tm
     control = mix(window).control
     assert control.isVisible() and not control.switch.isChecked()
     assert control.part_button.text() == "Choose my part"
-    # TRK-08: just opened everything sounds, with Yo toco off.
+    # TRK-08: just opened everything sounds, with Play along off.
     assert player(window).state.is_your_part_enabled is False
     assert player(window).calls == [("open_mix", "banda")]
 
@@ -499,7 +499,7 @@ def test_optimize_with_nothing_to_render_says_why_and_stays_idle(qtbot, window, 
     assert panel(window).optimize_button.text() == "Optimize" and panel(window).optimize_button.isEnabled()
 
 
-# Yo toco: switch, panel, mode, guide and keys (TRK-08 to TRK-10, TRK-15)
+# Play along: switch, panel, mode, guide and keys (TRK-08 to TRK-10, TRK-15)
 
 
 def test_switch_without_a_part_opens_the_panel_and_turns_on_after_choosing(qtbot, window, tmp_path):
@@ -680,8 +680,8 @@ def test_spanish_texts(qtbot, window, tmp_path):
 
 
 def test_the_play_along_button_names_the_part_in_the_current_language(qtbot, window, tmp_path):
-    """The Yo toco button names the part in the current language, also if the language changes with the work open: the
-    track name and the chosen instrument name are rebuilt like the rest of the text."""
+    """The Play along button names the part in the current language, also if the language changes with the work open:
+    the track name and the chosen instrument name are rebuilt like the rest of the text."""
     saved = MixState(your_part=YourPart("lead_vocals", PartMode.MUTED, 20, None), is_your_part_enabled=True)
     open_work(qtbot, window, make_band_work(tmp_path / "banda", mix=saved))
     control = mix(window).control

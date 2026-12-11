@@ -10,7 +10,7 @@ def pick_language(window_probabilities: list[dict[str, float]]) -> tuple[str, fl
     """Language with the highest sum of probabilities across windows, and its confidence (its average across
     windows)."""
     if not window_probabilities:
-        raise ValueError("no hay ventanas para detectar el idioma")
+        raise ValueError("no windows to detect the language")
     totals: dict[str, float] = {}
     for probabilities in window_probabilities:
         for language, probability in probabilities.items():

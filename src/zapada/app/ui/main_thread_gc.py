@@ -57,10 +57,10 @@ class MainThreadCollector(QObject):
 def install_main_thread_collector(application: QCoreApplication) -> MainThreadCollector:
     """Once per QApplication, from the main thread."""
     if threading.current_thread() is not threading.main_thread():
-        raise RuntimeError("La recolección de basura se instala desde el hilo principal")
+        raise RuntimeError("The garbage collection is installed from the main thread")
     existing = application.findChild(MainThreadCollector)
     if existing is not None:
         return existing
-    logger.info("Recolección de basura automática apagada: se recolecta en el hilo principal cada %d ms",
+    logger.info("Automatic garbage collection off: collecting on the main thread every %d ms",
                 COLLECT_INTERVAL_MS)
     return MainThreadCollector(application)

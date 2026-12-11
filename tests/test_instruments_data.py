@@ -83,21 +83,21 @@ def test_rejects_a_profile_without_a_source(tmp_path):
 def test_rejects_a_transposition_that_does_not_exist(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "woodwind", "transposition = -2", "transposition = -5")
-    with pytest.raises(InstrumentDataError, match="transposición no reconocida"):
+    with pytest.raises(InstrumentDataError, match="unknown transposition"):
         load_catalog.__wrapped__(data)
 
 
 def test_rejects_a_misspelled_note(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "keyboard", 'range_low = "A0"', 'range_low = "H0"')
-    with pytest.raises(InstrumentDataError, match="nota no válida"):
+    with pytest.raises(InstrumentDataError, match="invalid note"):
         load_catalog.__wrapped__(data)
 
 
 def test_rejects_a_family_that_does_not_match_the_file(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "keyboard", 'family = "keyboard"', 'family = "voice"')
-    with pytest.raises(InstrumentDataError, match="no coincide con el archivo"):
+    with pytest.raises(InstrumentDataError, match="does not match the file"):
         load_catalog.__wrapped__(data)
 
 
@@ -113,7 +113,7 @@ def test_rejects_repeated_ids(tmp_path):
 def test_rejects_a_field_without_a_source_covering_it(tmp_path):
     data = _copy_data(tmp_path)
     _replace_in_family(data, "fretted", "frets = 19", "frets = 19\nharmonic_base = \"E2\"")
-    with pytest.raises(InstrumentDataError, match="ningún fuente cubre"):
+    with pytest.raises(InstrumentDataError, match="no source covers"):
         load_catalog.__wrapped__(data)
 
 

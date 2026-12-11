@@ -224,14 +224,14 @@ def _replace(path: Path, old: str, new: str) -> None:
 def test_rejects_a_table_with_a_gap(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "quena.toml", 'note = "A4"', 'note = "Bb4"\nalternate = true')
-    with pytest.raises(InstrumentDataError, match="A4 necesita una digitación principal"):
+    with pytest.raises(InstrumentDataError, match="A4 needs one primary fingering"):
         load_fingering_table.__wrapped__("quena", data)
 
 
 def test_rejects_a_key_that_is_not_in_the_diagram(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "quena.toml", 'keys = ["thumb"]', 'keys = ["thumb", "rh4"]')
-    with pytest.raises(InstrumentDataError, match="no están en el diagrama"):
+    with pytest.raises(InstrumentDataError, match="are not in the diagram"):
         load_fingering_table.__wrapped__("quena", data)
 
 
@@ -247,12 +247,12 @@ def test_rejects_a_profile_whose_table_goes_out_of_range(tmp_path):
     _replace(data / "fingerings" / "quena.toml", 'low = "G4"', 'low = "F#4"')
     _replace(data / "fingerings" / "quena.toml", 'note = "G4"',
              'note = "F#4"\nregister = 1\nkeys = []\n\n[[fingering]]\nnote = "G4"')
-    with pytest.raises(InstrumentDataError, match="se sale del rango escrito"):
+    with pytest.raises(InstrumentDataError, match="goes beyond the written range"):
         load_catalog.__wrapped__(data)
 
 
 def test_rejects_fingering_table_outside_the_woodwinds(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "brass.toml", "musician_review = true", 'fingering_table = "flute"\nmusician_review = true')
-    with pytest.raises(InstrumentDataError, match="fingering_table solo va en una madera"):
+    with pytest.raises(InstrumentDataError, match="fingering_table only goes in a woodwind"):
         load_catalog.__wrapped__(data)

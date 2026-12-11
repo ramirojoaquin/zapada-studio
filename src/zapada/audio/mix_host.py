@@ -81,7 +81,7 @@ class MixHost:
             "open": self._open_output, "close": self._close_output,
         }
         if name not in handlers:
-            raise ValueError(f"Orden desconocida para el mezclador: {name}")
+            raise ValueError(f"Unknown command for the mixer: {name}")
         if self.output is None and name not in ("load", "unload"):
             logger.debug("No mix is loaded: the %s order is dropped", name)
             return None

@@ -71,7 +71,7 @@ class SpectrogramInfo:
 def read_spectrogram_info(path: Path) -> SpectrogramInfo:
     document = json.loads(path.read_text(encoding="utf-8"))
     if document.get("version") != 1:
-        raise ValueError(f"{path}: versión de cqt.json no soportada: {document.get('version')}")
+        raise ValueError(f"{path}: unsupported cqt.json version: {document.get('version')}")
     return SpectrogramInfo(
         duration=float(document["duration"]),
         pixels_per_second=float(document["pixelsPerSecond"]),
@@ -97,7 +97,7 @@ def read_tile_image(path: Path) -> QImage:
     """Reads and colors a tile; runs in a worker thread (QImage can be used outside the interface thread)."""
     gray = QImage(str(path))
     if gray.isNull():
-        raise ValueError(f"No se pudo cargar la tesela {path}")
+        raise ValueError(f"Could not load the tile {path}")
     return colorize_gray_image(gray)
 
 
@@ -114,7 +114,7 @@ class SpectrogramTiles(QObject):
         self.directory = directory
         self.info = info
         self._cache: OrderedDict[int, QImage | None] = OrderedDict()
-        self.tasks = KeyedTasks("cargar una tesela del espectrograma", self)
+        self.tasks = KeyedTasks("load a spectrogram tile", self)
         self.tasks.finished.connect(self._on_tile_read)
         self.tasks.failed.connect(self._on_tile_failed)
 
@@ -127,7 +127,7 @@ class SpectrogramTiles(QObject):
         try:
             return cls(directory, read_spectrogram_info(index))
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
-            logger.error("No se pudo leer %s: %s", index, error)
+            logger.error("Could not read %s: %s", index, error)
             return None
 
     def tile_image(self, index: int) -> QImage | None:
@@ -157,7 +157,7 @@ class SpectrogramTiles(QObject):
 
     def _on_tile_failed(self, index: int, message: str) -> None:
         """The failure is already in the worker thread log; it is remembered so it is not retried on every frame."""
-        logger.error("Tesela %s del espectrograma sin dibujar: %s", index, message)
+        logger.error("Spectrogram tile %s not drawn: %s", index, message)
         self._store(index, None)
 
     def visible_tile_indexes(self, start: float, end: float) -> range:

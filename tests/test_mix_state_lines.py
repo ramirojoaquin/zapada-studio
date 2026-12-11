@@ -1,4 +1,4 @@
-"""How the lines of a section (Chorus 1, Trumpet 2) sound in the mixer: by difference with their section, and Yo toco
+"""How the lines of a section (Chorus 1, Trumpet 2) sound in the mixer: by difference with their section, and Play along
 on a line that is not clean silences the whole section and makes the sibling lines sound in MIDI (docs/formats.md)."""
 from __future__ import annotations
 

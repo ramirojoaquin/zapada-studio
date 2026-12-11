@@ -128,7 +128,7 @@ def assign_bandoneon(midis: list[int] | tuple[int, ...]) -> tuple[BandoneonChoic
     for midi in midis:
         options = _candidates_for(midi, buttons)
         if not options:
-            raise ValueError(f"la nota {format_note(midi)} no existe en el bandoneón de 142 voces")
+            raise ValueError(f"the note {format_note(midi)} does not exist on the 142-voice bandoneon")
         candidates.append(options)
 
     best = [{candidate: (0.0, None) for candidate in candidates[0]}]

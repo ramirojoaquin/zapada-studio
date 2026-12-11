@@ -1,4 +1,4 @@
-"""Mixer track tree and Yo toco rules, without Qt."""
+"""Mixer track tree and Play along rules, without Qt."""
 from __future__ import annotations
 
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, YourPart, meter_gains, source_gains
@@ -54,7 +54,7 @@ def sw_curated(discarded: tuple[str, ...], *decisions: dict):
 
 
 def test_play_along_needs_two_kept_tracks_and_the_mixer_stays_to_recover_them():
-    """Yo toco only with at least 2 remaining tracks, in any mode; with a single one (a lone piano where the rest
+    """Play along only with at least 2 remaining tracks, in any mode; with a single one (a lone piano where the rest
     was discarded) the Tracks panel stays, to recover from Discarded or raise the Sensitivity."""
     others = tuple(name for name in STEMS_FROM_MIX if name != "piano")
     curated = sw_curated(others)

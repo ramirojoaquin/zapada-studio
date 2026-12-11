@@ -1,4 +1,4 @@
-# Fichas de la familia fretted. Generado desde el catálogo del prototipo; ver docs/instruments.md.
+# Entries of the fretted family. Generated from the prototype catalog; see docs/instruments.md.
 
 [[instrument]]
 id = "guitar"
@@ -210,8 +210,8 @@ name = "Ukelele"
 family = "fretted"
 description = "Reentrante (G aguda); soprano, concierto o tenor"
 icon = "assets/instruments/ukulele.svg"
-# Desde la cuerda grave de la afinación lineal (G3), no desde C4: con C4 la transcripción tiraba el La 3 y el Si 3
-# de un ukelele de G grave (docs/app.md, "Cobertura de las notas de Basic Pitch").
+# From the low string of the linear tuning (G3), not from C4: with C4 the transcription dropped the A3 and the B3
+# of a low G ukulele (docs/app.md, "Note coverage of Basic Pitch").
 range_low = "G3"
 range_high = "C6"
 transposition = 0

@@ -36,7 +36,7 @@ def test_each_choice_brings_alternatives_in_the_same_direction_and_the_other():
 
 
 def test_a_note_outside_the_layout_raises_an_error():
-    with pytest.raises(ValueError, match="no existe en el bandoneón"):
+    with pytest.raises(ValueError, match="does not exist on the 142-voice bandoneon"):
         assign_bandoneon([parse_note("C8")])
 
 

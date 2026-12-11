@@ -350,7 +350,7 @@ class MidiIO:
             lost = port_identity(self.output_name)
             self._close_output()
             self.output_error = ErrorInfo("midi-output-lost", {"port": lost}, str(error))
-            logger.error("Falló el envío MIDI a %s: %s", lost, error)
+            logger.error("MIDI send to %s failed: %s", lost, error)
 
     def silence_output(self) -> None:
         """Turns off all the notes on the output, on each channel something was sent on (pause cut, jump or close)."""
@@ -360,7 +360,7 @@ class MidiIO:
             for channel in sorted(self._channels_sent):
                 self._output.send(all_notes_off_message(channel))
         except (OSError, RuntimeError, SystemError) as error:
-            logger.error("Falló el corte de notas MIDI: %s", error)
+            logger.error("MIDI all notes off failed: %s", error)
 
     def _close_input(self) -> None:
         if self._input is not None:

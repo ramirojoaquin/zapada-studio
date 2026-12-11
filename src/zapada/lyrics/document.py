@@ -64,9 +64,9 @@ def build_word_syllables(word: dict, language: str) -> list[dict]:
     chars = word.get("chars") or []
     pieces = syllabify_for_language(text, language)
     if "".join(pieces) != text:
-        raise ValueError(f"el silabeo de {text!r} no conserva el texto")
+        raise ValueError(f"the syllables of {text!r} do not keep the text")
     if chars and len(chars) != len(text):
-        raise ValueError(f"{len(chars)} letras con tiempo para la palabra {text!r}")
+        raise ValueError(f"{len(chars)} timed letters for the word {text!r}")
     syllables = []
     position = 0
     for piece in pieces:
@@ -179,10 +179,10 @@ def read_lyrics_document(path: Path) -> dict | None:
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        LOGGER.warning("No se pudo leer la letra %s: %s", path, error)
+        LOGGER.warning("Could not read the lyrics %s: %s", path, error)
         return None
     if not isinstance(document, dict):
-        LOGGER.warning("La letra %s no es un objeto JSON", path)
+        LOGGER.warning("The lyrics %s are not a JSON object", path)
         return None
     return document
 

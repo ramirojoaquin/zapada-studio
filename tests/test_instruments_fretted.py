@@ -81,7 +81,7 @@ def test_capo_acts_as_the_open_string():
 
 
 def test_note_off_the_fretboard_raises_an_error():
-    with pytest.raises(ValueError, match="fuera del mástil"):
+    with pytest.raises(ValueError, match="off the neck"):
         assign_frets([[parse_note("C1")]], STANDARD, 19)
 
 

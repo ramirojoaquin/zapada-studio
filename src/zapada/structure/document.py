@@ -81,7 +81,7 @@ def read_structure_file(path: Path) -> StructureDocument:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") != STRUCTURE_VERSION:
-            raise CodedError("structure-unreadable", f"versión {payload.get('version')}", path=str(path))
+            raise CodedError("structure-unreadable", f"version {payload.get('version')}", path=str(path))
         sections = [Section(float(entry["start"]), float(entry["end"]), str(entry["label"]), str(entry["group"]),
                             int(entry["number"])) for entry in payload["sections"]]
         return StructureDocument(payload.get("is_edited") is True, sections)

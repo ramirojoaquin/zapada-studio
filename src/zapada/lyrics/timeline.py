@@ -224,11 +224,11 @@ def build_lyric_lines(document: dict) -> list[LyricLine]:
     shown."""
     verses = document.get("verses")
     if not isinstance(verses, list):
-        raise ValueError("lyrics.json no tiene la lista verses")
+        raise ValueError("lyrics.json has no verses list")
     raw_lines = []
     for verse in verses:
         if not isinstance(verse, dict):
-            raise ValueError("un verso de lyrics.json no es un objeto")
+            raise ValueError("a verse of lyrics.json is not an object")
         syllables = _raw_syllables(verse)
         if syllables:
             raw_lines.append((*_line_span(verse, syllables), syllables))

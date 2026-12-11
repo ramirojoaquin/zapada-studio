@@ -181,13 +181,13 @@ def export_audio(request: AudioExportRequest, reporter: ProgressReporter) -> lis
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=EXPORT_AUDIO_STAGE,
-                                     description="Exporta la mezcla y/o pistas separadas a audio")
+                                     description="Exports the mix, separated tracks or both to audio")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--format", choices=tuple(AUDIO_FORMATS), default=DEFAULT_FORMAT, dest="audio_format")
-    parser.add_argument("--mix", action="store_true", help="la mezcla actual en un archivo")
-    parser.add_argument("--track", action="append", default=[], help="una pista separada en su propio archivo")
+    parser.add_argument("--mix", action="store_true", help="the current mix in one file")
+    parser.add_argument("--track", action="append", default=[], help="a separated track in its own file")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
     add_mix_options(parser, is_export=True)

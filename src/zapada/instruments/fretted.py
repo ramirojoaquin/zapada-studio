@@ -156,7 +156,7 @@ def assign_frets(
         for midi in group:
             options = prefer_zone(candidate_positions(midi, tuning, max_fret, capo), zone)
             if not options:
-                raise ValueError(f"nota {midi} fuera del mástil de este instrumento")
+                raise ValueError(f"note {midi} is off the neck of this instrument")
             candidates.append(options)
         event_candidates.append(candidates)
     event_states = [_event_states(candidates) for candidates in event_candidates]

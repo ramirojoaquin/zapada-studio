@@ -1,5 +1,5 @@
 """Mixer end to end with real clicks: open by button, palette and shortcut, divider,
-maximize and restore, each strip control (M, S, fader, pan, Open, Yo toco) synchronized in both directions
+maximize and restore, each strip control (M, S, fader, pan, Open, Play along) synchronized in both directions
 with the lane, the master with the transport volume, what is saved in view.json and the meters with the real player
 (mpv with ao=null)."""
 from __future__ import annotations

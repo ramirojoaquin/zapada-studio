@@ -270,7 +270,7 @@ def save_hand_overrides(notes_path: Path, overrides: HandOverrideSet, notes: lis
 
 def main(arguments: list[str]) -> int:
     if len(arguments) != 3 or arguments[0] != "notes-to-midi":
-        print("Uso: python -m zapada.transcription.notes_io notes-to-midi <notes.json> <salida.mid>", file=sys.stderr)
+        print("Usage: python -m zapada.transcription.notes_io notes-to-midi <notes.json> <output.mid>", file=sys.stderr)
         return 2
     convert_notes_file_to_midi(Path(arguments[1]), Path(arguments[2]))
     return 0

@@ -95,7 +95,7 @@ class TunerDialog(QDialog):
         self._sample_rate = 0
         self._lock = threading.Lock()
         self._instruments = [instrument for instrument in load_catalog().instruments if instrument.tunings]
-        self._task = LatestTask("lectura del afinador", self)
+        self._task = LatestTask("read the tuner", self)
         self._task.finished.connect(self._show_reading)
         self._task.failed.connect(self._show_failure)
         self._timer = QTimer(self)

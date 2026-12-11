@@ -24,7 +24,7 @@ class ChunkedEmissionModel:
 
     def __init__(self, model, model_type: str, chunk_samples: int = CHUNK_SECONDS * SAMPLE_RATE) -> None:
         if model_type not in (MODEL_TYPE_TORCHAUDIO, MODEL_TYPE_HUGGINGFACE):
-            raise ValueError(f"tipo de modelo de alineación desconocido: {model_type}")
+            raise ValueError(f"unknown alignment model type: {model_type}")
         self.model = model
         self.model_type = model_type
         self.chunk_samples = chunk_samples

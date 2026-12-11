@@ -229,7 +229,7 @@ def _read_decisions(raw: list) -> _Decisions:
         key, action = str(decision["key"]), decision["action"]
         pair = DECISION_PAIRS.get(action)
         if pair is None:
-            raise ValueError(f"acción desconocida {action!r}")
+            raise ValueError(f"unknown action {action!r}")
         if pair == "membership":
             decisions.membership[key] = action
         elif pair == "fold":
@@ -279,7 +279,7 @@ def _recovered_track(discarded: dict) -> dict:
 
 def _unit_file(files: dict[str, str], key: str) -> str:
     if key not in files:
-        raise KeyError(f"la unidad {key} no tiene archivo en heads")
+        raise KeyError(f"the unit {key} has no file in heads")
     return files[key]
 
 
@@ -361,7 +361,7 @@ def read_curated_tracks(path: Path) -> CuratedTracks | None:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("version") not in READABLE_CURATION_VERSIONS:
-            raise ValueError(f"versión {payload.get('version')!r}")
+            raise ValueError(f"version {payload.get('version')!r}")
         required = ("user_decisions", *(MEGA_REQUIRED_FIELDS if "heads" in payload or "mix" not in payload else ()))
         missing = [name for name in required if name not in payload]
         if missing:
@@ -379,9 +379,9 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
     programming error (ValueError)."""
     pair = DECISION_PAIRS.get(action)
     if pair is None:
-        raise ValueError(f"acción desconocida {action!r}")
+        raise ValueError(f"unknown action {action!r}")
     if action == "answer" and not choice:
-        raise ValueError("una respuesta necesita el candidato elegido")
+        raise ValueError("an answer needs the chosen candidate")
     with file_lock(path):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -390,7 +390,7 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise CodedError("curation-unreadable", str(error), path=str(path)) from error
         if action == "recover" and key not in files and stem_of_key(key) is None:
-            raise ValueError(f"la cabeza {key} no guardó audio: no se puede recuperar")
+            raise ValueError(f"the head {key} kept no audio: it cannot be recovered")
         decision = {"key": key, "action": action, "at": (at or datetime.now()).isoformat(timespec="seconds")}
         if action == "answer":
             decision.update(choice=choice, instrument=instrument)

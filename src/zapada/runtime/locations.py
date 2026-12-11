@@ -135,17 +135,17 @@ def read_configured_paths(environ: Mapping[str, str] | None = None) -> dict[str,
     except FileNotFoundError:
         return {}
     except (OSError, tomllib.TOMLDecodeError) as error:
-        logger.warning("Configuración ilegible en %s: %s", path, error)
+        logger.warning("Unreadable configuration in %s: %s", path, error)
         return {}
     if not isinstance(table, dict):
-        logger.warning("La tabla [%s] de %s no es una tabla", PATHS_TABLE, path)
+        logger.warning("The [%s] table of %s is not a table", PATHS_TABLE, path)
         return {}
     configured: dict[str, Path] = {}
     for key, value in table.items():
         if key not in LOCATIONS_BY_KEY:
-            logger.warning("Ubicación desconocida %r en %s", key, path)
+            logger.warning("Unknown location %r in %s", key, path)
         elif not isinstance(value, str) or not Path(value).expanduser().is_absolute():
-            logger.warning("La ubicación %r de %s debe ser una ruta absoluta (texto): %r", key, path, value)
+            logger.warning("The location %r of %s must be an absolute path (text): %r", key, path, value)
         else:
             configured[key] = Path(value).expanduser()
     return configured
@@ -178,9 +178,9 @@ def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str]
     """Rewrites the `[paths]` table of config.toml with `paths` (replacing the previous one) atomically."""
     for key, value in paths.items():
         if key not in LOCATIONS_BY_KEY:
-            raise KeyError(f"Ubicación desconocida: {key}")
+            raise KeyError(f"Unknown location: {key}")
         if not Path(value).is_absolute():
-            raise ValueError(f"La ubicación {key} debe ser una ruta absoluta: {value}")
+            raise ValueError(f"The location {key} must be an absolute path: {value}")
     target = config_file(environ)
     target.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"[{PATHS_TABLE}]"] + [f"{key} = {json.dumps(str(value), ensure_ascii=False)}"

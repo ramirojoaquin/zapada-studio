@@ -1,5 +1,5 @@
-"""What each instrument sheet's MIDI sounds with: the only place that decides it (docs/app.md, "Sonido de cada
-instrumento").
+"""What each instrument sheet's MIDI sounds with: the only place that decides it (docs/app.md, "Sound of each
+instrument").
 
 Each sheet (or, if the sheet is generic, its part's family) has a sound: a sampled instrument in SFZ, rendered with
 sfizz, and as an always available fallback a General MIDI program, rendered with FluidSynth and the system soundfont.
@@ -245,7 +245,7 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
     - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined with their
       `samples_dir`."""
     if sound.sfz is None:
-        raise ValueError("el sonido no tiene SFZ para preparar")
+        raise ValueError("the sound has no SFZ to prepare")
     staged_root = scratch / "sfz" / hashlib.sha1(str(sound.sfz).encode("utf-8")).hexdigest()[:12]
     staged = staged_root / sound.sfz.parent.name
     root = staged / sound.sfz.name

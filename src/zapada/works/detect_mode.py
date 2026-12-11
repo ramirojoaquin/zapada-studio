@@ -64,7 +64,7 @@ def read_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        raise CodedError("detection-failed", f"no se pudo leer {path.name}: {error}") from error
+        raise CodedError("detection-failed", f"could not read {path.name}: {error}") from error
 
 
 def detect_mode(paths: WorkPaths, reporter: ProgressReporter, engine: EngineRunner = run_engine) -> ModeChoice:
@@ -93,8 +93,8 @@ def detect_mode(paths: WorkPaths, reporter: ProgressReporter, engine: EngineRunn
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="detect-mode", description="Detecta el modo de una obra")
-    parser.add_argument("work", type=Path, help="Carpeta de la obra")
+    parser = argparse.ArgumentParser(prog="detect-mode", description="Detects the mode of a work")
+    parser.add_argument("work", type=Path, help="Work folder")
     parsed = parser.parse_args(arguments)
     paths = WorkPaths(parsed.work.expanduser().resolve())
     choice = detect_mode(paths, ProgressReporter())

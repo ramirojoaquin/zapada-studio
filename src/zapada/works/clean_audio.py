@@ -3,7 +3,7 @@ background noise and clicks) and writes it separately, in `Transcription/audio-c
 `Transcription/audio-clean.json`. It never touches `audio.wav`: the original always stays and the cleaning is discarded
 by deleting the 2 new files. Contract in docs/formats.md ("Audio cleanup").
 
-It runs on request and is not part of "Completar lo que falta".
+It runs on request and is not part of "Complete missing steps".
 
 Usage: python -m zapada.works.clean_audio <work-folder> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60]
     [--amount 0-1]
@@ -88,21 +88,22 @@ def clean_work_audio(paths: WorkPaths, options: CleanOptions, reporter: Progress
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=CLEAN_AUDIO_STAGE,
-                                     description="Limpia el audio original sin IA en un archivo aparte")
+                                     description="Cleans the original audio without AI into a separate file")
     parser.add_argument("work_root", type=Path)
-    parser.add_argument("--no-hum", action="store_true", help="no quita el zumbido de red")
-    parser.add_argument("--no-noise", action="store_true", help="no baja el ruido de fondo")
-    parser.add_argument("--no-clicks", action="store_true", help="no quita los clics")
+    parser.add_argument("--no-hum", action="store_true", help="does not remove the mains hum")
+    parser.add_argument("--no-noise", action="store_true", help="does not lower the background noise")
+    parser.add_argument("--no-clicks", action="store_true", help="does not remove the clicks")
     parser.add_argument("--mains", type=float, choices=MAINS_CHOICES, default=0.0,
-                        help="frecuencia de la red; sin esto se detecta")
-    parser.add_argument("--amount", type=float, default=DEFAULT_NOISE_REDUCTION, help="cuánto ruido bajar, de 0 a 1")
+                        help="mains frequency; detected without it")
+    parser.add_argument("--amount", type=float, default=DEFAULT_NOISE_REDUCTION,
+                        help="how much noise to lower, from 0 to 1")
     return parser
 
 
 def options_from_arguments(arguments: list[str] | None = None) -> tuple[Path, CleanOptions]:
     parsed = build_parser().parse_args(arguments)
     if not 0.0 <= parsed.amount <= 1.0:
-        build_parser().error("--amount va de 0 a 1")
+        build_parser().error("--amount goes from 0 to 1")
     return parsed.work_root, CleanOptions(
         is_hum_removed=not parsed.no_hum, is_noise_reduced=not parsed.no_noise, are_clicks_removed=not parsed.no_clicks,
         mains_hz=parsed.mains, noise_reduction=parsed.amount)

@@ -1,5 +1,5 @@
 """Mix of separated tracks: reading each track, adding them at the same instant and each one's level for the meters. The
-gains (volume, M, S, Yo toco) come from `mix_state.source_gains`.
+gains (volume, M, S, Play along) come from `mix_state.source_gains`.
 
 Without Qt. All the tracks are read with the same sample index, so a seek moves them together. The gain change is ramped
 over a few milliseconds so an M, an S or a volume does not click."""

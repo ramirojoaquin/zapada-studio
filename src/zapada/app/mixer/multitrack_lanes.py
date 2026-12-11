@@ -1,6 +1,6 @@
 """The drawing of each lane of the multitrack view by its instrument family: the waveform, the notes (voice with its
 curve and syllables, the 2 hands, melodic roll, guitar strums, drum rows), the state of a lane without notes with its
-button, the Yo toco lane and the strip of an open part."""
+button, the Play along lane and the strip of an open part."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence

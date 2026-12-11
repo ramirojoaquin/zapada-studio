@@ -98,7 +98,7 @@ def read_valid_peaks(path: Path, stamp: dict) -> TrackPeaks | None:
             header = json.loads(str(archive["header"]))
             stored = archive["peaks"]
     except (OSError, ValueError, KeyError) as error:
-        logger.warning("Picos ilegibles en %s, se recalculan: %s", path, error)
+        logger.warning("Unreadable peaks in %s, computing them again: %s", path, error)
         return None
     if header.get("version") != PEAKS_VERSION or any(header.get(key) != value for key, value in stamp.items()):
         return None

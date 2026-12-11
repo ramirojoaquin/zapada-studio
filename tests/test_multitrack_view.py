@@ -1,5 +1,5 @@
-"""Multitrack view with real clicks: headers (M, S, volume, Yo toco, Open, double click), ruler (click to go, A-B loop
-by dragging), zoom, lane height, follow playhead, strip and the 4 states of the lane without notes."""
+"""Multitrack view with real clicks: headers (M, S, volume, Play along, Open, double click), ruler (click to go, A-B
+loop by dragging), zoom, lane height, follow playhead, strip and the 4 states of the lane without notes."""
 import numpy as np
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt

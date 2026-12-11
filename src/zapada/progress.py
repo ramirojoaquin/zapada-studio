@@ -166,12 +166,12 @@ class ProgressReporter:
 
     def update(self, step: str, done: float, total: float | None, unit: str) -> None:
         if unit not in UNITS:
-            raise ProtocolError(f"Unidad desconocida: {unit}")
+            raise ProtocolError(f"Unknown unit: {unit}")
         now = self.clock()
         with self._lock:
             state = self._throughput.get(step)
             if state is None:
-                raise ProtocolError(f"Progreso de un paso que no empezó: {step}")
+                raise ProtocolError(f"Progress of a step that did not start: {step}")
             is_final = total is not None and done >= total
             elapsed = now - state.last_time
             is_throttled = state.has_reported and elapsed < MIN_INTERVAL_SECONDS and not is_final
@@ -215,7 +215,7 @@ class ProgressReporter:
     def device(self, step: str, device: str) -> None:
         """Processor the step runs on (`gpu` or `cpu`): the interface shows it next to the progress."""
         if device not in DEVICES:
-            raise ProtocolError(f"Procesador desconocido: {device}")
+            raise ProtocolError(f"Unknown processor: {device}")
         self._write({"event": "device", "step": step, "device": device})
 
     def subject(self, step: str, kind: str, items: Sequence[str], pass_number: int | None = None,
@@ -223,7 +223,7 @@ class ProgressReporter:
         """What the step takes out or reads (the instruments it separates, the heads of one pass, the instrument it
         transcribes and with which engine): the interface shows it in the step's row."""
         if kind not in SUBJECT_KINDS:
-            raise ProtocolError(f"Tipo de sujeto desconocido: {kind}")
+            raise ProtocolError(f"Unknown subject kind: {kind}")
         event = {"event": "subject", "step": step, "kind": kind, "items": list(items)}
         if pass_number is not None and passes is not None:
             event.update({"pass": pass_number, "passes": passes})
@@ -294,39 +294,39 @@ def parse_line(line: str) -> dict | None:
     try:
         event = json.loads(line[len(PREFIX):])
     except json.JSONDecodeError as error:
-        raise ProtocolError(f"JSON inválido en la línea de progreso: {error}") from error
+        raise ProtocolError(f"Invalid JSON in the progress line: {error}") from error
     if not isinstance(event, dict) or event.get("event") not in EVENTS:
-        raise ProtocolError(f"Evento desconocido: {line[len(PREFIX):][:80]}")
+        raise ProtocolError(f"Unknown event: {line[len(PREFIX):][:80]}")
     if event["event"] == "plan":
         steps = event.get("steps")
         if not isinstance(steps, list) or not all(isinstance(step, dict) and isinstance(step.get("id"), str)
                                                   for step in steps):
-            raise ProtocolError("El plan necesita una lista de pasos con id")
+            raise ProtocolError("The plan needs a list of steps with an id")
         return event
     if event["event"] == "ready":
         if not isinstance(event.get("milestone"), str):
-            raise ProtocolError("El evento ready necesita el hito")
+            raise ProtocolError("The ready event needs the milestone")
         return event
     if not isinstance(event.get("step"), str):
-        raise ProtocolError(f"El evento {event['event']} necesita el id del paso")
+        raise ProtocolError(f"The event {event['event']} needs the id of the step")
     if event["event"] == "subject":
         items = event.get("items")
         if event.get("kind") not in SUBJECT_KINDS or not isinstance(items, list) or not all(
                 isinstance(item, str) for item in items):
-            raise ProtocolError(f"Sujeto inválido: {line[len(PREFIX):][:80]}")
+            raise ProtocolError(f"Invalid subject: {line[len(PREFIX):][:80]}")
         return event
     if event["event"] == "device" and event.get("device") not in DEVICES:
-        raise ProtocolError(f"Procesador inválido: {line[len(PREFIX):][:80]}")
+        raise ProtocolError(f"Invalid processor: {line[len(PREFIX):][:80]}")
     if event["event"] == "progress" and (
             event.get("unit") not in UNITS or not isinstance(event.get("done"), (int, float))):
-        raise ProtocolError(f"Progreso inválido: {line[len(PREFIX):][:80]}")
+        raise ProtocolError(f"Invalid progress: {line[len(PREFIX):][:80]}")
     return event
 
 
 def main(arguments: list[str]) -> int:
     """Emitter for bash scripts: start, done, skip or fail of a step already announced in the plan."""
     if len(arguments) < 2 or arguments[0] not in ("start", "done", "skip", "fail"):
-        print("Uso: python -m zapada.progress start|done|skip|fail <paso> [código-de-error [detalle]]",
+        print("Usage: python -m zapada.progress start|done|skip|fail <step> [error-code [detail]]",
               file=sys.stderr)
         return 2
     event, step = arguments[0], arguments[1]

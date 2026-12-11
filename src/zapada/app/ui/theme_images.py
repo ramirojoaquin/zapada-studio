@@ -70,7 +70,7 @@ def _cache_folder(name: str) -> Path:
 def _write_image(path: Path, draw: Callable[[], QImage]) -> str:
     """The path with forward slashes, ready for url(); the image is drawn only if it is not in the cache yet."""
     if not path.is_file() and not draw().save(str(path)):
-        raise OSError(f"No se pudo guardar la imagen del tema en {path}")
+        raise OSError(f"Could not save the theme image in {path}")
     return path.as_posix()
 
 

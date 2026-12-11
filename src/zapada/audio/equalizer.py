@@ -58,9 +58,9 @@ class EqSettings:
                                        ("mid_hz", self.mid_hz, MIN_MID_HZ, MAX_MID_HZ),
                                        ("high_pass", self.high_pass_hz, 0.0, MAX_HIGH_PASS_HZ)):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
-                raise CodedError("mix-state-invalid", f"{field_name}.{name}={value!r} fuera de {low} a {high}")
+                raise CodedError("mix-state-invalid", f"{field_name}.{name}={value!r} outside {low} to {high}")
         if 0.0 < self.high_pass_hz < MIN_HIGH_PASS_HZ:
-            raise CodedError("mix-state-invalid", f"{field_name}.high_pass={self.high_pass_hz!r} fuera de 0 y de "
+            raise CodedError("mix-state-invalid", f"{field_name}.high_pass={self.high_pass_hz!r} outside 0 and "
                                                   f"{MIN_HIGH_PASS_HZ} a {MAX_HIGH_PASS_HZ}")
         return self
 
@@ -96,7 +96,7 @@ def chain_from_text(text: str) -> EqChain:
     except json.JSONDecodeError as error:
         raise CodedError("mix-state-invalid", f"eq ilegible: {error}") from error
     if not isinstance(parsed, list):
-        raise CodedError("mix-state-invalid", "eq no es una lista")
+        raise CodedError("mix-state-invalid", "eq is not a list")
     return tuple(read_eq_payload(entry) for entry in parsed)
 
 

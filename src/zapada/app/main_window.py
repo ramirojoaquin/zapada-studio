@@ -130,7 +130,7 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.jobs_dock)
         self.jobs_dock.setVisible(self.settings.is_jobs_visible)
         self._package_import_toast = None
-        self.package_import_task = LatestTask("importar un paquete de obra", self)
+        self.package_import_task = LatestTask("import a work package", self)
         self.package_import_task.finished.connect(self._finish_package_import)
         self.package_import_task.failed.connect(self._fail_package_import)
         for widget in (self.stack, self.work_view.stage, self.work_view.multitrack.view, self.work_view.transport):
@@ -508,7 +508,7 @@ class MainWindow(QMainWindow):
         try:
             self.work_view.open_work(Path(root))
         except (OSError, ValueError, CodedError) as error:
-            logger.error("No se pudo abrir la obra %s: %s", root, error)
+            logger.error("Could not open the work %s: %s", root, error)
             QMessageBox.warning(self, self.tr("Open work"), self.tr("Could not open the work:\n{error}").format(
                 error=exception_text(error)))
             return
@@ -536,7 +536,7 @@ class MainWindow(QMainWindow):
         try:
             library.trash_work(root, move_path_to_trash)
         except (library.LibraryError, OSError) as error:
-            logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
+            logger.error("Could not send the work %s to the trash: %s", root, error)
             self.toasts.show_message(
                 lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
                     title=title, error=exception_text(failure)), "error")
@@ -562,7 +562,7 @@ class MainWindow(QMainWindow):
             if dialog.title() != entry.title or dialog.artist() != entry.artist:
                 library.rename_work(root, dialog.title(), dialog.artist())
         except library.LibraryError as error:
-            logger.error("No se pudo cambiar el título de %s: %s", root, error)
+            logger.error("Could not change the title of %s: %s", root, error)
             self.toasts.show_message(lambda failure=error: self.tr("Could not save the changes: {error}").format(
                 error=exception_text(failure)), "error")
             return
@@ -640,7 +640,7 @@ class MainWindow(QMainWindow):
         try:
             return import_package(source)
         except CodedError as error:
-            logger.error("No se pudo importar el paquete %s: %s", source, error)
+            logger.error("Could not import the package %s: %s", source, error)
             return error
 
     def _finish_package_import(self, outcome: ImportedPackage | CodedError) -> None:

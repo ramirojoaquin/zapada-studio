@@ -57,7 +57,7 @@ class LrclibSearchDialog(QDialog):
         self.setMinimumWidth(560)
         self._duration = duration
         self._client = client or LrclibClient()
-        self.search_task = LatestTask("buscar la letra en LRCLIB", self)
+        self.search_task = LatestTask("search the lyrics in LRCLIB", self)
         self.search_task.finished.connect(self._show_results)
         self.search_task.failed.connect(self._show_failure)
         self.title_edit = QLineEdit(title)

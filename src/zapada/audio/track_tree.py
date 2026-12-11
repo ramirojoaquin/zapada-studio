@@ -1,10 +1,10 @@
-"""The mixer's track tree and Yo toco's rules, without Qt.
+"""The mixer's track tree and the rules of Play along, without Qt.
 
 `build_track_tree` is the only place that builds a work's tracks from `stems.json`: Drums with its pieces, Voices with
 lead and choirs, the rest of the mix's tracks and, inside Others, the curated units of `curation.json` (isolated
 instruments of `other`, with their families). The mix tracks that the curation sent to Discarded are not rows (they keep
 sounding in the mix) and orchestral percussion is a single track, without pieces. The rest are pure rules that the
-Pistas panel and the Yo toco one use.
+Tracks panel and the Play along one use.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ NATIVE_INSTRUMENTS = {
 }
 # Families whose voice sounds in the voices track (lead if it is separated).
 VOICE_FAMILY = "voice"
-# Number of tracks that keys 1 to 6 choose in the Yo toco panel.
+# Number of tracks that keys 1 to 6 choose in the Play along panel.
 NUMBERED_PART_KEYS = 6
 
 
@@ -80,7 +80,7 @@ class TrackNode:
 
 @dataclass(frozen=True)
 class CatalogInstrument:
-    """What the Yo toco panel needs from a catalog sheet: id, visible name and family."""
+    """What the Play along panel needs from a catalog sheet: id, visible name and family."""
 
     id: str
     name: str
@@ -89,7 +89,7 @@ class CatalogInstrument:
 
 @dataclass(frozen=True)
 class PartChoice:
-    """What happens when an instrument is chosen in Yo toco: which track is turned off and, if it is not its own,
+    """What happens when an instrument is chosen in Play along: which track is turned off and, if it is not its own,
     inside which one it sounds."""
 
     track: str | None
@@ -151,7 +151,7 @@ def walk(tree: tuple[TrackNode, ...]) -> Iterator[TrackNode]:
         yield from node.nodes()
 
 
-# Yo toco needs something left to play over: at least this many tracks the curation kept (in any mode).
+# Play along needs something left to play over: at least this many tracks the curation kept (in any mode).
 MIN_PLAY_ALONG_TRACKS = 2
 
 
@@ -163,7 +163,7 @@ def has_mixer(tree: tuple[TrackNode, ...], curated: CuratedTracks | None = None)
 
 
 def can_play_along(tree: tuple[TrackNode, ...]) -> bool:
-    """Yo toco only with at least MIN_PLAY_ALONG_TRACKS kept tracks: with a single one (a piano solo where everything
+    """Play along only with at least MIN_PLAY_ALONG_TRACKS kept tracks: with a single one (a piano solo where everything
     else went to Discarded) muting your part leaves nothing to play over."""
     return len(tree) >= MIN_PLAY_ALONG_TRACKS
 
@@ -199,7 +199,7 @@ def part_choice(node: TrackNode) -> PartChoice:
 
 
 def choose_instrument(instrument: CatalogInstrument, tree: tuple[TrackNode, ...]) -> PartChoice:
-    """Choosing a catalog instrument in Yo toco. It sounds in its curated unit if it exists, in the track it belongs
+    """Choosing a catalog instrument in Play along. It sounds in its curated unit if it exists, in the track it belongs
     to if the work has it (a solo voice in the lead) and otherwise inside Others, with the notice. Without any of
     those tracks there is nothing to turn off (`track` None)."""
     present = track_ids(tree)

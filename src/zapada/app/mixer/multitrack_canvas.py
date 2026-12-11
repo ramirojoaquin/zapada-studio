@@ -9,7 +9,7 @@ and below one lane per instrument with its faint waveform and its notes drawn by
 - **Lane without notes**: the waveform more visible and its state (queued, transcribing with the progress, failed
   with "Retry", no notes with "Transcribe"). The buttons are drawn here (widgets on top of a QRhi do not show in
   offscreen captures) and are hit-tested by position on click.
-- **Yo toco lane**: warm tint and the "Muted: you play it" label at the top right.
+- **Play along lane**: warm tint and the "Muted: you play it" label at the top right.
 
 With a part open the canvas becomes a **strip**: a thin ruler and a 15 px row per lane, with the open one
 highlighted; a click on a row switches part.

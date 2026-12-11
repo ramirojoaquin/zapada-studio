@@ -46,7 +46,7 @@ def limit_realtime_cpu(microseconds: int = REALTIME_CPU_LIMIT_MICROSECONDS) -> b
         wanted = microseconds if hard_limit == resource.RLIM_INFINITY else min(microseconds, hard_limit)
         resource.setrlimit(limit, (wanted, wanted))
     except (ValueError, OSError) as error:
-        logger.warning("No se pudo fijar el tope de CPU de tiempo real: %s", error)
+        logger.warning("Could not set the real-time CPU limit: %s", error)
         return False
     return True
 
@@ -56,13 +56,13 @@ def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> s
     through rtkit (PipeWire's service for this, over D-Bus). Returns how it ended up; if it could not, it continues
     with normal priority and logs it."""
     if not hasattr(os, "sched_setscheduler"):
-        logger.warning("Sin tiempo real para el audio: %s no ofrece SCHED_FIFO", sys.platform)
+        logger.warning("No real-time priority for the audio: %s has no SCHED_FIFO", sys.platform)
         return NORMAL_SCHEDULING
     try:
         os.sched_setscheduler(thread_id, os.SCHED_FIFO, os.sched_param(priority))
         return f"SCHED_FIFO {priority}"
     except ProcessLookupError as error:
-        logger.warning("Sin tiempo real para el audio: el hilo %d ya no existe (%s)", thread_id, error)
+        logger.warning("No real-time priority for the audio: thread %d no longer exists (%s)", thread_id, error)
         return NORMAL_SCHEDULING
     except PermissionError as error:
         direct_error = error
@@ -72,13 +72,14 @@ def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> s
     try:
         subprocess.run(command, check=True, capture_output=True, text=True, timeout=5)
     except FileNotFoundError:
-        logger.warning("Sin tiempo real para el audio (%s) y no está busctl para pedírselo a rtkit", direct_error)
+        logger.warning("No real-time priority for the audio (%s) and no busctl to ask rtkit for it", direct_error)
         return NORMAL_SCHEDULING
     except subprocess.CalledProcessError as error:
-        logger.warning("Sin tiempo real para el audio (%s); rtkit respondió: %s", direct_error, error.stderr.strip())
+        logger.warning("No real-time priority for the audio (%s); rtkit answered: %s", direct_error,
+                       error.stderr.strip())
         return NORMAL_SCHEDULING
     except subprocess.TimeoutExpired:
-        logger.warning("Sin tiempo real para el audio (%s); rtkit no respondió", direct_error)
+        logger.warning("No real-time priority for the audio (%s); rtkit did not answer", direct_error)
         return NORMAL_SCHEDULING
     return f"SCHED_FIFO {priority} (rtkit)"
 
@@ -122,7 +123,7 @@ class SoundDeviceOutput:
         if self._callback_started.wait(CALLBACK_THREAD_WAIT_SECONDS):
             self.scheduling = make_thread_realtime(self._callback_thread_id)
         else:
-            logger.warning("El callback de audio no arrancó en %.0f s: sigue con prioridad normal",
+            logger.warning("The audio callback did not start in %.0f s: it keeps the normal priority",
                            CALLBACK_THREAD_WAIT_SECONDS)
 
     def _forget_callback_thread(self) -> None:

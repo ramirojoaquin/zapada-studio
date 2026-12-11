@@ -231,7 +231,7 @@ def convert_quick_to_project(
         raise LibraryError("target-exists", path=str(target))
     projects_root.mkdir(parents=True, exist_ok=True)
     shutil.move(str(source), str(target))
-    logger.info("Obra rápida %s convertida en proyecto %s", source, target)
+    logger.info("Quick work %s converted into the project %s", source, target)
     return target
 
 
@@ -285,4 +285,4 @@ def trash_work(root: Path, move_to_trash: Callable[[Path], bool]) -> None:
             raise LibraryError("trash-failed", path=str(path))
     for proxy in proxies:
         if not move_to_trash(proxy):
-            logger.warning("La obra %s se movió a la papelera pero su proxy %s quedó en su lugar", root, proxy)
+            logger.warning("The work %s went to the trash but its proxy %s stayed in place", root, proxy)

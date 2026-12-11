@@ -374,7 +374,7 @@ def apply_theme(choice: str, application: QApplication | None = None) -> None:
     global _active_theme, _theme_choice, _is_following_system
     application = application or QApplication.instance()
     if choice not in THEME_CHOICES:
-        raise ValueError(f"Tema desconocido: {choice}")
+        raise ValueError(f"Unknown theme: {choice}")
     _theme_choice = choice
     _active_theme = resolve_theme(choice)
     if not _is_following_system:

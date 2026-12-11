@@ -42,7 +42,7 @@ class HandOverrideSet:
     def set_hand(self, pitch: int, start: float, hand: str | None) -> None:
         """Sets the note's hand; `None` removes the correction."""
         if hand is not None and hand not in HANDS:
-            raise ValueError(f"Mano desconocida: {hand!r}")
+            raise ValueError(f"Unknown hand: {hand!r}")
         pitch = int(pitch)
         group = self._by_pitch.setdefault(pitch, [])
         group[:] = [entry for entry in group if abs(entry.start - start) > MATCH_TOLERANCE_SECONDS]

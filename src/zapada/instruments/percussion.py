@@ -42,7 +42,7 @@ def load_pieces() -> tuple[DrumPiece, ...]:
     )
     unknown = sorted({piece.lane for piece in pieces} - set(LANES))
     if unknown:
-        raise ValueError(f"carriles de batería desconocidos en {PIECES_FILE}: {unknown}")
+        raise ValueError(f"unknown drum lanes in {PIECES_FILE}: {unknown}")
     return pieces
 
 
@@ -60,4 +60,4 @@ def default_piece_for_lane(lane: str) -> DrumPiece:
     for piece in load_pieces():
         if piece.lane == lane:
             return piece
-    raise ValueError(f"no hay piezas para el carril {lane!r}")
+    raise ValueError(f"no pieces for the lane {lane!r}")

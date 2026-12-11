@@ -157,15 +157,15 @@ def analyze_audio(audio_path: Path, output_dir: Path, reporter: ProgressReporter
                             lambda done, total: reporter.update("write-tiles", done, total, "tiles"), source)
     write_seconds = time.perf_counter() - started
     print(
-        f"CQT: {image.shape[1]} columnas x {image.shape[0]} filas en {len(names)} teselas; "
-        f"lectura {load_seconds:.1f} s, CQT {cqt_seconds:.1f} s, escritura {write_seconds:.1f} s",
+        f"CQT: {image.shape[1]} columns x {image.shape[0]} rows in {len(names)} tiles; "
+        f"read {load_seconds:.1f} s, CQT {cqt_seconds:.1f} s, write {write_seconds:.1f} s",
         file=sys.stderr,
     )
 
 
 def main(arguments: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Espectrograma CQT en teselas para el visor")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
+    parser = argparse.ArgumentParser(description="CQT spectrogram in tiles for the viewer")
+    parser.add_argument("work_dir", type=Path, help="work folder")
     options = parser.parse_args(arguments)
 
     # Only audio.wav is needed: it runs while fetch is still on the video, before work.json exists.

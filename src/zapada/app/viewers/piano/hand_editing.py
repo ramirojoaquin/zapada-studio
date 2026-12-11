@@ -197,7 +197,7 @@ class HandEditor(QObject):
         try:
             save_hand_overrides(self._notes_path, self._overrides, notes)
         except (OSError, ValueError) as error:
-            logger.error("No se pudieron guardar las manos de %s: %s", self._notes_path, error)
+            logger.error("Could not save the hands of %s: %s", self._notes_path, error)
             self.save_failed.emit(str(error))
 
 

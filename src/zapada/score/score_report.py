@@ -34,7 +34,7 @@ def read_report(path: Path) -> dict:
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as error:
-        logger.warning("No se pudo leer el informe %s: %s", path, error)
+        logger.warning("Could not read the report %s: %s", path, error)
         return {}
 
 

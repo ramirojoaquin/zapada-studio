@@ -31,7 +31,7 @@ def analyze_chords(audio_file: Path, reporter: ProgressReporter) -> ChordsDocume
         try:
             samples, sample_rate = soundfile.read(str(audio_file), dtype="float32", always_2d=True)
         except (OSError, soundfile.LibsndfileError) as error:
-            raise CodedError("chords-failed", f"no se pudo leer {audio_file.name}: {error}") from error
+            raise CodedError("chords-failed", f"could not read {audio_file.name}: {error}") from error
     duration = len(samples) / sample_rate
     with reporter.step("chroma"):
         chroma = compute_nnls_chroma(samples, sample_rate)
@@ -40,14 +40,14 @@ def analyze_chords(audio_file: Path, reporter: ProgressReporter) -> ChordsDocume
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="chords", description="Acordes de una obra desde su audio")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
+    parser = argparse.ArgumentParser(prog="chords", description="Chords of a work from its audio")
+    parser.add_argument("work_dir", type=Path, help="work folder")
     options = parser.parse_args(arguments)
     paths = WorkPaths(options.work_dir.expanduser().resolve())
     started = time.perf_counter()
     document = analyze_chords(paths.audio_file, ProgressReporter())
     write_chords_file(paths.chords_file, document)
-    print(f"Acordes: {len(document.chords)} tramos, tonalidad {document.key}, afinación {document.tuning_hz:.1f} Hz, "
+    print(f"Chords: {len(document.chords)} segments, key {document.key}, tuning {document.tuning_hz:.1f} Hz, "
           f"{time.perf_counter() - started:.1f} s", file=sys.stderr)
     return 0
 

@@ -213,13 +213,13 @@ def parse_karaoke_value(text: str) -> tuple[str, str | int]:
     integers; colors, text."""
     name, separator, value = text.partition("=")
     if not separator or name not in (*LIMITS, *COLOR_FIELDS):
-        raise argparse.ArgumentTypeError(f"valor del karaoke inválido: {text!r} (se espera nombre=valor)")
+        raise argparse.ArgumentTypeError(f"invalid karaoke value: {text!r} (expected name=value)")
     if name in COLOR_FIELDS:
         return name, value
     try:
         return name, int(value)
     except ValueError as error:
-        raise argparse.ArgumentTypeError(f"valor del karaoke inválido: {text!r} (se espera un entero)") from error
+        raise argparse.ArgumentTypeError(f"invalid karaoke value: {text!r} (expected an integer)") from error
 
 
 def parse_pair(text: str) -> tuple[int, int]:
@@ -227,28 +227,28 @@ def parse_pair(text: str) -> tuple[int, int]:
     try:
         pair = (int(first), int(second))
     except ValueError as error:
-        raise argparse.ArgumentTypeError(f"par inválido: {text!r} (se espera a,b)") from error
+        raise argparse.ArgumentTypeError(f"invalid pair: {text!r} (expected a,b)") from error
     if not separator or min(pair) < 0 or sum(pair) == 0:
-        raise argparse.ArgumentTypeError(f"par inválido: {text!r} (enteros no negativos que no suman 0)")
+        raise argparse.ArgumentTypeError(f"invalid pair: {text!r} (non-negative integers that do not add up to 0)")
     return pair
 
 
 def parse_viewer(text: str) -> tuple[str, str]:
     viewer, _separator, part = text.partition(":")
     if not viewer:
-        raise argparse.ArgumentTypeError(f"visor inválido: {text!r} (se espera visor[:parte])")
+        raise argparse.ArgumentTypeError(f"invalid viewer: {text!r} (expected viewer[:part])")
     return viewer, part
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog=EXPORT_VIDEO_STAGE,
-                                     description="Exporta un video con los visores y la mezcla actual")
+                                     description="Exports a video with the viewers and the current mix")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--orientation", choices=tuple(ORIENTATIONS), default=DEFAULT_ORIENTATION)
     parser.add_argument("--fps", type=int, choices=FRAME_RATES, default=DEFAULT_FPS)
     parser.add_argument("--viewer", type=parse_viewer, action="append", dest="viewers")
-    parser.add_argument("--no-viewers", action="store_true", help="solo el video original, sin visores")
+    parser.add_argument("--no-viewers", action="store_true", help="only the original video, without viewers")
     parser.add_argument("--split-sizes", type=parse_pair)
     parser.add_argument("--piano-sizes", type=parse_pair)
     parser.add_argument("--roll-mode", choices=ROLL_MODES)
@@ -259,7 +259,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--play-along-track")
     parser.add_argument("--background-video", action="store_true")
     parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS,
-                        help="esquina del recuadro con la cámara de las tomas")
+                        help="corner of the box with the camera of the takes")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
     add_mix_options(parser, is_export=True)
@@ -267,7 +267,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--workers", type=int)
     parser.add_argument("--language", default="")
     parser.add_argument("--karaoke", type=parse_karaoke_value, action="append",
-                        help="aspecto del karaoke, nombre=valor (por omisión el de fábrica)")
+                        help="karaoke look, name=value (the factory one by default)")
     return parser
 
 
@@ -422,7 +422,7 @@ def is_nvenc_working() -> bool:
                              "color=c=black:s=256x256:r=30:d=0.2", "-c:v", NVENC_ENCODER, "-f", "null", "-"],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        logger.info("NVENC no está disponible, se usa libx264: %s", tail_lines(result.stderr, 3))
+        logger.info("NVENC is not available, using libx264: %s", tail_lines(result.stderr, 3))
     return result.returncode == 0
 
 
@@ -538,7 +538,7 @@ def render_audio(plan: AudioPlan, output: Path, progress: multiprocessing.Value,
         finally:
             pipeline.close()
     except (CodedError, OSError, RuntimeError, ValueError) as error:
-        logger.error("No se pudo renderizar el audio del video: %s", error)
+        logger.error("Could not render the audio of the video: %s", error)
         errors.put(ErrorInfo.from_exception(error))
         sys.exit(1)
 
@@ -595,7 +595,7 @@ class FramePipe:
                 dead = [worker for worker in self.workers if not worker.is_alive()]
                 if dead:
                     raise CodedError("export-render-failed",
-                                     f"el proceso {dead[0].name} terminó con código {dead[0].exitcode}") from None
+                                     f"the process {dead[0].name} ended with code {dead[0].exitcode}") from None
 
     def close(self) -> None:
         for _worker in self.workers:
@@ -685,7 +685,7 @@ class VideoExport:
         plan = build_plan(request)
         plan = replace(plan, encoder=choose_encoder(request.encoder),
                        worker_count=frame_worker_count(request.workers, os.cpu_count()))
-        logger.info("Exportando %s: %d cuadros de %dx%d a %d fps (%.2f s), encoder %s, %d procesos de dibujo",
+        logger.info("Exporting %s: %d frames of %dx%d at %d fps (%.2f s), encoder %s, %d drawing processes",
                     request.output, plan.frames.frame_count, plan.frames.width, plan.frames.height, plan.frames.fps,
                     plan.duration_seconds, plan.encoder, plan.worker_count)
         try:
@@ -696,7 +696,7 @@ class VideoExport:
         context = multiprocessing.get_context("spawn")
         audio_progress = context.Value(ctypes.c_double, 0.0)
         audio_errors = context.Queue()
-        audio_process = context.Process(target=render_audio, name="zapada-audio-del-video",
+        audio_process = context.Process(target=render_audio, name="zapada-video-audio",
                                         args=(plan.audio, temporary["audio"], audio_progress, audio_errors),
                                         daemon=True)
         audio_start = plan.audio.start_frame / plan.audio.sample_rate
@@ -748,7 +748,7 @@ def _audio_failure(errors: multiprocessing.Queue, exit_code: int | None) -> Code
     try:
         info = errors.get(timeout=1)
     except queue_module.Empty:
-        return CodedError("export-no-audio", f"el proceso del audio terminó con código {exit_code}")
+        return CodedError("export-no-audio", f"the audio process ended with code {exit_code}")
     return CodedError(info.code or "export-no-audio", info.detail, **info.params)
 
 

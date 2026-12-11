@@ -1,6 +1,6 @@
 """The multitrack view inside the work view: it builds the lanes of the open work, reads its waveform, notes, lyrics and
-chords in the background, follows the job queue for the state of each lane and is the mixer: M, S, volume and Yo toco
-of each header go to the same mix state as the Tracks panel and the Yo toco of the bar."""
+chords in the background, follows the job queue for the state of each lane and is the mixer: M, S, volume and Play along
+of each header go to the same mix state as the Tracks panel and the Play along of the bar."""
 from __future__ import annotations
 
 import logging
@@ -195,13 +195,13 @@ class MultitrackSection(QObject):
         self._is_chord_simplified = False
         self._measure_times = np.zeros(0)
         self._measure_numbers = np.zeros(0, dtype=np.int32)
-        self.peaks_tasks = KeyedTasks("leer la onda de las pistas", self)
+        self.peaks_tasks = KeyedTasks("read the waveform of the tracks", self)
         self.peaks_tasks.finished.connect(self._on_peaks_loaded)
         self.peaks_tasks.failed.connect(self._on_peaks_failed)
-        self.notes_task = LatestTask("leer las notas de los carriles", self)
+        self.notes_task = LatestTask("read the notes of the lanes", self)
         self.notes_task.finished.connect(self._on_notes_loaded)
         self.notes_task.failed.connect(lambda error: logger.error("Lane notes: %s", error))
-        self.chords_task = LatestTask("leer los acordes de la obra", self)
+        self.chords_task = LatestTask("read the chords of the work", self)
         self.chords_task.finished.connect(self._on_chords_loaded)
         self.chords_task.failed.connect(lambda error: logger.error("Work chords: %s", error))
         # With the original audio sounding there is no track mixer to measure: the meters follow the peaks already
@@ -440,8 +440,8 @@ class MultitrackSection(QObject):
     # Mezcla ----------------------------------------------------------------------------------------------------
 
     def set_mine(self, track: str, is_mine: bool) -> None:
-        """The Yo toco switch of a header: chooses that part and turns Yo toco on, or turns it off (the bar's follows
-        it)."""
+        """The Play along switch of a header: chooses that part and turns Play along on, or turns it off (the bar's
+        follows it)."""
         node = find_node(self.mix.tree, track)
         if not is_mine:
             self.mix.set_enabled(False)

@@ -159,7 +159,7 @@ def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, 
     right_click(controls(window, "drums").solo_button)
     assert not any(settings.is_soloed for settings in controller(window).mix_state().tracks.values())
 
-    # The 3 presets, with the part chosen in the Yo toco panel.
+    # The 3 presets, with the part chosen in the Play along panel.
     popover = mix(window).popover
     click(mix(window).control.part_button)
     click(popover.option("track:bass"))
@@ -178,7 +178,7 @@ def test_the_whole_mixer_works_on_the_real_player_and_survives_reopening(qtbot, 
     assert not state.is_your_part_enabled and state.tracks == {} and controller(window).is_original_active()
     assert_restored(qtbot, window, root, assert_saved(qtbot, window, root))
 
-    # Yo toco with the part chosen: muted, guide and guide level.
+    # Play along with the part chosen: muted, guide and guide level.
     click(mix(window).control.switch)
     state = controller(window).mix_state()
     assert state.is_your_part_enabled and state.your_part.mode == PartMode.MUTED

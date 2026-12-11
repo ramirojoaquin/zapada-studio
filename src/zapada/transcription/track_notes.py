@@ -49,8 +49,8 @@ BASIC_PITCH = "basic-pitch"
 SWIFT_F0 = "swift-f0"
 TRANSKUN = "transkun"
 YOURMT3 = "yourmt3"
-# The engine of each transcription family, chosen by the measurement in docs/app.md ("Calidad de la transcripción por
-# familia"): SwiftF0 plus its segmentation wins on voice, bass and brass; YourMT3 wins on bowed strings (violin and
+# The engine of each transcription family, chosen by the measurement in docs/app.md ("Transcription quality per
+# family"): SwiftF0 plus its segmentation wins on voice, bass and brass; YourMT3 wins on bowed strings (violin and
 # viola; the cello and the double bass stay with SwiftF0: the double bass gets 0.852 against 0.669 from it). The guitar
 # goes with Basic Pitch plus the presence threshold: Transkun, a piano model, won on Guitar-TECHS's clean guitar but on
 # the separated, distorted guitar of a real work it covers 5 % of what sounds ("Presence threshold (TRN-07)"). The
@@ -216,7 +216,7 @@ def read_tracks_manifest(paths: WorkPaths) -> dict:
         raise CodedError("tracks-manifest-unreadable", str(error), path=str(path)) from error
     if not isinstance(payload, dict) or payload.get("version") != MANIFEST_VERSION or not isinstance(
             payload.get("tracks"), dict):
-        raise CodedError("tracks-manifest-unreadable", "versión o forma inesperada", path=str(path))
+        raise CodedError("tracks-manifest-unreadable", "unexpected version or shape", path=str(path))
     return payload
 
 

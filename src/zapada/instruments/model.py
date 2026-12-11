@@ -84,12 +84,12 @@ def _text(raw: dict, key: str, context: str, required: bool = True) -> str:
     value = raw.get(key)
     if value is None:
         if required:
-            raise _fail(context, f"falta el campo {key!r}")
+            raise _fail(context, f"the field {key!r} is missing")
         return ""
     if not isinstance(value, str):
-        raise _fail(context, f"{key!r} debe ser texto")
+        raise _fail(context, f"{key!r} must be text")
     if required and not value.strip():
-        raise _fail(context, f"{key!r} no puede estar vacío")
+        raise _fail(context, f"{key!r} cannot be empty")
     return value
 
 
@@ -98,9 +98,9 @@ def _optional_int(raw: dict, key: str, context: str, minimum: int, maximum: int)
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int):
-        raise _fail(context, f"{key!r} debe ser un entero")
+        raise _fail(context, f"{key!r} must be an integer")
     if not minimum <= value <= maximum:
-        raise _fail(context, f"{key!r} fuera de {minimum} a {maximum}: {value}")
+        raise _fail(context, f"{key!r} outside {minimum} to {maximum}: {value}")
     return value
 
 
@@ -114,7 +114,7 @@ def _note_number(name: str, context: str) -> int:
 def _parse_sources(raw: dict, context: str) -> tuple[Source, ...]:
     entries = raw.get("source")
     if not entries:
-        raise _fail(context, "falta una fuente con licencia ([[instrument.source]])")
+        raise _fail(context, "a source with a license is missing ([[instrument.source]])")
     sources = []
     for entry in entries:
         name = _text(entry, "name", f"{context} fuente")
@@ -123,7 +123,7 @@ def _parse_sources(raw: dict, context: str) -> tuple[Source, ...]:
         covers = tuple(entry.get("covers", ()))
         unknown = [field for field in covers if field not in COVERABLE_FIELDS]
         if unknown:
-            raise _fail(context, f"la fuente {name!r} cubre campos desconocidos: {unknown}")
+            raise _fail(context, f"the source {name!r} covers unknown fields: {unknown}")
         sources.append(Source(name=name, license=license_name, url=url, covers=covers))
     return tuple(sources)
 
@@ -132,10 +132,10 @@ def _parse_tunings(raw: dict, context: str) -> tuple[Tuning, ...]:
     entries = raw.get("tuning", ())
     tunings = []
     for entry in entries:
-        name = _text(entry, "name", f"{context} afinación")
+        name = _text(entry, "name", f"{context} tuning")
         strings = tuple(entry.get("strings", ()))
         if not strings:
-            raise _fail(context, f"la afinación {name!r} no tiene cuerdas")
+            raise _fail(context, f"the tuning {name!r} has no strings")
         tunings.append(Tuning(name=name, strings=tuple(_note_number(note, f"{context} {name}") for note in strings)))
     return tuple(tunings)
 
@@ -146,45 +146,45 @@ def _check_coverage(instrument: Instrument, fields_present: set[str], context: s
         covered.add("tuning")
     missing = sorted(field for field in fields_present if field not in covered)
     if missing:
-        raise _fail(context, f"ningún fuente cubre los datos: {missing}")
+        raise _fail(context, f"no source covers the data: {missing}")
 
 
 def _check_family_fields(instrument: Instrument, context: str) -> None:
     family = instrument.family
     if family == "fretted" and (not instrument.tunings or instrument.frets is None):
-        raise _fail(context, "un instrumento de cuerdas con trastes necesita strings y frets")
+        raise _fail(context, "a fretted string instrument needs strings and frets")
     if family == "bowed" and not instrument.tunings:
-        raise _fail(context, "un instrumento de cuerdas frotadas necesita strings")
+        raise _fail(context, "a bowed string instrument needs strings")
     if family == "brass" and (instrument.valves is None) == (instrument.slide_positions is None):
-        raise _fail(context, "un metal necesita valves o slide_positions, uno de los dos")
+        raise _fail(context, "a brass instrument needs valves or slide_positions, one of the two")
     if family == "brass" and instrument.harmonic_base is None:
-        raise _fail(context, "un metal necesita harmonic_base (segundo armónico abierto)")
+        raise _fail(context, "a brass instrument needs harmonic_base (second open harmonic)")
     if instrument.trigger_base is not None and (family != "brass" or instrument.valves is None):
-        raise _fail(context, "trigger_base solo va en un metal con pistones (corno doble)")
+        raise _fail(context, "trigger_base only goes in a valved brass instrument (double horn)")
     if family == "harmonica" and (instrument.holes is None or instrument.harmonica_kind is None
                                   or instrument.layout is None):
-        raise _fail(context, "una armónica necesita holes, harmonica_kind y layout")
+        raise _fail(context, "a harmonica needs holes, harmonica_kind and layout")
     if instrument.harmonica_kind is not None and instrument.harmonica_kind not in HARMONICA_KINDS:
-        raise _fail(context, f"harmonica_kind debe ser {HARMONICA_KINDS}")
+        raise _fail(context, f"harmonica_kind must be one of {HARMONICA_KINDS}")
     if instrument.fingering_table is not None and family != "woodwind":
-        raise _fail(context, "fingering_table solo va en una madera")
+        raise _fail(context, "fingering_table only goes in a woodwind")
 
 
 def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Instrument:
     """Validates a raw sheet from the TOML and returns it as an Instrument. Raises InstrumentDataError with the
     location of the error."""
     identifier = _text(raw, "id", source_file)
-    context = f"{source_file} ficha {identifier!r}"
+    context = f"{source_file} entry {identifier!r}"
     if not _ID_PATTERN.match(identifier):
-        raise _fail(context, "el id debe ser kebab-case en minúsculas")
+        raise _fail(context, "the id must be lowercase kebab-case")
     if family not in FAMILIES:
-        raise _fail(context, f"familia desconocida: {family!r}")
+        raise _fail(context, f"unknown family: {family!r}")
     raw_family = _text(raw, "family", context)
     if raw_family != family:
-        raise _fail(context, f"la familia {raw_family!r} no coincide con el archivo de {family!r}")
+        raise _fail(context, f"the family {raw_family!r} does not match the file of {family!r}")
     icon = _text(raw, "icon", context)
     if icon != f"{ICON_DIRECTORY}/{identifier}.svg":
-        raise _fail(context, f"el ícono debe ser {ICON_DIRECTORY}/{identifier}.svg")
+        raise _fail(context, f"the icon must be {ICON_DIRECTORY}/{identifier}.svg")
     low_name = raw.get("range_low")
     high_name = raw.get("range_high")
     if (low_name is None) != (high_name is None):
@@ -194,13 +194,13 @@ def parse_instrument(raw: dict[str, Any], family: str, source_file: str) -> Inst
         range_low = _note_number(low_name, context)
         range_high = _note_number(high_name, context)
         if range_low > range_high:
-            raise _fail(context, "range_low es mayor que range_high")
+            raise _fail(context, "range_low is higher than range_high")
     transposition = raw.get("transposition", 0)
     if transposition not in TRANSPOSITION_VALUES:
-        raise _fail(context, f"transposición no reconocida: {transposition}")
+        raise _fail(context, f"unknown transposition: {transposition}")
     musician_review = raw.get("musician_review", False)
     if not isinstance(musician_review, bool):
-        raise _fail(context, "musician_review debe ser verdadero o falso")
+        raise _fail(context, "musician_review must be true or false")
     instrument = Instrument(
         id=identifier,
         name=_text(raw, "name", context),

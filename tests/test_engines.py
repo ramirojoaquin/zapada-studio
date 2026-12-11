@@ -167,16 +167,16 @@ def test_an_engine_killed_by_a_signal_exits_with_128_plus_the_signal():
 
 
 def test_the_work_folder_requires_exactly_one_argument(capsys, tmp_path):
-    assert engines.work_argument([], "uso") is None
-    assert engines.work_argument(["a", "b"], "uso") is None
-    assert "Uso: uso" in capsys.readouterr().err
-    assert engines.work_argument([str(tmp_path)], "uso") == tmp_path.resolve()
+    assert engines.work_argument([], "usage") is None
+    assert engines.work_argument(["a", "b"], "usage") is None
+    assert "Usage: usage" in capsys.readouterr().err
+    assert engines.work_argument([str(tmp_path)], "usage") == tmp_path.resolve()
 
 
 def test_transcribe_audio_validates_the_arguments_and_requires_the_previous_step(capsys, tmp_path):
     assert engines.run_transkun([]) == engines.EXIT_FAILURE
     assert engines.run_transkun([str(tmp_path), "video"]) == engines.EXIT_FAILURE
-    assert "Fuente desconocida: video" in capsys.readouterr().err
+    assert "Unknown source: video" in capsys.readouterr().err
     assert engines.run_transkun([str(tmp_path)]) == engines.EXIT_FAILURE
     assert "corré primero zapada-studio fetch" in capsys.readouterr().err
     assert engines.run_transkun([str(tmp_path), "piano-stem"]) == engines.EXIT_FAILURE
@@ -314,4 +314,4 @@ def test_lyrics_arguments_accept_the_valid_forms_and_reject_the_rest(capsys):
     for invalid in ([], ["obra", "--realign-verse"], ["obra", "--realign-verse", "x"],
                     ["obra", "--provided", "--realign-verse", "2"], ["obra", "--unknown"]):
         assert parse(invalid) is None
-    assert "Uso: lyrics" in capsys.readouterr().err
+    assert "Usage: lyrics" in capsys.readouterr().err

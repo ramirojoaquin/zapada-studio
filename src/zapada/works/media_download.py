@@ -229,7 +229,7 @@ def measure_candidate(candidate: SearchCandidate) -> SearchCandidate:
     try:
         duration = float(fetch_metadata(candidate.url).get("duration") or 0) or None
     except FetchError as error:
-        logger.warning("Sin duración para %s: %s", candidate.url, error)
+        logger.warning("No duration for %s: %s", candidate.url, error)
         duration = None
     return SearchCandidate(candidate.url, candidate.title, duration)
 

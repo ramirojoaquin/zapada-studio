@@ -72,7 +72,7 @@ LEGACY_ALIGNED_MODE = "aligned"
 @dataclass(frozen=True)
 class StageSlot:
     """A stage place: which viewer it shows and of which part (the `parts.Part.track` track; empty is the user's part,
-    that of Yo toco or, without it, the piano one)."""
+    that of Play along or, without it, the piano one)."""
 
     viewer: str
     part: str = ""

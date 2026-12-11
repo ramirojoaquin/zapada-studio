@@ -87,7 +87,7 @@ class PianoHost:
         elif name == "close":
             return self._close_output()
         else:
-            raise ValueError(f"Orden desconocida para el piano en vivo: {name}")
+            raise ValueError(f"Unknown command for the live piano: {name}")
         return None
 
     def _open_output(self) -> tuple:

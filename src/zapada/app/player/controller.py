@@ -516,7 +516,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             _, previous = self._audio_track_ids()
             if previous is not None:
                 self.player.command("audio-remove", str(previous))
-            self.player.command("audio-add", str(wav), "select", "Transcripción")
+            self.player.command("audio-add", str(wav), "select", "Transcription")
         self._run(QT_TRANSLATE_NOOP("Player", "add the transcription"), apply)
         self.transcription_path = wav
         self.apply_listening_mode()

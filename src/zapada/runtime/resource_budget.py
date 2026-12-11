@@ -1,7 +1,7 @@
 """Resource budget of the job queue: how many steps fit at once on this machine.
 
-Each pipeline step asks for some VRAM, some RAM and some cores (from the measurements in docs/app.md, "Recursos por
-paso", with margin). The queue starts a step only if what it asks for fits in what the machine has free at that
+Each pipeline step asks for some VRAM, some RAM and some cores (from the measurements in docs/app.md, "Resources per
+step", with margin). The queue starts a step only if what it asks for fits in what the machine has free at that
 moment: free VRAM according to torch if the process already has it or according to nvidia-smi and rocm-smi (the app
 does not load torch), available RAM according to psutil and physical cores. What other processes already use (the
 desktop, other programs) is not available: it is read from the machine, not assumed. Without Qt or torch, so the app

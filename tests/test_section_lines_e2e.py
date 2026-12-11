@@ -1,7 +1,7 @@
 """The lines of a section with real clicks on the whole window: Valves stacks one row per line with the
 section and reads only 1 when the line is chosen in the Part menu, the voice viewer paints each line with its tone, and
 in the
-Tracks panel each line has M, S and volume under its section and can be chosen in Yo toco.
+Tracks panel each line has M, S and volume under its section and can be chosen in Play along.
 
 It uses the window and the clicks of test_stage_e2e and test_mix_ui_e2e (double player, no audio or models)."""
 from __future__ import annotations

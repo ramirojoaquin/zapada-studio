@@ -109,7 +109,7 @@ def part_engine(part: Part) -> str | None:
     try:
         return transcription_engine(find_instrument(part.instrument))
     except CodedError as error:
-        logger.warning("La parte %s no se transcribe: %s", part.track, error)
+        logger.warning("The part %s is not transcribed: %s", part.track, error)
         return None
 
 
@@ -136,7 +136,7 @@ def select_jobs_or_none(paths: WorkPaths, mode: str | None = None) -> list[Track
     try:
         return select_jobs(paths.root, mode)
     except CodedError as error:
-        logger.warning("No se pueden listar las partes de %s: %s", paths.root, error)
+        logger.warning("Cannot list the parts of %s: %s", paths.root, error)
         return []
 
 
@@ -207,7 +207,7 @@ def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:
     except CodedError as error:
         return str(error)
     except Exception as error:
-        logger.exception("Falló la transcripción de la parte %s", job.key)
+        logger.exception("The transcription of the part %s failed", job.key)
         reporter.fail(part_step(job.key, job_steps(job)[0][0]), ErrorInfo.from_exception(error))
         return str(error)
     return ""
@@ -247,13 +247,13 @@ def parts_from_environment() -> int:
 
 def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog=TRACKS_TRANSCRIPTION_STAGE,
-                                     description="Transcribe las notas de todas las pistas separadas")
-    parser.add_argument("work", type=Path, help="carpeta de la obra")
-    parser.add_argument("--redo", action="store_true", help="vuelve a transcribir las partes que ya tienen notas")
+                                     description="Transcribes the notes of every separated track")
+    parser.add_argument("work", type=Path, help="work folder")
+    parser.add_argument("--redo", action="store_true", help="transcribes again the parts that already have notes")
     options = parser.parse_args(arguments)
     errors = transcribe_tracks(options.work, ProgressReporter(), options.redo, parts_from_environment())
     for key, error in errors.items():
-        logger.error("Falló la parte %s: %s", key, error)
+        logger.error("The part %s failed: %s", key, error)
     return 1 if errors else 0
 
 

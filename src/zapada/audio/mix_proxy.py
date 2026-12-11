@@ -128,7 +128,7 @@ def parse_gain(text: str) -> tuple[str, float]:
     """A `track=value` of --gain or --pan."""
     name, separator, value = text.partition("=")
     if not separator or not name:
-        raise argparse.ArgumentTypeError(f"valor inválido: {text!r} (se espera pista=valor)")
+        raise argparse.ArgumentTypeError(f"invalid value: {text!r} (expected track=value)")
     return name, float(value)
 
 
@@ -136,11 +136,11 @@ def parse_eq(text: str) -> tuple[str, EqChain]:
     """A `track=<json>` of --eq."""
     name, separator, value = text.partition("=")
     if not separator or not name:
-        raise argparse.ArgumentTypeError(f"valor inválido: {text!r} (se espera pista=json)")
+        raise argparse.ArgumentTypeError(f"invalid value: {text!r} (expected track=json)")
     try:
         return name, chain_from_text(value)
     except CodedError as error:
-        raise argparse.ArgumentTypeError(f"ecualizador inválido en {text!r}: {error.info.detail}") from error
+        raise argparse.ArgumentTypeError(f"invalid equalizer in {text!r}: {error.info.detail}") from error
 
 
 def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: float, is_coupled: bool,
@@ -184,7 +184,7 @@ def write_mix_range(pipeline: MixPipeline, target, start_frame: int, end_frame: 
 
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog=MIX_PROXY_STAGE,
-                                     description="Renderiza la mezcla actual de las pistas a un proxy")
+                                     description="Renders the current track mix to a proxy")
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     add_mix_options(parser, is_export=False)

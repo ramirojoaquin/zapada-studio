@@ -173,14 +173,14 @@ def read_candidates(path: Path) -> NoteCandidates:
         raise CodedError("note-candidates-unreadable", str(error), path=str(path)) from error
     try:
         if payload.get("version") != CANDIDATES_VERSION:
-            raise ValueError(f"versión inesperada: {payload.get('version')!r}")
+            raise ValueError(f"unexpected version: {payload.get('version')!r}")
         notes = payload["notes"]
         discarded = payload["discarded"]
         if not all(isinstance(note, dict) and is_valid_scores(note.get("presence"))
                    and all(key in note for key in NOTE_FIELDS) for note in notes):
-            raise ValueError("una nota sin sus campos o su puntaje")
+            raise ValueError("a note without its fields or its score")
         if not all(is_valid_scores(score) for score in discarded):
-            raise ValueError("un puntaje descartado inválido")
+            raise ValueError("an invalid discarded score")
         return NoteCandidates(str(payload["source"]), str(payload["engine"]), str(payload.get("engine_version", "")),
                               str(payload["instrument"]), str(payload["mode"]),
                               int(payload.get("dropped_out_of_range", 0)), float(payload.get("seconds", 0.0)),
@@ -224,7 +224,7 @@ def read_track_candidates(paths: WorkPaths, track: str, engine: str) -> NoteCand
     entry = read_tracks_manifest(paths)["tracks"].get(track)
     record = entry["candidates"].get(engine) if has_candidates(entry) else None
     if not isinstance(record, dict) or not isinstance(record.get("file"), str):
-        raise CodedError("note-candidates-unreadable", f"sin candidatos de {engine}",
+        raise CodedError("note-candidates-unreadable", f"no candidates from {engine}",
                          path=str(candidates_file(paths, track, engine)))
     return read_candidates(paths.root / record["file"])
 

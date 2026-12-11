@@ -39,7 +39,7 @@ def _reapply_all() -> None:
             try:
                 apply()
             except Exception:
-                logger.exception("No se pudo rehacer un texto al cambiar el idioma")
+                logger.exception("Could not rebuild a text after the language changed")
 
 
 def _listen_once() -> None:

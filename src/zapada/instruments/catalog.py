@@ -27,7 +27,7 @@ class Catalog:
         for instrument in self.instruments:
             if instrument.id == instrument_id:
                 return instrument
-        raise InstrumentNotFoundError(f"no hay ficha de instrumento con id {instrument_id!r}")
+        raise InstrumentNotFoundError(f"no instrument entry with id {instrument_id!r}")
 
     def by_family(self, family: str) -> tuple[Instrument, ...]:
         return tuple(instrument for instrument in self.instruments if instrument.family == family)
@@ -40,7 +40,7 @@ def read_data_file(relative_name: str, data_directory: Path = DATA_DIRECTORY) ->
         with path.open("rb") as handle:
             return tomllib.load(handle)
     except tomllib.TOMLDecodeError as error:
-        raise InstrumentDataError(f"{path}: TOML inválido: {error}") from error
+        raise InstrumentDataError(f"{path}: invalid TOML: {error}") from error
 
 
 @lru_cache(maxsize=32)
@@ -52,7 +52,8 @@ def load_fingering_table(table_id: str, data_directory: Path = DATA_DIRECTORY) -
     if parent_id is not None:
         parent_raw = read_data_file(f"{FINGERING_DIRECTORY}/{parent_id}.toml", data_directory)
         if parent_raw.get("extends") is not None:
-            raise InstrumentDataError(f"{FINGERING_DIRECTORY}/{table_id}.toml: la tabla madre no puede extender otra")
+            raise InstrumentDataError(
+                f"{FINGERING_DIRECTORY}/{table_id}.toml: a parent table cannot extend another one")
     return parse_fingering_table(table_id, raw, parent_raw)
 
 
@@ -61,13 +62,13 @@ def _check_fingering_table(instrument: Instrument, data_directory: Path) -> None
     try:
         table = load_fingering_table(instrument.fingering_table, data_directory)
     except FileNotFoundError as error:
-        message = f"ficha {instrument.id!r}: no existe la tabla {instrument.fingering_table!r}"
+        message = f"entry {instrument.id!r}: the table {instrument.fingering_table!r} does not exist"
         raise InstrumentDataError(message) from error
     written_low = instrument.range_low - instrument.transposition
     written_high = instrument.range_high - instrument.transposition
     if not written_low <= table.low <= table.high <= written_high:
         raise InstrumentDataError(
-            f"ficha {instrument.id!r}: la tabla {table.id!r} se sale del rango escrito del instrumento"
+            f"entry {instrument.id!r}: the table {table.id!r} goes beyond the written range of the instrument"
         )
 
 
@@ -76,7 +77,7 @@ def _load_family(family: str, data_directory: Path) -> tuple[Instrument, ...]:
     table = read_data_file(relative_name, data_directory)
     entries = table.get("instrument", [])
     if not entries:
-        raise InstrumentDataError(f"{relative_name}: la familia {family!r} no tiene fichas")
+        raise InstrumentDataError(f"{relative_name}: the family {family!r} has no entries")
     return tuple(parse_instrument(entry, family, relative_name) for entry in entries)
 
 
@@ -89,7 +90,7 @@ def load_catalog(data_directory: Path = DATA_DIRECTORY) -> Catalog:
     identifiers = [instrument.id for instrument in instruments]
     duplicated = sorted({identifier for identifier in identifiers if identifiers.count(identifier) > 1})
     if duplicated:
-        raise InstrumentDataError(f"ids de instrumento repetidos: {duplicated}")
+        raise InstrumentDataError(f"repeated instrument ids: {duplicated}")
     for instrument in instruments:
         if instrument.fingering_table is not None:
             _check_fingering_table(instrument, data_directory)

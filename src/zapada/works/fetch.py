@@ -436,7 +436,7 @@ def make_site_thumbnail(info_file: Path, target: Path, force: bool, reporter: Pr
             cover.write_bytes(download_thumbnail_bytes(cover_url))
             make_thumbnail(cover, target, 0.0, is_still=True)
         except (FetchError, OSError, ValueError) as error:
-            logger.warning("Sin carátula del sitio para %s: %s", target.parent.parent, error)
+            logger.warning("No cover from the site for %s: %s", target.parent.parent, error)
 
 
 def download_audio_original(url: str, paths: WorkPaths, reporter: ProgressReporter,
@@ -596,7 +596,7 @@ def render_midi_audio(paths: WorkPaths, force: bool, reporter: ProgressReporter,
     if not should_run(paths.audio_file, force):
         reporter.skip("render-midi")
     elif (reason := missing_renderer_reason()) is not None:
-        print(f"Aviso: no se renderizó el audio del MIDI: {reason}", file=sys.stderr)
+        print(f"Warning: the audio of the MIDI was not rendered: {reason}", file=sys.stderr)
         reporter.skip("render-midi")
     else:
         with reporter.step("render-midi"), atomic_destination(paths.audio_file) as destination:
@@ -695,14 +695,16 @@ def fetch_work(
 
 def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="fetch", description="Baja un video y arma la carpeta de obra (original, proxy, audio.wav, work.json)."
+        prog="fetch",
+        description="Downloads a video and builds the work folder (original, proxy, audio.wav, work.json).",
     )
-    parser.add_argument("source", help="URL del video o ruta de un archivo local")
-    parser.add_argument("work_dir", type=Path, help="carpeta de la obra")
-    parser.add_argument("--title", help="título de la obra (por defecto el del video)")
-    parser.add_argument("--force", action="store_true", help="rehacer todos los pasos aunque existan")
-    parser.add_argument("--audio-only", action="store_true", help="no bajar el video: importar solo el audio")
-    parser.add_argument("--no-lyrics", action="store_true", help="anotar que la letra no se transcribe sola")
+    parser.add_argument("source", help="URL of the video or path of a local file")
+    parser.add_argument("work_dir", type=Path, help="work folder")
+    parser.add_argument("--title", help="title of the work (the video's by default)")
+    parser.add_argument("--force", action="store_true", help="redo every step even if it exists")
+    parser.add_argument("--audio-only", action="store_true", help="do not download the video: import only the audio")
+    parser.add_argument("--no-lyrics", action="store_true",
+                        help="record that the lyrics are not transcribed automatically")
     return parser.parse_args(arguments)
 
 

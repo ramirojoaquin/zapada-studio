@@ -17,4 +17,4 @@ def exit_with_parent(parent_pid: int) -> None:
             time.sleep(PARENT_WATCH_SECONDS)
         os._exit(0)
 
-    threading.Thread(target=exit_when_parent_gone, name="vigilante-del-padre", daemon=True).start()
+    threading.Thread(target=exit_when_parent_gone, name="parent-watcher", daemon=True).start()

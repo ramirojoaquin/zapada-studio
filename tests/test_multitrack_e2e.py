@@ -226,7 +226,7 @@ def test_a_band_opens_in_the_multitrack_and_every_lane_control_works_with_clicks
     assert press_shortcut(window, Qt.Key.Key_Z, CONTROL) == "Mixer change undone"
     assert not is_muted(window, "piano") and not header(window, "piano").mute_button.isChecked()
 
-    # Yo toco: the lane switch and the bar switch are the same, and the lane is tinted.
+    # Play along: the lane switch and the bar switch are the same, and the lane is tinted.
     click(header(window, "guitar").mine_switch)
     assert state(window).is_your_part_enabled and state(window).your_part.track == "guitar"
     assert view.mix.control.switch.isChecked() and lanes.canvas.mine_track == "guitar"
@@ -451,8 +451,8 @@ def test_a_part_finished_by_transcribe_tracks_shows_its_notes_while_the_job_stil
 
 
 def test_an_open_part_keeps_its_track_when_play_along_changes(qtbot, window, band_work):
-    """Opening the part that is "my part" keeps it with its track: changing Yo toco afterwards moves neither the viewer,
-    nor the strip, nor what view.json saved."""
+    """Opening the part that is "my part" keeps it with its track: changing Play along afterwards moves neither the
+    viewer, nor the strip, nor what view.json saved."""
     root = band_work
     open_band_work(qtbot, window, root)
     view = window.work_view

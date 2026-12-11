@@ -137,13 +137,13 @@ def solve_challenge(challenge: dict[str, Any]) -> str:
         key_prefix = bytes.fromhex(parameters["keyPrefix"])
         cost, key_length = int(parameters["cost"]), int(parameters["keyLength"])
     except (KeyError, TypeError, ValueError) as error:
-        raise ReportError(KIND_CAPTCHA, f"desafío no reconocido: {error!r}") from error
+        raise ReportError(KIND_CAPTCHA, f"unrecognized challenge: {error!r}") from error
     for counter in range(SOLVE_COUNTER_LIMIT):
         derived_key = hashlib.pbkdf2_hmac(digest, nonce + counter.to_bytes(4, "big"), salt, cost, key_length)
         if derived_key.startswith(key_prefix):
             solution = {"counter": counter, "derivedKey": derived_key.hex()}
             return base64.b64encode(json.dumps({"challenge": challenge, "solution": solution}).encode()).decode()
-    raise ReportError(KIND_CAPTCHA, "el desafío no tiene solución en el rango esperado")
+    raise ReportError(KIND_CAPTCHA, "the challenge has no solution in the expected range")
 
 
 def error_for_status(error: urllib.error.HTTPError) -> ReportError:
@@ -177,7 +177,7 @@ def request_json(url: str, body: dict[str, Any] | None = None) -> Any:
     except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
         raise ReportError(KIND_OFFLINE, str(error)) from error
     except ValueError as error:
-        raise ReportError(KIND_SERVER, f"respuesta que no es JSON: {error}") from error
+        raise ReportError(KIND_SERVER, f"the answer is not JSON: {error}") from error
 
 
 def send_problem_report(description: str, contact_email: str | None = None,
@@ -198,7 +198,7 @@ def send_problem_report(description: str, contact_email: str | None = None,
     try:
         return str(response["id"])
     except (KeyError, TypeError) as error:
-        raise ReportError(KIND_SERVER, "la respuesta no trae el número de reporte") from error
+        raise ReportError(KIND_SERVER, "the answer has no report number") from error
 
 
 def issue_title(description: str) -> str:

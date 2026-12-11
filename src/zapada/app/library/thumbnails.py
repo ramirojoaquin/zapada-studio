@@ -46,10 +46,10 @@ class ThumbnailMaker:
         self.process: QProcess | None = None
         self.current: library.WorkEntry | None = None
         self._partial: Path | None = None
-        self.readers = KeyedTasks("leer una miniatura", parent)
+        self.readers = KeyedTasks("read a thumbnail", parent)
         self.readers.finished.connect(self._on_thumbnail_read)
         self.readers.failed.connect(self._on_thumbnail_failed)
-        self.score_makers = KeyedTasks("dibujar la miniatura de una partitura", parent)
+        self.score_makers = KeyedTasks("draw the thumbnail of a score", parent)
         self.score_makers.finished.connect(self._on_score_thumbnail_made)
         self.score_makers.failed.connect(self._on_thumbnail_failed)
 
