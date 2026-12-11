@@ -1,4 +1,4 @@
-"""Diálogo con todos los atajos de teclado, generado desde la tabla única de shortcuts.py y traducido."""
+"""Dialog with all keyboard shortcuts, generated from the single table in shortcuts.py and translated."""
 from __future__ import annotations
 
 from html import escape

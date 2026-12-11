@@ -1,5 +1,5 @@
-"""Calibrar la latencia de entrada a mano (COMP-06): la app da un clic regular y la persona toca junto con él, con una
-tecla, una nota del teclado MIDI o un golpe al micrófono. La mediana del desfase queda como latencia de entrada."""
+"""Manual input latency calibration (COMP-06): the app plays a regular click and the user taps along with it, with a
+key, a note on the MIDI keyboard or a hit on the microphone. The median offset becomes the input latency."""
 from __future__ import annotations
 
 import time
@@ -49,7 +49,7 @@ def open_sound_output(render: Callable[[np.ndarray, float], None], sample_rate: 
 
 
 class TapCalibrationDialog(QDialog):
-    """`latency_ms` queda con la medición cuando termina bien; "Usar" la acepta."""
+    """`latency_ms` holds the measurement when it ends well; "Use" accepts it."""
 
     _tap_from_thread = Signal(float)
 
@@ -119,7 +119,8 @@ class TapCalibrationDialog(QDialog):
         layout.addWidget(buttons)
 
     def start(self) -> None:
-        """Empieza el clic y escucha la fuente elegida. Una falla al abrir el parlante o el micrófono se muestra."""
+        """Starts the click and listens to the chosen source. A failure opening the speaker or the microphone is
+        shown."""
         if self.is_running:
             return
         self.reset_measurement()
@@ -138,7 +139,7 @@ class TapCalibrationDialog(QDialog):
         self._finish_timer.start()
 
     def register_tap(self, at: float) -> None:
-        """Un toque sellado con el reloj `time.monotonic`; antes de empezar no cuenta."""
+        """A tap stamped with the `time.monotonic` clock; before starting it does not count."""
         if not self.is_running:
             return
         self._tap_times.append(at)
@@ -146,7 +147,7 @@ class TapCalibrationDialog(QDialog):
             count=len(self._tap_times), total=CLICK_COUNT))
 
     def reset_measurement(self) -> None:
-        """Descarta los toques y la medición; el clic derecho sobre el resultado lo deja como al abrir."""
+        """Discards the taps and the measurement; right click on the result leaves it as when opened."""
         self._tap_times = []
         self.latency_ms = None
         self.use_button.setEnabled(False)

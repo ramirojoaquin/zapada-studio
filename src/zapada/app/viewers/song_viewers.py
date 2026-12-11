@@ -299,7 +299,7 @@ class SongViewers(QObject):
         self.stage.karaoke.set_style(style)
         self.stage.voice_karaoke.set_style(style)
 
-    # Notas y letra.
+    # Notes and lyrics.
     def load_lyrics(self, paths: WorkPaths | None) -> None:
         """Reads the lyrics of the work if they changed since the last time (or forgets them if the work has none)."""
         path = None if paths is None else paths.lyrics_file

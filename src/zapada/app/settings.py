@@ -40,7 +40,7 @@ def work_key(root: Path) -> str:
 
 
 class AppSettings:
-    """Lectura y escritura tipadas sobre QSettings; los valores inválidos vuelven al de omisión."""
+    """Typed reads and writes over QSettings; invalid values fall back to the default."""
 
     def __init__(self, store: QSettings | None = None) -> None:
         self.store = store or QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, ORGANIZATION,
@@ -72,7 +72,7 @@ class AppSettings:
 
     @property
     def color_palette(self) -> str:
-        """Paleta de los colores de datos (manos, pistas, instrumentos): `standard` o `colorblind` (Okabe-Ito)."""
+        """Palette of the data colors (hands, tracks, instruments): `standard` or `colorblind` (Okabe-Ito)."""
         return self._text("interface/color_palette", color_palettes.STANDARD, color_palettes.PALETTE_NAMES)
 
     @color_palette.setter
@@ -81,7 +81,7 @@ class AppSettings:
 
     @property
     def theme(self) -> str:
-        """El tema de la interfaz (theme.THEME_CHOICES); por omisión sigue al sistema."""
+        """The interface theme (theme.THEME_CHOICES); by default it follows the system."""
         return self._text("interface/theme", theme.SYSTEM, theme.THEME_CHOICES)
 
     @theme.setter
@@ -98,7 +98,7 @@ class AppSettings:
 
     @property
     def transcription_device(self) -> str:
-        """Procesador de la transcripción y del seguimiento de pulsos: `auto` (GPU si hay) o `cpu`."""
+        """Processor for transcription and beat tracking: `auto` (GPU if available) or `cpu`."""
         return self._text("processing/device", device.AUTO, device.SETTING_CHOICES)
 
     @transcription_device.setter
@@ -107,7 +107,7 @@ class AppSettings:
 
     @property
     def parallel_mode(self) -> str:
-        """Trabajos en paralelo: `automatic` (según VRAM, RAM y núcleos libres) o `manual` (cupos fijos)."""
+        """Parallel jobs: `automatic` (by free VRAM, RAM and cores) or `manual` (fixed slots)."""
         return self._text("processing/parallel_mode", resource_budget.AUTOMATIC, resource_budget.PARALLEL_MODES)
 
     @parallel_mode.setter
@@ -160,7 +160,7 @@ class AppSettings:
 
     @property
     def floating_keyboard_geometry(self) -> tuple[float, float, float, float] | None:
-        """Posición y tamaño del teclado flotante como fracciones de la pantalla (x, y, ancho, alto)."""
+        """Position and size of the floating keyboard as fractions of the screen (x, y, width, height)."""
         raw = self.store.value("view/floating_keyboard_geometry", [])
         try:
             values = tuple(float(value) for value in (raw if isinstance(raw, list) else [raw]))
@@ -206,7 +206,7 @@ class AppSettings:
 
     @property
     def has_sidebar_page(self) -> bool:
-        """Si la persona ya eligió a mano una sección de la barra (si no, manda la de omisión: Pistas)."""
+        """Whether the user already picked a bar section by hand (otherwise the default applies: Tracks)."""
         return self.store.contains("layout/sidebar_page")
 
     def work_position(self, root: Path) -> float:
@@ -216,7 +216,7 @@ class AppSettings:
         return int(self._float(f"works/{work_key(root)}/speed", 100))
 
     def is_work_coupled(self, root: Path) -> bool:
-        """Si la obra se practica con altura y tempo acoplados."""
+        """Whether the work is practiced with pitch and tempo linked."""
         return self._flag(f"works/{work_key(root)}/coupled")
 
     def set_work_state(self, root: Path, position: float, speed: int, is_coupled: bool = False) -> None:
@@ -226,11 +226,11 @@ class AppSettings:
         self.store.setValue(f"works/{key}/speed", int(speed))
 
     def work_fine_cents(self, root: Path) -> int:
-        """Afinación fina de la obra en cents (-50 a +50); 0 si nunca se tocó."""
+        """Fine tuning of the work in cents (-50 to +50); 0 if it was never touched."""
         return clamp_fine_cents(self._float(f"works/{work_key(root)}/fine_cents", DEFAULT_FINE_CENTS))
 
     def work_reference_hz(self, root: Path) -> int:
-        """La de la obra, en Hz (415 a 466); 440 si nunca se tocó."""
+        """The work's, in Hz (415 to 466); 440 if it was never touched."""
         return clamp_reference_hz(self._float(f"works/{work_key(root)}/reference_hz", DEFAULT_REFERENCE_HZ))
 
     def set_work_tuning(self, root: Path, fine_cents: int, reference_hz: int) -> None:
@@ -240,7 +240,7 @@ class AppSettings:
 
     @property
     def input_device(self) -> str:
-        """Micrófono de entrada: vacío (el del sistema) o el nombre del dispositivo."""
+        """Input microphone: empty (the system one) or the device name."""
         return str(self.store.value("audio/input_device", SYSTEM_DEFAULT_DEVICE))
 
     @input_device.setter
@@ -249,7 +249,7 @@ class AppSettings:
 
     @property
     def input_latency_ms(self) -> float:
-        """Latencia de la entrada medida en la calibración (ms); 0 si no se calibró."""
+        """Input latency measured in the calibration (ms); 0 if it was not calibrated."""
         return max(0.0, self._float("audio/input_latency_ms", 0.0))
 
     @input_latency_ms.setter
@@ -258,7 +258,7 @@ class AppSettings:
 
     @property
     def take_camera_id(self) -> str:
-        """La cámara con que se graban las tomas (COMP-04); vacío es sin cámara."""
+        """The camera used to record takes (COMP-04); empty means no camera."""
         return str(self.store.value("camera/take_device", ""))
 
     @take_camera_id.setter
@@ -267,7 +267,7 @@ class AppSettings:
 
     @property
     def tuner_reference_hz(self) -> int:
-        """La de referencia del afinador, en Hz (415 a 466)."""
+        """The tuner's reference, in Hz (415 to 466)."""
         return clamp_reference_hz(self._float("tuner/reference_hz", DEFAULT_REFERENCE_HZ))
 
     @tuner_reference_hz.setter
@@ -276,7 +276,7 @@ class AppSettings:
 
     @property
     def tuner_instrument(self) -> str:
-        """Instrumento del afinador: vacío (cromático) o el id de la ficha."""
+        """Tuner instrument: empty (chromatic) or the sheet id."""
         return str(self.store.value("tuner/instrument", ""))
 
     @tuner_instrument.setter
@@ -284,12 +284,12 @@ class AppSettings:
         self.store.setValue("tuner/instrument", value)
 
     def forget_work(self, root: Path) -> None:
-        """Borra lo que se recordaba de la obra (posición, velocidad, modo de altura y tempo y afinación)."""
+        """Deletes what was remembered about the work (position, speed, pitch and tempo mode, and tuning)."""
         self.store.remove(f"works/{work_key(root)}")
 
     @property
     def midi_input(self) -> str:
-        """Teclado MIDI de entrada: `auto` (el único que haya), vacío (ninguno) o el nombre del puerto."""
+        """MIDI input keyboard: `auto` (the only one present), empty (none) or the port name."""
         return str(self.store.value("midi/input", AUTO_PORT))
 
     @midi_input.setter
@@ -298,7 +298,8 @@ class AppSettings:
 
     @property
     def midi_output(self) -> str:
-        """Salida MIDI a la que va la mano que no se practica; vacío (ninguna) por omisión, nunca se elige sola."""
+        """MIDI output that receives the hand that is not being practiced; empty (none) by default, never chosen on
+        its own."""
         return str(self.store.value("midi/output", NO_PORT))
 
     @midi_output.setter
@@ -307,7 +308,7 @@ class AppSettings:
 
     @property
     def midi_guide_channel(self) -> int:
-        """Canal (1 a 16) por el que se mandan las teclas iluminadas a la salida MIDI elegida."""
+        """Channel (1 to 16) on which the lit keys are sent to the chosen MIDI output."""
         return self._count("midi/guide_channel", DEFAULT_GUIDE_CHANNEL, LAST_GUIDE_CHANNEL)
 
     @midi_guide_channel.setter
@@ -324,7 +325,7 @@ class AppSettings:
 
     @property
     def jobs_height(self) -> int:
-        """Alto del panel de trabajos en píxeles lógicos; 0 si todavía no se ajustó."""
+        """Height of the jobs panel in logical pixels; 0 if it was not adjusted yet."""
         return max(0, int(self._float("view/jobs_height", 0)))
 
     @jobs_height.setter
@@ -333,8 +334,8 @@ class AppSettings:
 
     @property
     def karaoke_style(self) -> KaraokeStyle:
-        """El aspecto del karaoke (LYR-07); un valor fuera de rango se lleva al rango y uno inválido vuelve al de
-        fábrica."""
+        """The karaoke look (LYR-07); an out-of-range value is clamped to the range and an invalid one goes back to
+        the factory value."""
         style = KaraokeStyle()
         for name in style_field_names():
             stored = self.store.value(f"karaoke/{name}")

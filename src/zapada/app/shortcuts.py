@@ -1,5 +1,5 @@
-"""Tabla única de acciones y atajos: la usan las acciones de la ventana, la paleta de comandos, la ayuda y la
-prueba contra docs/app.md. Los textos están en inglés y se traducen con el contexto "Shortcuts"."""
+"""Single table of actions and shortcuts: used by the window actions, the command palette, the help and the test
+against docs/app.md. The texts are in English and are translated with the "Shortcuts" context."""
 from __future__ import annotations
 
 from dataclasses import dataclass

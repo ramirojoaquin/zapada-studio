@@ -1,6 +1,6 @@
-"""Diálogo "Reportar un problema": descripción, correo opcional y diagnóstico técnico que la persona puede ver completo
-antes de enviar. El envío corre en un hilo de trabajo (`LatestTask`); al terminar muestra el número de reporte, y si
-falla ofrece un issue de GitHub prellenado o un correo, que se abren solo cuando se hace clic."""
+""""Report a problem" dialog: description, optional email and technical diagnostics that the user can see in full
+before sending. The send runs in a worker thread (`LatestTask`); when it finishes it shows the report number, and
+if it fails it offers a prefilled GitHub issue or an email, which open only on click."""
 from __future__ import annotations
 
 import json
@@ -37,7 +37,7 @@ DIAGNOSTICS_HEIGHT = 160
 
 @dataclass(frozen=True)
 class SendResult:
-    """Lo que devuelve el hilo de envío: el número de reporte, o el motivo por el que falló."""
+    """What the send thread returns: the report number, or the reason it failed."""
 
     report_id: str = ""
     error_kind: str = ""
@@ -161,7 +161,7 @@ class ProblemReportDialog(QDialog):
         self.close_button.setText(self.tr("Close") if self._is_sent else self.tr("Cancel"))
 
     def diagnostics(self) -> dict[str, Any]:
-        """Lo que se enviaría: se arma una vez y se reutiliza, así lo que se ve es exactamente lo que sale."""
+        """What would be sent: built once and reused, so what is shown is exactly what goes out."""
         if self._diagnostics is None:
             self._diagnostics = problem_report.collect_diagnostics()
         return self._diagnostics
@@ -178,7 +178,7 @@ class ProblemReportDialog(QDialog):
         self.status_label.setVisible(True)
 
     def validation_error(self) -> str:
-        """El primer problema de los campos, ya traducido; vacío si se puede enviar."""
+        """The first problem in the fields, already translated; empty if it can be sent."""
         if not problem_report.is_description_valid(self.description_edit.toPlainText()):
             return self.tr("Describe the problem in at least %1 characters (at most %2).").replace(
                 "%1", str(problem_report.DESCRIPTION_MIN_LENGTH)).replace(

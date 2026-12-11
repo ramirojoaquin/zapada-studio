@@ -1,5 +1,5 @@
-"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones y los créditos de terceros (OSS-08 a
-OSS-10)."""
+""""About Zapada Studio" dialog: authorship, version, license, warranty, donations and the third-party credits
+(OSS-08 to OSS-10)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ AUTHOR = "Ramiro Gómez Massetti"
 WORDMARK_HEIGHT = 48
 SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
-# Alto mínimo de la lista de créditos: si la pantalla es baja, se achica la lista y no se pisa con el resto.
+# Minimum height of the credits list: on a short screen the list shrinks instead of overlapping the rest.
 CREDITS_MINIMUM_HEIGHT = 160
 
 
@@ -29,7 +29,7 @@ def link_html(url: str, text: str) -> str:
 
 
 def make_link_label(html: str, tooltip: str = "") -> QLabel:
-    """Etiqueta con enlaces que abren el navegador del sistema al hacer clic, en el color de acento."""
+    """Label with links that open the system browser on click, in the accent color."""
     label = QLabel(html)
     label.setOpenExternalLinks(True)
     label.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
@@ -42,7 +42,7 @@ def make_link_label(html: str, tooltip: str = "") -> QLabel:
 
 @dataclass
 class CreditRow:
-    """Las etiquetas de un crédito en el diálogo: nombre (con enlace si tiene), licencia y para qué se usa."""
+    """The labels of one credit in the dialog: name (with a link if it has one), license and what it is used for."""
 
     credit: Credit
     name_label: QLabel
@@ -139,7 +139,7 @@ class AboutDialog(QDialog):
 
     @property
     def link_labels(self) -> list[QLabel]:
-        """Los nombres de los créditos que llevan enlace."""
+        """The names of the credits that carry a link."""
         return [row.name_label for row in self.credit_rows if row.credit.url]
 
     def _build_credit_rows(self) -> QWidget:

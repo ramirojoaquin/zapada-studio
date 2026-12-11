@@ -1,6 +1,6 @@
-"""Afinador (COMP-02): escucha el micrófono elegido en Ajustes y muestra la nota más cercana y cuántos cents se desvía,
-con una aguja. Cromático, o con las cuerdas al aire de la ficha de un instrumento (la nota objetivo es la cuerda más
-cercana). El La de referencia (415 a 466 Hz) se guarda en Ajustes. Solo escucha mientras la ventana está abierta."""
+"""Tuner (COMP-02): listens to the microphone chosen in Settings and shows the nearest note and how many cents it
+deviates, with a needle. Chromatic, or with the open strings of an instrument sheet (the target note is the
+nearest string). The reference A (415 to 466 Hz) is saved in Settings. It only listens while the window is open."""
 from __future__ import annotations
 
 import threading
@@ -27,13 +27,13 @@ from zapada.audio.audio_input import AudioInput
 from zapada.errors import CodedError
 from zapada.instruments.catalog import Instrument, load_catalog
 
-# Cada cuánto se analiza lo último que entró (ms): unas 10 lecturas por segundo alcanzan para una aguja fluida.
+# How often the latest input is analyzed (ms): about 10 readings per second are enough for a smooth needle.
 ANALYSIS_INTERVAL_MS = 100
-# Segundos de audio que se guardan (de más sobra con lo que se analiza).
+# Seconds of audio kept (more than enough for what is analyzed).
 BUFFER_SECONDS = 1.0
-# Lecturas vacías seguidas desde las que la nota se da por terminada (con 100 ms entre lecturas, 0,4 s).
+# Consecutive empty readings after which the note is considered finished (with 100 ms between readings, 0.4 s).
 EMPTY_READINGS_TO_CLEAR = 4
-# Dentro de esta tolerancia (cents) se pinta la aguja como afinada.
+# Within this tolerance (cents) the needle is painted as in tune.
 IN_TUNE_CENTS = 5.0
 NEEDLE_RANGE_CENTS = 50.0
 CHROMATIC = ""
@@ -42,7 +42,7 @@ STORED_NAME_ROLE = Qt.ItemDataRole.UserRole + 1
 
 
 class NeedleMeter(QWidget):
-    """Una escala de -50 a +50 cents con una aguja; verde cuando está afinado."""
+    """A scale from -50 to +50 cents with a needle; green when in tune."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -200,7 +200,7 @@ class TunerDialog(QDialog):
 
     @property
     def target_strings(self) -> tuple[int, ...]:
-        """Las cuerdas al aire elegidas (notas MIDI); vacío en el modo cromático."""
+        """The chosen open strings (MIDI notes); empty in chromatic mode."""
         if self._current_instrument() is None:
             return ()
         return tuple(self.tuning_combo.currentData() or ())
@@ -257,7 +257,7 @@ class TunerDialog(QDialog):
             self._buffered_frames = 0
 
     def _on_block(self, block: np.ndarray, sample_rate: int) -> None:
-        """Corre en el hilo de audio: solo guarda el bloque."""
+        """Runs on the audio thread: it only stores the block."""
         with self._lock:
             self._sample_rate = sample_rate
             self._blocks.append(block)

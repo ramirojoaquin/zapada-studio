@@ -191,7 +191,7 @@ class MixControlMixin:
         self.listening_changed.emit()
 
     def part_render_tracks(self) -> tuple[str, ...]:
-        """Las pistas cuyo audio MIDI tiene el mezclador."""
+        """The tracks whose MIDI audio the mixer has."""
         return tuple(self._part_renders)
 
     def is_part_midi_wanted(self) -> bool:
@@ -398,7 +398,7 @@ class MixControlMixin:
         self._change_mix(apply_preset(self._mix_state, preset))
 
     def set_play_along(self, is_enabled: bool) -> None:
-        """El switch Yo toco."""
+        """The I play switch."""
         state = self._mix_state.copy()
         state.is_your_part_enabled = is_enabled
         self._change_mix(state)

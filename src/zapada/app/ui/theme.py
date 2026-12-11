@@ -1,9 +1,9 @@
-"""Tokens de diseño (colores, espaciado, radios, tipografía, tiempos) y la hoja de estilo completa de la app.
+"""Design tokens (colors, spacing, radii, typography, timings) and the app's complete style sheet.
 
-Dos temas, oscuro (superficies tostadas casi negras en capas) y claro (el papel cálido de la marca), con un único
-acento ámbar (mano derecha) y celeste para la mano izquierda. Toda la interfaz toma los valores de acá: no hay colores
-sueltos en los widgets. Cada color es un objeto propio que `apply_theme` cambia en el lugar, así lo que ya lo
-referencia (vistas, pintores, constantes de los visores que son alias de estos) lo toma sin reiniciar.
+Two themes, dark (layered, near-black toasted surfaces) and light (the brand's warm paper), with a single amber
+accent (right hand) and sky blue for the left hand. The whole interface takes its values from here: there are no
+loose colors in the widgets. Each color is its own object that `apply_theme` changes in place, so whatever already
+references it (views, painters, viewer constants that are aliases of these) picks it up without restarting.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ THEME_CHOICES = (SYSTEM, DARK, LIGHT)
 # amber 700 and structure in sky 700.
 INK = (27, 23, 21)  # the ink of the light theme, for lines and translucent shadows
 THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
-    # Superficies, de la más profunda a la más elevada.
+    # Surfaces, from the deepest to the most elevated.
     "BACKGROUND": ("#14100d", "#f9f3ef"),
     "SURFACE": ("#1a1613", "#fef9f5"),
     "SURFACE_RAISED": ("#211d1a", "#ffffff"),
@@ -35,13 +35,13 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "OVERLAY": ((20, 16, 13, 214), (249, 243, 239, 224)),
     "BORDER": ("#2a2522", "#e2ddd9"),
     "BORDER_STRONG": ("#3e3936", "#c8c3bf"),
-    # Texto (contraste AA sobre BACKGROUND y SURFACE en los dos temas).
+    # Text (AA contrast on BACKGROUND and SURFACE in both themes).
     "TEXT": ("#eee8e4", "#1b1715"),
     "TEXT_MUTED": ("#afaaa5", "#56524e"),
     "TEXT_FAINT": ("#847f7b", "#6d6864"),
-    "TEXT_DISABLED": ((175, 170, 165, 90), (86, 82, 78, 90)),  # lo apagado de verdad: el gris a ~35 % de opacidad
-    # Acento y estados. El ámbar de relleno es el mismo en los dos temas (con texto oscuro encima); como texto,
-    # borde de foco o ícono marcado, en claro va el amber 700 (ACCENT_TEXT), que contrasta 4,5:1 con el papel.
+    "TEXT_DISABLED": ((175, 170, 165, 90), (86, 82, 78, 90)),  # truly off: the gray at ~35 % opacity
+    # Accent and states. The fill amber is the same in both themes (with dark text on top); as text, focus border or
+    # checked icon, in light it uses amber 700 (ACCENT_TEXT), which contrasts 4.5:1 with the paper.
     "ACCENT": ("#fa9b1d", "#fa9b1d"),
     "ACCENT_HOVER": ("#ffb15f", "#ffb15f"),
     "ACCENT_PRESSED": ("#de8705", "#de8705"),
@@ -52,7 +52,7 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "PLAYHEAD": ("#fcf9f7", "#1b1715"),
     "DOWNBEAT_COLOR": ((175, 149, 223, 190), (112, 84, 170, 170)),
     "LOOP_FILL": ((250, 155, 29, 46), (250, 155, 29, 60)),
-    # Piano roll y teclado.
+    # Piano roll and keyboard.
     "ROLL_WHITE_ROW": ("#191411", "#fcf7f3"),
     "ROLL_BLACK_ROW": ("#14100d", "#f3ede8"),
     "ROLL_OCTAVE_LINE": ("#2a2522", "#e2ddd9"),
@@ -70,7 +70,7 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "LANE_BLACK": ((0, 0, 0, 70), (*INK, 14)),
     "HANDLE_OUTLINE": ((0, 0, 0, 160), (249, 243, 239, 200)),
     "HANDLE_GRIP": ("#14161c", "#f9f3ef"),
-    # Líneas y sombras de los visores, de la más tenue a la más marcada.
+    # Viewer lines and shadows, from the faintest to the most marked.
     "GRID_FAINT": ((255, 255, 255, 8), (*INK, 10)),
     "GRID_SOFT": ((255, 255, 255, 22), (*INK, 24)),
     "GRID_LINE": ((255, 255, 255, 34), (*INK, 40)),
@@ -79,19 +79,19 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "OUT_OF_RANGE_SHADE": ((0, 0, 0, 90), (*INK, 26)),
     "KEY_SEPARATOR": ((0, 0, 0, 40), (*INK, 30)),
     "PITCH_CURVE": ((232, 234, 239, 200), (*INK, 190)),
-    # Cuerdas y tablatura.
+    # Strings and tablature.
     "STRING_LINE": ((154, 161, 174, 190), (110, 104, 98, 200)),
     "FRET": ("#443f3b", "#bdb6af"),
     "FRETLESS_LINE": ((61, 67, 80, 90), (110, 104, 98, 70)),
     "FRETBOARD": ("#1b1714", "#efe6dc"),
     "INLAY": ("#302c28", "#d6cdc4"),
     "TAB_LINE": ("#524c48", "#b9b2ab"),
-    # Batería dibujada.
+    # Drawn drums.
     "DRUM_SHELL": ("#2b2623", "#d9d1ca"),
     "DRUM_HEAD": ("#443e3a", "#efe9e3"),
     "DRUM_CYMBAL": ("#5b5340", "#d8c58f"),
     "DRUM_STAND": ("#524c48", "#a59d96"),
-    # Vista multipista: carriles, regla, acordes y secciones.
+    # Multitrack view: lanes, ruler, chords and sections.
     "LANE_BACKGROUND": ("#17130f", "#fcf7f3"),
     "LANE_BACKGROUND_ODD": ("#18140f", "#f9f3ee"),
     "LANE_SELECTED": ("#1e1a17", "#f3ece6"),
@@ -102,7 +102,7 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "LOOP_EDGE": ((250, 155, 29, 140), (161, 96, 2, 170)),
     "DRUM_LABEL_BACKGROUND": ((20, 23, 28, 217), (254, 249, 245, 224)),
     "BADGE_FILL": ((250, 155, 29, 41), (250, 155, 29, 60)),
-    "NOTE_GLOW": ("#ffffff", "#1b1715"),  # lo que suena se aclara en oscuro y se oscurece en claro
+    "NOTE_GLOW": ("#ffffff", "#1b1715"),  # what sounds lightens in dark and darkens in light
     "ANNOTATION": ((96, 165, 250, 255), (2, 119, 169, 255)),
     "ANNOTATION_FILL": ((96, 165, 250, 64), (2, 119, 169, 48)),
     "CHORD_CELL": ((255, 255, 255, 11), (*INK, 10)),
@@ -198,14 +198,14 @@ CHORD_CELL_ODD = _tokens["CHORD_CELL_ODD"]
 CHORD_CELL_CURRENT = _tokens["CHORD_CELL_CURRENT"]
 SECTION_COLORS = tuple(_tokens[f"SECTION_{index}"] for index in range(1, 7))
 
-# Iguales en los dos temas: el velo negro sobre las tapas de la biblioteca y los mensajes sobre el video, y la tinta
-# de los textos que van sobre un color de datos (los puntos de las cuerdas).
+# Same in both themes: the black veil over the library covers and the messages over the video, and the ink of the texts
+# that go over a data color (the string dots).
 SCRIM = QColor(0, 0, 0, 170)
 SCRIM_SOFT = QColor(0, 0, 0, 150)
 ON_DATA = QColor("#10130c")
 
-# Colores de datos (manos, fuentes, comparar, pistas, familias, aciertos y errores): objetos propios que
-# `apply_palette` y `apply_theme` cambian en el lugar con la paleta de datos elegida y su variante del tema.
+# Data colors (hands, sources, compare, tracks, families, hits and errors): their own objects that `apply_palette` and
+# `apply_theme` change in place with the chosen data palette and its theme variant.
 DANGER = QColor("#ec5d4b")
 SUCCESS = QColor("#67d283")
 VIOLET = QColor("#af95df")
@@ -216,15 +216,15 @@ RIGHT_HAND_SOUNDING = QColor("#ffbf7f")
 LEFT_HAND_SOUNDING = QColor("#7bcdfe")
 COMPARE_SECOND_COLOR = QColor("#56b4e9")
 
-# Pistas del mezclador: un color por pista, el mismo en el panel Pistas, Yo toco y el encabezado. Las piezas de la
-# batería van en violetas y los coros en el rosa claro de la voz.
+# Mixer tracks: one color per track, the same in the Tracks panel, I play and the header. The drum pieces go in violets
+# and the choirs in the light pink of the voice.
 TRACK_COLORS = {
     "vocals": QColor("#e170a0"), "lead_vocals": QColor("#e170a0"), "backing_vocals": QColor("#f09ebe"),
     "drums": QColor("#7679de"), "kick": QColor("#6061c3"), "snare": QColor("#7679de"), "toms": QColor("#6b6dd0"),
     "hi_hat": QColor("#bcc1eb"), "ride": QColor("#a2a8e7"), "crash": QColor("#cfd2ed"),
     "bass": QColor("#52d0b3"), "guitar": QColor("#c5df66"), "piano": QColor("#f1eae3"), "other": QColor("#7e726a"),
 }
-# Familias del catálogo de instrumentos en Yo toco.
+# Instrument catalog families in I play.
 FAMILY_COLORS = {
     "keyboard": QColor("#f1eae3"), "fretted": QColor("#c5df66"), "bowed": QColor("#ed756e"),
     "woodwind": QColor("#f49752"), "brass": QColor("#f4d660"), "harmonica": QColor("#8ec5ec"),
@@ -232,7 +232,7 @@ FAMILY_COLORS = {
 }
 TRACK_METER_HEIGHT = 3
 
-# Espaciado (grilla de 4 y 8 px), radios y tamaños.
+# Spacing (4 and 8 px grid), radii and sizes.
 SPACE_1 = 4
 SPACE_2 = 8
 SPACE_3 = 12
@@ -247,9 +247,9 @@ HEADER_HEIGHT = 52
 RAIL_WIDTH = 52
 SIDEBAR_WIDTH = 340
 
-# Tipografía.
+# Typography.
 FONT_FAMILY = "Inter"
-DISPLAY_FONT_FAMILY = "Inter Display"  # la variante de Inter para tamaños grandes (símbolo del acorde, datos)
+DISPLAY_FONT_FAMILY = "Inter Display"  # the Inter variant for large sizes (chord symbol, data)
 FONT_SIZE = 13
 FONT_SIZE_SMALL = 12
 FONT_SIZE_CAPTION = 11
@@ -266,7 +266,7 @@ def rgba(color: QColor) -> str:
 
 
 def mix_colors(color: QColor, base: QColor, amount: float) -> QColor:
-    """`color` puesto con opacidad `amount` sobre `base`, como color opaco."""
+    """`color` placed with opacity `amount` over `base`, as an opaque color."""
     return QColor(*(round(top * amount + bottom * (1 - amount))
                     for top, bottom in zip(color.getRgb()[:3], base.getRgb()[:3], strict=False)))
 
@@ -293,8 +293,7 @@ _refresh_held_colors()
 
 
 class _PaletteNotifier(QObject):
-    """Avisa a las vistas que guardaron un color (íconos, estilos, caches) que la paleta de datos o el tema
-    cambiaron."""
+    """Notifies the views that stored a color (icons, styles, caches) that the data palette or the theme changed."""
 
     changed = Signal()
 
@@ -308,7 +307,7 @@ _revision = 0
 
 
 def revision() -> int:
-    """Sube con cada cambio de tema o de paleta: las cachés de dibujo que pintan con tokens la suman a su clave."""
+    """Goes up with every theme or palette change: the drawing caches that paint with tokens add it to their key."""
     return _revision
 
 
@@ -317,12 +316,12 @@ def active_palette() -> str:
 
 
 def active_theme() -> str:
-    """El tema que se ve (DARK o LIGHT), ya resuelto si se eligió seguir al sistema."""
+    """The theme in view (DARK or LIGHT), already resolved if following the system was chosen."""
     return _active_theme
 
 
 def theme_choice() -> str:
-    """Lo elegido en Ajustes (THEME_CHOICES)."""
+    """What was chosen in Settings (THEME_CHOICES)."""
     return _theme_choice
 
 
@@ -347,8 +346,8 @@ def _set_data_colors(name: str) -> None:
 
 
 def apply_palette(name: str) -> None:
-    """Pone la paleta de datos `name` (color_palettes.PALETTE_NAMES), en su variante del tema vigente, en los colores
-    del tema y avisa del cambio."""
+    """Sets the data palette `name` (color_palettes.PALETTE_NAMES), in its variant of the current theme, into the
+    theme colors and notifies the change."""
     global _active_palette
     _set_data_colors(name)
     _active_palette = name
@@ -369,9 +368,9 @@ def resolve_theme(choice: str) -> str:
 
 
 def apply_theme(choice: str, application: QApplication | None = None) -> None:
-    """Pone el tema `choice` (THEME_CHOICES) en vivo: cambia cada token en el mismo objeto, la variante de la paleta
-    de datos, la paleta de Qt y la hoja de estilo, repinta todo y avisa por `palette_notifier`. Con SYSTEM sigue los
-    cambios del sistema mientras siga elegido."""
+    """Sets the theme `choice` (THEME_CHOICES) live: changes every token in the same object, the data palette
+    variant, the Qt palette and the style sheet, repaints everything and notifies through `palette_notifier`. With
+    SYSTEM it follows the system changes while it stays chosen."""
     global _active_theme, _theme_choice, _is_following_system
     application = application or QApplication.instance()
     if choice not in THEME_CHOICES:
@@ -410,7 +409,7 @@ def ui_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weight.Nor
 
 
 def display_font(pixel_size: int, weight: QFont.Weight = QFont.Weight.Medium) -> QFont:
-    """Inter Display para textos grandes, con cifras tabulares."""
+    """Inter Display for large texts, with tabular figures."""
     font = QFont(DISPLAY_FONT_FAMILY)
     font.setPixelSize(pixel_size)
     font.setWeight(weight)
@@ -419,15 +418,15 @@ def display_font(pixel_size: int, weight: QFont.Weight = QFont.Weight.Medium) ->
 
 
 def tabular_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weight.Medium) -> QFont:
-    """Inter con cifras tabulares: los tiempos y números no bailan al cambiar."""
+    """Inter with tabular figures: times and numbers do not jitter when they change."""
     font = ui_font(pixel_size, weight)
     font.setFeature(QFont.Tag("tnum"), 1)
     return font
 
 
 class _StyleBinding(QObject):
-    """La hoja de estilo propia de un widget armada con los tokens: se rehace con cada cambio de tema o paleta. Es
-    hija del widget, así la conexión se corta sola cuando el widget se destruye."""
+    """A widget's own style sheet built from the tokens: it is rebuilt on every theme or palette change. It is a
+    child of the widget, so the connection is cut by itself when the widget is destroyed."""
 
     def __init__(self, widget: QWidget, build: Callable[[], str]) -> None:
         super().__init__(widget)
@@ -441,8 +440,8 @@ class _StyleBinding(QObject):
 
 
 def bind_style_sheet(widget: QWidget, build: Callable[[], str]) -> None:
-    """Pone en `widget` la hoja que arma `build` y la vuelve a armar cuando cambian el tema o la paleta (reemplaza la
-    atadura anterior del mismo widget)."""
+    """Sets on `widget` the sheet built by `build` and rebuilds it when the theme or palette change (replaces the
+    widget's previous binding)."""
     previous = widget.findChild(_StyleBinding, options=Qt.FindChildOption.FindDirectChildrenOnly)
     if previous is not None:
         palette_notifier.changed.disconnect(previous.apply)
@@ -452,10 +451,10 @@ def bind_style_sheet(widget: QWidget, build: Callable[[], str]) -> None:
 
 
 def style_label(label, font: QFont, color: QColor | Callable[[], QColor], extra_rules: str = "") -> None:
-    """Fuente y color de un QLabel que no usa la letra de la hoja de estilos: la regla general `*` le ganaría a
-    setFont, así que la familia, el tamaño y el peso van también en su propia hoja (el espaciado y las cifras
-    tabulares quedan del QFont). El color es un token (o una función que lo calcula con los tokens): la hoja se rehace
-    cuando cambia el tema."""
+    """Font and color of a QLabel that does not use the style sheet's typeface: the general `*` rule would beat
+    setFont, so the family, size and weight go in its own sheet too (spacing and tabular figures stay in the
+    QFont). The color is a token (or a function that computes it from the tokens): the sheet is rebuilt when the
+    theme changes."""
     label.setFont(font)
 
     def build() -> str:
@@ -467,7 +466,7 @@ def style_label(label, font: QFont, color: QColor | Callable[[], QColor], extra_
 
 
 def _apply_to_application(application: QApplication) -> None:
-    """La paleta de Qt, la letra y la hoja de estilo con los tokens vigentes."""
+    """The Qt palette, the typeface and the style sheet with the current tokens."""
     application.setStyle("Fusion")
     palette = QPalette()
     roles = {

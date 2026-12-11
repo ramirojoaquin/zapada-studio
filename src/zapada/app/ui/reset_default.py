@@ -1,5 +1,5 @@
-"""Clic derecho sobre un control con valor: lo devuelve a su valor por omisión por el mismo camino que un cambio
-del usuario (señales, guardado y actualización de la reproducción o de la vista)."""
+"""Right click on a control with a value: returns it to its default through the same path as a user change (signals,
+saving and updating playback or the view)."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -12,17 +12,17 @@ from zapada.app.ui.live_text import Text, on_language_change
 
 
 def reset_hint(default_text: str = "") -> str:
-    """Línea que se agrega al tooltip; con el valor por omisión si se conoce."""
+    """Line appended to the tooltip; with the default value if known."""
     if default_text:
         return QCoreApplication.translate("Reset", "Right click: reset to {value}").format(value=default_text)
     return QCoreApplication.translate("Reset", "Right click: reset")
 
 
 class ResetOnRightClick(QObject):
-    """Filtro de eventos que cambia el menú contextual del control y de todos sus hijos por el reinicio.
+    """Event filter that replaces the context menu of the control and all its children with the reset.
 
-    También mantiene la pista del tooltip: al cambiar el idioma quita la anterior y agrega la nueva, siempre
-    después de que cada control rearmó su propio tooltip."""
+    It also maintains the tooltip hint: when the language changes it removes the old one and appends the new one,
+    always after each control has rebuilt its own tooltip."""
 
     def __init__(self, target: QWidget, reset: Callable[[], None], default_text: Text = "") -> None:
         super().__init__(target)
@@ -36,8 +36,8 @@ class ResetOnRightClick(QObject):
         on_language_change(self, self.refresh_hint)
 
     def refresh_hint(self) -> None:
-        """Vuelve a poner la pista al final del tooltip; sirve también cuando el control cambió su tooltip por su
-        cuenta."""
+        """Puts the hint back at the end of the tooltip; it also works when the control changed its tooltip on its
+        own."""
         default_text = self._default_text() if callable(self._default_text) else self._default_text
         hint = reset_hint(default_text)
         for index, widget in enumerate(self._widgets):
@@ -64,7 +64,8 @@ def set_tooltip_keeping_reset_hint(widget: QWidget, text: str) -> None:
 
 def enable_reset_on_right_click(target: QWidget, reset: Callable[[], None],
                                 default_text: Text = "") -> ResetOnRightClick:
-    """Activa el reinicio con clic derecho y agrega la pista al tooltip del control y de los hijos que ya tienen uno.
+    """Enables the right-click reset and appends the hint to the tooltip of the control and of the children that
+    already have one.
 
-    Hay que llamarla cuando el control ya tiene sus hijos y sus tooltips."""
+    Call it when the control already has its children and its tooltips."""
     return ResetOnRightClick(target, reset, default_text)

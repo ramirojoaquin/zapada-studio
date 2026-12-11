@@ -1,5 +1,5 @@
-"""Dibujo de la hoja de acordes (COMP-14): reparte los renglones de `zapada.chords.sheet` en filas con su posición y
-las pinta en pantalla o en una página impresa (QPrinter, PDF). Una sola regla de dibujo para los dos destinos."""
+"""Chord sheet drawing (COMP-14): lays out the lines of `zapada.chords.sheet` into rows with their position and
+paints them on screen or on a printed page (QPrinter, PDF). A single drawing rule for both destinations."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -17,13 +17,13 @@ SECTION_SCALE = 1.1
 CHORD_GAP_EM = 0.6
 LINE_GAP_EM = 0.55
 SECTION_GAP_EM = 1.3
-FOOTER_TEXT = "Zapada Studio"  # el pie de la hoja en PDF y texto
+FOOTER_TEXT = "Zapada Studio"  # the sheet footer in PDF and text
 FOOTER_SCALE = 0.8
 
 
 @dataclass(frozen=True)
 class SheetPalette:
-    """Los colores con los que se pinta: la interfaz oscura o el papel."""
+    """The colors used to paint: the dark interface or paper."""
 
     background: QColor
     text: QColor
@@ -35,8 +35,8 @@ class SheetPalette:
 
 @dataclass(frozen=True)
 class SheetRow:
-    """Una fila ya repartida: su `kind` (`title`, `section`, `chords`, `lyrics`, `bars`), su alto, su texto y los
-    acordes con su posición horizontal. `line` es (sección, renglón) de la hoja, o None si es un encabezado."""
+    """A row already laid out: its `kind` (`title`, `section`, `chords`, `lyrics`, `bars`), its height, its text and
+    the chords with their horizontal position. `line` is (section, line) of the sheet, or None if it is a heading."""
 
     kind: str
     top: float
@@ -47,8 +47,7 @@ class SheetRow:
 
 
 class SheetLayout:
-    """Las filas de la hoja para un ancho dado, con la fuente de la letra (`font`) y la de los acordes
-    (`chord_font`)."""
+    """The sheet rows for a given width, with the lyrics font (`font`) and the chord font (`chord_font`)."""
 
     def __init__(self, sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
                  title: str, capo_label: str, width: float, font: QFont,
@@ -114,8 +113,8 @@ class SheetLayout:
 
 def paint_rows(painter: QPainter, layout: SheetLayout, palette: SheetPalette, left: float, top: float,
                rows: Sequence[SheetRow], playing_line: tuple[int, int] | None = None, y_offset: float = 0.0) -> None:
-    """Pinta `rows` con su esquina en (`left`, `top`); `y_offset` es lo que se resta a la posición de cada fila (el
-    comienzo de la página). La fila que corresponde a `playing_line` lleva el fondo de resaltado."""
+    """Paints `rows` with their corner at (`left`, `top`); `y_offset` is subtracted from the position of each row
+    (the start of the page). The row that matches `playing_line` gets the highlight background."""
     metrics = QFontMetricsF(layout.font)
     chord_metrics = QFontMetricsF(layout.chord_font)
     for row in rows:
@@ -150,13 +149,13 @@ def paint_rows(painter: QPainter, layout: SheetLayout, palette: SheetPalette, le
 
 
 def row_at_line(layout: SheetLayout, line: tuple[int, int]) -> SheetRow | None:
-    """La primera fila de un renglón de la hoja (la de acordes si la tiene, si no la de la letra)."""
+    """The first row of a sheet line (the chord row if it has one, otherwise the lyrics row)."""
     return next((row for row in layout.rows if row.line == line), None)
 
 
 def page_breaks(layout: SheetLayout, page_height: float) -> list[tuple[float, float]]:
-    """Los tramos (desde, hasta) de cada página: una fila nunca se parte entre dos páginas ni una fila de acordes
-    queda sin la letra que lleva debajo."""
+    """The (from, to) spans of each page: a row is never split across two pages and a chord row never ends up without
+    the lyrics line below it."""
     pages: list[tuple[float, float]] = []
     start = 0.0
     index = 0

@@ -1,7 +1,7 @@
-"""Íconos propios de instrumentos: un SVG por instrumento de assets/instruments, con el de familia de respaldo.
+"""Own instrument icons: one SVG per instrument in assets/instruments, with the family one as a fallback.
 
-Los SVG dibujan con currentColor; acá se cambia por el color que pida el llamador (por defecto el texto del tema)
-y se arma un QIcon con varios tamaños para que se lea igual en 16 y en 48 píxeles.
+The SVGs draw with currentColor; here it is replaced by the color the caller asks for (by default the theme text)
+and a QIcon with several sizes is built so it reads the same at 16 and 48 pixels.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ ICON_SIZES = (16, 24, 32, 48)
 
 
 def instrument_icon_path(instrument_id: str, family_id: str) -> Path:
-    """Ruta del SVG del instrumento; si no tiene dibujo propio, la de su familia."""
+    """Path of the instrument's SVG; if it has no drawing of its own, that of its family."""
     own_path = INSTRUMENT_ICON_DIR / f"{instrument_id}.svg"
     if own_path.is_file():
         return own_path
@@ -33,7 +33,7 @@ def _read_svg_text(path: Path) -> str:
 
 
 def instrument_icon(instrument_id: str, family_id: str, color: QColor | None = None) -> QIcon:
-    """Ícono del instrumento en el color dado (opaco), con el de la familia como respaldo."""
+    """Instrument icon in the given color (opaque), with the family one as a fallback."""
     svg_text = _read_svg_text(instrument_icon_path(instrument_id, family_id))
     svg_bytes = svg_text.replace("currentColor", (color or theme.TEXT).name()).encode("utf-8")
     renderer = QSvgRenderer(QByteArray(svg_bytes))

@@ -133,7 +133,7 @@ def mine_badge_text(guide_percent: int | None) -> str:
 
 
 class LanePaintingMixin:
-    """El dibujo de los carriles de MultitrackCanvas."""
+    """The drawing of the MultitrackCanvas lanes."""
 
     def _add_lane(self, batch: QuadBatch, lane: LaneContent, position: int, rect: QRectF, now: float) -> None:
         is_mine = lane.track == self.mine_track and not self.is_strip
