@@ -18,13 +18,16 @@ from zapada.app.ui import theme
 
 
 def invalidate_nested(layout: QLayout) -> None:
-    """Invalidates a layout and the ones inside it: a control that hides itself only notifies its window's layout,
-    and the row's nested layouts would keep returning the minimum of the previous level."""
+    """Invalidates a layout and every layout inside it: a control that hides only tells the layout of its window, and
+    the nested layouts of the row would keep returning the minimum of the previous level.
+
+    The nested layouts are found as QObject children, never through `itemAt`: the wrapper PySide returns for each
+    QWidgetItem stays alive as long as the layout's wrapper, but Qt deletes the item in C++ when its widget leaves the
+    layout (the More menu moves controls all the time) without Shiboken knowing. The next C++ object at that address
+    then reaches Python as the stale QWidgetItem (`topLevelWidgets()` returned one, with no `isVisible`)."""
     layout.invalidate()
-    for index in range(layout.count()):
-        nested = layout.itemAt(index).layout()
-        if nested is not None:
-            invalidate_nested(nested)
+    for nested in layout.findChildren(QLayout):
+        nested.invalidate()
 
 
 class CompactBar(QFrame):

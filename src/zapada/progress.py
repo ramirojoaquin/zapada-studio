@@ -76,14 +76,45 @@ def _raise_cancelled(_number: int, _frame: object) -> None:
     raise JobCancelled()
 
 
+def _cancel_signals() -> list[int]:
+    return [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]
+
+
+@contextmanager
+def cancellation_checkpoints() -> Iterator[Callable[[], None]]:
+    """Inside a cancellable job, defers the cancel to explicit checkpoints while the block runs: the signal only
+    records the request, and the function this yields raises JobCancelled when called after it. On leaving the block
+    the raising handler is back, and a request not checked yet is raised there.
+
+    For code that takes locks on the main thread at a high rate (multiprocessing queues and their threads). The
+    handler raises between any 2 bytecodes, also right after a lock's `__enter__` returned and before the `with`
+    block protects it: the lock stays taken, and the cleanup that needs it (closing the queue, again at interpreter
+    exit) waits on it forever, with the children of the job still alive."""
+    requested = threading.Event()
+
+    def record(_number: int, _frame: object) -> None:
+        requested.set()
+
+    def raise_if_cancelled() -> None:
+        if requested.is_set():
+            raise JobCancelled()
+
+    previous = {number: signal.signal(number, record) for number in _cancel_signals()}
+    try:
+        yield raise_if_cancelled
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+    raise_if_cancelled()
+
+
 def run_cancellable_job(job: Callable[[], object], reporter: ProgressReporter, current_step: Callable[[], str],
                         subject: str, write_error: Callable[[OSError], ErrorInfo] = ErrorInfo.from_exception) -> int:
     """Runs the job of an export or render CLI and returns its exit code: 0 when it ends; 1 when it is cancelled
     (nothing is reported: the app asked for it) or fails, reported on `current_step()` with its code. `write_error`
     turns a disk error into the code of that CLI; any other unexpected error keeps its text."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    numbers = [getattr(signal, name) for name in ("SIGTERM", "SIGBREAK") if hasattr(signal, name)]
-    previous = {number: signal.signal(number, _raise_cancelled) for number in numbers}
+    previous = {number: signal.signal(number, _raise_cancelled) for number in _cancel_signals()}
     try:
         job()
     except JobCancelled:

@@ -13,7 +13,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+import psutil
 import pytest
+from child_processes import wait_for_exit
 from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
 from video_work import make_video_work
@@ -314,9 +316,13 @@ def test_cancelling_the_job_leaves_nothing_half_written(tmp_path):
     for line in process.stdout:
         if '"render-frames", "done"' in line or ('"progress"' in line and '"render-frames"' in line):
             break
+    # ffmpeg, the drawing and audio processes and the resource tracker of multiprocessing end with the export.
+    descendants = psutil.Process(process.pid).children(recursive=True)
+    assert any(child.name() == "ffmpeg" for child in descendants)
     process.send_signal(signal.SIGTERM)
     process.communicate(timeout=60)
     assert process.returncode == 1
+    assert wait_for_exit(descendants, timeout=10) == []
     assert not output.exists()
     assert list(output.parent.iterdir()) == []
 

@@ -124,7 +124,8 @@ def test_opening_the_staff_in_notes_does_not_widen_the_window(qtbot, window, ban
     open_band_work(qtbot, window, band_work)
     window.work_view.stage_slots.show_viewer("staff")
     qtbot.waitUntil(lambda: window.work_view.stage.is_viewer_shown("staff"), timeout=5000)
-    QApplication.processEvents()
-    qtbot.wait(50)
+    # The score bar compacts once the layout settles, in a later turn of the event loop: wait for that and not for a
+    # fixed time, which a loaded machine outlasts.
+    score_view = window.work_view.score_view
+    qtbot.waitUntil(lambda: score_view.bar.minimumWidth() <= score_view.width(), timeout=5000)
     assert window.width() == 1500
-    assert window.work_view.score_view.bar.minimumWidth() <= window.work_view.score_view.width()

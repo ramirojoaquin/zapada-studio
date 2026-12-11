@@ -26,6 +26,7 @@ import subprocess
 import sys
 import threading
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -40,7 +41,7 @@ from zapada.audio.mix_state import load_mix_state
 from zapada.audio.takes import read_takes, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
-from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
+from zapada.progress import PlannedStep, ProgressReporter, cancellation_checkpoints, run_cancellable_job
 from zapada.works import library
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.parts import Part, available_parts
@@ -566,7 +567,7 @@ class FramePipe:
         for worker in self.workers:
             worker.start()
 
-    def frames(self):
+    def frames(self, raise_if_cancelled: Callable[[], None]):
         """The frames in order, as a memoryview of the buffer (valid until the next one is asked for)."""
         free = list(range(self.slot_count))
         ready: dict[int, int] = {}
@@ -576,7 +577,7 @@ class FramePipe:
                 self.tasks.put((next_task, free.pop()))
                 next_task += 1
             while index not in ready:
-                frame_index, slot, failure = self._next_result()
+                frame_index, slot, failure = self._next_result(raise_if_cancelled)
                 if failure:
                     raise CodedError("export-render-failed", failure)
                 ready[frame_index] = slot
@@ -585,8 +586,9 @@ class FramePipe:
             yield self.view[slot * size:(slot + 1) * size]
             free.append(slot)
 
-    def _next_result(self) -> tuple[int, int, str]:
+    def _next_result(self, raise_if_cancelled: Callable[[], None]) -> tuple[int, int, str]:
         while True:
+            raise_if_cancelled()
             try:
                 return self.results.get(timeout=RESULT_POLL_SECONDS)
             except queue_module.Empty:
@@ -627,15 +629,16 @@ class StderrTail:
         return "\n".join(self.lines)
 
 
-def encode_frames(plan: ExportPlan, output: Path, reporter: ProgressReporter, on_frame) -> None:
+def encode_frames(plan: ExportPlan, output: Path, reporter: ProgressReporter, on_frame,
+                  raise_if_cancelled: Callable[[], None]) -> None:
     """Draws the frames in parallel and passes them to ffmpeg through stdin; reports progress and calls `on_frame` on
-    each frame (the progress of the audio, which runs in another process)."""
+    each frame (the progress of the audio, which runs in another process). A cancel stops it between frames."""
     pipe = FramePipe(plan.frames, plan.worker_count)
     process = subprocess.Popen(video_command(plan, output), stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     stderr = StderrTail(process)
     try:
         total = plan.frames.frame_count
-        for index, frame in enumerate(pipe.frames()):
+        for index, frame in enumerate(pipe.frames(raise_if_cancelled)):
             try:
                 process.stdin.write(frame)
             except BrokenPipeError as error:
@@ -705,14 +708,19 @@ class VideoExport:
                                 audio_total, "seconds")
 
         try:
-            audio_process.start()
-            reporter.done(PREPARE_STEP)
-            reporter.start(AUDIO_STEP)
-            self._start(FRAMES_STEP)
-            encode_frames(plan, temporary["video"], reporter, report_audio)
-            reporter.done(FRAMES_STEP)
-            self.step = AUDIO_STEP
-            audio_process.join()
+            # The frame pipe and the audio process work through multiprocessing queues: the cancel waits for a
+            # checkpoint there (progress.cancellation_checkpoints says why).
+            with cancellation_checkpoints() as raise_if_cancelled:
+                audio_process.start()
+                reporter.done(PREPARE_STEP)
+                reporter.start(AUDIO_STEP)
+                self._start(FRAMES_STEP)
+                encode_frames(plan, temporary["video"], reporter, report_audio, raise_if_cancelled)
+                reporter.done(FRAMES_STEP)
+                self.step = AUDIO_STEP
+                while audio_process.is_alive():
+                    raise_if_cancelled()
+                    audio_process.join(RESULT_POLL_SECONDS)
             if audio_process.exitcode != 0:
                 raise _audio_failure(audio_errors, audio_process.exitcode)
             reporter.update(AUDIO_STEP, audio_total, audio_total, "seconds")
