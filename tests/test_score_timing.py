@@ -1,4 +1,4 @@
-"""Mapa de tiempos de la partitura al audio: relojes por cuadrícula y por MIDI, notas activas, inicios y errores."""
+"""Map of times from the score to the audio: clocks by grid and by MIDI, active notes, starts and errors."""
 import json
 
 import mido
@@ -22,7 +22,7 @@ TIMEMAP = [
 ]
 
 
-def test_el_reloj_interpola_entre_puntos_y_sigue_la_pendiente_fuera_de_ellos():
+def test_the_clock_interpolates_between_points_and_follows_the_slope_outside_them():
     clock = QuarterClock([0, 4, 8], [10.0, 12.0, 18.0])
     assert clock.seconds_at(2) == pytest.approx(11.0)
     assert clock.seconds_at(6) == pytest.approx(15.0)
@@ -31,7 +31,7 @@ def test_el_reloj_interpola_entre_puntos_y_sigue_la_pendiente_fuera_de_ellos():
     assert clock.quarter_at(15.0) == pytest.approx(6.0)
 
 
-def test_la_cuadricula_respeta_el_pulso_del_interprete_dentro_de_cada_compas():
+def test_the_grid_respects_the_performer_beat_within_each_measure():
     grid = TempoGrid(beats=(5.0, 6.0, 8.0, 9.0, 10.0, 12.0), measures=((0, 2), (2, 2)))
     clock = grid_clock([0.0, 4.0], 8.0, grid)
     assert clock.seconds_at(0) == pytest.approx(5.0)
@@ -41,14 +41,14 @@ def test_la_cuadricula_respeta_el_pulso_del_interprete_dentro_de_cada_compas():
     assert clock.seconds_at(8) == pytest.approx(10.0)
 
 
-def test_una_cuadricula_con_otro_numero_de_compases_toma_cada_pulso_como_una_negra():
+def test_a_grid_with_another_number_of_measures_takes_each_beat_as_a_quarter_note():
     grid = TempoGrid(beats=(1.0, 2.0, 4.0), measures=((0, 2),))
     clock = grid_clock([0.0, 2.0, 4.0], 6.0, grid)
     assert clock.seconds_at(1) == pytest.approx(2.0)
     assert clock.seconds_at(2) == pytest.approx(4.0)
 
 
-def test_las_notas_activas_siguen_al_audio_hacia_adelante_y_tras_un_salto_atras():
+def test_the_active_notes_follow_the_audio_forward_and_after_a_jump_back():
     timing = ScoreTiming(TIMEMAP, QuarterClock([0, 8], [10.0, 26.0]))
     assert timing.active_ids(9.0) == frozenset()
     assert timing.active_ids(10.0) == {"a", "b"}
@@ -58,12 +58,12 @@ def test_las_notas_activas_siguen_al_audio_hacia_adelante_y_tras_un_salto_atras(
     assert timing.active_ids(30.0) == frozenset()
 
 
-def test_mientras_nada_cambia_devuelve_el_mismo_conjunto():
+def test_while_nothing_changes_it_returns_the_same_set():
     timing = ScoreTiming(TIMEMAP, QuarterClock([0, 8], [0.0, 8.0]))
     assert timing.active_ids(0.5) is timing.active_ids(1.5)
 
 
-def test_inicio_de_notas_y_compases_y_compas_en_un_instante():
+def test_note_and_measure_starts_and_measure_at_an_instant():
     timing = ScoreTiming(TIMEMAP, QuarterClock([0, 8], [10.0, 26.0]))
     assert timing.start_seconds("c") == pytest.approx(14.0)
     assert timing.start_seconds("m2") == pytest.approx(18.0)
@@ -72,7 +72,7 @@ def test_inicio_de_notas_y_compases_y_compas_en_un_instante():
     assert timing.end_seconds == pytest.approx(26.0)
 
 
-def test_el_reloj_del_midi_aplica_los_cambios_de_tempo(tmp_path):
+def test_the_midi_clock_applies_the_tempo_changes(tmp_path):
     midi = mido.MidiFile(ticks_per_beat=480)
     track = mido.MidiTrack()
     track.append(mido.MetaMessage("set_tempo", tempo=500000, time=0))
@@ -86,7 +86,7 @@ def test_el_reloj_del_midi_aplica_los_cambios_de_tempo(tmp_path):
     assert clock.seconds_at(6) == pytest.approx(5.0)
 
 
-def test_un_midi_sin_tempo_usa_120_negras_por_minuto(tmp_path):
+def test_a_midi_without_tempo_uses_120_quarter_notes_per_minute(tmp_path):
     midi = mido.MidiFile(ticks_per_beat=480)
     midi.tracks.append(mido.MidiTrack())
     path = tmp_path / "b.mid"
@@ -94,7 +94,7 @@ def test_un_midi_sin_tempo_usa_120_negras_por_minuto(tmp_path):
     assert midi_clock(path, 4.0).seconds_at(4) == pytest.approx(2.0)
 
 
-def test_leer_el_mapa_de_tempo_y_sus_errores(tmp_path):
+def test_reading_the_tempo_map_and_its_errors(tmp_path):
     path = tmp_path / "a.tempo.json"
     path.write_text(json.dumps({"beats": [1.0, 2.0, 3.0], "measures": [{"start_beat": 0, "beats": 2}]}))
     grid = read_tempo_grid(path)
@@ -114,7 +114,7 @@ def test_interpolate_anchor_advances_linearly_between_notes_of_the_same_system()
     assert interpolate_anchor(times, anchors, -1.0) == (100.0, 0)
     assert interpolate_anchor(times, anchors, 1.0) == (150.0, 0)
     assert interpolate_anchor(times, anchors, 2.0) == (200.0, 0)
-    assert interpolate_anchor(times, anchors, 3.0) == (200.0, 0)  # el siguiente punto es de otro sistema
+    assert interpolate_anchor(times, anchors, 3.0) == (200.0, 0)  # the next point belongs to another system
     assert interpolate_anchor(times, anchors, 9.0) == (400.0, 1)
 
 
@@ -125,7 +125,7 @@ NOTE_EVENTS = [
 ]
 
 
-def test_con_las_notas_de_notes_json_la_pauta_enciende_y_salta_a_esas_notas():
+def test_with_the_notes_of_notes_json_the_staff_lights_up_and_jumps_to_those_notes():
     timing = ScoreTiming(TIMEMAP, QuarterClock([0, 8], [10.0, 26.0]), NOTE_EVENTS)
     assert timing.active_ids(9.0) == frozenset()
     assert timing.active_ids(12.0) == {"a", "b-rend1"}

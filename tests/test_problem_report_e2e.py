@@ -1,6 +1,6 @@
-"""Reportar un problema, con clics reales y un servidor HTTP local que simula el receptor: completar y enviar, error de
-límite con sus dos salidas, validación de campos, "Ver qué se envía" y las entradas de la paleta y de los atajos. Nunca
-se abre un navegador ni se sale a la red."""
+"""Report a problem, with real clicks and a local HTTP server that simulates the receiver: complete and send, limit
+error with its two exits, field validation, "See what is sent" and the palette and shortcut entries. A browser is
+never opened and nothing goes out to the network."""
 from __future__ import annotations
 
 import json
@@ -27,7 +27,7 @@ DESCRIPTION = "Al abrir una obra la ventana se cierra sola"
 
 
 class OpenedUrls:
-    """Reemplaza a QDesktopServices: anota las URL en vez de abrir un navegador o un cliente de correo."""
+    """Replaces QDesktopServices: records the URLs instead of opening a browser or a mail client."""
 
     urls: list[str] = []
 
@@ -78,7 +78,7 @@ def fill(dialog: ProblemReportDialog, description: str = DESCRIPTION, email: str
         type_into(dialog.email_edit, email)
 
 
-def test_completar_y_enviar_muestra_el_numero_de_reporte(qtbot, report_server):
+def test_completing_and_sending_shows_the_report_number(qtbot, report_server):
     dialog = make_dialog(qtbot)
     fill(dialog, email="persona@ejemplo.com")
     click(dialog.send_button)
@@ -92,7 +92,7 @@ def test_completar_y_enviar_muestra_el_numero_de_reporte(qtbot, report_server):
     assert OpenedUrls.urls == []
 
 
-def test_sin_la_casilla_no_se_envia_diagnostico(qtbot, report_server):
+def test_without_the_checkbox_no_diagnostic_is_sent(qtbot, report_server):
     dialog = make_dialog(qtbot)
     fill(dialog)
     QTest.mouseClick(dialog.attach_check, Qt.MouseButton.LeftButton, pos=QPoint(8, dialog.attach_check.height() // 2))
@@ -103,7 +103,7 @@ def test_sin_la_casilla_no_se_envia_diagnostico(qtbot, report_server):
     assert report_server.reports[0]["contact_email"] is None
 
 
-def test_validacion_de_la_descripcion_y_del_correo(qtbot, report_server):
+def test_description_and_email_validation(qtbot, report_server):
     dialog = make_dialog(qtbot)
     type_into(dialog.description_edit, "corto")
     click(dialog.send_button)
@@ -117,7 +117,7 @@ def test_validacion_de_la_descripcion_y_del_correo(qtbot, report_server):
     assert dialog.send_button.isEnabled()
 
 
-def test_ver_que_se_envia_muestra_el_json_exacto(qtbot, report_server):
+def test_seeing_what_is_sent_shows_the_exact_json(qtbot, report_server):
     dialog = make_dialog(qtbot)
     assert not dialog.diagnostics_view.isVisibleTo(dialog)
     click(dialog.show_diagnostics_button)
@@ -133,7 +133,7 @@ def test_ver_que_se_envia_muestra_el_json_exacto(qtbot, report_server):
     assert not dialog.diagnostics_view.isVisibleTo(dialog)
 
 
-def test_el_limite_de_reportes_ofrece_el_issue_y_el_correo(qtbot, report_server):
+def test_the_report_limit_offers_the_issue_and_the_email(qtbot, report_server):
     report_server.status = 429
     dialog = make_dialog(qtbot)
     fill(dialog)
@@ -161,7 +161,7 @@ def test_el_limite_de_reportes_ofrece_el_issue_y_el_correo(qtbot, report_server)
     assert not dialog.fallback_widget.isVisibleTo(dialog)
 
 
-def test_sin_servidor_el_mensaje_es_de_conexion(qtbot, monkeypatch):
+def test_without_a_server_the_message_is_a_connection_one(qtbot, monkeypatch):
     stopped = ReportServer().start()
     url = stopped.url
     stopped.stop()
@@ -173,7 +173,7 @@ def test_sin_servidor_el_mensaje_es_de_conexion(qtbot, monkeypatch):
     assert "connect" in dialog.status_label.text()
 
 
-def test_el_dialogo_se_traduce_al_cambiar_el_idioma(qtbot):
+def test_the_dialog_is_translated_when_the_language_changes(qtbot):
     dialog = make_dialog(qtbot)
     install_language("es")
     assert dialog.send_button.text() == "Enviar"
@@ -202,7 +202,7 @@ def capture_and_close_dialog(dialog_type, trigger):
     return found[0]
 
 
-def test_se_abre_desde_la_paleta_de_comandos(qtbot, tmp_path):
+def test_opens_from_the_command_palette(qtbot, tmp_path):
     window = make_window(qtbot, tmp_path)
     palette = CommandPalette(window.actions_by_id, window)
     qtbot.addWidget(palette)
@@ -212,7 +212,7 @@ def test_se_abre_desde_la_paleta_de_comandos(qtbot, tmp_path):
     assert capture_and_close_dialog(ProblemReportDialog, entry.action.trigger)
 
 
-def test_se_abre_desde_el_dialogo_de_atajos(qtbot, tmp_path):
+def test_opens_from_the_shortcuts_dialog(qtbot, tmp_path):
     window = make_window(qtbot, tmp_path)
     help_dialog = HelpDialog(window)
     qtbot.addWidget(help_dialog)

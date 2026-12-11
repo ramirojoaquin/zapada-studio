@@ -1,4 +1,4 @@
-"""Diálogo Exportar audio: el nombre por omisión y el pedido que arma (COMP-19)."""
+"""Export audio dialog: the default name and the request it builds (COMP-19)."""
 from __future__ import annotations
 
 import pytest

@@ -1,4 +1,4 @@
-"""Paquete de obra `.zapada` (COMP-30): ida y vuelta con y sin audio, y las entradas peligrosas."""
+"""`.zapada` work package (COMP-30): round trip with and without audio, and the dangerous entries."""
 import json
 import zipfile
 from pathlib import Path
@@ -18,7 +18,7 @@ def tree(root: Path) -> dict[str, bytes]:
 
 
 def normalized(files: dict[str, bytes]) -> dict[str, object]:
-    """Los JSON se comparan por su contenido (el paquete reescribe obra.json sin el proxy de esta máquina)."""
+    """The JSON files are compared by their content (the package rewrites obra.json without this machine's proxy)."""
     work_file = f"{TRANSCRIPTION_DIR_NAME}/obra.json"
     parsed = {name: json.loads(content) if name.endswith(".json") else content for name, content in files.items()}
     parsed[work_file] = {**parsed[work_file], "proxy": ""}

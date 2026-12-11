@@ -11,15 +11,10 @@ from PySide6.QtGui import QColor, QImage
 from work_view_support import wait_for_notes
 
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
-from zapada.app.work import work_loader
 from zapada.works import library
 from zapada.works.work import WorkPaths
 
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 
 def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:

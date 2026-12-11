@@ -1,4 +1,4 @@
-"""Proxy de Optimizar: clave de la configuración, render con progreso, resultado igual a la mezcla y cancelación."""
+"""Optimize proxy: configuration key, render with progress, result equal to the mix and cancellation."""
 import io
 import json
 import os
@@ -44,8 +44,8 @@ def test_proxy_path_lives_in_the_proxy_folder_with_the_work_id_and_a_hash_of_its
 
 
 def test_two_works_with_the_same_id_keep_their_own_proxies(tmp_path, monkeypatch):
-    """Dos obras importadas del mismo archivo en carpetas distintas: cada una lista y borra solo lo suyo; los proxies
-    con el nombre anterior (solo el id) cuentan como restos de cualquiera de las dos."""
+    """Two works imported from the same file in different folders: each one lists and deletes only its own; the proxies
+    with the previous name (only the id) count as leftovers of either one."""
     from zapada.works import work
 
     proxies = tmp_path / "proxies"

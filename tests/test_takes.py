@@ -1,4 +1,4 @@
-"""Tomas (COMP-04) sin interfaz: alineación por latencia con una señal sintética, almacenamiento y grabador."""
+"""Takes (COMP-04) without an interface: latency alignment with a synthetic signal, storage and recorder."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -39,8 +39,10 @@ CREATED = datetime(2026, 12, 8, 15, 30, 12)
 
 
 def delayed_click_capture(latency_ms: float, total_seconds: float = 4.0) -> np.ndarray:
-    """Lo que capta el micrófono si el músico toca un clic en el segundo CLICK_WORK_SECONDS de la obra y la grabación
-    empezó en RECORD_START_SECONDS: el clic llega con la latencia (fraccionaria, por desfase en frecuencia)."""
+    """What the microphone picks up if the musician plays a click at second CLICK_WORK_SECONDS of the work and the
+    recording
+    started at RECORD_START_SECONDS: the click arrives with the latency (fractional, through a phase shift in
+    frequency)."""
     signal = np.zeros(int(total_seconds * SAMPLE_RATE))
     click = make_click(SAMPLE_RATE)
     start = round((CLICK_WORK_SECONDS - RECORD_START_SECONDS) * SAMPLE_RATE)
@@ -53,7 +55,7 @@ def delayed_click_capture(latency_ms: float, total_seconds: float = 4.0) -> np.n
 
 
 def click_work_seconds(path, work_rate: int) -> float:
-    """Dónde cae el clic en la obra, según el archivo de la toma."""
+    """Where the click lands in the work, according to the take file."""
     samples, rate = soundfile.read(str(path), dtype="float32")
     assert rate == work_rate
     click = make_click(rate)

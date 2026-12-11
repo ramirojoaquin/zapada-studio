@@ -1,9 +1,11 @@
-"""Batería, voz, karaoke y la altura del pentagrama con clics reales sobre la ventana entera (VIS-16, VIS-17,
-VIS-18, LYR-06, LYR-07): elegir la parte y el visor en sus menús, verlo con las notas, cambiar sus opciones y
-encontrarlas al reabrir la obra o la app.
+"""Drums, voice, karaoke and staff pitch with real clicks on the whole window (VIS-16, VIS-17,
+VIS-18, LYR-06, LYR-07): choosing the part and the viewer in their menus, seeing it with the notes, changing its options
+and
+finding them again on reopening the work or the app.
 
-Sin GPU (offscreen) los widgets QRhi no pintan: lo que muestra un visor se mira dibujando su escena con el mismo
-batch que mandaría a la GPU (`scene_image`). La reproducción corre el reloj de la vista como lo hace mpv."""
+Without a GPU (offscreen) the QRhi widgets do not paint: what a viewer shows is checked by drawing its scene with the
+same
+batch it would send to the GPU (`scene_image`). Playback runs the view clock the way mpv does."""
 from __future__ import annotations
 
 import functools
@@ -13,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 from mix_player_double import FakeMixPlayer
-from PySide6.QtCore import QPoint, QSettings, Qt
-from PySide6.QtGui import QColor, QContextMenuEvent, QImage, QPainter
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QSpinBox
-from test_stage_e2e import (  # noqa: F401 (process_pool y english son fixtures autouse del módulo)
+from test_stage_e2e import (  # noqa: F401
     bar,
     click,
     click_in_popup,
@@ -26,8 +28,8 @@ from test_stage_e2e import (  # noqa: F401 (process_pool y english son fixtures 
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
 )
+from ui_clicks import right_click
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
@@ -40,6 +42,8 @@ from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.work.work_view import WorkView
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 DRUM_NOTES = [{"pitch": pitch, "start": start, "end": start + 0.1, "velocity": 110, "hand": None}
               for start, pitch in ((1.0, 36), (1.5, 42), (2.0, 38), (2.5, 46), (3.0, 50), (3.2, 45))]
@@ -66,7 +70,7 @@ LYRICS = {"version": 1, "alignment": "word", "verses": [
 
 
 def make_song_work(root: Path) -> Path:
-    """Una obra de banda con la batería y la voz transcriptas, la curva de la voz, la letra y un saxo alto."""
+    """A band work with the drums and the voice transcribed, the voice curve, the lyrics and an alto sax."""
     make_band_work(root)
     midi = root / "Transcripcion" / "midi"
     write_notes_file(midi / "track-drums.notes.json", "track-drums", DRUM_NOTES, [])
@@ -111,7 +115,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def scene_image(widget) -> QImage:
-    """Lo que el widget QRhi mandaría a la GPU, dibujado con QPainter (sin GPU, offscreen)."""
+    """What the QRhi widget would send to the GPU, drawn with QPainter (without a GPU, offscreen)."""
     images = OffscreenImages()
     batch = QuadBatch()
     widget.paint_scene(batch, images)
@@ -130,12 +134,12 @@ def x_at(scene, seconds: float) -> int:
 
 
 def is_tinted(color: QColor) -> bool:
-    """Algo dibujado con color (no los grises del fondo y la grilla)."""
+    """Something drawn with color (not the grays of the background and the grid)."""
     return max(color.red(), color.green(), color.blue()) - min(color.red(), color.green(), color.blue()) > 40
 
 
 def is_tinted_near(image: QImage, x: int, y: int) -> bool:
-    """Algo con color a 4 píxeles o menos (el centro de un tom lleva su número, en oscuro)."""
+    """Something with color within 4 pixels (the center of a tom carries its number, in dark)."""
     return any(is_tinted(image.pixelColor(x + dx, y + dy)) for dx in range(-4, 5) for dy in range(-4, 5))
 
 
@@ -261,7 +265,7 @@ def test_the_voice_keyboard_lights_the_key_of_the_sounding_note(qtbot, window, t
     assert lit == voice.note_color
     view.controller.seek(2.9)
     assert scene_image(voice).pixelColor(key_x, white_key) == theme.KEY_WHITE
-    # El do queda rotulado en su tecla: hay tinta oscura sobre la tecla blanca de un do de la grilla.
+    # The C is labeled on its key: there is dark ink on the white key of a grid C.
     do_row = round(voice.pitch_y(60))
     inked = [scene_image(voice).pixelColor(x, y) for x in range(6, 30) for y in range(do_row - 5, do_row + 5)]
     assert any(color.red() < 80 for color in inked)
@@ -277,7 +281,7 @@ def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtb
     def saved_mode() -> str | None:
         return read_view_file(view_file).viewer_options.get("voice", {}).get("mode")
 
-    # Con letra, por omisión Ambos: el rollo a la izquierda y el karaoke a su derecha, con la misma letra.
+    # With lyrics, Both by default: the roll on the left and the karaoke to its right, with the same lyrics.
     assert [options.mode_control.button(key).text() for key in ("roll", "karaoke", "both")] == [
         "Roll", "Karaoke", "Both"]
     assert options.mode_control.current() == "both" and saved_mode() is None
@@ -295,11 +299,11 @@ def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtb
     click(options.mode_control.button("both"))
     assert stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
     assert saved_mode() == "both"
-    # El karaoke de la voz es el mismo componente con los ajustes de la app.
+    # The voice karaoke is the same component with the app settings.
     style = KaraokeStyle(current_size=40)
     window.work_view.song_viewers.set_karaoke_style(style)
     assert stage.voice_karaoke.style == style
-    # Clic derecho: vuelve a la omisión (Ambos con letra) y deja de guardarse.
+    # Right click: goes back to the default (Both with lyrics) and stops being saved.
     click(options.mode_control.button("roll"))
     right_click(options.mode_control)
     assert options.mode_control.current() == "both" and saved_mode() is None
@@ -378,12 +382,8 @@ def test_karaoke_keeps_the_current_line_centered_and_the_syllable_fills_with_tim
     assert window.actions_by_id["toggle_karaoke"].isChecked()
 
 
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
-
-
 def set_spin(spin: QSpinBox, value: int) -> None:
-    """Escribe el valor en el campo como una persona: lo selecciona entero, tipea y confirma."""
+    """Types the value in the field like a person: selects it entirely, types and confirms."""
     spin.setFocus()
     spin.selectAll()
     QTest.keyClicks(spin, str(value))

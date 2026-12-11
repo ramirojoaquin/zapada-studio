@@ -17,17 +17,12 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.work import work_loader
 from zapada.audio.live_piano_host import serve_piano
 from zapada.errors import CodedError
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 class SilentSynth:

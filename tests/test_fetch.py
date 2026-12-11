@@ -14,7 +14,7 @@ from zapada.works.media_convert import FetchError
 
 
 def test_slugify_filename_removes_accents_and_symbols():
-    assert fetch.slugify_filename("Balada Nº 1 (Chopín).mp4") == "Balada-No-1-Chopin"
+    assert fetch.slugify_filename("Pieza Nº 1 (Ejemplín).mp4") == "Pieza-No-1-Ejemplin"
 
 
 def test_slugify_filename_rejects_empty_slug():

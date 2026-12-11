@@ -1,5 +1,5 @@
-"""Opciones del cuadro de obra nueva en el pipeline: video o solo audio y letra opcional (obra.json
-`is_video_wanted` y `is_lyrics_wanted`), lo que se encola y el fetch de solo audio sobre un video local."""
+"""Options of the new work dialog in the pipeline: video or audio only and optional lyrics (obra.json
+`is_video_wanted` and `is_lyrics_wanted`), what is queued and the audio-only fetch on a local video."""
 from __future__ import annotations
 
 import json

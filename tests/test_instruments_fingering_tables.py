@@ -1,5 +1,5 @@
-"""Tablas de digitación de maderas: consistencia de cada tabla (sin huecos, llaves del diagrama, principales distintas
-por registro, octava del saxo y duodécima del clarinete), búsqueda por altura real y rechazo de tablas rotas."""
+"""Woodwind fingering tables: consistency of each table (no gaps, diagram keys, main fingerings distinct
+per register, sax octave and clarinet twelfth), lookup by real pitch and rejection of broken tables."""
 import shutil
 from pathlib import Path
 
@@ -23,7 +23,7 @@ def _key_set(fingering):
 
 
 @pytest.mark.parametrize("instrument", WOODWINDS, ids=lambda instrument: instrument.id)
-def test_cada_madera_tiene_tabla_propia_de_zapada_y_queda_para_revision(instrument):
+def test_each_woodwind_has_its_own_zapada_table_and_is_left_for_review(instrument):
     assert instrument.fingering_table is not None
     assert instrument.musician_review
     sources = [source for source in instrument.sources if "fingering_table" in source.covers]
@@ -32,7 +32,7 @@ def test_cada_madera_tiene_tabla_propia_de_zapada_y_queda_para_revision(instrume
 
 
 @pytest.mark.parametrize("instrument", WOODWINDS, ids=lambda instrument: instrument.id)
-def test_la_tabla_entra_en_el_rango_escrito_del_instrumento(instrument):
+def test_the_table_fits_in_the_written_range_of_the_instrument(instrument):
     table = load_fingering_table(instrument.fingering_table)
     written_low = instrument.range_low - instrument.transposition
     written_high = instrument.range_high - instrument.transposition
@@ -47,13 +47,13 @@ def test_la_tabla_entra_en_el_rango_escrito_del_instrumento(instrument):
         ("clarinet-bb", "E3", "C6"), ("bass-clarinet", "Eb3", "C6"), ("quena", "G4", "A6"),
     ],
 )
-def test_rango_escrito_que_cubre_cada_tabla(instrument_id, low, high):
+def test_written_range_that_each_table_covers(instrument_id, low, high):
     table = load_fingering_table(CATALOG.get(instrument_id).fingering_table)
     assert (format_note(table.low), format_note(table.high)) == (low, high)
 
 
 @pytest.mark.parametrize("table_id", TABLE_IDS)
-def test_cubre_cada_semitono_sin_huecos_con_una_sola_principal(table_id):
+def test_covers_every_semitone_without_gaps_with_a_single_main_one(table_id):
     table = load_fingering_table(table_id)
     for written_midi in range(table.low, table.high + 1):
         options = table.fingerings_for(written_midi)
@@ -64,7 +64,7 @@ def test_cubre_cada_semitono_sin_huecos_con_una_sola_principal(table_id):
 
 
 @pytest.mark.parametrize("table_id", TABLE_IDS)
-def test_las_llaves_usadas_existen_en_el_diagrama(table_id):
+def test_the_used_keys_exist_in_the_diagram(table_id):
     table = load_fingering_table(table_id)
     for fingering in table.fingerings:
         assert fingering.keys | fingering.half <= table.key_ids, format_note(fingering.written_midi)
@@ -73,7 +73,7 @@ def test_las_llaves_usadas_existen_en_el_diagrama(table_id):
 
 
 @pytest.mark.parametrize("table_id", TABLE_IDS)
-def test_el_diagrama_no_repite_ids_ni_posiciones(table_id):
+def test_the_diagram_repeats_no_ids_or_positions(table_id):
     table = load_fingering_table(table_id)
     assert len({key.id for key in table.keys}) == len(table.keys)
     assert len({(key.x, key.y) for key in table.keys}) == len(table.keys)
@@ -81,7 +81,7 @@ def test_el_diagrama_no_repite_ids_ni_posiciones(table_id):
 
 
 @pytest.mark.parametrize("table_id", TABLE_IDS)
-def test_ninguna_principal_repite_la_de_otra_nota_del_mismo_registro(table_id):
+def test_no_main_one_repeats_that_of_another_note_of_the_same_register(table_id):
     table = load_fingering_table(table_id)
     seen = {}
     for written_midi in range(table.low, table.high + 1):
@@ -92,7 +92,7 @@ def test_ninguna_principal_repite_la_de_otra_nota_del_mismo_registro(table_id):
 
 
 @pytest.mark.parametrize("table_id", SAXOPHONE_TABLES)
-def test_saxo_la_segunda_octava_repite_la_primera_con_llave_de_octava(table_id):
+def test_sax_the_second_octave_repeats_the_first_with_the_octave_key(table_id):
     table = load_fingering_table(table_id)
     for written_midi in range(parse_note("D5"), parse_note("C#6") + 1):
         upper = table.primary(written_midi)
@@ -104,7 +104,7 @@ def test_saxo_la_segunda_octava_repite_la_primera_con_llave_de_octava(table_id):
 
 
 @pytest.mark.parametrize("table_id", SAXOPHONE_TABLES)
-def test_saxo_las_alternas_de_sib_y_do_tambien_pasan_a_la_octava(table_id):
+def test_sax_the_b_flat_and_c_alternates_also_go_to_the_octave(table_id):
     table = load_fingering_table(table_id)
     for note in ("Bb4", "C5"):
         lower = {fingering.keys for fingering in table.fingerings_for(parse_note(note))}
@@ -113,7 +113,7 @@ def test_saxo_las_alternas_de_sib_y_do_tambien_pasan_a_la_octava(table_id):
 
 
 @pytest.mark.parametrize("table_id", SAXOPHONE_TABLES)
-def test_saxo_agudo_por_llaves_de_palma_y_fa_sostenido(table_id):
+def test_sax_altissimo_by_palm_keys_and_f_sharp(table_id):
     table = load_fingering_table(table_id)
     assert table.primary(parse_note("D6")).keys == {"octave", "palm-d"}
     assert table.primary(parse_note("F6")).keys == {"octave", "palm-d", "palm-eb", "palm-f"}
@@ -121,7 +121,7 @@ def test_saxo_agudo_por_llaves_de_palma_y_fa_sostenido(table_id):
 
 
 @pytest.mark.parametrize("table_id", CLARINET_TABLES)
-def test_clarinete_el_clarin_es_el_chalumeau_con_registro_a_la_duodecima(table_id):
+def test_clarinet_the_clarion_is_the_chalumeau_with_register_at_the_twelfth(table_id):
     table = load_fingering_table(table_id)
     for written_midi in range(parse_note("B4"), parse_note("C6") + 1):
         upper = table.primary(written_midi)
@@ -130,7 +130,7 @@ def test_clarinete_el_clarin_es_el_chalumeau_con_registro_a_la_duodecima(table_i
         assert upper.register == 2
 
 
-def test_clarinete_tiene_alternas_de_llave_lateral():
+def test_clarinet_has_side_key_alternates():
     table = load_fingering_table("clarinet")
     eb4 = table.fingerings_for(parse_note("Eb4"))
     bb5 = table.fingerings_for(parse_note("Bb5"))
@@ -139,33 +139,33 @@ def test_clarinete_tiene_alternas_de_llave_lateral():
     assert table.primary(parse_note("Bb4")).keys == {"a-key", "register"}
 
 
-def test_flauta_sib_con_sus_tres_digitaciones_comunes():
+def test_flute_b_flat_with_its_three_common_fingerings():
     labels = [fingering.label for fingering in load_fingering_table("flute").fingerings_for(parse_note("Bb4"))]
     assert labels == ["", "Sib 1 y 1", "Sib de palanca"]
 
 
-def test_flauta_la_segunda_octava_de_mi_a_do_sostenido_se_toca_por_soplido():
+def test_flute_the_second_octave_from_e_to_c_sharp_is_played_by_overblowing():
     table = load_fingering_table("flute")
     for written_midi in range(parse_note("E5"), parse_note("C#6") + 1):
         assert _key_set(table.primary(written_midi)) == _key_set(table.primary(written_midi - 12))
         assert table.primary(written_midi).register == 2
 
 
-def test_flautin_hereda_la_flauta_sin_pie_de_do():
+def test_piccolo_inherits_the_flute_without_the_c_foot():
     piccolo = load_fingering_table("piccolo")
     assert {"low-c", "low-c-sharp"}.isdisjoint(piccolo.key_ids)
     assert piccolo.primary(parse_note("D4")).keys == load_fingering_table("flute").primary(parse_note("D4")).keys
     assert piccolo.primary(parse_note("B6")).is_doubtful
 
 
-def test_flauta_dulce_barroca_usa_horquilla_y_pulgar_a_medias():
+def test_baroque_recorder_uses_fork_and_half_thumb():
     table = load_fingering_table("recorder-baroque")
     assert table.primary(parse_note("F4")).keys == {"thumb", "lh1", "lh2", "lh3", "rh1", "rh3", "rh4"}
     assert table.primary(parse_note("C#4")).half == {"rh4"}
     assert table.primary(parse_note("E5")).half == {"thumb"}
 
 
-def test_corno_ingles_hereda_el_oboe_sin_sib_grave():
+def test_english_horn_inherits_the_oboe_without_the_low_b_flat():
     english_horn = load_fingering_table("english-horn")
     oboe = load_fingering_table("oboe")
     assert "low-b-flat" not in english_horn.key_ids
@@ -173,13 +173,13 @@ def test_corno_ingles_hereda_el_oboe_sin_sib_grave():
         assert _key_set(english_horn.primary(written_midi)) == _key_set(oboe.primary(written_midi))
 
 
-def test_oboe_re5_y_mib5_con_medio_agujero():
+def test_oboe_d5_and_e_flat_5_with_half_hole():
     table = load_fingering_table("oboe")
     assert table.primary(parse_note("D5")).half == {"lh1"}
     assert table.primary(parse_note("Eb5")).half == {"lh1"}
 
 
-def test_las_dudas_quedan_marcadas_y_tienen_texto():
+def test_the_doubts_are_marked_and_have_text():
     doubtful = [
         fingering for table_id in TABLE_IDS for fingering in load_fingering_table(table_id).fingerings
         if fingering.is_doubtful
@@ -188,20 +188,20 @@ def test_las_dudas_quedan_marcadas_y_tienen_texto():
     assert all(len(fingering.doubt) > 10 for fingering in doubtful)
 
 
-def test_saxo_alto_busca_por_altura_real():
+def test_alto_sax_looks_up_by_real_pitch():
     alto = CATALOG.get("alto-sax")
     lowest = woodwind_fingerings(alto, parse_note("Db3"))
     assert "low-b-flat" in lowest[0].keys
     assert woodwind_fingerings(alto, parse_note("C3")) == ()
 
 
-def test_clarinete_en_sib_busca_la_nota_escrita_un_tono_arriba():
+def test_clarinet_in_b_flat_looks_up_the_written_note_a_tone_higher():
     clarinet = CATALOG.get("clarinet-bb")
     assert woodwind_fingerings(clarinet, parse_note("G4"))[0].keys == {"a-key"}
     assert woodwind_fingerings(clarinet, parse_note("F4"))[0].keys == frozenset()
 
 
-def test_el_despachador_de_maderas_devuelve_la_digitacion_de_la_nota_ajustada():
+def test_the_woodwind_dispatcher_returns_the_fingering_of_the_adjusted_note():
     tenor = CATALOG.get("tenor-sax")
     ((note,),) = ALGORITHM_BY_FAMILY[tenor.family](tenor, [[parse_note("C3")]])
     sounding, written, _fit, fingerings = note
@@ -221,28 +221,28 @@ def _replace(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
-def test_rechaza_una_tabla_con_hueco(tmp_path):
+def test_rejects_a_table_with_a_gap(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "quena.toml", 'note = "A4"', 'note = "Bb4"\nalternate = true')
     with pytest.raises(InstrumentDataError, match="A4 necesita una digitación principal"):
         load_fingering_table.__wrapped__("quena", data)
 
 
-def test_rechaza_una_llave_que_no_esta_en_el_diagrama(tmp_path):
+def test_rejects_a_key_that_is_not_in_the_diagram(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "quena.toml", 'keys = ["thumb"]', 'keys = ["thumb", "rh4"]')
     with pytest.raises(InstrumentDataError, match="no están en el diagrama"):
         load_fingering_table.__wrapped__("quena", data)
 
 
-def test_rechaza_una_tabla_hija_que_usa_una_llave_quitada(tmp_path):
+def test_rejects_a_child_table_that_uses_a_removed_key(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "english-horn.toml", 'low = "B3"', 'low = "Bb3"')
     with pytest.raises(InstrumentDataError, match="low-b-flat"):
         load_fingering_table.__wrapped__("english-horn", data)
 
 
-def test_rechaza_una_ficha_cuya_tabla_se_sale_del_rango(tmp_path):
+def test_rejects_a_profile_whose_table_goes_out_of_range(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "fingerings" / "quena.toml", 'low = "G4"', 'low = "F#4"')
     _replace(data / "fingerings" / "quena.toml", 'note = "G4"',
@@ -251,7 +251,7 @@ def test_rechaza_una_ficha_cuya_tabla_se_sale_del_rango(tmp_path):
         load_catalog.__wrapped__(data)
 
 
-def test_rechaza_fingering_table_fuera_de_las_maderas(tmp_path):
+def test_rejects_fingering_table_outside_the_woodwinds(tmp_path):
     data = _copy_data(tmp_path)
     _replace(data / "brass.toml", "musician_review = true", 'fingering_table = "flute"\nmusician_review = true')
     with pytest.raises(InstrumentDataError, match="fingering_table solo va en una madera"):

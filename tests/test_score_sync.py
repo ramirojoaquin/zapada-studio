@@ -1,5 +1,5 @@
-"""Sincronía de la partitura (COMP-15): interpolación entre anclas, armado desde pulsos con rubato, toques, arrastre,
-historia y archivo."""
+"""Score sync (COMP-15): interpolation between anchors, building from beats with rubato, taps, dragging,
+history and file."""
 import math
 
 import numpy as np
@@ -29,7 +29,8 @@ MEASURE_QUARTERS = [float(index * QUARTERS_PER_MEASURE) for index in range(MEASU
 
 
 def rubato_seconds(quarters: np.ndarray) -> np.ndarray:
-    """Segundos de cada negra con un tempo que va y viene entre 60 y 140 por minuto (rubato fuerte y periódico)."""
+    """Seconds of each quarter note with a tempo that goes back and forth between 60 and 140 per minute (strong,
+    periodic rubato)."""
     fine = np.linspace(0.0, MEASURES * QUARTERS_PER_MEASURE, MEASURES * QUARTERS_PER_MEASURE * 50 + 1)
     beats_per_minute = 100.0 + 40.0 * np.sin(2 * math.pi * fine / 90.0)
     step = 60.0 / beats_per_minute
@@ -38,7 +39,7 @@ def rubato_seconds(quarters: np.ndarray) -> np.ndarray:
 
 
 def worst_error_in_measures(clock: QuarterClock) -> float:
-    """El peor error de posición del cursor, en compases, sobre 2000 instantes de la pieza."""
+    """The worst cursor position error, in measures, over 2000 instants of the piece."""
     starts = rubato_seconds(np.array(MEASURE_QUARTERS))
     worst = 0.0
     for seconds in np.linspace(starts[0], starts[-1], 2000):
@@ -47,7 +48,7 @@ def worst_error_in_measures(clock: QuarterClock) -> float:
     return worst
 
 
-def test_el_reloj_por_anclas_interpola_entre_ellas_y_sigue_la_pendiente_fuera():
+def test_the_anchor_clock_interpolates_between_them_and_follows_the_slope_outside():
     anchors = [SyncAnchor(0, 10.0), SyncAnchor(2, 14.0), SyncAnchor(4, 22.0)]
     clock = sync_clock(anchors, [0.0, 4.0, 8.0, 12.0, 16.0])
     assert clock.seconds_at(4.0) == pytest.approx(12.0)
@@ -57,20 +58,20 @@ def test_el_reloj_por_anclas_interpola_entre_ellas_y_sigue_la_pendiente_fuera():
     assert measure_position(clock, [0.0, 4.0, 8.0, 12.0, 16.0], 18.0) == pytest.approx(3.0)
 
 
-def test_con_menos_de_dos_anclas_validas_no_hay_reloj():
+def test_with_fewer_than_two_valid_anchors_there_is_no_clock():
     assert sync_clock([], MEASURE_QUARTERS) is None
     assert sync_clock([SyncAnchor(3, 5.0)], MEASURE_QUARTERS) is None
     assert sync_clock([SyncAnchor(3, 5.0), SyncAnchor(900, 9.0)], MEASURE_QUARTERS) is None
 
 
-def test_las_anclas_fuera_de_orden_se_ignoran_en_el_reloj():
+def test_out_of_order_anchors_are_ignored_in_the_clock():
     clock = sync_clock([SyncAnchor(0, 1.0), SyncAnchor(2, 9.0), SyncAnchor(3, 5.0), SyncAnchor(4, 11.0)],
                        MEASURE_QUARTERS)
     assert clock.seconds_at(MEASURE_QUARTERS[4]) == pytest.approx(11.0)
     assert clock.seconds_at(MEASURE_QUARTERS[3]) == pytest.approx(10.0)
 
 
-def test_armar_desde_los_tiempos_fuertes_con_rubato_deja_el_cursor_a_menos_de_una_decima_de_compas():
+def test_building_from_downbeats_with_rubato_leaves_the_cursor_within_a_tenth_of_a_measure():
     truth = rubato_seconds(np.array(MEASURE_QUARTERS))
     jitter = np.random.default_rng(7).uniform(-0.015, 0.015, MEASURES)
     anchors = arm_from_downbeats(MEASURES, list(truth + jitter))
@@ -83,7 +84,7 @@ def test_armar_desde_los_tiempos_fuertes_con_rubato_deja_el_cursor_a_menos_de_un
     assert armed_error < constant_error / 10
 
 
-def test_armar_desde_el_mapa_de_tempo_sigue_el_rubato_y_exige_los_mismos_compases():
+def test_building_from_the_tempo_map_follows_the_rubato_and_requires_the_same_measures():
     truth = rubato_seconds(np.array([*MEASURE_QUARTERS, MEASURES * QUARTERS_PER_MEASURE]))
     beats = tuple(float(value) for value in rubato_seconds(np.arange(0, MEASURES * QUARTERS_PER_MEASURE + 1.0)))
     grid = TempoGrid(beats, tuple((index * QUARTERS_PER_MEASURE, QUARTERS_PER_MEASURE) for index in range(MEASURES)))
@@ -93,7 +94,7 @@ def test_armar_desde_el_mapa_de_tempo_sigue_el_rubato_y_exige_los_mismos_compase
     assert arm_from_grid(MEASURES + 1, grid) == ()
 
 
-def test_con_pocos_toques_el_error_crece_entre_ellos_pero_sigue_acotado():
+def test_with_few_taps_the_error_grows_between_them_but_stays_bounded():
     truth = rubato_seconds(np.array(MEASURE_QUARTERS))
     every_eighth = [SyncAnchor(index, float(truth[index])) for index in range(0, MEASURES, 8)] + [
         SyncAnchor(MEASURES - 1, float(truth[-1]))]
@@ -104,12 +105,12 @@ def test_con_pocos_toques_el_error_crece_entre_ellos_pero_sigue_acotado():
     assert denser < sparse < 1.0
 
 
-def test_los_tiempos_fuertes_pegados_o_de_mas_se_descartan_al_armar():
+def test_close_or_extra_downbeats_are_discarded_when_building():
     anchors = arm_from_downbeats(3, [1.0, 1.01, 3.0, 5.0, 7.0])
     assert [(anchor.measure, anchor.seconds) for anchor in anchors] == [(0, 1.0), (2, 3.0)]
 
 
-def test_un_toque_pone_el_ancla_y_saca_las_que_quedan_fuera_de_orden():
+def test_a_tap_sets_the_anchor_and_removes_those_left_out_of_order():
     table = SyncTable(10, [SyncAnchor(index, 2.0 * index, ORIGIN_AUTO) for index in range(10)])
     assert table.tap(5, 7.0)
     assert (5, 7.0) in [(anchor.measure, anchor.seconds) for anchor in table.anchors]
@@ -119,13 +120,13 @@ def test_un_toque_pone_el_ancla_y_saca_las_que_quedan_fuera_de_orden():
     assert table.next_measure_to_tap() == 6
 
 
-def test_los_toques_fuera_de_la_partitura_no_hacen_nada():
+def test_taps_outside_the_score_do_nothing():
     table = SyncTable(4)
     assert not table.tap(4, 1.0) and not table.tap(-1, 1.0) and not table.tap(0, -1.0)
     assert table.anchors == ()
 
 
-def test_arrastrar_no_cruza_a_las_vecinas():
+def test_dragging_does_not_cross_the_neighbours():
     table = SyncTable(5, [SyncAnchor(0, 1.0), SyncAnchor(2, 5.0), SyncAnchor(4, 9.0)])
     assert table.move(2, 20.0)
     assert table.anchor_at(2).seconds == pytest.approx(9.0 - MIN_GAP_SECONDS)
@@ -134,14 +135,14 @@ def test_arrastrar_no_cruza_a_las_vecinas():
     assert not table.move(1, 3.0)
 
 
-def test_el_segundo_del_arrastre_sale_del_ancho_y_la_duracion_del_compas():
+def test_the_second_of_the_drag_comes_from_the_width_and_the_measure_duration():
     assert drag_seconds(10.0, 50.0, 100.0, 2.0, 0.0, 20.0) == pytest.approx(11.0)
     assert drag_seconds(10.0, -50.0, 100.0, 2.0, 0.0, 20.0) == pytest.approx(9.0)
     assert drag_seconds(10.0, 5000.0, 100.0, 2.0, 0.0, 12.0) == pytest.approx(12.0 - MIN_GAP_SECONDS)
     assert drag_seconds(10.0, 5.0, 0.0, 2.0, 0.0, 12.0) == pytest.approx(10.0)
 
 
-def test_quitar_deshacer_y_rehacer_vuelven_a_cada_estado():
+def test_removing_undoing_and_redoing_return_to_each_state():
     table = SyncTable(6)
     table.tap(0, 1.0)
     table.tap(1, 3.0)
@@ -157,14 +158,14 @@ def test_quitar_deshacer_y_rehacer_vuelven_a_cada_estado():
     assert not table.can_redo()
 
 
-def test_un_cambio_que_no_cambia_nada_no_entra_en_la_historia():
+def test_a_change_that_changes_nothing_does_not_enter_the_history():
     table = SyncTable(3, [SyncAnchor(0, 1.0, ORIGIN_MANUAL)])
     assert not table.move(0, 1.0)
     assert not table.remove(2)
     assert not table.can_undo()
 
 
-def test_armar_o_vaciar_la_tabla_es_un_solo_paso():
+def test_building_or_clearing_the_table_is_a_single_undo_step():
     table = SyncTable(4)
     assert table.replace_all(arm_from_downbeats(4, [1.0, 2.0, 3.0, 4.0]))
     assert len(table.anchors) == 4
@@ -173,7 +174,7 @@ def test_armar_o_vaciar_la_tabla_es_un_solo_paso():
     assert table.undo() and table.anchors == ()
 
 
-def test_el_archivo_guarda_y_devuelve_las_mismas_anclas(tmp_path):
+def test_the_file_saves_and_returns_the_same_anchors(tmp_path):
     path = tmp_path / "score" / "omr.sync.json"
     anchors = (SyncAnchor(0, 1.2345, ORIGIN_AUTO), SyncAnchor(3, 9.5, ORIGIN_MANUAL))
     write_sync_file(path, 12, anchors)
@@ -184,7 +185,7 @@ def test_el_archivo_guarda_y_devuelve_las_mismas_anclas(tmp_path):
 
 @pytest.mark.parametrize("text", ["no es json", '{"version": 9, "measure_count": 1, "anchors": []}',
                                   '{"version": 1, "measure_count": 1}'])
-def test_un_archivo_ilegible_da_un_error_con_codigo(tmp_path, text):
+def test_an_unreadable_file_gives_a_coded_error(tmp_path, text):
     path = tmp_path / "omr.sync.json"
     path.write_text(text)
     with pytest.raises(ScoreSyncError) as error:
@@ -192,7 +193,7 @@ def test_un_archivo_ilegible_da_un_error_con_codigo(tmp_path, text):
     assert error.value.info.code == "score-sync-unreadable"
 
 
-def test_no_poder_guardar_da_un_error_con_codigo(tmp_path):
+def test_failing_to_save_gives_a_coded_error(tmp_path):
     blocker = tmp_path / "bloqueo"
     blocker.write_text("")
     with pytest.raises(ScoreSyncError) as error:
@@ -200,7 +201,7 @@ def test_no_poder_guardar_da_un_error_con_codigo(tmp_path):
     assert error.value.info.code == "score-sync-unsaveable"
 
 
-def test_los_tiempos_fuertes_se_leen_de_markers_json(tmp_path):
+def test_the_downbeats_are_read_from_markers_json(tmp_path):
     path = tmp_path / "markers.json"
     path.write_text('{"version": 1, "markers": [], "loops": [], '
                     '"downbeats": [{"id": "d-2", "time": 3.5}, {"id": "d-1", "time": 1.5}]}')
@@ -210,9 +211,9 @@ def test_los_tiempos_fuertes_se_leen_de_markers_json(tmp_path):
     assert read_downbeats(path) == []
 
 
-def test_armar_con_tempo_constante_deja_el_cursor_casi_exacto_desde_los_dos_origenes():
-    """Con tempo constante (100 por minuto, empezando a los 3 s) el armado no debe agregar error propio: la cifra de
-    2,85 compases que se midió en el rubato es la de NO armar (una recta sola), no la del armado."""
+def test_building_with_constant_tempo_leaves_the_cursor_almost_exact_from_both_sources():
+    """With constant tempo (100 per minute, starting at 3 s) the building must not add error of its own: the figure of
+    2.85 measures that was measured on the rubato is that of NOT building (a single line), not that of the building."""
     def seconds_of(quarters):
         return 3.0 + np.asarray(quarters, dtype=float) * 0.6
 

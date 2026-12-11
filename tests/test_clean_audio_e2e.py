@@ -1,6 +1,6 @@
-"""Limpiar audio con clics reales sobre la ventana entera (COMP-21): el botón del panel Obra, Ctrl+Shift+L y la paleta
-abren el diálogo; se elige qué limpiar, corre el trabajo clean-audio de verdad, se compara A (original) con B (limpio) y
-se descarta la limpieza. El original no se toca. Clic derecho vuelve a lo de omisión."""
+"""Clean audio with real clicks on the whole window (COMP-21): the Work panel button, Ctrl+Shift+L and the palette
+open the dialog; what to clean is chosen, the clean-audio job really runs, A (original) is compared with B (clean) and
+the cleaning is discarded. The original is not touched. Right click goes back to the default."""
 from __future__ import annotations
 
 import numpy as np
@@ -11,10 +11,12 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
 from test_curation_palette_e2e import run_from_palette
 from test_mix_ui_e2e import click, right_click
-from test_multitrack_e2e import band_work, english, open_band_work, process_pool, window  # noqa: F401
+from test_multitrack_e2e import band_work, english, open_band_work, window  # noqa: F401
 
 from zapada.app.tasks.jobs import JobStatus
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool")
 
 CONTROL_SHIFT = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
 RATE = 22050
@@ -22,20 +24,20 @@ RATE = 22050
 
 @pytest.fixture(autouse=True)
 def confirm_quit_with_jobs(monkeypatch):
-    """Si un trabajo sigue en curso al cerrar la ventana (por ejemplo, tras una aserción fallida), cerrar pregunta con
-    un cuadro modal y la prueba no terminaría nunca: responde que sí, como lo haría la persona, y la cola cancela el
-    trabajo."""
+    """If a job is still running when the window closes (for example, after a failed assertion), closing asks with
+    a modal box and the test would never finish: it answers yes, as the person would, and the queue cancels the
+    job."""
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **keywords: QMessageBox.StandardButton.Yes)
 
 
 def tick(check) -> None:
-    """Clic en el cuadro de marca (un QCheckBox solo responde sobre su cuadro y su texto, no sobre el resto de la
-    fila)."""
+    """Click on the check box (a QCheckBox only responds over its box and its text, not over the rest of the
+    row)."""
     click(check, QPoint(6, check.height() // 2))
 
 
 def write_dirty_audio(root) -> None:
-    """Un audio con zumbido de 50 Hz, ruido de fondo y clics: lo que la limpieza tiene que arreglar."""
+    """An audio with 50 Hz hum, background noise and clicks: what the cleaning has to fix."""
     times = np.arange(RATE * 8) / RATE
     music = 0.25 * np.sin(2 * np.pi * 440 * times) * np.abs(np.sin(2 * np.pi * 0.7 * times))
     hum = 0.08 * np.sin(2 * np.pi * 50 * times) + 0.04 * np.sin(2 * np.pi * 100 * times)

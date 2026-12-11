@@ -1,4 +1,4 @@
-"""Golpes de batería (TRN-04) sobre audio sintético: tiempos, intensidad, eco entre piezas, toms y pistas vacías."""
+"""Drum hits (TRN-04) on synthetic audio: times, intensity, echo between pieces, toms and empty tracks."""
 import numpy as np
 import pytest
 
@@ -24,7 +24,7 @@ def tone_hit(frequency: float, decay: float = 0.08, seconds: float = 0.3) -> np.
 
 
 def noise_hit(decay: float = 0.03, seconds: float = 0.2, seed: int = 1) -> np.ndarray:
-    """Ruido con los graves recortados (una diferencia de primer orden): suena a platillo."""
+    """Noise with the lows cut (a first-order difference): it sounds like a cymbal."""
     noise = np.random.default_rng(seed).standard_normal(int(seconds * RATE) + 1)
     t = np.arange(int(seconds * RATE)) / RATE
     return (0.5 * np.diff(noise) * np.exp(-t / decay)).astype(np.float32)
@@ -95,8 +95,8 @@ def test_group_toms_keeps_one_group_when_the_pitches_are_close():
 
 
 def test_three_close_toms_with_spread_pitches_are_still_three():
-    """Los toms de un kit General MIDI quedan a menos de un cuarto de octava y cada golpe varía unos Hz (antes se
-    leían como un solo tom); unos pocos golpes sueltos (eco) se suman al tom más cercano."""
+    """The toms of a General MIDI kit stay within a quarter of an octave and each hit varies by a few Hz (before they
+    were read as a single tom); a few loose hits (echo) are added to the nearest tom."""
     low = [86.0, 88.0, 90.0, 92.0, 95.0] * 4
     middle = [104.0, 106.0, 108.0, 110.0] * 4
     high = [122.0, 125.0, 128.0, 131.0] * 4
@@ -128,8 +128,8 @@ def test_open_and_closed_hi_hat_are_told_apart_by_how_long_they_ring():
 
 
 def test_a_closed_hit_measured_early_is_scaled_to_the_full_window():
-    """Si el golpe siguiente llega antes de los 150 ms, la caída medida se lleva a 150 ms: un cerrado seguido de
-    cerca no pasa por abierto."""
+    """If the next hit arrives before 150 ms, the measured decay is taken to 150 ms: a closed hat followed
+    closely does not pass as open."""
     hi_hat = silence()
     for start in (1.0, 1.07):
         add_hit(hi_hat, start, noise_hit(decay=0.015, seconds=0.2, seed=5), 0.6)

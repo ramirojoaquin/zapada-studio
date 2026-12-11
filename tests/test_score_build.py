@@ -42,7 +42,7 @@ def test_key_of_the_fixture_is_g_minor():
 def test_spelling_uses_flats_in_g_minor():
     tonality = music21.key.Key("g", "minor")
     assert spell_pitch(70, tonality).name == "B-"
-    assert spell_pitch(66, tonality).name == "F#"  # sensible en sol menor
+    assert spell_pitch(66, tonality).name == "F#"  # sensible in G minor
 
 
 def test_chords_are_cut_at_the_next_onset():

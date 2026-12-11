@@ -1,7 +1,9 @@
-"""VIS-24: cada instrumento del catálogo abre un visor de su familia sin error. Para cada ficha se arma su visor nativo
-(`viewer_catalog.native_viewer`) fuera de pantalla con el constructor de la exportación (`video_frames`) y una parte
-de esa ficha con notas, y se dibuja 1 cuadro: la batería con sus golpes, las voces con su curva y su letra, y el resto
-con una línea de bajo."""
+"""VIS-24: each instrument of the catalog opens a viewer of its family without error. For each profile its native viewer
+is built
+(`viewer_catalog.native_viewer`) off screen with the export constructor (`video_frames`) and a part
+of that profile with notes, and 1 frame is drawn: the drums with their hits, the voices with their curve and their
+lyrics, and the rest
+with a bass line."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -21,7 +23,7 @@ WIDTH, HEIGHT = 640, 360
 
 @pytest.fixture(scope="module", autouse=True)
 def application():
-    # QApplication: el pentagrama fuera de pantalla es una vista de widgets.
+    # QApplication: the off-screen staff is a widgets view.
     return QApplication.instance() or QApplication([])
 
 
@@ -34,7 +36,7 @@ def notes(tmp_path_factory):
 
 
 def source_track(instrument) -> str:
-    """La pista de la obra de prueba cuyas notas lee la ficha: golpes, voz o una línea con altura."""
+    """The track of the test work whose notes the profile reads: hits, voice or a line with pitch."""
     if not is_pitched_instrument(instrument.id):
         return "drums"
     return "vocals" if instrument.family == "voice" else "bass"
@@ -52,8 +54,9 @@ def test_each_catalog_instrument_opens_its_native_viewer_and_draws_a_frame(notes
         assert not (pixels == pixels[0, 0]).all(axis=2).all(), instrument.id
         drawn[instrument.id] = viewer
     assert len(drawn) == len(instruments) == 75
-    # La batería en su visor, las voces y el coro en el de voz, las láminas en el teclado y la otra percusión sin
-    # altura en el rollo (sus notas no son las piezas del kit).
+    # The drums in their viewer, the voices and the choir in the voice one, the mallets on the keyboard and the other
+    # unpitched
+    # percussion in the roll (its notes are not the pieces of the kit).
     assert drawn["drum-kit"] == "drum-kit"
     assert {drawn[name] for name in ("soprano", "tenor", "bass", "choir")} == {"voice"}
     assert {drawn[name] for name in ("marimba", "xylophone", "vibraphone", "glockenspiel", "timpani")} == {"piano"}

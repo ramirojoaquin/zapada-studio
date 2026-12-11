@@ -1,4 +1,4 @@
-"""Ecualizador por pista: respuesta en frecuencia por banda, continuidad entre bloques y rampa de cambios."""
+"""Per-track equalizer: frequency response per band, continuity between blocks and ramp of changes."""
 from __future__ import annotations
 
 import math
@@ -20,7 +20,7 @@ def make_tone(frequency: float, seconds: float = 1.0) -> np.ndarray:
 
 
 def measure_gain_db(settings: EqSettings, frequency: float) -> float:
-    """Ganancia medida procesando una senoidal por bloques, sin el arranque del filtro."""
+    """Gain measured by processing a sine in blocks, without the filter start-up."""
     bank = EqualizerBank(SAMPLE_RATE)
     bank.set_chains({"a": non_flat(settings)})
     signal = make_tone(frequency)

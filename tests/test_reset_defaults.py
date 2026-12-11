@@ -1,8 +1,9 @@
-"""Clic derecho en un control con valor: vuelve a su valor por omisión y avisa como un cambio del usuario."""
+"""Right click on a control with a value: it goes back to its default value and notifies like a user change."""
 import pytest
 from PySide6.QtCore import QObject, QPoint, QSettings, Signal
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
+from ui_clicks import right_click
 
 from zapada.app.player.controller import DEFAULT_MIX_BALANCE
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
@@ -14,98 +15,94 @@ from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, DEFAULT_SPECTROGR
 
 
 @pytest.fixture(autouse=True)
-def ajustes_aislados(tmp_path):
+def isolated_settings(tmp_path):
     QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path / "config"))
 
 
-def clic_derecho(widget: QWidget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
-
-
-def assert_pista(*widgets: QWidget) -> None:
+def assert_track(*widgets: QWidget) -> None:
     for widget in widgets:
         assert reset_hint().split(":")[0] in widget.toolTip()
 
 
 @pytest.fixture
-def transporte(qtbot):
+def transport(qtbot):
     from zapada.app.player.transport import TransportBar
-    barra = TransportBar(PlaybackClock())
-    qtbot.addWidget(barra)
-    return barra
+    bar = TransportBar(PlaybackClock())
+    qtbot.addWidget(bar)
+    return bar
 
 
-def test_velocidad_vuelve_a_100_desde_el_deslizador_y_los_botones(transporte, qtbot):
-    control = transporte.speed_control
+def test_speed_goes_back_to_100_from_the_slider_and_the_buttons(transport, qtbot):
+    control = transport.speed_control
     control.set_speed(70)
-    for hijo in (control, control.slider, control.minus_button, control.value_button):
-        with qtbot.waitSignal(transporte.speed_requested) as senal:
-            clic_derecho(hijo)
-        assert senal.args == [DEFAULT_SPEED_PERCENT]
+    for child in (control, control.slider, control.minus_button, control.value_button):
+        with qtbot.waitSignal(transport.speed_requested) as signal:
+            right_click(child)
+        assert signal.args == [DEFAULT_SPEED_PERCENT]
     assert "Back to 100%" in control.value_button.toolTip()
-    assert_pista(control, control.slider, control.minus_button, control.value_button)
+    assert_track(control, control.slider, control.minus_button, control.value_button)
 
 
-def test_transposicion_pide_el_reinicio_desde_cualquier_parte_del_stepper(transporte, qtbot):
-    for hijo in (transporte.transpose_stepper, transporte.transpose_stepper.plus_button,
-                 transporte.transpose_stepper.value_label):
-        with qtbot.waitSignal(transporte.transpose_reset_requested):
-            clic_derecho(hijo)
-    assert "Ctrl+0" in transporte.transpose_stepper.toolTip()
-    assert_pista(transporte.transpose_stepper)
+def test_transposition_asks_for_the_reset_from_anywhere_in_the_stepper(transport, qtbot):
+    for child in (transport.transpose_stepper, transport.transpose_stepper.plus_button,
+                 transport.transpose_stepper.value_label):
+        with qtbot.waitSignal(transport.transpose_reset_requested):
+            right_click(child)
+    assert "Ctrl+0" in transport.transpose_stepper.toolTip()
+    assert_track(transport.transpose_stepper)
 
 
-def test_volumen_vuelve_al_valor_por_omision(transporte, qtbot):
-    transporte.volume.slider.setValue(20)
-    for hijo in (transporte.volume, transporte.volume.slider):
-        transporte.volume.slider.setValue(20)
-        with qtbot.waitSignal(transporte.volume.volume_changed) as senal:
-            clic_derecho(hijo)
-        assert senal.args == [DEFAULT_VOLUME_PERCENT]
-    assert_pista(transporte.volume, transporte.volume.mute_button)
+def test_volume_returns_to_the_default_value(transport, qtbot):
+    transport.volume.slider.setValue(20)
+    for child in (transport.volume, transport.volume.slider):
+        transport.volume.slider.setValue(20)
+        with qtbot.waitSignal(transport.volume.volume_changed) as signal:
+            right_click(child)
+        assert signal.args == [DEFAULT_VOLUME_PERCENT]
+    assert_track(transport.volume, transport.volume.mute_button)
 
 
-def test_que_se_escucha_vuelve_a_original(transporte, qtbot):
-    transporte.set_listening(ListeningMode.BOTH)
-    for hijo in (transporte.listening, transporte.listening.button(ListeningMode.BOTH.value)):
-        transporte.set_listening(ListeningMode.BOTH)
-        with qtbot.waitSignal(transporte.listening_requested) as senal:
-            clic_derecho(hijo)
-        assert senal.args == [DEFAULT_LISTENING_MODE]
-        assert transporte.listening.current() == DEFAULT_LISTENING_MODE.value
-    assert_pista(transporte.listening, transporte.listening.button(ListeningMode.BOTH.value))
+def test_what_is_heard_goes_back_to_original(transport, qtbot):
+    transport.set_listening(ListeningMode.BOTH)
+    for child in (transport.listening, transport.listening.button(ListeningMode.BOTH.value)):
+        transport.set_listening(ListeningMode.BOTH)
+        with qtbot.waitSignal(transport.listening_requested) as signal:
+            right_click(child)
+        assert signal.args == [DEFAULT_LISTENING_MODE]
+        assert transport.listening.current() == DEFAULT_LISTENING_MODE.value
+    assert_track(transport.listening, transport.listening.button(ListeningMode.BOTH.value))
 
 
-def test_barra_de_notas_restaura_opacidad_anticipacion_y_vista(qtbot):
+def test_notes_bar_restores_opacity_lookahead_and_view(qtbot):
     from zapada.app.work.stage_bars import RollToolbar
-    barra = RollToolbar()
-    qtbot.addWidget(barra)
-    barra.spectrogram_slider.setValue(30)
-    with qtbot.waitSignal(barra.spectrogram_slider.valueChanged):
-        clic_derecho(barra.spectrogram_slider)
-    assert barra.spectrogram_slider.value() == DEFAULT_SPECTROGRAM_OPACITY_PERCENT
+    bar = RollToolbar()
+    qtbot.addWidget(bar)
+    bar.spectrogram_slider.setValue(30)
+    with qtbot.waitSignal(bar.spectrogram_slider.valueChanged):
+        right_click(bar.spectrogram_slider)
+    assert bar.spectrogram_slider.value() == DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
-    barra.lookahead_slider.setValue(20)
-    with qtbot.waitSignal(barra.lookahead_requested) as senal:
-        clic_derecho(barra.lookahead_slider)
-    assert senal.args == [DEFAULT_LOOKAHEAD_SECONDS]
-    barra.set_default_lookahead(6.0)
-    with qtbot.waitSignal(barra.lookahead_requested) as senal:
-        clic_derecho(barra.lookahead_slider)
-    assert senal.args == [6.0]
+    bar.lookahead_slider.setValue(20)
+    with qtbot.waitSignal(bar.lookahead_requested) as signal:
+        right_click(bar.lookahead_slider)
+    assert signal.args == [DEFAULT_LOOKAHEAD_SECONDS]
+    bar.set_default_lookahead(6.0)
+    with qtbot.waitSignal(bar.lookahead_requested) as signal:
+        right_click(bar.lookahead_slider)
+    assert signal.args == [6.0]
 
-    barra.view_mode.choose("falling")
-    with qtbot.waitSignal(barra.view_mode.selected) as senal:
-        clic_derecho(barra.view_mode.button("falling"))
-    assert senal.args == ["scroll"] and barra.view_mode.current() == "scroll"
-    assert_pista(barra.spectrogram_slider, barra.lookahead_slider, barra.view_mode)
-    assert "Spectrogram opacity" in barra.spectrogram_slider.toolTip()
+    bar.view_mode.choose("falling")
+    with qtbot.waitSignal(bar.view_mode.selected) as signal:
+        right_click(bar.view_mode.button("falling"))
+    assert signal.args == ["scroll"] and bar.view_mode.current() == "scroll"
+    assert_track(bar.spectrogram_slider, bar.lookahead_slider, bar.view_mode)
+    assert "Spectrogram opacity" in bar.spectrogram_slider.toolTip()
 
 
-def test_practica_restaura_los_tres_campos(qtbot):
+def test_practice_restores_the_three_fields(qtbot):
     from zapada.app.work.panels import PracticePanel
 
-    class Senales(QObject):
+    class Signals(QObject):
         practice_changed = Signal()
         loop_changed = Signal(object, object)
 
@@ -114,50 +111,50 @@ def test_practica_restaura_los_tres_campos(qtbot):
         def has_loop(self):
             return False
 
-    panel = PracticePanel(Senales())
+    panel = PracticePanel(Signals())
     qtbot.addWidget(panel)
-    for campo, valor in ((panel.start_spin, DEFAULT_START_PERCENT), (panel.step_spin, DEFAULT_STEP_PERCENT),
+    for field, valor in ((panel.start_spin, DEFAULT_START_PERCENT), (panel.step_spin, DEFAULT_STEP_PERCENT),
                          (panel.repetitions_spin, DEFAULT_REPETITIONS)):
-        campo.setValue(campo.maximum())
-        for hijo in (campo, campo.lineEdit()):
-            campo.setValue(campo.maximum())
-            with qtbot.waitSignal(campo.valueChanged):
-                clic_derecho(hijo)
-            assert campo.value() == valor
-        assert_pista(campo)
+        field.setValue(field.maximum())
+        for child in (field, field.lineEdit()):
+            field.setValue(field.maximum())
+            with qtbot.waitSignal(field.valueChanged):
+                right_click(child)
+            assert field.value() == valor
+        assert_track(field)
 
 
-def test_balance_vuelve_al_centro(qtbot):
+def test_balance_returns_to_the_center(qtbot):
     from zapada.app.work.panels import AudioPanel
     panel = AudioPanel()
     qtbot.addWidget(panel)
     panel.balance_slider.setValue(5)
-    with qtbot.waitSignal(panel.balance_changed) as senal:
-        clic_derecho(panel.balance_slider)
-    assert senal.args == [DEFAULT_MIX_BALANCE]
-    assert_pista(panel.balance_slider)
+    with qtbot.waitSignal(panel.balance_changed) as signal:
+        right_click(panel.balance_slider)
+    assert signal.args == [DEFAULT_MIX_BALANCE]
+    assert_track(panel.balance_slider)
 
 
-def test_ajustes_restauran_la_anticipacion(qtbot, tmp_path):
+def test_settings_restore_the_lookahead(qtbot, tmp_path):
     from zapada.app.dialogs.settings_dialog import SettingsDialog
     from zapada.app.settings import AppSettings
-    ajustes = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
-    dialogo = SettingsDialog(ajustes)
-    qtbot.addWidget(dialogo)
-    dialogo.lookahead_spin.setValue(9.0)
-    with qtbot.waitSignal(dialogo.lookahead_spin.valueChanged):
-        clic_derecho(dialogo.lookahead_spin.lineEdit())
-    assert dialogo.lookahead_spin.value() == DEFAULT_LOOKAHEAD_SECONDS
-    assert_pista(dialogo.lookahead_spin)
+    settings = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
+    dialog = SettingsDialog(settings)
+    qtbot.addWidget(dialog)
+    dialog.lookahead_spin.setValue(9.0)
+    with qtbot.waitSignal(dialog.lookahead_spin.valueChanged):
+        right_click(dialog.lookahead_spin.lineEdit())
+    assert dialog.lookahead_spin.value() == DEFAULT_LOOKAHEAD_SECONDS
+    assert_track(dialog.lookahead_spin)
 
 
-def test_un_clic_derecho_que_no_es_del_raton_no_reinicia(transporte):
-    transporte.speed_control.set_speed(70)
-    recibido = []
-    transporte.speed_requested.connect(recibido.append)
-    QApplication.sendEvent(transporte.speed_control.slider,
+def test_a_right_click_that_is_not_from_the_mouse_does_not_reset(transport):
+    transport.speed_control.set_speed(70)
+    received = []
+    transport.speed_requested.connect(received.append)
+    QApplication.sendEvent(transport.speed_control.slider,
                            QContextMenuEvent(QContextMenuEvent.Reason.Keyboard, QPoint(2, 2), QPoint(2, 2)))
-    assert recibido == []
+    assert received == []
 
 
 def test_rewriting_the_tooltip_keeps_the_reset_line(qtbot):

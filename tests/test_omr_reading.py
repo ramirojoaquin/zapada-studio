@@ -39,7 +39,7 @@ def note(step: str, octave: int, duration: int, note_type: str, *, voice: str = 
 
 
 def triplet_group(pitches: list[tuple[str, int]], voice: str = "1") -> str:
-    """Tres corcheas de tresillo (4 de 12 divisiones) con barra y marca de tresillo completas."""
+    """Three triplet eighths (4 of 12 divisions) with a full beam and triplet mark."""
     return "".join(note(step, octave, 4, "eighth", voice=voice, triplet=True, beam=BEAM_ROLE[index],
                         tuplet=TUPLET_ROLE[index]) for index, (step, octave) in enumerate(pitches))
 

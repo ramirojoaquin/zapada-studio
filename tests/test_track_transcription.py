@@ -1,5 +1,5 @@
-"""Etapa transcribe-track (TRN-06): rango por ficha, una sola voz, curva de altura, manifiesto, errores y el motor de
-alturas simulado (el real solo si engines/pitch está instalado)."""
+"""transcribe-track stage (TRN-06): range per profile, a single voice, pitch curve, manifest, errors and the simulated
+pitch engine (the real one only if engines/pitch is installed)."""
 import io
 import json
 import os
@@ -54,8 +54,9 @@ DRUM_TRACKS = ("drums", *DRUM_PIECES)
 
 
 def stem_audio(name: str, rms_dbfs: float, seconds: float) -> np.ndarray:
-    """Un tono parejo del nivel del manifiesto si la pista suena (así pasa el umbral de presencia); silencio si no
-    suena y en la batería (sus golpes salen de la energía)."""
+    """An even tone at the manifest level if the track sounds (so it passes the presence threshold); silence if it does
+    not
+    sound and in the drums (their hits come from the energy)."""
     frames = int(seconds * RATE)
     if rms_dbfs <= AUDIBLE_DBFS or name in DRUM_TRACKS:
         return np.zeros((frames, 2), np.float32)
@@ -64,8 +65,8 @@ def stem_audio(name: str, rms_dbfs: float, seconds: float) -> np.ndarray:
 
 
 def write_played(path: Path, events: list[dict], seconds: float = 4.0, dbfs: float = -20.0) -> None:
-    """Una pista que toca las notas de `events` (un seno por nota, en su tramo), para que pasen las pruebas
-    espectrales del umbral de presencia."""
+    """A track that plays the notes of `events` (a sine per note, in its span), so that the spectral tests
+    of the presence threshold pass."""
     t = np.arange(int(seconds * RATE)) / RATE
     mono = np.zeros(len(t))
     for event in events:
@@ -76,7 +77,7 @@ def write_played(path: Path, events: list[dict], seconds: float = 4.0, dbfs: flo
 
 
 def make_work(root: Path, tracks: dict[str, float], seconds: float = 4.0) -> WorkPaths:
-    """Obra con obra.json y pistas con el nivel RMS de manifiesto que pide cada una (stem_audio)."""
+    """Work with obra.json and tracks with the RMS level of manifest that each one asks for (stem_audio)."""
     paths = create_work(root, title="Prueba")
     paths.stems_dir.mkdir(parents=True)
     entries = []
@@ -95,8 +96,9 @@ ENGINE_VERSIONS = {"basic-pitch": "0.4.0", "swift-f0": "0.3.0", "transkun": "2.0
 
 
 class FakeEngine:
-    """Hace de motor de notas: informa sus pasos y devuelve eventos fijos. Con `polyphony`, cuando se le pide medir si
-    la pista es una sección, la informa y, si lo es, responde como Basic Pitch."""
+    """Stands in for a notes engine: it reports its steps and returns fixed events. With `polyphony`, when asked to
+    measure whether
+    the track is a section, it reports it and, if it is, answers like Basic Pitch."""
 
     def __init__(self, events: list[dict], curve: dict | None = None, polyphony: float | None = None) -> None:
         self.events = events
@@ -231,7 +233,8 @@ def test_arguments_name_the_track_for_the_queue(tmp_path):
     assert track_argument(["analyze", str(tmp_path)]) is None
 
 
-# --- La etapa con el motor simulado ---------------------------------------------------------------------------------
+# --- The stage with the simulated engine
+# ---------------------------------------------------------------------------------
 
 def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tmp_path):
     paths = make_work(tmp_path / "obra", {"bass": -20.0})
@@ -348,7 +351,7 @@ def test_drums_come_from_the_six_pieces_and_a_piece_alone_gives_only_its_notes(t
     assert set(read_tracks_manifest(paths)["tracks"]) == {"drums", "snare"}
 
 
-# --- El subproceso del motor ----------------------------------------------------------------------------------------
+# --- The engine subprocess ----------------------------------------------------------------------------------------
 
 def pitch_request(folder: Path, engine: str = "basic-pitch") -> EngineRequest:
     return EngineRequest(engine, folder / "a.flac", folder / "out.json", None, None, False)
@@ -440,7 +443,7 @@ def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_orig
 
 def transcribe_section_unit(tmp_path, polyphony: float, engine: str | None = None,
                             fake: FakeEngine | None = None) -> tuple[WorkPaths, FakeEngine, dict]:
-    """El saxo curado de la obra de prueba (ficha monofónica de vientos) con 2 voces a la vez y la polifonía dada."""
+    """The curated sax of the test work (monophonic wind profile) with 2 voices at once and the given polyphony."""
     paths = WorkPaths(tmp_path / "obra")
     if fake is None:
         paths = make_work(paths.root, {"other": -20.0})
@@ -591,7 +594,7 @@ def test_a_unit_backup_folder_uses_a_dash_instead_of_the_slash(tmp_path):
 
 
 def plucked_string(frequency: float, seconds: float) -> np.ndarray:
-    """Una cuerda pulsada (Karplus-Strong), para que Transkun encuentre la nota como en una guitarra."""
+    """A plucked string (Karplus-Strong), so that Transkun finds the note as on a guitar."""
     generator = np.random.default_rng(1)
     period = round(RATE / frequency)
     buffer = generator.uniform(-1.0, 1.0, period)

@@ -6,7 +6,6 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from test_audio_only_work import make_media_work
 
-from zapada.app.i18n import install_language
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.mpv_video import build_mpv_options, create_mpv
 from zapada.app.player.pitch_speed import (
@@ -20,22 +19,10 @@ from zapada.app.player.pitch_speed import (
 )
 from zapada.app.player.practice import PracticeSession
 from zapada.app.settings import AppSettings
-from zapada.app.work import work_loader
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 BUTTON = Qt.MouseButton.LeftButton
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 class FakeMpv:

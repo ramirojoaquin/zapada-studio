@@ -1,4 +1,4 @@
-"""Acordes desde el audio: el cromagrama NNLS, Chordino, el documento chords.json y su paso a la grilla de la app."""
+"""Chords from the audio: the NNLS chromagram, Chordino, the chords.json document and its passage to the app grid."""
 from __future__ import annotations
 
 import json
@@ -32,7 +32,7 @@ def midi_frequency(pitch: int) -> float:
 
 
 def chord_audio(progression: list[tuple[int, ...]], seconds_each: float = 2.0) -> np.ndarray:
-    """Acordes de 4 armónicos por nota, uno tras otro, sin silencios."""
+    """Chords of 4 harmonics per note, one after another, without silences."""
     pieces = []
     time = np.arange(int(seconds_each * SAMPLE_RATE)) / SAMPLE_RATE
     for pitches in progression:

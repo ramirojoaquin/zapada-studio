@@ -1,4 +1,4 @@
-"""Pauta y piano roll de una obra de partitura leen las mismas notas: clic real en una nota y notas encendidas."""
+"""Staff and piano roll of a score work read the same notes: real click on a note and lit notes."""
 import json
 import sys
 from pathlib import Path

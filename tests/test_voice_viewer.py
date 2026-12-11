@@ -1,6 +1,6 @@
-"""Visor de voz (VIS-17) y pentagrama (VIS-18): barras sobre la grilla de altura, la curva original, la sílaba actual
-marcada sobre su barra, la parte entera corrida de octava para entrar en la voz, la altura escrita de un instrumento
-transpositor y el pentagrama fijo fuera de pantalla."""
+"""Voice viewer (VIS-17) and staff (VIS-18): bars over the pitch grid, the original curve, the current syllable
+marked on its bar, the whole part shifted by an octave to fit the voice, the written pitch of a transposing
+instrument and the fixed staff off screen."""
 import json
 
 import numpy as np
@@ -178,7 +178,7 @@ def test_the_fixed_staff_draws_offscreen_given_a_time():
 
 
 def test_a_section_in_lines_paints_each_line_with_its_tone():
-    """2 coros a la vez: las barras de la línea 1 (aguda) y la 2 (grave) suenan juntas, cada una en su tono."""
+    """2 choruses at once: the bars of line 1 (high) and line 2 (low) sound together, each in its own pitch."""
     def line(pitch: int) -> HandNoteIndex:
         return HandNoteIndex([{"pitch": pitch, "start": 2.0, "end": 2.8, "velocity": 90, "hand": None}])
 

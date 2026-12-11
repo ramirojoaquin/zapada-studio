@@ -1,4 +1,4 @@
-"""Protocolo de progreso: emisor, parser y CLI de bash."""
+"""Progress protocol: emitter, parser and bash CLI."""
 import io
 import json
 

@@ -1,5 +1,5 @@
-"""Catálogo de visores (VIS-04): el nativo de cada parte, "leer en otro instrumento" con el motivo de lo que no
-sirve, la parte del usuario y el visor que se suma al dividir."""
+"""Viewer catalog (VIS-04): the native one of each part, "read on another instrument" with the reason for what does not
+work, the user's part and the viewer that is added when splitting."""
 from zapada.app.viewers.viewer_catalog import (
     REASON_ALREADY_SHOWN,
     REASON_NEEDS_HITS,
@@ -35,7 +35,7 @@ def test_each_family_has_its_native_viewer():
     assert native_viewer("guitar") == "guitar" and native_viewer("bass-4-string") == "bass-4-string"
     assert native_viewer("tenor") == "voice" and native_viewer("choir") == "voice"
     assert native_viewer("drum-kit") == "drum-kit"
-    # VIS-24: las láminas en el teclado; la percusión sin altura que no es la batería, en el rollo.
+    # VIS-24: the mallets on the keyboard; unpitched percussion that is not the drums, on the roll.
     assert native_viewer("marimba") == "piano" and native_viewer("glockenspiel") == "piano"
     assert native_viewer("congas") == "roll" and native_viewer("cajon") == "roll"
     assert native_viewer("roll") == "roll" and native_viewer("instrumento-que-no-existe") == "roll"
@@ -43,7 +43,7 @@ def test_each_family_has_its_native_viewer():
 
 
 def test_winds_and_bellows_have_their_fingering_viewer():
-    """F9b: las maderas en Llaves, los metales en Pistones o Vara, la armónica y el bandoneón en el suyo."""
+    """F9b: the woodwinds in Keys, the brass in Valves or Slide, the harmonica and the bandoneon in their own."""
     assert native_viewer("alto-sax") == "woodwind" and native_viewer("oboe") == "woodwind"
     assert native_viewer("trumpet-bb") == "valves" and native_viewer("tuba") == "valves"
     assert native_viewer("trombone-tenor") == "slide" and native_viewer("bass-trombone") == "slide"
@@ -52,22 +52,22 @@ def test_winds_and_bellows_have_their_fingering_viewer():
 
 
 def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
-    """La aceptación de VIS-04: el saxo en la tablatura de guitarra; el visor de batería, gris con su motivo; la
-    batería, en su visor y en el rollo, y los visores con altura grises para ella."""
-    saxo = viewer_choices("alto-sax")
-    assert saxo[0].viewer == "woodwind" and saxo[0].is_native
-    assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
+    """The acceptance of VIS-04: the sax on the guitar tablature; the drum viewer, grayed out with its reason; the
+    drums, in their viewer and on the roll, and the pitched viewers grayed out for them."""
+    sax = viewer_choices("alto-sax")
+    assert sax[0].viewer == "woodwind" and sax[0].is_native
+    assert [choice.viewer for choice in sax[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
                                                       "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon",
                                                       "button-accordion",
                                                       "drum-kit", "voice", "karaoke"]
-    assert {choice.viewer for choice in saxo if not choice.is_available} == {"drum-kit"}
-    assert {choice.viewer: choice for choice in saxo}["drum-kit"].reason == REASON_NEEDS_HITS
-    bateria = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
-    assert bateria["drum-kit"].is_native and bateria["drum-kit"].is_available
-    assert bateria["roll"].is_available and bateria["karaoke"].is_available
+    assert {choice.viewer for choice in sax if not choice.is_available} == {"drum-kit"}
+    assert {choice.viewer: choice for choice in sax}["drum-kit"].reason == REASON_NEEDS_HITS
+    drums = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
+    assert drums["drum-kit"].is_native and drums["drum-kit"].is_available
+    assert drums["roll"].is_available and drums["karaoke"].is_available
     for viewer in ("piano", "staff", "tablature", "guitar", "bass-4-string", "ukulele", "violin", "woodwind", "valves",
                    "slide", "harmonica", "bandoneon", "voice"):
-        assert bateria[viewer].reason == REASON_NEEDS_PITCHES and not bateria[viewer].is_available
+        assert drums[viewer].reason == REASON_NEEDS_PITCHES and not drums[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
 
 
@@ -108,7 +108,7 @@ def test_the_tablature_reads_with_the_part_instrument_or_the_guitar():
 
 
 def test_each_string_instrument_goes_to_its_viewer():
-    """VIS-10, VIS-13, VIS-19, VIS-21 y VIS-24: el grupo sale de la ficha, sin una lista de ids."""
+    """VIS-10, VIS-13, VIS-19, VIS-21 and VIS-24: the group comes from the profile, without a list of ids."""
     groups = {viewer: [instrument.id for instrument in string_viewer_instruments(viewer)]
               for viewer in ("guitar", "bass-4-string", "ukulele", "violin")}
     assert groups["guitar"] == ["guitar", "guitar-7-string", "guitar-12-string"]
@@ -125,5 +125,5 @@ def test_the_instrument_of_a_string_viewer():
     assert string_viewer_instrument("bass-4-string", "bass-5-string").id == "bass-5-string"
     assert string_viewer_instrument("bass-4-string", "alto-sax").id == "bass-4-string"
     assert string_viewer_instrument("violin", "violin", "cello").id == "cello"
-    # Una elegida de otro grupo no vale: queda la de la parte.
+    # One chosen from another group does not count: the part's own remains.
     assert string_viewer_instrument("ukulele", "charango", "guitar").id == "charango"

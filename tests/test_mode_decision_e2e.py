@@ -1,6 +1,6 @@
-"""Cuadro de decisión del modo detectado (IMP-04) y el diálogo de importación (IMP-05, IMP-11), con clics reales en la
-ventana principal offscreen. La cola no arranca procesos: cada trabajo se da por terminado a mano. "Escuchar 10 s" suena
-con mpv a la salida nula."""
+"""Decision box of the detected mode (IMP-04) and the import dialog (IMP-05, IMP-11), with real clicks in the
+offscreen main window. The queue starts no processes: each job is finished by hand. "Listen 10 s" sounds
+with mpv on the null output."""
 from __future__ import annotations
 
 import json
@@ -23,7 +23,6 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
-from zapada.app.work import work_loader
 from zapada.works import library, pipeline
 from zapada.works.modes import (
     CHOSEN_BY_DETECTION,
@@ -37,14 +36,10 @@ from zapada.works.modes import (
 )
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 AUDIO_SECONDS = 30.0
 SAMPLE_RATE = 22050
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
 
 
 @pytest.fixture
@@ -65,7 +60,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def write_tone(path: Path) -> None:
-    """30 s de una senoidal de 440 Hz en WAV de 16 bits: lo que fetch dejaría en audio.wav."""
+    """30 s of a 440 Hz sine in 16-bit WAV: what fetch would leave in audio.wav."""
     frames = b"".join(struct.pack("<h", round(8000 * math.sin(2 * math.pi * 440 * index / SAMPLE_RATE)))
                       for index in range(int(AUDIO_SECONDS * SAMPLE_RATE)))
     with wave.open(str(path), "wb") as output:
@@ -107,7 +102,7 @@ def click(button) -> None:
 
 @pytest.fixture
 def detected_import(window, monkeypatch):
-    """Una importación con "Detectarlo automáticamente" elegido con clics, con el fetch terminado."""
+    """An import with "Detect automatically" chosen with clicks, with the fetch finished."""
     session = import_with_mode(window, monkeypatch, True, MODE_DETECT)
     finish_fetch(window, session)
     return session, window.tasks.dialogs[session]

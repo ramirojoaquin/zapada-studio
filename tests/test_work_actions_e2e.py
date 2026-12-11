@@ -17,18 +17,13 @@ from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
+pytestmark = pytest.mark.usefixtures("english")
+
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="hace falta ffmpeg")
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
          for index in range(6)]
 MISSING_TOOLTIP = ("Runs in order: Analyze spectrogram, Generate score, Read the chords from the audio, "
                    "Find the song sections")
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_piano_work(root: Path) -> Path:

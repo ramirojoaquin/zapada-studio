@@ -14,10 +14,10 @@ from pathlib import Path
 import pytest
 from mix_player_double import FakeMixPlayer
 from PySide6.QtCore import QPoint, QSettings, Qt
-from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSlider, QWidget
 from test_curation_palette_e2e import run_from_palette
+from ui_clicks import right_click
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -25,7 +25,6 @@ from zapada.app.mixer import mix_view
 from zapada.app.mixer.notes_button import NotesStatus, TrackTranscription
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus, StepProgress, StepStatus
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.audio.mix_state import (
@@ -42,6 +41,8 @@ from zapada.errors import ErrorInfo
 from zapada.transcription.notes_io import write_notes_file
 from zapada.transcription.track_notes import record_track, track_notes_file, write_track_notes
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 LEFT = Qt.MouseButton.LeftButton
@@ -61,19 +62,6 @@ CATALOG = (
 )
 TRACKS = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash",
           "bass", "guitar", "piano", "other")
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture(autouse=True)
@@ -132,10 +120,6 @@ def click(widget: QWidget, position: QPoint | None = None) -> None:
     QApplication.processEvents()
     assert widget.isVisible() and widget.isEnabled(), widget
     QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
-
-
-def right_click(widget: QWidget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def drag_slider(slider, value: int) -> None:

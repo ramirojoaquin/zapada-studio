@@ -1,4 +1,4 @@
-"""FallingRollWidget: lookahead, geometría compartida con el teclado, compases, interacción y tiempo de pintado."""
+"""FallingRollWidget: lookahead, geometry shared with the keyboard, measures, interaction and paint time."""
 import json
 import statistics
 import time
@@ -21,7 +21,7 @@ from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.keyboard_geometry import ManualAlignment
 
-# Teclado de un video de 1920 px: centro de La0 en 3,4 px y paso de 37,35 px por tecla blanca.
+# Keyboard of a 1920 px video: center of A0 at 3.4 px and a step of 37.35 px per white key.
 MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
 FRAME_BUDGET_MS = 1000 / 60
 
@@ -137,7 +137,7 @@ def test_a_second_source_is_drawn_in_its_color_and_half_a_column():
     assert left.red() > left.blue() and right.blue() > right.green()
 
 
-def test_compases_desde_tempo_json(tmp_path):
+def test_measures_from_tempo_json(tmp_path):
     path = tmp_path / "audio.tempo.json"
     path.write_text(json.dumps({"measures": [{"number": 2, "time": 4.0, "start_beat": 4, "beats": 4},
                                              {"number": 1, "time": 2.0, "start_beat": 0, "beats": 4}]}),

@@ -1,6 +1,7 @@
-"""Pesos de los modelos de separación (OSS-06): el manifiesto es la fuente única y la descarga del origen se prueba
-contra un servidor HTTP local (sin internet): baja, verifica por sha256, rechaza un hash malo, reintenta, retoma y
-prueba la URL siguiente."""
+"""Weights of the separation models (OSS-06): the manifest is the single source and the download from the origin is
+tested
+against a local HTTP server (no internet): it downloads, verifies by sha256, rejects a bad hash, retries, resumes and
+tries the next URL."""
 from __future__ import annotations
 
 import hashlib
@@ -26,7 +27,7 @@ CONTENT_SHA256 = hashlib.sha256(CONTENT).hexdigest()
 
 
 class Origin:
-    """Servidor local con rangos opcionales; cuenta los pedidos y puede fallar un trozo cierto número de veces."""
+    """Local server with optional ranges; it counts the requests and can fail a chunk a certain number of times."""
 
     def __init__(self, files: dict[str, bytes], *, is_ranged: bool = True) -> None:
         self.files, self.is_ranged = files, is_ranged

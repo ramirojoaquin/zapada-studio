@@ -1,4 +1,5 @@
-"""Las tomas en el video exportado (COMP-04): entran al plan de audio con su ganancia y no alargan la duración."""
+"""The takes in the exported video (COMP-04): they enter the audio plan with their gain and do not lengthen the
+duration."""
 from datetime import datetime
 from pathlib import Path
 

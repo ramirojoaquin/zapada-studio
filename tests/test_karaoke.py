@@ -1,6 +1,6 @@
-"""Karaoke (LYR-06, LYR-07): la letra con todos sus tiempos (también la de una letra por versos, sin tiempo por
-palabra), la línea actual en el centro con el desplazamiento suave que sale solo del tiempo, la sílaba que se pinta
-mientras se canta, y el aspecto con sus límites guardado en los ajustes."""
+"""Karaoke (LYR-06, LYR-07): the lyrics with all their times (also those of a per-verse lyric, without per-word
+time), the current line in the center with the smooth scroll that comes only from the time, the syllable that is painted
+while it is sung, and the look with its limits saved in the settings."""
 import json
 
 import numpy as np
@@ -107,8 +107,8 @@ def test_the_scroll_is_smooth_and_comes_only_from_time():
 
 
 def colored_rows(image: QImage, color: QColor, top: int = 0, bottom: int = HEIGHT) -> np.ndarray:
-    """Las filas entre `top` y `bottom` con algún píxel parecido a `color` (el texto antialiasado varía unos pocos
-    valores)."""
+    """The rows between `top` and `bottom` with some pixel similar to `color` (antialiased text varies by a few
+    values)."""
     rows = []
     for y in range(top, bottom):
         for x in range(0, image.width(), 2):

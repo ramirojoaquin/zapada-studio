@@ -1,14 +1,14 @@
-"""Separador de mentira para probar la etapa de separación sin modelos ni GPU: habla el mismo protocolo que
-engines/separation/separate.py y deja las mismas pistas y el mismo manifiesto, con tonos en lugar de música.
+"""Fake separator to test the separation stage without models or GPU: it speaks the same protocol as
+engines/separation/separate.py and leaves the same tracks and the same manifest, with tones instead of music.
 
-Lo invoca zapada.runtime.engines a través de ZAPADA_ENGINE_PYTHON (un envoltorio que descarta el primer
-argumento, la ruta de separate.py). Variables: FAKE_SEPARATOR_<PISTA>_DBFS, nivel de esa pista;
-FAKE_SEPARATOR_DRUMS_KIND (drum-kit, percussion o doubtful), lo que "oye" EfficientAT en la batería;
-FAKE_SEPARATOR_FAIL, un código de error que se informa en lugar de separar.
+It is invoked by zapada.runtime.engines through ZAPADA_ENGINE_PYTHON (a wrapper that discards the first
+argument, the path of separate.py). Variables: FAKE_SEPARATOR_<TRACK>_DBFS, the level of that track;
+FAKE_SEPARATOR_DRUMS_KIND (drum-kit, percussion or doubtful), what EfficientAT "hears" in the drums;
+FAKE_SEPARATOR_FAIL, an error code that is reported instead of separating.
 
-La curación de las 6 pistas (curate) es la real (zapada.separation.recuration) con la mezcla fija en MIX_DBFS (el
-audio.wav de las pruebas no es audio) y cada pista en su propia frecuencia, para que ninguna parezca filtración de
-otra."""
+The curation of the 6 tracks (curate) is the real one (zapada.separation.recuration) with the mix fixed at MIX_DBFS (the
+audio.wav of the tests is not audio) and each track at its own frequency, so that none looks like leakage from
+another."""
 from __future__ import annotations
 
 import os
@@ -47,16 +47,16 @@ OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("chec
 CURATE_GROUP = "curate-stems"
 CURATE_PLAN = (PlannedStep("download-model", 1, CURATE_GROUP), PlannedStep("measure-stems", 3, CURATE_GROUP),
                PlannedStep("classify-drums", 2, CURATE_GROUP), PlannedStep("write-curation", 1, CURATE_GROUP))
-# Separaciones de una pista madre (comandos vocals y drums): etapa, modelo y pistas que da.
-# Usa los nombres de los modelos de verdad: el estado de la etapa los lee en `skipped_models`.
+# Separations of a parent track (vocals and drums commands): stage, model and tracks it gives.
+# It uses the names of the real models: the stage state reads them in `skipped_models`.
 SPLIT_MODELS = {"vocals": ("separate-vocals", SPLIT_MODEL_FILES["vocals"], STEMS_FROM_VOCALS),
                 "drums": ("separate-drums", SPLIT_MODEL_FILES["drums"], STEMS_FROM_DRUMS)}
-# Nivel de la mezcla contra el que se miden las pistas: -30 dBFS queda 10 dB abajo, una pista en -80, vacía.
+# Level of the mix against which the tracks are measured: -30 dBFS ends up 10 dB below, a track at -80 is empty.
 MIX_DBFS = -20.0
-# Frecuencia de cada pista (Hz), lejos una de otra.
+# Frequency of each track (Hz), far from one another.
 STEM_FREQUENCIES = {"vocals": 440.0, "drums": 3000.0, "bass": 60.0, "guitar": 1200.0, "piano": 220.0,
                     "other": 7000.0}
-# Lo que "oye" EfficientAT en la batería, por veredicto (medias de las clases que lee la regla).
+# What EfficientAT "hears" in the drums, per verdict (means of the classes the rule reads).
 DRUMS_SCORES = {
     "drum-kit": {"Drum kit": 0.6, "Snare drum": 0.4, "Bass drum": 0.3, "Hi-hat": 0.2, "Cymbal": 0.1, "Timpani": 0.01,
                  "Silence": 0.01},
@@ -86,7 +86,7 @@ def check_memory(reporter: ProgressReporter) -> None:
 
 
 def level_of(name: str) -> float:
-    """Nivel de cada pista: el de la variable FAKE_SEPARATOR_<PISTA>_DBFS (piano, vocals, drums) o -30."""
+    """Level of each track: the one in the FAKE_SEPARATOR_<TRACK>_DBFS variable (piano, vocals, drums) or -30."""
     return float(os.environ.get(f"FAKE_SEPARATOR_{name.upper()}_DBFS", "-28" if name == "piano" else "-30"))
 
 
@@ -109,7 +109,7 @@ def run_mix(stems_dir: Path) -> int:
 
 
 def run_curate(stems_dir: Path) -> int:
-    """La curación real de las 6 pistas, con la mezcla en MIX_DBFS y EfficientAT de mentira."""
+    """The real curation of the 6 tracks, with the mix at MIX_DBFS and a fake EfficientAT."""
     reporter = ProgressReporter()
     reporter.plan(CURATE_PLAN)
     manifest = read_manifest(stems_dir / "stems.json")
@@ -165,8 +165,9 @@ def run_split(stems_dir: Path, source: str) -> int:
 
 
 def run_others(stems_dir: Path) -> int:
-    """Mega de mentira: si la curación mandó "otros" a Descartadas no escribe nada (la etapa no aplica); si no, suma
-    a curation.json una parte del Mega sin cabezas ni unidades."""
+    """Fake Mega: if the curation sent "others" to Discarded it writes nothing (the stage does not apply); otherwise it
+    adds
+    to curation.json a Mega part without heads or units."""
     reporter = ProgressReporter()
     reporter.plan(OTHERS_PLAN)
     path = stems_dir / curation.CURATION_FILE_NAME

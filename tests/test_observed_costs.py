@@ -1,5 +1,5 @@
-"""Costos observados: el mayor pico real de cada paso se guarda en la caché y la cola admite con el mayor entre la
-tabla y lo observado; el reintento por falta de memoria de la GPU se reconoce por código, no por texto."""
+"""Observed costs: the largest real peak of each step is saved in the cache and the queue admits with the larger of the
+table and the observed one; the retry for GPU out-of-memory is recognized by code, not by text."""
 import json
 from pathlib import Path
 
@@ -14,11 +14,11 @@ from zapada.runtime.resource_budget import AUTOMATIC, Machine, ParallelSetting, 
 AUTO = ParallelSetting(AUTOMATIC)
 
 
-def test_sin_archivo_no_hay_nada_observado(tmp_path: Path):
+def test_without_a_file_nothing_is_observed(tmp_path: Path):
     assert read_observed_peaks(tmp_path / "nada.json") == {}
 
 
-def test_se_guarda_el_mayor_pico_con_su_duracion_y_cuenta_las_observaciones(tmp_path: Path):
+def test_the_highest_peak_is_saved_with_its_duration_and_counts_the_observations(tmp_path: Path):
     path = tmp_path / "observed.json"
     record_observed_peak("separate-others", 3000, 2000, 180.0, path)
     record_observed_peak("separate-others", 4500, 1500, 300.0, path)
@@ -26,14 +26,14 @@ def test_se_guarda_el_mayor_pico_con_su_duracion_y_cuenta_las_observaciones(tmp_
     assert read_observed_peaks(path) == {"separate-others": ObservedPeak(4500, 2600, 300.0, 3)}
 
 
-def test_cada_paso_lleva_su_pico(tmp_path: Path):
+def test_each_step_carries_its_peak(tmp_path: Path):
     path = tmp_path / "observed.json"
     record_observed_peak("separate-drums", 1300, 1800, 180.0, path)
     record_observed_peak("lyrics", 3900, 4600, 180.0, path)
     assert set(read_observed_peaks(path)) == {"separate-drums", "lyrics"}
 
 
-def test_un_archivo_ilegible_se_ignora_y_el_siguiente_registro_lo_reescribe(tmp_path: Path):
+def test_an_unreadable_file_is_ignored_and_the_next_record_rewrites_it(tmp_path: Path):
     path = tmp_path / "observed.json"
     path.write_text("{no es json", encoding="utf-8")
     assert read_observed_peaks(path) == {}
@@ -41,12 +41,12 @@ def test_un_archivo_ilegible_se_ignora_y_el_siguiente_registro_lo_reescribe(tmp_
     assert json.loads(path.read_text(encoding="utf-8"))["steps"]["lyrics"]["vram_mb"] == 3900
 
 
-def test_la_ruta_sigue_a_la_variable_de_entorno(monkeypatch, tmp_path: Path):
+def test_the_path_follows_the_environment_variable(monkeypatch, tmp_path: Path):
     monkeypatch.setenv(observed_costs.OBSERVED_COSTS_ENV, str(tmp_path / "otra.json"))
     assert observed_costs.observed_costs_path() == tmp_path / "otra.json"
 
 
-def test_el_costo_es_el_mayor_entre_la_tabla_y_lo_observado():
+def test_the_cost_is_the_larger_of_the_table_and_the_observed():
     table = budget.GPU_STEP_COSTS["separate-drums"]
     observed = {"separate-drums": ObservedPeak(table.vram_mb + 900, table.ram_mb - 100, 300.0, 2)}
     cost = budget.gpu_step_cost("separate-drums", observed)
@@ -55,7 +55,7 @@ def test_el_costo_es_el_mayor_entre_la_tabla_y_lo_observado():
     assert budget.gpu_step_cost("separate-drums", smaller) == table
 
 
-def test_step_cost_y_has_room_usan_lo_observado(monkeypatch, tmp_path: Path):
+def test_step_cost_and_has_room_use_the_observed(monkeypatch, tmp_path: Path):
     monkeypatch.setenv(observed_costs.OBSERVED_COSTS_ENV, str(tmp_path / "observed.json"))
     before = budget.step_cost("separate-drums", True, False)
     free = before.vram_mb + budget.VRAM_MARGIN_MB + 50
@@ -71,7 +71,7 @@ def test_step_cost_y_has_room_usan_lo_observado(monkeypatch, tmp_path: Path):
     assert not has_room(after, True, running, machine, AUTO, False)
 
 
-def test_las_cabezas_del_mega_se_eligen_con_la_vram_que_de_verdad_queda():
+def test_the_mega_heads_are_chosen_with_the_vram_that_really_remains():
     base_need = budget.vram_needed_mb(budget.MEGA_STAGE)
     spare = budget.VRAM_MARGIN_MB + 4 * budget.MEGA_SLOT_VRAM_MB
     assert budget.pick_mega_pass_size(base_need + spare) == budget.MEGA_BASE_PASS_SIZE + 4
@@ -80,14 +80,14 @@ def test_las_cabezas_del_mega_se_eligen_con_la_vram_que_de_verdad_queda():
     assert budget.pick_mega_pass_size(None) == budget.MEGA_BASE_PASS_SIZE
 
 
-def test_el_costo_declarado_del_mega_incluye_las_ranuras_de_las_cabezas_que_va_a_usar():
+def test_the_declared_cost_of_the_mega_includes_the_slots_of_the_heads_it_will_use():
     base = budget.step_cost(budget.MEGA_STAGE, True, False)
     wide = budget.step_cost(budget.MEGA_STAGE, True, False, 16)
     assert wide.vram_mb == base.vram_mb + 8 * budget.MEGA_SLOT_VRAM_MB
     assert budget.vram_needed_mb(budget.MEGA_STAGE, 16) == wide.vram_mb
 
 
-def test_la_cola_no_reparte_al_mega_la_vram_que_un_paso_recien_arrancado_va_a_ocupar():
+def test_the_queue_does_not_give_the_mega_the_vram_a_just_started_step_will_occupy():
     machine = Machine(free_vram_mb=6500, free_ram_mb=32000, physical_cores=12)
     drums = budget.step_cost("separate-drums", True, False)
     young = [RunningStep(drums, True, 1.0)]
@@ -96,21 +96,21 @@ def test_la_cola_no_reparte_al_mega_la_vram_que_un_paso_recien_arrancado_va_a_oc
             <= budget.MEGA_MAX_PASS_SIZE)
 
 
-def test_la_falta_de_memoria_se_reconoce_por_codigo_y_no_por_texto():
+def test_running_out_of_memory_is_recognized_by_code_and_not_by_text():
     assert ErrorInfo(GPU_OUT_OF_MEMORY).is_gpu_memory
     assert not ErrorInfo("command-failed").is_gpu_memory
     assert not ErrorInfo(detail="CUDA out of memory").is_gpu_memory
     assert CodedError(GPU_OUT_OF_MEMORY, "crudo").info.is_gpu_memory
 
 
-def test_la_excepcion_de_memoria_de_torch_pasa_a_error_con_codigo_y_su_texto_en_el_detalle():
+def test_the_torch_memory_exception_becomes_a_coded_error_with_its_text_in_the_detail():
     torch = pytest.importorskip("torch")
     error = torch.OutOfMemoryError("CUDA out of memory. Tried to allocate 566.00 MiB")
     info = ErrorInfo.from_exception(error)
     assert info.is_gpu_memory and "566.00 MiB" in info.detail
 
 
-def test_un_cli_que_termina_por_falta_de_memoria_sale_con_el_codigo_de_reintento(capsys):
+def test_a_cli_that_ends_for_lack_of_memory_exits_with_the_retry_code(capsys):
     def out_of_memory() -> int:
         raise CodedError(GPU_OUT_OF_MEMORY, "crudo")
 

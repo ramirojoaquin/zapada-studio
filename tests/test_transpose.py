@@ -1,4 +1,4 @@
-"""Transposición visual: notas, teclas encendidas, espectrograma y rango siguen al audio sin tocar lo guardado."""
+"""Visual transposition: notes, lit keys, spectrogram and range follow the audio without touching what is saved."""
 from __future__ import annotations
 
 import json
@@ -11,13 +11,11 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
-from zapada.app.i18n import install_language
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
 from zapada.app.viewers.piano.keyboard import KeyboardWidget
 from zapada.app.viewers.piano.piano_roll import KEYBOARD_WIDTH, PianoRollWidget, RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
-from zapada.app.work import work_loader
 from zapada.app.work.notes_statistics import compute_statistics
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import KeyGeometry
@@ -29,6 +27,8 @@ from zapada.transcription.notes_io import (
     write_notes_file,
 )
 
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
 NOTES = [
     {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},
     {"pitch": 60, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "R"},
@@ -37,19 +37,6 @@ NOTES = [
 INFO = SpectrogramInfo(duration=10.0, pixels_per_second=40.0, tile_seconds=10.0, tiles=("a.png",))
 BUTTON = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_roll(notes, clock=None) -> PianoRollWidget:
@@ -72,7 +59,7 @@ def roll_rects(roll: PianoRollWidget) -> np.ndarray:
 
 
 @pytest.mark.parametrize("semitones", [2, -3])
-def test_el_rollo_corre_las_notas_en_vertical_y_no_en_horizontal(qtbot, semitones):
+def test_the_roll_shifts_the_notes_vertically_and_not_horizontally(qtbot, semitones):
     roll = make_roll(NOTES)
     roll.clock.jump(2.0)
     before = roll_rects(roll)
@@ -86,7 +73,7 @@ def test_el_rollo_corre_las_notas_en_vertical_y_no_en_horizontal(qtbot, semitone
 
 
 @pytest.mark.parametrize("semitones", [2, -3])
-def test_la_cascada_corre_las_notas_a_la_columna_de_la_tecla_transpuesta(qtbot, semitones):
+def test_the_falling_view_shifts_the_notes_to_the_column_of_the_transposed_key(qtbot, semitones):
     falling = make_falling(NOTES)
     falling.set_lookahead(4)
     falling.set_time(2.0)
@@ -97,7 +84,7 @@ def test_la_cascada_corre_las_notas_a_la_columna_de_la_tecla_transpuesta(qtbot, 
     assert np.allclose(visible_quads(falling)[:, 0], expected)
 
 
-def test_las_teclas_encendidas_siguen_la_transposicion_y_las_que_salen_del_teclado_se_omiten():
+def test_the_lit_keys_follow_the_transposition_and_those_leaving_the_keyboard_are_skipped():
     keyboard = KeyboardWidget()
     keyboard.set_notes(HandNoteIndex([*NOTES, {"pitch": 108, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]),
                        HandNoteIndex([{"pitch": 50, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]))
@@ -111,7 +98,7 @@ def test_las_teclas_encendidas_siguen_la_transposicion_y_las_que_salen_del_tecla
     assert set(keyboard._lit_keys(2.2)) == {60, 108}
 
 
-def test_notas_fuera_de_las_88_teclas_no_se_dibujan_ni_rompen_nada(qtbot):
+def test_notes_outside_the_88_keys_are_not_drawn_and_break_nothing(qtbot):
     edge = [{"pitch": 21, "start": 1.0, "end": 3.0, "velocity": 80, "hand": "L"},
             {"pitch": 108, "start": 1.0, "end": 3.0, "velocity": 80, "hand": "R"}]
     roll, falling = make_roll(edge), make_falling(edge)
@@ -154,7 +141,7 @@ def visible_quads(falling: FallingRollWidget) -> np.ndarray:
 
 
 @pytest.mark.parametrize("semitones", [2, -3])
-def test_los_bins_del_espectrograma_en_la_cascada_se_corren_semitonos_completos(semitones):
+def test_the_spectrogram_bins_in_the_falling_view_shift_whole_semitones(semitones):
     geometry = KeyGeometry.full(1760)
     pitches = range(21, 109)
     centers = key_centers([geometry.edge_position(p, "left") for p in pitches],
@@ -162,7 +149,7 @@ def test_los_bins_del_espectrograma_en_la_cascada_se_corren_semitonos_completos(
     base_left, base_right = bin_columns(INFO, centers, geometry.width)
     left, right = bin_columns(INFO, centers, geometry.width, semitones)
     shift = 3 * semitones
-    # El bin i transpuesto ocupa donde estaba el bin i + 3 n sin transponer (sin contar los de las puntas).
+    # The transposed bin i occupies where bin i + 3 n was without transposing (not counting those at the ends).
     index = np.arange(3, len(left) - 3)
     index = index[(index + shift >= 3) & (index + shift < len(left) - 3)]
     assert len(index) > 100
@@ -170,7 +157,7 @@ def test_los_bins_del_espectrograma_en_la_cascada_se_corren_semitonos_completos(
     assert np.allclose(right[index], base_right[index + shift])
 
 
-def test_los_bins_que_salen_del_teclado_quedan_sin_ancho():
+def test_the_bins_leaving_the_keyboard_have_no_width():
     geometry = KeyGeometry.full(1760)
     pitches = range(21, 109)
     centers = key_centers([geometry.edge_position(p, "left") for p in pitches],
@@ -182,7 +169,7 @@ def test_los_bins_que_salen_del_teclado_quedan_sin_ancho():
 
 
 @pytest.mark.parametrize("semitones", [2, -3])
-def test_el_espectrograma_del_rollo_se_corre_semitonos_hacia_arriba(qtbot, tmp_path, semitones):
+def test_the_roll_spectrogram_shifts_semitones_upward(qtbot, tmp_path, semitones):
     tiles = SpectrogramTiles(tmp_path, INFO)
     tiles._cache[0] = QImage(400, 264, QImage.Format.Format_RGBA8888)
     plot = QRectF(KEYBOARD_WIDTH, 18, 800, 440)
@@ -215,7 +202,7 @@ def open_work(qtbot, view, root: Path) -> None:
     view.controller.clock.jump(2.0)
 
 
-def test_el_cambio_de_transposicion_llega_a_todas_las_vistas_y_ctrl_0_la_restaura(qtbot, view, tmp_path):
+def test_the_transposition_change_reaches_every_view_and_ctrl_0_restores_it(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     callbacks = view.callbacks()
     callbacks["transpose_up"]()
@@ -232,13 +219,13 @@ def test_el_cambio_de_transposicion_llega_a_todas_las_vistas_y_ctrl_0_la_restaur
     assert view.roll.transpose_semitones == -3 and view.statistics_bar.primary.range.label.text() == "A2 to A4"
 
 
-def test_estadisticas_muestran_el_rango_transpuesto():
+def test_statistics_show_the_transposed_range():
     statistics = compute_statistics("audio", QColor("red"), np.array([0.0]), np.array([1.0]), np.array([60, 72]),
                                     np.array([1, 1]), 2)
     assert (statistics.lowest_pitch, statistics.highest_pitch) == (62, 74)
 
 
-def test_con_transposicion_la_seleccion_sigue_a_la_nota_y_el_override_se_guarda_con_la_altura_original(
+def test_with_transposition_the_selection_follows_the_note_and_the_override_is_saved_with_the_original_pitch(
         qtbot, view, tmp_path):
     root = make_work(tmp_path / "obra")
     open_work(qtbot, view, root)
@@ -248,7 +235,7 @@ def test_con_transposicion_la_seleccion_sigue_a_la_nota_y_el_override_se_guarda_
     x, y, width, height = rects[list(positions).index(0)]
     QTest.mouseClick(roll, BUTTON, NO_MODIFIER, QPoint(int(x + width / 2), int(y + height / 2)))
     assert list(view.hand_editor.selected_positions()) == [0]
-    # Donde estaba la nota sin transponer ya no hay nada que elegir.
+    # Where the note was before transposing there is nothing left to choose.
     assert roll.note_at(QPointF(x + width / 2, y + 2 * roll.plot_rect().height() / 88 + height / 2)) is None
     view.callbacks()["hand_right"]()
     midi = root / "Transcripcion" / "midi" / "audio.mid"
@@ -259,7 +246,7 @@ def test_con_transposicion_la_seleccion_sigue_a_la_nota_y_el_override_se_guarda_
     assert [int(pitch) for pitch in view.hand_editor.index.pitches] == [48, 60, 72]
 
 
-def test_con_transposicion_la_cascada_elige_la_nota_bajo_el_clic(qtbot, view, tmp_path):
+def test_with_transposition_the_falling_view_picks_the_note_under_the_click(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "obra"))
     view.stage.set_roll_mode("falling")
     view.controller.clock.jump(0.5)

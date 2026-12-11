@@ -1,18 +1,17 @@
-"""Visores de digitación con clics reales sobre la ventana entera (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23): el
-menú Parte abre el saxo en Llaves con sus notas, el menú Visor lo lee en Pistones, Vara, Armónica y Bandoneón, y
-las opciones (la ficha, Escrita o Altura real) se guardan por obra y vuelven a su valor con clic derecho.
+"""Fingering viewers with real clicks on the whole window (VIS-14, VIS-15, VIS-20, VIS-22, VIS-23): the
+Part menu opens the sax in Keys with its notes, the Viewer menu reads it in Valves, Slide, Harmonica and Bandoneon, and
+the options (the profile, Written or Real pitch) are saved per work and go back to their value with a right click.
 
-Usa la ventana, la obra sintética de banda y los clics de test_stage_e2e (reproductor doble, sin audio ni modelos)."""
+It uses the window, the synthetic band work and the clicks of test_stage_e2e (double player, no audio or models)."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QContextMenuEvent
+import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
-from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
+from test_stage_e2e import (  # noqa: F401
     bar,
     click,
     click_in_popup,
@@ -21,24 +20,26 @@ from test_stage_e2e import (  # noqa: F401 (las fixtures se usan por nombre)
     make_band_work,
     open_part_menu,
     open_work_in_part,
-    process_pool,
     window,
 )
+from ui_clicks import right_click
 
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
 from zapada.instruments.notes import parse_note
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
+pytestmark = pytest.mark.usefixtures("process_pool")
+
 SAX_NOTES = [{"pitch": parse_note(name), "start": 0.5 + index * 0.5, "end": 0.9 + index * 0.5, "velocity": 90,
               "hand": None} for index, name in enumerate(("C#4", "E4", "G4", "A4", "C5"))]
-# El visor de cada familia leyendo la misma melodía del saxo, con la ficha por omisión de cada uno.
+# The viewer of each family reading the same sax melody, with each one's default profile.
 OTHER_VIEWERS = {"valves": "trumpet-bb", "slide": "trombone-tenor", "harmonica": "diatonic-harmonica",
                  "bandoneon": "bandoneon"}
 
 
 def make_sax_work(root: Path) -> Path:
-    """La obra sintética de banda con la pista `other` ya transcrita como saxo alto (tracks.json y sus notas)."""
+    """The synthetic band work with the `other` track already transcribed as alto sax (tracks.json and its notes)."""
     make_band_work(root)
     midi = root / "Transcripcion" / "midi"
     (midi / "tracks.json").write_text(json.dumps({"version": 1, "tracks": {"other": {"instrument": "alto-sax"}}}),
@@ -48,7 +49,7 @@ def make_sax_work(root: Path) -> Path:
 
 
 def choose_in_combo(combo, value: str) -> None:
-    """Abre la lista con un clic y baja con las flechas hasta `value` (Enter lo elige), como en la tablatura."""
+    """Opens the list with a click and goes down with the arrows to `value` (Enter chooses it), as in the tablature."""
     click(combo)
     popup = combo.view()
     assert popup.isVisible()
@@ -57,10 +58,6 @@ def choose_in_combo(combo, value: str) -> None:
     for _ in range(abs(steps)):
         QTest.keyClick(popup, key)
     QTest.keyClick(popup, Qt.Key.Key_Return)
-
-
-def right_click(widget) -> None:
-    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
 
 
 def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window, tmp_path):

@@ -1,5 +1,6 @@
-"""Etapa transcribe-tracks: qué partes lee, con qué motor, el plan por parte, el salto de lo ya hecho y la regla de
-que ningún paso que lee notas arranca antes de que termine toda la separación."""
+"""transcribe-tracks stage: which parts it reads, with which engine, the plan per part, skipping what is already done
+and the rule
+that no step that reads notes starts before all the separation finishes."""
 import functools
 import io
 import json
@@ -28,7 +29,7 @@ def events_of(stream: io.StringIO) -> list[dict]:
 
 @pytest.fixture
 def fake_engines(monkeypatch):
-    """Motores de mentira: el de notas de la familia y el runner de Transkun del piano (escribe sus notas y su MIDI)."""
+    """Fake engines: the family notes one and the piano's Transkun runner (it writes its notes and its MIDI)."""
     engine = FakeEngine([raw(45, 0.0, 0.4)])
     monkeypatch.setattr(tracks_transcription, "transcribe_track", functools.partial(transcribe_track,
                                                                                    note_engine=engine))
@@ -50,8 +51,9 @@ def fake_engines(monkeypatch):
 
 
 def test_every_note_reading_stage_waits_for_the_whole_separation():
-    """La regla dura: leer notas (de todas las pistas, del piano o de una sola) recién después de separar todo,
-    curación incluida. Lo garantiza el grafo de etapas, que es lo que mira la cola para hacer esperar un trabajo."""
+    """The hard rule: reading notes (of all the tracks, of the piano or of a single one) only after separating
+    everything,
+    curation included. It is guaranteed by the stage graph, which is what the queue looks at to make a job wait."""
     order = [stage.id for stage in pipeline.STAGES]
     for stage in NOTE_READING_STAGES:
         assert set(pipeline.SEPARATION_STAGES) <= pipeline.prerequisite_stages(stage)
@@ -136,7 +138,7 @@ def test_parts_that_already_have_notes_are_skipped_unless_redone(tmp_path, fake_
 
 
 def test_cpu_parts_run_at_the_same_time(tmp_path, monkeypatch):
-    """Las partes de CPU corren a la par: con 3 hilos, las 3 llegan juntas a la barrera."""
+    """The CPU parts run side by side: with 3 threads, all 3 reach the barrier together."""
     paths = make_work(tmp_path / "obra", {"bass": AUDIBLE, "lead_vocals": AUDIBLE, "other": AUDIBLE})
     barrier = threading.Barrier(3, timeout=10)
 

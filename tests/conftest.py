@@ -208,3 +208,20 @@ def work_view_factory(qtbot, tmp_path):
     yield make
     for view in views:
         view.shutdown()
+
+
+@pytest.fixture(scope="module")
+def process_pool():
+    """Shuts down the work loader's process pool when a module that opens works finishes."""
+    yield
+    from zapada.app.work import work_loader
+    work_loader.shutdown_process_pool()
+
+
+@pytest.fixture
+def english():
+    """The interface in English for the test, and back to it afterwards."""
+    from zapada.app.i18n import install_language
+    install_language("en")
+    yield
+    install_language("en")

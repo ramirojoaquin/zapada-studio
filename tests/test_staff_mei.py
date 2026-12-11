@@ -1,4 +1,5 @@
-"""El MEI del pentagrama fijo: armadura, alteraciones solo donde la armadura no alcanza, manos y alturas."""
+"""The MEI of the fixed staff: key signature, accidentals only where the key signature does not cover, hands and
+pitches."""
 import logging
 import re
 
@@ -19,8 +20,8 @@ from zapada.score.harmony import find_key, read_chord
 
 
 def spell_sounding_notes(notes, key):
-    """La ortografía de cada altura leída como acorde (Fa# y no Solb en un acorde de Re mayor), con la escala de la
-    tonalidad."""
+    """The spelling of each pitch read as a chord (F# and not Gb in a D major chord), with the scale of the
+    key."""
     reading = read_chord([pitch for pitch, _hand in notes], key)
     return {} if reading is None else {note.midi: note for note in reading.spelled}
 
@@ -57,7 +58,7 @@ def test_hands_choose_the_staff_and_unknown_hand_goes_by_pitch():
 
 def test_empty_staff_has_a_measure_space_and_no_notes():
     mei = build_staff_mei([], None)
-    # La pauta de abajo lleva el ancla del "Ped." (siempre, para reservarle el lugar) y ninguna nota.
+    # The staff below carries the "Ped." anchor (always, to reserve its place) and no note.
     assert staff_content(mei, 1) == "<mSpace/>" and staff_content(mei, 2) == '<mSpace xml:id="pedal-anchor"/>'
 
 

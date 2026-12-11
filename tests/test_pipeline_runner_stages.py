@@ -1,5 +1,5 @@
-"""Los argumentos que la app le pasa a las etapas de armonía: la estructura reemplaza lo corregido a mano solo porque
-la ventana ya preguntó; los acordes no llevan ese argumento."""
+"""The arguments the app passes to the harmony stages: the structure replaces what was corrected by hand only because
+the window already asked; the chords do not carry that argument."""
 from __future__ import annotations
 
 from mix_work import make_mix_work

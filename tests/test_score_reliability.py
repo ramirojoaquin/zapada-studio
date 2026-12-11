@@ -1,4 +1,4 @@
-"""Pruebas de la confiabilidad de la partitura con tiempo según el origen de la obra."""
+"""Tests of the score reliability with time according to the origin of the work."""
 import logging
 import random
 

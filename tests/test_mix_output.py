@@ -1,4 +1,4 @@
-"""Salida del mezclador: el callback llena cada bloque desde el pipeline, sin abrir ningún dispositivo."""
+"""Mixer output: the callback fills each block from the pipeline, without opening any device."""
 import time
 from pathlib import Path
 
@@ -164,7 +164,7 @@ def test_null_device_never_opens_the_sound_card(monkeypatch):
 
 
 class ThreadedDeviceStream:
-    """Como un flujo de PortAudio: cada start corre el callback en un hilo nuevo (con otro id nativo)."""
+    """Like a PortAudio stream: each start runs the callback on a new thread (with another native id)."""
 
     is_device = True
     latency = 0.0
@@ -199,8 +199,8 @@ class ThreadedDeviceStream:
 
 
 def test_every_start_raises_the_priority_of_the_current_callback_thread(tmp_path, monkeypatch):
-    """Pausa y play repetidos (cerrar y volver a abrir la salida): cada arranque pasa a tiempo real el hilo del callback
-    de ese flujo, no el del anterior, que ya no existe (ProcessLookupError que mató al mezclador)."""
+    """Repeated pause and play (closing and reopening the output): each start moves the callback thread of that stream
+    to realtime, not that of the previous one, which no longer exists (the ProcessLookupError that killed the mixer)."""
     import zapada.audio.mix_output as mix_output
 
     requested: list[int] = []

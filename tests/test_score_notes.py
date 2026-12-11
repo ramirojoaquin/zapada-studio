@@ -1,4 +1,4 @@
-"""Constructor de notas con Verovio: ligaduras, acordes, tresillos, repeticiones, dos pentagramas, pedal y tempo."""
+"""Notes builder with Verovio: ties, chords, triplets, repeats, two staves, pedal and tempo."""
 import json
 import sys
 from pathlib import Path
@@ -150,7 +150,7 @@ def test_a_score_without_notes_is_an_error(tmp_path):
     assert error.value.info.code == "score-no-notes"
 
 
-# negra=60, negra=120, "Presto" (184), sin marca
+# quarter=60, quarter=120, "Presto" (184), no mark
 TEMPO_CHANGES = Path(__file__).parent / "fixtures" / "tempo-changes.musicxml"
 
 

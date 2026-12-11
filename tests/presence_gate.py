@@ -1,4 +1,4 @@
-"""El corte por nivel de exigencia que usan los tests de presencia: las notas que pasan las 3 pruebas y cuántas no."""
+"""The cut by demand level used by the presence tests: the notes that pass the 3 checks and how many do not."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,7 +10,7 @@ from zapada.transcription.note_presence import BLEED_BELOW_DB, TrackAudio, score
 
 @dataclass(frozen=True)
 class PresenceResult:
-    """Las notas que quedan y cuántas se descartaron: fuera de los tramos activos, por sangrado y por ruido."""
+    """The notes that remain and how many were discarded: outside the active spans, by bleed and by noise."""
 
     notes: list[dict]
     dropped_silent: int

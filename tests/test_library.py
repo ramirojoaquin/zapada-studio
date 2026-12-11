@@ -1,4 +1,4 @@
-"""Lógica de la biblioteca: búsqueda de obras, nombres y conversión de obra rápida a proyecto."""
+"""Library logic: work search, names and conversion of a quick work to a project."""
 import json
 from pathlib import Path
 
@@ -9,36 +9,36 @@ from zapada.files import is_partial_file, partial_path
 from zapada.works import library
 
 
-def create_library_work(base: Path, nombre: str, titulo: str, con_notas: bool = False) -> Path:
-    paths = create_work(base / nombre, title=titulo, duration=61.0)
+def create_library_work(base: Path, name: str, title: str, with_notes: bool = False) -> Path:
+    paths = create_work(base / name, title=title, duration=61.0)
     paths.midi_dir.mkdir(parents=True)
-    if con_notas:
+    if with_notes:
         paths.notes_file("audio").write_text("{}")
     return paths.root
 
 
 def test_find_works_joins_projects_and_quick_works(tmp_path):
-    proyectos, rapidas = tmp_path / "projects", tmp_path / "quick"
-    create_library_work(proyectos, "A", "Obra A", con_notas=True)
-    create_library_work(rapidas, "20260101-000000-abc", "Rapida")
-    (proyectos / "sin-obra").mkdir()
-    obras = library.find_works(proyectos, rapidas)
-    assert {obra.title for obra in obras} == {"Obra A", "Rapida"}
-    por_titulo = {obra.title: obra for obra in obras}
-    assert por_titulo["Obra A"].sources == ("audio",)
-    assert por_titulo["Obra A"].is_quick is False
-    assert por_titulo["Rapida"].is_quick is True
+    projects_dir, quick_dir = tmp_path / "projects", tmp_path / "quick"
+    create_library_work(projects_dir, "A", "Obra A", with_notes=True)
+    create_library_work(quick_dir, "20260101-000000-abc", "Rapida")
+    (projects_dir / "sin-obra").mkdir()
+    works = library.find_works(projects_dir, quick_dir)
+    assert {work.title for work in works} == {"Obra A", "Rapida"}
+    by_title = {work.title: work for work in works}
+    assert by_title["Obra A"].sources == ("audio",)
+    assert by_title["Obra A"].is_quick is False
+    assert by_title["Rapida"].is_quick is True
 
 
 def test_find_works_skips_a_work_with_broken_json(tmp_path):
-    proyectos = tmp_path / "projects"
-    root = create_library_work(proyectos, "Rota", "x")
+    projects_dir = tmp_path / "projects"
+    root = create_library_work(projects_dir, "Rota", "x")
     (root / "Transcripcion" / "obra.json").write_text("{no es json")
-    assert library.find_works(proyectos, tmp_path / "quick") == []
+    assert library.find_works(projects_dir, tmp_path / "quick") == []
 
 
 def test_sanitize_work_name_removes_separators():
-    assert library.sanitize_work_name('  .Chopin: "Balada/1"  ') == "Chopin Balada 1"
+    assert library.sanitize_work_name('  .Composer: "Ballad/1"  ') == "Composer Ballad 1"
     with pytest.raises(library.LibraryError):
         library.sanitize_work_name(" / ")
 
@@ -51,40 +51,40 @@ def test_project_dir_for_rejects_an_existing_name(tmp_path):
 
 
 def test_convert_quick_to_project_moves_the_folder(tmp_path):
-    proyectos, rapidas = tmp_path / "projects", tmp_path / "quick"
-    rapida = create_library_work(rapidas, "q1", "Rapida")
-    destino = library.convert_quick_to_project(rapida, "Mi obra", proyectos, rapidas)
-    assert destino == proyectos / "Mi obra"
-    assert (destino / "Transcripcion" / "obra.json").is_file()
-    assert not rapida.exists()
+    projects_dir, quick_dir = tmp_path / "projects", tmp_path / "quick"
+    quick_work = create_library_work(quick_dir, "q1", "Rapida")
+    destination = library.convert_quick_to_project(quick_work, "Mi obra", projects_dir, quick_dir)
+    assert destination == projects_dir / "Mi obra"
+    assert (destination / "Transcripcion" / "obra.json").is_file()
+    assert not quick_work.exists()
 
 
 def test_convert_quick_to_project_never_overwrites(tmp_path):
-    proyectos, rapidas = tmp_path / "projects", tmp_path / "quick"
-    rapida = create_library_work(rapidas, "q1", "Rapida")
-    existente = create_library_work(proyectos, "Mi obra", "Otra")
+    projects_dir, quick_dir = tmp_path / "projects", tmp_path / "quick"
+    quick_work = create_library_work(quick_dir, "q1", "Rapida")
+    existing = create_library_work(projects_dir, "Mi obra", "Otra")
     with pytest.raises(library.LibraryError):
-        library.convert_quick_to_project(rapida, "Mi obra", proyectos, rapidas)
-    assert rapida.exists()
-    assert json.loads((existente / "Transcripcion" / "obra.json").read_text())["title"] == "Otra"
+        library.convert_quick_to_project(quick_work, "Mi obra", projects_dir, quick_dir)
+    assert quick_work.exists()
+    assert json.loads((existing / "Transcripcion" / "obra.json").read_text())["title"] == "Otra"
 
 
 def test_convert_quick_to_project_rejects_a_folder_outside_quick_works(tmp_path):
-    proyectos, rapidas = tmp_path / "projects", tmp_path / "quick"
-    ajena = create_library_work(tmp_path / "otra", "x", "x")
+    projects_dir, quick_dir = tmp_path / "projects", tmp_path / "quick"
+    foreign = create_library_work(tmp_path / "otra", "x", "x")
     with pytest.raises(library.LibraryError):
-        library.convert_quick_to_project(ajena, "N", proyectos, rapidas)
+        library.convert_quick_to_project(foreign, "N", projects_dir, quick_dir)
 
 
 def test_the_thumbnail_goes_to_analysis_through_a_partial_file(tmp_path):
     from zapada.works.work import WorkPaths
-    destino = library.thumbnail_file(WorkPaths(tmp_path / "obra"))
-    assert destino.name == "thumb.jpg" and destino.parent.name == "analysis"
-    partial = partial_path(destino)
-    comando = library.build_thumbnail_command("ffmpeg", tmp_path / "v.mp4", partial, 12.345)
-    assert comando[0] == "ffmpeg"
-    assert comando[comando.index("-ss") + 1] == "12.35"
-    assert comando[-1] == str(partial) and is_partial_file(partial.name)
+    destination = library.thumbnail_file(WorkPaths(tmp_path / "obra"))
+    assert destination.name == "thumb.jpg" and destination.parent.name == "analysis"
+    partial = partial_path(destination)
+    command = library.build_thumbnail_command("ffmpeg", tmp_path / "v.mp4", partial, 12.345)
+    assert command[0] == "ffmpeg"
+    assert command[command.index("-ss") + 1] == "12.35"
+    assert command[-1] == str(partial) and is_partial_file(partial.name)
     assert library.thumbnail_seconds(100.0) == pytest.approx(20.0)
 
 

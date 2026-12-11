@@ -1,6 +1,6 @@
-"""Cola de importación, búsqueda de YouTube y listas (COMP-22, COMP-23 y COMP-24) con clics reales sobre el cuadro de
-obra nueva y el panel de trabajos. Los buscadores y listadores son falsos con salidas de yt-dlp grabadas (sin red) y la
-cola no arranca procesos."""
+"""Import queue, YouTube search and playlists (COMP-22, COMP-23 and COMP-24) with real clicks on the new work dialog
+and the jobs panel. The searchers and listers are fakes with recorded yt-dlp outputs (no network) and the
+queue starts no processes."""
 from __future__ import annotations
 
 import functools
@@ -16,13 +16,12 @@ from PySide6.QtCore import QBuffer, QIODevice, QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QToolButton
+from ui_clicks import click
 
 from zapada.app import main_window
-from zapada.app.i18n import install_language
 from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 from zapada.progress import ProgressReporter
 from zapada.works import fetch, library, media_listing
@@ -30,6 +29,8 @@ from zapada.works.media import MediaKind
 from zapada.works.media_listing import Listing
 from zapada.works.modes import MODE_PIANO_SOLO
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 LEFT = Qt.MouseButton.LeftButton
 FIXTURES = Path(__file__).parent / "fixtures" / "ytdlp"
@@ -46,19 +47,6 @@ def make_png() -> bytes:
 
 
 PNG = make_png()
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture
@@ -83,7 +71,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
 @pytest.fixture
 def fake_site(monkeypatch):
-    """La búsqueda, la lista y las miniaturas salen de las grabaciones; guarda lo que se pidió."""
+    """The search, the list and the thumbnails come from the recordings; it saves what was asked."""
     calls: dict[str, list] = {"search": [], "listing": [], "thumbnails": []}
 
     def search(query, limit=10, run=None):
@@ -107,18 +95,12 @@ def fake_site(monkeypatch):
     return calls
 
 
-def click(widget) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, widget.rect().center())
-
-
 def click_radio(radio) -> None:
     QTest.mouseClick(radio, LEFT, Qt.KeyboardModifier.NoModifier, QPoint(10, radio.height() // 2))
 
 
 def check_result(dialog: NewWorkDialog, row: int) -> None:
-    """Marca un resultado con un clic sobre su casilla."""
+    """Ticks a result with a click on its check box."""
     results = dialog.search_panel.results
     rect = results.visualItemRect(results.item(row))
     QTest.mouseClick(results.viewport(), LEFT, Qt.KeyboardModifier.NoModifier,
@@ -126,7 +108,7 @@ def check_result(dialog: NewWorkDialog, row: int) -> None:
 
 
 def drive_dialog(window, qtbot, steps) -> None:
-    """Abre el cuadro de obra nueva desde la acción, corre `steps(dialog)` con clics reales y acepta."""
+    """Opens the new work dialog from the action, runs `steps(dialog)` with real clicks and accepts."""
     def drive() -> None:
         dialog = QApplication.activeModalWidget()
         try:
@@ -142,8 +124,8 @@ def drive_dialog(window, qtbot, steps) -> None:
 
 
 def finish_session(window, session) -> None:
-    """La importación termina entera: el fetch deja la obra y cada paso encolado termina bien, también los que se
-    encolan al terminar otro (lo que sigue a la curación de las pistas)."""
+    """The import finishes completely: the fetch leaves the work and each queued step ends well, also those that are
+    queued when another one finishes (what follows the track curation)."""
     paths = WorkPaths(session.root)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": session.title, "kind": "audio"}), encoding="utf-8")

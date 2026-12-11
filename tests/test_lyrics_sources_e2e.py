@@ -16,22 +16,23 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from mix_player_double import FakeMixPlayer
 from mix_work import make_mix_work, write_tone
-from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
+from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QInputDialog, QWidget
+from ui_clicks import click
 
 from zapada.app import main_window
 from zapada.app.dialogs.command_palette import CommandPalette
-from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.task_session import TaskSession
-from zapada.app.work import work_loader
 from zapada.app.work.work_view import WorkView
 from zapada.lyrics.document import LyricsHeader, build_lyrics_document, write_lyrics_document
 from zapada.lyrics.sources import SOURCE_LRC, SOURCE_LRCLIB, SOURCE_PASTED, read_provided
 from zapada.works.modes import CHOSEN_BY_USER, MODE_BAND, ModeChoice
 from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 LEFT = Qt.MouseButton.LeftButton
 SECONDS = 4.0
@@ -41,19 +42,6 @@ RECORDED_SEARCH = [
     {"id": 3, "trackName": "Canción", "artistName": "Ana", "albumName": "Dos", "duration": 90.0,
      "instrumental": True, "plainLyrics": "", "syncedLyrics": ""},
 ]
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 @pytest.fixture
@@ -148,12 +136,6 @@ def opened(qtbot, window, tmp_path, monkeypatch):
         monkeypatch.setattr(TaskSession, "from_request", lambda *_arguments: object())
         return view, paths, enqueued
     return open_work
-
-
-def click(widget: QWidget, position: QPoint | None = None) -> None:
-    QApplication.processEvents()
-    assert widget.isVisible() and widget.isEnabled(), widget
-    QTest.mouseClick(widget, LEFT, Qt.KeyboardModifier.NoModifier, position or widget.rect().center())
 
 
 def right_click(widget: QWidget) -> None:

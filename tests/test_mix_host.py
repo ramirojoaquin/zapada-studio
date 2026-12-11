@@ -1,4 +1,4 @@
-"""Proceso del mezclador: órdenes, informes de posición y niveles, proxy y cierre, con la salida nula (sin placa)."""
+"""Mixer process: commands, position and level reports, proxy and shutdown, with the null output (no sound card)."""
 import multiprocessing
 import os
 import threading

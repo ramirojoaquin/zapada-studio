@@ -1,5 +1,5 @@
-"""Umbral de presencia (TRN-07): los tramos activos con el umbral local, el sangrado en las bandas armónicas, las
-pruebas de ruido de cada nota y la etapa transcribe-track con audio sintético."""
+"""Presence threshold (TRN-07): the active spans with the local threshold, the bleed in the harmonic bands, the
+noise tests of each note and the transcribe-track stage with synthetic audio."""
 import io
 import json
 from pathlib import Path
@@ -34,7 +34,7 @@ def frames(seconds: float) -> int:
 
 
 def levels(*runs: tuple[float, float]) -> np.ndarray:
-    """Un nivel por tramos: (dBFS, segundos)."""
+    """A level per span: (dBFS, seconds)."""
     return np.concatenate([np.full(frames(seconds), level, np.float32) for level, seconds in runs])
 
 
@@ -43,7 +43,7 @@ def spans_in_seconds(mask: np.ndarray) -> list[tuple[float, float]]:
 
 
 def played(pitch: int, seconds: float, dbfs: float, rate: int = SPECTRUM_RATE) -> np.ndarray:
-    """Una nota con 4 armónicos que bajan, al nivel RMS pedido."""
+    """A note with 4 decreasing harmonics, at the requested RMS level."""
     t = np.arange(int(seconds * rate)) / rate
     frequency = 440.0 * 2 ** ((pitch - 69) / 12)
     signal = sum(np.sin(2 * np.pi * frequency * harmonic * t) / harmonic for harmonic in range(1, 5))
@@ -72,13 +72,14 @@ def test_a_silent_track_has_no_active_frame():
 
 
 def test_a_soft_passage_far_from_a_loud_one_stays_active():
-    # Un umbral global (el pico de la pista menos 30 dB) dejaría afuera el pasaje suave: el local lo mide contra sí.
+    # A global threshold (the track peak minus 30 dB) would leave out the soft passage: the local one measures it
+    # against itself.
     track = levels((-15.0, 10.0), (-120.0, 5.0), (-50.0, 10.0))
     assert spans_in_seconds(find_active_frames(track)) == [(0.0, 10.0), (15.0, 25.0)]
 
 
 def test_the_threshold_follows_the_local_level():
-    # A -57 dBFS: dentro de un pasaje fuerte es la cola de otra cosa, en uno suave es la pista que toca.
+    # At -57 dBFS: inside a loud passage it is the tail of something else, in a soft one it is the track playing.
     loud = levels((-12.0, 3.0), (-57.0, 1.0), (-12.0, 3.0))
     soft = levels((-40.0, 3.0), (-57.0, 1.0), (-40.0, 3.0))
     assert spans_in_seconds(find_active_frames(loud)) == [(0.0, 3.0), (4.0, 7.0)]
@@ -86,7 +87,7 @@ def test_the_threshold_follows_the_local_level():
 
 
 def test_a_noise_floor_above_the_absolute_floor_is_not_active():
-    # El ruido de la separación a -50 dBFS, con la pista sonando a -15 de a ratos (el término del piso no pasa de la
+    # The separation noise at -50 dBFS, with the track sounding at -15 at times (the floor term does not go past the
     # envolvente menos FLOOR_CAP_DB).
     track = levels((-50.0, 4.0), (-15.0, 1.0), (-50.0, 4.0), (-15.0, 1.0), (-50.0, 4.0))
     assert spans_in_seconds(find_active_frames(track)) == [(4.0, 5.0), (9.0, 10.0)]
@@ -109,7 +110,7 @@ def test_a_track_buried_under_the_mix_is_not_active():
     assert spans_in_seconds(find_active_frames(track, mix)) == [(0.0, 1.0)]
 
 
-# --- Pruebas de la nota ---------------------------------------------------------------------------------------------
+# --- Note tests ---------------------------------------------------------------------------------------------
 
 def test_notes_outside_the_active_spans_are_dropped():
     track = analyze_samples(np.concatenate([silence(1.0), played(57, 2.0, -20.0), silence(2.0)]))
@@ -149,7 +150,8 @@ def test_a_real_unison_close_to_the_lead_level_is_not_bleed():
     assert len(result.notes) == 1 and result.dropped_bleed == 0
 
 
-# --- Etapa con audio sintético ----------------------------------------------------------------------------------------
+# --- Stage with synthetic audio
+# ----------------------------------------------------------------------------------------
 
 def write_stem(path: Path, mono: np.ndarray) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +160,7 @@ def write_stem(path: Path, mono: np.ndarray) -> None:
 
 def test_a_bass_with_silence_and_separation_noise_keeps_only_the_notes_it_plays(tmp_path):
     paths = make_work(tmp_path / "obra", {"bass": -20.0}, seconds=8.0)
-    # 1 s de silencio, 3 s de La 1, 4 s del ruido que deja la separación de las otras pistas (-40 dBFS).
+    # 1 s of silence, 3 s of A 1, 4 s of the noise that the separation of the other tracks leaves (-40 dBFS).
     bass = np.concatenate([silence(1.0, RATE), played(45, 3.0, -20.0, RATE), noise(4.0, -40.0, RATE)])
     write_stem(paths.stems_dir / "bass.flac", bass)
     write_stem(paths.audio_file, bass + noise(8.0, -20.0, RATE, seed=3))
@@ -191,7 +193,7 @@ def test_backing_vocals_drop_the_echo_of_the_lead(tmp_path):
 def test_a_curated_unit_drops_what_its_mother_holds_far_louder(tmp_path):
     paths = make_work(tmp_path / "obra", {"other": -20.0})
     write_curation(paths, seconds=4.0, with_question=False)
-    # Otros tiene un órgano fuerte (Do 4) y el saxo (Mi 4); la unidad del saxo trae el órgano 30 dB más bajo.
+    # Others has a strong organ (C 4) and the sax (E 4); the sax unit brings the organ 30 dB lower.
     organ, saxophone = played(60, 4.0, -10.0, RATE), np.concatenate([silence(2.0, RATE), played(64, 2.0, -20.0, RATE)])
     write_stem(paths.stems_dir / "other.flac", organ + saxophone)
     write_stem(paths.stems_dir / "heads" / "other" / "saxophone.flac", organ * 10 ** (-30 / 20) + saxophone)

@@ -1,7 +1,8 @@
-"""El pentagrama es un visor del escenario, junto al video y el visor de piano (teclado y notas): se muestra u oculta
-por separado, se combina con cualquiera, persiste por obra y solo trabaja mientras se ve. Los clics son eventos reales
-de QTest; el teclado, las notas y el pentagrama salieron del encabezado (VIS-08) y se piden con su acción (atajo o
-paleta)."""
+"""The staff is a stage viewer, next to the video and the piano viewer (keyboard and notes): it is shown or hidden
+separately, combines with any other, persists per work and only works while it is seen. The clicks are real QTest
+events;
+the keyboard, the notes and the staff left the header (VIS-08) and are requested with their action (shortcut or
+palette)."""
 from __future__ import annotations
 
 import json
@@ -12,33 +13,20 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
-from zapada.app.i18n import install_language
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
 from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
-from zapada.app.work import work_loader
 from zapada.app.work import work_view as work_view_module
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 FIXTURE = Path(__file__).parent / "fixtures" / "two-hands.musicxml"
 NOTES = [{"pitch": 60, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "R"},
          {"pitch": 48, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "L"}]
 LEFT_BUTTON = Qt.MouseButton.LeftButton
 PARTS = ("video", "keyboard", "roll", "score")
-
-
-@pytest.fixture(scope="module", autouse=True)
-def process_pool():
-    yield
-    work_loader.shutdown_process_pool()
-
-
-@pytest.fixture(autouse=True)
-def english():
-    install_language("en")
-    yield
-    install_language("en")
 
 
 def make_work(root: Path, view_document: dict | None = None) -> Path:
@@ -55,8 +43,8 @@ def make_work(root: Path, view_document: dict | None = None) -> Path:
 
 @pytest.fixture(autouse=True)
 def reliable_score(monkeypatch):
-    """Estas pruebas son de los paneles y de Pages/Strip: la obra de prueba (sin tipo) cuenta como de partitura
-    fiable."""
+    """These tests are about the panels and Pages/Strip: the test work (without a kind) counts as a reliable
+    score one."""
     monkeypatch.setattr(work_view_module, "find_unreliable_reason", lambda kind, original_midi: None)
 
 
@@ -77,7 +65,7 @@ def open_work(qtbot, window, root: Path) -> None:
 
 
 def click_header(window, part: str) -> None:
-    """El video con su botón del encabezado; el teclado, las notas y el pentagrama con su acción de la ventana."""
+    """The video with its header button; the keyboard, the notes and the staff with their window action."""
     if part == "video":
         QTest.mouseClick(window.header.part_buttons[0], LEFT_BUTTON)
     else:
@@ -204,7 +192,7 @@ def test_splitter_sizes_persist_per_roll_mode_and_survive_hiding(qtbot, window, 
 
 
 def make_long_score_work(root: Path, measures: int = 60) -> Path:
-    """Una obra con una partitura de muchos compases de negras: la tira es mucho más ancha que el panel."""
+    """A work with a score of many quarter-note measures: the strip is much wider than the panel."""
     root = make_work(root)
     notes = "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>" * 4
     header = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
@@ -248,7 +236,7 @@ def test_the_strip_scrolls_by_itself_keeping_the_playhead_at_the_fixed_position(
         values.append(bar.value())
         assert abs(playhead_x(score_view) - fixed_x) <= 1.5
     assert values == sorted(values) and values[-1] > values[0] + 100
-    assert len(set(values)) > 40  # avanza de a poco, no por saltos de página
+    assert len(set(values)) > 40  # advances little by little, not by page jumps
 
     clock.set_playing(False)
     fake["now"] = 20.0
@@ -261,7 +249,7 @@ def test_the_strip_scrolls_by_itself_keeping_the_playhead_at_the_fixed_position(
 
     bar.setValue(0)
     work_view._repaint_visuals()
-    assert bar.value() == 0  # en pausa y sin cambio de tiempo, la tira queda donde la dejó el usuario
+    assert bar.value() == 0  # paused and with no time change, the strip stays where the user left it
 
     clock.set_playing(True)
     fake["now"] = 10.5

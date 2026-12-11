@@ -1,5 +1,5 @@
-"""El carril de rollo (VIS-28): rango de alturas, columnas de teclas, tonos por línea, el tiempo de un punto y el
-lote que dibuja en Scroll y en Falling."""
+"""The roll lane (VIS-28): pitch range, key columns, tones per line, the time of a point and the
+batch it draws in Scroll and in Falling."""
 from __future__ import annotations
 
 import numpy as np

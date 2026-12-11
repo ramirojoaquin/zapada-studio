@@ -1,5 +1,5 @@
-"""DAWproject de una obra (COMP-20): valida contra el Project.xsd publicado de Bitwig (MIT) y lleva pistas, notas,
-tempo y marcadores."""
+"""DAWproject of a work (COMP-20): validates against Bitwig's published Project.xsd (MIT) and carries tracks, notes,
+tempo and markers."""
 import zipfile
 from pathlib import Path
 
