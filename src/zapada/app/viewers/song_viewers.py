@@ -247,7 +247,8 @@ class SongViewers(QObject):
         if self.microphone is None:
             return
         if is_visible and not self.microphone.acquire(VOICE_INPUT_OWNER):
-            self.message_posted.emit(error_text(self.microphone.error) if self.microphone.error else self.tr("The microphone could not be opened"))
+            self.message_posted.emit(error_text(self.microphone.error) if self.microphone.error
+                                     else self.tr("The microphone could not be opened"))
             button = self.stage.voice_options.my_voice_button
             button.blockSignals(True)
             button.setChecked(False)

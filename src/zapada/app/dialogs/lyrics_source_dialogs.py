@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import LatestTask
 from zapada.errors import CodedError
@@ -27,18 +28,13 @@ from zapada.lyrics.lrclib import LrclibClient, LrclibResult
 RESULT_ROLE = Qt.ItemDataRole.UserRole
 
 
-def duration_text(seconds: float) -> str:
-    total = round(seconds)
-    return f"{total // 60}:{total % 60:02d}"
-
-
 def result_text(result: LrclibResult) -> str:
     """Una línea de la lista de resultados: título, artista, álbum, duración y si la letra trae tiempos."""
     parts = [result.title, result.artist]
     if result.album:
         parts.append(result.album)
     if result.duration:
-        parts.append(duration_text(result.duration))
+        parts.append(format_clock(result.duration))
     if result.is_instrumental:
         parts.append(translate("LyricsSourceDialog", "instrumental"))
     elif result.synced_lyrics:

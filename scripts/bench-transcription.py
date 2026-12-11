@@ -49,6 +49,7 @@ from zapada.instruments.catalog import load_catalog
 from zapada.instruments.fretted import candidate_positions
 from zapada.instruments.model import Instrument
 from zapada.runtime.device import physical_core_count
+from zapada.runtime.resource_budget import gpu_lock_file
 from zapada.transcription.note_choices import reduce_to_one_voice
 from zapada.transcription.track_notes import (
     BASIC_PITCH,
@@ -69,7 +70,8 @@ ENGINE_PYTHONS = {BASIC_PITCH: REPOSITORY / "engines" / "pitch" / ".venv" / "bin
                   SWIFT_F0: REPOSITORY / "engines" / "pitch" / ".venv" / "bin" / "python",
                   TRANSKUN: REPOSITORY / "engines" / "transkun" / ".venv" / "bin" / "python",
                   YOURMT3: REPOSITORY / "engines" / "yourmt3" / ".venv" / "bin" / "python"}
-# The folder of each engine, which goes on the PYTHONPATH of its process (their modules share a name: transcribe_events).
+# The folder of each engine, which goes on the PYTHONPATH of its process (their modules share a name:
+# transcribe_events).
 ENGINE_DIRECTORIES = {BASIC_PITCH: "pitch", SWIFT_F0: "pitch", TRANSKUN: "transkun", YOURMT3: "yourmt3"}
 WORKER = REPOSITORY / "scripts" / "bench-pitch-worker.py"
 FAMILY_NAMES = {"bass": "Bass", "voice": "Voice", "woodwind": "Woodwinds", "brass": "Brass", "harmonica": "Harmonica",
@@ -481,7 +483,8 @@ def build_report(results: list[TrackResult], runs: list[dict]) -> dict:
 
 
 def choose_engines(prepared: list[Prepared], engine: str) -> list[Prepared]:
-    """The engine of each track: the app one according to its sheet or, to compare, a single one (with the tracks it supports)."""
+    """The engine of each track: the app one according to its sheet or, to compare, a single one (with the tracks it
+    supports)."""
     if engine == APP_ENGINES:
         return [Prepared(item.track, item.reference, item.instrument, transcription_engine(item.instrument))
                 for item in prepared]
@@ -531,9 +534,12 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--datasets", default=",".join(DATASET_FINDERS), help="sets to measure, comma separated")
     parser.add_argument("--limit", type=int, default=0, help="at most this many tracks per set (0: all)")
     parser.add_argument("--match", default="", help="only the tracks whose key contains this text")
-    parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3), default=APP_ENGINES,
-                        help="app: the engine of each sheet, as in the app; the others pass everything through a single engine")
-    parser.add_argument("--gpu-lock", type=Path, help="GPU lock taken by the Transkun process with flock")
+    parser.add_argument("--engine", choices=(APP_ENGINES, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3),
+                        default=APP_ENGINES,
+                        help="app: the engine of each sheet, as in the app; the others pass everything through a "
+                             "single engine")
+    parser.add_argument("--gpu-lock", type=Path, default=gpu_lock_file(),
+                        help="GPU lock taken by the Transkun process with flock (ZAPADA_GPU_LOCK or the cache one)")
     options = parser.parse_args(arguments)
     tracks: list[Track] = []
     for name in options.datasets.split(","):

@@ -219,7 +219,8 @@ class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringL
         """The height of the top roll in Falling (the notes fall toward the fingerboard); 0 in the other modes."""
         if not self.is_falling():
             return 0.0
-        return min(float(self.height()), max(FALLING_MIN_HEIGHT, min(FALLING_MAX_HEIGHT, self.height() * FALLING_SHARE)))
+        return min(float(self.height()),
+                   max(FALLING_MIN_HEIGHT, min(FALLING_MAX_HEIGHT, self.height() * FALLING_SHARE)))
 
     def layout_height(self) -> float:
         """The height shared by the fingerboard, the panel and the lane: that of the viewer minus the top roll."""
@@ -245,7 +246,8 @@ class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringL
 
     def board(self, first_fret: int, count: int | None = None) -> Board:
         lane = self.lane_rect()
-        bottom_limit = (lane.top() - LANE_CAPTION_HEIGHT if lane is not None else self.layout_height()) - FRET_NUMBER_HEIGHT
+        bottom_limit = (lane.top() - LANE_CAPTION_HEIGHT if lane is not None
+                        else self.layout_height()) - FRET_NUMBER_HEIGHT
         top = float(LEGEND_HEIGHT + 6)
         strings = max(1, len(self.scene.tuning))
         height = max(24.0, min(bottom_limit - top, strings * MAX_STRING_GAP))
@@ -666,7 +668,8 @@ class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringL
             following = next_chord(notes, now, chord)
             if following is not None:
                 seconds = max(0.0, float(notes.event_starts[following[0]]) - now)
-                return translate("StringViewer", "Next {chord}, in {seconds} s").format(chord=self._chord_text(following[1].symbol),
+                return translate("StringViewer",
+                                 "Next {chord}, in {seconds} s").format(chord=self._chord_text(following[1].symbol),
                                                                  seconds=f"{seconds:.1f}")
         names = [self._next_note_name(notes.event_notes(event)[0])
                  for event in notes.upcoming_events(now, UPCOMING_NOTES)]

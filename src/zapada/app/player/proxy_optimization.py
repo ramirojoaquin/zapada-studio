@@ -10,7 +10,7 @@ from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.audio.mix_pipeline import pitch_scale
 from zapada.audio.mix_proxy import STAGE_ID as MIX_PROXY_STAGE
 from zapada.audio.mix_proxy import build_arguments, proxy_key
-from zapada.works.work import legacy_mix_proxies, mix_proxies, mix_proxy_path
+from zapada.works.work import mix_proxies, mix_proxy_path
 
 
 class ProxyOptimizationMixin:
@@ -79,7 +79,7 @@ class ProxyOptimizationMixin:
         speed, pitch, is_coupled = self._mixer_audio()
         self._active_proxy = (key, path)
         self.track_mixer.send("proxy", str(path), pitch_scale(pitch) if is_coupled else speed)
-        for other in (*mix_proxies(self._mix_paths.root, self._work_id), *legacy_mix_proxies(self._work_id)):
+        for other in mix_proxies(self._mix_paths.root, self._work_id):
             if other != path:
                 other.unlink(missing_ok=True)
         self.optimize_ready.emit()

@@ -156,7 +156,8 @@ class NotesView(QWidget):
     def suggested_key(self) -> Key | None:
         return self._suggested
 
-    def set_source(self, index: HandNoteIndex | None, is_transcribed: bool, pedal: Sequence[dict] | None = None) -> None:
+    def set_source(self, index: HandNoteIndex | None, is_transcribed: bool,
+                   pedal: Sequence[dict] | None = None) -> None:
         """The notes of the work and the sustain pedal spans. The suggested key is computed once per load (not on
         every frame)."""
         self._is_transcribed = is_transcribed

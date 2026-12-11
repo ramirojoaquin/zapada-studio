@@ -62,4 +62,5 @@ def read_musescore_log(environment: dict[str, str]) -> str:
 
 def read_musescore_errors(environment: dict[str, str]) -> list[str]:
     lines = read_musescore_log(environment).splitlines()
-    return [line.split(" | ", 3)[-1][:400] for line in lines if any(marker in line for marker in LOG_ERROR_MARKERS)][:10]
+    return [line.split(" | ", 3)[-1][:400] for line in lines
+            if any(marker in line for marker in LOG_ERROR_MARKERS)][:10]

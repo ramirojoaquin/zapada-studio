@@ -16,7 +16,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def reports_url() -> str:
-    """Base del receptor de reportes: la variable ZAPADA_REPORTS_URL (pruebas y forks) o la del proyecto, sin barra final."""
+    """Base del receptor de reportes: la variable ZAPADA_REPORTS_URL (pruebas y forks) o la del proyecto, sin barra
+    final."""
     return (os.environ.get(REPORTS_URL_VARIABLE) or DEFAULT_REPORTS_URL).rstrip("/")
 
 

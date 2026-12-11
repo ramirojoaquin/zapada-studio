@@ -6,13 +6,14 @@ from PySide6.QtCore import Qt
 
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton
+from zapada.app.ui.controls import ChipButton, set_property
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, translate
 
 
 def record_block_text(has_mix: bool, is_normal_speed: bool) -> str:
-    """Por qué no se puede grabar ("" si se puede): grabar necesita las pistas separadas y la obra a 100 % sin transponer."""
+    """Por qué no se puede grabar ("" si se puede): grabar necesita las pistas separadas y la obra a 100 % sin
+    transponer."""
     if not has_mix:
         return translate("RecordChip", "Recording needs the separated tracks of the work")
     if not is_normal_speed:
@@ -68,9 +69,7 @@ class RecordChip(ChipButton):
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if text
                                 else Qt.ToolButtonStyle.ToolButtonIconOnly)
         self._paint_icon(theme.TEXT_DISABLED if is_blocked else theme.DANGER)
-        self.setProperty("blocked", is_blocked)
-        self.style().unpolish(self)
-        self.style().polish(self)
+        set_property(self, "blocked", is_blocked)
         self.setToolTip(self._tooltip())
 
     def _tooltip(self) -> str:

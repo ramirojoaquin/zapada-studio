@@ -42,6 +42,9 @@ el estilo. La suite completa tiene que pasar antes de abrir el pull request.
   commit y textos de la interfaz en español. Los textos visibles pasan por `tr()` y su traducción va en
   `src/zapada/app/i18n/zapada_es.ts`; `zapada-studio update-translations` extrae los textos nuevos y compila el `.qm`.
 - Nombres: funciones con un verbo, booleanos con `is_` o `has_`, sin abreviaturas inventadas.
+- Pruebas: el nombre de cada prueba y de cada fixture va en inglés, como el resto del código
+  (`test_the_hidden_steps_view_reads_the_disk_only_when_it_shows_again`). Las que todavía tienen el nombre en español
+  se renombran cuando se cambia su archivo, no en masa.
 - Errores explícitos: nada de `except` vacíos; cada error se maneja, se registra con contexto o se propaga.
 
 ## Commits

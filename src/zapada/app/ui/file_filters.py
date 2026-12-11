@@ -22,7 +22,8 @@ def glob_patterns(suffixes: Iterable[str]) -> str:
 def media_file_filters() -> str:
     """Filters to open a video, an audio, a MIDI or a score as a new work."""
     return ";;".join([
-        translate("FileFilters", "Video, audio, MIDI and scores ({patterns})").format(patterns=glob_patterns(MEDIA_SUFFIXES)),
+        translate("FileFilters",
+                  "Video, audio, MIDI and scores ({patterns})").format(patterns=glob_patterns(MEDIA_SUFFIXES)),
         translate("FileFilters", "Video ({patterns})").format(patterns=glob_patterns(VIDEO_SUFFIXES)),
         translate("FileFilters", "Audio ({patterns})").format(patterns=glob_patterns(AUDIO_SUFFIXES)),
         translate("FileFilters", "MIDI ({patterns})").format(patterns=glob_patterns(MIDI_SUFFIXES)),

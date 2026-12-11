@@ -29,7 +29,8 @@ class ScoreTimingError(CodedError):
 
 @dataclass(frozen=True)
 class TempoGrid:
-    """Pulsos (segundos del audio) y compases (pulso de inicio, pulsos del compás) del `.tempo.json` de una partitura."""
+    """Pulsos (segundos del audio) y compases (pulso de inicio, pulsos del compás) del `.tempo.json` de una
+    partitura."""
 
     beats: tuple[float, ...]
     measures: tuple[tuple[int, int], ...]
@@ -204,7 +205,8 @@ class ScoreTiming:
         return sorted({self._starts[note_id] for note_id in self._starts})
 
 
-def interpolate_anchor(times: Sequence[float], anchors: Sequence[tuple[float, int]], seconds: float) -> tuple[float, int]:
+def interpolate_anchor(
+        times: Sequence[float], anchors: Sequence[tuple[float, int]], seconds: float) -> tuple[float, int]:
     """Posición (x, sistema) de un instante entre los puntos (x, sistema) de cada inicio de nota.
 
     Entre dos puntos del mismo sistema avanza linealmente con el tiempo, así que el cursor no salta de nota en nota;

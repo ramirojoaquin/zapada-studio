@@ -88,7 +88,8 @@ class HandStats:
 
     @property
     def chord_accuracy(self) -> float | None:
-        """Percentage of chords played complete, without extra notes and within the tolerance; None if there were none."""
+        """Percentage of chords played complete, without extra notes and within the tolerance; None if there were
+        none."""
         return None if self.chords_total == 0 else 100.0 * self.chords_ok / self.chords_total
 
     @property
@@ -128,7 +129,8 @@ class Stats:
         return not self.by_hand
 
     def copy(self) -> Stats:
-        return Stats({hand: HandStats(item.hits, item.wrong, item.chords_ok, item.chords_total) for hand, item in self.by_hand.items()})
+        return Stats({hand: HandStats(item.hits, item.wrong, item.chords_ok, item.chords_total)
+                      for hand, item in self.by_hand.items()})
 
 
 class PressKind(Enum):
@@ -216,7 +218,8 @@ class WaitTracker:
         """Shown pitch -> hand of the notes of the awaited chord still to be played."""
         if self.waiting is None:
             return {}
-        return {pitch + self.transpose: hand for pitch, hand in zip(self.waiting.pitches, self.waiting.hands, strict=True)
+        return {pitch + self.transpose: hand
+                for pitch, hand in zip(self.waiting.pitches, self.waiting.hands, strict=True)
                 if pitch + self.transpose not in self._matched}
 
     def next_stop_time(self) -> float | None:
@@ -248,8 +251,8 @@ class WaitTracker:
         return None
 
     def press(self, pitch: int, at: float | None = None) -> PressResult:
-        """A key played (`at`, in seconds of a monotonic clock, to measure the gap between the notes of the chord). It only
-        counts while a chord is awaited; an extra note is a mistake."""
+        """A key played (`at`, in seconds of a monotonic clock, to measure the gap between the notes of the chord). It
+        only counts while a chord is awaited; an extra note is a mistake."""
         chord = self.waiting
         if chord is None:
             return PressResult(PressKind.IDLE)

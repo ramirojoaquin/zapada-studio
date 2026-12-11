@@ -9,7 +9,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
 
 from zapada.app import main_window
-from zapada.app.library.library_view import EditWorkDialog, LibraryView, menu_button_rect
+from zapada.app.library.library_view import LibraryView, menu_button_rect
+from zapada.app.library.work_dialogs import EditWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
 from zapada.works import library
@@ -93,7 +94,8 @@ def test_a_click_outside_the_button_does_not_open_the_menu(qtbot, window, tmp_pa
     create_work(tmp_path / "quick", "q1")
     refresh_library(qtbot, window, 1)
     show_window(qtbot, window)
-    monkeypatch.setattr(LibraryView, "exec_card_menu", staticmethod(lambda menu, position: pytest.fail("no debe abrir el menú")))
+    monkeypatch.setattr(LibraryView, "exec_card_menu",
+                        staticmethod(lambda menu, position: pytest.fail("no debe abrir el menú")))
     view = window.library_view.grid
     rect = view.visualRect(window.library_view.model.index(0))
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,

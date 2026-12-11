@@ -158,3 +158,16 @@ def test_un_clic_derecho_que_no_es_del_raton_no_reinicia(transporte):
     QApplication.sendEvent(transporte.speed_control.slider,
                            QContextMenuEvent(QContextMenuEvent.Reason.Keyboard, QPoint(2, 2), QPoint(2, 2)))
     assert recibido == []
+
+
+def test_rewriting_the_tooltip_keeps_the_reset_line(qtbot):
+    from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
+
+    widget = QWidget()
+    qtbot.addWidget(widget)
+    widget.setToolTip("Volume: 50 %")
+    enable_reset_on_right_click(widget, lambda: None, "100 %")
+    hint = widget.toolTip().split("\n")[1:]
+    assert hint
+    set_tooltip_keeping_reset_hint(widget, "Volume: 80 %")
+    assert widget.toolTip().split("\n") == ["Volume: 80 %", *hint]

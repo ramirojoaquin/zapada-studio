@@ -1,4 +1,5 @@
-"""Which device and arguments the engines receive on each backend (cuda, rocm, xpu, mps and cpu), with a simulated torch."""
+"""Which device and arguments the engines receive on each backend (cuda, rocm, xpu, mps and cpu), with a simulated
+torch."""
 import importlib.util
 import sys
 import types
@@ -42,7 +43,8 @@ def separate_module(monkeypatch):
     ("mps", ("mps", "cpu", "int8")),
     ("cpu", ("cpu", "cpu", "int8")),
 ])
-def test_lyrics_transcribe_on_gpu_only_on_nvidia_and_align_on_whatever_gpu_there_is(monkeypatch, lyrics_module, backend, expected):
+def test_lyrics_transcribe_on_gpu_only_on_nvidia_and_align_on_whatever_gpu_there_is(
+        monkeypatch, lyrics_module, backend, expected):
     monkeypatch.delenv(device.DEVICE_ENV, raising=False)
     assert lyrics_module.plan_devices(FakeTorch(backend)) == expected
 
@@ -57,7 +59,8 @@ def test_lyrics_requested_on_xpu_without_xpu_fall_back_to_cpu(monkeypatch, lyric
     assert lyrics_module.plan_devices(FakeTorch("cuda")) == ("cpu", "cpu", "int8")
 
 
-@pytest.mark.parametrize("backend, torch_type", [("cuda", "cuda"), ("rocm", "cuda"), ("xpu", "xpu"), ("mps", "mps"), ("cpu", "cpu")])
+@pytest.mark.parametrize("backend, torch_type",
+                         [("cuda", "cuda"), ("rocm", "cuda"), ("xpu", "xpu"), ("mps", "mps"), ("cpu", "cpu")])
 def test_the_separator_runs_on_the_zapada_device_and_not_the_one_audio_separator_chose(
         monkeypatch, separate_module, backend, torch_type):
     audio_separator = types.ModuleType("audio_separator")
@@ -111,8 +114,10 @@ def test_separation_on_a_gpu_that_does_not_report_its_memory_fails_with_its_code
     assert error.value.info.code == "separation-no-gpu"
 
 
-@pytest.mark.parametrize("backend, is_half", [("cuda", True), ("rocm", True), ("xpu", True), ("mps", False), ("cpu", False)])
-def test_the_mega_model_uses_half_precision_on_nvidia_amd_and_intel_gpu_and_fp32_on_apple_and_cpu(monkeypatch, backend, is_half):
+@pytest.mark.parametrize("backend, is_half",
+                         [("cuda", True), ("rocm", True), ("xpu", True), ("mps", False), ("cpu", False)])
+def test_the_mega_model_uses_half_precision_on_nvidia_amd_and_intel_gpu_and_fp32_on_apple_and_cpu(
+        monkeypatch, backend, is_half):
     mega_model = load_engine_module(monkeypatch, "separation/mega_model.py", "mega_model_under_test")
     selected = device.select_device(FakeTorch(backend))
     assert (selected in mega_model.HALF_PRECISION_DEVICES) is is_half

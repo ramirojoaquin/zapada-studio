@@ -42,7 +42,8 @@ pytestmark = pytest.mark.skipif(find_sfizz_render() is None or not instrument_so
 def sampled_sounds() -> dict[InstrumentSound, list[str]]:
     """Cada sonido con SFZ elegido (menos el piano, que no cambia) y las fichas y familias que lo usan."""
     users: dict[InstrumentSound, list[str]] = {}
-    for name, sound in (*INSTRUMENT_SOUNDS.items(), *((f"familia {key}", value) for key, value in FAMILY_SOUNDS.items())):
+    for name, sound in (*INSTRUMENT_SOUNDS.items(),
+                        *((f"familia {key}", value) for key, value in FAMILY_SOUNDS.items())):
         if sound.sampled and sound != PIANO:
             users.setdefault(sound, []).append(name)
     return users
@@ -94,8 +95,8 @@ def cents_off(samples: numpy.ndarray, index: int, expected: int) -> float:
 
 
 def peak_cents(segment: numpy.ndarray, expected: int) -> float:
-    """Centésimas entre el pico más fuerte del espectro, a menos de 2 semitonos de la nota, y la nota. Complementa a yin,
-    que en los graves de un viento o en un ataque corto se equivoca por unas decenas de centésimas."""
+    """Centésimas entre el pico más fuerte del espectro, a menos de 2 semitonos de la nota, y la nota. Complementa a
+    yin, que en los graves de un viento o en un ataque corto se equivoca por unas decenas de centésimas."""
     size = 1 << 18
     spectrum = numpy.abs(numpy.fft.rfft(segment * numpy.hanning(len(segment)), n=size))
     frequencies = numpy.fft.rfftfreq(size, 1 / RATE)
@@ -113,7 +114,8 @@ def test_pitched_sound_plays_every_note_in_tune(sound: InstrumentSound, tmp_path
     low, high = catalog_range(sound, PITCHED[sound])
     pitches = pitches_to_check(low, high)
     samples, output = render_notes(sound, pitches, tmp_path)
-    problems = [line for line in output.splitlines() if any(word in line.lower() for word in ("missing", "cannot", "error"))]
+    problems = [line for line in output.splitlines()
+                if any(word in line.lower() for word in ("missing", "cannot", "error"))]
     assert not problems, problems[:3]
     mute, out_of_tune = [], []
     for index, pitch in enumerate(pitches):

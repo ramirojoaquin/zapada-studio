@@ -144,7 +144,8 @@ def test_a_broken_peaks_file_is_recomputed(tmp_path):
 
 
 def make_part(track="bass", has_notes=False) -> Part:
-    return Part(track, "bass-4-string", "bass-4-string", f"track-{track}", has_notes, True, "", "transcribe-track")
+    return Part(track=track, suggested_instrument="bass-4-string", instrument="bass-4-string",
+                notes_source=f"track-{track}", has_notes=has_notes, reason="", stage="transcribe-track")
 
 
 def make_tracks_job(job_id, status, step_statuses, done=None) -> Job:

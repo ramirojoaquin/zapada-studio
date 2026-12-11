@@ -9,7 +9,8 @@ MAX_SYLLABLE_OFFSET = 0.35  # seconds between the start of the syllable and that
 
 def syllable_texts(document: dict) -> list[tuple[float, str]]:
     """(start, text) of each timed syllable, in order. Those of a split word carry a hyphen: at the end if the
-    word continues and at the start if it follows another syllable (`Me-`, `-lo-`, `-di`); build_score turns it into begin, middle and end."""
+    word continues and at the start if it follows another syllable (`Me-`, `-lo-`, `-di`); build_score turns it into
+    begin, middle and end."""
     syllables = []
     for verse in document.get("verses", []):
         for word in verse.get("words", []):

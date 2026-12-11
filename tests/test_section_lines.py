@@ -26,7 +26,8 @@ def test_three_part_chords_make_three_lines_highest_first():
     notes = chords([76, 67, 60])
     assert count_lines(notes) == 3
     lines = split_lines(notes, 3)
-    by_pitch = {pitch: {line for item, line in zip(notes, lines, strict=True) if item["pitch"] == pitch} for pitch in (76, 67, 60)}
+    by_pitch = {pitch: {line for item, line in zip(notes, lines, strict=True) if item["pitch"] == pitch}
+                for pitch in (76, 67, 60)}
     assert by_pitch == {76: {1}, 67: {2}, 60: {3}}
 
 

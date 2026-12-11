@@ -67,7 +67,8 @@ def estimate_tap_latency_ms(click_times: list[float], tap_times: list[float]) ->
     antes del clic: no hay latencia que descontar) o mayor que MAX_LATENCY_MS."""
     offsets_ms = [offset * MILLISECONDS for offset in pair_taps(click_times, tap_times)][DISCARD_FIRST_TAPS:]
     if len(offsets_ms) < MIN_TAPS:
-        raise TapCalibrationError("tap-latency-few-taps", f"{len(offsets_ms)} taps after the first {DISCARD_FIRST_TAPS}")
+        raise TapCalibrationError("tap-latency-few-taps",
+                                  f"{len(offsets_ms)} taps after the first {DISCARD_FIRST_TAPS}")
     center = median(offsets_ms)
     spread = median(abs(offset - center) for offset in offsets_ms)
     limit = max(MIN_OUTLIER_MS, OUTLIER_MAD_FACTOR * spread)

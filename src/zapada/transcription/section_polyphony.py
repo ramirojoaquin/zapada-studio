@@ -1,4 +1,5 @@
-"""Cuántas voces a la vez tiene una pista (TRN-06): si una cabeza curada de cuerdas frotadas es un solista o una sección.
+"""Cuántas voces a la vez tiene una pista (TRN-06): si una cabeza curada de cuerdas frotadas es un solista o una
+sección.
 
 Se mide sobre la salida "nota" de Basic Pitch (probabilidad por cuadro y semitono, 88 semitonos desde el la 0). En
 cada cuadro donde la pista suena (a menos de ACTIVE_BELOW_PEAK_DB de su cuadro más fuerte y con alguna altura sobre
@@ -36,7 +37,8 @@ HIGH_OVERTONE_SEMITONES = OVERTONE_SEMITONES - {12}
 
 
 def frame_voices(frame: np.ndarray) -> int:
-    """Las voces de un cuadro: máximos locales sobre PEAK_THRESHOLD que no son vecinos ni armónicos de uno más fuerte."""
+    """Las voces de un cuadro: máximos locales sobre PEAK_THRESHOLD que no son vecinos ni armónicos de uno más
+    fuerte."""
     padded = np.concatenate(([-1.0], frame, [-1.0]))
     is_peak = (frame >= PEAK_THRESHOLD) & (frame >= padded[:-2]) & (frame >= padded[2:])
     kept: list[int] = []
@@ -84,7 +86,8 @@ def drop_high_overtones(events: list[dict]) -> list[dict]:
     starts = [event["start"] for event in ordered]
 
     def is_overtone(event: dict) -> bool:
-        return any(event["pitch"] - other["pitch"] in HIGH_OVERTONE_SEMITONES and other["amplitude"] > event["amplitude"]
+        return any(event["pitch"] - other["pitch"] in HIGH_OVERTONE_SEMITONES and other["amplitude"]
+                   > event["amplitude"]
                    and other["end"] > event["start"] for other in ordered[:bisect_left(starts, event["end"])])
 
     return [event for event in events if not is_overtone(event)]

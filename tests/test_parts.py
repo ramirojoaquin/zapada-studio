@@ -38,6 +38,12 @@ def test_a_work_without_stems_has_one_mix_part(tmp_path):
     assert available_parts(tmp_path)[0].has_notes
 
 
+def test_the_mix_part_without_audio_says_why_it_cannot_be_transcribed(tmp_path):
+    WorkPaths(tmp_path).midi_dir.mkdir(parents=True)
+    [part] = available_parts(tmp_path)
+    assert (part.can_transcribe, part.reason) == (False, "audio-missing")
+
+
 def test_a_band_lists_its_parts_with_suggested_instruments(tmp_path):
     make_work(tmp_path, BAND)
     parts = available_parts(tmp_path)

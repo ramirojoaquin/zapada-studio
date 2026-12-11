@@ -1,3 +1,5 @@
+import math
+
 import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
@@ -21,7 +23,7 @@ def test_detector_reads_cents_within_2(base_hz, offset_cents):
     frequency = base_hz * 2 ** (offset_cents / 1200)
     reading = tuning.PitchDetector().detect(sine(frequency), SAMPLE_RATE)
     assert reading is not None
-    assert abs(tuning.cents_between(reading.frequency_hz, frequency)) < 2.0
+    assert abs(1200 * math.log2(reading.frequency_hz / frequency)) < 2.0
     expected_note, expected_cents = tuning.nearest_note(frequency)
     assert reading.midi_note == expected_note
     assert reading.cents == pytest.approx(expected_cents, abs=2.0)
@@ -53,18 +55,7 @@ def test_reference_changes_the_nearest_note_cents():
 def test_note_name_and_nearest_target():
     assert tuning.note_name(69) == "A4" and tuning.note_name(40) == "E2"
     note, cents = tuning.nearest_target(112.0, (40, 45, 50))
-    assert note == 45 and cents == pytest.approx(tuning.cents_between(112.0, 110.0), abs=0.01)
-
-
-def test_stability_tracker_needs_steady_readings():
-    tracker = tuning.StabilityTracker()
-    for _ in range(5):
-        tracker.add(45, 1.0)
-    assert tracker.is_stable
-    tracker.add(45, 20.0)
-    assert not tracker.is_stable
-    tracker.add(None)
-    assert not tracker.is_stable
+    assert note == 45 and cents == pytest.approx(1200 * math.log2(112.0 / 110.0), abs=0.01)
 
 
 @pytest.mark.parametrize("delay_ms", [0.0, 23.4, 87.65, 140.0])

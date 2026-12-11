@@ -13,16 +13,17 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.app.library.import_session import ImportSession
-from zapada.app.library.mode_decision_panel import ModeDecisionPanel
 from zapada.app.tasks.error_messages import error_html
-from zapada.app.tasks.job_widgets import group_detail, make_label, set_property, set_text, small_button
+from zapada.app.tasks.import_session import ImportSession
+from zapada.app.tasks.job_widgets import group_detail, make_label
 from zapada.app.tasks.jobs import StepStatus
+from zapada.app.tasks.mode_decision_panel import ModeDecisionPanel
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
-from zapada.app.tasks.step_labels import format_clock, format_remaining
+from zapada.app.tasks.step_labels import format_remaining
 from zapada.app.tasks.task_session import TaskRow, TaskSession, has_failed_row
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel
+from zapada.app.ui.controls import ElidedLabel, set_property, set_text, small_button
+from zapada.app.ui.display_format import format_clock, format_percent
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 
 REFRESH_MILLISECONDS = 1000
@@ -44,7 +45,7 @@ def badge_text(row: TaskRow) -> str:
     """OK when done, the percentage if the step knows its total, and a short text in the other states."""
     if row.status == StepStatus.RUNNING:
         fraction = row.group.fraction if row.group is not None else None
-        return translate("TaskProgress", "Running") if fraction is None else f"{round(fraction * 100)}%"
+        return translate("TaskProgress", "Running") if fraction is None else format_percent(fraction)
     return {
         StepStatus.PENDING: translate("TaskProgress", "Pending"),
         StepStatus.DONE: translate("TaskProgress", "OK"),

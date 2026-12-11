@@ -129,7 +129,8 @@ def test_an_off_segment_looks_much_fainter_than_an_active_one(qtbot) -> None:
     assert theme.TEXT_DISABLED.alpha() < 110
     enabled, disabled = view.layout_control.button("notes"), view.layout_control.button("pages")
     assert enabled.isEnabled() and not disabled.isEnabled()
-    alpha = lambda button, mode: button.icon().pixmap(16, 16, mode).toImage().convertToFormat(QImage.Format.Format_ARGB32)
+    alpha = lambda button, mode: button.icon().pixmap(16, 16,
+                                                      mode).toImage().convertToFormat(QImage.Format.Format_ARGB32)
     peak = lambda image: max(image.pixelColor(x, y).alpha() for x in range(16) for y in range(16))
     assert peak(alpha(disabled, QIcon.Mode.Disabled)) <= theme.TEXT_DISABLED.alpha() + 2
     assert peak(alpha(enabled, QIcon.Mode.Normal)) > 200

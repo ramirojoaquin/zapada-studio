@@ -44,10 +44,10 @@ INPUT_SOURCES = (INPUT_MIDI, INPUT_VOICE, INPUT_PIANO)
 
 
 class WaitSession(QObject):
-    """Practice with a keyboard: plays up to the next chord of the practiced hand, waits for it to be played and goes on.
-    The recording stays silent; the other hand sounds through the MIDI output if one is chosen. The lit keys (COMP-09)
-    are a separate option, with or without the wait mode: they light the notes of the practiced hand on the guide
-    channel, on the same output and only if the user chose it."""
+    """Practice with a keyboard: plays up to the next chord of the practiced hand, waits for it to be played and goes
+    on. The recording stays silent; the other hand sounds through the MIDI output if one is chosen. The lit keys
+    (COMP-09) are a separate option, with or without the wait mode: they light the notes of the practiced hand on the
+    guide channel, on the same output and only if the user chose it."""
 
     state_changed = Signal()
     stats_changed = Signal()
@@ -118,8 +118,8 @@ class WaitSession(QObject):
         self.state_changed.emit()
 
     def set_input_source(self, source: str) -> None:
-        """What is played with: the MIDI keyboard (always works), and also the microphone with a single-voice part, or with
-        an acoustic piano (experimental). Without a microphone in the app, only the MIDI keyboard."""
+        """What is played with: the MIDI keyboard (always works), and also the microphone with a single-voice part, or
+        with an acoustic piano (experimental). Without a microphone in the app, only the MIDI keyboard."""
         if source not in INPUT_SOURCES or (self.microphone is None and source != INPUT_MIDI) \
                 or source == self.input_source:
             return

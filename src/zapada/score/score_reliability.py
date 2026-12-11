@@ -3,7 +3,8 @@
 - Una obra de partitura (MusicXML, MuseScore o lectura óptica) trae su notación: confiable.
 - Un MIDI es confiable solo si su archivo original está cuantizado (exportado de un programa de notación). La copia de
   trabajo `midi/midi.mid` se reescribe a 120 BPM y pierde la grilla, así que se juzga el original.
-- Una obra de audio o video sale de la transcripción del audio, que no da compases, métrica ni tonalidad: no confiable."""
+- Una obra de audio o video sale de la transcripción del audio, que no da compases, métrica ni tonalidad: no
+confiable."""
 from __future__ import annotations
 
 import logging

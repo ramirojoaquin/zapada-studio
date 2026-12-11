@@ -193,7 +193,8 @@ def test_searching_lrclib_chooses_a_result_and_queues_the_alignment(qtbot, opene
     click(dialog.search_button)
     qtbot.waitUntil(lambda: dialog.results.count() == 2, timeout=10000)
     assert lrclib_server[0]["path"] == "/api/search"
-    assert lrclib_server[0]["query"]["track_name"] == ["Canción"] and lrclib_server[0]["query"]["artist_name"] == ["Ana"]
+    query = lrclib_server[0]["query"]
+    assert query["track_name"] == ["Canción"] and query["artist_name"] == ["Ana"]
     assert lrclib_server[0]["agent"].startswith("Zapada Studio/") and "zapada.com.ar" in lrclib_server[0]["agent"]
     assert "with times" in dialog.results.item(0).text() and "instrumental" in dialog.results.item(1).text()
     assert not dialog.results.item(1).flags() & Qt.ItemFlag.ItemIsEnabled
@@ -258,7 +259,8 @@ def test_without_a_known_language_it_asks_and_cancelling_queues_nothing(qtbot, o
     paths.lyrics_file.unlink()
     view.refresh_lyrics_source()
     asked: list[str] = []
-    monkeypatch.setattr(QInputDialog, "getItem", lambda *arguments, **_keywords: (asked.append(arguments[1]), ("", False))[1])
+    monkeypatch.setattr(QInputDialog, "getItem", lambda *arguments,
+                        **_keywords: (asked.append(arguments[1]), ("", False))[1])
     choose_source(qtbot, view.actions_panel.lyrics_source, "paste")
     QTest.keyClicks(view.paste_dialog.editor, "uno")
     click(view.paste_dialog.use_button)

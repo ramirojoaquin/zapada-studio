@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QInputDialog, QMessageBox
 
 from zapada.app.dialogs.clean_audio_dialog import CleanAudioDialog, clean_job_label
@@ -34,6 +35,11 @@ class WorkActionsMixin(WorkViewHost):
     def _init_actions_state(self) -> None:
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.clean_audio_dialog: CleanAudioDialog | None = None
+        # A full pipeline adds about 10 jobs at once: their refreshes of "Complete what is missing" become one.
+        self._missing_steps_timer = QTimer(self)
+        self._missing_steps_timer.setSingleShot(True)
+        self._missing_steps_timer.setInterval(0)
+        self._missing_steps_timer.timeout.connect(self._refresh_missing_steps)
 
     def _connect_actions_signals(self) -> None:
         panel = self.actions_panel
@@ -53,7 +59,7 @@ class WorkActionsMixin(WorkViewHost):
         self.stage_slots.stage_task_requested.connect(self.run_step)
         self.note_choices.engine_transcription_requested.connect(self._transcribe_with_engine)
         self.queue.job_finished.connect(self._on_job_finished)
-        self.queue.job_added.connect(self._refresh_missing_steps)
+        self.queue.job_added.connect(self._schedule_missing_steps)
         self.queue.job_added.connect(self._refresh_transcriptions)
         self.queue.job_changed.connect(self._refresh_transcriptions)
         self.mix.transcribe_requested.connect(self.stage_slots.transcribe)
@@ -89,14 +95,21 @@ class WorkActionsMixin(WorkViewHost):
             return
         self.task_requested.emit(self.runner.separate_task(self.paths.root, self.work_title()))
 
-    def _refresh_missing_steps(self, job: Job | None = None) -> None:
+    def _schedule_missing_steps(self, job: Job) -> None:
+        """A job of the open work was queued: refresh once the burst of jobs added with it is over."""
+        if self.paths is not None and job.work_root == self.paths.root:
+            self._missing_steps_timer.start()
+
+    def _refresh_missing_steps(self) -> None:
         """"Complete what is missing" of the Work panel: off, with its reason, if nothing is left to run in the open
         work (done again when it opens and every time the queue adds or finishes a job of it)."""
-        if self.paths is None or (job is not None and job.work_root != self.paths.root):
+        self._missing_steps_timer.stop()
+        if self.paths is None:
             return
         states = self.runner.states(self.paths.root)
         plan = pipeline.plan_remaining(states, self.queue.active_stages(self.paths.root))
-        self.actions_panel.set_missing_steps(plan, not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
+        self.actions_panel.set_missing_steps(plan,
+                                             not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
 
     def _refresh_separate_action(self) -> None:
         """"Separate instruments" is offered in works with a recording that have no separated tracks yet."""
@@ -151,7 +164,8 @@ class WorkActionsMixin(WorkViewHost):
     def _generate_score_for_view(self) -> None:
         if self.paths is None:
             return
-        self.score_actions.show_in_view(self.paths.root, self.work_title(), lambda _paths: self._refresh_score_sources())
+        self.score_actions.show_in_view(self.paths.root, self.work_title(),
+                                        lambda _paths: self._refresh_score_sources())
 
     def view_score(self) -> None:
         if self.paths is not None:

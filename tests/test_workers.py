@@ -134,7 +134,8 @@ def test_a_job_holds_no_qt_objects_and_deleting_the_task_does_not_break_its_resu
     delivered: list = []
     task.finished.connect(delivered.append)
     task.start(gate.wait, 5)
-    job_holders = [value for value in vars(workers._Job(task._owner_ref, task._generation, None, 1, "", len, ())).values()]
+    job_holders = [value
+                   for value in vars(workers._Job(task._owner_ref, task._generation, None, 1, "", len, ())).values()]
     assert not any(isinstance(value, QObject) for value in job_holders)
 
     owner_alive = weakref.ref(task)
@@ -199,6 +200,7 @@ def test_a_relay_first_requested_from_another_thread_still_delivers_to_the_ui_th
     assert workers._relay.thread() is QCoreApplication.instance().thread()
     results: list = []
     task = LatestTask("test", pool=pool)
-    task.finished.connect(lambda result: results.append((result, threading.current_thread() is threading.main_thread())))
+    task.finished.connect(lambda result: results.append((result,
+                                                         threading.current_thread() is threading.main_thread())))
     task.start(lambda: 3)
     qtbot.waitUntil(lambda: results == [(3, True)], timeout=2000)

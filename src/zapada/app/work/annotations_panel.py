@@ -18,19 +18,13 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.player.transport import format_precise_time
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
+from zapada.app.shortcuts import display_keys_hint
 from zapada.app.ui import theme
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import on_language_change
 from zapada.app.ui.panel_widgets import ListWithEmptyState, make_button, make_caption, make_list, panel_layout
 from zapada.app.work.annotations_store import AnnotationsDocument
 from zapada.works.annotations import Annotation
-
-
-def display_keys_hint(action_id: str) -> str:
-    """"(Ctrl+Shift+M)" of the shortcut of the action, or nothing if it has none yet."""
-    spec = SHORTCUTS_BY_ID[action_id]
-    return f"({display_keys(spec)})" if spec.keys else ""
 
 
 def describe_time_range(annotation: Annotation) -> str:

@@ -7,11 +7,11 @@ import json
 import pytest
 from PySide6.QtCore import QSettings
 
-from zapada.app.library.import_session import ImportSession, ModeQuestion, NewWorkRequest
-from zapada.app.library.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.import_session import ImportSession, ModeQuestion, NewWorkRequest
 from zapada.app.tasks.jobs import JobQueue, JobStatus, StepStatus
+from zapada.app.tasks.mode_decision_dialog import detection_reason, mode_effect
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.step_labels import stage_row_label
 from zapada.works import pipeline
@@ -185,7 +185,8 @@ def test_changing_the_detected_mode_records_the_users_choice(session):
 
 @pytest.mark.parametrize(("mode", "is_doubtful", "scores", "expected"), [
     (MODE_BAND, False, {"clap": {"piano": 0.05, "orchestra": 0.1, "many": 0.85}}, "85 % band against 10 % orchestra"),
-    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}}, "90 % orchestra against 10 % band"),
+    (MODE_ORCHESTRA, False, {"clap": {"piano": 0.0, "orchestra": 0.9, "many": 0.1}},
+     "90 % orchestra against 10 % band"),
     (MODE_PIANO_SOLO, False, {"clap": {"piano": 0.8, "orchestra": 0.1, "many": 0.1}, "stem_shares": {"piano": 0.92}},
      "80 % confidence). After separating a short excerpt, the piano carries 92 % of the sound."),
     (MODE_BAND, True, {"clap": {"piano": 0.0, "orchestra": 0.45, "many": 0.55}}, "55 % like a band and 45 % like an "

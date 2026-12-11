@@ -28,7 +28,8 @@ class OffscreenStaff:
         self.view.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         self.view.show()
 
-    def set_source(self, index: HandNoteIndex | None, is_transcribed: bool, pedal: Sequence[dict] | None = None) -> None:
+    def set_source(self, index: HandNoteIndex | None, is_transcribed: bool,
+                   pedal: Sequence[dict] | None = None) -> None:
         self.view.set_source(index, is_transcribed, pedal)
 
     def set_key(self, key: Key | None) -> None:
@@ -48,5 +49,6 @@ class OffscreenStaff:
         painter.save()
         painter.setClipRect(rect)
         painter.fillRect(rect, theme.BACKGROUND)
-        self.view.render(painter, QPoint(round(rect.left()), round(rect.top())), renderFlags=QWidget.RenderFlag.DrawChildren)
+        self.view.render(painter, QPoint(round(rect.left()), round(rect.top())),
+                         renderFlags=QWidget.RenderFlag.DrawChildren)
         painter.restore()

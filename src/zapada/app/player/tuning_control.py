@@ -15,7 +15,7 @@ from zapada.app.player.pitch_speed import (
     MIN_REFERENCE_HZ,
 )
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, Stepper
+from zapada.app.ui.controls import ChipButton, Stepper, set_property
 from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 
@@ -95,10 +95,8 @@ class TuningControl(QFrame):
         self.reference_hz = reference_hz
         is_default = cents == DEFAULT_FINE_CENTS and reference_hz == DEFAULT_REFERENCE_HZ
         self._show_chip_text()
-        self.chip.setProperty("active", not is_default)
         self.chip.setChecked(not is_default)
-        self.chip.style().unpolish(self.chip)
-        self.chip.style().polish(self.chip)
+        set_property(self.chip, "active", not is_default)
         self.popup.cents_stepper.set_value_text(format_cents(cents), cents == DEFAULT_FINE_CENTS)
         self.popup.reference_stepper.set_value_text(str(reference_hz), reference_hz == DEFAULT_REFERENCE_HZ)
 

@@ -111,6 +111,17 @@ def test_the_host_reports_if_the_piano_does_not_load():
     assert not thread.is_alive()
 
 
+def test_the_host_answers_even_when_the_loader_fails_without_a_code():
+    def broken():
+        raise RuntimeError("sfizz exploded")
+
+    app_end, thread = serve_in_thread(os.getppid(), broken)
+    reply = app_end.recv()
+    assert reply[0] == "failed" and reply[1].code == "live-piano-start-failed" and "exploded" in reply[1].detail
+    thread.join(2)
+    assert not thread.is_alive()
+
+
 def test_the_host_serves_commands_until_shutdown():
     synth = CountingSynth()
     app_end, thread = serve_in_thread(os.getppid(), lambda: synth)

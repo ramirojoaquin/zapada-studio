@@ -24,7 +24,8 @@ def build_notes() -> list[dict]:
         bass = chord_degrees[(bar // 2) % 4]
         for step in range(8):
             start = bar * 4 + step * 0.5
-            notes.append({"pitch": bass[step % 4] - (12 if step % 4 == 3 else 0), "start": warp(start) + 0.004 * ((step * 7) % 3),
+            notes.append({"pitch": bass[step % 4] - (12 if step % 4 == 3 else 0),
+                          "start": warp(start) + 0.004 * ((step * 7) % 3),
                           "end": warp(start + 0.5) - 0.02, "velocity": 60, "hand": None})
         for beat in range(4):
             start = bar * 4 + beat

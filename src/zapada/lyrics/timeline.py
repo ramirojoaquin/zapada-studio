@@ -93,8 +93,10 @@ def _merge_tiny_lines(lines: list[LyricLine]) -> list[LyricLine]:
             continue
         previous = lines[index - 1] if index else None
         following = lines[index + 1] if index + 1 < len(lines) else None
-        gap_before = line.start - previous.end if previous is not None and not _ends_with(previous.text, STRONG_PUNCTUATION) else None
-        gap_after = following.start - line.end if following is not None and not _ends_with(line.text, STRONG_PUNCTUATION) else None
+        is_previous_open = previous is not None and not _ends_with(previous.text, STRONG_PUNCTUATION)
+        gap_before = line.start - previous.end if is_previous_open else None
+        is_line_open = following is not None and not _ends_with(line.text, STRONG_PUNCTUATION)
+        gap_after = following.start - line.end if is_line_open else None
         options = [(gap, side) for gap, side in ((gap_before, "before"), (gap_after, "after"))
                    if gap is not None and gap < JOIN_GAP_SECONDS]
         if not options:
@@ -111,7 +113,8 @@ def _merge_tiny_lines(lines: list[LyricLine]) -> list[LyricLine]:
 
 def _is_too_long(line: LyricLine) -> bool:
     words = _word_count(line)
-    return words > LONG_LINE_WORDS or (words >= LONG_LINE_MIN_WORDS_BY_TIME and line.end - line.start > LONG_LINE_SECONDS)
+    return words > LONG_LINE_WORDS or (words >= LONG_LINE_MIN_WORDS_BY_TIME and line.end - line.start
+                                       > LONG_LINE_SECONDS)
 
 
 def _split_index(line: LyricLine) -> int | None:
@@ -163,7 +166,8 @@ def _raw_syllables(verse: dict) -> list[dict]:
             if text:
                 syllables.append({"text": text, "start": _number(syllable.get("start")),
                                   "end": _number(syllable.get("end")), "is_word_start": index == 0,
-                                  "is_interpolated": bool(syllable.get("interpolated")) or syllable.get("start") is None})
+                                  "is_interpolated": bool(syllable.get("interpolated"))
+                                  or syllable.get("start") is None})
     return syllables
 
 

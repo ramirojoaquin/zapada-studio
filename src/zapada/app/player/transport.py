@@ -3,7 +3,7 @@ volume. In full screen it floats over the video."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtGui import QAction, QActionGroup
+from PySide6.QtGui import QAction, QActionGroup, QFontMetrics
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMenu, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES
@@ -23,6 +23,7 @@ from zapada.app.ui.controls import (
     SpeedControl,
     Stepper,
     VolumeControl,
+    set_property,
 )
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -30,6 +31,7 @@ from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
 
 COMPACT_LEVELS = 10
+LONGEST_TIME_TEXT = "00:00.0 / 00:00.0"
 
 
 def fullscreen_keyboard_label(code: str) -> str:
@@ -80,7 +82,8 @@ class TransportBar(CompactBar):
         self.time_label = QLabel("0:00.0 / 0:00.0")
         self.time_label.setObjectName("Time")
         self.time_label.setFont(theme.tabular_font(theme.FONT_SIZE))
-        self.time_label.setMinimumWidth(124)
+        # As wide as the longest time under an hour, so the bar does not move while the time runs.
+        self.time_label.setMinimumWidth(QFontMetrics(self.time_label.font()).horizontalAdvance(LONGEST_TIME_TEXT))
         self.speed_control = SpeedControl(lambda: translate("TransportBar", "Playback speed  ([ and ], \\ resets)"))
         self.transpose_stepper = Stepper(lambda: shortcut_tip("transpose_down"), lambda: shortcut_tip("transpose_up"))
         self.transpose_stepper.set_caption(lambda: self.tr("Transpose"))
@@ -291,10 +294,8 @@ class TransportBar(CompactBar):
     def set_overlay(self, is_overlay: bool) -> None:
         """In full screen the keyboard control appears (with its label, it never compacts); the bar adjusts to its new
         width."""
-        self.setProperty("overlay", is_overlay)
+        set_property(self, "overlay", is_overlay)
         self.keyboard_button.setVisible(is_overlay)
-        self.style().unpolish(self)
-        self.style().polish(self)
         self.refresh_compact_minimum()
 
     def compact_level_count(self) -> int:

@@ -362,4 +362,5 @@ def test_the_midi_service_opens_with_the_first_closes_with_the_last_and_opens_th
     midi.release_input("staff")
     assert not midi.is_input_open() and backend.opened_inputs == []
     midi.release_input("staff")
-    assert all(message[1][0] & 0xF0 not in (0x80, 0x90) for message in backend.sent)  # only the note off messages on close
+    # only the note off messages on close
+    assert all(message[1][0] & 0xF0 not in (0x80, 0x90) for message in backend.sent)

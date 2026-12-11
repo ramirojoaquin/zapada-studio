@@ -52,7 +52,7 @@ from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton, ToggleSw
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.panel_widgets import make_caption
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.harmony import Key
@@ -189,7 +189,7 @@ class LaneHeader(QFrame):
         self.mine_label.setText(translate("Multitrack", "I play"))
         mine_tooltip = (translate("Multitrack", "I play this part") if self.lane.has_drawing()
                         else translate("Multitrack", "I play this part (its notes are not here yet)"))
-        self.mine_switch.setToolTip(mine_tooltip + self._reset_hint(self.mine_switch))
+        set_tooltip_keeping_reset_hint(self.mine_switch, mine_tooltip)
         self.mine_label.setToolTip(mine_tooltip)
         self.open_button.setToolTip(translate("Multitrack", "Open in its viewer (double-click the lane)"))
         self.texts_changed.emit()
@@ -205,12 +205,6 @@ class LaneHeader(QFrame):
                   + 5 * theme.SPACE_1)
         return (COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
                 + max(first_line, second))
-
-    @staticmethod
-    def _reset_hint(widget: QWidget) -> str:
-        """The "right click" line enable_reset_on_right_click leaves in the tooltip, so it is not overwritten."""
-        lines = widget.toolTip().split("\n")
-        return "\n" + "\n".join(lines[1:]) if len(lines) > 1 else ""
 
     def set_layout_mode(self, height: int, is_strip: bool) -> None:
         """2 lines; 1 without volume below COMPACT_LANE_HEIGHT; in the strip only color, icon and name."""

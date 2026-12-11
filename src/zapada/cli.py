@@ -2,7 +2,8 @@
 
 Cada comando es un paso del pipeline y su nombre es el id que usan la app y la documentación. Los que corren en el
 entorno de la app (fetch, analyze, ...) ejecutan su módulo igual que `python -m zapada.<módulo>`; los que corren en el
-entorno de un motor (separación, letra, Transkun, OMR) lo lanzan con el intérprete de la tabla de zapada.runtime.engines.
+entorno de un motor (separación, letra, Transkun, OMR) lo lanzan con el intérprete de la tabla de
+zapada.runtime.engines.
 """
 from __future__ import annotations
 
@@ -84,7 +85,8 @@ COMMANDS: dict[str, Command] = {
                                partial(engines.run_separation, "separate-vocals")),
     "separate-drums": Command("separate-drums <carpeta-obra>", "Separa la batería en sus 6 piezas (GPU)",
                               partial(engines.run_separation, "separate-drums")),
-    "lyrics": Command("lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]", "Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas",
+    "lyrics": Command("lyrics <carpeta-obra> [--provided | --realign-verse <n>] [--replace-edited]",
+                      "Letra de la voz principal con Whisper (GPU): versos, palabras y sílabas",
                       engines.run_lyrics),
     "separate-others": Command("separate-others <carpeta-obra>", 'Mega de 53 cabezas sobre "otros" y curación (GPU)',
                                partial(engines.run_separation, "separate-others")),
@@ -93,7 +95,8 @@ COMMANDS: dict[str, Command] = {
                              "Acordes del audio (NNLS Chroma y Chordino portados a NumPy) en analysis/chords.json",
                              "zapada.chords.analyze"),
     "structure": module_command("structure <carpeta-obra> [--replace-edited]",
-                                "Secciones de la canción (novedad sobre la autosimilitud por compás) en analysis/structure.json",
+                                "Secciones de la canción (novedad sobre la autosimilitud por compás) en "
+                                "analysis/structure.json",
                                 "zapada.structure.analyze"),
     "import-score": Command("import-score <archivo> <carpeta-salida>",
                             "Partitura (PDF, imagen o notación digital) a MusicXML y MIDI", engines.run_import_score),
@@ -102,7 +105,8 @@ COMMANDS: dict[str, Command] = {
                                 "zapada.score.set_tempo"),
     "score": Command("score <carpeta-obra> [fuente]", "MIDI a MusicXML y PDF (borrador)", engines.run_score),
     "mix-proxy": module_command("mix-proxy <carpeta-obra> --output <archivo> ...",
-                                "Renderiza la mezcla de pistas actual a un proxy (Optimizar)", "zapada.audio.mix_proxy"),
+                                "Renderiza la mezcla de pistas actual a un proxy (Optimizar)",
+                                "zapada.audio.mix_proxy"),
     "transcribe-track": module_command(
         "transcribe-track <carpeta-obra> --track <pista> --instrument <id> [--engine <motor>]",
         "Notas de una pista separada según su instrumento", "zapada.transcription.track_transcription"),
@@ -120,9 +124,10 @@ COMMANDS: dict[str, Command] = {
         "clean-audio <carpeta-obra> [--no-hum] [--no-noise] [--no-clicks] [--mains 50|60] [--amount 0-1]",
         "Limpia el audio original sin IA (zumbido de red, ruido y clics) en un archivo aparte (docs/formats.md)",
         "zapada.works.clean_audio"),
-    "export-work": module_command("export-work <carpeta-obra> --format midi|daw|package --output <archivo> [--no-audio]",
-                                  "MIDI de todas las partes, DAWproject o paquete .zapada de la obra",
-                                  "zapada.works.export_job"),
+    "export-work": module_command(
+        "export-work <carpeta-obra> --format midi|daw|package --output <archivo> [--no-audio]",
+        "MIDI de todas las partes, DAWproject o paquete .zapada de la obra",
+        "zapada.works.export_job"),
     "render-parts": module_command("render-parts <carpeta-obra> [--part <pista>]",
                                    "Audio MIDI de cada parte con el sonido de su instrumento (caché en midi/renders)",
                                    "zapada.audio.part_audio"),
@@ -133,7 +138,8 @@ COMMANDS: dict[str, Command] = {
                                 installers.run_install_tessdata),
     "install-desktop": Command("install-desktop", "Instala el lanzador en el menú de aplicaciones (solo Linux)",
                                installers.run_install_desktop),
-    "update-translations": Command("update-translations", "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
+    "update-translations": Command("update-translations",
+                                   "Extrae los textos de la interfaz y compila el .qm (desarrollo)",
                                    installers.run_update_translations),
 }
 

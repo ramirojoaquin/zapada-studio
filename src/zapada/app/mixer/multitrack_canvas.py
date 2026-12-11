@@ -29,6 +29,7 @@ from PySide6.QtWidgets import QMenu, QToolTip, QWidget
 from zapada.app.mixer.multitrack_lanes import LaneContent, LanePaintingMixin
 from zapada.app.mixer.section_names import section_text
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.gpu import QuadBatch, RhiCanvas, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.audio.playback_clock import PlaybackClock
@@ -316,7 +317,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             is_current = chord.start <= now < chord.end
             if has_cells:
                 left, right = max(rect.x(), x0), min(rect.right(), x1)
-                fill = theme.CHORD_CELL_CURRENT if is_current else (theme.CHORD_CELL_ODD if position % 2 else theme.CHORD_CELL)
+                fill = theme.CHORD_CELL_CURRENT if is_current else (theme.CHORD_CELL_ODD if position % 2
+                                                                    else theme.CHORD_CELL)
                 if right - left > 2:
                     cells.append((left + 1.0, rect.y() + 2.0, right - left - 2.0, rect.height() - 4.0))
                     cell_colors.append(premultiplied(fill))
@@ -511,7 +513,8 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         lines = np.column_stack([xs, np.full(len(xs), rect.y() + inset), np.ones(len(xs)),
                                  np.full(len(xs), rect.height() - inset)])
         batch.add_shapes(lines, premultiplied(theme.DOWNBEAT_COLOR))
-        covered = [(left, right + self._text_width(self._small, label) + ANNOTATION_LABEL_INSET + 6.0 if label else right)
+        covered = [(left,
+                    right + self._text_width(self._small, label) + ANNOTATION_LABEL_INSET + 6.0 if label else right)
                    for _annotation, left, right, label in self._annotation_marks()]
         for position, x in zip(visible.tolist(), xs.tolist(), strict=False):
             if x - last_label > MIN_LABEL_SPACING and not any(left - 4.0 <= x <= right for left, right in covered):
@@ -529,8 +532,7 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         for mark in np.arange(np.ceil(start / step) * step, end + step, step):
             x = round(self.x_of(float(mark))) + 0.5
             batch.add_rect(x, rect.height() - 6.0, 1.0, 6.0, theme.BORDER_STRONG)
-            total = int(mark)
-            self._text(self._bars, f"{total // 60}:{total % 60:02d}", x + 4.0, baseline, theme.TEXT_FAINT)
+            self._text(self._bars, format_clock(float(mark)), x + 4.0, baseline, theme.TEXT_FAINT)
 
     def _add_loop_handles(self, batch: QuadBatch, rect: QRectF) -> None:
         loop = self._shown_loop()

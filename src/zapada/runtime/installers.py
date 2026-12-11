@@ -1,10 +1,10 @@
-"""Instaladores de lo que no viaja con el repositorio: el piano abierto, el modelo de texto de Audiveris, el lanzador del
-escritorio, el entorno de Transkun solo para CPU y las traducciones.
+"""Instaladores de lo que no viaja con el repositorio: el piano abierto, el modelo de texto de Audiveris, el lanzador
+del escritorio, el entorno de Transkun solo para CPU y las traducciones.
 
 Reemplazan a los scripts de bash: corren igual en Linux, Windows y macOS. Las descargas usan el descargador de
-zapada.runtime.model_downloads (varias conexiones por rangos, reintentos, `.part` que se retoma y sha256 antes de dejar el
-archivo en su lugar), sin aria2c ni curl. Compilar sfizz necesita cmake y un compilador de C++, y solo se hace en Linux
-y macOS: en Windows se imprime el paso manual.
+zapada.runtime.model_downloads (varias conexiones por rangos, reintentos, `.part` que se retoma y sha256 antes de dejar
+el archivo en su lugar), sin aria2c ni curl. Compilar sfizz necesita cmake y un compilador de C++, y solo se hace en
+Linux y macOS: en Windows se imprime el paso manual.
 """
 from __future__ import annotations
 
@@ -51,7 +51,8 @@ SFIZZ_FILE = ModelFile(
 SFIZZ_COMMON_OPTIONS = ("-DCMAKE_BUILD_TYPE=Release", "-DSFIZZ_JACK=OFF", "-DSFIZZ_LV2=OFF", "-DSFIZZ_VST=OFF",
                         "-DSFIZZ_PUREDATA=OFF", "-DSFIZZ_TESTS=OFF")
 SFIZZ_WINDOWS_STEP = (
-    "En Windows sfizz no se compila desde acá: bajá el instalador oficial de https://github.com/sfztools/sfizz/releases, "
+    "En Windows sfizz no se compila desde acá: bajá el instalador oficial de "
+    "https://github.com/sfztools/sfizz/releases, "
     "dejá sfizz_render.exe en la carpeta de programas y sfizz.dll en la de bibliotecas (ver docs/formats.md, "
     "Ubicaciones; o apuntá ZAPADA_LIBSFIZZ a la DLL).")
 
@@ -211,9 +212,10 @@ def install_libsfizz(root: Path) -> Path:
 
 
 def install_piano_sound(root: Path | None = None) -> int:
-    """Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en la carpeta del piano (zapada.runtime.locations), el renderizador sfizz_render (BSD-2-Clause,
-    compilado de las fuentes oficiales) en la carpeta de programas y libsfizz en la de bibliotecas (zapada.runtime.locations). Idempotente. Necesita cmake y un
-    compilador de C++ (y Ninja si está) en Linux y macOS; en Windows solo baja el piano y explica el resto."""
+    """Salamander Grand Piano V3 (SFZ, CC-BY 3.0) en la carpeta del piano (zapada.runtime.locations), el renderizador
+    sfizz_render (BSD-2-Clause, compilado de las fuentes oficiales) en la carpeta de programas y libsfizz en la de
+    bibliotecas (zapada.runtime.locations). Idempotente. Necesita cmake y un compilador de C++ (y Ninja si está) en
+    Linux y macOS; en Windows solo baja el piano y explica el resto."""
     root = root or locations.piano_dir()
     root.mkdir(parents=True, exist_ok=True)
     piano = install_salamander(root)
@@ -276,7 +278,8 @@ def update_translations(translations_directory: Path | None = None,
     application_directory = engines.SOURCE_DIR / "zapada" / "app"
     directory = translations_directory or application_directory / "i18n"
     scripts = Path(sys.executable).parent
-    lupdate, lrelease = (shutil.which(name, path=str(scripts)) or name for name in ("pyside6-lupdate", "pyside6-lrelease"))
+    lupdate, lrelease = (shutil.which(name, path=str(scripts)) or name
+                         for name in ("pyside6-lupdate", "pyside6-lrelease"))
     sources = translation_sources(application_directory)
     for code, target_language in targets.items():
         translations = directory / f"zapada_{code}.ts"

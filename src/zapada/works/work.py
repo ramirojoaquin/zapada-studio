@@ -16,6 +16,7 @@ from pathlib import Path
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_json_atomically
 from zapada.runtime import locations
+from zapada.works.media import MediaKind, work_kind
 
 WORK_FILE_NAME = "obra.json"
 VIDEO_DIR_NAME = "Video"
@@ -30,7 +31,7 @@ NOTE_SOURCES = (PIANO_STEM_SOURCE, "audio", *SCORE_NOTE_SOURCES, "midi")
 # The sources the `score` step engraves, in the order it picks one: an imported score already brings its engraving.
 NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCORE_NOTE_SOURCES)
 # Error code of an obra.json that exists but is not a readable JSON object.
-WORK_FILE_UNREADABLE = "package-work-unreadable"
+WORK_FILE_UNREADABLE = "work-file-unreadable"
 # Hexadecimal characters of the work path hash in the name of its Optimize proxies.
 WORK_PATH_HASH_LENGTH = 10
 # The key of zapada.audio.mix_proxy.proxy_key: 12 hexadecimal characters.
@@ -53,12 +54,6 @@ def mix_proxies(root: Path, work_id: str) -> list[Path]:
     """The Optimize proxies of a work, of any configuration."""
     pattern = re.compile(rf"{re.escape(mix_proxy_owner(root, work_id))}-mix-{MIX_PROXY_KEY_PATTERN}\.flac")
     return _proxies_matching(pattern)
-
-
-def legacy_mix_proxies(work_id: str) -> list[Path]:
-    """Optimize proxies named only after the id (`<id>-mix-<key>.flac`). The app no longer reads them: they are dead
-    files of any work with that id, deleted together with the current proxies."""
-    return _proxies_matching(re.compile(rf"{re.escape(work_id)}-mix-{MIX_PROXY_KEY_PATTERN}\.flac"))
 
 
 def _proxies_matching(pattern: re.Pattern) -> list[Path]:
@@ -87,7 +82,8 @@ class WorkPaths:
     @property
     def pending_mode_file(self) -> Path:
         """The mode detected while obra.json does not exist yet (detection runs once the audio is ready while fetch
-        goes on with the video): fetch moves it into obra.json when it writes it (docs/formats.md, "Modo de la obra")."""
+        goes on with the video): fetch moves it into obra.json when it writes it (docs/formats.md, "Modo de la
+        obra")."""
         return self.transcription_dir / "mode.pending.json"
 
     def find_original(self) -> Path | None:
@@ -276,3 +272,21 @@ def load_work(root: str | Path) -> tuple[WorkPaths, dict]:
     """The paths and the obra.json of an existing work; raises CodedError if it is missing or unreadable."""
     paths = WorkPaths(Path(root).expanduser().resolve())
     return paths, require_work_document(paths)
+
+
+def declared_proxy(document: dict) -> Path | None:
+    """The editing proxy obra.json declares (all-intra, instant frame steps), if the file exists."""
+    declared = document.get("proxy")
+    return Path(declared) if declared and Path(declared).is_file() else None
+
+
+def playback_video(paths: WorkPaths, document: dict) -> Path | None:
+    """The video of the work: the proxy if it exists, otherwise the original. None for an audio or MIDI work (obra.json
+    "kind" says so, no probing) or when neither file is there."""
+    if work_kind(document) != MediaKind.VIDEO:
+        return None
+    proxy = declared_proxy(document)
+    if proxy is not None:
+        return proxy
+    original = paths.root / document["original"] if document.get("original") else paths.find_original()
+    return original if original is not None and original.is_file() else None

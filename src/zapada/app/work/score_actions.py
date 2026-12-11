@@ -78,7 +78,8 @@ class ScoreActions(QObject):
             self._export_midi(root, title)
             return
         self._with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
-                         lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
+                         lambda: translate("ScoreActions",
+                                           "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def show_in_view(self, root: Path, title: str, show) -> None:
         """For the viewer of the work: if the score is missing it builds it with the progress dialog and, when it ends
@@ -91,15 +92,16 @@ class ScoreActions(QObject):
         if not musicxml.is_file():
             return None
         notes = paths.notes_file(musicxml.stem) if self.is_score_work(paths) else None
-        return ScoreSources(musicxml, paths.score_dir / f"{musicxml.stem}.tempo.json", paths.midi_file(musicxml.stem), notes,
-                            paths.score_dir / f"{musicxml.stem}.parts.json",
-                            paths.score_dir / f"{musicxml.stem}.sync.json", paths.markers_file)
+        source = musicxml.stem
+        return ScoreSources(musicxml, paths.tempo_file(source), paths.midi_file(source), notes,
+                            paths.parts_file(source),
+                            paths.sync_file(source), paths.markers_file)
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
         """The file of the score: the imported one (a score work) or the one built from the notes."""
         if self.is_score_work(paths):
-            return paths.score_dir / f"{pipeline.imported_score_source(paths)}.{score_format.value}"
-        return paths.score_dir / f"{pipeline.score_source(paths) or pipeline.NOTE_SOURCE_ORDER[0]}.{score_format.value}"
+            return paths.score_file(pipeline.imported_score_source(paths), score_format.value)
+        return paths.score_file(pipeline.default_score_source(paths), score_format.value)
 
     def is_score_work(self, paths: WorkPaths) -> bool:
         return work_kind(pipeline.read_work_document(paths)) == MediaKind.SCORE

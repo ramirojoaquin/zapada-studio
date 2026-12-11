@@ -54,8 +54,8 @@ def set_caption_text(label: QLabel, text: str) -> None:
 
 
 class SwitchRow(QWidget):
-    """Fila con el rótulo a la izquierda y un `ToggleSwitch` a la derecha: el único estilo de interruptor de los paneles.
-    Un clic en el rótulo también lo cambia."""
+    """Fila con el rótulo a la izquierda y un `ToggleSwitch` a la derecha: el único estilo de interruptor de los
+    paneles. Un clic en el rótulo también lo cambia."""
 
     toggled = Signal(bool)
 

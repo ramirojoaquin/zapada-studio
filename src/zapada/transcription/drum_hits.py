@@ -393,7 +393,8 @@ def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
 
 
 def hits_to_notes(hits: list[DrumHit], reference_dbfs: float) -> list[dict]:
-    """Notas de notes.json para los golpes de una pista: cada una dura hasta el golpe siguiente, como mucho HIT_SECONDS."""
+    """Notas de notes.json para los golpes de una pista: cada una dura hasta el golpe siguiente, como mucho
+    HIT_SECONDS."""
     ordered = sorted(hits, key=lambda hit: hit.start)
     notes = []
     for index, hit in enumerate(ordered):

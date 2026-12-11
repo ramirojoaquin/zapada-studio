@@ -35,7 +35,8 @@ def make_sources(tmp_path: Path, channels: int) -> tuple[dict[str, StemSource], 
     tones = {"sax": write_tone(tmp_path / "sax.wav", 330.0, channels),
              "rest": write_tone(tmp_path / "rest.wav", 110.0, channels),
              "guitar": write_tone(tmp_path / "guitar.wav", 220.0, channels)}
-    soundfile.write(str(tmp_path / "other.wav"), np.stack([tones["sax"] + tones["rest"] + tones["guitar"]] * channels, axis=1),
+    soundfile.write(str(tmp_path / "other.wav"),
+                    np.stack([tones["sax"] + tones["rest"] + tones["guitar"]] * channels, axis=1),
                     SAMPLE_RATE, subtype="FLOAT")
     files = {"other": "other.wav", "other/wind": "sax.wav", "other/saxophone": "sax.wav", "guitar": "guitar.wav",
              "other/electric-guitar": "guitar.wav"}

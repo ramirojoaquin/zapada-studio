@@ -138,7 +138,8 @@ def tempo_map_from_alignment(reference: ScoreReference, alignment: Alignment, ta
     measures: list[tuple[int, int]] = []
     for measure in reference.measures:
         measures.append((len(positions), measure.numerator))
-        positions.extend(measure.offset + measure.length * step / measure.numerator for step in range(measure.numerator))
+        positions.extend(measure.offset + measure.length * step / measure.numerator
+                         for step in range(measure.numerator))
     last = reference.measures[-1]
     positions.append(last.offset + last.length)
     times = map_score_to_time(positions, alignment.anchors_score, alignment.anchors_time)
@@ -217,7 +218,8 @@ def tempo_map_from_beat_tracker(notes: list[dict], beats: list[float], downbeats
     starts = measure_starts(fitted, downbeats)
     last_beat = int(np.ceil(max(beat_position(note["end"], fitted) for note in notes)))
     measures = measure_lengths([start for start in starts if start < last_beat], last_beat)
-    details = {"alignment": None, "downbeats_used": 0, "typical_measure_beats": int(median(length for _, length in measures))}
+    details = {"alignment": None, "downbeats_used": 0,
+               "typical_measure_beats": int(median(length for _, length in measures))}
     return TempoMap(source, fitted, measures, list(range(1, len(measures) + 1)), None, details)
 
 

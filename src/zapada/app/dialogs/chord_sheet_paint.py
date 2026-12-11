@@ -47,7 +47,8 @@ class SheetRow:
 
 
 class SheetLayout:
-    """Las filas de la hoja para un ancho dado, con la fuente de la letra (`font`) y la de los acordes (`chord_font`)."""
+    """Las filas de la hoja para un ancho dado, con la fuente de la letra (`font`) y la de los acordes
+    (`chord_font`)."""
 
     def __init__(self, sheet: Sequence[SheetSection], options: ChordOptions, name_of: Callable[[Section], str],
                  title: str, capo_label: str, width: float, font: QFont,

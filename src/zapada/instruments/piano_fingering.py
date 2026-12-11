@@ -79,8 +79,8 @@ event_cost_of = cache(_build_event_cost)
 
 @cache
 def move_cost(first_finger: int, second_finger: int, distance: int) -> float:
-    """Costo de pasar de un dedo al otro cuando la altura se mueve `distance` semitonos (en el espacio espejado: positivo
-    es hacia donde crecen los números de dedo)."""
+    """Costo de pasar de un dedo al otro cuando la altura se mueve `distance` semitonos (en el espacio espejado:
+    positivo es hacia donde crecen los números de dedo)."""
     steps = abs(distance)
     if distance == 0:
         return REPEATED_NOTE_SAME_FINGER_COST if first_finger == second_finger else REPEATED_NOTE_OTHER_FINGER_COST

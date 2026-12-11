@@ -40,7 +40,8 @@ def test_un_desafio_que_no_se_reconoce_es_un_error_de_captcha():
 
 def test_el_diagnostico_no_trae_rutas_personales_ni_variables_de_entorno(monkeypatch):
     monkeypatch.setenv("ZAPADA_SECRETO_DE_PRUEBA", "valor-que-no-debe-salir")
-    monkeypatch.setattr(problem_report, "read_gpu", lambda: {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"})
+    monkeypatch.setattr(problem_report, "read_gpu",
+                        lambda: {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"})
     diagnostics = problem_report.collect_diagnostics()
     assert set(diagnostics) == {"app_version", "os", "python", "pyside6", "gpu", "torch", "engines"}
     assert diagnostics["gpu"] == {"backend": "rocm", "name": "GPU de prueba", "driver": "1.2"}
@@ -71,7 +72,8 @@ def test_sin_gpu_el_diagnostico_sigue_funcionando(monkeypatch):
     ("2.14.1+cu126", "NVIDIA GeForce GPU NVIDIA de 8 GB, 595.71", "cuda"),
     ("2.14.1+rocm7.14", json.dumps({"card0": {"Card Series": "AMD Radeon RX 7900 XTX"}}), "rocm"),
     ("2.14.1+xpu", json.dumps({"device_list": [{"device_name": "Intel Arc A770"}]}), "xpu")])
-def test_el_diagnostico_dice_el_backend_y_el_nombre_de_la_placa_de_cada_marca(monkeypatch, build, tool_output, expected_backend):
+def test_el_diagnostico_dice_el_backend_y_el_nombre_de_la_placa_de_cada_marca(
+        monkeypatch, build, tool_output, expected_backend):
     monkeypatch.setattr(problem_report.device, "read_torch_build", lambda: build)
     monkeypatch.setattr(problem_report.device, "run_tool", lambda command: tool_output)
     gpu = problem_report.collect_diagnostics()["gpu"]
@@ -166,7 +168,9 @@ def test_anonymize_falls_back_to_the_home_name_when_the_system_has_no_user_entry
 def test_anonymize_ignores_the_case_of_the_home_on_windows(monkeypatch):
     monkeypatch.setattr(problem_report.sys, "platform", "win32")
     monkeypatch.setattr(problem_report.getpass, "getuser", lambda: "someone-else")
-    monkeypatch.setattr(problem_report.Path, "home", classmethod(lambda cls: type("Home", (), {"name": "Ana", "__str__": lambda self: "C:\\Users\\Ana"})()))
+    monkeypatch.setattr(problem_report.Path, "home",
+                        classmethod(lambda cls: type("Home", (),
+                                                     {"name": "Ana", "__str__": lambda self: "C:\\Users\\Ana"})()))
     assert problem_report.anonymize("error en c:\\users\\ana\\obra.json") == "error en ~\\obra.json"
 
 

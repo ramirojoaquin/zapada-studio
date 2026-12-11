@@ -21,11 +21,13 @@ from zapada.files import write_text_atomically
 
 logger = logging.getLogger(__name__)
 
-# Cada sistema nombra su carpeta como acostumbra: minúsculas con guion en Linux, el nombre del producto en Windows y macOS.
+# Cada sistema nombra su carpeta como acostumbra: minúsculas con guion en Linux, el nombre del producto en Windows y
+# macOS.
 LINUX_APPLICATION_NAME = "zapada-studio"
 DESKTOP_APPLICATION_NAME = "Zapada Studio"
 APPLICATION_NAME = LINUX_APPLICATION_NAME if sys.platform.startswith("linux") else DESKTOP_APPLICATION_NAME
-OTHER_APPLICATION_NAME = DESKTOP_APPLICATION_NAME if APPLICATION_NAME == LINUX_APPLICATION_NAME else LINUX_APPLICATION_NAME
+OTHER_APPLICATION_NAME = (DESKTOP_APPLICATION_NAME if APPLICATION_NAME == LINUX_APPLICATION_NAME
+                          else LINUX_APPLICATION_NAME)
 LIBRARY_FOLDER_NAME = "Zapada Studio"
 PROJECTS_FOLDER_NAME = "Projects"
 QUICK_FOLDER_NAME = "Quick"
@@ -173,7 +175,8 @@ def write_configured_paths(paths: Mapping[str, Path], environ: Mapping[str, str]
             raise ValueError(f"La ubicación {key} debe ser una ruta absoluta: {value}")
     target = config_file(environ)
     target.parent.mkdir(parents=True, exist_ok=True)
-    lines = [f"[{PATHS_TABLE}]"] + [f"{key} = {json.dumps(str(value), ensure_ascii=False)}" for key, value in paths.items()]
+    lines = [f"[{PATHS_TABLE}]"] + [f"{key} = {json.dumps(str(value), ensure_ascii=False)}"
+                                    for key, value in paths.items()]
     write_text_atomically(target, "\n".join(lines) + "\n")
     return target
 
@@ -191,8 +194,8 @@ def update_configured_paths(changes: Mapping[str, Path | None], environ: Mapping
 
 
 def environment_for_engines(environ: Mapping[str, str] | None = None) -> dict[str, str]:
-    """Cada ubicación resuelta en su variable `ZAPADA_*`, más `HF_HOME` y `TORCH_HOME` (salvo que el entorno ya traiga los suyos): lo que reciben los procesos de
-    los motores para leer la misma configuración que la app."""
+    """Cada ubicación resuelta en su variable `ZAPADA_*`, más `HF_HOME` y `TORCH_HOME` (salvo que el entorno ya traiga
+    los suyos): lo que reciben los procesos de los motores para leer la misma configuración que la app."""
     resolve_location = _resolver(environ)
     resolved = {location.variable: str(resolve_location(location.key)) for location in LOCATIONS}
     environment = os.environ if environ is None else environ

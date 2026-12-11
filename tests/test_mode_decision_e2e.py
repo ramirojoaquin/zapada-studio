@@ -17,12 +17,12 @@ from test_instrument_modes_e2e import import_with_mode
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
-from zapada.app.library.import_session import ModeQuestion
-from zapada.app.library.library_view import NewWorkDialog
-from zapada.app.library.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.player.audio_preview import PREVIEW_SECONDS, centered_start
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.mode_decision_dialog import PAGE_CHOOSING, PAGE_DETECTED
 from zapada.app.work import work_loader
 from zapada.works import library, pipeline
 from zapada.works.modes import (
@@ -245,7 +245,8 @@ def test_a_doubtful_detection_asks_listens_10_seconds_and_runs_the_shared_steps_
     assert decision.headline.text() == "It looks like Band, but it could be an orchestra."
     assert "55 % like a band and 45 % like an orchestra" in decision.reason.text()
     assert decision.notice.text() == "Meanwhile, the steps that serve both are already running."
-    assert panel.message.text() == "It is not clear whether it is a band or an orchestra. It is waiting for your decision."
+    assert panel.message.text() == ("It is not clear whether it is a band or an orchestra. "
+                                    "It is waiting for your decision.")
     analyze = next(job for job in session.jobs if job.stage == "analyze")
     assert analyze.is_active, "el análisis, común a banda y orquesta, ya está en la cola"
     assert "separate-stems" not in stages(session) and "transcribe-audio" not in stages(session)

@@ -25,7 +25,8 @@ FORMAT_VERSION = 1
 
 @dataclass(frozen=True)
 class ObservedPeak:
-    """El mayor pico visto de un paso: VRAM y RAM en MB, y los segundos de audio de la obra con la que se vio la VRAM."""
+    """El mayor pico visto de un paso: VRAM y RAM en MB, y los segundos de audio de la obra con la que se vio la
+    VRAM."""
 
     vram_mb: int
     ram_mb: int

@@ -126,7 +126,8 @@ def exported_samples(path: Path, sample_rate: int = 44_100) -> np.ndarray:
 
 
 def band_level(samples: np.ndarray, start: float, end: float, sample_rate: int = 44_100) -> float:
-    """The amplitude of the recorded tone (880 Hz) between `start` and `end`: no track of the work sounds at that frequency."""
+    """The amplitude of the recorded tone (880 Hz) between `start` and `end`: no track of the work sounds at that
+    frequency."""
     segment = samples[round(start * sample_rate):round(end * sample_rate)]
     time = np.arange(len(segment)) / sample_rate
     return float(abs(np.sum(segment * np.exp(-2j * np.pi * TONE_HZ * time))) * 2 / max(len(segment), 1))

@@ -31,8 +31,9 @@ EVENT_NOTE_ON = 2
 # fuente): se cortan las notas y se sigue desde ahí sin tocar lo salteado. Por debajo, son correcciones del reloj.
 BACKWARD_TOLERANCE_SECONDS = 0.05
 FORWARD_JUMP_SECONDS = 0.25
-# sfizz deja el piano abierto unos 15 dB por debajo del máximo, y el WAV renderizado sale normalizado a -1 dBFS:
-# este factor (+8 dB) acerca el nivel de pico de los dos caminos y deja margen para los pasajes densos (el recorte final protege).
+# sfizz deja el piano abierto unos 15 dB por debajo del máximo, y el WAV renderizado sale normalizado a -1 dBFS: este
+# factor (+8 dB) acerca el nivel de pico de los dos caminos y deja margen para los pasajes densos (el recorte final
+# protege).
 LIVE_OUTPUT_GAIN = 2.5
 LOWEST_MIDI_NOTE = 0
 HIGHEST_MIDI_NOTE = 127
@@ -308,13 +309,3 @@ class LivePianoEngine:
         np.multiply(self._right[:frames], ramp, out=output[:, 1])
         np.clip(output, -1.0, 1.0, out=output)
 
-
-def render_offline(engine: LivePianoEngine, clock, seconds: float, start_stamp: float = 0.0) -> np.ndarray:
-    """Renderiza `seconds` de tiempo real por la misma ruta que el hilo de audio, bloque a bloque, con el reloj
-    corriendo desde `start_stamp`. Para pruebas, mediciones y para escuchar el resultado sin abrir un dispositivo."""
-    frames = round(seconds * engine.sample_rate)
-    output = np.zeros((frames, 2), dtype=np.float32)
-    block = engine.max_block_frames
-    for first in range(0, frames, block):
-        engine.render(output[first:first + block], start_stamp + first / engine.sample_rate)
-    return output

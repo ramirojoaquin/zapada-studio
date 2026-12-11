@@ -77,7 +77,8 @@ def test_every_tool_is_one_click_away_and_visible_at_1500_by_900(qtbot, window, 
     for control in (tools.metronome_chip, tools.options_button, tools.count_in_chip, tools.record_button,
                     tools.tuner_button, view.transport.tuning_control.chip, view.transport.play_button):
         assert control.isVisible() and control.width() > 0, control.objectName()
-        assert frame.contains(QRect(control.mapToGlobal(control.rect().topLeft()), control.size())), control.objectName()
+        assert frame.contains(QRect(control.mapToGlobal(control.rect().topLeft()),
+                                    control.size())), control.objectName()
 
     click(tools.metronome_chip)
     assert view.controller.click_settings().is_enabled and tools.metronome_chip.isChecked()

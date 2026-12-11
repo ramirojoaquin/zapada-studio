@@ -268,3 +268,11 @@ def test_step_cost_and_vram_needed_agree_on_the_mega_extra_and_use_given_observa
     assert cost.vram_mb == budget.vram_needed_mb(budget.MEGA_STAGE, 10, observed)
     assert cost.vram_mb == 20_000 + 2 * budget.MEGA_SLOT_VRAM_MB
     assert cost.ram_mb == 9_000
+
+
+def test_the_gpu_lock_is_the_configured_file_or_the_one_in_the_cache(tmp_path):
+    configured = tmp_path / "shared.lock"
+    assert budget.gpu_lock_file({budget.GPU_LOCK_VARIABLE: str(configured)}) == configured
+    cache = tmp_path / "cache"
+    assert budget.gpu_lock_file({"ZAPADA_CACHE_DIR": str(cache), "ZAPADA_CONFIG_DIR": str(tmp_path)}) == \
+        cache / budget.GPU_LOCK_NAME

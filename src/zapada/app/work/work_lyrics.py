@@ -37,9 +37,6 @@ else:
 
 logger = logging.getLogger(__name__)
 
-PROVIDED_FILE_NAME = "provided.json"
-
-
 class WorkLyricsMixin(WorkViewHost):
     """The lyrics actions of WorkView."""
 
@@ -163,7 +160,7 @@ class WorkLyricsMixin(WorkViewHost):
         try:
             if language != known_language:
                 pipeline.record_lyrics_language(self.paths, language)
-            write_provided(self.paths.lyrics_file.parent / PROVIDED_FILE_NAME, provided)
+            write_provided(self.paths.provided_lyrics_file, provided)
         except (CodedError, OSError) as error:
             self._report_lyrics_error(error)
             return

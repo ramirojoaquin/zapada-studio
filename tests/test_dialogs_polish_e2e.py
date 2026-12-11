@@ -17,7 +17,8 @@ from zapada.app.dialogs.audio_export_dialog import AudioExportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.i18n import install_language
 from zapada.app.library.import_search import looks_like_url
-from zapada.app.library.library_view import LibraryView, NewWorkDialog
+from zapada.app.library.library_view import LibraryView
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.ui.controls import ElidedLabel
 from zapada.app.ui.data_names import track_name
@@ -158,7 +159,7 @@ def test_the_import_queue_shows_the_progress_of_the_running_import(qtbot, import
     assert queue_strip.progress_track is not None
     session.overall_fraction = lambda: 0.4
     session.changed.emit()
-    assert queue_strip.progress_label.text() == "40 %"
+    assert queue_strip.progress_label.text() == "40%"
 
 
 def test_the_empty_library_offers_the_new_work_and_open_local_buttons(qtbot):

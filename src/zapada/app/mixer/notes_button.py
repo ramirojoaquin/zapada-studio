@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.errors import NO_ERROR, ErrorInfo
@@ -94,7 +95,7 @@ class TrackNotesButton(IconButton):
         if state.status == NotesStatus.TRANSCRIBING:
             if state.fraction is None:
                 return self.tr("Transcribing: waiting for its turn in the Jobs panel")
-            return self.tr("Transcribing: {percent} %").format(percent=round(state.fraction * 100))
+            return self.tr("Transcribing: {percent}").format(percent=format_percent(state.fraction))
         if state.status == NotesStatus.FAILED:
             return self.tr("The transcription failed: {error}\nClick to try again.").format(
                 error=error_text(state.error))

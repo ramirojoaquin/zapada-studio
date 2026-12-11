@@ -224,7 +224,8 @@ def test_the_strip_lists_only_what_runs_or_waits_in_other_works(panel, work_path
     other_job.status, other_job.started_at = JobStatus.RUNNING, panel.queue.clock()
     panel.queue._consume(other_job,
                          '@@zapada-progress {"event": "plan", "steps": [{"id": "transcribe", "weight": 1}]}\n'
-                         '@@zapada-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, "unit": "blocks"}\n',
+                         '@@zapada-progress {"event": "progress", "step": "transcribe", "done": 40, "total": 100, '
+                         '"unit": "blocks"}\n',
                          is_final=False)
     assert panel.other_works.isVisible()
     [button] = panel.other_works.buttons.values()
@@ -282,3 +283,16 @@ def test_there_is_no_activity_column_and_the_steps_take_the_whole_width(panel, w
     QApplication.processEvents()
     assert not hasattr(panel, "activity") and not hasattr(panel, "splitter")
     assert panel.pipeline_view.width() > panel.width() * 0.9
+
+
+def test_the_hidden_steps_view_reads_the_disk_only_when_it_shows_again(panel, work_paths, monkeypatch):
+    panel.set_work(work_paths.root, "Nocturno")
+    view = panel.pipeline_view
+    refreshes = []
+    original = view.refresh
+    monkeypatch.setattr(view, "refresh", lambda: refreshes.append(1) or original())
+    panel.hide()
+    panel.queue.enqueue("Analyze", ["analyze", str(work_paths.root)], work_paths.root, "analyze")
+    assert refreshes == [] and view.is_stale
+    panel.show()
+    assert refreshes and view.rows["analyze"].status.text() == "Queued"

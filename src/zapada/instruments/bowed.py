@@ -2,8 +2,8 @@
 
 Modelo por semitonos: en la 1.ª posición el 1.º, 2.º, 3.º y 4.º dedo caen a 2, 4, 5 y 7 semitonos de la cuerda al aire
 (la escala de sol en la cuerda de sol, las cintas guía), y cada dedo también medio tono más abajo o más arriba
-(`FINGER_REACH`), como el do natural en la cuerda de la. Cada posición sube la mano dos semitonos. Es una aproximación de tocabilidad;
-a revisar con un músico.
+(`FINGER_REACH`), como el do natural en la cuerda de la. Cada posición sube la mano dos semitonos. Es una aproximación
+de tocabilidad; a revisar con un músico.
 
 La elección es un camino de menor costo sobre toda la melodía (programación dinámica, igual que las cuerdas con
 trastes): cada nota tiene sus posiciones posibles, y el costo suma el uso de cada posición, el cambio de posición de la

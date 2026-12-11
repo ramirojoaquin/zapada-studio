@@ -51,7 +51,8 @@ PAPER_PALETTE = SheetPalette(QColor("#ffffff"), QColor("#111111"), QColor("#a35c
 
 @dataclass(frozen=True)
 class SheetSource:
-    """Lo que la hoja necesita de la obra: título, letra, acordes, secciones, grilla de compases y tonalidad del audio."""
+    """Lo que la hoja necesita de la obra: título, letra, acordes, secciones, grilla de compases y tonalidad del
+    audio."""
 
     title: str = ""
     lyric_lines: Sequence[LyricLine] = ()
@@ -145,7 +146,8 @@ class ChordSheetDialog(QDialog):
         self.capo_stepper.setObjectName("SheetCapo")
         bind_call(self.capo_stepper, lambda: self.capo_stepper.set_caption(translate("ChordSheet", "Capo")))
         self.capo_stepper.step_requested.connect(lambda step: self.set_capo(self.capo + step))
-        enable_reset_on_right_click(self.capo_stepper, lambda: self.set_capo(0), lambda: translate("ChordSheet", "none"))
+        enable_reset_on_right_click(self.capo_stepper, lambda: self.set_capo(0),
+                                    lambda: translate("ChordSheet", "none"))
         self.capo_stepper.set_value_text(translate("ChordSheet", "No capo"), True)
         self.style_control = SegmentedControl()
         self.style_control.setObjectName("SheetStyle")

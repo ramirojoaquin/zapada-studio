@@ -15,8 +15,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, Q
 
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, display_keys
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.tasks.job_widgets import small_button
 from zapada.app.ui import theme
+from zapada.app.ui.controls import small_button
 from zapada.app.ui.data_names import instrument_name as translated_instrument_name
 from zapada.app.ui.data_names import unit_name
 from zapada.app.ui.icons import icon
@@ -79,7 +79,8 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       WOODWIND_VIEWER: ("alto-sax", "woodwind"), VALVES_VIEWER: ("trumpet-bb", "brass"),
                       SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
                       BANDONEON_VIEWER: ("bandoneon", "keyboard"),
-                      BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"), DRUM_VIEWER: ("drum-kit", "percussion"),
+                      BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"),
+                      DRUM_VIEWER: ("drum-kit", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
 # Viewers without an instrument sheet: their icon is one of the interface.
 VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}

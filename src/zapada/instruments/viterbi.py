@@ -1,4 +1,5 @@
-"""Camino de menor costo sobre eventos (Viterbi). Lo usan las cuerdas con trastes y las cuerdas frotadas. Lógica pura."""
+"""Camino de menor costo sobre eventos (Viterbi). Lo usan las cuerdas con trastes y las cuerdas frotadas. Lógica
+pura."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence

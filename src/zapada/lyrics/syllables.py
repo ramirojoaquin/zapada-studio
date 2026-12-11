@@ -108,7 +108,8 @@ def syllabify_word(word: str) -> list[str]:
 
 
 def syllabify_token(token: str) -> list[str]:
-    """Sílabas de un token con puntuación pegada: la puntuación inicial va a la primera sílaba y la final a la última."""
+    """Sílabas de un token con puntuación pegada: la puntuación inicial va a la primera sílaba y la final a la
+    última."""
     match = TOKEN.match(token)
     leading, core, trailing = match.groups()
     pieces = syllabify_word(core) if core else [core]

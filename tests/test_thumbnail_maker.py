@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.library.library_view import LibraryModel
 from zapada.app.library.thumbnails import ThumbnailMaker
+from zapada.files import is_partial_file
 from zapada.works import library
 
 
@@ -21,4 +22,5 @@ def test_an_ffmpeg_that_cannot_start_moves_on_to_the_next_thumbnail(qtbot, tmp_p
     entries = [video_entry(tmp_path / "a"), video_entry(tmp_path / "b")]
     maker.request(entries)
     qtbot.waitUntil(lambda: maker.process is None and maker.current is None and not maker.pending, timeout=5000)
-    assert not library.partial_thumbnail(library.thumbnail_file(entries[0].paths)).exists()
+    folder = library.thumbnail_file(entries[0].paths).parent
+    assert not any(is_partial_file(path.name) for path in folder.iterdir())

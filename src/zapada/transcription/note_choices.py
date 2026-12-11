@@ -1,9 +1,9 @@
 """Sensibilidad y motor elegidos por pista: los candidatos de cada motor con su puntaje de presencia y la
 reescritura de las notas activas desde ellos (docs/formats.md, "Candidatos por motor").
 
-El umbral de presencia (zapada.transcription.note_presence) puntúa cada nota en vez de descartarla; acá se guarda todo lo que dio el
-motor y se elige qué notas se ven con una sensibilidad, sin volver a transcribir. Liviano a propósito (sin audio ni
-modelos): lo usan la etapa transcribe-track y la app, que mueve el deslizador en vivo.
+El umbral de presencia (zapada.transcription.note_presence) puntúa cada nota en vez de descartarla; acá se guarda todo
+lo que dio el motor y se elige qué notas se ven con una sensibilidad, sin volver a transcribir. Liviano a propósito (sin
+audio ni modelos): lo usan la etapa transcribe-track y la app, que mueve el deslizador en vivo.
 """
 from __future__ import annotations
 

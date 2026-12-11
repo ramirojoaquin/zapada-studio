@@ -4,7 +4,8 @@ de una imagen, cuánto reparó la lectura óptica. Lo escribe engines/omr y lo l
 {"tempo": {"bpm": 55.0, "source": "word", "word": "adagio"},
  "repair": {"measures_repaired": 3, "tuplets_inferred": 12, "tuplets_completed": 0, "notes_cut": 0}}
 
-`repair` es null en la notación digital (MusicXML, MuseScore...), que no se lee ópticamente. Contrato en docs/formats.md."""
+`repair` es null en la notación digital (MusicXML, MuseScore...), que no se lee ópticamente. Contrato en
+docs/formats.md."""
 from __future__ import annotations
 
 import json

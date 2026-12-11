@@ -13,7 +13,8 @@ from zapada.app.work import work_view_host
 from zapada.app.work.work_view import WorkView
 from zapada.app.work.work_view_host import WorkViewHost
 
-MIXIN_CLASSES = [base for base in WorkView.__mro__ if base.__name__.startswith("Work") and base.__name__.endswith("Mixin")]
+MIXIN_CLASSES = [base for base in WorkView.__mro__ if base.__name__.startswith("Work")
+                 and base.__name__.endswith("Mixin")]
 
 
 def _host_members() -> set[str]:

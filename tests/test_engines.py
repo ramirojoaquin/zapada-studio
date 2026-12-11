@@ -1,4 +1,5 @@
-"""The engine table and what the run.sh scripts used to do: interpreters, environments, validations, exit codes and signals."""
+"""The engine table and what the run.sh scripts used to do: interpreters, environments, validations, exit codes and
+signals."""
 from __future__ import annotations
 
 import os
@@ -33,7 +34,8 @@ def test_an_engine_is_available_if_its_modules_exist_or_the_other_python_exists(
 
 
 def test_the_engine_variable_replaces_the_app_python():
-    assert engines.ENGINES["lyrics"].interpreter({engines.ENGINE_INTERPRETER_VARIABLE: "/otro/python"}) == Path("/otro/python")
+    environ = {engines.ENGINE_INTERPRETER_VARIABLE: "/otro/python"}
+    assert engines.ENGINES["lyrics"].interpreter(environ) == Path("/otro/python")
 
 
 def test_the_cli_is_launched_with_the_same_app_python():
@@ -121,7 +123,8 @@ def test_cancellation_is_forwarded_to_the_engine_and_its_end_is_awaited():
 
 @pytest.mark.skipif(sys.platform == "win32", reason="signals between processes are POSIX")
 def test_an_engine_killed_by_a_signal_exits_with_128_plus_the_signal():
-    assert engines.run_invocation(python_invocation("import os, signal; os.kill(os.getpid(), signal.SIGKILL)")) == 128 + 9
+    invocation = python_invocation("import os, signal; os.kill(os.getpid(), signal.SIGKILL)")
+    assert engines.run_invocation(invocation) == 128 + 9
 
 
 def test_the_work_folder_requires_exactly_one_argument(capsys, tmp_path):
@@ -205,8 +208,10 @@ def test_lyrics_accept_the_flag_to_override_the_corrected_text_and_pass_it_to_th
     monkeypatch.setattr(engines, "run_invocation", lambda invocation: seen.append(invocation.command[2:]) or 0)
     assert engines.run_lyrics([str(tmp_path), "--provided", "--replace-edited"]) == 0
     assert engines.run_lyrics([str(tmp_path), "--replace-edited"]) == 0
-    assert seen == [[str(tmp_path.resolve()), "--provided", "--replace-edited"], [str(tmp_path.resolve()), "--replace-edited"]]
-    assert engines.run_lyrics([str(tmp_path), "--replace-edited", "--replace-edited", "--provided", "x"]) == engines.EXIT_FAILURE
+    assert seen == [[str(tmp_path.resolve()), "--provided", "--replace-edited"],
+                    [str(tmp_path.resolve()), "--replace-edited"]]
+    assert engines.run_lyrics([str(tmp_path), "--replace-edited", "--replace-edited", "--provided",
+                               "x"]) == engines.EXIT_FAILURE
 
 
 GRANDCHILD_ENGINE = (

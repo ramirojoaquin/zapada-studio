@@ -1,6 +1,6 @@
-"""Arranque real de la app por su punto de entrada (`python -m zapada app`), sin ventana: todos los paquetes se importan,
-la ventana principal se arma, el bucle de eventos corre y el piano en vivo termina de cargar (o avisa que no está), sin
-ningún error en el camino."""
+"""Arranque real de la app por su punto de entrada (`python -m zapada app`), sin ventana: todos los paquetes se
+importan, la ventana principal se arma, el bucle de eventos corre y el piano en vivo termina de cargar (o avisa que no
+está), sin ningún error en el camino."""
 import os
 import subprocess
 import sys

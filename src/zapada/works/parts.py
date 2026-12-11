@@ -56,21 +56,21 @@ REASON_SILENT = "track-silent"
 REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
 REASON_TRACK_MISSING = "track-missing"
 REASON_LINE = "track-is-line"
+REASON_AUDIO_MISSING = "audio-missing"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Part:
     """A row of the Part menu. `reason` is the error code of why it cannot be transcribed (empty if it can); `stage` is
     the stage that transcribes it and `notes_source` the source of its notes (docs/formats.md). A curated unit carries
     its name (`name`), its catalog family (`family`) and the unit itself (`unit`), used to show its name in the current
-    language; the tracks of stems.json leave them empty. Built with keywords: positions are easy to swap."""
+    language; the tracks of stems.json leave them empty."""
 
     track: str
     suggested_instrument: str
     instrument: str
     notes_source: str
     has_notes: bool
-    can_transcribe: bool
     reason: str
     stage: str
     name: str = ""
@@ -81,13 +81,17 @@ class Part:
     line: int = 0
     section_unit: CuratedUnit | None = None
 
+    @property
+    def can_transcribe(self) -> bool:
+        return not self.reason
+
 
 def mix_part(paths: WorkPaths) -> Part:
     """The only part of a work without separation: the best notes there are of the mix."""
     source = next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), "audio")
     return Part(track=MIX_PART, suggested_instrument=PIANO_INSTRUMENT, instrument=PIANO_INSTRUMENT, notes_source=source,
-                has_notes=paths.notes_file(source).is_file(), can_transcribe=paths.audio_file.is_file(), reason="",
-                stage=TRANSCRIBE_AUDIO_STAGE)
+                has_notes=paths.notes_file(source).is_file(),
+                reason="" if paths.audio_file.is_file() else REASON_AUDIO_MISSING, stage=TRANSCRIBE_AUDIO_STAGE)
 
 
 def listed_tracks(manifest: stems.StemsManifest) -> list[str]:
@@ -132,11 +136,11 @@ def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dic
     if track == stems.PIANO_STEM:
         has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()
         return Part(track=track, suggested_instrument=suggested, instrument=suggested, notes_source=PIANO_STEM_SOURCE,
-                    has_notes=has_notes, can_transcribe=not reason, reason=reason,
+                    has_notes=has_notes, reason=reason,
                     stage=PIANO_STEM_TRANSCRIPTION_STAGE)
     instrument, choice = resolve_instrument(transcribed.get(track, {}), suggested)
     return Part(track=track, suggested_instrument=suggested, instrument=instrument, notes_source=track_source(track),
-                has_notes=track_notes_file(paths, track).is_file(), can_transcribe=not reason, reason=reason,
+                has_notes=track_notes_file(paths, track).is_file(), reason=reason,
                 stage=STAGE_ID, instrument_choice=choice)
 
 
@@ -146,7 +150,7 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
     reason = "" if (paths.stems_dir / unit.file).is_file() else REASON_TRACK_MISSING
     return Part(track=unit.key, suggested_instrument=suggested, instrument=instrument,
                 notes_source=track_source(unit.key), has_notes=track_notes_file(paths, unit.key).is_file(),
-                can_transcribe=not reason, reason=reason, stage=STAGE_ID, name=unit.name, family=unit.family,
+                reason=reason, stage=STAGE_ID, name=unit.name, family=unit.family,
                 unit=unit, instrument_choice=choice)
 
 
@@ -173,7 +177,7 @@ def line_parts(paths: WorkPaths, section: Part, transcribed: dict) -> list[Part]
                    and entry["origin"].get("section") == section.track)
     return [Part(track=track, suggested_instrument=section.instrument, instrument=section.instrument,
                  notes_source=track_source(track), has_notes=track_notes_file(paths, track).is_file(),
-                 can_transcribe=False, reason=REASON_LINE, stage=STAGE_ID, family=section.family,
+                 reason=REASON_LINE, stage=STAGE_ID, family=section.family,
                  instrument_choice=section.instrument_choice, section=section.track, line=line,
                  section_unit=section.unit)
             for line, track in lines]

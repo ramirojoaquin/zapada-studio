@@ -151,13 +151,13 @@ class FakeMixPlayer(QObject):
     def _track(self, track_id: str) -> TrackSettings:
         return self.state.tracks.setdefault(track_id, TrackSettings())
 
-    def set_track_gain(self, track_id: str, gain: float) -> None:
-        self._track(track_id).volume_percent = round(gain * 100)
-        self._changed("set_track_gain", track_id, gain, slider=volume_slider(track_id))
+    def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
+        self._track(track_id).volume_percent = round(volume_percent)
+        self._changed("set_track_volume_percent", track_id, volume_percent, slider=volume_slider(track_id))
 
-    def set_track_pan(self, track_id: str, pan: float) -> None:
-        self._track(track_id).pan_percent = round(pan * 100)
-        self._changed("set_track_pan", track_id, pan, slider=pan_slider(track_id))
+    def set_track_pan_percent(self, track_id: str, pan_percent: float) -> None:
+        self._track(track_id).pan_percent = round(pan_percent)
+        self._changed("set_track_pan_percent", track_id, pan_percent, slider=pan_slider(track_id))
 
     def set_track_eq(self, track_id: str, band: str, value: float) -> None:
         field_names = {"low": "low_db", "mid": "mid_db", "mid_hz": "mid_hz", "high": "high_db",
@@ -203,7 +203,8 @@ class FakeMixPlayer(QObject):
         self.state.expanded = list(track_ids)
         self._changed("set_expanded_tracks", tuple(track_ids))
 
-    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los picos.
+    # El doble manda sus niveles a mano: se comporta como una mezcla que suena, así la sección no deriva niveles de los
+    # picos.
     is_mix_sounding = True
     volume_percent = 100
 

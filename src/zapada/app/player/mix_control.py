@@ -345,16 +345,16 @@ class MixControlMixin:
         (TRK-05). It does not depend on what is heard (Original, MIDI or Both)."""
         return not self._take_files and is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
 
-    def set_track_gain(self, track_id: str, gain: float) -> None:
-        """Volume of a track, from 0 to 1."""
-        percent = round(max(0.0, min(1.0, gain)) * 100, VOLUME_DECIMALS)
+    def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
+        """Volume of a track in percent, from 0 to 100: the unit the mixer shows and mix.json keeps."""
+        percent = round(max(0.0, min(100.0, float(volume_percent))), VOLUME_DECIMALS)
         percent = int(percent) if percent.is_integer() else percent
         self._change_track(track_id, lambda settings: replace(settings, volume_percent=percent),
                            slider=volume_slider(track_id))
 
-    def set_track_pan(self, track_id: str, pan: float) -> None:
-        """Pan of a track, from -1 (left) to 1 (right); 0 is the center."""
-        percent = round(max(-1.0, min(1.0, pan)) * MAX_PAN_PERCENT)
+    def set_track_pan_percent(self, track_id: str, pan_percent: float) -> None:
+        """Pan of a track in percent, from -100 (left) to 100 (right); 0 is the center."""
+        percent = round(max(-MAX_PAN_PERCENT, min(MAX_PAN_PERCENT, pan_percent)))
         self._change_track(track_id, lambda settings: replace(settings, pan_percent=percent),
                            slider=pan_slider(track_id))
 
@@ -362,7 +362,8 @@ class MixControlMixin:
         """A knob of a track's equalizer (`low`, `mid`, `mid_hz`, `high` or `high_pass`); the change is ramped."""
         field_names = {"low": "low_db", "mid": "mid_db", "mid_hz": "mid_hz", "high": "high_db",
                        "high_pass": "high_pass_hz"}
-        self._change_track(track_id, lambda settings: replace(settings, eq=replace(settings.eq, **{field_names[band]: value})),
+        self._change_track(track_id,
+                           lambda settings: replace(settings, eq=replace(settings.eq, **{field_names[band]: value})),
                            slider=eq_slider(track_id, band))
 
     def reset_track_eq(self, track_id: str) -> None:
@@ -697,7 +698,9 @@ class MixControlMixin:
         self.clock.observe(seconds, stamp)
         stereo = {name: self._track_level(levels, name) for name in self.mix_track_ids()}
         for parent, children in present_children(self._stem_names).items() if self._sent_part_renders else ():
-            stereo[parent] = tuple(max(pair) for pair in zip(stereo[parent], *(stereo[child] for child in children), strict=False))
+            stereo[parent] = tuple(max(pair)
+                                   for pair in zip(stereo[parent], *(stereo[child] for child in children),
+                                                   strict=False))
         self.track_levels_changed.emit({name: max(pair) for name, pair in stereo.items()})
         self.track_stereo_levels_changed.emit(stereo)
         self.master_levels_changed.emit(master)

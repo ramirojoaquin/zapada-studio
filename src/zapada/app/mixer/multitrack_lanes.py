@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.ui import theme
+from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.gpu import QuadBatch, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
@@ -107,8 +108,8 @@ def lane_state_text(transcription: LaneTranscription) -> str:
     if transcription.state == LaneNotes.QUEUED:
         return translate("Multitrack", "Queued for transcription")
     if transcription.state == LaneNotes.RUNNING:
-        return translate("Multitrack", "Transcribing... {percent} %").format(
-            percent=round(transcription.fraction * 100))
+        return translate("Multitrack", "Transcribing... {percent}").format(
+            percent=format_percent(transcription.fraction))
     if transcription.state == LaneNotes.FAILED:
         return translate("Multitrack", "Could not transcribe")
     return translate("Multitrack", "No notes yet")
@@ -314,7 +315,8 @@ class LanePaintingMixin:
         sounding = (visible.starts <= now) & (visible.ends > now)
         hands = visible.hands
         is_left = np.zeros(len(visible.starts), dtype=bool) if hands is None else hands == HAND_LEFT
-        colors = self._pick_colors([(sounding & is_left, theme.LEFT_HAND_SOUNDING), (sounding, theme.RIGHT_HAND_SOUNDING),
+        colors = self._pick_colors([(sounding & is_left, theme.LEFT_HAND_SOUNDING),
+                                    (sounding, theme.RIGHT_HAND_SOUNDING),
                                     (is_left, theme.LEFT_HAND)], theme.RIGHT_HAND, len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 

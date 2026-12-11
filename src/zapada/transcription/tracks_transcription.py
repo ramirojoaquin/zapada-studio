@@ -1,8 +1,8 @@
 """Etapa transcribe-tracks: las notas de todas las pistas con sonido, después de toda la separación.
 
-`zapada-studio transcribe-tracks <obra> [--redo]` transcribe cada parte que lista el menú Parte (zapada.works.parts) y se puede
-transcribir: el piano con Transkun (sus notas de siempre, `piano-stem.notes.json`, las que lee la partitura), la
-batería por golpes sobre sus 6 piezas y el resto con el motor de su familia (track_notes.ENGINE_BY_FAMILY), cada una
+`zapada-studio transcribe-tracks <obra> [--redo]` transcribe cada parte que lista el menú Parte (zapada.works.parts) y
+se puede transcribir: el piano con Transkun (sus notas de siempre, `piano-stem.notes.json`, las que lee la partitura),
+la batería por golpes sobre sus 6 piezas y el resto con el motor de su familia (track_notes.ENGINE_BY_FAMILY), cada una
 con la ficha de Part.instrument. Las unidades curadas de Otros reemplazan a la pista `other` (ya la cubren); sin
 curación, se transcribe `other` entera.
 
@@ -46,7 +46,8 @@ logger = logging.getLogger(__name__)
 STAGE_ID = TRACKS_TRANSCRIPTION_STAGE
 GROUP_PREFIX = "track:"
 STEP_SEPARATOR = ":"
-# Los pasos del piano son los de engines/transkun/transcribe_audio.py, más write-midi que informa el CLI (zapada.runtime.engines.run_transkun).
+# Los pasos del piano son los de engines/transkun/transcribe_audio.py, más write-midi que informa el CLI
+# (zapada.runtime.engines.run_transkun).
 PIANO_STEPS = (("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1))
 # Partes de CPU a la vez. Medido en docs/app.md ("Transcribir las notas"): cada motor de CPU ya usa varios núcleos.
 # La cola (modo automático) la cambia con ZAPADA_TRACK_PARTS según los núcleos y la RAM libres (resource_budget).

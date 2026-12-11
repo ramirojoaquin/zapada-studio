@@ -166,7 +166,8 @@ class LyricsLanguageSection(QWidget):
         self._lyrics: LyricsLanguage | None = None
         self._needs_redo = False
         layout = QVBoxLayout(self)
-        # Above, the same room that separates the sections of the Work panel (its spacing between controls plus the extra).
+        # Above, the same room that separates the sections of the Work panel (its spacing between controls plus the
+        # extra).
         layout.setContentsMargins(0, theme.SPACE_4, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.title)
@@ -174,14 +175,15 @@ class LyricsLanguageSection(QWidget):
         layout.addWidget(self.status)
         bind_call(self, self._fill)
         self.combo.activated.connect(lambda _index: self.language_chosen.emit(self.chosen_language()))
-        enable_reset_on_right_click(self.combo, self._reset, lambda: translate("LyricsLanguage", "Detect automatically"))
+        enable_reset_on_right_click(self.combo, self._reset,
+                                    lambda: translate("LyricsLanguage", "Detect automatically"))
 
     def chosen_language(self) -> str:
         return str(self.combo.currentData() or DETECT_LANGUAGE)
 
     def show_language(self, fixed_language: str | None, lyrics: LyricsLanguage | None, needs_redo: bool) -> None:
-        """The language fixed in obra.json (None: detect), the one of the written lyrics (None without lyrics) and whether
-        the lyrics became outdated by the language."""
+        """The language fixed in obra.json (None: detect), the one of the written lyrics (None without lyrics) and
+        whether the lyrics became outdated by the language."""
         self._select(fixed_language or DETECT_LANGUAGE)
         self._lyrics, self._needs_redo = lyrics, needs_redo
         self._show_status()

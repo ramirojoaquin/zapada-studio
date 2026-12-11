@@ -9,6 +9,7 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.runtime import observed_costs
 from zapada.runtime import resource_budget as budget
 
 AUTOMATIC = budget.ParallelSetting(budget.AUTOMATIC)
@@ -154,3 +155,15 @@ def test_in_manual_the_queue_fixes_the_cpu_parts_and_the_mega_heads(qtbot, tmp_p
     environment = started_environment(qtbot, queue, tmp_path / "a", "transcribe-tracks")
     assert environment[budget.TRACK_PARTS_ENV] == str(budget.MANUAL_TRACK_PARTS)
     assert environment[budget.MEGA_PASS_SIZE_ENV] == str(budget.MANUAL_MEGA_PASS_SIZE)
+
+
+def test_a_scheduling_pass_reads_the_observed_peaks_once(qtbot, tmp_path, monkeypatch):
+    reads = []
+    monkeypatch.setattr(observed_costs, "read_observed_peaks", lambda: reads.append(1) or {})
+    queue = idle_queue(parallel_setting=lambda: AUTOMATIC, read_machine=lambda: budget.Machine(48000, 64000, 16),
+                       has_gpu=lambda: True)
+    jobs = [enqueue_stage(queue, tmp_path / name, "transcribe-audio") for name in "abc"]
+    qtbot.waitUntil(lambda: all(job.status == JobStatus.RUNNING for job in jobs), timeout=5000)
+    reads.clear()
+    queue.reschedule()
+    assert len(reads) == 1

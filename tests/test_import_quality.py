@@ -1,5 +1,5 @@
 """Quality report of the optical reading: texts and reading from score/<source>.report.json."""
-from zapada.app.library.import_quality import ImportQuality, read_quality
+from zapada.app.tasks.import_quality import ImportQuality, read_quality
 from zapada.score.score_report import write_report
 from zapada.works.work import WorkPaths
 

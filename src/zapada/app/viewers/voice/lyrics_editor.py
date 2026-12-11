@@ -123,7 +123,7 @@ class VerseTimeline(QWidget):
         word = self.words[index]
         start, end = word.start, word.end
         drag = self._drag
-        if (drag is not None and drag.kind == "word" and drag.word_index == index) or (drag is not None and drag.kind == "verse"):
+        if drag is not None and (drag.kind == "verse" or (drag.kind == "word" and drag.word_index == index)):
             start, end = start + drag.delta, end + drag.delta
         left, right = self.time_to_x(start), self.time_to_x(end)
         return QRectF(left, WORD_ROW.top(), max(right - left, 2.0), WORD_ROW.height())

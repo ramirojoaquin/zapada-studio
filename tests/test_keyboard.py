@@ -64,7 +64,8 @@ def test_hand_note_index_keeps_the_hand_and_filters_like_note_index():
     assert visible.pitches.tolist() == reference.pitches.tolist()
     assert HandNoteIndex(make_notes()).visible(100, 101).hands.tolist() == []
     assert HandNoteIndex([]).visible(0, 1).hands.tolist() == []
-    assert HandNoteIndex([{"pitch": 60, "start": 0, "end": 1, "velocity": 1, "hand": None}]).hands.tolist() == [HAND_UNKNOWN]
+    assert HandNoteIndex([{"pitch": 60, "start": 0, "end": 1, "velocity": 1,
+                           "hand": None}]).hands.tolist() == [HAND_UNKNOWN]
 
 
 def test_lit_keys_carry_hand_and_strength_from_velocity():

@@ -64,7 +64,8 @@ def piano_note(midi: int, seconds: float) -> np.ndarray:
     for harmonic in range(1, 9):
         if frequency * harmonic > SAMPLE_RATE / 2 - 500:
             break
-        signal += np.sin(2 * np.pi * frequency * harmonic * time_axis) * np.exp(-time_axis * (1.5 + 0.8 * harmonic)) / harmonic
+        envelope = np.exp(-time_axis * (1.5 + 0.8 * harmonic))
+        signal += np.sin(2 * np.pi * frequency * harmonic * time_axis) * envelope / harmonic
     return signal * np.minimum(1.0, time_axis * 200.0)
 
 
@@ -92,7 +93,8 @@ def same_chord(found: str, truth: str, is_triad_only: bool) -> bool:
     return parsed_found.root == parsed_truth.root and parsed_found.suffix == parsed_truth.suffix
 
 
-def accuracy(spans, moments: list[float], chords: tuple[str, ...], seconds_per_chord: float, is_triad_only: bool) -> float:
+def accuracy(spans, moments: list[float], chords: tuple[str, ...], seconds_per_chord: float,
+             is_triad_only: bool) -> float:
     """Fraction of the spans of the app grid whose chord matches the true one."""
     hits = 0
     for left, right in itertools.pairwise(moments):
@@ -136,7 +138,8 @@ def main() -> int:
         audio_spans = chord_spans_on_moments(document.chords, moments)
         row = {"song": song.name, "duration": duration, "audio_seconds": audio_seconds}
         for label, is_triad_only in (("exact", False), ("triad", True)):
-            row[f"audio_{label}"] = accuracy(audio_spans, moments, song.chords, options.seconds_per_chord, is_triad_only)
+            row[f"audio_{label}"] = accuracy(audio_spans, moments, song.chords, options.seconds_per_chord,
+                                             is_triad_only)
         if options.notes_engine:
             notes = transcribe_notes(paths)
             if notes is not None:
@@ -153,7 +156,8 @@ def main() -> int:
     print("mean".ljust(12) + "".join(f"{np.mean([row[column] for row in rows if column in row]):13.1%}"
                                         for column in columns))
     total_duration = sum(row["duration"] for row in rows)
-    print(f"audio: {sum(row['audio_seconds'] for row in rows) / total_duration * 60:.1f} s of compute per minute of audio")
+    print(f"audio: {sum(row['audio_seconds'] for row in rows) / total_duration * 60:.1f} s of compute per minute of "
+          "audio")
     return 0
 
 

@@ -129,11 +129,13 @@ QPushButton[variant="primary"] {{
 QPushButton[variant="primary"]:hover {{ background: {accent_hover}; border-color: {accent_hover}; }}
 QPushButton[variant="primary"]:pressed {{ background: {accent_pressed}; }}
 QPushButton[variant="primary"]:focus {{ border: 2px solid {text}; }}
-QPushButton[variant="primary"]:disabled {{ background: {surface}; color: {faint}; border-color: {border}; font-weight: 400; }}
+QPushButton[variant="primary"]:disabled {{ background: {surface}; color: {faint}; border-color: {border};
+    font-weight: 400; }}
 QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid transparent; color: {muted}; }}
 QPushButton[variant="ghost"]:hover {{ background: {hover}; color: {text}; }}
 QPushButton[variant="danger"]:hover {{ color: {danger}; border-color: {danger}; }}
-QPushButton[variant="danger-solid"] {{ background: {danger}; color: {on_accent}; border: 1px solid {danger}; font-weight: 600; }}
+QPushButton[variant="danger-solid"] {{ background: {danger}; color: {on_accent}; border: 1px solid {danger};
+    font-weight: 600; }}
 QPushButton[variant="danger-solid"]:hover {{ background: {danger_hover}; border-color: {danger_hover}; }}
 QPushButton[variant="danger-solid"]:focus {{ border: 2px solid {text}; }}
 
@@ -294,7 +296,8 @@ QMenu::item {{ padding: 7px 14px; border-radius: {radius_small}px; }}
 QMenu::item:selected {{ background: {hover}; }}
 QMenu::separator {{ height: 1px; background: {border}; margin: 4px 8px; }}
 QMenu#ViewerMenu::item:disabled {{ color: {faint}; }}
-QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-height: 6px; text-align: center; color: transparent; }}
+QProgressBar {{ background: {pressed}; border: none; border-radius: 3px; max-height: 6px; text-align: center;
+    color: transparent; }}
 QProgressBar::chunk {{ background: {accent}; border-radius: 3px; }}
 QCheckBox, QRadioButton {{ spacing: 8px; }}
 QCheckBox:focus, QRadioButton:focus {{ color: {accent_text}; }}
@@ -310,7 +313,8 @@ QCheckBox::indicator:hover, QRadioButton::indicator:hover {{ border-color: {mute
 QCheckBox::indicator:focus, QRadioButton::indicator:focus {{ border-color: {accent_text}; }}
 QCheckBox::indicator:checked, QListView::indicator:checked {{ image: url({check}); }}
 QRadioButton::indicator:checked {{ image: url({dot}); }}
-QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: transparent; border-color: {border_strong}; }}
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: transparent;
+    border-color: {border_strong}; }}
 QCheckBox::indicator:checked:disabled {{ image: url({check_disabled}); }}
 QRadioButton::indicator:checked:disabled {{ image: url({dot_disabled}); }}
 #PanelTitleBar {{ background: {surface}; border-top: 1px solid {border}; }}

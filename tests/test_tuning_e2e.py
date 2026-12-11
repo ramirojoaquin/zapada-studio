@@ -1,6 +1,7 @@
-"""Entrada de audio y afinación con clics reales sobre la ventana entera y un micrófono falso (tests/fake_audio_input.py):
-elegir el dispositivo en Settings, ver la nota en el afinador, mover los cents y el La del transporte, el clic derecho que
-los reinicia y la calibración de la latencia. Ninguna prueba abre un micrófono ni un parlante reales."""
+"""Entrada de audio y afinación con clics reales sobre la ventana entera y un micrófono falso
+(tests/fake_audio_input.py): elegir el dispositivo en Settings, ver la nota en el afinador, mover los cents y el La del
+transporte, el clic derecho que los reinicia y la calibración de la latencia. Ninguna prueba abre un micrófono ni un
+parlante reales."""
 from __future__ import annotations
 
 import functools

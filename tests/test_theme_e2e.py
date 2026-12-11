@@ -1,6 +1,7 @@
 """Tema claro de punta a punta: Ajustes con clics y teclas reales sobre la ventana con una obra de banda abierta.
 Elegir Claro y Guardar cambia en vivo, sin reiniciar, la paleta de la ventana, el fondo, los chips, el transporte, el
-logo del encabezado y los visores; volver a Oscuro los devuelve. La acción de la paleta de comandos pasa por los tres."""
+logo del encabezado y los visores; volver a Oscuro los devuelve. La acción de la paleta de comandos pasa por los
+tres."""
 from __future__ import annotations
 
 from pathlib import Path

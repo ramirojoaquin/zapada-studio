@@ -54,8 +54,10 @@ def test_traduccion_al_espanol_completa(qapp):
     assert install_language("es")
     try:
         assert QCoreApplication.translate("Shortcuts", "Play / pause") == "Reproducir / pausar"
-        assert QCoreApplication.translate("Visualization", "Wheel: seek. Ctrl+wheel: change how much of the "
-                                          "future is visible. Drag: scrub. Click: select a note. Shift+click: add or remove. Ctrl+drag: select a box. Right click: change hand.").startswith("Rueda")
+        help_text = QCoreApplication.translate("Visualization", "Wheel: seek. Ctrl+wheel: change how much of the "
+                                               "future is visible. Drag: scrub. Click: select a note. Shift+click: "
+                                               "add or remove. Ctrl+drag: select a box. Right click: change hand.")
+        assert help_text.startswith("Rueda")
     finally:
         install_language("en")
     assert QCoreApplication.translate("Shortcuts", "Play / pause") == "Play / pause"
@@ -81,9 +83,11 @@ def test_escenario_ordena_las_partes_segun_la_vista(qtbot):
     from zapada.app.work.stage import Stage
     escenario = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(escenario)
-    assert escenario.ordered_parts() == ("video", "keyboard", "roll")
+    pieces = escenario._piano_widgets
+    splitter = escenario.piano_splitter
+    assert [splitter.indexOf(pieces[name]) for name in ("keyboard", "roll")] == [0, 1]
     escenario.set_roll_mode("falling")
-    assert escenario.ordered_parts() == ("video", "roll", "keyboard")
+    assert [splitter.indexOf(pieces[name]) for name in ("keyboard", "roll")] == [1, 0]
     assert escenario.shown_viewers() == ("piano",) and not escenario.is_viewer_shown("staff")
     assert escenario.roll_toolbar.view_mode.button("scroll") is not None
     escenario.set_fullscreen(True, "hidden")

@@ -1,4 +1,5 @@
-"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones y los créditos de terceros (OSS-08 a OSS-10)."""
+"""Diálogo "About Zapada Studio": autoría, versión, licencia, garantía, donaciones y los créditos de terceros (OSS-08 a
+OSS-10)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -86,7 +87,8 @@ class AboutDialog(QDialog):
         bind_text(self.contact_label, lambda: self.tr("Contact: %1").replace(
             "%1", link_html(f"mailto:{project.CONTACT_EMAIL}", project.CONTACT_EMAIL)))
         self.donate_label = make_link_label("", SPONSORS_URL)
-        bind_text(self.donate_label, lambda: link_html(SPONSORS_URL, self.tr("Support Zapada Studio on GitHub Sponsors")))
+        bind_text(self.donate_label,
+                  lambda: link_html(SPONSORS_URL, self.tr("Support Zapada Studio on GitHub Sponsors")))
         self.donate_note_label = QLabel()
         self.donate_note_label.setObjectName("Caption")
         self.donate_note_label.setWordWrap(True)

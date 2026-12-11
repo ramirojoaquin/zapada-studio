@@ -22,7 +22,8 @@ from zapada.works.view_state import StageSlot
 
 
 def part(track: str, instrument: str, has_notes: bool = True) -> Part:
-    return Part(track, instrument, instrument, f"track-{track}", has_notes, True, "", "transcribe-track")
+    return Part(track=track, suggested_instrument=instrument, instrument=instrument, notes_source=f"track-{track}",
+                has_notes=has_notes, reason="", stage="transcribe-track")
 
 
 PARTS = [part("piano", "piano"), part("bass", "bass-4-string"), part("drums", "drum-kit", has_notes=False),
@@ -56,7 +57,8 @@ def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
     saxo = viewer_choices("alto-sax")
     assert saxo[0].viewer == "woodwind" and saxo[0].is_native
     assert [choice.viewer for choice in saxo[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
-                                                      "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon", "button-accordion",
+                                                      "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon",
+                                                      "button-accordion",
                                                       "drum-kit", "voice", "karaoke"]
     assert {choice.viewer for choice in saxo if not choice.is_available} == {"drum-kit"}
     assert {choice.viewer: choice for choice in saxo}["drum-kit"].reason == REASON_NEEDS_HITS

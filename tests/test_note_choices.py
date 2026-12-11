@@ -58,7 +58,8 @@ from zapada.transcription.track_transcription import transcribe_track
 from zapada.works.pipeline import Resource
 from zapada.works.work import WorkPaths
 
-# --- El corte de TRN-07, tal como era antes de la sensibilidad y el motor por pista (la referencia) --------------------------------------------
+# --- El corte de TRN-07, tal como era antes de la sensibilidad y el motor por pista (la referencia)
+# --------------------------------------------
 
 def legacy_is_bleed(note_: dict, spectrum: NoteSpectrum, source, below_db: float) -> bool:
     source_power = band_power_of(note_, source)
@@ -148,7 +149,8 @@ def test_the_failed_check_follows_the_order_of_trn07():
     assert score.failed_check(-5) is None and PresenceScores(4, 4, 1).failed_check(2) == "noise"
 
 
-# --- Candidatos y elección ---------------------------------------------------------------------------------------------
+# --- Candidatos y elección
+# ---------------------------------------------------------------------------------------------
 
 def candidates_of(notes: list[dict], scores: list[PresenceScores], mode: str = "polyphonic") -> NoteCandidates:
     kept, discarded = split_candidates(notes, scores)

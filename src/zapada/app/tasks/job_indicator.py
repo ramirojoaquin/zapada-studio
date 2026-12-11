@@ -12,11 +12,11 @@ from PySide6.QtGui import QFontMetrics, QPainter
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app.tasks.error_messages import error_message
-from zapada.app.tasks.job_widgets import set_property
 from zapada.app.tasks.jobs import Job, last_log_line
 from zapada.app.tasks.step_labels import active_job_name
 from zapada.app.ui import theme
-from zapada.app.ui.controls import IconButton
+from zapada.app.ui.controls import IconButton, set_property
+from zapada.app.ui.display_format import format_percent, percent_of
 from zapada.app.ui.live_text import on_language_change, translate
 
 MAX_BUTTON_WIDTH = 300
@@ -91,13 +91,13 @@ class JobIndicator(QWidget):
         """The running job (or, with none running, the first queued) with its overall progress; `waiting_count` is the
         other active ones."""
         self._last = (TONE_ACTIVE, job, fraction, waiting_count)
-        percent = None if fraction is None else round(max(0.0, min(1.0, fraction)) * 100)
+        percent = None if fraction is None else percent_of(fraction)
         state = (TONE_ACTIVE, job.id, percent, waiting_count)
         if state == self._state:
             return
         self._state = state
         name = active_job_name(job.stage, job.arguments, job.label)
-        suffix = "".join((f" {percent}%" if percent is not None else "",
+        suffix = "".join((f" {format_percent(fraction)}" if fraction is not None else "",
                           f" +{waiting_count}" if waiting_count else ""))
         tooltip = translate("JobIndicator", "{name}{suffix}: click to show the jobs").format(name=name, suffix=suffix)
         self._apply(TONE_ACTIVE, name, suffix, percent, tooltip, is_closable=False)

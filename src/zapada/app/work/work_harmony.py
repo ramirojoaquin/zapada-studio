@@ -79,7 +79,8 @@ class WorkHarmonyMixin(WorkViewHost):
     def load_harmony(self) -> None:
         """Reads the chords and the sections of the open work and hands them to the Notes view and the multitrack;
         what does not exist or cannot be read stays empty (a damaged file is reported)."""
-        self.chords_document = self._read_harmony_file("chords", self.paths and self.paths.chords_file, read_chords_file)
+        self.chords_document = self._read_harmony_file("chords", self.paths and self.paths.chords_file,
+                                                       read_chords_file)
         self.structure_document = self._read_harmony_file("structure", self.paths and self.paths.structure_file,
                                                           read_structure_file)
         self.score_view.set_chords(self.chords_document)

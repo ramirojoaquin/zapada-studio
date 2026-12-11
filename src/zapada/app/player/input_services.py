@@ -38,7 +38,8 @@ class MidiService(QObject):
     _note_from_thread = Signal(object)
     _pedal_from_thread = Signal(object)
 
-    def __init__(self, backend_factory: Callable[[], MidiBackend] = RtMidiBackend, parent: QObject | None = None) -> None:
+    def __init__(self, backend_factory: Callable[[], MidiBackend] = RtMidiBackend,
+                 parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._backend_factory = backend_factory
         self._io: MidiIO | None = None
@@ -160,6 +161,10 @@ class MicrophoneService(QObject):
     def is_listening(self) -> bool:
         return bool(self._owners)
 
+    def is_idle(self) -> bool:
+        """Every block received so far is analyzed and its reading, if any, already posted to the UI thread."""
+        return self._blocks.unfinished_tasks == 0
+
     def set_candidates(self, candidates: tuple[int, ...]) -> None:
         """Expected notes of the acoustic piano (empty: a single pitch is measured)."""
         self._candidates = candidates
@@ -211,6 +216,8 @@ class MicrophoneService(QObject):
                 self._blocks.get_nowait()
             except queue.Empty:
                 logger.debug("the microphone analysis had already emptied the queue")
+            else:
+                self._blocks.task_done()
         self._blocks.put((block, sample_rate, time.monotonic()))
 
     def _run(self, blocks: queue.Queue) -> None:
@@ -218,15 +225,18 @@ class MicrophoneService(QObject):
         while True:
             pending = blocks.get()
             if pending is None:
+                blocks.task_done()
                 return
             block, sample_rate, arrival = pending
-            analyzer.latency_seconds = self._latency_seconds()
             reading = analyzer.push(block, sample_rate, arrival, self._candidates)
             if reading is not None:
                 self._reading_from_thread.emit(reading)
+            blocks.task_done()
 
     def _on_reading(self, reading: SungPitch) -> None:
-        """Turns the time of the reading (monotonic clock) into the work's position with the current speed."""
+        """Turns the time of the reading (monotonic clock) into the work's position with the current speed, minus the
+        calibrated latency: it runs in the UI thread, the only one that reads the settings."""
         state = self.clock.state()
-        position = self.clock.now() - (time.monotonic() - reading.time) * state.speed
+        sung_at = reading.time - self._latency_seconds()
+        position = self.clock.now() - (time.monotonic() - sung_at) * state.speed
         self.pitch_received.emit(SungPitch(position, reading.midi, reading.level_db, reading.present))

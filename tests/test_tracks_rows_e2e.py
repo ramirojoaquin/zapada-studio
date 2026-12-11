@@ -62,7 +62,8 @@ def work_paths(tmp_path):
 
 
 def enqueue_job(job_queue, work_paths):
-    return job_queue.enqueue("Transcribe the notes", [TRACKS_TRANSCRIPTION_STAGE, str(work_paths.root)], work_paths.root,
+    return job_queue.enqueue("Transcribe the notes", [TRACKS_TRANSCRIPTION_STAGE, str(work_paths.root)],
+                             work_paths.root,
                              TRACKS_TRANSCRIPTION_STAGE, work_title="Zamba")
 
 

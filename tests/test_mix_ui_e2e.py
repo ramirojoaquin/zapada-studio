@@ -317,7 +317,7 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
         assert not player(window).state.tracks[track].is_soloed
         drag_slider(controls.volume.slider, 40)
         assert abs(player(window).state.tracks[track].volume_percent - 40) <= 2
-        assert ("set_track_gain", track, controls.volume.slider.value() / 100) in player(window).calls
+        assert ("set_track_volume_percent", track, controls.volume.slider.value()) in player(window).calls
         right_click(controls.volume.slider)
         assert player(window).state.tracks[track].volume_percent == 100 and controls.volume.slider.value() == 100
         click(controls.mute_button)
@@ -399,7 +399,8 @@ def transcribe_bass_from_its_row(qtbot, window, root: Path) -> None:
         click(rows["bass"].notes_button)
     assert message.args[0] == "Transcribing Bass: follow it in the Jobs panel"
     job = window.queue.active_track_job(root, "bass")
-    assert job is not None and job.arguments[-4:] == ["--instrument", "bass-4-string", "--instrument-choice", "suggested"]
+    assert job is not None and job.arguments[-4:] == ["--instrument", "bass-4-string", "--instrument-choice",
+                                                      "suggested"]
     button = rows["bass"].notes_button
     assert button.state == TrackTranscription(NotesStatus.TRANSCRIBING)
     assert button.toolTip() == "Transcribing: waiting for its turn in the Jobs panel"
@@ -407,15 +408,16 @@ def transcribe_bass_from_its_row(qtbot, window, root: Path) -> None:
     job.steps = [StepProgress("check-track", weight=1.0, status=StepStatus.DONE),
                  StepProgress("transcribe", weight=1.0, status=StepStatus.RUNNING)]
     window.queue.job_changed.emit(job)
-    assert button.state.fraction == pytest.approx(0.5) and button.toolTip() == "Transcribing: 50 %"
+    assert button.state.fraction == pytest.approx(0.5) and button.toolTip() == "Transcribing: 50%"
     install_language("es")
-    assert button.toolTip() == "Transcribiendo: 50 %"
+    assert button.toolTip() == "Transcribiendo: 50%"
     install_language("en")
     job.status, job.error = JobStatus.FAILED, ErrorInfo("track-silent", {"track": "bass"})
     job.finished_wall = datetime.now()
     window.queue.job_finished.emit(job)
     assert button.state.status == NotesStatus.FAILED and button.isEnabled()
-    assert button.toolTip().startswith("The transcription failed: ") and button.toolTip().endswith("Click to try again.")
+    tooltip = button.toolTip()
+    assert tooltip.startswith("The transcription failed: ") and tooltip.endswith("Click to try again.")
     click(button)
     retry = window.queue.active_track_job(root, "bass")
     assert retry is not None and retry is not job and button.state.status == NotesStatus.TRANSCRIBING
@@ -651,7 +653,8 @@ def test_families_search_and_an_instrument_inside_other(qtbot, window, tmp_path)
 
 
 def test_saved_mix_is_restored_on_the_player_when_the_work_opens(qtbot, window, tmp_path):
-    saved = MixState(tracks={"drums": TrackSettings(volume_percent=60, is_muted=True), "kick": TrackSettings(is_soloed=True)},
+    saved = MixState(tracks={"drums": TrackSettings(volume_percent=60, is_muted=True),
+                             "kick": TrackSettings(is_soloed=True)},
                      expanded=["drums"], your_part=YourPart("other", PartMode.GUIDE, 30, "alto-sax"),
                      is_your_part_enabled=True)
     root = make_band_work(tmp_path / "banda", mix=saved)

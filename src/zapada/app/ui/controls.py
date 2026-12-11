@@ -12,8 +12,10 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMenu,
+    QPushButton,
     QSizePolicy,
     QSlider,
+    QStyleOptionToolButton,
     QToolButton,
     QToolTip,
     QWidget,
@@ -34,6 +36,36 @@ from zapada.audio.playback_limits import (
 
 SPEED_SLIDER_WIDTH = 120
 SPEED_SLIDER_COMPACT_WIDTH = 72
+
+
+def set_text(label: QLabel, text: str) -> None:
+    """Sets the text only when it changes (a label refreshed on every tick does not relayout for nothing)."""
+    if label.text() != text:
+        label.setText(text)
+
+
+def set_property(widget: QWidget, name: str, value) -> None:
+    """Changes a property the style sheet uses and reapplies the style only if it changed."""
+    if widget.property(name) == value:
+        return
+    widget.setProperty(name, value)
+    repolish(widget)
+
+
+def small_button(text: Text, icon_name: str = "", variant: str = "") -> QPushButton:
+    button = QPushButton()
+    bind_text(button, text)
+    button.setProperty("size", "small")
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
+    button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+    if variant:
+        button.setProperty("variant", variant)
+    if icon_name:
+        is_primary = variant == "primary"
+        button.setIcon(icon(icon_name, theme.ON_ACCENT if is_primary else theme.TEXT_MUTED,
+                            theme.ON_ACCENT if is_primary else theme.TEXT))
+        button.setIconSize(QSize(14, 14))
+    return button
 
 
 class IconButton(QToolButton):
@@ -95,7 +127,8 @@ class RestorePartButton(QToolButton):
 
 
 class PanelTitleBar(QFrame):
-    """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la derecha."""
+    """Barra de título de un panel que no la trae hecha (el dock de trabajos): título a la izquierda y la X a la
+    derecha."""
 
     def __init__(self, title: Text, close_button: PanelCloseButton, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -128,6 +161,17 @@ class CompactToolButton(QToolButton):
 
     def is_icon_only(self) -> bool:
         return self._full_style is not None
+
+    def sizeHint(self) -> QSize:
+        """QToolButton reserves the width of 2 spaces around its text on top of the style sheet padding, so every chip
+        and segment came out wider than its padding says (in the transport, that slack alone pushed a Full HD screen
+        into a compact level). Without it the text keeps exactly the padding of the style sheet."""
+        hint = super().sizeHint()
+        option = QStyleOptionToolButton()
+        self.initStyleOption(option)
+        if option.text and option.toolButtonStyle != Qt.ToolButtonStyle.ToolButtonIconOnly:
+            hint.setWidth(hint.width() - 2 * self.fontMetrics().horizontalAdvance(" "))
+        return hint
 
     def shown_tooltip(self) -> str:
         """El tooltip que ve la persona: con el texto del botón arriba cuando solo se ve el ícono."""
@@ -401,7 +445,9 @@ class SpeedControl(QFrame):
         self.value_button.setFont(theme.tabular_font(theme.FONT_SIZE))
         self.value_button.setFixedWidth(52)
         self.value_button.setText(f"{DEFAULT_SPEED_PERCENT}%")
-        self._bind_tooltip(self.value_button, lambda: tooltip_with_keys(translate("SpeedControl", "Back to 100%"), SHORTCUTS_BY_ID["speed_reset"]))
+        self._bind_tooltip(self.value_button,
+                           lambda: tooltip_with_keys(translate("SpeedControl", "Back to 100%"),
+                                                     SHORTCUTS_BY_ID["speed_reset"]))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(6, 2, 4, 2)
         layout.setSpacing(2)

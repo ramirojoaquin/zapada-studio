@@ -10,22 +10,17 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from zapada.app.library.file_filters import score_file_filters
-from zapada.app.library.import_quality import read_quality
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.tasks.job_widgets import LogView, StepList, make_label, set_property, set_text, small_button
+from zapada.app.tasks.import_quality import read_quality
+from zapada.app.tasks.job_widgets import LogView, StepList, make_label
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
-from zapada.app.tasks.step_labels import (
-    REMAINING_STEPS_LABEL,
-    format_clock,
-    format_device,
-    format_remaining,
-    stage_label,
-)
+from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_device, format_remaining, stage_label
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, IconButton
+from zapada.app.ui.controls import ElidedLabel, IconButton, set_property, set_text, small_button
+from zapada.app.ui.display_format import format_clock, format_percent
+from zapada.app.ui.file_filters import score_file_filters
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
@@ -68,7 +63,8 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
     """(state, help) of a step this work cannot run, by why."""
     if reason in (pipeline.REASON_MIDI_NO_AUDIO, pipeline.REASON_SCORE_NO_AUDIO):
         return (translate("PipelineView", "This work has no rendered audio"),
-                translate("PipelineView", "Install fluidsynth and a General MIDI soundfont, then import the file again"))
+                translate("PipelineView",
+                          "Install fluidsynth and a General MIDI soundfont, then import the file again"))
     if reason == pipeline.REASON_SCORE_NOTES:
         return (translate("PipelineView", "The notes come from the score"),
                 translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
@@ -162,7 +158,7 @@ def describe_running(job: Job, now: float) -> str:
     elif fraction is None:
         text = translate("PipelineView", "Running")
     else:
-        text = translate("PipelineView", "Running {percent}%").format(percent=int(fraction * 100))
+        text = translate("PipelineView", "Running {percent}").format(percent=format_percent(fraction))
     device = format_device(next((step.device for step in job.steps if step.device), ""))
     remaining = format_remaining(job.remaining(now))
     return "  ·  ".join(part for part in (text, device, remaining) if part)
@@ -427,7 +423,8 @@ class StageRow(QFrame):
         else:
             self.mode = "run"
             is_asking = self.stage == "import-score"
-            set_text(self.action, translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
+            set_text(self.action,
+                     translate("PipelineView", "Run...") if is_asking else translate("PipelineView", "Run"))
         set_property(self.action, "variant", "")
         if state.status == StageStatus.NOT_APPLICABLE:
             self.action.setEnabled(False)
@@ -480,6 +477,8 @@ class PipelineView(QWidget):
         self.clock = clock
         self.root: Path | None = None
         self.title = ""
+        # A job event while the view is hidden only marks it stale: the disk is read again when it shows.
+        self.is_stale = False
         self.title_label = ElidedLabel()
         self.title_label.setObjectName("JobTitle")
         self.caption = make_label("Muted")
@@ -559,6 +558,7 @@ class PipelineView(QWidget):
 
     def refresh(self) -> None:
         """Reads the state from the disk again (a few dozen stat calls) and combines it with the queue."""
+        self.is_stale = False
         if self.root is None:
             return
         paths = WorkPaths(self.root)
@@ -620,12 +620,26 @@ class PipelineView(QWidget):
             row.set_expanded(True)
         QTimer.singleShot(0, lambda: self.scroll.ensureWidgetVisible(row, 0, theme.SPACE_3))
 
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if self.is_stale:
+            self.refresh()
+
+    def _refresh_when_visible(self) -> None:
+        if self.isVisible():
+            self.refresh()
+        else:
+            self.is_stale = True
+
     def _on_job_event(self, job: Job) -> None:
         if self.root is not None and job.work_root == self.root:
-            self.refresh()
+            self._refresh_when_visible()
 
     def _on_job_changed(self, job: Job) -> None:
         if self.root is None or job.work_root != self.root:
+            return
+        if not self.isVisible():
+            self.is_stale = True
             return
         row = self.rows.get(job.stage)
         if row is None:

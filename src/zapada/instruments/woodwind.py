@@ -67,5 +67,6 @@ def suggest_saxophones(
         score = fraction - OCTAVE_SHIFT_PENALTY * shifted / len(sounding_midis)
         if timbre_score is not None:
             score += TIMBRE_WEIGHT * timbre_score(saxophone.id)
-        suggestions.append(SaxophoneSuggestion(instrument_id=saxophone.id, fraction_in_range=fraction, octaves_shifted=shifted, score=score))
+        suggestions.append(SaxophoneSuggestion(instrument_id=saxophone.id, fraction_in_range=fraction,
+                                               octaves_shifted=shifted, score=score))
     return tuple(sorted(suggestions, key=lambda suggestion: (-suggestion.score, suggestion.instrument_id)))

@@ -1,6 +1,6 @@
 """Acordeón de botones y tablatura de botones (VIS-23, VIS-27): la elección de botón de los sistemas C y B, la
-numeración de la tablatura, el tamaño de los anillos según el tiempo, el carril de tiempo y los cuadros fuera de pantalla
-del bandoneón y del acordeón (sin ventana: QT_QPA_PLATFORM=offscreen)."""
+numeración de la tablatura, el tamaño de los anillos según el tiempo, el carril de tiempo y los cuadros fuera de
+pantalla del bandoneón y del acordeón (sin ventana: QT_QPA_PLATFORM=offscreen)."""
 import itertools
 from types import SimpleNamespace
 

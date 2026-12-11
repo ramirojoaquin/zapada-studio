@@ -136,7 +136,8 @@ class FloatingKeyboard(QWidget):
         self.keyboard.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.reset_button = IconButton("ph.arrow-counter-clockwise", lambda: self.tr("Reset position and size"),
                                        size=CONTROL_SIZE, parent=self)
-        self.close_button = IconButton("ph.x", lambda: self.tr("Hide the floating keyboard"), size=CONTROL_SIZE, parent=self)
+        self.close_button = IconButton("ph.x", lambda: self.tr("Hide the floating keyboard"), size=CONTROL_SIZE,
+                                       parent=self)
         self.reset_button.clicked.connect(self.reset_requested)
         self.close_button.clicked.connect(self.close_requested)
         self.is_hovered = False

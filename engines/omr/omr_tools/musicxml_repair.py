@@ -2,7 +2,8 @@
 
 Audiveris only reads the time signature in the header of each system: a change in the middle of a system (such as 4/4 to
 6/4) is lost, the rhythm of those measures fails and the voices end up longer than the measure. MuseScore
-rejects the whole score with "Incomplete measure". Here the meter is inferred from the content and the voices are trimmed.
+rejects the whole score with "Incomplete measure". Here the meter is inferred from the content and the voices are
+trimmed.
 
 It also normalizes what the MuseScore importer carries from one measure to the next or computes differently from the
 MusicXML: fixed voices per staff (Audiveris numbers up to 12 voices per system and mixes them between staves),
@@ -20,16 +21,17 @@ from math import gcd
 from pathlib import Path
 
 # Measure lengths (in whole notes) considered when inferring: 2/4, 3/4 (or 6/8), 4/4, 6/4 (or 12/8), 2/2, 3/8, 9/8 and
-# the odd 5/8 and 7/8. Without an odd length, a piece in 7/8 was forced to 3/4 and what was left over got cut. 5/4 and 7/4
-# are not included: they would absorb, as a longer measure, the rhythm errors of a 4/4 or a 6/4.
-CANDIDATE_LENGTHS = [Fraction(n, d) for n, d in ((3, 8), (1, 2), (5, 8), (3, 4), (7, 8), (1, 1), (9, 8), (3, 2), (2, 1))]
-# Costs of the fit (Viterbi) between measure lengths. A voice longer than the candidate costs a lot (notes would be lost);
-# a shorter one almost nothing, because Audiveris omits symbols and leaves short measures inside a long meter, so a
-# short measure does not prove a shorter meter. Changing meter costs more than several short voices: a longer meter
-# is adopted only when several voices exceed it in consecutive measures, and a shorter one only if Audiveris read the symbol.
-# A measure where all the voices overrun, even within EXCESS_TOLERANCE, adds COST_EXCESS: a piece in 7/8
-# read as 3/4 overruns by exactly an eighth note in every measure. (Dropping to a shorter meter after a run of unfilled
-# measures was tried and not adopted: in real scores it cut notes that are kept today.)
+# the odd 5/8 and 7/8. Without an odd length, a piece in 7/8 was forced to 3/4 and what was left over got cut. 5/4 and
+# 7/4 are not included: they would absorb, as a longer measure, the rhythm errors of a 4/4 or a 6/4.
+CANDIDATE_LENGTHS = [Fraction(n, d)
+                     for n, d in ((3, 8), (1, 2), (5, 8), (3, 4), (7, 8), (1, 1), (9, 8), (3, 2), (2, 1))]
+# Costs of the fit (Viterbi) between measure lengths. A voice longer than the candidate costs a lot (notes would be
+# lost); a shorter one almost nothing, because Audiveris omits symbols and leaves short measures inside a long meter, so
+# a short measure does not prove a shorter meter. Changing meter costs more than several short voices: a longer meter is
+# adopted only when several voices exceed it in consecutive measures, and a shorter one only if Audiveris read the
+# symbol. A measure where all the voices overrun, even within EXCESS_TOLERANCE, adds COST_EXCESS: a piece in 7/8 read as
+# 3/4 overruns by exactly an eighth note in every measure. (Dropping to a shorter meter after a run of unfilled measures
+# was tried and not adopted: in real scores it cut notes that are kept today.)
 COST_SHORT_PER_QUARTER = Fraction(1, 50)
 COST_EXCESS = Fraction(1)
 EXCESS_TOLERANCE = Fraction(1, 8)  # Audiveris rhythm errors usually overrun by an eighth note
@@ -40,10 +42,12 @@ NOTE_STRUCTURE_TAGS = {"note", "backup", "forward"}
 MAX_VOICES_PER_STAFF = 4
 # Duration of each figure in whole notes
 NOTE_TYPE_WHOLES = {
-    "breve": Fraction(2), "whole": Fraction(1), "half": Fraction(1, 2), "quarter": Fraction(1, 4), "eighth": Fraction(1, 8),
+    "breve": Fraction(2), "whole": Fraction(1), "half": Fraction(1, 2), "quarter": Fraction(1, 4),
+    "eighth": Fraction(1, 8),
     "16th": Fraction(1, 16), "32nd": Fraction(1, 32), "64th": Fraction(1, 64), "128th": Fraction(1, 128),
 }
-# A group of n equal notes taking the time of m of the same value: 3:2 (triplet) and 6:4 (sextuplet of sixteenths or shorter)
+# A group of n equal notes taking the time of m of the same value: 3:2 (triplet) and 6:4 (sextuplet of sixteenths or
+# shorter)
 IMPLICIT_TUPLETS = ((6, 4), (3, 2))
 SEXTUPLET_MAX_TYPES = ("16th", "32nd", "64th", "128th")
 # Measure elements that go last, after the voices
@@ -134,7 +138,8 @@ def declared_length(measure: ET.Element) -> Fraction | None:
 
 
 def meter_for_length(length: Fraction, preferred: tuple[int, int] | None) -> tuple[int, int]:
-    """Meter for a length: the preferred one if it fits, otherwise n/4 (or n/8 when the length is not a multiple of a quarter)."""
+    """Meter for a length: the preferred one if it fits, otherwise n/4 (or n/8 when the length is not a multiple of a
+    quarter)."""
     if preferred is not None and Fraction(preferred[0], preferred[1]) == length:
         return preferred
     if (length * 4).denominator == 1:
@@ -156,11 +161,13 @@ def length_cost(voice_ends: list[Fraction], length: Fraction) -> Fraction:
     return cost
 
 
-def infer_measure_lengths(voice_ends_per_measure: list[list[Fraction]], explicit: list[Fraction | None]) -> list[Fraction]:
+def infer_measure_lengths(voice_ends_per_measure: list[list[Fraction]],
+                          explicit: list[Fraction | None]) -> list[Fraction]:
     """Length of each measure in whole notes: the lowest-cost path among CANDIDATE_LENGTHS (Viterbi).
 
     `explicit` carries, per measure, the length Audiveris read from a time signature symbol in that very measure (if it
-    read one); matching it lowers the cost, unless 2 or more voices all exceed it. Measures without voices do not vote and inherit the neighbour.
+    read one); matching it lowers the cost, unless 2 or more voices all exceed it. Measures without voices do not vote
+    and inherit the neighbour.
     """
     states = CANDIDATE_LENGTHS
     best: list[dict[Fraction, tuple[Fraction, Fraction | None]]] = []
@@ -195,7 +202,8 @@ def set_time_signature(measure: ET.Element, beats: int, beat_type: int) -> None:
     attributes = measure.find("attributes")
     if attributes is None:
         attributes = ET.Element("attributes")
-        position = next((i for i, child in enumerate(measure) if child.tag in NOTE_STRUCTURE_TAGS or child.tag == "direction"), len(measure))
+        position = next((i for i, child in enumerate(measure) if child.tag in NOTE_STRUCTURE_TAGS or child.tag
+                         == "direction"), len(measure))
         measure.insert(position, attributes)
     for stale in attributes.findall("time"):
         attributes.remove(stale)
@@ -209,7 +217,8 @@ def set_time_signature(measure: ET.Element, beats: int, beat_type: int) -> None:
     attributes.insert(insert_at, time_element)
 
 
-def assign_lanes(content: MeasureContent, length_divisions: int) -> tuple[dict[tuple[int, int], list[VoiceEvent]], int, int]:
+def assign_lanes(
+        content: MeasureContent, length_divisions: int) -> tuple[dict[tuple[int, int], list[VoiceEvent]], int, int]:
     """Splits the events of each staff into up to MAX_VOICES_PER_STAFF non-overlapping voices.
 
     Each event stays in its original voice if it is free; otherwise it goes to the first free voice of the staff. If
@@ -247,7 +256,8 @@ def _lane_end(events: list[VoiceEvent]) -> int:
 def _chord_partner(lanes: dict[tuple[int, int], list[VoiceEvent]], staff: int, event: VoiceEvent) -> VoiceEvent | None:
     for (lane_staff, _), events in lanes.items():
         for candidate in events:
-            if lane_staff == staff and candidate.start == event.start and candidate.duration == event.duration and event.duration:
+            if (lane_staff == staff and candidate.start == event.start and candidate.duration == event.duration
+                    and event.duration):
                 return candidate
     return None
 
@@ -319,7 +329,8 @@ def tuplet_ratio(event: VoiceEvent, divisions: int) -> tuple[int, int, Fraction]
 
 
 def group_tuplets(events: list[VoiceEvent], divisions: int) -> list[TupletGroup]:
-    """Groups the way MuseScore does: a group continues while the notes are contiguous, of equal ratio and do not complete it."""
+    """Groups the way MuseScore does: a group continues while the notes are contiguous, of equal ratio and do not
+    complete it."""
     groups: list[TupletGroup] = []
     current: TupletGroup | None = None
     for event in events:
@@ -344,8 +355,8 @@ def complete_tuplets(events: list[VoiceEvent], limit: int, divisions: int) -> tu
     MuseScore adds what an incomplete group lacks to the voice time, so everything after shifts and the voice
     overruns the measure. The rest goes in the gap the lost note left; if there is no gap (the next note starts
     right after or the measure ends) the group is rewritten without a ratio, as plain figures (the last one may take
-    the remaining gap). If that is not possible either, the group is dropped. Returns the events, the fixed groups and the
-    dropped notes.
+    the remaining gap). If that is not possible either, the group is dropped. Returns the events, the fixed groups and
+    the dropped notes.
     """
     completed = dropped = 0
     result = list(events)
@@ -355,7 +366,8 @@ def complete_tuplets(events: list[VoiceEvent], limit: int, divisions: int) -> tu
         if group.filled == 0:
             continue
         missing = group.span - group.filled
-        following = [event.start for event in events if event.start >= group.end and event.duration and event not in group.events]
+        following = [event.start for event in events if event.start >= group.end and event.duration
+                     and event not in group.events]
         room = min(following, default=limit) - group.end
         rests = _hidden_tuplet_rests(group, missing, divisions) if room >= missing else None
         if rests is not None:
@@ -408,7 +420,8 @@ def _notations(note: ET.Element) -> ET.Element:
 
 
 def _hidden_tuplet_rests(group: TupletGroup, missing: Fraction, divisions: int) -> list[VoiceEvent] | None:
-    """Invisible rests of the base figure of the group that complete `missing`, or None if they do not fit in divisions."""
+    """Invisible rests of the base figure of the group that complete `missing`, or None if they do not fit in
+    divisions."""
     unit_type = group.events[0].elements[0].findtext("type")
     rest_duration = NOTE_TYPE_WHOLES[unit_type] * 4 * divisions * group.normal / group.actual
     count = missing / rest_duration
@@ -441,7 +454,8 @@ def _rewrite_without_ratio(group: TupletGroup, room: int, divisions: int) -> boo
     for extra in (0, room):
         planned = [*durations[:-1], durations[-1] + extra]
         figures = [figure_for_duration(Fraction(duration, 4 * divisions)) for duration in planned]
-        if all(figures) and all(element.find("type") is not None for event in group.events for element in event.elements):
+        if all(figures) and all(element.find("type") is not None for event in group.events
+                                for element in event.elements):
             for event, duration, figure in zip(group.events, planned, figures, strict=False):
                 event.duration = duration
                 for element in event.elements:
@@ -482,22 +496,24 @@ def has_explicit_tuplets(content: MeasureContent) -> bool:
 def infer_implicit_tuplets(content: MeasureContent, reference: Fraction, explicit_seen: bool) -> int:
     """Turns into triplets (or sextuplets) the voices that overrun the measure because the score does not print the "3".
 
-    An implicit triplet ("simile") leaves groups of equal notes that Audiveris reads as plain figures: the voice overruns
-    the measure and, without this, the repairer would drop the leftover notes. For each voice that overruns, contiguous
-    equal notes are grouped by 3 (3:2) or by 6 (6:4 in sixteenths or shorter) and the reading is accepted only if the
-    voice fits in the measure and, besides, fills it exactly or the part already carries explicit triplets. Notes of
-    another voice are not touched. Returns the groups created.
+    An implicit triplet ("simile") leaves groups of equal notes that Audiveris reads as plain figures: the voice
+    overruns the measure and, without this, the repairer would drop the leftover notes. For each voice that overruns,
+    contiguous equal notes are grouped by 3 (3:2) or by 6 (6:4 in sixteenths or shorter) and the reading is accepted
+    only if the voice fits in the measure and, besides, fills it exactly or the part already carries explicit triplets.
+    Notes of another voice are not touched. Returns the groups created.
     """
     limit = reference * content.divisions * 4
     created = 0
     for key in sorted({(event.staff, event.voice) for event in content.events}):
-        voice_events = sorted((event for event in content.events if (event.staff, event.voice) == key), key=lambda item: item.start)
+        voice_events = sorted((event for event in content.events if (event.staff, event.voice) == key),
+                              key=lambda item: item.start)
         if not voice_events or max(event.start + event.duration for event in voice_events) <= limit:
             continue
         plan = _plan_implicit_groups(voice_events)
         if not plan:
             continue
-        shrink = sum(event.duration - event.duration * normal // actual for group, actual, normal in plan for event in group)
+        shrink = sum(event.duration - event.duration * normal // actual for group, actual, normal in plan
+                     for event in group)
         new_end = max(event.start + event.duration for event in voice_events) - shrink
         if new_end > limit or (new_end != limit and not explicit_seen):
             continue
@@ -507,7 +523,8 @@ def infer_implicit_tuplets(content: MeasureContent, reference: Fraction, explici
 
 
 def _plan_implicit_groups(voice_events: list[VoiceEvent]) -> list[tuple[list[VoiceEvent], int, int]]:
-    """Candidate groups (events, actual, normal): runs of contiguous notes with the same figure and duration, undotted."""
+    """Candidate groups (events, actual, normal): runs of contiguous notes with the same figure and duration,
+    undotted."""
     plan: list[tuple[list[VoiceEvent], int, int]] = []
     run: list[VoiceEvent] = []
 
@@ -528,8 +545,9 @@ def _plan_implicit_groups(voice_events: list[VoiceEvent]) -> list[tuple[list[Voi
         note = event.elements[0]
         plain = (event.duration > 0 and note.find("grace") is None and note.find("time-modification") is None
                  and note.find("dot") is None and note.findtext("type") in NOTE_TYPE_WHOLES)
-        same = run and event.duration == run[0].duration and note.findtext("type") == run[0].elements[0].findtext("type") \
-            and event.start == run[-1].start + run[-1].duration
+        same = (run and event.duration == run[0].duration
+                and note.findtext("type") == run[0].elements[0].findtext("type")
+                and event.start == run[-1].start + run[-1].duration)
         if plain and (not run or same):
             run.append(event)
             continue
@@ -541,7 +559,8 @@ def _plan_implicit_groups(voice_events: list[VoiceEvent]) -> list[tuple[list[Voi
 
 
 def _apply_implicit_groups(voice_events: list[VoiceEvent], plan: list[tuple[list[VoiceEvent], int, int]]) -> None:
-    group_of = {id(event): (index, actual, normal) for index, (group, actual, normal) in enumerate(plan) for event in group}
+    group_of = {id(event): (index, actual, normal) for index, (group, actual, normal) in enumerate(plan)
+                for event in group}
     shift = 0
     for event in voice_events:
         event.start -= shift
@@ -564,7 +583,8 @@ def _set_time_modification(note: ET.Element, actual: int, normal: int) -> None:
     modification = ET.Element("time-modification")
     ET.SubElement(modification, "actual-notes").text = str(actual)
     ET.SubElement(modification, "normal-notes").text = str(normal)
-    after = max((index for index, child in enumerate(note) if child.tag in ("type", "dot", "accidental")), default=len(note) - 1)
+    after = max((index for index, child in enumerate(note) if child.tag in ("type", "dot", "accidental")),
+                default=len(note) - 1)
     note.insert(after + 1, modification)
 
 
@@ -593,7 +613,8 @@ def rebuild_measure(measure: ET.Element, content: MeasureContent, length_divisio
     lanes, dropped, merged = assign_lanes(content, length_divisions)
     repair = MeasureRepair(dropped=dropped, merged=merged)
     for key, voice_events in lanes.items():
-        lanes[key], completed, tuplet_notes_dropped = complete_tuplets(voice_events, length_divisions, content.divisions)
+        lanes[key], completed, tuplet_notes_dropped = complete_tuplets(
+            voice_events, length_divisions, content.divisions)
         repair.tuplets_completed += completed
         repair.dropped += tuplet_notes_dropped
         for event in lanes[key]:
@@ -647,7 +668,8 @@ def _drop_breath_marks_past_barline(event: VoiceEvent, length_divisions: int) ->
 
 
 def _is_movable(marker: Marker) -> bool:
-    """Directions and attribute changes in the middle of a measure: they are relocated to their position when the voices are rewritten."""
+    """Directions and attribute changes in the middle of a measure: they are relocated to their position when the voices
+    are rewritten."""
     return marker.element.tag == "direction" or (marker.element.tag == "attributes" and marker.position > 0)
 
 
@@ -722,7 +744,8 @@ def repair_part(part: ET.Element) -> RepairReport:
 
     tuplets_by_measure = infer_part_tuplets(contents, declared_meters)
     report.tuplets_inferred += sum(tuplets_by_measure)
-    voice_ends = [[Fraction(end, content.divisions * 4) for end in content.voice_ends().values()] for content in contents]
+    voice_ends = [[Fraction(end, content.divisions * 4) for end in content.voice_ends().values()]
+                  for content in contents]
     lengths = infer_measure_lengths(voice_ends, declared)
 
     current_meter: tuple[int, int] | None = None

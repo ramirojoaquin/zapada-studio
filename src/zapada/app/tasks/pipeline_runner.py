@@ -97,7 +97,8 @@ class PipelineRunner(QObject):
         """The action of running or redoing a step, ready for the progress dialog."""
         is_redo = self._is_redo(WorkPaths(root), stage, self.work_kind(root))
         return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
-                           lambda: [self.run_stage(root, stage, score_file=score_file, extra_arguments=extra_arguments)],
+                           lambda: [self.run_stage(root, stage, score_file=score_file,
+                                                   extra_arguments=extra_arguments)],
                            stages=() if "--realign-verse" in extra_arguments else (stage,))
 
     def tempo_task(self, root: Path, title: str, bpm: float, on_finish=None) -> TaskRequest:

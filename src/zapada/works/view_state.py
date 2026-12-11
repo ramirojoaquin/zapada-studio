@@ -20,7 +20,6 @@ DEFAULT_ROLL_MODE = "scroll"
 CHORD_SOURCES = ("audio", "notes")
 DEFAULT_CHORD_SOURCE = "audio"
 DEFAULT_CHORD_STYLE = "names"
-PARTS = ("video", "keyboard", "roll", "score")
 # Vistas del visor de partitura: el pentagrama fijo (por omisión) y las dos de partitura entera.
 SCORE_LAYOUTS = ("notes", "pages", "strip")
 DEFAULT_SCORE_LAYOUT = "notes"
@@ -33,11 +32,11 @@ MIN_LOOKAHEAD_SECONDS = 1.0
 MAX_LOOKAHEAD_SECONDS = 12.0
 DEFAULT_LOOKAHEAD_SECONDS = 4.0
 # Visores del escenario (VIS-03, VIS-04, VIS-25): "piano" es el teclado con el rollo o la cascada; "staff", "roll" y
-# "tablature" son los visores genéricos (sus fichas en el catálogo). Los de cuerdas (F9a, string_viewer) tienen el
-# id de su ficha: guitarra, bajo, ukelele (y cuerdas pulsadas chicas) y cuerdas frotadas. Los de digitación (F9b,
-# fingering_lines) leen la parte en una ficha de su familia: "woodwind" (llaves), "valves" (pistones), "slide"
-# (vara), "harmonica", "bandoneon" y "button-accordion". "drum-kit" es la batería (VIS-16), "voice" la voz (VIS-17) y "karaoke" la letra
-# de la obra (LYR-06), de F9c.
+# "tablature" son los visores genéricos (sus fichas en el catálogo). Los de cuerdas (F9a, string_viewer) tienen el id de
+# su ficha: guitarra, bajo, ukelele (y cuerdas pulsadas chicas) y cuerdas frotadas. Los de digitación (F9b,
+# fingering_lines) leen la parte en una ficha de su familia: "woodwind" (llaves), "valves" (pistones), "slide" (vara),
+# "harmonica", "bandoneon" y "button-accordion". "drum-kit" es la batería (VIS-16), "voice" la voz (VIS-17) y "karaoke"
+# la letra de la obra (LYR-06), de F9c.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
            "bandoneon", "button-accordion", "drum-kit", "voice",
@@ -100,8 +99,8 @@ NOTES_MODES = ROLL_MODES
 NOTES_VIEWERS = ("roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
                  "button-accordion", "drum-kit", "voice")
 # Opciones de los visores de batería y voz y del pentagrama (F9c), con su valor por omisión: la batería en carriles
-# (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran y si se ve el dibujo del kit (`kit`); la letra y la curva de la voz original en el
-# visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
+# (`lanes`) o pentagrama (`staff`) y los carriles que no se muestran y si se ve el dibujo del kit (`kit`); la letra y la
+# curva de la voz original en el visor de voz; el pentagrama en altura escrita (`written`) o real (`concert`).
 DRUM_LAYOUTS = ("lanes", "staff")
 STAFF_PITCHES = ("written", "concert")
 # Qué ve el visor de voz: el rollo, el karaoke o los dos juntos. Vacío es el de omisión, que depende de la obra: los
@@ -424,7 +423,8 @@ def parse_view_document(document: dict) -> ViewSettings:
                         is_fingering_visible=is_fingering_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, chord_source=chord_source, chord_style=chord_style,
-                        is_chord_simplified=is_chord_simplified, chord_capo=chord_capo, stage_slots=stage_slots, split_sizes=split_sizes,
+                        is_chord_simplified=is_chord_simplified, chord_capo=chord_capo, stage_slots=stage_slots,
+                        split_sizes=split_sizes,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
                         open_part_track=open_part_track, is_mixer_open=is_mixer_open, mixer_height=mixer_height,
                         is_mixer_maximized=is_mixer_maximized)

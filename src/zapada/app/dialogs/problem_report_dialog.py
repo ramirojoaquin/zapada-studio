@@ -77,7 +77,8 @@ class ProblemReportDialog(QDialog):
         self._task.failed.connect(self._on_unexpected_failure)
 
         self.description_label = QLabel()
-        bind_text(self.description_label, lambda: self.tr("What went wrong? (required, at least %1 characters)").replace(
+        bind_text(self.description_label,
+                  lambda: self.tr("What went wrong? (required, at least %1 characters)").replace(
             "%1", str(problem_report.DESCRIPTION_MIN_LENGTH)))
         self.description_edit = QPlainTextEdit()
         self.description_edit.setObjectName("ReportDescription")
@@ -180,7 +181,8 @@ class ProblemReportDialog(QDialog):
         """El primer problema de los campos, ya traducido; vacío si se puede enviar."""
         if not problem_report.is_description_valid(self.description_edit.toPlainText()):
             return self.tr("Describe the problem in at least %1 characters (at most %2).").replace(
-                "%1", str(problem_report.DESCRIPTION_MIN_LENGTH)).replace("%2", str(problem_report.DESCRIPTION_MAX_LENGTH))
+                "%1", str(problem_report.DESCRIPTION_MIN_LENGTH)).replace(
+                "%2", str(problem_report.DESCRIPTION_MAX_LENGTH))
         email = self.email_edit.text().strip()
         if email and not problem_report.is_valid_email(email):
             return self.tr("The email does not look valid. Fix it or leave it empty.")

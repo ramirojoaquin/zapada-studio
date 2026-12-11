@@ -3,8 +3,9 @@
 El tubo abierto suena sus armónicos. La ficha da el segundo armónico abierto (harmonic_base). Cada pistón o posición de
 vara baja la altura en semitonos. Para una nota se buscan las combinaciones y el número de armónico que la dan dentro de
 la tolerancia. El primer armónico (la nota de pedal) cuenta: en tubas y bombardinos el cuarto pistón lo baja a la
-región grave. El corno doble tiene un gatillo (trigger_base): con el gatillo el mismo juego de pistones suena la serie de
-la otra tonalidad. Los semitonos de los pistones (2, 1, 3 y 5) son la convención de la práctica; a revisar con un músico.
+región grave. El corno doble tiene un gatillo (trigger_base): con el gatillo el mismo juego de pistones suena la serie
+de la otra tonalidad. Los semitonos de los pistones (2, 1, 3 y 5) son la convención de la práctica; a revisar con un
+músico.
 """
 from __future__ import annotations
 
@@ -83,7 +84,8 @@ def piston_fingerings(
     for count in range(valves + 1):
         for combination in combinations(range(1, valves + 1), count):
             lowering = sum(VALVE_LOWERING_SEMITONES[valve - 1] for valve in combination)
-            settings.append(_Setting(valves=combination, slide_position=None, lowering=lowering, harmonic_base=harmonic_base))
+            settings.append(_Setting(valves=combination, slide_position=None, lowering=lowering,
+                                     harmonic_base=harmonic_base))
             if trigger_base is not None:
                 settings.append(
                     _Setting(

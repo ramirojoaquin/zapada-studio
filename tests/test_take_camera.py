@@ -20,7 +20,8 @@ from zapada.errors import CodedError
 
 
 def test_lists_only_the_capture_nodes_of_the_video4linux_cameras(tmp_path):
-    for folder, index, name in (("video0", "0", "Cam Link 4K"), ("video1", "1", "Cam Link 4K"), ("video2", "0", "Webcam")):
+    for folder, index, name in (("video0", "0", "Cam Link 4K"), ("video1", "1", "Cam Link 4K"),
+                                ("video2", "0", "Webcam")):
         (tmp_path / folder).mkdir()
         (tmp_path / folder / "index").write_text(index + "\n")
         (tmp_path / folder / "name").write_text(name + "\n")
@@ -48,7 +49,8 @@ def test_the_recording_command_closes_the_file_when_it_is_told_to_quit(tmp_path)
     _output, error = process.communicate(b"q", timeout=10)
 
     assert process.returncode == 0, error
-    seconds = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+    seconds = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                              str(path)],
                              capture_output=True, text=True, check=True).stdout
     assert float(seconds) > 0.5
 

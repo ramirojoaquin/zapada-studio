@@ -116,7 +116,8 @@ class StringLaneScene:
             if x >= lane.left() and x - previous_x >= MIN_CHORD_NAME_GAP:
                 previous_x = x
                 batch.add_rect(x, lane.top() + 4, 1.5, 18, theme.BORDER_STRONG)
-                self._title.add_text(batch, self._chord_text(reading.symbol), x + 5, lane.top() + 17, theme.TEXT_MUTED, ratio)
+                self._title.add_text(batch, self._chord_text(reading.symbol), x + 5, lane.top() + 17, theme.TEXT_MUTED,
+                                     ratio)
 
     def _paint_tab_lane(self, batch: QuadBatch, lane: QRectF, now: float, start: float, end: float,
                         seconds_to_x: float, ratio: float) -> None:

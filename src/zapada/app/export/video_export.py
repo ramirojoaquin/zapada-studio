@@ -35,12 +35,12 @@ from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
-from zapada.audio.mix_proxy import eq_arguments, parse_eq, parse_gain, write_mix_range
+from zapada.audio.mix_proxy import add_mix_options, mix_arguments, write_mix_range
 from zapada.audio.mix_state import load_mix_state
 from zapada.audio.takes import read_takes, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
 from zapada.works import library
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.parts import Part, available_parts
@@ -53,7 +53,7 @@ from zapada.works.view_state import (
     clamp_lookahead,
     read_view_file,
 )
-from zapada.works.work import WorkPaths, require_work_document
+from zapada.works.work import WorkPaths, playback_video, require_work_document
 
 logger = logging.getLogger(__name__)
 
@@ -88,10 +88,6 @@ SLOTS_PER_WORKER = 3
 # to the encoder reaches about 185 frames per second; with 2 processes it is as fast as with 3 or 4 and uses 360 MB less
 # RAM, because the bottleneck is the pipe and the encoder.
 MAX_FRAME_WORKERS = 2
-
-
-class ExportCancelled(Exception):
-    """The job was cancelled (SIGTERM from the queue): the intermediate files and the half written file are deleted."""
 
 
 @dataclass(frozen=True)
@@ -261,17 +257,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tablature-instrument")
     parser.add_argument("--play-along-track")
     parser.add_argument("--background-video", action="store_true")
-    parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS, help="esquina del recuadro con la cámara de las tomas")
+    parser.add_argument("--take-video", choices=TAKE_VIDEO_CORNERS,
+                        help="esquina del recuadro con la cámara de las tomas")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
-    parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--pitch", type=int, default=0)
-    parser.add_argument("--fine", type=float, default=0.0)
-    parser.add_argument("--coupled", action="store_true")
-    parser.add_argument("--gain", type=parse_gain, action="append")
-    parser.add_argument("--pan", type=parse_gain, action="append")
-    parser.add_argument("--eq", type=parse_eq, action="append")
-    parser.add_argument("--original-audio", action="store_true")
+    add_mix_options(parser, is_export=True)
     parser.add_argument("--encoder", choices=ENCODERS, default="auto")
     parser.add_argument("--workers", type=int)
     parser.add_argument("--language", default="")
@@ -319,18 +309,9 @@ def build_arguments(request: ExportRequest) -> list[str]:
         arguments.append("--background-video")
     if request.take_video_corner:
         arguments += ["--take-video", request.take_video_corner]
-    arguments += ["--speed", repr(float(request.speed)), "--pitch", str(request.pitch_semitones),
-                  "--fine", repr(float(request.fine_semitones))]
-    if request.is_coupled:
-        arguments.append("--coupled")
-    if request.is_original_audio:
-        arguments.append("--original-audio")
-    for name, gain in sorted((request.gains or {}).items()):
-        arguments += ["--gain", f"{name}={gain!r}"]
-    for name, pan in sorted((request.pans or {}).items()):
-        if pan != 0.0:
-            arguments += ["--pan", f"{name}={pan!r}"]
-    arguments += eq_arguments(request.equalizers)
+    arguments += mix_arguments(request.speed, str(request.pitch_semitones), request.is_coupled, request.gains,
+                               request.pans, request.equalizers, fine_semitones=request.fine_semitones,
+                               is_original_audio=request.is_original_audio)
     arguments += ["--encoder", request.encoder]
     if request.workers is not None:
         arguments += ["--workers", str(request.workers)]
@@ -353,24 +334,6 @@ def video_band_height(height: int, has_viewers: bool) -> int:
     if not has_viewers:
         return height
     return round(height * VIDEO_BAND_SHARE / 2) * 2
-
-
-def background_video_path(paths: WorkPaths, document: dict) -> Path | None:
-    """The background video: the proxy of the work (all-intra, fast seeks) if it exists; otherwise, the original with
-    video."""
-    proxy = document.get("proxy")
-    if proxy and Path(proxy).is_file():
-        return Path(proxy)
-    original = paths.find_original()
-    if original is None or not has_video_stream(original):
-        return None
-    return original
-
-
-def has_video_stream(path: Path) -> bool:
-    result = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type",
-                             "-of", "csv=p=0", str(path)], capture_output=True, text=True, check=False)
-    return result.returncode == 0 and "video" in result.stdout
 
 
 def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tuple[str, str]],
@@ -420,7 +383,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
     slots = resolve_slots(request, parts, [(slot.viewer, slot.part) for slot in view.stage_slots], play_along_track)
     background = None
     if request.has_background_video:
-        background = background_video_path(paths, document)
+        background = playback_video(paths, document)
         if background is None:
             raise CodedError("export-no-video")
     if not slots and background is None:
@@ -781,33 +744,19 @@ def _audio_failure(errors: multiprocessing.Queue, exit_code: int | None) -> Code
     return CodedError(info.code or "export-no-audio", info.detail, **info.params)
 
 
-def _raise_cancelled(_signal_number, _frame) -> None:
-    raise ExportCancelled()
-
-
 def main(arguments: list[str] | None = None) -> int:
     request = request_from_arguments(arguments)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    signal.signal(signal.SIGTERM, _raise_cancelled)
     reporter = ProgressReporter()
     reporter.plan([PlannedStep(PREPARE_STEP, 1), PlannedStep(AUDIO_STEP, 2), PlannedStep(FRAMES_STEP, 12),
                    PlannedStep(MUX_STEP, 1)])
     export = VideoExport(request, reporter)
-    try:
-        output = export.run()
-    except ExportCancelled:
-        logger.info("Exportación cancelada: %s", request.output)
-        return 1
-    except CodedError as error:
-        logger.error("No se pudo exportar el video %s: %s", request.output, error.info)
-        reporter.fail(export.step, error.info)
-        return 1
-    except OSError as error:
-        logger.error("No se pudo escribir el video %s: %s", request.output, error)
-        reporter.fail(export.step, ErrorInfo("export-write-failed", {"path": str(request.output)}, str(error)))
-        return 1
-    logger.info("Video exportado: %s", output)
-    return 0
+
+    def run() -> None:
+        logger.info("Video exported: %s", export.run())
+
+    return run_cancellable_job(run, reporter, lambda: export.step, f"the video {request.output}",
+                               lambda error: ErrorInfo("export-write-failed", {"path": str(request.output)},
+                                                       str(error)))
 
 
 if __name__ == "__main__":

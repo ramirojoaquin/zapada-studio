@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import subprocess
 import threading
 from pathlib import Path
 
 from zapada.errors import CodedError, tail_lines
+from zapada.files import atomic_destination
 from zapada.progress import ProgressReporter
 from zapada.works import library
 
@@ -175,7 +175,8 @@ def build_audio_command(original: Path, destination: Path) -> list[str]:
 
 
 def build_audio_track_command(source: Path, destination: Path) -> list[str]:
-    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier códec)."""
+    """La pista de audio de un video sin recodificar, en un contenedor de solo audio (Matroska acepta cualquier
+    códec)."""
     return ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-map", "0:a:0", "-c:a", "copy", str(destination)]
 
 
@@ -184,10 +185,5 @@ def make_thumbnail(video: Path, target: Path, duration: float, is_still: bool = 
     (`is_still`, la carátula de un sitio) se escala entera: no hay un cuadro del 20 % que elegir."""
     target.parent.mkdir(parents=True, exist_ok=True)
     seconds = 0.0 if is_still else library.thumbnail_seconds(duration)
-    command = library.build_thumbnail_command("ffmpeg", video, target, seconds)
-    partial = library.partial_thumbnail(target)
-    try:
-        run_command(command, "thumbnail")
-        os.replace(partial, target)
-    finally:
-        partial.unlink(missing_ok=True)
+    with atomic_destination(target) as partial:
+        run_command(library.build_thumbnail_command("ffmpeg", video, partial, seconds), "thumbnail")

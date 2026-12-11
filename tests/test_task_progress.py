@@ -7,9 +7,9 @@ from job_queue_double import held_queue
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
-from zapada.app.library.import_session import ImportSession, NewWorkRequest
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_coordinator import TaskCoordinator

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from work_factory import create_work
 
+from zapada.files import is_partial_file, partial_path
 from zapada.works import library
 
 
@@ -79,10 +80,11 @@ def test_the_thumbnail_goes_to_analysis_through_a_partial_file(tmp_path):
     from zapada.works.work import WorkPaths
     destino = library.thumbnail_file(WorkPaths(tmp_path / "obra"))
     assert destino.name == "thumb.jpg" and destino.parent.name == "analysis"
-    comando = library.build_thumbnail_command("ffmpeg", tmp_path / "v.mp4", destino, 12.345)
+    partial = partial_path(destino)
+    comando = library.build_thumbnail_command("ffmpeg", tmp_path / "v.mp4", partial, 12.345)
     assert comando[0] == "ffmpeg"
     assert comando[comando.index("-ss") + 1] == "12.35"
-    assert comando[-1] == str(destino.with_name("thumb.partial.jpg"))
+    assert comando[-1] == str(partial) and is_partial_file(partial.name)
     assert library.thumbnail_seconds(100.0) == pytest.approx(20.0)
 
 

@@ -124,7 +124,8 @@ def build_drum_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndar
     velocities = np.asarray(velocities, dtype=np.int32)
     pieces = [piece_for_gm_note(int(pitch)) for pitch in pitches]
     kept = np.array([piece is not None for piece in pieces], dtype=bool)
-    tom_notes = sorted({int(pitch) for pitch, piece in zip(pitches, pieces, strict=False) if piece is not None and piece.lane == "toms"},
+    tom_notes = sorted({int(pitch) for pitch, piece in zip(pitches, pieces, strict=False) if piece is not None
+                        and piece.lane == "toms"},
                        reverse=True)
     tom_number = {note: number for number, note in enumerate(tom_notes, start=1)}
     order = np.argsort(starts[kept], kind="stable")
@@ -497,7 +498,8 @@ class DrumScene(ScrollingScene):
         # Percussion clef: 2 thick bars over the 3 middle lines.
         clef_top, clef_bottom = bottom_line - 6 * step, bottom_line - 2 * step
         for offset in (0.0, 7.0):
-            batch.add_rect(self.plot_rect().left() - 26.0 + offset, clef_top, 4.0, clef_bottom - clef_top, theme.TEXT_MUTED)
+            batch.add_rect(self.plot_rect().left() - 26.0 + offset, clef_top, 4.0, clef_bottom - clef_top,
+                           theme.TEXT_MUTED)
         self._labels.add_text(batch, translate("DrumViewer", "Drums"),
                               self.kit_width() + theme.SPACE_3, bottom_line - 4 * step + 4.0, theme.TEXT_MUTED, ratio)
 

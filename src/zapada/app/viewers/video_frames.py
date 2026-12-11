@@ -122,7 +122,7 @@ class WorkNotes:
             if not notes_path.is_file():
                 self._sources[name] = None
             else:
-                data = read_note_source(name, notes_path, self.paths.score_dir / f"{name}.tempo.json")
+                data = read_note_source(name, notes_path, self.paths.tempo_file(name))
                 self._sources[name] = (data, HandNoteIndex.from_arrays(data.arrays))
         return self._sources[name]
 
@@ -371,8 +371,8 @@ class StageFrames:
 
 
 def image_bytes(image: QImage) -> np.ndarray:
-    """The BGRA pixels of an ARGB32 QImage (the memory order on a little endian processor), without padding. It is a view
-    of the image memory: it is no good after the image is freed."""
+    """The BGRA pixels of an ARGB32 QImage (the memory order on a little endian processor), without padding. It is a
+    view of the image memory: it is no good after the image is freed."""
     width, height = image.width(), image.height()
     raw = np.frombuffer(image.constBits(), dtype=np.uint8, count=image.bytesPerLine() * height)
     return raw.reshape(height, image.bytesPerLine())[:, :width * 4]

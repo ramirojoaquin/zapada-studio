@@ -29,12 +29,10 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.dialogs.tuner_dialog import TunerDialog
 from zapada.app.header_bar import HEADER_PART_ACTIONS, HeaderBar
 from zapada.app.i18n import install_language
-from zapada.app.library.file_filters import media_file_filters
-from zapada.app.library.import_session import NewWorkRequest
 from zapada.app.library.library_folder import ask_library_folder
-from zapada.app.library.library_view import (
+from zapada.app.library.library_view import LibraryView
+from zapada.app.library.work_dialogs import (
     EditWorkDialog,
-    LibraryView,
     NewWorkDialog,
     confirm_work_deletion,
     confirm_work_recreation,
@@ -42,6 +40,7 @@ from zapada.app.library.library_view import (
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID, ShortcutSpec, tooltip_for, translated
 from zapada.app.tasks.error_messages import error_text, exception_text
+from zapada.app.tasks.import_session import NewWorkRequest
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
@@ -49,6 +48,7 @@ from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.app.ui.controls import PanelCloseButton, PanelTitleBar
 from zapada.app.ui.dialog_runner import run_dialog
+from zapada.app.ui.file_filters import media_file_filters
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
@@ -246,10 +246,10 @@ class MainWindow(QMainWindow):
         self.queue.job_milestone.connect(self.tasks.on_milestone)
         self.queue.job_added.connect(lambda _job: self._update_activity())
         self.queue.job_changed.connect(lambda _job: self._update_activity())
-        self.queue.jobs_removed.connect(lambda _jobs: self._update_activity())
 
     def toggle_automatic_parallelism(self) -> None:
-        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en Settings)."""
+        """Paleta: alterna entre trabajos en paralelo automáticos y manuales (los cupos manuales se editan en
+        Settings)."""
         is_automatic = self.settings.parallel_mode == resource_budget.AUTOMATIC
         self.settings.parallel_mode = resource_budget.MANUAL if is_automatic else resource_budget.AUTOMATIC
         self.queue.reschedule()
@@ -329,8 +329,8 @@ class MainWindow(QMainWindow):
         return activity, importing
 
     def _update_job_indicator(self, active: list[Job], running: Job | None) -> None:
-        """The header indicator: what runs (or waits) with its progress; with nothing active, the failure nobody has seen
-        yet; otherwise nothing."""
+        """The header indicator: what runs (or waits) with its progress; with nothing active, the failure nobody has
+        seen yet; otherwise nothing."""
         indicator = self.header.job_indicator
         if active:
             shown = running if running is not None else active[0]
@@ -530,8 +530,9 @@ class MainWindow(QMainWindow):
             library.trash_work(root, move_path_to_trash)
         except (library.LibraryError, OSError) as error:
             logger.error("No se pudo mandar la obra %s a la papelera: %s", root, error)
-            self.toasts.show_message(lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
-                title=title, error=exception_text(failure)), "error")
+            self.toasts.show_message(
+                lambda failure=error: self.tr("Could not move \"{title}\" to the trash: {error}").format(
+                    title=title, error=exception_text(failure)), "error")
             return
         self.settings.forget_work(root)
         self.tasks.forget_root(root)
@@ -601,7 +602,8 @@ class MainWindow(QMainWindow):
         self._ask_new_work(is_url=True)
 
     def start_open_local(self) -> None:
-        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()), media_file_filters())
+        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()),
+                                                    media_file_filters())
         if path:
             self._ask_new_work(is_url=False, source=path)
 
@@ -642,7 +644,8 @@ class MainWindow(QMainWindow):
         self.toasts.show_message(self.tr("Work \"{title}\" imported from the package.").format(
             title=outcome.manifest.title or outcome.root.name), "info")
         if outcome.needs_audio_download:
-            self.tasks.start_task(self.runner.stage_task(outcome.root, "fetch", outcome.manifest.title or outcome.root.name))
+            self.tasks.start_task(self.runner.stage_task(outcome.root, "fetch",
+                                                         outcome.manifest.title or outcome.root.name))
 
     def _fail_package_import(self, message: str) -> None:
         self._close_package_import_toast()

@@ -16,9 +16,9 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMess
 from work_view_support import wait_for_notes
 
 from zapada.app import main_window
-from zapada.app.library.import_session import ModeQuestion
-from zapada.app.library.library_view import NewWorkDialog
+from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
+from zapada.app.tasks.import_session import ModeQuestion
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.work import work_loader
 from zapada.works import library, pipeline
