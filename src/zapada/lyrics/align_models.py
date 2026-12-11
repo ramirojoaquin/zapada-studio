@@ -15,7 +15,6 @@ sha256 Hugging Face publishes for the LFS file. It only uses the standard librar
 """
 from __future__ import annotations
 
-import hashlib
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -23,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.runtime.model_downloads import ModelFile, download_model_file, file_sha256
 
 # Licenses that allow commercial use and redistribution; any other (NC, no license, "other") does not qualify.
 ALLOWED_LICENSES = frozenset({"apache-2.0", "mit", "cc-by-4.0", "cc0-1.0"})
@@ -181,14 +181,6 @@ def is_downloaded(model: AlignModel, directory: Path) -> bool:
     return all((folder / name).is_file() for name in (*REQUIRED_FILES, model.weights_file))
 
 
-def file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(DOWNLOAD_BLOCK_BYTES), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def verify_weights(model: AlignModel, directory: Path) -> Path:
     """Model folder, after checking that its weights are the official ones; fails with a code if not."""
     folder = directory / model.directory_name
@@ -198,14 +190,12 @@ def verify_weights(model: AlignModel, directory: Path) -> Path:
     return folder
 
 
-def download_file(model: AlignModel, name: str, folder: Path, on_bytes: Callable[[int, int], None],
-                  expected_sha256: str = "") -> bool:
-    """Downloads a file of the pinned revision to a temporary file and renames it; with sha256, verifies it while
-    downloading. Returns False if the repository does not have that file, which is only accepted for the optional
-    ones."""
+def download_file(model: AlignModel, name: str, folder: Path, on_bytes: Callable[[int, int], None]) -> bool:
+    """Downloads a small file (configuration, vocabulary) of the pinned revision to a temporary file and renames it:
+    the revision is a commit, so its content cannot change. Returns False if the repository does not have that file,
+    which is only accepted for the optional ones."""
     target = folder / name
     partial = folder / f"{name}.part"
-    digest = hashlib.sha256()
     url = model.file_url(name)
     try:
         with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response, partial.open("wb") as stream:
@@ -213,7 +203,6 @@ def download_file(model: AlignModel, name: str, folder: Path, on_bytes: Callable
             done = 0
             for block in iter(lambda: response.read(DOWNLOAD_BLOCK_BYTES), b""):
                 stream.write(block)
-                digest.update(block)
                 done += len(block)
                 on_bytes(done, total)
     except urllib.error.HTTPError as error:
@@ -224,9 +213,6 @@ def download_file(model: AlignModel, name: str, folder: Path, on_bytes: Callable
     except (urllib.error.URLError, OSError) as error:
         partial.unlink(missing_ok=True)
         raise CodedError("lyrics-align-model-download", str(error), url=url) from error
-    if expected_sha256 and digest.hexdigest() != expected_sha256:
-        partial.unlink()
-        raise CodedError("lyrics-align-model-hash", path=url, origin=model.card_url)
     partial.replace(target)
     return True
 
@@ -243,5 +229,22 @@ def download_align_model(model: AlignModel, directory: Path, on_bytes: Callable[
     folder.mkdir(parents=True, exist_ok=True)
     for name in (*REQUIRED_FILES, *OPTIONAL_FILES):
         download_file(model, name, folder, ignore_progress)
-    download_file(model, model.weights_file, folder, on_bytes, model.weights_sha256)
+    download_weights(model, folder, on_bytes)
     return folder
+
+
+def download_weights(model: AlignModel, folder: Path, on_bytes: Callable[[int, int], None]) -> None:
+    """The weights (over 1 GB for most languages) through zapada.runtime.model_downloads: several connections, resumed
+    after an interruption and verified by sha256 and size before they take their name. Its download and hash errors
+    leave with the lyrics codes, which name the model's card."""
+    url = model.file_url(model.weights_file)
+    weights = ModelFile(model.weights_file, model.weights_sha256, model.weights_bytes, (url,))
+    try:
+        download_model_file(weights, folder, on_bytes)
+    except CodedError as error:
+        if error.info.code == "model-hash":
+            raise CodedError("lyrics-align-model-hash", error.info.detail, path=str(folder / model.weights_file),
+                             origin=model.card_url) from error
+        if error.info.code == "model-download":
+            raise CodedError("lyrics-align-model-download", error.info.detail, url=url) from error
+        raise
