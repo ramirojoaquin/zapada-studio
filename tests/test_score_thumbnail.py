@@ -110,6 +110,14 @@ def test_thumbnail_from_a_pdf(tmp_path):
     assert not any(is_partial_file(path.name) for path in target.parent.iterdir())
 
 
+def test_a_damaged_pdf_fails_with_the_thumbnail_code(tmp_path):
+    paths = make_work(tmp_path, "original.pdf")
+    (paths.video_dir / "original.pdf").write_bytes(b"%PDF-1.7 not really")
+    with pytest.raises(ScoreThumbnailError) as caught:
+        make_score_thumbnail(paths, paths.video_dir / "original.pdf", library.thumbnail_file(paths))
+    assert caught.value.info.code == "score-thumbnail-failed"
+
+
 def test_thumbnail_from_an_image_with_transparency(tmp_path):
     paths = make_work(tmp_path, "original.png")
     page = QImage(600, 800, QImage.Format.Format_ARGB32)

@@ -183,8 +183,8 @@ def render_tokens_css(tokens_tree):
 
 
 def write_tokens_css():
-    tokens_tree = json.loads((BRAND / "tokens" / "tokens.json").read_text())
-    (BRAND / "tokens" / "tokens.css").write_text(render_tokens_css(tokens_tree))
+    tokens_tree = json.loads((BRAND / "tokens" / "tokens.json").read_text(encoding="utf-8"))
+    (BRAND / "tokens" / "tokens.css").write_text(render_tokens_css(tokens_tree), encoding="utf-8")
 
 
 def main():

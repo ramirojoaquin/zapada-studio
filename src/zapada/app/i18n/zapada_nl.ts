@@ -1160,177 +1160,177 @@
         <translation>Alleen feiten, niets gekopieerd</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="104"/>
+        <location filename="../dialogs/credits.py" line="106"/>
         <source>The Python the installers bring</source>
         <translation>De Python die de installatieprogramma&apos;s meebrengen</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="106"/>
+        <location filename="../dialogs/credits.py" line="108"/>
         <source>Installs the AI engine on the first start</source>
         <translation>Installeert de AI-engine bij de eerste start</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="111"/>
+        <location filename="../dialogs/credits.py" line="113"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Piano- en gitaartranscriptie, code en de meegeleverde 2.0-gewichten</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="114"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>Akkoorden uit de audio, algoritme overgezet naar NumPy</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="118"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Noten van viool en altviool, code opgenomen in de engine</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="125"/>
+        <location filename="../dialogs/credits.py" line="127"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Noten van een gescheiden spoor, code en het meegeleverde ONNX-model</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="129"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Noten van stemmen, bas, koper, cello en contrabas, code en ONNX-model</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="137"/>
+        <location filename="../dialogs/credits.py" line="139"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>BS-RoFormer-code opgenomen in de scheidings-engine</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="141"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>Audiotagging-code opgenomen in de scheidings-engine (drumstel of percussie)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="160"/>
+        <location filename="../dialogs/credits.py" line="162"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Beat-tracking, code en gepubliceerde gewichten</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="165"/>
+        <location filename="../dialogs/credits.py" line="167"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Scheiding in 6 stems; de oorspronkelijke repository is niet meer online</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="168"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>Lead and backing vocals</source>
         <translation>Lead- en achtergrondzang</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="172"/>
+        <location filename="../dialogs/credits.py" line="174"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 drumonderdelen; de oorspronkelijke repository is niet meer online</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="176"/>
+        <location filename="../dialogs/credits.py" line="178"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Instrumenten binnen &quot;overig&quot;</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="179"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>Onderscheidt een drumstel van orkestpercussie, op de CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="182"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Mode detection</source>
         <translation>Modusdetectie</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="184"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>Songtekst</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="188"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>Stemactiviteit in WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="191"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>Noten van strijkinstrumenten</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="229"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI-soundfont voor de instrumenten zonder samples</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="232"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>General MIDI-soundfont meegeleverd met de installatieprogramma&apos;s</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Systeemsoundfont, gebruikt als GeneralUser GS niet is geïnstalleerd</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="236"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>Orkestinstrumenten</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Harp, klavecimbel, blokfluit, xylofoon en vibrafoon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="240"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>Drums en percussie</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>Saxofoons</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="245"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>Elektrische basgitaren</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="247"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitaren, mandoline en bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="249"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>Synthesizer</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="251"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>Contrabas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="257"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Getekend voor Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="263"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Geraadpleegd om de indeling van de bandoneon te controleren</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="265"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>Nootnummers van drums</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="268"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Geschreven voor Zapada Studio, nog na te kijken door een muzikant</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="271"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Servercode. Zoeken naar songteksten gebeurt alleen als je op Songtekst zoeken op LRCLIB drukt; de songteksten hebben geen opgegeven licentie en blijven van hun auteurs</translation>
     </message>
@@ -6358,146 +6358,150 @@
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
+        <location filename="../main_window.py" line="530"/>
         <source>Delete work</source>
         <translation>Werk verwijderen</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="530"/>
-        <location filename="../main_window.py" line="582"/>
-        <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
-        <translation>&quot;{title}&quot; heeft taken in uitvoering. Wacht tot ze klaar zijn of annuleer ze eerst.</translation>
+        <location filename="../main_window.py" line="531"/>
+        <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
+        <translation>&quot;{title}&quot; kan niet worden verwijderd zolang er taken in uitvoering zijn. Wacht tot ze klaar zijn of annuleer ze eerst.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="542"/>
+        <location filename="../main_window.py" line="684"/>
+        <source>To create a new work, paste a URL or choose a file.</source>
+        <translation>Plak een URL of kies een bestand om een nieuw werk te maken.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="544"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>Kon &quot;{title}&quot; niet naar de prullenbak verplaatsen: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="550"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>&quot;{title}&quot; is naar de prullenbak verplaatst.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="569"/>
         <source>Could not save the changes: {error}</source>
         <translation>Kon de wijzigingen niet opslaan: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="579"/>
+        <location filename="../main_window.py" line="581"/>
         <source>Recreate work</source>
         <translation>Werk opnieuw maken</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="584"/>
+        <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
+        <translation>&quot;{title}&quot; kan niet opnieuw worden gemaakt zolang er taken in uitvoering zijn. Wacht tot ze klaar zijn of annuleer ze eerst.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="593"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>De oorspronkelijke bron van &quot;{title}&quot; is niet beschikbaar ({source}), dus het kan niet opnieuw worden gemaakt. Er is niets gewijzigd.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="591"/>
+        <location filename="../main_window.py" line="594"/>
         <source>no source recorded</source>
         <translation>geen bron vastgelegd</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="598"/>
+        <location filename="../main_window.py" line="601"/>
         <source>Recreate: {name}</source>
         <translation>Opnieuw maken: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="614"/>
+        <location filename="../main_window.py" line="617"/>
         <source>Open local file</source>
         <translation>Lokaal bestand openen</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
-        <location filename="../main_window.py" line="650"/>
-        <location filename="../main_window.py" line="661"/>
+        <location filename="../main_window.py" line="625"/>
+        <location filename="../main_window.py" line="653"/>
+        <location filename="../main_window.py" line="664"/>
         <source>Import work package</source>
         <translation>Werkpakket importeren</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="623"/>
+        <location filename="../main_window.py" line="626"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada-werkpakket (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="631"/>
+        <location filename="../main_window.py" line="634"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Er wordt al een pakket geïmporteerd. Wacht tot het klaar is.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="634"/>
+        <location filename="../main_window.py" line="637"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Het pakket &quot;{name}&quot; importeren...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="653"/>
+        <location filename="../main_window.py" line="656"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Werk &quot;{title}&quot; uit het pakket geïmporteerd.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="682"/>
         <source>New work</source>
         <translation>Nieuw werk</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="681"/>
-        <source>The URL or the file is missing.</source>
-        <translation>De URL of het bestand ontbreekt.</translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="685"/>
+        <location filename="../main_window.py" line="688"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>Alleen losse Spotify-nummers kunnen worden geïmporteerd, geen albums, afspeellijsten of artiesten. Plak de link van één nummer.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job failed: {label}</source>
         <translation>Taak mislukt: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="709"/>
+        <location filename="../main_window.py" line="712"/>
         <source>Show details</source>
         <translation>Details tonen</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="714"/>
         <source>Job finished: {label}</source>
         <translation>Taak voltooid: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
+        <location filename="../main_window.py" line="719"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} is nodig voor deze stap en is niet geïnstalleerd. Zapada Studio kan het voor je installeren.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="717"/>
-        <location filename="../main_window.py" line="722"/>
+        <location filename="../main_window.py" line="720"/>
+        <location filename="../main_window.py" line="725"/>
         <source>Install {name}</source>
         <translation>{name} installeren</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="729"/>
+        <location filename="../main_window.py" line="732"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio is toegevoegd aan het toepassingenmenu.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version} is beschikbaar.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="760"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Download</source>
         <translation>Downloaden</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="769"/>
         <source>Quit</source>
         <translation>Afsluiten</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="769"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Er zijn taken in uitvoering. Afsluiten annuleert ze. Toch afsluiten?</translation>
     </message>
@@ -10369,7 +10373,7 @@ Bestaande werken worden niet verplaatst.</translation>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="449"/>
+        <location filename="../ui/controls.py" line="462"/>
         <source>Back to 100%</source>
         <translation>Terug naar 100%</translation>
     </message>
@@ -11125,7 +11129,7 @@ Bestaande werken worden niet verplaatst.</translation>
 <context>
     <name>TakesSession</name>
     <message>
-        <location filename="../work/takes_session.py" line="106"/>
+        <location filename="../work/takes_session.py" line="110"/>
         <source>Take {number}</source>
         <translation>Take {number}</translation>
     </message>
@@ -12859,27 +12863,31 @@ Klik om het opnieuw te proberen.</translation>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="227"/>
-        <location filename="../work/work_actions.py" line="246"/>
-        <source>This work has jobs in progress: wait for them to finish.</source>
-        <translation>Dit werk heeft taken in uitvoering: wacht tot ze klaar zijn.</translation>
+        <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
+        <translation>Het tempo kan niet veranderen zolang dit werk taken in uitvoering heeft: wacht tot ze klaar zijn.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="232"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Slagen per minuut (kwartnoten):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="244"/>
         <source>Convert to project</source>
         <translation>Omzetten naar project</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="246"/>
+        <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
+        <translation>Het werk kan geen project worden zolang het taken in uitvoering heeft: wacht tot ze klaar zijn.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="250"/>
         <source>Project name:</source>
         <translation>Projectnaam:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="256"/>
+        <location filename="../work/work_actions.py" line="258"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12888,7 +12896,7 @@ Details: {detail}</source>
 Details: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="260"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Work converted to a project: {path}</source>
         <translation>Werk omgezet naar een project: {path}</translation>
     </message>

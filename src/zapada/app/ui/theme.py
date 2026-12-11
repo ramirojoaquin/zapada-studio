@@ -7,13 +7,18 @@ references it (views, painters, viewer constants that are aliases of these) pick
 """
 from __future__ import annotations
 
+import logging
+import threading
 from collections.abc import Callable
+from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app.ui import color_palettes
+
+logger = logging.getLogger(__name__)
 
 DARK = "dark"
 LIGHT = "light"
@@ -250,6 +255,9 @@ SIDEBAR_WIDTH = 340
 # Typography.
 FONT_FAMILY = "Inter"
 DISPLAY_FONT_FAMILY = "Inter Display"  # the Inter variant for large sizes (chord symbol, data)
+# Inter comes with the app (OFL-1.1, its license beside the files): the layouts are measured with it, so the interface
+# cannot depend on the system having it. Only the weights the interface uses are shipped.
+FONTS_DIR = Path(__file__).resolve().parent / "fonts"
 FONT_SIZE = 13
 FONT_SIZE_SMALL = 12
 FONT_SIZE_CAPTION = 11
@@ -401,7 +409,27 @@ def with_alpha(color: QColor, alpha: int) -> QColor:
     return result
 
 
+_fonts_lock = threading.Lock()
+_are_fonts_loaded = False
+
+
+def load_bundled_fonts() -> None:
+    """Registers the app's Inter files with Qt, once per process and only once a QGuiApplication exists (Qt needs it).
+    A file that does not load is logged and its texts use the system's fallback."""
+    global _are_fonts_loaded
+    if _are_fonts_loaded or QGuiApplication.instance() is None:
+        return
+    with _fonts_lock:
+        if _are_fonts_loaded:
+            return
+        for path in sorted(FONTS_DIR.glob("*.ttf")):
+            if QFontDatabase.addApplicationFont(str(path)) < 0:
+                logger.error("Could not load the font %s", path)
+        _are_fonts_loaded = True
+
+
 def ui_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
+    load_bundled_fonts()
     font = QFont(FONT_FAMILY)
     font.setPixelSize(pixel_size)
     font.setWeight(weight)
@@ -410,6 +438,7 @@ def ui_font(pixel_size: int = FONT_SIZE, weight: QFont.Weight = QFont.Weight.Nor
 
 def display_font(pixel_size: int, weight: QFont.Weight = QFont.Weight.Medium) -> QFont:
     """Inter Display for large texts, with tabular figures."""
+    load_bundled_fonts()
     font = QFont(DISPLAY_FONT_FAMILY)
     font.setPixelSize(pixel_size)
     font.setWeight(weight)

@@ -1156,177 +1156,177 @@
         <translation>事実のみ、コピーなし</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="104"/>
+        <location filename="../dialogs/credits.py" line="106"/>
         <source>The Python the installers bring</source>
         <translation>インストーラーに同梱されるPython</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="106"/>
+        <location filename="../dialogs/credits.py" line="108"/>
         <source>Installs the AI engine on the first start</source>
         <translation>初回起動時にAIエンジンをインストールします</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="111"/>
+        <location filename="../dialogs/credits.py" line="113"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>ピアノとギターの採譜、コードと同梱の2.0重み</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="114"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>音声のコード、NumPyに移植したアルゴリズム</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="118"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>バイオリンとビオラの音符、エンジンに同梱のコード</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="125"/>
+        <location filename="../dialogs/credits.py" line="127"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>分離したトラックの音符、コードと同梱のONNXモデル</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="129"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>ボーカル、ベース、金管、チェロ、コントラバスの音符、コードとONNXモデル</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="137"/>
+        <location filename="../dialogs/credits.py" line="139"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>分離エンジンに同梱のBS-RoFormerコード</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="141"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>分離エンジンに同梱の音声タグ付けコード(ドラムキットまたはパーカッション)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="160"/>
+        <location filename="../dialogs/credits.py" line="162"/>
         <source>Beat tracking, code and published weights</source>
         <translation>ビートトラッキング、コードと公開済みの重み</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="165"/>
+        <location filename="../dialogs/credits.py" line="167"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>6ステム分離。元のリポジトリは公開終了しています</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="168"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>Lead and backing vocals</source>
         <translation>リードボーカルとバッキングボーカル</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="172"/>
+        <location filename="../dialogs/credits.py" line="174"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>ドラム6種。元のリポジトリは公開終了しています</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="176"/>
+        <location filename="../dialogs/credits.py" line="178"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>「その他」に含まれる楽器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="179"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>ドラムキットとオーケストラのパーカッションを区別します(CPUで実行)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="182"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Mode detection</source>
         <translation>モード検出</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="184"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>歌詞</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="188"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>WhisperXの音声区間検出</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="191"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>弓弦楽器の音符</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="229"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>サウンドフォントのない楽器用のGeneral MIDIサウンドフォント</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="232"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>インストーラーに同梱のGeneral MIDIサウンドフォント</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="234"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>GeneralUser GSが未インストールの場合に使うシステムのサウンドフォント</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="236"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>オーケストラ楽器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="238"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>ハープ、ハープシコード、リコーダー、シロフォン、ビブラフォン</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="240"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>ドラムとパーカッション</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="242"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>サクソフォン</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="245"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>エレキベース</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="247"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>ギター、マンドリン、ブズーキ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="249"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>シンセサイザー</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="251"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>コントラバス</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="257"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Zapada Studio用に描き下ろし</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="263"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>バンドネオンの配列を確認するために参照</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="265"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>ドラムのノート番号</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="268"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Zapada Studio用に書き下ろし。音楽家による確認が必要です</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="271"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>サーバーのコード。歌詞検索は、LRCLIBで「歌詞を検索」を押したときのみ行われます。歌詞にはライセンス表記がなく、権利は作者に帰属します</translation>
     </message>
@@ -6342,146 +6342,150 @@
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="529"/>
+        <location filename="../main_window.py" line="530"/>
         <source>Delete work</source>
         <translation>作品を削除</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="530"/>
-        <location filename="../main_window.py" line="582"/>
-        <source>&quot;{title}&quot; has jobs in progress. Wait for them to finish or cancel them first.</source>
-        <translation>「{title}」には実行中のジョブがあります。完了を待つか、先にキャンセルしてください。</translation>
+        <location filename="../main_window.py" line="531"/>
+        <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
+        <translation>「{title}」には実行中のジョブがあるため削除できません。完了を待つか、先にキャンセルしてください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="542"/>
+        <location filename="../main_window.py" line="684"/>
+        <source>To create a new work, paste a URL or choose a file.</source>
+        <translation>新規作品を作成するには、URLを貼り付けるかファイルを選んでください。</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="544"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>「{title}」をごみ箱に移動できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="548"/>
+        <location filename="../main_window.py" line="550"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>「{title}」をごみ箱に移動しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="569"/>
         <source>Could not save the changes: {error}</source>
         <translation>変更を保存できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="579"/>
+        <location filename="../main_window.py" line="581"/>
         <source>Recreate work</source>
         <translation>作品を再作成</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="590"/>
+        <location filename="../main_window.py" line="584"/>
+        <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
+        <translation>「{title}」には実行中のジョブがあるため再作成できません。完了を待つか、先にキャンセルしてください。</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="593"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>「{title}」の元のソースが利用できないため({source})、再作成できません。何も変更していません。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="591"/>
+        <location filename="../main_window.py" line="594"/>
         <source>no source recorded</source>
         <translation>ソースの記録なし</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="598"/>
+        <location filename="../main_window.py" line="601"/>
         <source>Recreate: {name}</source>
         <translation>再作成: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="614"/>
+        <location filename="../main_window.py" line="617"/>
         <source>Open local file</source>
         <translation>ローカルファイルを開く</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
-        <location filename="../main_window.py" line="650"/>
-        <location filename="../main_window.py" line="661"/>
+        <location filename="../main_window.py" line="625"/>
+        <location filename="../main_window.py" line="653"/>
+        <location filename="../main_window.py" line="664"/>
         <source>Import work package</source>
         <translation>作品パッケージを読み込む</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="623"/>
+        <location filename="../main_window.py" line="626"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada作品パッケージ (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="631"/>
+        <location filename="../main_window.py" line="634"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>パッケージを読み込み中です。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="634"/>
+        <location filename="../main_window.py" line="637"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>パッケージ「{name}」を読み込み中...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="653"/>
+        <location filename="../main_window.py" line="656"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>パッケージから作品「{title}」を読み込みました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="682"/>
         <source>New work</source>
         <translation>新規作品</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="681"/>
-        <source>The URL or the file is missing.</source>
-        <translation>URLまたはファイルがありません。</translation>
-    </message>
-    <message>
-        <location filename="../main_window.py" line="685"/>
+        <location filename="../main_window.py" line="688"/>
         <source>Only single Spotify tracks can be imported, not albums, playlists or artists. Paste the link of one track.</source>
         <translation>読み込めるのはSpotifyの1曲のみで、アルバム、プレイリスト、アーティストは読み込めません。1曲のリンクを貼り付けてください。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Job failed: {label}</source>
         <translation>ジョブが失敗しました: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="709"/>
+        <location filename="../main_window.py" line="712"/>
         <source>Show details</source>
         <translation>詳細を表示</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="714"/>
         <source>Job finished: {label}</source>
         <translation>ジョブが完了しました: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="716"/>
+        <location filename="../main_window.py" line="719"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>この手順には{name}が必要ですが、インストールされていません。Zapada Studioでインストールできます。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="717"/>
-        <location filename="../main_window.py" line="722"/>
+        <location filename="../main_window.py" line="720"/>
+        <location filename="../main_window.py" line="725"/>
         <source>Install {name}</source>
         <translation>{name}をインストール</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="729"/>
+        <location filename="../main_window.py" line="732"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studioをアプリケーションメニューに追加しました。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Zapada Studio {version} is available.</source>
         <translation>Zapada Studio {version}が利用可能です。</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="760"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Download</source>
         <translation>ダウンロード</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="769"/>
         <source>Quit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="769"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>実行中のジョブがあります。終了するとキャンセルされます。終了しますか?</translation>
     </message>
@@ -10345,7 +10349,7 @@ Existing works are not moved.</source>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="449"/>
+        <location filename="../ui/controls.py" line="462"/>
         <source>Back to 100%</source>
         <translation>100%に戻す</translation>
     </message>
@@ -11100,7 +11104,7 @@ Existing works are not moved.</source>
 <context>
     <name>TakesSession</name>
     <message>
-        <location filename="../work/takes_session.py" line="106"/>
+        <location filename="../work/takes_session.py" line="110"/>
         <source>Take {number}</source>
         <translation>テイク {number}</translation>
     </message>
@@ -12829,27 +12833,31 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../work/work_actions.py" line="227"/>
-        <location filename="../work/work_actions.py" line="246"/>
-        <source>This work has jobs in progress: wait for them to finish.</source>
-        <translation>この作品には実行中のジョブがあります。完了を待ってください。</translation>
+        <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
+        <translation>この作品には実行中のジョブがあるためテンポを変更できません。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="232"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>毎分の拍数(4分音符):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="244"/>
         <source>Convert to project</source>
         <translation>プロジェクトに変換</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="246"/>
+        <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
+        <translation>この作品には実行中のジョブがあるためプロジェクトに変換できません。完了を待ってください。</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="250"/>
         <source>Project name:</source>
         <translation>プロジェクト名:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="256"/>
+        <location filename="../work/work_actions.py" line="258"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12858,7 +12866,7 @@ Details: {detail}</source>
 詳細: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="260"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品をプロジェクトに変換しました: {path}</translation>
     </message>

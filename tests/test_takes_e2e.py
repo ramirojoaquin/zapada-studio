@@ -196,7 +196,8 @@ def test_recording_two_takes_editing_them_and_exporting_the_one_that_stays(qtbot
     click(doomed.delete_button)
     qtbot.waitUntil(lambda: len(strip.rows) == 1, timeout=5000)
     assert [take.id for take in read_takes(view.paths)] == [takes[0].id]
-    assert not (view.paths.takes_dir / takes[1].file).exists()
+    # The file goes once the mixer has let go of it (at once on POSIX, after the swap of sources on Windows).
+    qtbot.waitUntil(lambda: not (view.paths.takes_dir / takes[1].file).exists(), timeout=5000)
 
     # The MP4 exported from the dialog carries the take left, at the second it was played.
     controller.pause()
@@ -225,9 +226,11 @@ def exported_channel(path: Path, channel: int, sample_rate: int = 44_100) -> np.
 
 def pixel_at(path: Path, seconds: float, x: int, y: int) -> tuple[int, int, int]:
     """The color (R, G, B) of a point of the frame closest to `seconds` of the exported MP4."""
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
-                          "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
-                         capture_output=True, check=True).stdout
+    result = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seconds:.3f}", "-i", str(path), "-frames:v", "1",
+                             "-vf", f"format=rgb24,crop=1:1:{x}:{y}", "-f", "rawvideo", "-"],
+                            capture_output=True, check=False)
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    raw = result.stdout
     assert len(raw) == 3, f"no frame at {seconds}"
     return raw[0], raw[1], raw[2]
 

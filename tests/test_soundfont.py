@@ -32,7 +32,7 @@ def test_with_the_open_piano_it_renders_with_sfizz(piano, monkeypatch):
     command = soundfont.build_render_command(Path("/a.mid"), Path("/a.wav"))
     assert command[0] == "/bin/sfizz_render"
     assert command[command.index("--sfz") + 1] == str(piano)
-    assert command[command.index("--wav") + 1] == "/a.wav"
+    assert command[command.index("--wav") + 1] == str(Path("/a.wav"))
     assert command[command.index("--samplerate") + 1] == str(soundfont.PIANO_SAMPLE_RATE)
     assert soundfont.missing_renderer_reason() is None
 
@@ -42,7 +42,7 @@ def test_without_sfizz_it_falls_back_to_the_system_soundfont(piano, monkeypatch)
     monkeypatch.setattr(soundfont.shutil, "which", lambda name: "/bin/fluidsynth")
     monkeypatch.setattr(soundfont, "find_soundfont_file", lambda: Path("/sf.sf2"))
     command = soundfont.build_render_command(Path("/a.mid"), Path("/a.wav"))
-    assert command[0] == "/bin/fluidsynth" and command[-2:] == ["/sf.sf2", "/a.mid"]
+    assert command[0] == "/bin/fluidsynth" and command[-2:] == [str(Path("/sf.sf2")), str(Path("/a.mid"))]
 
 
 def test_without_a_piano_it_falls_back_to_the_system_soundfont(tmp_path, monkeypatch):

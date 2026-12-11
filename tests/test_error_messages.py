@@ -5,6 +5,7 @@ import json
 import pickle
 import re
 import subprocess
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QSettings
@@ -194,7 +195,7 @@ def test_the_jobs_panel_shows_the_translated_error_and_changes_language(qtbot, j
 
 
 def test_every_catalog_code_is_documented_in_formats():
-    root = error_messages.__file__.rsplit("/src/", 1)[0]
-    with open(f"{root}/docs/formats.md", encoding="utf-8") as document:
-        documented = set(re.findall(r"^\| `([a-z0-9-]+)` \|", document.read(), re.M))
+    root = Path(error_messages.__file__).resolve().parents[4]
+    document = (root / "docs" / "formats.md").read_text(encoding="utf-8")
+    documented = set(re.findall(r"^\| `([a-z0-9-]+)` \|", document, re.M))
     assert set(MESSAGES) - documented == set()

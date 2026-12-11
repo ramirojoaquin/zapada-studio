@@ -5,17 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import (
-    QColor,
-    QContextMenuEvent,
-    QFont,
-    QFontMetricsF,
-    QImage,
-    QMouseEvent,
-    QPainter,
-    QPen,
-    QWheelEvent,
-)
+from PySide6.QtGui import QColor, QContextMenuEvent, QFontMetricsF, QImage, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui import theme
@@ -64,6 +54,7 @@ from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_O
 # Width of the keyboard column: the whole name of a source ("Separated piano", "Piano separado") fits at 10 px.
 KEYBOARD_WIDTH = 90
 SOURCE_LABEL_MARGIN = 4.0
+LABEL_FONT_SIZE = 10  # pixels: the time labels of the header and the source names over the keyboard
 HEADER_HEIGHT = 18
 DEFAULT_WINDOW_SECONDS = 8.0
 ROLL_MINIMUM_HEIGHT = 120
@@ -126,8 +117,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
         self.marker_times: list[float] = []
         self.loop_range: tuple[float, float] | None = None
         self._init_note_editing()
-        self._label_font = QFont()
-        self._label_font.setPixelSize(10)
+        self._label_font = theme.ui_font(LABEL_FONT_SIZE)
         self._labels = TextAtlas(self._label_font, "roll.labels")
         self.is_fingering_visible = False
         self._finger_labels = TextAtlas(finger_font(), "roll.fingers")

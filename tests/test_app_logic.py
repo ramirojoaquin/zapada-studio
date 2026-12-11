@@ -96,8 +96,9 @@ def test_wav_cache_depends_on_the_midi_date(tmp_path):
 
 
 def test_fluidsynth_command():
-    command = build_fluidsynth_command("fluidsynth", Path("/sf.sf2"), Path("/a.mid"), Path("/a.wav"))
-    assert command[0] == "fluidsynth" and "-F" in command and command[-2:] == ["/sf.sf2", "/a.mid"]
+    soundfont, midi = Path("/sf.sf2"), Path("/a.mid")
+    command = build_fluidsynth_command("fluidsynth", soundfont, midi, Path("/a.wav"))
+    assert command[0] == "fluidsynth" and "-F" in command and command[-2:] == [str(soundfont), str(midi)]
 
 
 def test_each_shortcut_is_in_the_guide():

@@ -53,8 +53,10 @@ class StubbornProcess(IdleProcess):
 
 
 def idle_queue(**options) -> JobQueue:
-    """A queue whose steps start IdleProcess instead of the CLI."""
+    """A queue whose steps start IdleProcess instead of the CLI, on a machine with a GPU unless `has_gpu` says
+    otherwise: what it schedules must not depend on the torch installed where the tests run."""
     options.setdefault("create_process", IdleProcess)
+    options.setdefault("has_gpu", lambda: True)
     return JobQueue(**options)
 
 

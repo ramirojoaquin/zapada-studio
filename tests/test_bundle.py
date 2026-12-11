@@ -31,7 +31,9 @@ def test_a_checkout_is_not_a_bundle_and_nothing_changes():
     assert bundle.soundfont_candidates(environ) == ()
 
 
-def test_the_bundle_comes_first_for_programs_and_libraries(fake_bundle):
+def test_the_bundle_comes_first_for_programs_and_libraries(fake_bundle, monkeypatch):
+    # The system resolver is a stand-in: what it finds depends on the machine (macOS answers None for "c").
+    monkeypatch.setattr(ctypes.util, "find_library", lambda name: f"/system/lib{name}")
     environ = {"ZAPADA_BUNDLE_DIR": str(fake_bundle), "PATH": "/usr/bin", "ZAPADA_LIBSFIZZ": "/mine/libsfizz.so"}
     assert bundle.activate(environ, "linux") == fake_bundle
     assert environ["PATH"].split(":")[0] == str(fake_bundle / "bin")
@@ -39,7 +41,7 @@ def test_the_bundle_comes_first_for_programs_and_libraries(fake_bundle):
     assert environ["ZAPADA_LIBSFIZZ"] == "/mine/libsfizz.so"
     assert environ["SSL_CERT_FILE"].endswith(".pem")
     assert ctypes.util.find_library("mpv") == str(fake_bundle / "lib" / "libmpv.so.2")
-    assert ctypes.util.find_library("c") is not None
+    assert ctypes.util.find_library("c") == "/system/libc"
     bundle.activate(environ, "linux")
     assert environ["PATH"].count(str(fake_bundle / "bin")) == 1
 

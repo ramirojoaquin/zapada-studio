@@ -179,22 +179,30 @@ class RtMidiBackend:
             raise CodedError("midi-unavailable", str(error)) from error
         self._rtmidi = rtmidi
 
+    def _create_client(self, client_type: Callable, name: str):
+        """A MidiIn or MidiOut client. Creating it opens the system's MIDI driver, which may be missing (a Linux
+        without the ALSA sequencer, snd-seq): then MIDI is unavailable, not an error of the interface."""
+        try:
+            return client_type(name=name)
+        except self._rtmidi.SystemError as error:
+            raise CodedError("midi-unavailable", str(error)) from error
+
     def input_ports(self) -> list[str]:
-        probe = self._rtmidi.MidiIn(name="Zapada Studio probe")
+        probe = self._create_client(self._rtmidi.MidiIn, "Zapada Studio probe")
         try:
             return list(probe.get_ports())
         finally:
             probe.delete()
 
     def output_ports(self) -> list[str]:
-        probe = self._rtmidi.MidiOut(name="Zapada Studio probe")
+        probe = self._create_client(self._rtmidi.MidiOut, "Zapada Studio probe")
         try:
             return list(probe.get_ports())
         finally:
             probe.delete()
 
     def open_input(self, name: str, callback: Callable[[list[int]], None]) -> MidiInputHandle:
-        port = self._rtmidi.MidiIn(name="Zapada Studio input")
+        port = self._create_client(self._rtmidi.MidiIn, "Zapada Studio input")
         port.ignore_types(sysex=True, timing=True, active_sense=True)
         try:
             port.open_port(self._index_of(port.get_ports(), name, "midi-input-open-failed"))
@@ -207,7 +215,7 @@ class RtMidiBackend:
         return _RtInput(port, callback)
 
     def open_output(self, name: str) -> MidiOutputHandle:
-        port = self._rtmidi.MidiOut(name="Zapada Studio output")
+        port = self._create_client(self._rtmidi.MidiOut, "Zapada Studio output")
         try:
             port.open_port(self._index_of(port.get_ports(), name, "midi-output-open-failed"))
         except (self._rtmidi.SystemError, self._rtmidi.InvalidPortError) as error:

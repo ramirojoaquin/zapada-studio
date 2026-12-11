@@ -190,7 +190,8 @@ def run_others(stems_dir: Path) -> int:
 
 
 def main() -> int:
-    command, *arguments = sys.argv[1:]
+    # It stands in for the engine's interpreter, so its first argument is the engine script it replaces.
+    _engine_script, command, *arguments = sys.argv[1:]
     if command == "mix":
         return run_mix(Path(arguments[1]))
     if command == "curate":

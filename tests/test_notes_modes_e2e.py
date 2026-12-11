@@ -69,6 +69,9 @@ def show_viewer(qtbot, window, viewer: str, part: str) -> None:
 @pytest.mark.parametrize("viewer,part", VIEWERS)
 def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_saved(
         qtbot, window, tmp_path, viewer, part):
+    # Wide enough for the whole viewer bar with any system's font: at 1600 the guitar bar is already compacted and a
+    # slightly wider font sends the notes option to the More menu (test_layout_fit_e2e covers the compaction).
+    window.resize(1920, window.height())
     root = make_song_work(tmp_path / "banda")
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage

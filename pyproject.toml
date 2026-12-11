@@ -21,6 +21,8 @@ dependencies = [
     "opencv-python-headless==5.1.0.95",
     "platformdirs==4.14.9",
     "psutil==7.2.2",
+    # Rasterizes the first page of a PDF score for its library thumbnail (PDFium, inside the wheel on every system).
+    "pypdfium2==5.15.2",
     # Only the essential Qt modules (Core, Gui, Widgets, Svg, PrintSupport, Test): the add-ons and WebEngine add
     # 420 MB to the installer and are never imported (tests/test_architecture.py checks it).
     "pyside6-essentials==6.12.1",

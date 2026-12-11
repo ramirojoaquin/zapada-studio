@@ -1,12 +1,17 @@
 """MIDI without hardware: a fake backend replaces rtmidi."""
+import sys
 import time
+
+import pytest
 
 from zapada.audio.midi_io import (
     AUTO_PORT,
     MidiIO,
     NoteEvent,
     PedalEvent,
+    RtMidiBackend,
     SustainTracker,
+    list_ports,
     note_message,
     parse_message,
     port_identity,
@@ -187,3 +192,35 @@ def test_without_a_chosen_output_nothing_is_sent_and_none_is_opened():
     midi.choose("", "")
     midi.send(NoteEvent(True, 60, 80), channel=4)
     assert backend.sent == [] and not midi.has_output()
+
+
+class MissingDriverRtMidi:
+    """python-rtmidi on a Linux without the ALSA sequencer: creating any client fails in the driver."""
+
+    class SystemError(Exception):
+        pass
+
+    class InvalidPortError(Exception):
+        pass
+
+    @classmethod
+    def MidiIn(cls, name: str):
+        raise cls.SystemError("MidiInAlsa::initialize: error creating ALSA sequencer client object.")
+
+    @classmethod
+    def MidiOut(cls, name: str):
+        raise cls.SystemError("MidiOutAlsa::initialize: error creating ALSA sequencer client object.")
+
+
+def test_without_a_midi_driver_midi_is_unavailable_and_listing_says_so(monkeypatch):
+    monkeypatch.setitem(sys.modules, "rtmidi", MissingDriverRtMidi)
+    backend = RtMidiBackend()
+    with pytest.raises(CodedError) as caught:
+        list_ports(backend)
+    assert caught.value.info.code == "midi-unavailable"
+    io = MidiIO(backend, lambda _event: None)
+    io.choose(AUTO_PORT, "")
+    assert io.input_error.code == "midi-unavailable" and io.input_name == ""
+    with pytest.raises(CodedError) as caught:
+        backend.open_input("Keyboard", lambda _message: None)
+    assert caught.value.info.code == "midi-unavailable"

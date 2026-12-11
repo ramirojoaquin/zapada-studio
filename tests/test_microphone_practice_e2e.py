@@ -171,6 +171,28 @@ def test_the_wait_with_the_microphone_advances_with_the_tuned_note_and_stays_wit
     assert (stats.hits, stats.wrong) == (1, 1)
 
 
+def test_a_block_that_fails_to_analyze_does_not_stop_the_listening(qtbot, mic_scene, monkeypatch, caplog):
+    detector = mic_scene.microphone._detector
+    real_detect = detector.detect
+    failures = []
+
+    def detect_failing_once(*arguments):
+        if not failures:
+            failures.append(1)
+            raise ValueError("math domain error")
+        return real_detect(*arguments)
+
+    monkeypatch.setattr(detector, "detect", detect_failing_once)
+    choose_microphone(mic_scene)
+    left_click(mic_scene.panel.toggle_button)
+    mic_scene.controller.play_to(1.0)
+    mic_scene.controller.log.clear()
+    with caplog.at_level("ERROR"):
+        mic_scene.sing(60.2, qtbot)
+    qtbot.waitUntil(lambda: "resume" in mic_scene.controller.log, timeout=5000)
+    assert failures and "Could not analyze a microphone block" in caplog.text
+
+
 def test_the_wait_with_the_microphone_accepts_another_octave_and_rejects_seventy_cents(qtbot, mic_scene):
     choose_microphone(mic_scene)
     mic_scene.session.set_enabled(True)

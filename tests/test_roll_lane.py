@@ -5,12 +5,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QColor, QFont, QFontMetricsF
+from PySide6.QtGui import QColor, QFontMetricsF
 from PySide6.QtWidgets import QApplication
 
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.note_index import overlapping_positions
-from zapada.app.viewers.piano.piano_roll import source_label
+from zapada.app.viewers.piano.piano_roll import LABEL_FONT_SIZE, source_label
 from zapada.app.viewers.roll_lane import (
     FALLING,
     MIN_PITCH_ROWS,
@@ -118,9 +119,7 @@ def test_draws_notes_into_the_batch(mode):
 
 @pytest.mark.parametrize("name", ["Piano separado", "Separated piano"])
 def test_a_source_name_fits_whole_in_the_keyboard_column(name):
-    font = QFont()
-    font.setPixelSize(10)
-    assert source_label(name, QFontMetricsF(font)) == name
+    assert source_label(name, QFontMetricsF(theme.ui_font(LABEL_FONT_SIZE))) == name
 
 
 def test_overlapping_positions_keeps_long_notes_and_the_border_rule():

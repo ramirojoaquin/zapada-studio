@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 from curated_work import write_stem_curation
+from fake_interpreter import write_fake_interpreter
 from work_factory import create_work
 
 from zapada.errors import CodedError
@@ -302,10 +302,7 @@ def test_the_score_needs_one_of_the_two_transcriptions(tmp_path):
 
 @pytest.fixture
 def fake_environment(tmp_path):
-    wrapper = tmp_path / "fake-python"
-    wrapper.write_text(f"#!/usr/bin/env bash\nshift\nexec {sys.executable} {FAKE_SEPARATOR} \"$@\"\n",
-                       encoding="utf-8")
-    wrapper.chmod(0o755)
+    wrapper = write_fake_interpreter(tmp_path, FAKE_SEPARATOR)
     environment = {**os.environ, engines.ENGINE_INTERPRETER_VARIABLE: str(wrapper), "PYTHONPATH": str(TOOL_DIR / "src")}
     environment.pop("FAKE_SEPARATOR_FAIL", None)
     return environment

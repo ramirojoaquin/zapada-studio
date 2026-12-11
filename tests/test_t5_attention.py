@@ -65,7 +65,8 @@ def test_the_attention_gives_the_saved_output():
     assert actual.keys() == expected.keys()
     for name, values in expected.items():
         assert torch.tensor(actual[name]).shape == torch.tensor(values).shape, name
-        assert torch.allclose(torch.tensor(actual[name]), torch.tensor(values), atol=1e-6, rtol=0), name
+        # float32 through each system's BLAS (MKL, OpenBLAS, Accelerate) sums in a different order: a few ULPs apart.
+        assert torch.allclose(torch.tensor(actual[name]), torch.tensor(values), atol=1e-5, rtol=0), name
 
 
 def test_decoding_step_by_step_with_cache_gives_the_same_as_all_at_once():

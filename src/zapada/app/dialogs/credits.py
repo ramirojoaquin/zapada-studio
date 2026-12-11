@@ -95,6 +95,8 @@ CREDITS: tuple[Credit, ...] = (
     _app("python-soundfile", "https://github.com/bastibe/python-soundfile", "BSD-3-Clause", "soundfile"),
     _app("libsndfile", "https://github.com/libsndfile/libsndfile", "LGPL-2.1", "libsndfile"),
     _app("Verovio", "https://www.verovio.org", "LGPL-3.0-only", "verovio"),
+    _app("pypdfium2 (PDFium)", "https://github.com/pypdfium2-team/pypdfium2", "Apache-2.0 OR BSD-3-Clause",
+         "pypdfium2"),
     _app("QtAwesome", "https://github.com/spyder-ide/qtawesome", "MIT", "qtawesome"),
     _app("FluidSynth", "https://www.fluidsynth.org", "LGPL-2.1-or-later", "fluidsynth"),
     _app("sfizz", "https://sfz.tools/sfizz", "BSD-2-Clause", "sfizz"),

@@ -122,13 +122,19 @@ def test_the_palette_offers_the_harmony_actions(qtbot, window, band_work):
     assert view_file(band_work).chord_source == "notes"
 
 
+REPLACE_SECTIONS_QUESTION = (
+    "You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy "
+    "stays in the backups folder of the work). Continue?")
+
+
 def ask_find_sections_from_the_palette(window, button: QMessageBox.StandardButton, questions: list[str]) -> None:
     """Asks for "Find the song sections" with a click in the palette and, if the replace question shows, clicks
     `button`."""
     def answer() -> None:
         box = QApplication.activeModalWidget()
         if isinstance(box, QMessageBox):
-            questions.append(box.windowTitle())
+            # The body and not the title: macOS message boxes have no title.
+            questions.append(box.text())
             QTest.mouseClick(box.button(button), LEFT, NO_MODIFIER)
 
     def choose(palette) -> None:
@@ -161,7 +167,7 @@ def test_finding_the_sections_asks_before_replacing_corrected_ones_and_no_keeps_
     open_band_work(qtbot, window, band_work)
     questions: list[str] = []
     ask_find_sections_from_the_palette(window, QMessageBox.StandardButton.No, questions)
-    assert questions == ["Replace the corrected sections?"]
+    assert questions == [REPLACE_SECTIONS_QUESTION]
     assert enqueued_stages == []
 
 
@@ -171,7 +177,7 @@ def test_finding_the_sections_replaces_the_corrected_ones_when_the_answer_is_yes
     open_band_work(qtbot, window, band_work)
     questions: list[str] = []
     ask_find_sections_from_the_palette(window, QMessageBox.StandardButton.Yes, questions)
-    assert questions == ["Replace the corrected sections?"]
+    assert questions == [REPLACE_SECTIONS_QUESTION]
     assert enqueued_stages == ["structure"]
 
 
