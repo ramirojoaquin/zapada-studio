@@ -1,1 +1,1 @@
-"""Pistas separadas de una obra y su curado."""
+"""Separated tracks of a work and their curation."""

@@ -1,9 +1,9 @@
-"""Etiquetas de las secciones por repetición de la armonía y de la letra (sin modelo).
+"""Section labels by repetition of the harmony and the lyrics (no model).
 
-Las secciones se agrupan por cómo suenan (rasgos del compás) y por su secuencia de acordes. Dentro de lo que se
-repite, la letra decide: lo que repite música y letra es el estribillo (lo que más se repite con letra); lo que
-repite música con letra distinta son las estrofas. Lo que no se repite se lee por su lugar: la intro y el final sin
-letra, el puente (letra nueva entre estribillos) y el solo (música sin letra en el medio).
+Sections are grouped by how they sound (bar features) and by their chord sequence. Among what repeats, the lyrics
+decide: what repeats music and lyrics is the chorus (the one that repeats most with lyrics); what repeats music with
+different lyrics are the verses. What does not repeat is read by its position: the intro and the outro without
+lyrics, the bridge (new lyrics between choruses) and the solo (music without lyrics in the middle).
 """
 from __future__ import annotations
 
@@ -19,16 +19,16 @@ from scipy.spatial.distance import squareform
 LABELS = ("intro", "verse", "chorus", "bridge", "solo", "outro")
 MUSIC_WEIGHT = 0.55
 HARMONY_WEIGHT = 0.45
-# Distancia (0 a 1) bajo la cual 2 secciones son la misma música.
+# Distance (0 to 1) below which 2 sections are the same music.
 GROUP_DISTANCE = 0.3
-# Palabras mínimas de una sección para que su letra cuente, y parecido mínimo para decir que la letra se repite.
+# Minimum words of a section for its lyrics to count, and minimum similarity to say the lyrics repeat.
 MIN_LYRIC_WORDS = 4
 REPEATED_LYRICS = 0.5
 
 
 @dataclass(frozen=True)
 class SectionBars:
-    """Una sección como rango de compases [first_bar, end_bar)."""
+    """A section as a range of bars [first_bar, end_bar)."""
 
     first_bar: int
     end_bar: int
@@ -59,8 +59,7 @@ def section_feature(features: np.ndarray, section: SectionBars) -> np.ndarray:
 
 
 def music_distances(features: np.ndarray, sections: Sequence[SectionBars], bar_chords: Sequence[str]) -> np.ndarray:
-    """Distancia 0 a 1 entre todas las secciones: sonido promedio y secuencia de acordes (sin la armonía, solo el
-    sonido)."""
+    """Distance 0 to 1 between all sections: average sound and chord sequence (without the harmony, only the sound)."""
     count = len(sections)
     means = [section_feature(features, section) for section in sections]
     distances = np.zeros((count, count))
@@ -78,7 +77,7 @@ def music_distances(features: np.ndarray, sections: Sequence[SectionBars], bar_c
 
 
 def group_sections(distances: np.ndarray, threshold: float = GROUP_DISTANCE) -> list[int]:
-    """Grupo de cada sección (0, 1, 2... por orden de aparición) por agrupamiento jerárquico de enlace medio."""
+    """Group of each section (0, 1, 2... in order of appearance) by average-linkage hierarchical clustering."""
     count = len(distances)
     if count == 1:
         return [0]
@@ -89,7 +88,7 @@ def group_sections(distances: np.ndarray, threshold: float = GROUP_DISTANCE) -> 
 
 
 def lyric_repetition(words: Sequence[list[str]], members: Sequence[int]) -> float | None:
-    """Parecido medio entre las letras de los miembros de un grupo que tienen letra; None si menos de 2 la tienen."""
+    """Mean similarity between the lyrics of the members of a group that have lyrics; None if fewer than 2 have them."""
     sung = [words[member] for member in members if len(words[member]) >= MIN_LYRIC_WORDS]
     if len(sung) < 2:
         return None
@@ -97,8 +96,9 @@ def lyric_repetition(words: Sequence[list[str]], members: Sequence[int]) -> floa
 
 
 def choose_chorus_group(groups: Sequence[int], words: Sequence[list[str]], energy: Sequence[float]) -> int | None:
-    """El grupo del estribillo: entre los que se repiten, el de letra más repetida (con letra) o el de más peso y
-    energía (sin ella). None si nada se repite o la letra repetida no llega a REPEATED_LYRICS."""
+    """The chorus group: among those that repeat, the one with the most repeated lyrics (with lyrics) or the one with
+    the most weight and energy (without them). None if nothing repeats or the repeated lyrics do not reach
+    REPEATED_LYRICS."""
     candidates = {group: [index for index, value in enumerate(groups) if value == group] for group in set(groups)}
     repeated = {group: members for group, members in candidates.items() if len(members) >= 2}
     if not repeated:
@@ -124,7 +124,7 @@ def choose_chorus_group(groups: Sequence[int], words: Sequence[list[str]], energ
 
 def label_sections(sections: Sequence[SectionBars], groups: Sequence[int], words: Sequence[list[str]],
                    energy: Sequence[float]) -> list[LabeledSection]:
-    """La etiqueta de cada sección. `words` es la letra de cada una (normalizada) y `energy`, su volumen medio."""
+    """The label of each section. `words` is the lyrics of each one (normalized) and `energy`, its mean loudness."""
     count = len(sections)
     chorus_group = choose_chorus_group(groups, words, energy)
     sizes = {group: groups.count(group) for group in set(groups)}

@@ -1,6 +1,6 @@
-"""Acordes desde el audio: NNLS Chroma y Chordino sobre audio.wav, escritos en analysis/chords.json.
+"""Chords from audio: NNLS Chroma and Chordino over audio.wav, written to analysis/chords.json.
 
-Corre como trabajo de la cola (zapada-studio chords <carpeta-obra>). Solo necesita audio.wav y la CPU. Contrato en
+Runs as a queue job (zapada-studio chords <work-folder>). It only needs audio.wav and the CPU. Contract in
 docs/formats.md.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ PLAN = (PlannedStep("read-audio", 1, GROUP), PlannedStep("chroma", 8, GROUP), Pl
 
 
 def analyze_chords(audio_file: Path, reporter: ProgressReporter) -> ChordsDocument:
-    """Los acordes de un audio: lectura, cromagrama NNLS y Viterbi de Chordino."""
+    """The chords of an audio file: reading, NNLS chromagram and Chordino's Viterbi."""
     reporter.plan(PLAN)
     with reporter.step("read-audio"):
         try:

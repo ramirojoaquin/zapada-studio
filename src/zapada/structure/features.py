@@ -1,7 +1,7 @@
-"""Rasgos del audio por compás para la estructura: croma y timbre (MFCC) y la grilla de compases.
+"""Per-bar audio features for the structure: chroma and timbre (MFCC) and the bar grid.
 
-Los compases salen del mapa de tempo de la partitura (`score/<fuente>.tempo.json`, que arma Beat This!) si la obra lo
-tiene; si no, de un seguimiento de pulso propio con compases de 4 pulsos y, sin pulso fiable, de compases fijos de
+The bars come from the score's tempo map (`score/<source>.tempo.json`, built by Beat This!) if the work has one;
+otherwise from the app's own beat tracking with bars of 4 beats and, without a reliable beat, from fixed bars of
 `FALLBACK_BAR_SECONDS`.
 """
 from __future__ import annotations
@@ -19,17 +19,18 @@ MFCC_COUNT = 13
 BEATS_PER_BAR = 4
 MIN_BEATS = 16
 FALLBACK_BAR_SECONDS = 2.0
-# Peso del timbre frente al croma en el rasgo de cada compás (el croma es la armonía; el timbre separa, por ejemplo,
-# una estrofa a voz y guitarra de un estribillo con toda la banda).
+# Weight of the timbre against the chroma in each bar's feature (the chroma is the harmony; the timbre separates, for
+# example, a verse with voice and guitar from a chorus with the whole band).
 TIMBRE_WEIGHT = 0.6
-# Un pulso es fiable si su intervalo varía menos de esto (desvío sobre media) y empieza y termina cerca de los extremos.
+# A beat track is reliable if its interval varies less than this (deviation over mean) and it starts and ends close to
+# the extremes.
 MAX_INTERVAL_VARIATION = 0.12
 MAX_EDGE_GAP_SECONDS = 6.0
 
 
 @dataclass(frozen=True)
 class BarFeatures:
-    """Compases (tiempos de inicio, con el final de la canción al último) y un rasgo normalizado por compás."""
+    """Bars (start times, with the end of the song as the last) and a normalized feature per bar."""
 
     bar_times: np.ndarray
     features: np.ndarray
@@ -42,14 +43,14 @@ class BarFeatures:
 
 
 def read_audio(audio_file: Path) -> tuple[np.ndarray, float]:
-    """Audio mono a SAMPLE_RATE y su duración en segundos."""
+    """Mono audio at SAMPLE_RATE and its duration in seconds."""
     samples, _ = librosa.load(str(audio_file), sr=SAMPLE_RATE, mono=True)
     return samples, len(samples) / SAMPLE_RATE
 
 
 def is_beat_grid_reliable(beat_times: np.ndarray, duration: float) -> bool:
-    """Si el seguimiento de pulso sirve para armar compases: suficientes pulsos, repartidos por toda la canción y de
-    intervalo parejo (sin pulso audible el seguidor inventa tramos sueltos)."""
+    """Whether beat tracking is good enough to build bars: enough beats, spread over the whole song and with an even
+    interval (without an audible beat the tracker invents scattered stretches)."""
     if len(beat_times) < MIN_BEATS:
         return False
     intervals = np.diff(beat_times)
@@ -59,8 +60,8 @@ def is_beat_grid_reliable(beat_times: np.ndarray, duration: float) -> bool:
 
 
 def estimate_bar_times(samples: np.ndarray, duration: float) -> np.ndarray:
-    """Inicios de compás de un seguimiento de pulso propio: compases de 4 pulsos con el desfase que más fuerte suena;
-    sin pulso fiable, compases fijos."""
+    """Bar starts from the app's own beat tracking: bars of 4 beats with the offset that sounds strongest; without a
+    reliable beat, fixed bars."""
     onset = librosa.onset.onset_strength(y=samples, sr=SAMPLE_RATE, hop_length=HOP_LENGTH)
     _, beat_frames = librosa.beat.beat_track(onset_envelope=onset, sr=SAMPLE_RATE, hop_length=HOP_LENGTH)
     beat_times = librosa.frames_to_time(beat_frames, sr=SAMPLE_RATE, hop_length=HOP_LENGTH)
@@ -72,13 +73,13 @@ def estimate_bar_times(samples: np.ndarray, duration: float) -> np.ndarray:
 
 
 def close_bar_grid(bar_times: np.ndarray, duration: float) -> np.ndarray:
-    """La grilla que cubre toda la canción: arranca en 0 y termina en `duration`, con los compases dentro de ella."""
+    """The grid that covers the whole song: it starts at 0 and ends at `duration`, with the bars inside it."""
     inside = bar_times[(bar_times > 0.5) & (bar_times < duration - 0.5)]
     return np.concatenate([[0.0], inside, [duration]])
 
 
 def compute_bar_features(samples: np.ndarray, duration: float, measure_times: np.ndarray) -> BarFeatures:
-    """Croma y MFCC promediados por compás, normalizados; `measure_times` vacío usa el pulso propio."""
+    """Chroma and MFCC averaged per bar, normalized; an empty `measure_times` uses the app's own beat tracking."""
     is_tempo_map = len(measure_times) >= 4
     raw_times = measure_times if is_tempo_map else estimate_bar_times(samples, duration)
     bar_times = close_bar_grid(np.asarray(raw_times, dtype=np.float64), duration)

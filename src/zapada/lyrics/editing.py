@@ -1,9 +1,10 @@
-"""Corregir la letra a mano (COMP-17): cambiar el texto de un verso, mover su tiempo o el de una palabra, unir y partir
-versos, con deshacer. Opera sobre el documento de `lyrics.json` (docs/formats.md, "Letra") sin Qt ni WhisperX.
+"""Correct the lyrics by hand (COMP-17): change a verse's text, move its time or a word's, merge and split verses,
+with undo. It works on the `lyrics.json` document (docs/formats.md, "Letra") without Qt or WhisperX.
 
-El texto nuevo de un verso conserva el tiempo de sus palabras si tiene las mismas; si no, las reparte en el lapso del
-verso por cantidad de letras y marca el verso `needs_realign`, hasta que el motor lo alinea con la voz (`realign_window`
-y `apply_realigned_words`). Cada cambio marca el documento `is_edited`: la etapa `lyrics` pregunta antes de pisarlo.
+A verse's new text keeps the timing of its words if it has the same ones; otherwise it spreads them over the
+verse's span by letter count and marks the verse `needs_realign`, until the engine aligns it with the vocal
+(`realign_window` and `apply_realigned_words`). Each change marks the document `is_edited`: the `lyrics` stage
+asks before overwriting it.
 """
 from __future__ import annotations
 
@@ -20,12 +21,12 @@ MAX_UNDO_STEPS = 200
 
 
 def verse_text(verse: dict) -> str:
-    """El texto del verso: sus palabras con un espacio."""
+    """The verse's text: its words with a space."""
     return " ".join(str(word["text"]) for word in verse.get("words", []))
 
 
 def map_verse_times(verse: dict, convert: Callable[[float], float]) -> None:
-    """Aplica `convert` a cada tiempo conocido del verso, sus palabras y sus sílabas."""
+    """Applies `convert` to every known time of the verse, its words and its syllables."""
     def convert_key(entry: dict, key: str) -> None:
         if entry.get(key) is not None:
             entry[key] = round(convert(entry[key]), 3)
@@ -41,7 +42,7 @@ def map_verse_times(verse: dict, convert: Callable[[float], float]) -> None:
 
 
 def linear_map(old_start: float, old_end: float, new_start: float, new_end: float) -> Callable[[float], float]:
-    """La función que lleva el lapso viejo al nuevo, proporcional; con un lapso viejo vacío, solo corre."""
+    """The function that maps the old span to the new one, proportionally; with an empty old span, it only shifts."""
     old_length = old_end - old_start
     if old_length <= 0:
         return lambda seconds: seconds - old_start + new_start
@@ -50,7 +51,7 @@ def linear_map(old_start: float, old_end: float, new_start: float, new_end: floa
 
 
 def refresh_verse_span(verse: dict) -> None:
-    """El verso va de la primera a la última palabra con tiempo."""
+    """The verse goes from the first to the last word with a time."""
     words = verse.get("words", [])
     start = first_known([word.get("start") for word in words])
     end = last_known([word.get("end") for word in words])
@@ -59,7 +60,7 @@ def refresh_verse_span(verse: dict) -> None:
 
 
 class LyricsEditSession:
-    """El documento en edición y su pila de deshacer: cada operación guarda el documento anterior."""
+    """The document being edited and its undo stack: each operation saves the previous document."""
 
     def __init__(self, document: dict) -> None:
         self.document = copy.deepcopy(document)
@@ -95,13 +96,14 @@ class LyricsEditSession:
         return True
 
     def replace_document(self, document: dict) -> None:
-        """Toma un documento nuevo (el que dejó el motor al realinear), con el anterior para deshacer."""
+        """Takes a new document (the one the engine left when realigning), with the previous one for undo."""
         self._remember()
         self.document = copy.deepcopy(document)
         self._finish()
 
     def verse_span(self, index: int) -> tuple[float, float]:
-        """Inicio y fin del verso; uno sin tiempo toma el fin del anterior y dura UNTIMED_VERSE_SECONDS."""
+        """Start and end of the verse; one without a time takes the end of the previous one and lasts
+        UNTIMED_VERSE_SECONDS."""
         verse = self.verses[index]
         previous_end = self.verses[index - 1].get("end") if index else None
         start = verse["start"] if verse.get("start") is not None else (previous_end or 0.0)
@@ -109,7 +111,7 @@ class LyricsEditSession:
         return start, max(end, start)
 
     def set_verse_text(self, index: int, text: str) -> bool:
-        """Cambia el texto del verso; con texto vacío lo borra. False si no cambió nada."""
+        """Changes the verse's text; with empty text it deletes it. False if nothing changed."""
         tokens = text.split()
         verse = self.verses[index]
         if tokens == [str(word["text"]) for word in verse.get("words", [])]:
@@ -145,7 +147,7 @@ class LyricsEditSession:
         return build_verse_entry(words, self.language)["words"]
 
     def move_verse(self, index: int, new_start: float) -> bool:
-        """Corre el verso entero (palabras y sílabas) para que empiece en `new_start`; nunca antes de 0."""
+        """Shifts the whole verse (words and syllables) so it starts at `new_start`; never before 0."""
         start, end = self.verse_span(index)
         new_start = max(new_start, 0.0)
         if abs(new_start - start) < 1e-6:
@@ -156,7 +158,7 @@ class LyricsEditSession:
         return True
 
     def resize_verse(self, index: int, new_start: float, new_end: float) -> bool:
-        """Lleva el verso a otro lapso, estirando sus palabras en proporción (al menos MIN_VERSE_SECONDS)."""
+        """Moves the verse to another span, stretching its words proportionally (at least MIN_VERSE_SECONDS)."""
         start, end = self.verse_span(index)
         new_start = max(new_start, 0.0)
         new_end = max(new_end, new_start + MIN_VERSE_SECONDS)
@@ -175,8 +177,8 @@ class LyricsEditSession:
         map_verse_times(verse, linear_map(start, end, new_start, new_end))
 
     def move_word(self, verse_index: int, word_index: int, new_start: float, new_end: float | None = None) -> bool:
-        """Lleva una palabra a otro lapso (sin `new_end`, conserva su duración); sus sílabas se reparten en proporción y
-        el verso se ajusta a sus palabras. Una palabra sin tiempo toma el lapso de su verso."""
+        """Moves a word to another span (without `new_end`, it keeps its duration); its syllables are spread
+        proportionally and the verse adjusts to its words. A word without a time takes its verse's span."""
         verse = self.verses[verse_index]
         word = verse["words"][word_index]
         verse_start, verse_end = self.verse_span(verse_index)
@@ -199,7 +201,7 @@ class LyricsEditSession:
         return True
 
     def merge_with_next(self, index: int) -> bool:
-        """Une el verso con el siguiente en uno solo."""
+        """Merges the verse with the next one into a single one."""
         if index + 1 >= len(self.verses):
             return False
         self._remember()
@@ -214,7 +216,7 @@ class LyricsEditSession:
         return True
 
     def split_verse(self, index: int, word_index: int) -> bool:
-        """Parte el verso antes de la palabra `word_index` (entre 1 y la última)."""
+        """Splits the verse before the word `word_index` (between 1 and the last)."""
         words = self.verses[index].get("words", [])
         if not 0 < word_index < len(words):
             return False
@@ -231,15 +233,15 @@ class LyricsEditSession:
         return True
 
     def realign_window(self, index: int) -> tuple[str, float, float]:
-        """El texto del verso y la ventana de la voz (con aire alrededor) donde el motor lo alinea de nuevo."""
+        """The verse's text and the vocal window (with room around it) where the engine aligns it again."""
         start, end = self.verse_span(index)
         duration = float(self.document.get("duration_seconds") or end + REALIGN_PADDING_SECONDS)
         return (verse_text(self.verses[index]), max(start - REALIGN_PADDING_SECONDS, 0.0),
                 min(end + REALIGN_PADDING_SECONDS, duration))
 
     def apply_realigned_words(self, index: int, words: list[dict]) -> bool:
-        """Pone en el verso las palabras que alineó el motor (text, start, end, score, chars). Si no quedó ninguna con
-        tiempo, el verso conserva el suyo."""
+        """Puts into the verse the words the engine aligned (text, start, end, score, chars). If none was left with a
+        time, the verse keeps its own."""
         entry = build_verse_entry(words, self.language)
         if not entry["words"]:
             return False
@@ -252,5 +254,5 @@ class LyricsEditSession:
 
 
 def has_pending_realign(document: dict) -> bool:
-    """Si algún verso cambió de texto y todavía no se alineó con la voz."""
+    """Whether any verse changed text and has not been aligned with the vocal yet."""
     return any(verse.get("needs_realign") for verse in document.get("verses", []))

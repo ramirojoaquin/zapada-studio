@@ -1,8 +1,7 @@
-"""De dónde sale la letra (COMP-16): Whisper por omisión, y a pedido LRCLIB, un texto pegado o un archivo `.lrc`.
+"""Where the lyrics come from (COMP-16): Whisper by default, and on request LRCLIB, pasted text or a `.lrc` file.
 
-Acá vive lo que no necesita red ni Qt: los nombres de las fuentes, la lectura de un `.lrc` y el archivo
-`lyrics/provided.json` con la letra elegida, que lee el motor para alinearla con el audio. Solo usa la biblioteca
-estándar.
+What needs no network or Qt lives here: the source names, reading a `.lrc` and the `lyrics/provided.json` file with
+the chosen lyrics, which the engine reads to align them with the audio. It only uses the standard library.
 """
 from __future__ import annotations
 
@@ -20,7 +19,7 @@ SOURCE_PASTED = "pasted"
 SOURCE_LRC = "lrc"
 PROVIDED_SOURCES = (SOURCE_LRCLIB, SOURCE_PASTED, SOURCE_LRC)
 PROVIDED_FORMAT_VERSION = 1
-# Un `.lrc` es texto chico; uno más grande no es una letra.
+# A `.lrc` is a small text; a bigger one is not lyrics.
 MAX_LYRICS_BYTES = 1_000_000
 
 TIMESTAMP = re.compile(r"\[(\d+):(\d{1,2}(?:[.:]\d{1,3})?)\]")
@@ -30,7 +29,7 @@ WORD_TIMESTAMP = re.compile(r"<\d+:\d{1,2}(?:[.:]\d{1,3})?>")
 
 @dataclass(frozen=True)
 class ProvidedLine:
-    """Un verso de la letra elegida; `start` es el tiempo que traía (un `.lrc`), None si el texto no lo tenía."""
+    """A verse of the chosen lyrics; `start` is the time it came with (a `.lrc`), None if the text had none."""
 
     text: str
     start: float | None = None
@@ -38,7 +37,8 @@ class ProvidedLine:
 
 @dataclass(frozen=True)
 class ProvidedLyrics:
-    """La letra elegida por el usuario: su fuente, sus versos y, si vino de LRCLIB, el registro de donde salió."""
+    """The lyrics chosen by the user: their source, their verses and, if they came from LRCLIB, the record they came
+    from."""
 
     source: str
     lines: tuple[ProvidedLine, ...]
@@ -58,9 +58,9 @@ def parse_timestamp(minutes: str, seconds: str) -> float:
 
 
 def parse_lrc(text: str) -> list[ProvidedLine]:
-    """Los versos con tiempo de un `.lrc`: cada línea puede traer varias marcas `[mm:ss.xx]`; las etiquetas de
-    metadatos (`[ar:...]`) se ignoran salvo `[offset:ms]`, que corre todos los tiempos; las marcas por palabra
-    `<mm:ss.xx>` se descartan. Una línea con marca y sin texto no es un verso. Salen ordenadas por tiempo."""
+    """The timed verses of a `.lrc`: each line can carry several `[mm:ss.xx]` marks; metadata tags (`[ar:...]`) are
+    ignored except `[offset:ms]`, which shifts all the times; per-word marks `<mm:ss.xx>` are discarded. A line with a
+    mark and no text is not a verse. They come out sorted by time."""
     offset_seconds = 0.0
     found: list[ProvidedLine] = []
     for raw in text.splitlines():
@@ -80,13 +80,13 @@ def parse_lrc(text: str) -> list[ProvidedLine]:
 
 
 def parse_plain_text(text: str) -> list[ProvidedLine]:
-    """Un verso por línea no vacía, sin tiempo."""
+    """One verse per non-empty line, without timing."""
     return [ProvidedLine(" ".join(line.split())) for line in text.splitlines() if line.strip()]
 
 
 def provided_from_text(text: str, source: str, lrclib_id: int | None = None) -> ProvidedLyrics:
-    """La letra de un texto: con marcas de tiempo es una letra con tiempo, sin ellas una por versos de texto plano.
-    Sin ningún verso es el error `lyrics-text-empty`."""
+    """The lyrics of a text: with time marks it is timed lyrics, without them plain-text lyrics by verses. Without any
+    verse it is the error `lyrics-text-empty`."""
     lines = parse_lrc(text) or parse_plain_text(text)
     if not lines:
         raise CodedError("lyrics-text-empty")
@@ -94,7 +94,7 @@ def provided_from_text(text: str, source: str, lrclib_id: int | None = None) -> 
 
 
 def read_lrc_file(path: Path) -> ProvidedLyrics:
-    """Un `.lrc` (o texto plano) del disco; `lyrics-file-unreadable` si no se puede leer como texto."""
+    """A `.lrc` (or plain text) from disk; `lyrics-file-unreadable` if it cannot be read as text."""
     try:
         if path.stat().st_size > MAX_LYRICS_BYTES:
             raise CodedError("lyrics-file-unreadable", path=str(path))

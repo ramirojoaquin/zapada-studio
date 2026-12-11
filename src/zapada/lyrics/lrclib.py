@@ -1,9 +1,9 @@
-"""Búsqueda de letras en LRCLIB (COMP-16, decisión 20): una sola llamada de red, la que el usuario pide.
+"""Lyrics search on LRCLIB (COMP-16, decision 20): a single network call, the one the user asks for.
 
-La búsqueda lleva solo el título y el artista que el usuario ve y puede cambiar en el diálogo, y el User-Agent que
-pide LRCLIB (`Zapada Studio/<versión> (https://zapada.com.ar)`): ni audio, ni identificador, ni ruta. Va de a una
-(un candado) y, si el servidor contesta 429, espera lo que diga `Retry-After` antes de pedir de nuevo. La dirección
-base se cambia con `ZAPADA_LRCLIB_URL` (pruebas con un servidor falso). Solo usa la biblioteca estándar.
+The search carries only the title and artist the user sees and can change in the dialog, and the User-Agent LRCLIB
+asks for (`Zapada Studio/<version> (https://zapada.com.ar)`): no audio, no identifier, no path. It goes one at a
+time (a lock) and, if the server answers 429, it waits as long as `Retry-After` says before asking again. The base
+address is changed with `ZAPADA_LRCLIB_URL` (tests with a fake server). It only uses the standard library.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def user_agent() -> str:
 
 @dataclass(frozen=True)
 class LrclibResult:
-    """Un registro de LRCLIB. `duration` en segundos (0 si no lo trae)."""
+    """An LRCLIB record. `duration` in seconds (0 if it has none)."""
 
     lrclib_id: int
     title: str
@@ -51,7 +51,7 @@ class LrclibResult:
 
     @property
     def lyrics_text(self) -> str:
-        """La letra con tiempo si la hay, si no la plana."""
+        """The timed lyrics if there are any, otherwise the plain ones."""
         return self.synced_lyrics or self.plain_lyrics
 
     @property
@@ -60,9 +60,8 @@ class LrclibResult:
 
 
 def parse_results(payload: object, duration: float | None = None) -> list[LrclibResult]:
-    """Los registros de la respuesta, los que traen letra primero y, dentro de cada grupo, los de duración más cercana
-    a la de la obra (`duration`). Un elemento que no es un objeto se salta; una respuesta que no es lista es un
-    error."""
+    """The records of the response, those with lyrics first and, within each group, those whose duration is closest to
+    the work's (`duration`). An element that is not an object is skipped; a response that is not a list is an error."""
     if not isinstance(payload, list):
         raise CodedError("lyrics-lrclib-bad-response")
     results = []
@@ -89,7 +88,7 @@ def parse_retry_after(value: str | None) -> int:
 
 
 class LrclibClient:
-    """Cliente de búsqueda. `opener` y `clock` se reemplazan en las pruebas."""
+    """Search client. `opener` and `clock` are replaced in tests."""
 
     def __init__(self, base_url: str | None = None, opener: Callable = urllib.request.urlopen,
                  clock: Callable[[], float] = time.monotonic) -> None:
@@ -100,8 +99,8 @@ class LrclibClient:
         self._blocked_until = 0.0
 
     def search(self, title: str, artist: str = "", duration: float | None = None) -> list[LrclibResult]:
-        """Busca por título y artista. `lyrics-lrclib-busy` (con los segundos de espera) si el servidor pidió esperar y
-        todavía no pasó el tiempo; `lyrics-lrclib-unreachable` si no contesta."""
+        """Searches by title and artist. `lyrics-lrclib-busy` (with the seconds to wait) if the server asked to wait
+        and the time has not passed yet; `lyrics-lrclib-unreachable` if it does not answer."""
         if not title.strip():
             return []
         query = {"track_name": title.strip()}

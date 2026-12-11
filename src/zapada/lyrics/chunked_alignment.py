@@ -1,9 +1,9 @@
-"""Alinear un texto sobre una voz larga sin agotar la memoria de la GPU.
+"""Align a text over a long vocal without exhausting the GPU memory.
 
-Un texto sin tiempos se alinea como un solo segmento con toda la voz, y el modelo de alineación (wav2vec2) calcula sus
-emisiones de una vez: con una canción de 5 minutos la atención pide más de 1,8 GiB extra y una placa de 8 GB se queda
-sin memoria. Este envoltorio parte el audio en ventanas de la longitud con la que se entrenó el modelo y une las
-emisiones (la misma longitud de ventana que usa Whisper), de modo que el pico de memoria no depende de la duración."""
+A text without timings is aligned as a single segment with the whole vocal, and the alignment model (wav2vec2)
+computes its emissions at once: with a 5 minute song the attention asks for more than 1.8 GiB extra and an 8 GB card
+runs out of memory. This wrapper splits the audio into windows of the length the model was trained with and joins
+the emissions (the same window length Whisper uses), so the memory peak does not depend on the duration."""
 from __future__ import annotations
 
 from itertools import pairwise
@@ -15,12 +15,12 @@ MODEL_TYPE_TORCHAUDIO = "torchaudio"
 MODEL_TYPE_HUGGINGFACE = "huggingface"
 SAMPLE_RATE = 16000
 CHUNK_SECONDS = 30
-MIN_CHUNK_SAMPLES = 400  # menos que esto wav2vec2 no calcula nada: la cola se suma a la ventana anterior
+MIN_CHUNK_SAMPLES = 400  # shorter than this wav2vec2 computes nothing: the tail is added to the previous window
 
 
 class ChunkedEmissionModel:
-    """Se usa donde `whisperx.align` espera el modelo: llamado con el audio devuelve las emisiones de todo el audio,
-    calculadas por ventanas."""
+    """Used where `whisperx.align` expects the model: called with the audio it returns the emissions of the whole audio,
+    computed by windows."""
 
     def __init__(self, model, model_type: str, chunk_samples: int = CHUNK_SECONDS * SAMPLE_RATE) -> None:
         if model_type not in (MODEL_TYPE_TORCHAUDIO, MODEL_TYPE_HUGGINGFACE):
