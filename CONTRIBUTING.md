@@ -123,7 +123,7 @@ Actions runners.
 ```bash
 QT_QPA_PLATFORM=offscreen uv run pytest -q                          # full suite, in parallel (8 workers)
 QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # serial, to debug a test
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"  # without GPU or models (what GitHub Actions runs on every push and pull request)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media and not realtime"  # without GPU or models (what GitHub Actions runs on every push and pull request)
 ```
 
 The suite uses pytest-xdist (`-n auto --maxprocesses=8` is in `pyproject.toml`; `-n N` changes it). Each test works in

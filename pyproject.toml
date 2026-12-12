@@ -161,6 +161,7 @@ dev = [
 markers = [
     "needs_media: needs a GPU, mpv, models or separately installed tools (skipped in CI)",
     "gpu: loads models on the GPU: takes the GPU lock while it runs (with xdist, never 2 at once)",
+    "realtime: asserts a real-time budget (sync in milliseconds) that only a machine of its own can keep (not in CI)",
 ]
 # The suite runs in parallel with pytest-xdist: one worker per core, capped at 8 (measured on the development machine:
 # with 12 workers the load makes Qt waits expire and free RAM drops below 3 GB). `-n 0` runs it serially (to debug).

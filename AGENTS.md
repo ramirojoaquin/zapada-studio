@@ -37,7 +37,7 @@ zapada-studio update-translations           # extracts the interface texts into 
 ```bash
 QT_QPA_PLATFORM=offscreen uv run pytest -q                          # full suite, no window, in parallel (8 workers)
 QT_QPA_PLATFORM=offscreen uv run pytest -q -n 0                     # serial, to debug a test
-QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media"  # without GPU or models (CI)
+QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media and not realtime"  # without GPU or models (CI)
 uv run ruff check .                                                 # 0 warnings
 ```
 

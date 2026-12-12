@@ -179,6 +179,9 @@ def test_undo_and_redo_bring_back_the_mix_through_the_player(mix_player, qtbot):
     assert not controller.can_undo_mix() and not controller.can_redo_mix()
 
 
+# The shared CI runners give no real-time guarantee: there a late frame of 1 ms over budget failed it. It runs in the
+# full suite on a machine of its own.
+@pytest.mark.realtime
 def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
     """Drift between the video (mpv) and the mix measured 20 times, after each seek (see docs/app.md)."""
     controller = mix_player.controller
@@ -223,11 +226,15 @@ def test_pause_and_resume_keep_the_mix_where_the_clock_is(mix_player, qtbot):
     paused_at = controller.clock.now()
     controller.seek(paused_at + 1.0)
     qtbot.waitUntil(lambda: abs(controller.player.time_pos - (paused_at + 1.0)) < 0.05, timeout=3000)
+    resumed_at = time.monotonic()
     controller.resume()
     with qtbot.waitSignal(controller.track_mixer.position_reported, timeout=3000) as report:
         pass
     seconds, stamp, _levels, _master = report.args
-    assert seconds - (time.monotonic() - stamp) == pytest.approx(paused_at + 1.0, abs=0.15)
+    # Judged at the report's own instant, not when the test gets it: a loaded runner can deliver it late. From the
+    # resume to that instant the mix can only have advanced that long from where it was left.
+    target = paused_at + 1.0
+    assert target - 0.05 <= seconds <= target + (stamp - resumed_at) * controller.clock.speed + 0.05
 
 
 def test_the_loop_reaches_the_mix(mix_player, qtbot):

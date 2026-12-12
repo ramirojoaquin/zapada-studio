@@ -1,6 +1,6 @@
 name: Tests
 
-# The suite runs on Ubuntu, Windows and macOS without a GPU or models (`-m "not needs_media"`). A single environment
+# The suite runs on Ubuntu, Windows and macOS without a GPU or models (`-m "not needs_media and not realtime"`). A single environment
 # holds every engine (`engines`): CPU PyTorch on Ubuntu and Windows (`cpu`, no CUDA), the PyPI one on macOS.
 # libmpv, ffmpeg and FluidSynth are installed on each system so the player and import tests are collected and run.
 # Inter, the interface typeface, comes with the app: the runners need no font of their own.
@@ -101,7 +101,7 @@ jobs:
           fi
 
       - name: Tests (without the ones that need a GPU, models or media)
-        run: uv run pytest -q -rs -m "not needs_media"
+        run: uv run pytest -q -rs -m "not needs_media and not realtime"
 
   # AMD's PyTorch (ROCm, Linux) and Intel's (XPU, Windows) are not installed on the runners, which have no such
   # accelerators: the lock is checked to resolve them completely, without downloading the wheels.
