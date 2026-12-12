@@ -237,6 +237,8 @@ class MainWindow(QMainWindow):
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.score_actions.task_requested.connect(self.tasks.start_task)
         self.score_actions.message_posted.connect(self.toasts.show_message)
+        self.score_actions.addon_requested.connect(self.offer_addon)
+        self.work_view.score_actions.addon_requested.connect(self.offer_addon)
         self.header.job_indicator.open_requested.connect(self._open_jobs_from_indicator)
         self.header.job_indicator.dismissed.connect(self._dismiss_failed_job)
         self.jobs_panel.task_requested.connect(self.tasks.start_task)

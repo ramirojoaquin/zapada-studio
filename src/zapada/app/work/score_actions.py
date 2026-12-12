@@ -3,6 +3,9 @@ in the library, with the same path.
 
 If the score is missing or outdated (the notes or the corrected hands changed) there is no error: the step that builds
 it is queued, the progress dialog shows and, when it ends well, the chosen action runs.
+
+The PDF needs MuseScore, an optional add-on: without it the score is built with no PDF and asking for the PDF offers
+to install it (`addon_requested`); once it is installed the next request engraves the missing PDF.
 """
 from __future__ import annotations
 
@@ -23,10 +26,11 @@ from zapada.app.tasks.step_labels import GENERATE_SCORE_LABEL, task_heading
 from zapada.app.tasks.task_session import TaskRequest
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.score.score_view import ScoreSources
+from zapada.runtime import addons
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import StageStatus
-from zapada.works.stages import SCORE_STAGE
+from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -55,11 +59,12 @@ def format_filter(score_format: ScoreFormat) -> str:
 
 
 class ScoreActions(QObject):
-    """`task_requested` asks to open the progress dialog (the main window handles it) and `message_posted(text, kind)`
-    tells the user something."""
+    """`task_requested` asks to open the progress dialog (the main window handles it), `message_posted(text, kind)`
+    tells the user something and `addon_requested(addon)` asks to offer installing an add-on the action needs."""
 
     task_requested = Signal(object)
     message_posted = Signal(str, str)
+    addon_requested = Signal(str)
 
     def __init__(self, runner: PipelineRunner, settings: AppSettings, parent_widget: QWidget) -> None:
         super().__init__(parent_widget)
@@ -68,8 +73,8 @@ class ScoreActions(QObject):
 
     def view(self, root: Path, title: str) -> None:
         """Opens the PDF of the score with the system, building it first if needed."""
-        self._with_score(Path(root), title, lambda paths: self._open_pdf(paths),
-                         lambda: translate("ScoreActions", "View score"))
+        self._with_pdf(Path(root), title, lambda paths: self._open_pdf(paths),
+                       lambda: translate("ScoreActions", "View score"))
 
     def export(self, root: Path, title: str, score_format: ScoreFormat) -> None:
         """Asks where to save and copies the PDF, the MusicXML or the MIDI; the PDF and the MusicXML are built first if
@@ -78,9 +83,9 @@ class ScoreActions(QObject):
         if score_format == ScoreFormat.MIDI:
             self._export_midi(root, title)
             return
-        self._with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
-                         lambda: translate("ScoreActions",
-                                           "Export {format}...").format(format=FORMAT_NAMES[score_format]))
+        with_score = self._with_pdf if score_format == ScoreFormat.PDF else self._with_score
+        with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
+                   lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def show_in_view(self, root: Path, title: str, show) -> None:
         """For the viewer of the work: if the score is missing it builds it with the progress dialog and, when it ends
@@ -119,6 +124,33 @@ class ScoreActions(QObject):
             return
         self.task_requested.emit(TaskRequest(
             root, title, lambda: task_heading(SCORE_STAGE, False), lambda: self._enqueue_score(root, title),
+            final_label, lambda: action(WorkPaths(root)), finishes_itself=True))
+
+    def _with_pdf(self, root: Path, title: str, action, final_label) -> None:
+        """Like `_with_score` for what needs the PDF. Without a PDF and without MuseScore it offers the add-on; with
+        MuseScore and a finished score that has no PDF, it engraves it by running the step that builds the score again
+        (the original file again, in a score work)."""
+        paths = WorkPaths(root)
+        if self.score_file(paths, ScoreFormat.PDF).is_file():
+            self._with_score(root, title, action, final_label)
+        elif not addons.is_musescore_available():
+            self.addon_requested.emit(addons.MUSESCORE)
+        elif self.is_score_work(paths):
+            original = paths.find_original()
+            if original is None or not self.score_file(paths, ScoreFormat.MUSICXML).is_file():
+                action(paths)
+                return
+            self._rebuild_score(root, title, IMPORT_SCORE_STAGE, original, action, final_label)
+        elif pipeline.derive_stage_state(paths, SCORE_STAGE, work_kind(pipeline.read_work_document(paths))
+                                         ).status == StageStatus.DONE:
+            self._rebuild_score(root, title, SCORE_STAGE, None, action, final_label)
+        else:
+            self._with_score(root, title, action, final_label)
+
+    def _rebuild_score(self, root: Path, title: str, stage: str, score_file: Path | None, action, final_label) -> None:
+        self.task_requested.emit(TaskRequest(
+            root, title, lambda: task_heading(stage, True),
+            lambda: [self.runner.run_stage(root, stage, score_file=score_file)],
             final_label, lambda: action(WorkPaths(root)), finishes_itself=True))
 
     def _enqueue_score(self, root: Path, title: str) -> list[Job]:

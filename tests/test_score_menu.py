@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog
+from PySide6.QtWidgets import QFileDialog, QPushButton
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
@@ -14,6 +14,7 @@ from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.work import score_actions
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.app.work.stage_bars import RollToolbar
+from zapada.runtime import addons
 from zapada.works.work import WorkPaths
 
 
@@ -40,11 +41,21 @@ def leave_score(root: Path) -> None:
     (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
 
 
+@pytest.fixture(autouse=True)
+def has_musescore(monkeypatch):
+    monkeypatch.setattr(addons, "is_musescore_available", lambda: True)
+
+
+def leave_score_without_pdf(root: Path) -> None:
+    leave_score(root)
+    (WorkPaths(root).score_dir / "audio.pdf").unlink()
+
+
 @pytest.fixture
 def window(qtbot, tmp_path, monkeypatch):
     settings = AppSettings(QSettings(str(tmp_path / "ajustes.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)
-    qtbot.addWidget(window)
+    qtbot.addWidget(window, before_close_func=lambda widget: widget.queue.cancel_all())
     monkeypatch.setattr(window.queue, "_schedule", lambda: None)
     return window
 
@@ -194,3 +205,42 @@ def test_the_running_step_shows_which_processor_it_runs_on(window):
     job = Job(id=1, label="x", arguments=[], status=JobStatus.RUNNING)
     job.steps = [StepProgress(id="transcribe-audio", status=StepStatus.RUNNING, device="cpu")]
     assert "CPU" in describe_running(job, 0.0)
+
+
+def toast_button(window, text: str):
+    return next((button for toast in window.toasts.toasts() for button in toast.findChildren(QPushButton)
+                 if button.text() == text), None)
+
+
+@pytest.mark.parametrize("entry", ["view", "pdf"])
+def test_asking_for_the_pdf_without_musescore_offers_the_addon_and_the_click_queues_it(
+        window, tmp_path, monkeypatch, entry):
+    root = create_work(tmp_path, "obra")
+    leave_score_without_pdf(root)
+    monkeypatch.setattr(addons, "is_musescore_available", lambda: False)
+    window.work_view.paths = WorkPaths(root)
+    window.work_view.work_document = {"title": "obra"}
+    toolbar = window.work_view.stage.roll_toolbar
+    messages = []
+    window.work_view.score_actions.message_posted.connect(lambda text, kind: messages.append(kind))
+    toolbar.show()
+    action = toolbar.view_score_action if entry == "view" else toolbar.export_actions["pdf"]
+    click_on_action(toolbar.score_menu, action)
+    button = toast_button(window, "Install MuseScore")
+    assert button is not None and not messages
+    assert not window.queue.jobs
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert [job.arguments for job in window.queue.jobs] == [["install-addon", "musescore"]]
+
+
+def test_with_musescore_installed_a_missing_pdf_is_engraved_by_running_the_score_again(window, tmp_path, monkeypatch):
+    root = create_work(tmp_path, "obra")
+    leave_score_without_pdf(root)
+    opened = []
+    monkeypatch.setattr(score_actions, "open_with_system", lambda path: opened.append(path) or True)
+    window.score_actions.view(root, "obra")
+    assert [job.stage for job in window.queue.jobs] == ["score"]
+    assert window.queue.jobs[0].arguments[0] == "score" and not opened
+    (WorkPaths(root).score_dir / "audio.pdf").write_bytes(b"%PDF-score")
+    window.queue._finish(window.queue.jobs[0], JobStatus.DONE, exit_code=0)
+    assert opened == [WorkPaths(root).score_dir / "audio.pdf"]
