@@ -218,10 +218,10 @@ def test_the_models_directory_follows_the_data_folder_unless_overridden(tmp_path
 def test_the_manifest_lists_every_model_the_engines_download():
     models = model_downloads.load_models()
     assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53",
-                           "efficientat-mn10-as", "yourmt3-moe-multi"}
+                           "efficientat-mn10-as", "yourmt3-moe-multi", "beat-this-final0"}
     for model in models.values():
         assert model.license and model.origin.startswith("https://")
-        assert len(model.files) == (1 if model.role in ("transcription", "tagging") else 2)
+        assert len(model.files) == (1 if model.role in ("transcription", "tagging", "beats") else 2)
         for model_file in model.files:
             assert re.fullmatch(r"[0-9a-f]{64}", model_file.sha256)
             assert model_file.size > 0 and model_file.urls
@@ -236,6 +236,13 @@ def test_the_engine_model_names_are_manifest_files():
     for file_name, model_id in separate.MODEL_IDS.items():
         assert models[model_id].weights.name == file_name
     assert separate.MEGA_MODEL_ID in models
+
+
+def test_the_beat_engine_downloads_its_checkpoint_from_the_manifest():
+    sys.path.insert(0, str(ENGINE_DIR.parent / "omr"))
+    from omr_tools import beats
+    model = model_downloads.load_models()[beats.MODEL_ID]
+    assert [model_file.name for model_file in model.files] == ["final0.ckpt"]
 
 
 def test_a_local_disk_error_is_not_retried_as_if_it_were_the_network(monkeypatch):

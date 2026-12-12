@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from zapada.errors import CodedError
 from zapada.runtime import locations
 from zapada.runtime.device import select_device
+from zapada.runtime.model_downloads import ensure_model_files, load_models
 from zapada.score.beat_map import read_beats_file, write_beats_file
 
-CHECKPOINT_NAME = "final0.ckpt"
+MODEL_ID = "beat-this-final0"
 
 
 def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
@@ -17,9 +17,9 @@ def track_beats(audio_path: Path) -> tuple[list[float], list[float]]:
     import torch
     from beat_this.inference import File2Beats
 
-    checkpoint = locations.resolve(locations.TORCH_HOME) / "beat_this" / CHECKPOINT_NAME
-    if not checkpoint.is_file():
-        raise CodedError("beat-model-missing", path=str(checkpoint))
+    # The first time it downloads the checkpoint, verified by its sha256 (beat_this alone would fetch it unverified).
+    model = load_models()[MODEL_ID]
+    checkpoint, = ensure_model_files(list(model.files), locations.resolve(locations.TORCH_HOME) / "beat_this")
     tracker = File2Beats(checkpoint_path=str(checkpoint), device=select_device(torch), dbn=False)
     beats, downbeats = tracker(str(audio_path))
     return [float(value) for value in beats], [float(value) for value in downbeats]

@@ -1346,7 +1346,6 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `beats-too-few` | - | There are too few beats to build the grid |
 | `downbeats-missing` | - | The downbeats are missing |
 | `no-notes-for-tempo` | - | There are no notes to measure the tempo |
-| `beat-model-missing` | `path` | The beat detection model is missing: {path} |
 | `beats-unreadable` | `path` | Could not read the beats file {path} |
 | `beats-audio-missing` | `path` | This work has no audio to find the beat in: {path} |
 | `beats-not-found` | - | No beat was found in the audio of this work |

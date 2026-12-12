@@ -132,6 +132,23 @@
           "urls": ["https://huggingface.co/mimbres/YourMT3/resolve/e45ebd70398682d54b7bb1901a5216e18f3b1824/logs/2024/mc13_256_g4_all_v7_mt3f_sqr_rms_moe_wf4_n8k2_silu_rope_rp_b36_nops/checkpoints/last.ckpt"]
         }
       ]
+    },
+    {
+      "id": "beat-this-final0",
+      "name": "Beat This! final0",
+      "role": "beats",
+      "author": "Francesco Foscarin, Jan Schlüter and Gerhard Widmer (CPJKU)",
+      "origin": "https://github.com/CPJKU/beat_this",
+      "license": "MIT",
+      "note": "The checkpoint beat_this downloads for its shortname final0, from the JKU cloud share its inference module names (CHECKPOINT_URL). The sha256 is that of the file as served on 2026-12-12.",
+      "files": [
+        {
+          "name": "final0.ckpt",
+          "sha256": "8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331",
+          "size": 81058141,
+          "urls": ["https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"]
+        }
+      ]
     }
   ]
 }
