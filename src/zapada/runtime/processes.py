@@ -39,10 +39,14 @@ def console_interpreter() -> str:
 
 def hidden_window_options() -> dict[str, Any]:
     """Keyword arguments for subprocess calls: on Windows the app has no console, so each console program it runs
-    (ffprobe, ffmpeg, nvidia-smi) would open its own visible window; CREATE_NO_WINDOW prevents it. Other systems need
-    nothing."""
+    (ffprobe, ffmpeg, nvidia-smi) would open its own visible window; it is created hidden. Not CREATE_NO_WINDOW: that
+    gives the child a console of its own, and a child that inherits its output (an engine under its step) would then
+    write to that console instead of to the pipe the app reads. Other systems need nothing."""
     if sys.platform == "win32":
-        return {"creationflags": subprocess.CREATE_NO_WINDOW}
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = subprocess.SW_HIDE
+        return {"startupinfo": startup}
     return {}
 
 

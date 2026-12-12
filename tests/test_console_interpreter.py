@@ -43,10 +43,23 @@ def test_the_engine_interpreter_follows_it_and_keeps_the_override(monkeypatch):
     assert engines.engine_interpreter(override) == Path("other-python")
 
 
-def test_windows_hides_the_console_window(monkeypatch):
+class FakeStartupInfo:
+    def __init__(self) -> None:
+        self.dwFlags = 0
+        self.wShowWindow = 1
+
+
+def test_windows_creates_the_console_window_hidden_and_keeps_the_inherited_output(monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
-    monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
-    assert processes.hidden_window_options() == {"creationflags": 0x08000000}
+    monkeypatch.setattr(subprocess, "STARTUPINFO", FakeStartupInfo, raising=False)
+    monkeypatch.setattr(subprocess, "STARTF_USESHOWWINDOW", 0x1, raising=False)
+    monkeypatch.setattr(subprocess, "SW_HIDE", 0, raising=False)
+    options = processes.hidden_window_options()
+    assert set(options) == {"startupinfo"}
+    assert options["startupinfo"].dwFlags & 0x1 and options["startupinfo"].wShowWindow == 0
+    # CREATE_NO_WINDOW would give the child a console of its own, where an inherited output would end up.
+    assert "creationflags" not in options
+    assert processes.hidden_window_options()["startupinfo"] is not options["startupinfo"]
 
 
 @pytest.mark.parametrize("platform", ["linux", "darwin"])

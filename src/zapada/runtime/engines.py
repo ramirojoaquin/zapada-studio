@@ -194,11 +194,11 @@ def run_invocation(invocation: Invocation) -> int:
     orphaned on the GPU. An engine that cannot be launched exits with 127 (missing) or 126 (not executable), like a
     shell does. If the tree ignores the signal for TERMINATION_GRACE_SECONDS it is killed."""
     try:
-        # The engine leads its own process group (see terminate_process_tree); on Windows it also has no console window.
+        # The engine leads its own process group (see terminate_process_tree).
         new_group_flag = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
         process = subprocess.Popen(invocation.command, env=invocation.environment,
-                                   start_new_session=sys.platform != "win32",
-                                   creationflags=new_group_flag | hidden_window_options().get("creationflags", 0))
+                                   start_new_session=sys.platform != "win32", creationflags=new_group_flag,
+                                   **hidden_window_options())
     except FileNotFoundError as error:
         print(f"Not found: {invocation.command[0]}: {error}", file=sys.stderr)
         return EXIT_NOT_FOUND
