@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   than the one the engine lists expect.
 - The position shown in an A-B loop could pass B for a moment when the audio came late; it goes back to A, as the
   sound does.
+- The beat detection model was never downloaded on a new install, so the beats step of every import failed; it is
+  downloaded the first time it is needed and checked by its sha256.
+- Windows: the steps the app queues ended at once without saying why (they ran with pythonw.exe), and a black console
+  window opened on import.
 
 ## [0.1.0]
 
