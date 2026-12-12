@@ -184,6 +184,11 @@ jobs:
           $msi = Get-ChildItem "$env:RUNNER_TEMP\msi\Zapada-Studio-*.msi" | Select-Object -First 1
           Start-Process msiexec.exe -Wait -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn"
           $installed = Join-Path $env:LOCALAPPDATA "Programs\Zapada Studio"
+          # The runner has the Visual C++ runtime installed and a fresh Windows does not: the MSI must carry it.
+          foreach ($dll in "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll",
+                           "concrt140.dll", "vcomp140.dll") {
+            if (-not (Test-Path "$installed\python\$dll")) { throw "the installed program lacks $dll" }
+          }
           $env:ZAPADA_BUNDLE_DIR = $installed
           $env:QT_QPA_PLATFORM = "offscreen"
           & "$installed\python\python.exe" -m zapada self-test

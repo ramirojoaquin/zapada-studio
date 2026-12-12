@@ -44,6 +44,13 @@ Copy-Item $rubberband.FullName "$Native\lib\"
 python "$Repository\scripts\build-bundle.py" $Bundle --platform win32 --sources $Sources --native $Native --manifests $Manifests
 if ($LASTEXITCODE) { throw "build-bundle failed" }
 
+# The Visual C++ runtime next to python.exe (app-local deployment, allowed by its license): the engines' PyTorch
+# needs msvcp140.dll and vcomp140.dll, which a freshly installed Windows does not have. vcvars sets VCToolsRedistDir.
+$crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC14*.CRT" | Select-Object -First 1
+$openMp = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC14*.OpenMP" | Select-Object -First 1
+if (-not $crt -or -not $openMp) { throw "the Visual C++ runtime was not found in VCToolsRedistDir" }
+Copy-Item "$($crt.FullName)\*.dll", "$($openMp.FullName)\*.dll" "$Bundle\python\" -Force
+
 # The launcher, with python312.dll delay-loaded from python\.
 cl /nologo /O2 /DUNICODE /D_UNICODE "/I$Bundle\python\include" "$Repository\packaging\launcher\launcher.c" `
     "/Fe:$Bundle\Zapada Studio.exe" /link "/LIBPATH:$Bundle\python\libs" python312.lib delayimp.lib user32.lib `

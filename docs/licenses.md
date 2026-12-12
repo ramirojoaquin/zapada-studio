@@ -63,6 +63,7 @@ The installers (AppImage, MSI and dmg) redistribute GPL binaries (FFmpeg, libmpv
 | MuseScore Studio 4 | GPL-3.0-only | `LICENSE.txt` of musescore/MuseScore |
 | python-zstandard 0.26.0 (unpacks the Audiveris `.deb` in the 1-click add-on) | BSD-3-Clause | PyPI `zstandard` 0.26.0 |
 | Python 3.12.16 from python-build-standalone 20261210 (the one the installers bring) | PSF-2.0 | `LICENSE` of astral-sh/python-build-standalone and of CPython |
+| Microsoft Visual C++ runtime (`msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`, `vcomp140.dll`), copied next to `python.exe` in the MSI because PyTorch needs it and a fresh Windows lacks it | Microsoft Visual Studio redistributable code (app-local deployment allowed); a system library under the GPL exception | learn.microsoft.com, "Redistributing Visual C++ files" |
 | uv 0.13.14 (installs the AI engine on the first start) | MIT OR Apache-2.0 | `LICENSE-MIT` and `LICENSE-APACHE` of astral-sh/uv |
 | libplacebo 7.387.0 (used by libmpv in the AppImage) | LGPL-2.1-or-later | `LICENSE` of haasn/libplacebo |
 | LuaJIT 2.1 (used by libmpv in the AppImage) | MIT | `COPYRIGHT` of LuaJIT; Ubuntu 22.04 package `libluajit-5.1-2` |
